@@ -34,6 +34,9 @@ MIX_REVISION = 2
 # Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
 AAC_MOV_TIMING_REVISION = 1
 
+# Rates which MP3 can encode without changing the PCM sample count.
+_MP3_NATIVE_SAMPLE_RATES = (8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000)
+
 
 def limiter_cache_identity(effects):
     """Version only chains which may use the sub-frame lookahead correction."""
@@ -60,7 +63,7 @@ def denoise_cache_identity(effects):
 
 def mp3_gapless_cache_identity(format, sample_rate):
     """Revisit affected completed exports while retaining all synthesis chunks."""
-    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
+    return {'mp3_gapless_revision': 2} if format == 'mp3' and sample_rate in _MP3_NATIVE_SAMPLE_RATES else {}
 
 
 @dataclass(frozen=True)
@@ -754,7 +757,8 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 raise RuntimeError('The encoder produced no audio.')
             if format == 'mp3':
                 correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
-                    expected_channels=info.channels, expected_frames=info.frames,
+                    expected_channels=info.channels,
+                    expected_frames=info.frames if info.rate in _MP3_NATIVE_SAMPLE_RATES else None,
                     check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)

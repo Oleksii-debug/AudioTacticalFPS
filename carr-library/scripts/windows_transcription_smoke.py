@@ -10,13 +10,14 @@ from copy import deepcopy
 import json
 import os
 from pathlib import Path
+import runpy
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic
 import traceback
 
 
-def run_native(*, source=False):
+def run_native(*, source=False, provider_observations=None):
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -24,6 +25,49 @@ def run_native(*, source=False):
     from carr_library.ui import transcription_subtitle_editor as editor
     from carr_library import transcription_subtitles as subtitles
     from carr_library.transcription_receipt import validate_settings
+
+    if provider_observations is None:
+        provider_observations = []
+    provider = runpy.run_path(str(Path(__file__).resolve().parents[1]
+                                 / 'tests/ui/probe_catalog_quality_providers.py'))
+    observers = []
+
+    def observe_fields(view, language):
+        check('native runtime identities remain read-only in ' + language,
+              not view.manifest.IsEditable() and not view.runtime_identity.IsEditable())
+        observer = provider['NativeControlObservation'](wx, view.dialog, (
+            ('manifest', view.manifest, view._t('Explicitly selected local runtime manifest')),
+            ('runtime_identity', view.runtime_identity,
+             view._t('Prepared runtime identity; exact match required at Start')),
+            ('source_list', view.source_list,
+             view._t('Selected sources; prepared jobs show retained relative input names')),
+            ('jobs_list', view.jobs_list,
+             view._t('Saved jobs; review their frozen settings before starting')),
+            ('outputs', view.outputs, view._t('Verified outputs')),
+        ), provider_observations)
+        observer.record.update(ui_language=language,
+            values_before={'manifest': view.manifest.GetValue(),
+                           'runtime_identity': view.runtime_identity.GetValue()})
+        observers.append(observer)
+        return observer
+
+    def close_observers():
+        for observer in observers:
+            try:
+                observer.close()
+            except Exception:
+                errors.append(traceback.format_exc())
+
+    def observed_fields(view, observer):
+        if not observer.advance():
+            return False
+        values = {'manifest': view.manifest.GetValue(),
+                  'runtime_identity': view.runtime_identity.GetValue()}
+        observer.record['values_after'] = values
+        check('native Tab preserves readonly runtime identities in ' + observer.record['ui_language'],
+              values == observer.record['values_before']
+              and not view.manifest.IsEditable() and not view.runtime_identity.IsEditable())
+        return True
 
     checks, errors, timers = [], [], []
     settled = Event()
@@ -42,6 +86,7 @@ def run_native(*, source=False):
     class App(wx.App):
         def OnExceptionInMainLoop(self):
             errors.append(traceback.format_exc())
+            close_observers()
             for window in wx.GetTopLevelWindows():
                 if isinstance(window, wx.Dialog) and window.IsModal():
                     window.EndModal(wx.ID_CANCEL)
@@ -181,6 +226,14 @@ def run_native(*, source=False):
             try:
                 if monotonic() >= deadline:
                     raise TimeoutError('Native transcription flow did not finish within its bound.')
+                if state['phase'] == 'accessibility':
+                    if not observed_fields(view, state['observer']):
+                        schedule()
+                        return
+                    state['phase'] = 2
+                    press(view, 'start')
+                    schedule()
+                    return
                 if state['phase'] == 2:
                     if not view.session.busy:
                         raise AssertionError('The fixture run settled before the progress check.')
@@ -281,8 +334,8 @@ def run_native(*, source=False):
                     view.manifest_path = str(root / 'synthetic-runtime.json')
                     view.manifest.ChangeValue(view.manifest_path)
                     view.controls()
-                    state['phase'] = 2
-                    press(view, 'start')
+                    state['phase'] = 'accessibility'
+                    state['observer'] = observe_fields(view, 'en')
                     schedule()
                     return
                 if state['phase'] == 4:
@@ -323,6 +376,7 @@ def run_native(*, source=False):
                 service.fail_run.set()
                 state['active'] = False
                 view.session.cancel.set()
+                close_observers()
                 if view.dialog.IsModal():
                     view.dialog.EndModal(wx.ID_CANCEL)
 
@@ -527,6 +581,11 @@ def run_native(*, source=False):
                     if view.session.busy:
                         timers.append(wx.CallLater(25, poll_localized))
                         return
+                    if 'observer' not in localized:
+                        localized['observer'] = observe_fields(view, 'uk')
+                    if not observed_fields(view, localized['observer']):
+                        timers.append(wx.CallLater(25, poll_localized))
+                        return
                     check('Ukrainian native transcription title and accessible window name',
                           view.dialog.GetTitle() == 'Локальне розпізнавання мовлення'
                           and view.dialog.GetName() == 'Робоче вікно локального розпізнавання мовлення')
@@ -555,6 +614,7 @@ def run_native(*, source=False):
                 except Exception:
                     errors.append(traceback.format_exc())
                     view.session.cancel.set()
+                    close_observers()
                     if view.dialog.IsModal():
                         view.dialog.EndModal(wx.ID_CANCEL)
 
@@ -634,11 +694,18 @@ def run_native(*, source=False):
                 subtitle_state['view'].session.cancel.set()
             for timer in timers:
                 timer.Stop()
+            close_observers()
             executor.shutdown(wait=True, cancel_futures=True)
             frame.Destroy()
             app.ProcessPendingEvents()
             settled.set()
-    return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
+    if errors:
+        raise AssertionError('\n'.join(errors))
+    check('both native languages completed exact Tab and provider observations',
+          [row.get('ui_language') for row in provider_observations] == ['en', 'uk']
+          and all(row.get('status') == 'PASS' for row in provider_observations))
+    return dict(status='PASS', checks=checks, provider_observations=provider_observations,
+                inference='NOT_RUN', nvda='NOT_RUN',
                 mode='source' if source else 'installed',
                 scope='Actual English and Ukrainian Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures.')
 
@@ -652,10 +719,12 @@ def main():
     if not options.native or os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Actual Windows native mode is required.'}))
         return 77
+    provider_observations = []
     try:
-        result = run_native(source=options.source)
+        result = run_native(source=options.source, provider_observations=provider_observations)
     except Exception:
-        result = {'status': 'FAIL', 'error': traceback.format_exc(), 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}
+        result = {'status': 'FAIL', 'error': traceback.format_exc(),
+                  'provider_observations': provider_observations, 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}
     if options.output is not None:
         options.output.parent.mkdir(parents=True, exist_ok=True)
         options.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

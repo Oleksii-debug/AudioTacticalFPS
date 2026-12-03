@@ -177,8 +177,8 @@ class VoiceProfilesDialog:
         idle = self._idle()
         selected = 0 <= self.list.GetSelection() < len(self.rows)
         prepared = selected and self.rows[self.list.GetSelection()]['state'] == 'prepared'
-        for control in self.fields.values():
-            control.Enable(idle)
+        for key, control in self.fields.items():
+            control.Enable(idle or key in ('details', 'status'))
         for key, button in self.buttons.items():
             button.Enable(idle if key not in ('cancel', 'close') else
                           (self.session.busy if key == 'cancel' else True))

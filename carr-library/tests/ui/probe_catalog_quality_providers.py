@@ -6,6 +6,7 @@ The independent client reads native HWNDs through Windows accessibility APIs.
 """
 import argparse
 import ctypes
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -81,6 +82,186 @@ def client(targets):
                     else {'result':'ERROR','error':errors['msaa']}})
     print(json.dumps({'client_pid': os.getpid(), 'rows': rows, 'initialization_errors': errors},
                      ensure_ascii=False), flush=True)
+
+
+def require_provider_observations(response, targets, child_pid):
+    """Reject diagnostic-only client success unless every native target agrees."""
+    if (not isinstance(response, dict) or response.get('client_pid') != child_pid
+            or child_pid == os.getpid() or response.get('initialization_errors') != {}
+            or not isinstance(response.get('rows'), list)
+            or len(response['rows']) != len(targets)):
+        raise AssertionError('The accessibility client did not return its exact target inventory.')
+    for row, target in zip(response['rows'], targets):
+        if not isinstance(row, dict) or any(row.get(key) != value for key, value in target.items()):
+            raise AssertionError('The accessibility client returned another native target.')
+        for layer in ('uia', 'msaa'):
+            observation = row.get(layer)
+            if (not isinstance(observation, dict) or observation.get('result') != 'OBSERVED'
+                    or observation.get('name') != target['expected_native_name']):
+                raise AssertionError('The native ' + layer + ' caption was not observed exactly.')
+        if (row['uia'].get('enabled') is not True
+                or type(row['msaa'].get('state')) is not int
+                or row['msaa']['state'] & 1):
+            raise AssertionError('The native accessibility target is disabled.')
+
+
+class NativeControlObservation:
+    """Advance bounded native Tab/provider checks from the caller's event turns.
+
+    The caller keeps the existing modal watchdog and must close this observer
+    in its cleanup path. No nested event loop or direct target focus is used.
+    """
+    LOG_LIMIT = 1024 * 1024
+
+    def __init__(self, wx, dialog, controls, records, *, timeout=8):
+        if sys.platform != 'win32':
+            raise RuntimeError('Native accessibility observations require Windows.')
+        from carr_library.audio import capture_process
+
+        self.wx, self.dialog, self.owner = wx, dialog, capture_process
+        self.process = self.output = self.errors = None
+        self.closed, self.done, self.index = False, False, 0
+        self.deadline = time.monotonic() + timeout
+        self.waiting = None
+        self.seen, self.departed = set(), False
+        self.controls = list(controls)
+        if not 1 <= len(self.controls) <= 5 or len({key for key, _, _ in self.controls}) != len(self.controls):
+            raise ValueError('Supply one bounded inventory of distinct native controls.')
+        self.api = ctypes.WinDLL('user32', use_last_error=True)
+        self.api.GetForegroundWindow.argtypes = []
+        self.api.GetForegroundWindow.restype = wintypes.HWND
+        self.api.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        self.api.GetWindowThreadProcessId.restype = wintypes.DWORD
+        self.dialog_hwnd = int(dialog.GetHandle())
+        self.simulator = wx.UIActionSimulator()
+        self.targets = [{'control': key, 'hwnd': int(control.GetHandle()),
+                         'expected_wx_name': control.GetName(), 'expected_native_name': caption,
+                         'app_pid': os.getpid(), 'dialog_hwnd': self.dialog_hwnd}
+                        for key, control, caption in self.controls]
+        self.record = {'status': 'RUNNING', 'targets': self.targets, 'tab_observations': [],
+                       'provider_helper_sha256': hashlib.sha256(
+                           Path(__file__).read_bytes()).hexdigest(),
+                       'native_keyboard': 'NOT_RUN', 'native_provider_names': 'NOT_RUN'}
+        records.append(self.record)
+
+    def _pid(self, hwnd):
+        pid = wintypes.DWORD()
+        if not self.api.GetWindowThreadProcessId(hwnd, ctypes.byref(pid)):
+            raise AssertionError('A native accessibility window no longer exists.')
+        return pid.value
+
+    def _live(self):
+        if (self.closed or not self.dialog or not self.dialog.IsModal()
+                or int(self.dialog.GetHandle()) != self.dialog_hwnd
+                or self.api.GetForegroundWindow() != self.dialog_hwnd
+                or self._pid(self.dialog_hwnd) != os.getpid()):
+            raise AssertionError('Native accessibility observation lost its owned foreground modal.')
+        for (_, control, _), target in zip(self.controls, self.targets):
+            if (not control or int(control.GetHandle()) != target['hwnd']
+                    or self._pid(target['hwnd']) != os.getpid()
+                    or self.wx.GetTopLevelParent(control) != self.dialog
+                    or control.GetName() != target['expected_wx_name']
+                    or not control.IsEnabled() or not control.IsShownOnScreen()):
+                raise AssertionError('A native accessibility target changed ownership or presentation.')
+        focus = self.wx.Window.FindFocus()
+        if (focus is None or self.wx.GetTopLevelParent(focus) != self.dialog
+                or self._pid(focus.GetHandle()) != os.getpid()):
+            raise AssertionError('Native Tab focus left the owned modal.')
+        return focus
+
+    def _logs(self):
+        for stream in (self.output, self.errors):
+            if stream is not None and os.fstat(stream.fileno()).st_size > self.LOG_LIMIT:
+                raise AssertionError('The native provider client exceeded its output bound.')
+
+    def _start_client(self):
+        from tempfile import TemporaryFile
+        self.output, self.errors = TemporaryFile('w+b'), TemporaryFile('w+b')
+        self.process = self.owner.start_owned_process(
+            [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
+             '--client', json.dumps(self.targets, ensure_ascii=False)],
+            stdout=self.output, stderr=self.errors)
+        self.record['client_pid'] = self.process.pid
+
+    def advance(self):
+        """Return True only after native traversal, provider checks and child cleanup."""
+        if self.done:
+            return True
+        try:
+            if time.monotonic() >= self.deadline:
+                raise TimeoutError('Native Tab/provider observation exceeded its deadline.')
+            focus = self._live()
+            if self.index < len(self.controls):
+                key, control, _ = self.controls[self.index]
+                if self.waiting is not None:
+                    if int(focus.GetHandle()) == self.waiting:
+                        return False
+                    self.waiting = None
+                if focus == control and self.departed:
+                    self.record['tab_observations'].append({
+                        'control': key, 'hwnd': int(control.GetHandle()), 'app_pid': os.getpid(),
+                        'dialog_hwnd': self.dialog_hwnd, 'navigation': 'native Tab',
+                        'native_focus': 'PASS', 'foreground_owner': 'PASS'})
+                    self.index += 1
+                    self.seen, self.departed = set(), False
+                    return False
+                previous = int(focus.GetHandle())
+                if previous in self.seen or len(self.seen) >= 64:
+                    raise AssertionError('Native Tab navigation cycled before reaching ' + key)
+                self.seen.add(previous)
+                self.waiting = previous
+                try:
+                    if not self.simulator.KeyDown(self.wx.WXK_TAB):
+                        raise RuntimeError('Windows refused native Tab input.')
+                finally:
+                    if not self.simulator.KeyUp(self.wx.WXK_TAB):
+                        raise RuntimeError('Windows refused to release native Tab.')
+                self.departed = True
+                return False
+            if focus != self.controls[-1][1]:
+                raise AssertionError('The final native target lost keyboard focus before provider inspection.')
+            if self.process is None:
+                self._start_client()
+                return False
+            self._logs()
+            code = self.process.poll()
+            if code is None:
+                return False
+            self.record['client_exit'] = code
+            self.close()
+            if code != 0:
+                raise AssertionError('The native accessibility client failed.')
+            response = json.loads(self.record['client_stdout'])
+            self.record['provider_response'] = response
+            require_provider_observations(response, self.targets, self.record['client_pid'])
+            if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != self.record['provider_helper_sha256']:
+                raise AssertionError('The native provider helper changed during observation.')
+            self.done = True
+            self.record.update(status='PASS', native_keyboard='PASS', native_provider_names='PASS')
+            return True
+        except BaseException as error:
+            self.record.update(status='FAIL', error={'type': type(error).__name__, 'message': str(error)})
+            self.close()
+            raise
+
+    def close(self):
+        if self.closed:
+            return
+        try:
+            if self.process is not None:
+                self.owner.stop_owned_process(self.process)
+            for label, stream in (('client_stdout', self.output), ('client_stderr', self.errors)):
+                if stream is not None:
+                    stream.seek(0)
+                    self.record[label] = stream.read(self.LOG_LIMIT).decode('utf-8', 'replace')
+            self._logs()
+        finally:
+            self.closed = True
+            for stream in (self.output, self.errors):
+                if stream is not None:
+                    stream.close()
+            if not self.done and self.record['status'] == 'RUNNING':
+                self.record['status'] = 'NOT_COMPLETED'
 
 
 def native(output, timeout):

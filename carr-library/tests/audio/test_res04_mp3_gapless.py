@@ -301,22 +301,171 @@ def test_publication_corrects_before_packaged_audio_duration_and_digest(rendered
     assert source.read_bytes() == original
 
 
-@pytest.mark.parametrize('format,rate', [('mp3', 8000), ('mp3', 48000), ('wav', 8000), ('flac', 8000)])
-def test_only_affected_completed_exports_change_identity_without_resynthesis(tmp_path, binary, monkeypatch, format, rate):
+@pytest.mark.parametrize('format,rate,changed', [
+    ('mp3', 8000, True), ('mp3', 48000, True), ('mp3', 96000, False),
+    ('wav', 8000, False), ('flac', 8000, False)])
+def test_only_affected_completed_exports_change_identity_without_resynthesis(tmp_path, binary, monkeypatch, format, rate, changed):
     plan = production.parse_script(f'[output format={format} sample_rate={rate} stems=false]\nAffected.',
                                    voice='local:fixture')
     engine = SpeechFixture()
     current = audio.mp3_gapless_cache_identity
-    monkeypatch.setattr(audio, 'mp3_gapless_cache_identity', lambda *args: {})
+    # The previously shipped identity changed low-rate exports only.
+    monkeypatch.setattr(audio, 'mp3_gapless_cache_identity', lambda format, rate:
+                        {'mp3_gapless_revision': 1} if format == 'mp3' and rate < 32000 else {})
     previous = production.render_project(plan, tmp_path, engine=engine, ffmpeg=binary)
     previous_bytes = Path(previous['output']).read_bytes()
     chunks = {path.name: sha256(path.read_bytes()).hexdigest() for path in (tmp_path / 'cache').glob('*.wav')}
     assert engine.calls == ['Affected.'] and chunks
     monkeypatch.setattr(audio, 'mp3_gapless_cache_identity', current)
     renewed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=binary)
-    assert (renewed['run_key'] != previous['run_key']) == (format == 'mp3' and rate < 32000)
+    assert (renewed['run_key'] != previous['run_key']) is changed
     assert engine.calls == ['Affected.']
     assert {path.name: sha256(path.read_bytes()).hexdigest() for path in (tmp_path / 'cache').glob('*.wav')} == chunks
     assert Path(previous['output']).read_bytes() == previous_bytes
     repeated = production.render_project(plan, tmp_path, engine=engine, ffmpeg=binary)
     assert repeated['run_key'] == renewed['run_key'] and engine.calls == ['Affected.']
+
+
+def capped_terminal_tag(path):
+    """Keep real audio packets; reproduce only the old muxer's bounded tag."""
+    raw = bytearray(set_delay(path, 576))
+    start, _, _, packed, crc = layout(raw)
+    frame_samples = 1152 if (int.from_bytes(raw[start:start + 4], 'big') >> 19) & 3 == 3 else 576
+    raw[packed:packed + 3] = ((576 << 12) | (frame_samples + 529)).to_bytes(3, 'big')
+    raw[crc:crc + 2] = tag_crc(raw).to_bytes(2, 'big')
+    path.write_bytes(raw)
+    return bytes(raw)
+
+
+@pytest.mark.parametrize('rate,frames', [
+    (24000, 421057), (24000, 421093), (24000, 421102),
+    (48000, 842113), (48000, 842149), (48000, 842158)])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_real_long_mp3_matches_pcm_at_terminal_split_lengths(tmp_path, binary, rate, frames, channels):
+    source, output = tmp_path / 'master.wav', tmp_path / 'listening.mp3'
+    pcm(source, rate, channels, frames)
+    before = sha256(source.read_bytes()).hexdigest()
+    audio.transcode(source, output, ffmpeg=binary, format='mp3')
+    assert len(decode(binary, output, 'mp3')) == frames * channels * 2
+    assert sha256(source.read_bytes()).hexdigest() == before
+
+
+@pytest.mark.parametrize('rate', [8000, 24000, 48000])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_capped_terminal_padding_repairs_only_bound_tag_bytes(tmp_path, binary, rate, channels):
+    frame_samples = 1152 if rate >= 32000 else 576
+    frames = frame_samples + 37
+    source, target = encoded(tmp_path, binary, rate=rate, channels=channels, frames=frames)
+    source_before = source.read_bytes()
+    before = capped_terminal_tag(target)
+    assert len(decode(binary, target, 'mp3')) // (channels * 2) == frames + 10
+    assert mp3_gapless.correct_ffmpeg_mp3_delay(target, expected_rate=rate,
+        expected_channels=channels, expected_frames=frames)
+    after = target.read_bytes()
+    _, _, _, packed, crc = layout(after)
+    permitted = set(range(packed, packed + 3)) | set(range(crc, crc + 2))
+    assert len(before) == len(after)
+    assert {i for i, (a, b) in enumerate(zip(before, after)) if a != b} <= permitted
+    assert int.from_bytes(after[crc:crc + 2], 'big') == tag_crc(after)
+    assert len(decode(binary, target, 'mp3')) == frames * channels * 2
+    stamp = target.stat().st_mtime_ns
+    assert not mp3_gapless.correct_ffmpeg_mp3_delay(target, expected_rate=rate,
+        expected_channels=channels, expected_frames=frames)
+    assert target.read_bytes() == after and target.stat().st_mtime_ns == stamp
+    assert source.read_bytes() == source_before
+
+
+@pytest.mark.parametrize('rate', [24000, 48000])
+@pytest.mark.parametrize('missing', ['rate', 'channels', 'frames'])
+def test_terminal_padding_requires_complete_exact_geometry_without_writing(tmp_path, binary, monkeypatch, rate, missing):
+    frames = (1152 if rate >= 32000 else 576) + 37
+    _, target = encoded(tmp_path, binary, rate=rate, frames=frames)
+    original = capped_terminal_tag(target)
+    kwargs = dict(expected_rate=rate, expected_channels=1, expected_frames=frames)
+    kwargs['expected_' + missing] = None
+    actual_open = os.open
+    def no_writer(path, flags, *args, **settings):
+        assert not flags & (os.O_WRONLY | os.O_RDWR)
+        return actual_open(path, flags, *args, **settings)
+    monkeypatch.setattr(mp3_gapless.os, 'open', no_writer)
+    assert not mp3_gapless.correct_ffmpeg_mp3_delay(target, **kwargs)
+    assert target.read_bytes() == original
+
+
+@pytest.mark.parametrize('rate', [24000, 48000])
+@pytest.mark.parametrize('damage', ['declared-bytes', 'frame-count', 'crc', 'rate', 'channels', 'frames'])
+def test_capped_terminal_padding_rejects_malformed_or_unbound_tag_without_writing(tmp_path, binary, rate, damage):
+    frames = (1152 if rate >= 32000 else 576) + 37
+    _, target = encoded(tmp_path, binary, rate=rate, frames=frames)
+    raw = bytearray(capped_terminal_tag(target))
+    _, _, xing, _, crc = layout(raw)
+    kwargs = dict(expected_rate=rate, expected_channels=1, expected_frames=frames)
+    if damage == 'declared-bytes':
+        raw[xing + 12:xing + 16] = (len(raw) + 1).to_bytes(4, 'big')
+    elif damage == 'frame-count':
+        raw[xing + 8:xing + 12] = b'\0' * 4
+    elif damage == 'crc':
+        raw[crc] ^= 1
+    else:
+        kwargs['expected_' + damage] += 500 if damage != 'channels' else 1
+    target.write_bytes(raw)
+    with pytest.raises(ValueError, match='gapless header'):
+        mp3_gapless.correct_ffmpeg_mp3_delay(target, **kwargs)
+    assert target.read_bytes() == raw
+
+
+@pytest.mark.parametrize('rate', [24000, 48000])
+@pytest.mark.parametrize('shape', ['different-delay', 'different-padding', 'already-exact'])
+def test_unrecognized_terminal_shape_is_byte_identical(tmp_path, binary, monkeypatch, rate, shape):
+    frames = (1152 if rate >= 32000 else 576) + 37
+    _, target = encoded(tmp_path, binary, rate=rate, frames=frames)
+    raw = bytearray(capped_terminal_tag(target))
+    _, _, _, packed, crc = layout(raw)
+    value = int.from_bytes(raw[packed:packed + 3], 'big')
+    if shape == 'different-delay':
+        value = (575 << 12) | (value & 4095)
+    elif shape == 'different-padding':
+        value -= 1
+    else:
+        frames += 10
+    raw[packed:packed + 3] = value.to_bytes(3, 'big')
+    raw[crc:crc + 2] = tag_crc(raw).to_bytes(2, 'big')
+    target.write_bytes(raw)
+    stamp = target.stat().st_mtime_ns
+    actual_open = os.open
+    def no_writer(path, flags, *args, **settings):
+        assert not flags & (os.O_WRONLY | os.O_RDWR)
+        return actual_open(path, flags, *args, **settings)
+    monkeypatch.setattr(mp3_gapless.os, 'open', no_writer)
+    assert not mp3_gapless.correct_ffmpeg_mp3_delay(target, expected_rate=rate,
+        expected_channels=1, expected_frames=frames)
+    assert target.read_bytes() == raw and target.stat().st_mtime_ns == stamp
+
+
+@pytest.mark.parametrize('rate', [8000, 24000])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('frames', [1, 37, 46])
+def test_short_low_rate_terminal_overlap_is_validated_without_writing(tmp_path, binary, monkeypatch, rate, channels, frames):
+    source, target = encoded(tmp_path, binary, rate=rate, channels=channels, frames=frames)
+    source_before = source.read_bytes()
+    original = capped_terminal_tag(target)
+    assert len(decode(binary, target, 'mp3')) // (channels * 2) == 47
+    stamp = target.stat().st_mtime_ns
+    actual_open = os.open
+    def no_writer(path, flags, *args, **settings):
+        assert not flags & (os.O_WRONLY | os.O_RDWR)
+        return actual_open(path, flags, *args, **settings)
+    monkeypatch.setattr(mp3_gapless.os, 'open', no_writer)
+    assert not mp3_gapless.correct_ffmpeg_mp3_delay(target, expected_rate=rate,
+        expected_channels=channels, expected_frames=frames)
+    assert target.read_bytes() == original and target.stat().st_mtime_ns == stamp
+    assert source.read_bytes() == source_before
+    # Compatibility is reached only after the same header/count/CRC checks.
+    damaged = bytearray(original)
+    _, _, _, _, crc = layout(damaged)
+    damaged[crc] ^= 1
+    target.write_bytes(damaged)
+    with pytest.raises(ValueError, match='gapless header'):
+        mp3_gapless.correct_ffmpeg_mp3_delay(target, expected_rate=rate,
+            expected_channels=channels, expected_frames=frames)
+    assert target.read_bytes() == damaged

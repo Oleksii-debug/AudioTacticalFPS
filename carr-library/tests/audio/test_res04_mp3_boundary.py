@@ -45,10 +45,13 @@ def test_mp3_interchange_at_codec_boundaries(tmp_path, ffmpeg, rate, channels, o
     decoded = decode(ffmpeg, output, 'mp3')
     assert len(decoded) % (2 * channels) == 0
     frames = len(decoded) // (2 * channels)
-    # FFmpeg 7.1.5 produces 0..46 trailing samples for these same-rate
-    # LAME/Xing files; exact gapless decoders also satisfy this qualification.
-    # This is NOT a guarantee for other decoders or rate-converted MP3.
-    assert 0 <= frames - offset <= 46
+    # Very short low-rate files overlap initial skip and terminal discard in
+    # older decoders. Keep only their existing bounded interchange contract.
+    # All other same-rate lengths must now match the authoritative PCM count.
+    if rate < 32000 and offset < 47:
+        assert 0 <= frames - offset <= 46
+    else:
+        assert frames == offset
     info = audio.wav_info(source)
     assert (info.frames, info.rate, info.channels) == (offset, rate, channels)
     assert sha256(source.read_bytes()).hexdigest() == original

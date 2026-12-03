@@ -14,10 +14,12 @@ import json
 from pathlib import Path
 import platform
 import re
+import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Event
+from time import monotonic
 from types import SimpleNamespace
 
 
@@ -31,13 +33,18 @@ def _command(wx, control, event_type=None, *, require_enabled=True):
 
 
 def _native_modal(wx, app, window, show, close_button, exercise, check, prefix,
-                  *, timeout_ms=15000):
+                  *, timeout_ms=15000, before_abort=None):
     """Bound the real modal loop and preserve an assertion before cleanup."""
     errors, timers = [], []
     state = {'active': True, 'finished': False}
 
     def abort(error):
         errors.append(error)
+        if before_abort is not None:
+            try:
+                before_abort()
+            except BaseException as cleanup_error:
+                errors.append(cleanup_error)
         if window.IsModal():
             window.EndModal(wx.ID_CANCEL)
 
@@ -460,7 +467,7 @@ def _native_federated_checks(wx, app, frame, language, root, check):
             frame.cancel_event.clear()
 
 
-def _native_voice_checks(wx, app, frame, language, root, check):
+def _native_voice_checks(wx, app, frame, language, root, check, provider, observations):
     """Real wx/production dialog with inert typed records; no audio is opened.
 
     The containing harness supplies _native_modal and _command. This verifies
@@ -500,6 +507,18 @@ def _native_voice_checks(wx, app, frame, language, root, check):
     absent = object()
     old_progress = getattr(frame, 'operation_progress', absent)
     view = None
+    observers = []
+
+    def close_observers():
+        failures = []
+        for observer in observers:
+            try:
+                observer.close()
+            except Exception as error:
+                observer.record['cleanup_error'] = {'type': type(error).__name__, 'message': str(error)}
+                failures.append(error)
+        if failures:
+            raise failures[0]
 
     def run_inert(title, operation, *, done, failed, **options):
         jobs.append(title)
@@ -579,6 +598,40 @@ def _native_voice_checks(wx, app, frame, language, root, check):
             check(prefix + 'literal_user_fields', all(view.fields[key].GetValue() == value
                   for key, value in literal_fields.items()))
 
+            view.session.busy = True
+            view.controls()
+            view.report(snapshot_title)
+            check(prefix + 'busy.readonly_enabled', view.details.IsEnabled() and view.status.IsEnabled()
+                  and not view.details.IsEditable() and not view.status.IsEditable())
+            check(prefix + 'busy.mutable_fields_locked', all(not control.IsEnabled()
+                  for key, control in view.fields.items() if key not in ('details', 'status')))
+            values = {'details': view.details.GetValue(), 'status': view.status.GetValue()}
+            observer = provider['NativeControlObservation'](wx, view.dialog, (
+                ('details', view.details, translate('Reference identity, measured quality and provenance')),
+                ('status', view.status, translate('Voice profile operation status')),
+            ), observations)
+            observer.record.update(scenario='busy-voice-reference', ui_language=language,
+                                   values_before=values)
+            observers.append(observer)
+
+            def observed():
+                if not observer.advance():
+                    later(observed)
+                    return
+                after = {'details': view.details.GetValue(), 'status': view.status.GetValue()}
+                observer.record['values_after'] = after
+                check(prefix + 'busy.native_tab_preserves_identity_and_progress',
+                      view.session.busy and after == values
+                      and not view.details.IsEditable() and not view.status.IsEditable()
+                      and all(not control.IsEnabled() for key, control in view.fields.items()
+                              if key not in ('details', 'status')))
+                view.session.busy = False
+                view.controls()
+                exercise_states(finish)
+
+            later(observed)
+
+        def exercise_states(finish):
             for state in ('busy', 'projecting', 'closing', 'stale'):
                 try:
                     if state == 'busy':
@@ -614,7 +667,8 @@ def _native_voice_checks(wx, app, frame, language, root, check):
             finish()
 
         _native_modal(wx, app, view.dialog, view.show, view.buttons['close'],
-                      exercise, check, prefix.rstrip('.'), timeout_ms=15000)
+                      exercise, check, prefix.rstrip('.'), timeout_ms=15000,
+                      before_abort=close_observers)
         app.Yield()
         check(prefix + 'native_window_destroyed', not view.dialog or view.dialog.IsBeingDeleted())
         check(prefix + 'owned_player_closed', view._cleanup_owner is not None
@@ -622,6 +676,13 @@ def _native_voice_checks(wx, app, frame, language, root, check):
         check(prefix + 'no_domain_mutation', not forbidden and store.snapshots == 1
               and jobs == [snapshot_title] and not review.path.exists())
     finally:
+        primary, cleanup_errors = sys.exc_info()[1], []
+        for observer in observers:
+            try:
+                observer.close()
+            except Exception as error:
+                observer.record['cleanup_error'] = {'type': type(error).__name__, 'message': str(error)}
+                cleanup_errors.append(error)
         frame.library = old_library
         frame.run_job = old_job
         frame.working = old_working
@@ -635,6 +696,118 @@ def _native_voice_checks(wx, app, frame, language, root, check):
             if view.dialog and not view.dialog.IsBeingDeleted():
                 view.dialog.Destroy()
             app.Yield()
+        if cleanup_errors:
+            if primary is None:
+                raise cleanup_errors[0]
+            primary.add_note('Native provider cleanup also failed: ' + str(cleanup_errors[0]))
+
+
+def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations):
+    """Open the production corpus modal with the existing small-PCM review format."""
+    import wave
+    from carr_library.audio.voiceworkshop_review import VoiceWorkshopReview
+    from carr_library.ui.voice_corpus_dialog import show_voice_corpus_review
+
+    audio = Path(root) / 'native-corpus-audio'
+    audio.mkdir()
+    source = Path(root) / 'native-corpus.json'
+    recording = audio / 'synthetic.wav'
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\0\0' * 8000)
+    source.write_text(json.dumps([{
+        'id': 'native-candidate', 'audio_path': str(recording), 'source_sha256': 'a' * 64,
+        'speaker': 'Synthetic owner', 'session': 'Native review fixture', 'text': 'Аудіотест.',
+        'speaker_verified': False, 'text_verified': False, 'clean_verified': False,
+        'review_status': 'pending', 'language_id': 'uk',
+    }], ensure_ascii=False), encoding='utf-8')
+    before = {path.name: sha256(path.read_bytes()).hexdigest() for path in (source, recording)}
+    review = VoiceWorkshopReview(source, audio)
+    state = {'active': True, 'observer': None, 'dialog': None, 'close_requested': False}
+    errors, timers = [], []
+    deadline = monotonic() + 15
+
+    def owned_modals():
+        return [window for window in wx.GetTopLevelWindows()
+                if isinstance(window, wx.Dialog) and window.GetParent() is frame
+                and window.GetTitle() == 'Voice corpus review']
+
+    def abort(error):
+        errors.append(error)
+        if state['observer'] is not None:
+            try:
+                state['observer'].close()
+            except BaseException as cleanup_error:
+                errors.append(cleanup_error)
+        for dialog in owned_modals():
+            if dialog.IsModal():
+                dialog.EndModal(wx.ID_CANCEL)
+
+    def poll():
+        if not state['active']:
+            return
+        try:
+            if monotonic() >= deadline:
+                raise TimeoutError('Native voice corpus accessibility did not settle before its deadline.')
+            matches = owned_modals()
+            if len(matches) != 1 or not matches[0].IsModal():
+                raise AssertionError('The production voice corpus modal was not uniquely opened.')
+            dialog = state['dialog'] = matches[0]
+            if state['observer'] is None:
+                controls = []
+                for key, caption in (
+                        ('position', 'Candidate number, session and review state'),
+                        ('status', 'Voice corpus review status')):
+                    found = [window for window in dialog.GetChildren()
+                             if isinstance(window, wx.TextCtrl) and window.GetName() == caption]
+                    check('corpus.' + key + '.readonly_control',
+                          len(found) == 1 and not found[0].IsEditable())
+                    controls.append((key, found[0], caption))
+                state['controls'] = controls
+                state['values'] = {key: control.GetValue() for key, control, _ in controls}
+                state['observer'] = provider['NativeControlObservation'](
+                    wx, dialog, controls, observations)
+                state['observer'].record.update(scenario='voice-corpus-review', ui_language='en',
+                                                values_before=state['values'])
+            if not state['observer'].advance():
+                timers.append(wx.CallLater(20, poll))
+                return
+            after = {key: control.GetValue() for key, control, _ in state['controls']}
+            state['observer'].record['values_after'] = after
+            check('corpus.native_tab_preserves_readonly_identity_and_status',
+                  after == state['values'] and all(not control.IsEditable()
+                  for _, control, _ in state['controls']))
+            simulator = wx.UIActionSimulator()
+            state['close_requested'] = True
+            try:
+                if not simulator.KeyDown(wx.WXK_ESCAPE):
+                    raise RuntimeError('Windows refused the corpus close key.')
+            finally:
+                if not simulator.KeyUp(wx.WXK_ESCAPE):
+                    raise RuntimeError('Windows refused to release the corpus close key.')
+        except BaseException as error:
+            abort(error)
+
+    watchdog = wx.CallLater(15000, lambda: abort(
+        TimeoutError('The native voice corpus modal exceeded its deadline.')))
+    timers.append(wx.CallLater(20, poll))
+    try:
+        show_voice_corpus_review(SimpleNamespace(dialog=frame, operation_progress=None), review)
+    finally:
+        state['active'] = False
+        watchdog.Stop()
+        for timer in timers:
+            timer.Stop()
+        try:
+            if state['observer'] is not None:
+                state['observer'].close()
+        finally:
+            app.Yield()
+    if errors:
+        raise errors[0]
+    check('corpus.native_escape_closed_owned_modal', state['close_requested'] and not owned_modals())
+    check('corpus.review_and_synthetic_sources_unchanged', not review.dirty and review.output is None
+          and before == {path.name: sha256(path.read_bytes()).hexdigest() for path in (source, recording)})
 
 
 def _native_page_context_checks(wx, app, frame, language, root, check):
@@ -1207,7 +1380,8 @@ def run(args, result):
     from carr_library.ui import studio_dialog_language, translation_dialog, translation_labels
     from carr_library.ui import engine_settings, engine_settings_labels, transcription_dialog
     from carr_library.ui import search_panel, search_model, search_labels, search_result_notices, federated_search
-    from carr_library.ui import voice_profiles as voice_profiles_module, voice_profile_labels
+    from carr_library.ui import voice_profiles as voice_profiles_module, voice_profile_labels, voice_corpus_dialog
+    from carr_library.audio import voiceworkshop_review
     from carr_library.audio import voice_profiles as voice_store, player as audio_player
     from carr_library.ui._vendor.wx_grid import grid
     from carr_library.search import federated
@@ -1221,7 +1395,8 @@ def run(args, result):
                engine_settings_labels, transcription_dialog, search_panel, search_model, search_labels,
                search_result_notices, federated_search, grid, federated, voice_profiles_module,
                voice_profile_labels, voice_store, audio_player, page_context_dialog,
-               context_module, anchors_module, desktop_app, paged_search_panel, search_paging, scope_bindings)
+               context_module, anchors_module, desktop_app, paged_search_panel, search_paging, scope_bindings,
+               voice_corpus_dialog, voiceworkshop_review)
     result.update(source_commit=actual, python=sys.version, platform=platform.platform(),
                   wx_version=wx.version(), module_files={}, native_scenarios=[
                       'citation', 'translation', 'engine', 'search_grid', 'search_center', 'voice',
@@ -1245,6 +1420,22 @@ def run(args, result):
         if raw != committed:
             raise RuntimeError('An imported application file differs from its committed bytes.')
         result['module_files'][relative] = sha256(raw).hexdigest()
+
+    provider_path = Path(__file__).resolve().parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+    for path in (Path(__file__).resolve(), provider_path):
+        relative = path.relative_to(project).as_posix()
+        committed = subprocess.check_output(['git', '-C', str(project), 'show',
+                                            actual + ':carr-library/' + relative])
+        if path.read_bytes() != committed:
+            raise RuntimeError('A native accessibility probe differs from its committed bytes.')
+        result.setdefault('helper_files', {})[relative] = sha256(committed).hexdigest()
+    provider = runpy.run_path(str(provider_path))
+    observations = result.setdefault('provider_observations', [])
+    if args.voice_only:
+        result['native_scenarios'] = ['voice', 'voice_corpus']
+        result['domain_inputs'] = {
+            'voice': 'Existing synthetic typed ReferenceReview and busy-state projection; no inference or playback.',
+            'voice_corpus': 'Actual VoiceWorkshopReview over generated silent PCM; no listening, approval or export.'}
 
     def check(identity, condition):
         result['checks'].append({'check': identity, 'status': 'PASS' if condition else 'FAIL'})
@@ -1289,6 +1480,11 @@ def run(args, result):
             parent = wx.Panel(frame)
             citation = None
             try:
+                if args.voice_only:
+                    _native_voice_checks(wx, app, frame, language, root, check, provider, observations)
+                    if language == 'en':
+                        _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations)
+                    continue
                 citation = citation_styles_dialog.create_citation_styles_dialog(parent,
                     SimpleNamespace(library=frame.library, workspace='synthetic-library'),
                     selected_identity='synthetic-reference', executor=NoExecutor())
@@ -1378,7 +1574,7 @@ def run(args, result):
                 _native_engine_checks(wx, app, frame, language, root, check)
                 _native_search_grid_checks(wx, app, frame, language, root, check)
                 _native_federated_checks(wx, app, frame, language, root, check)
-                _native_voice_checks(wx, app, frame, language, root, check)
+                _native_voice_checks(wx, app, frame, language, root, check, provider, observations)
                 _native_page_context_checks(wx, app, frame, language, root, check)
                 _native_desktop_search_checks(wx, app, frame, language, root, check)
                 _native_paged_search_checks(wx, app, frame, language, root, check)
@@ -1387,6 +1583,12 @@ def run(args, result):
                     citation.Destroy()
                 frame.Destroy()
                 app.Yield()
+    expected = ([('busy-voice-reference', 'en'), ('voice-corpus-review', 'en'),
+                 ('busy-voice-reference', 'uk')] if args.voice_only else
+                [('busy-voice-reference', 'en'), ('busy-voice-reference', 'uk')])
+    check('native_provider_inventory_complete',
+          [(row.get('scenario'), row.get('ui_language')) for row in observations] == expected
+          and all(row.get('status') == 'PASS' for row in observations))
     if not result['checks'] or any(item['status'] != 'PASS' for item in result['checks']):
         raise AssertionError('At least one native check failed, including callbacks handled by the UI.')
     identities = [item['check'] for item in result['checks']]
@@ -1400,17 +1602,20 @@ def main():
     parser.add_argument('--expected-source-root', required=True)
     parser.add_argument('--expected-source-commit', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--voice-only', action='store_true',
+                        help='Only the source-bound voice-reference and corpus accessibility scenarios.')
     args = parser.parse_args()
     result = {'schema': 'resonance-dialog-locale-smoke/1', 'status': 'FAIL', 'checks': [],
               'boundaries': {'wx': 'real native Windows controls',
                              'domain': 'synthetic inputs and retained-text local search; no inference, provider request or citation render',
-                             'automated_input': 'native command events and programmatic focus; no physical keyboard',
+                             'automated_input': 'native command events, native Tab and Escape for voice accessibility; no physical keyboard',
                              'nvda': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
                              'installed_package': 'NOT_RUN', 'model_quality': 'NOT_RUN'}}
     try:
         run(args, result)
     except Exception as error:
-        result['error'] = {'type': type(error).__name__, 'message': str(error)}
+        result['error'] = {'type': type(error).__name__, 'message': str(error),
+                           'notes': list(getattr(error, '__notes__', ()))}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'status': result['status'], 'checks': len(result['checks']),

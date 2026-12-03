@@ -188,7 +188,7 @@ def show_voice_corpus_review(studio, review):
         layout.Add(control, proportion, wx.EXPAND | wx.ALL, 5)
         return control
 
-    position = field('Candidate number, session and review state', style=wx.TE_READONLY)
+    position = field('Candidate number, session and review state', style=wx.TE_READONLY | wx.TE_MULTILINE)
     speaker = field('Reviewed speaker label')
     speaker.SetMaxLength(256)
     language = field('Transcript language code, for example uk or en')
@@ -205,7 +205,7 @@ def show_voice_corpus_review(studio, review):
         flags[key] = wx.CheckBox(dialog, label=label)
         flags[key].SetName(label)
         layout.Add(flags[key], 0, wx.ALL, 5)
-    status = field('Voice corpus review status', style=wx.TE_READONLY)
+    status = field('Voice corpus review status', style=wx.TE_READONLY | wx.TE_MULTILINE)
 
     def form():
         return {'speaker': speaker.GetValue(), 'transcript': transcript.GetValue(), 'language_id': language.GetValue(),

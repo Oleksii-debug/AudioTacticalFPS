@@ -246,3 +246,65 @@ def test_native_probe_rejects_unhandled_or_refused_action_and_stops_late_callbac
             probe = _probe('windows_publication_smoke.py')
             probe.drive_metadata(harness.wx, harness.show, harness.frame, 'epub', lambda x: None)
     harness.replay_late_callbacks()
+
+
+def _provider_observations():
+    """Synthetic response contracts; no Windows provider or keyboard is executed."""
+    import os
+    path = Path(__file__).with_name('probe_catalog_quality_providers.py')
+    spec = spec_from_file_location('native_provider_observation_contract', path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    target = dict(control='outputs', hwnd=43210, app_pid=os.getpid(), dialog_hwnd=43100,
+                  expected_wx_name='Outputs accepted after receipt and byte verification',
+                  expected_native_name='Verified outputs')
+    child_pid = os.getpid() + 10000
+    response = dict(client_pid=child_pid, initialization_errors={}, rows=[dict(target,
+        uia=dict(result='OBSERVED', name='Verified outputs', enabled=True,
+                 role=50008, focusable=True, has_focus=True),
+        msaa=dict(result='OBSERVED', name='Verified outputs', role=33, state=0x100004))])
+    return module, [target], child_pid, response
+
+
+def test_native_provider_contract_accepts_static_caption_instead_of_wx_name():
+    module, targets, child_pid, response = _provider_observations()
+    module.require_provider_observations(response, targets, child_pid)
+    response['rows'][0]['msaa']['name'] = targets[0]['expected_wx_name']
+    with pytest.raises(AssertionError, match='caption'):
+        module.require_provider_observations(response, targets, child_pid)
+
+
+@pytest.mark.parametrize('fault', (
+    'initialization', 'uia_error', 'msaa_error', 'other_pid', 'other_hwnd',
+    'other_caption', 'missing_target', 'extra_target', 'disabled_uia',
+    'disabled_msaa', 'untyped_state', 'forged_expected_caption',
+))
+def test_native_provider_contract_rejects_diagnostic_or_unbound_observation(fault):
+    from copy import deepcopy
+    module, targets, child_pid, response = _provider_observations()
+    row = response['rows'][0]
+    if fault == 'initialization':
+        response['initialization_errors']['msaa'] = 'Synthetic provider initialization error'
+    elif fault in ('uia_error', 'msaa_error'):
+        row[fault.split('_')[0]] = dict(result='ERROR', error='Synthetic provider read error')
+    elif fault == 'other_pid':
+        response['client_pid'] += 1
+    elif fault == 'other_hwnd':
+        row['hwnd'] += 1
+    elif fault == 'other_caption':
+        row['uia']['name'] = 'Unrelated native control'
+    elif fault == 'missing_target':
+        response['rows'].clear()
+    elif fault == 'extra_target':
+        response['rows'].append(deepcopy(row))
+    elif fault == 'disabled_uia':
+        row['uia']['enabled'] = False
+    elif fault == 'disabled_msaa':
+        row['msaa']['state'] |= 1
+    elif fault == 'untyped_state':
+        row['msaa']['state'] = str(row['msaa']['state'])
+    else:
+        row['expected_native_name'] = 'Forged caption'
+        row['uia']['name'] = row['msaa']['name'] = 'Forged caption'
+    with pytest.raises(AssertionError):
+        module.require_provider_observations(response, targets, child_pid)

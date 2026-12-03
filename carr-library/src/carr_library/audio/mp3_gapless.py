@@ -1,10 +1,12 @@
-"""Repair the split encoder-delay tag in newly encoded local FFmpeg MP3s.
+"""Repair proven gapless tag defects in newly encoded local FFmpeg MP3s.
 
-FFmpeg 9.1 splits libmp3lame's 1105 initial samples across two 576-sample
-packets. Its MP3 muxer retains only the first packet's skip count, writing a
-47-sample LAME delay instead of 576. The encoded audio and terminal padding
-are correct; only the first-frame delay and its tag CRC need correction.
-This helper is for private encoder outputs, never imported audio or masters.
+FFmpeg 9.1 can split libmp3lame's initial skip across low-rate packets and
+retain only the first packet's skip count, writing delay 47 instead of 576.
+Older muxers replace trailing padding with the last packet's discard count,
+losing 1..46 samples when padding spans two packets. An exact caller-owned
+PCM geometry permits correction of that capped tag, never arbitrary audio.
+This helper changes only the first-frame delay/padding fields and tag CRC
+in private encoder outputs, never imported audio or masters.
 """
 from __future__ import annotations
 
@@ -58,15 +60,20 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
     if (header >> 21 != 0x7ff or version == 1 or layer != 1
             or bitrate in (0, 15) or frequency == 3):
         raise ValueError(error)
-    if version == 3:
-        return None  # MPEG-1's 1152-sample first packet retains the full delay.
+    exact_geometry = (type(expected_rate) is int and expected_rate > 0
+        and type(expected_channels) is int and expected_channels in (1, 2)
+        and type(expected_frames) is int and expected_frames > 0)
+    if version == 3 and not exact_geometry:
+        return None  # MPEG-1 needs no initial-delay repair.
     if not header & 0x10000:
         raise ValueError(error)
-    rate = (44100, 48000, 32000)[frequency] // (2 if version == 2 else 4)
+    samples_per_frame = 1152 if version == 3 else 576
+    rate = (44100, 48000, 32000)[frequency] // (1 if version == 3 else 2 if version == 2 else 4)
     channels = 1 if mode == 3 else 2
-    kbps = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)[bitrate]
-    frame_size = 72000 * kbps // rate + ((header >> 9) & 1)
-    xing = 4 + (9 if channels == 1 else 17)
+    bitrates = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+                if version == 3 else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))
+    frame_size = (144000 if version == 3 else 72000) * bitrates[bitrate] // rate + ((header >> 9) & 1)
+    xing = 4 + ((17 if channels == 1 else 32) if version == 3 else (9 if channels == 1 else 17))
     if xing + 156 > frame_size or start + frame_size > total:
         raise ValueError(error)
     stream.seek(start)
@@ -78,11 +85,14 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
     packed_offset, crc_offset = xing + 141, xing + 154
     packed = int.from_bytes(frame[packed_offset:packed_offset + 3], 'big')
     delay, padding = packed >> 12, packed & 4095
-    if delay != 47:
-        return None  # Preserve older/corrected encoders byte for byte.
+    split_delay = version != 3 and delay == 47
+    capped_padding = (exact_geometry and delay == 576
+                      and padding == samples_per_frame + 529)
+    if not split_delay and not capped_padding:
+        return None  # Preserve unrecognized or already-correct encoders.
     count = int.from_bytes(frame[xing + 8:xing + 12], 'big')
     declared_bytes = int.from_bytes(frame[xing + 12:xing + 16], 'big')
-    corrected_frames = count * 576 - 576 - padding
+    corrected_frames = count * samples_per_frame - 576 - padding
     if (declared_bytes != total - start or declared_bytes <= frame_size or count == 0
             or corrected_frames <= 0
             or (expected_rate is not None and rate != expected_rate)
@@ -90,6 +100,19 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
             or (expected_frames is not None and not 0 <= corrected_frames - expected_frames <= 46)
             or int.from_bytes(frame[crc_offset:crc_offset + 2], 'big') != _tag_crc(frame, crc_offset)):
         raise ValueError(error)
+    if capped_padding:
+        excess = corrected_frames - expected_frames
+        if excess == 0:
+            return None
+        if version != 3 and expected_frames < 47:
+            # Three-packet legacy streams overlap initial skip and tail
+            # discard. Old decoders reset the pending 529-sample skip when
+            # the second packet receives tail side data. Preserve the
+            # established 0..46 extra-sample contract byte for byte here.
+            return None
+        # The validated 1..46 excess is precisely the discard count lost from
+        # the penultimate packet. No PCM or encoded audio packet is changed.
+        padding += excess
     repaired = bytearray(frame)
     repaired[packed_offset:packed_offset + 3] = ((576 << 12) | padding).to_bytes(3, 'big')
     repaired[crc_offset:crc_offset + 2] = _tag_crc(repaired, crc_offset).to_bytes(2, 'big')
@@ -98,7 +121,7 @@ def _correction(stream, total, *, expected_rate, expected_channels, expected_fra
 
 def correct_ffmpeg_mp3_delay(path, *, expected_rate=None, expected_channels=None,
                              expected_frames=None, check=lambda: None):
-    """Correct only the proven low-rate tag shape, before output publication.
+    """Correct only proven encoder tag shapes, before output publication.
 
 The caller owns this new staging file. Keep byte-preserving no-op paths and
 validate one retained writable descriptor before touching the two fields.
@@ -141,7 +164,7 @@ validate one retained writable descriptor before touching the two fields.
                     or stream_change_time(stream) != change_time
                     or file_identity(selected) != expected_identity):
                 raise RuntimeError('The encoded MP3 changed before its gapless correction.')
-            # Keep terminal padding, metadata, audio packets and file size intact.
+            # Keep metadata, audio packets and file size intact.
             for offset, length in ((packed_offset, 3), (crc_offset, 2)):
                 stream.seek(start + offset)
                 if stream.write(repaired[offset:offset + length]) != length:

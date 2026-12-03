@@ -252,7 +252,8 @@ class TranscriptionDialog:
         def text(label, *, value='', readonly=False):
             label = self._t(label)
             content.Add(wx.StaticText(body, label=label), 0, wx.ALL, 4)
-            control = wx.TextCtrl(body, value=value, style=wx.TE_READONLY if readonly else 0)
+            control = wx.TextCtrl(body, value=value,
+                                  style=(wx.TE_READONLY | wx.TE_MULTILINE) if readonly else 0)
             control.SetName(accessible_caption(label))
             content.Add(control, 0, wx.EXPAND | wx.ALL, 4)
             return control
@@ -270,6 +271,8 @@ class TranscriptionDialog:
             self.buttons[name] = button
             row.Add(button, 0, wx.ALL, 3)
         content.Add(row, 0, wx.EXPAND)
+        content.Add(wx.StaticText(body, label=self._t(
+            'Selected sources; prepared jobs show retained relative input names')), 0, wx.ALL, 4)
         self.source_list = wx.ListBox(body, style=wx.LB_SINGLE, size=(-1, 90))
         self.source_list.SetName(self._t('Selected sources; prepared jobs show retained relative input names'))
         content.Add(self.source_list, 0, wx.EXPAND | wx.ALL, 4)
@@ -303,13 +306,13 @@ class TranscriptionDialog:
         content.Add(boolean_grid, 0, wx.EXPAND | wx.ALL, 4)
         body.SetSizer(content)
         layout.Add(body, 1, wx.EXPAND | wx.ALL, 4)
+        layout.Add(wx.StaticText(dialog, label=self._t('Saved jobs; review their frozen settings before starting')), 0, wx.ALL, 3)
         self.jobs_list = wx.ListBox(dialog, style=wx.LB_SINGLE, size=(-1, 70))
         self.jobs_list.SetName(self._t('Saved local transcription jobs'))
-        layout.Add(wx.StaticText(dialog, label=self._t('Saved jobs; review their frozen settings before starting')), 0, wx.ALL, 3)
         layout.Add(self.jobs_list, 0, wx.EXPAND | wx.ALL, 3)
+        layout.Add(wx.StaticText(dialog, label=self._t('Verified outputs')), 0, wx.ALL, 3)
         self.outputs = wx.ListBox(dialog, style=wx.LB_SINGLE, size=(-1, 75))
         self.outputs.SetName(self._t('Outputs accepted after receipt and byte verification'))
-        layout.Add(wx.StaticText(dialog, label=self._t('Verified outputs')), 0, wx.ALL, 3)
         layout.Add(self.outputs, 0, wx.EXPAND | wx.ALL, 3)
         status_label = self._t('Transcription operation status and measured progress')
         layout.Add(wx.StaticText(dialog, label=status_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 4)

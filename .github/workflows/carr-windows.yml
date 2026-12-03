@@ -28,7 +28,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 180
+    timeout-minutes: 240
     defaults:
       run:
         shell: pwsh
@@ -337,6 +337,24 @@ jobs:
               & $env:CARR_PYTHON -B -X utf8 tests/ui/native_res11_exact_edition_smoke.py --language $language --timeout 90 2>&1 | Tee-Object "ci-results/source-exact-edition-$language.txt"
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
+          } finally {
+            if ($null -eq $priorSourcePath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
+            else { $env:PYTHONPATH = $priorSourcePath }
+          }
+
+      - name: Exercise source voice review keyboard and native accessibility
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:CARR_PYTHON -B -X utf8 scripts/ci_check.py tests/ui/test_audio_native_probe_policy.py 2>&1 | Tee-Object 'ci-results/native-provider-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (git rev-parse HEAD).Trim()
+          $sourceRoot = (Resolve-Path 'src').Path
+          $priorSourcePath = [Environment]::GetEnvironmentVariable('PYTHONPATH', 'Process')
+          try {
+            $env:PYTHONPATH = $sourceRoot + [IO.Path]::PathSeparator + (Get-Location).Path
+            & $env:CARR_PYTHON -B -X utf8 scripts/windows_dialog_locale_smoke.py --voice-only --expected-source-root $sourceRoot --expected-source-commit $source --output ci-results/source-voice-accessibility.json 2>&1 | Tee-Object 'ci-results/source-voice-accessibility.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             if ($null -eq $priorSourcePath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }
             else { $env:PYTHONPATH = $priorSourcePath }
@@ -894,7 +912,7 @@ jobs:
           Get-Content (Join-Path $launcherOutput 'windows-probe.json')
 
       - name: Build, install and exercise the complete bundle with runtime egress blocked
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           . ./scripts/ci_windows_full_bundle.ps1
 
