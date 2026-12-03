@@ -1,0 +1,167 @@
+test_active_current_thread_profiler_is_not_replaced (__main__.ThreadExecution.test_active_current_thread_profiler_is_not_replaced) ... ok
+test_active_future_thread_profiler_is_not_replaced (__main__.ThreadExecution.test_active_future_thread_profiler_is_not_replaced) ... ok
+test_context_exception_restores_both_hooks_for_the_next_actual_thread (__main__.ThreadExecution.test_context_exception_restores_both_hooks_for_the_next_actual_thread) ... ok
+test_corrected_profile_observes_original_thread_call_and_return (__main__.ThreadExecution.test_corrected_profile_observes_original_thread_call_and_return) ... ok
+test_original_main_thread_only_profile_misses_real_dispatch (__main__.ThreadExecution.test_original_main_thread_only_profile_misses_real_dispatch) ... ok
+test_original_thread_exception_and_hook_restoration_remain (__main__.ThreadExecution.test_original_thread_exception_and_hook_restoration_remain) ... ok
+test_actual_live_cancellation_preserves_original_failure_and_cleanup (__main__.OriginalOwnedChild.test_actual_live_cancellation_preserves_original_failure_and_cleanup) ... ok
+test_actual_nonzero_status_remains_original_engine_failure (__main__.OriginalOwnedChild.test_actual_nonzero_status_remains_original_engine_failure) ... ok
+test_actual_original_path_executable_is_observed_after_owned_cleanup (__main__.OriginalOwnedChild.test_actual_original_path_executable_is_observed_after_owned_cleanup) ... ok
+test_actual_unicode_stdin_bytes_and_original_stream_lifetime_are_preserved (__main__.OriginalOwnedChild.test_actual_unicode_stdin_bytes_and_original_stream_lifetime_are_preserved) ... ok
+test_original_string_executable_still_has_one_observation (__main__.OriginalOwnedChild.test_original_string_executable_still_has_one_observation) ... ok
+test_unrelated_original_child_does_not_borrow_worker_authority (__main__.OriginalOwnedChild.test_unrelated_original_child_does_not_borrow_worker_authority) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.616s
+
+OK
+{
+  "errors": 0,
+  "failures": 0,
+  "model_acquisition": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "music_quality": "NOT_ATTESTED",
+  "original_thread_source": "574a94c1e9882d9490409a3e7ac43c4228b48585",
+  "owned_children": [
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 3160,
+      "actual_returncode": 1,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": true,
+      "input_executable_type": "WindowsPath",
+      "original_exception": "InterruptedError",
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 1,
+      "stdin_sha256": "97e57ad3a2b6830e5d1036b4c462e3e326838acc7c9bf670de712ecdb2155bd8"
+    },
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 1824,
+      "actual_returncode": 7,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": false,
+      "input_executable_type": "WindowsPath",
+      "original_exception": "EngineUnavailable",
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 1,
+      "stdin_sha256": "ffeb25bfb8d7cc117fedfe87200900fe40af84f1082ea794f3a45eecfa0b1647"
+    },
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 5212,
+      "actual_returncode": 0,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": false,
+      "input_executable_type": "WindowsPath",
+      "original_exception": null,
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 1,
+      "stdin_sha256": "6ec2782bb39b1fb6db968f67e8a0e4234e597280edcfce61cb9a159f9a66f83a"
+    },
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 7264,
+      "actual_returncode": 0,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": false,
+      "input_executable_type": "WindowsPath",
+      "original_exception": null,
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 1,
+      "stdin_sha256": "b4a380a2911eb72931b2c3d1e00dac42b0ab349a7559ef3a67c2da8dea895a2d"
+    },
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 7244,
+      "actual_returncode": 0,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": false,
+      "input_executable_type": "str",
+      "original_exception": null,
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 1,
+      "stdin_sha256": "7a9b786e5405d5350fa3823688e34f12fbe346408df7c05fe0e18c0d949dbd60"
+    },
+    {
+      "actual_owner": "carr_library.audio.windows_job.JobProcess",
+      "actual_pid": 4220,
+      "actual_returncode": 0,
+      "actual_stderr_sha256": "7aae2faffe027b5ece95ea0bd413995fe80d20e3e5296264d99b71e88059f0e1",
+      "cancelled_while_live": false,
+      "input_executable_type": "WindowsPath",
+      "original_exception": null,
+      "original_family_quiescent": true,
+      "original_streams_closed": true,
+      "selected_observations": 0,
+      "stdin_sha256": "ab8ee9e85998d5f08591317eceafdedb4a8ed2b64f3093a591f1222bef1d97c4"
+    }
+  ],
+  "prior_full_observation": {
+    "job": 144608518947,
+    "run": 47205531805,
+    "status": "FAIL"
+  },
+  "product_sha": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "schema": "resonance-acestep-model-free-observer-execution/1",
+  "skipped": 0,
+  "source_files": {
+    "audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "audio/engines.py": "a38d198d7ff10a3e634f375eab0cac2473bcb174",
+    "audio/music.py": "496b1c9e248684cccdb6005349bb46be7578bdb7",
+    "audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "source_unchanged": true,
+  "status": "PASS",
+  "tests_run": 12,
+  "thread_dispatch": [
+    {
+      "actual_name": "service-generate",
+      "actual_service_thread": 3216,
+      "future_thread_profile": true,
+      "main_thread": 1552,
+      "observed_events": [
+        "call",
+        "return"
+      ],
+      "original_exception_preserved": null,
+      "original_result_preserved": true,
+      "original_thread_source": "574a94c1e9882d9490409a3e7ac43c4228b48585",
+      "profile_hooks_restored": true,
+      "thread_finished": true
+    },
+    {
+      "actual_name": "service-generate",
+      "actual_service_thread": 5720,
+      "future_thread_profile": false,
+      "main_thread": 1552,
+      "observed_events": [],
+      "original_exception_preserved": null,
+      "original_result_preserved": true,
+      "original_thread_source": "574a94c1e9882d9490409a3e7ac43c4228b48585",
+      "profile_hooks_restored": true,
+      "thread_finished": true
+    },
+    {
+      "actual_name": "service-generate",
+      "actual_service_thread": 1336,
+      "future_thread_profile": true,
+      "main_thread": 1552,
+      "observed_events": [
+        "call",
+        "return"
+      ],
+      "original_exception_preserved": true,
+      "original_result_preserved": false,
+      "original_thread_source": "574a94c1e9882d9490409a3e7ac43c4228b48585",
+      "profile_hooks_restored": true,
+      "thread_finished": true
+    }
+  ]
+}
