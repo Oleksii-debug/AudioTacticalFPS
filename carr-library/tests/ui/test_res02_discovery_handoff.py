@@ -23,6 +23,9 @@ class Choice:
     def SetSelection(self, selection):
         self.selection = selection
 
+    def GetSelection(self):
+        return self.selection
+
 
 @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
 def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
@@ -59,6 +62,8 @@ def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
     reader.future = reader.session = reader.media_request = None
     reader.player = SimpleNamespace(native=object(), stop=lambda: None)
     reader.voice, reader.device = Choice(), Choice()
+    reader.language = SimpleNamespace(GetValue=lambda: 'en')
+    reader.language_voices = ()
     reader.voice_rows, reader.device_ids = [previous], [None]
     reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
     messages = []

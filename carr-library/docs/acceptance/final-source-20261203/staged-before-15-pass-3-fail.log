@@ -1,0 +1,167 @@
+RUN: required suite: tests/packaging/test_res14_staged_wheel_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency] PASSED [  5%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad1-unsatisfied Windows dependency] PASSED [ 11%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad2-unsatisfied Windows dependency] PASSED [ 16%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad3-unsatisfied Windows dependency] PASSED [ 22%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad4-wheel name and metadata differ] PASSED [ 27%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad5-wheel name and metadata differ] PASSED [ 33%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad0-production entrypoint] PASSED [ 38%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad1-unsatisfied Windows dependency] PASSED [ 44%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad2-wheel name and metadata differ] PASSED [ 50%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad3-wheel name and metadata differ] PASSED [ 55%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_source_receipt_does_not_replace_staged_dependency_preflight PASSED [ 61%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_admitted_valid_dependency_and_windows_marker FAILED [ 66%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_late_application_replacement_after_admission_rejected PASSED [ 72%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_archive_replacement_after_initial_digest[changed synthetic runtime!] PASSED [ 77%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_archive_replacement_after_initial_digest[other runtime content] PASSED [ 83%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes FAILED [ 88%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_read_budget PASSED [ 94%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_valid_runtime_and_bundle_manifest FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_admitted_valid_dependency_and_windows_marker _______________
+
+layout = (<module 'res14_builder' from '/workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library/packaging/build_win...d_valid_dependency0/windows.lock'), PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_admitted_valid_dependency0/Поставка'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4d5f565090>
+
+    def test_admitted_valid_dependency_and_windows_marker(layout, monkeypatch):
+        mod, dep, app, lock, output = layout
+        admitted = wheel('fixture', requires=('missing==1.0; sys_platform == "linux"',))
+        lock.write_text(f'fixture==1.0 --hash=sha256:{digest(admitted)}\n', encoding='utf-8')
+        swap_on_hash(monkeypatch, mod, dep, admitted)
+>       result = build(layout)
+                 ^^^^^^^^^^^^^
+
+tests/packaging/test_res14_staged_wheel_runtime.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_res14_staged_wheel_runtime.py:60: in build
+    return mod.build_bundle(app, dep.parent, lock, output, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:867: in build_bundle
+    shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:47: in regular
+    info = path.lstat()
+           ^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:437: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_admitted_valid_dependency0/fixture/packaging/SetupLocalNative.cmd')
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_admitted_valid_dependency0/fixture/packaging/SetupLocalNative.cmd'
+
+/usr/lib/python3.13/pathlib/_local.py:517: FileNotFoundError
+_________________ test_runtime_provenance_exact_admitted_bytes _________________
+
+layout = (<module 'res14_builder' from '/workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library/packaging/build_win..._provenance_exact_0/windows.lock'), PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_runtime_provenance_exact_0/Поставка'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4d606657b0>
+
+    def test_runtime_provenance_exact_admitted_bytes(layout, monkeypatch):
+        mod, dep, app, lock, output = layout
+        runtime, provenance, original = runtime_fixture(layout)
+        real = mod.sha256
+    
+        def hashing(path):
+            observed = real(path)
+            if path == runtime:
+                provenance.write_bytes(b'{"download":{"sha256":"changed"}}\n')
+            return observed
+    
+        monkeypatch.setattr(mod, 'sha256', hashing)
+>       build(layout, python_archive=runtime)
+
+tests/packaging/test_res14_staged_wheel_runtime.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_res14_staged_wheel_runtime.py:60: in build
+    return mod.build_bundle(app, dep.parent, lock, output, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:867: in build_bundle
+    shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:47: in regular
+    info = path.lstat()
+           ^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:437: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_runtime_provenance_exact_0/fixture/packaging/SetupLocalNative.cmd')
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_runtime_provenance_exact_0/fixture/packaging/SetupLocalNative.cmd'
+
+/usr/lib/python3.13/pathlib/_local.py:517: FileNotFoundError
+____________________ test_valid_runtime_and_bundle_manifest ____________________
+
+layout = (<module 'res14_builder' from '/workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library/packaging/build_win...untime_and_bundle_0/windows.lock'), PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_valid_runtime_and_bundle_0/Поставка'))
+
+    def test_valid_runtime_and_bundle_manifest(layout):
+        mod, dep, app, lock, output = layout
+        runtime, provenance, original = runtime_fixture(layout)
+>       build(layout, python_archive=runtime)
+
+tests/packaging/test_res14_staged_wheel_runtime.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/packaging/test_res14_staged_wheel_runtime.py:60: in build
+    return mod.build_bundle(app, dep.parent, lock, output, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:867: in build_bundle
+    shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+packaging/build_windows_bundle.py:47: in regular
+    info = path.lstat()
+           ^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:437: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/carr-ci-z53jxbjf/pytest/test_valid_runtime_and_bundle_0/fixture/packaging/SetupLocalNative.cmd')
+
+    def stat(self, *, follow_symlinks=True):
+        """
+        Return the result of the stat() system call on this path, like
+        os.stat() does.
+        """
+>       return os.stat(self, follow_symlinks=follow_symlinks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_valid_runtime_and_bundle_0/fixture/packaging/SetupLocalNative.cmd'
+
+/usr/lib/python3.13/pathlib/_local.py:517: FileNotFoundError
+------------- generated xml file: /tmp/carr-ci-z53jxbjf/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency]
+0.00s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes
+0.00s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_archive_replacement_after_initial_digest[changed synthetic runtime!]
+0.00s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_valid_runtime_and_bundle_manifest
+0.00s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency]
+=========================== short test summary info ============================
+FAILED tests/packaging/test_res14_staged_wheel_runtime.py::test_admitted_valid_dependency_and_windows_marker - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_admitted_valid_dependency0/fixture/packaging/SetupLocalNative.cmd'
+FAILED tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_runtime_provenance_exact_0/fixture/packaging/SetupLocalNative.cmd'
+FAILED tests/packaging/test_res14_staged_wheel_runtime.py::test_valid_runtime_and_bundle_manifest - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-z53jxbjf/pytest/test_valid_runtime_and_bundle_0/fixture/packaging/SetupLocalNative.cmd'
+========================= 3 failed, 15 passed in 0.30s =========================
+FAIL: tests/packaging/test_res14_staged_wheel_runtime.py: junit_passed=15, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.50
+Required suites complete: 1; passed=0; failed=1

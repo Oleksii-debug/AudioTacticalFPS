@@ -1,0 +1,37 @@
+RUN: required suite: tests/packaging/test_res14_staged_wheel_runtime.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency] PASSED [  5%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad1-unsatisfied Windows dependency] PASSED [ 11%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad2-unsatisfied Windows dependency] PASSED [ 16%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad3-unsatisfied Windows dependency] PASSED [ 22%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad4-wheel name and metadata differ] PASSED [ 27%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad5-wheel name and metadata differ] PASSED [ 33%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad0-production entrypoint] PASSED [ 38%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad1-unsatisfied Windows dependency] PASSED [ 44%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad2-wheel name and metadata differ] PASSED [ 50%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_application_metadata_and_entrypoint_from_staged_wheel[bad3-wheel name and metadata differ] PASSED [ 55%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_source_receipt_does_not_replace_staged_dependency_preflight PASSED [ 61%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_admitted_valid_dependency_and_windows_marker PASSED [ 66%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_late_application_replacement_after_admission_rejected PASSED [ 72%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_archive_replacement_after_initial_digest[changed synthetic runtime!] PASSED [ 77%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_archive_replacement_after_initial_digest[other runtime content] PASSED [ 83%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes PASSED [ 88%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_read_budget PASSED [ 94%]
+tests/packaging/test_res14_staged_wheel_runtime.py::test_valid_runtime_and_bundle_manifest PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-d475o3y1/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/packaging/test_res14_staged_wheel_runtime.py::test_approved_dependency_metadata_not_earlier_path_version[bad0-unsatisfied Windows dependency]
+0.01s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes
+0.01s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_valid_runtime_and_bundle_manifest
+0.01s setup    tests/packaging/test_res14_staged_wheel_runtime.py::test_runtime_provenance_exact_admitted_bytes
+0.01s call     tests/packaging/test_res14_staged_wheel_runtime.py::test_admitted_valid_dependency_and_windows_marker
+============================== 18 passed in 0.15s ==============================
+PASS: tests/packaging/test_res14_staged_wheel_runtime.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39
+Required suites complete: 1; passed=1; failed=0

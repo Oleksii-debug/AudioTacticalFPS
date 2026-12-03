@@ -1,0 +1,1108 @@
+RUN: required suite: tests/reader/test_voice_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/reader/test_voice_preferences.py::test_reopen_retains_exact_requested_locale_routes_and_never_chooses_a_substitute PASSED [  6%]
+tests/reader/test_voice_preferences.py::test_saved_automatic_routes_require_the_exact_currently_advertised_locale PASSED [ 12%]
+tests/reader/test_voice_preferences.py::test_concurrent_window_cannot_replace_newer_choices_or_invalid_retained_state PASSED [ 18%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[not-voice-id] PASSED [ 25%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[control-character] PASSED [ 31%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[empty-language] PASSED [ 37%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[duplicate-language] PASSED [ 43%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[invalid-route] PASSED [ 50%]
+tests/reader/test_voice_preferences.py::test_invalid_saved_choices_are_not_admitted[partial-empty] PASSED [ 56%]
+tests/reader/test_voice_preferences.py::test_hash_bound_file_cannot_be_replaced_by_a_link PASSED [ 62%]
+tests/reader/test_voice_preferences.py::test_exact_committed_preferences_survive_sync_warning PASSED [ 68%]
+tests/reader/test_voice_preferences.py::test_complete_backup_restores_preferences_as_passive_exact_bytes PASSED [ 75%]
+tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[schema-True] PASSED [ 81%]
+tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[schema-2] PASSED [ 87%]
+tests/reader/test_voice_preferences.py::test_unknown_or_ambiguous_backup_schema_is_rejected[command-run] PASSED [ 93%]
+tests/reader/test_voice_preferences.py::test_saved_file_has_a_fixed_byte_budget PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/reader/test_voice_preferences.py: 135 warnings
+  /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library/src/carr_library/library_backup.py:321: DeprecationWarning: pathlib.PurePath.is_reserved() is deprecated and scheduled for removal in Python 3.15. Use os.path.isreserved() to detect reserved paths on Windows.
+    or any(part.rstrip(' .') != part or PureWindowsPath(part).is_reserved()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-id4w9pzs/junit.xml -
+============================= slowest 5 durations ==============================
+0.60s call     tests/reader/test_voice_preferences.py::test_complete_backup_restores_preferences_as_passive_exact_bytes
+0.05s call     tests/reader/test_voice_preferences.py::test_reopen_retains_exact_requested_locale_routes_and_never_chooses_a_substitute
+0.01s call     tests/reader/test_voice_preferences.py::test_concurrent_window_cannot_replace_newer_choices_or_invalid_retained_state
+0.01s call     tests/reader/test_voice_preferences.py::test_exact_committed_preferences_survive_sync_warning
+0.01s call     tests/reader/test_voice_preferences.py::test_hash_bound_file_cannot_be_replaced_by_a_link
+======================= 16 passed, 135 warnings in 0.88s =======================
+PASS: tests/reader/test_voice_preferences.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.18
+RUN: required suite: tests/ui/test_reader_voice_preferences.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_reader_voice_preferences.py::test_refresh_retains_the_current_explicit_voice_and_requested_locale PASSED [ 20%]
+tests/ui/test_reader_voice_preferences.py::test_explicit_prepare_remembers_choices_for_a_new_window_without_starting_it PASSED [ 40%]
+tests/ui/test_reader_voice_preferences.py::test_missing_saved_route_does_not_restore_only_part_of_the_old_configuration PASSED [ 60%]
+tests/ui/test_reader_voice_preferences.py::test_user_selecting_a_different_voice_gets_a_supported_language_without_changing_exact_compatible_locale PASSED [ 80%]
+tests/ui/test_reader_voice_preferences.py::test_stale_window_can_read_current_choice_without_overwriting_a_newer_preference PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-mgstuv52/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_reader_voice_preferences.py::test_stale_window_can_read_current_choice_without_overwriting_a_newer_preference
+0.01s call     tests/ui/test_reader_voice_preferences.py::test_explicit_prepare_remembers_choices_for_a_new_window_without_starting_it
+0.01s call     tests/ui/test_reader_voice_preferences.py::test_missing_saved_route_does_not_restore_only_part_of_the_old_configuration
+0.00s call     tests/ui/test_reader_voice_preferences.py::test_refresh_retains_the_current_explicit_voice_and_requested_locale
+0.00s setup    tests/ui/test_reader_voice_preferences.py::test_refresh_retains_the_current_explicit_voice_and_requested_locale
+============================== 5 passed in 0.27s ===============================
+PASS: tests/ui/test_reader_voice_preferences.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+RUN: required suite: tests/ui/test_live_reading_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[0-en] PASSED [  4%]
+tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[0-uk] PASSED [  9%]
+tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[2-en] PASSED [ 14%]
+tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[2-uk] PASSED [ 19%]
+tests/ui/test_live_reading_locale.py::test_status_preserves_unrecognized_diagnostic_without_formatting_it[en] PASSED [ 23%]
+tests/ui/test_live_reading_locale.py::test_status_preserves_unrecognized_diagnostic_without_formatting_it[uk] PASSED [ 28%]
+tests/ui/test_live_reading_locale.py::test_only_explicit_single_language_voice_choice_updates_language[None-en] PASSED [ 33%]
+tests/ui/test_live_reading_locale.py::test_only_explicit_single_language_voice_choice_updates_language[None-uk] PASSED [ 38%]
+tests/ui/test_live_reading_locale.py::test_only_explicit_single_language_voice_choice_updates_language[event1-en] PASSED [ 42%]
+tests/ui/test_live_reading_locale.py::test_only_explicit_single_language_voice_choice_updates_language[event1-uk] PASSED [ 47%]
+tests/ui/test_live_reading_locale.py::test_choice_preserves_compatible_locale_and_does_not_guess_multilingual_voice[en-GB-advertised0-en-GB] PASSED [ 52%]
+tests/ui/test_live_reading_locale.py::test_choice_preserves_compatible_locale_and_does_not_guess_multilingual_voice[uk-advertised1-uk] PASSED [ 57%]
+tests/ui/test_live_reading_locale.py::test_choice_preserves_compatible_locale_and_does_not_guess_multilingual_voice[uk-advertised2-uk] PASSED [ 61%]
+tests/ui/test_live_reading_locale.py::test_voice_event_cannot_change_active_reading_language[session] PASSED [ 66%]
+tests/ui/test_live_reading_locale.py::test_voice_event_cannot_change_active_reading_language[future] PASSED [ 71%]
+tests/ui/test_live_reading_locale.py::test_where_preserves_measured_coordinates_and_translates_only_state[en] PASSED [ 76%]
+tests/ui/test_live_reading_locale.py::test_where_preserves_measured_coordinates_and_translates_only_state[uk] PASSED [ 80%]
+tests/ui/test_live_reading_locale.py::test_nested_ui_locale_does_not_format_opaque_values_twice PASSED [ 85%]
+tests/ui/test_live_reading_locale.py::test_saved_voice_locale_and_routes_restore_in_uk_without_translating_opaque_values_or_starting PASSED [ 90%]
+tests/ui/test_live_reading_locale.py::test_invalid_retained_settings_are_visible_in_uk_and_remain_untouched PASSED [ 95%]
+tests/ui/test_live_reading_locale.py::test_uk_saved_choice_warning_preserves_newer_window_and_exact_current_language PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-pf9hy6dl/junit.xml -
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[0-en]
+0.01s call     tests/ui/test_live_reading_locale.py::test_uk_saved_choice_warning_preserves_newer_window_and_exact_current_language
+0.01s call     tests/ui/test_live_reading_locale.py::test_saved_voice_locale_and_routes_restore_in_uk_without_translating_opaque_values_or_starting
+0.00s call     tests/ui/test_live_reading_locale.py::test_real_form_preserves_source_and_has_unique_mnemonics[0-en]
+0.00s call     tests/ui/test_live_reading_locale.py::test_invalid_retained_settings_are_visible_in_uk_and_remain_untouched
+============================== 21 passed in 0.25s ==============================
+PASS: tests/ui/test_live_reading_locale.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/ui/test_live_reading.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 38 items
+
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\n-characters] PASSED [  2%]
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\n-utf16] PASSED [  5%]
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r-characters] PASSED [  7%]
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r-utf16] PASSED [ 10%]
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r\n-characters] PASSED [ 13%]
+tests/ui/test_live_reading.py::test_every_native_boundary_roundtrips_emoji_combining_text_and_line_endings[\r\n-utf16] PASSED [ 15%]
+tests/ui/test_live_reading.py::test_selected_visible_text_cannot_borrow_offsets_from_different_source PASSED [ 18%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes0] PASSED [ 21%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes1] PASSED [ 23%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes2] PASSED [ 26%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes3] PASSED [ 28%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes4] PASSED [ 31%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes5] PASSED [ 34%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes6] PASSED [ 36%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes7] PASSED [ 39%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes8] PASSED [ 42%]
+tests/ui/test_live_reading.py::test_invalid_input_is_rejected_before_native_or_worker_owners_are_created[changes9] PASSED [ 44%]
+tests/ui/test_live_reading.py::test_automatic_routes_use_their_own_voice_controls_and_require_current_catalog PASSED [ 47%]
+tests/ui/test_live_reading.py::test_close_waits_for_real_synthesis_worker_before_destroying_utterance PASSED [ 50%]
+tests/ui/test_live_reading.py::test_stop_refusal_preserves_pcm_until_actual_owner_release PASSED [ 52%]
+tests/ui/test_live_reading.py::test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor PASSED [ 55%]
+tests/ui/test_live_reading.py::test_failed_pause_does_not_lose_active_playback_completion_observer PASSED [ 57%]
+tests/ui/test_live_reading.py::test_resume_revalidates_source_on_each_side_of_saved_state_read[before] PASSED [ 60%]
+tests/ui/test_live_reading.py::test_resume_revalidates_source_on_each_side_of_saved_state_read[after] PASSED [ 63%]
+tests/ui/test_live_reading.py::test_guard_failure_before_show_releases_every_created_native_owner PASSED [ 65%]
+tests/ui/test_live_reading.py::test_replaced_valid_pcm_is_rejected_before_any_player_receives_it PASSED [ 68%]
+tests/ui/test_live_reading.py::test_verified_pcm_stays_owned_through_delayed_media_handoff PASSED [ 71%]
+tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[False] PASSED [ 73%]
+tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[True] PASSED [ 76%]
+tests/ui/test_live_reading.py::test_stop_releases_sequence_state_and_idle_reader_controls PASSED [ 78%]
+tests/ui/test_live_reading.py::test_unreadable_final_source_returns_to_idle_without_an_unstoppable_sequence[empty-final-source] PASSED [ 81%]
+tests/ui/test_live_reading.py::test_unreadable_final_source_returns_to_idle_without_an_unstoppable_sequence[source-load-error] PASSED [ 84%]
+tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[before-control] PASSED [ 86%]
+tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[during-native-command] PASSED [ 89%]
+tests/ui/test_live_reading.py::test_pause_during_completion_checkpoint_defers_next_playback PASSED [ 92%]
+tests/ui/test_live_reading.py::test_native_pause_refusal_keeps_boundary_intent_and_completion_observer PASSED [ 94%]
+tests/ui/test_live_reading.py::test_pause_before_deferred_media_handoff_cannot_start_late_audio PASSED [ 97%]
+tests/ui/test_live_reading.py::test_native_resume_refusal_is_not_reported_as_success PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-mfparkix/junit.xml -
+============================= slowest 5 durations ==============================
+0.05s call     tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[False]
+0.04s call     tests/ui/test_live_reading.py::test_native_pause_refusal_keeps_boundary_intent_and_completion_observer
+0.03s call     tests/ui/test_live_reading.py::test_pause_during_completion_checkpoint_defers_next_playback
+0.03s call     tests/ui/test_live_reading.py::test_pause_at_natural_end_prepares_but_never_plays_next_utterance_until_resumed[before-control]
+0.03s call     tests/ui/test_live_reading.py::test_completed_speech_releases_sequence_state_and_idle_reader_controls[True]
+============================== 38 passed in 0.80s ==============================
+PASS: tests/ui/test_live_reading.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.13
+RUN: required suite: tests/reader/test_appearance.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 71 items
+
+tests/reader/test_appearance.py::test_defaults_save_reopen_reset_and_concurrent_readers PASSED [  1%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-True] PASSED [  2%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-49] PASSED [  4%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-401] PASSED [  5%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[zoom_percent-125.0] PASSED [  7%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-blue] PASSED [  8%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-#FFFFFF00] PASSED [  9%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[foreground-#abcDEF] PASSED [ 11%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[background-0] PASSED [ 12%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[background-#12345G] PASSED [ 14%]
+tests/reader/test_appearance.py::test_invalid_preference_values_are_not_serializable[font-value9] PASSED [ 15%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-] PASSED [ 16%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face- ] PASSED [ 18%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-A\nB] PASSED [ 19%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [ 21%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[face-\ud800] PASSED [ 22%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-True] PASSED [ 23%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-3.9] PASSED [ 25%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-145] PASSED [ 26%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-nan] PASSED [ 28%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[points-inf] PASSED [ 29%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-True] PASSED [ 30%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-0] PASSED [ 32%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[weight-1001] PASSED [ 33%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[style-bold] PASSED [ 35%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[style-None] PASSED [ 36%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[underlined-1] PASSED [ 38%]
+tests/reader/test_appearance.py::test_invalid_font_fields_are_rejected[strikethrough-false] PASSED [ 39%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[schema_bool] PASSED [ 40%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[schema_future] PASSED [ 42%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[extra] PASSED [ 43%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[missing] PASSED [ 45%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[font_extra] PASSED [ 46%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[duplicate] PASSED [ 47%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[nonfinite] PASSED [ 49%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[nonutf8] PASSED [ 50%]
+tests/reader/test_appearance.py::test_invalid_saved_bytes_are_preserved_even_on_reset[large] PASSED [ 52%]
+tests/reader/test_appearance.py::test_hardlinked_preference_is_rejected_without_touching_either_name PASSED [ 53%]
+tests/reader/test_appearance.py::test_failure_before_publication_preserves_previous_preferences PASSED [ 54%]
+tests/reader/test_appearance.py::test_actual_postpublication_directory_sync_failure_returns_saved_warning PASSED [ 56%]
+tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[replace] PASSED [ 57%]
+tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[grow] PASSED [ 59%]
+tests/reader/test_appearance.py::test_opened_file_is_validated_before_any_preference_bytes_are_consumed[link] PASSED [ 60%]
+tests/reader/test_appearance.py::test_full_library_backup_restores_exact_preferences_without_active_lock PASSED [ 61%]
+tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[application] PASSED [ 63%]
+tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[appearance] PASSED [ 64%]
+tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[unknown] PASSED [ 66%]
+tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lookup] PASSED [ 67%]
+tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lock_alias] PASSED [ 69%]
+tests/reader/test_appearance.py::test_invalid_saved_font_is_never_interpreted_as_a_file_or_installer PASSED [ 70%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 71%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 73%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 74%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 76%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[nan] PASSED [ 77%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[inf] PASSED [ 78%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[-inf] PASSED [ 80%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[True] PASSED [ 81%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[3.999] PASSED [ 83%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[144.001] PASSED [ 84%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[12] PASSED [ 85%]
+tests/reader/test_appearance.py::test_invalid_points_are_value_errors[None] PASSED [ 87%]
+tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[positive309] PASSED [ 88%]
+tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[negative309] PASSED [ 90%]
+tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[positive1000] PASSED [ 91%]
+tests/reader/test_appearance.py::test_bounded_saved_json_rejects_huge_integral_points[negative1000] PASSED [ 92%]
+tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[4] PASSED [ 94%]
+tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[4.0] PASSED [ 95%]
+tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[13.5] PASSED [ 97%]
+tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[144] PASSED [ 98%]
+tests/reader/test_appearance.py::test_valid_points_keep_exact_numeric_value[144.0] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/reader/test_appearance.py: 171 warnings
+  /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library/src/carr_library/library_backup.py:321: DeprecationWarning: pathlib.PurePath.is_reserved() is deprecated and scheduled for removal in Python 3.15. Use os.path.isreserved() to detect reserved paths on Windows.
+    or any(part.rstrip(' .') != part or PureWindowsPath(part).is_reserved()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-sf99hyu8/junit.xml -
+============================= slowest 5 durations ==============================
+0.13s call     tests/reader/test_appearance.py::test_full_library_backup_restores_exact_preferences_without_active_lock
+0.04s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lookup]
+0.02s call     tests/reader/test_appearance.py::test_active_native_writer_prevents_backup_and_save_without_replacing_current_file[appearance]
+0.02s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[unknown]
+0.02s call     tests/reader/test_appearance.py::test_typed_backup_refuses_unreadable_or_ambiguous_registered_state[lock_alias]
+======================= 71 passed, 171 warnings in 0.76s =======================
+PASS: tests/reader/test_appearance.py: junit_passed=71, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01
+RUN: required suite: tests/ui/test_reader_appearance.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection PASSED [  3%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[font] PASSED [  7%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[foreground] PASSED [ 11%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[background] PASSED [ 14%]
+tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[True] PASSED [ 18%]
+tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[None] PASSED [ 22%]
+tests/ui/test_reader_appearance.py::test_default_font_zoom_tracks_system_changes_without_cumulative_scaling PASSED [ 25%]
+tests/ui/test_reader_appearance.py::test_missing_saved_font_keeps_choice_but_uses_current_system_font PASSED [ 29%]
+tests/ui/test_reader_appearance.py::test_other_window_save_is_rejected_without_changing_current_view PASSED [ 33%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-font] PASSED [ 37%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-foreground] PASSED [ 40%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-background] PASSED [ 44%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-font] PASSED [ 48%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-foreground] PASSED [ 51%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-background] PASSED [ 55%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[font] PASSED [ 59%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[foreground] PASSED [ 62%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[background] PASSED [ 66%]
+tests/ui/test_reader_appearance.py::test_cached_owner_id_ignores_child_events_and_late_bound_handlers PASSED [ 70%]
+tests/ui/test_reader_appearance.py::test_published_preferences_keep_truthful_status_after_actual_sync_failure PASSED [ 74%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_save] PASSED [ 77%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_reset] PASSED [ 81%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_font] PASSED [ 85%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_colours] PASSED [ 88%]
+tests/ui/test_reader_appearance.py::test_root_replacement_rejects_save_even_when_caller_guard_is_unchanged PASSED [ 92%]
+tests/ui/test_reader_appearance.py::test_partial_appearance_construction_destroys_its_created_native_window PASSED [ 96%]
+tests/ui/test_reader_appearance.py::test_default_load_does_not_read_font_files_or_mutate_native_text PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-3ung0j2p/junit.xml -
+============================= slowest 5 durations ==============================
+0.04s call     tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection
+0.01s call     tests/ui/test_reader_appearance.py::test_other_window_save_is_rejected_without_changing_current_view
+0.01s setup    tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-font]
+0.01s call     tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[True]
+0.00s call     tests/ui/test_reader_appearance.py::test_missing_saved_font_keeps_choice_but_uses_current_system_font
+============================== 27 passed in 0.27s ==============================
+PASS: tests/ui/test_reader_appearance.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+RUN: required suite: tests/ui/test_res02_discovery_handoff.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices] FAILED [ 33%]
+tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices] FAILED [ 66%]
+tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued] FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_stop_discovery_discards_late_catalog[voices] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c63b05480>
+tmp_path = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-1fszctw8/pytest/test_stop_discovery_discards_l0')
+boundary = 'voices'
+
+    @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+    def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+        entered, release = Event(), Event()
+        callbacks = Queue()
+        previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+        replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+    
+        def boundary_wait(at):
+            if at == boundary:
+                entered.set()
+                assert release.wait(5), 'The real worker was not released.'
+    
+        class Engine:
+            id = 'fixture'
+    
+            def voices(self, *, cancelled):
+                boundary_wait('voices')
+                return (replacement,)
+    
+        def devices():
+            boundary_wait('devices')
+            return (SimpleNamespace(id='fixture-output', name='Output'),)
+    
+        monkeypatch.setattr(live_reading, 'output_devices', devices)
+        reader = object.__new__(live_reading.LiveReadingDialog)
+        reader.root = tmp_path
+        reader.guard = lambda: None
+        reader.registry = VoiceRegistry((Engine(),))
+        reader.registry._voices = (previous,)
+        reader.cancelled = Event()
+        reader.closed = reader.close_pending = reader.cleanup_pending = False
+        reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+        reader.future = reader.session = reader.media_request = None
+        reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+        reader.voice, reader.device = Choice(), Choice()
+        reader.voice_rows, reader.device_ids = [previous], [None]
+        reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+        messages = []
+        reader._say, reader._enable = messages.append, lambda: None
+        reader.executor = ThreadPoolExecutor(max_workers=1)
+        queued = None
+        try:
+>           reader.reload()
+
+tests/ui/test_res02_discovery_handoff.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x7f7c63aa30e0>
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+______________ test_stop_discovery_discards_late_catalog[devices] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c648ca780>
+tmp_path = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-1fszctw8/pytest/test_stop_discovery_discards_l1')
+boundary = 'devices'
+
+    @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+    def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+        entered, release = Event(), Event()
+        callbacks = Queue()
+        previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+        replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+    
+        def boundary_wait(at):
+            if at == boundary:
+                entered.set()
+                assert release.wait(5), 'The real worker was not released.'
+    
+        class Engine:
+            id = 'fixture'
+    
+            def voices(self, *, cancelled):
+                boundary_wait('voices')
+                return (replacement,)
+    
+        def devices():
+            boundary_wait('devices')
+            return (SimpleNamespace(id='fixture-output', name='Output'),)
+    
+        monkeypatch.setattr(live_reading, 'output_devices', devices)
+        reader = object.__new__(live_reading.LiveReadingDialog)
+        reader.root = tmp_path
+        reader.guard = lambda: None
+        reader.registry = VoiceRegistry((Engine(),))
+        reader.registry._voices = (previous,)
+        reader.cancelled = Event()
+        reader.closed = reader.close_pending = reader.cleanup_pending = False
+        reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+        reader.future = reader.session = reader.media_request = None
+        reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+        reader.voice, reader.device = Choice(), Choice()
+        reader.voice_rows, reader.device_ids = [previous], [None]
+        reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+        messages = []
+        reader._say, reader._enable = messages.append, lambda: None
+        reader.executor = ThreadPoolExecutor(max_workers=1)
+        queued = None
+        try:
+>           reader.reload()
+
+tests/ui/test_res02_discovery_handoff.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x7f7c63a87ed0>
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+______________ test_stop_discovery_discards_late_catalog[queued] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c63a971d0>
+tmp_path = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-1fszctw8/pytest/test_stop_discovery_discards_l2')
+boundary = 'queued'
+
+    @pytest.mark.parametrize('boundary', ['voices', 'devices', 'queued'])
+    def test_stop_discovery_discards_late_catalog(monkeypatch, tmp_path, boundary):
+        entered, release = Event(), Event()
+        callbacks = Queue()
+        previous = Voice('fixture:old', 'Retained voice', ('en',), 'fixture')
+        replacement = Voice('fixture:new', 'New voice', ('en',), 'fixture')
+    
+        def boundary_wait(at):
+            if at == boundary:
+                entered.set()
+                assert release.wait(5), 'The real worker was not released.'
+    
+        class Engine:
+            id = 'fixture'
+    
+            def voices(self, *, cancelled):
+                boundary_wait('voices')
+                return (replacement,)
+    
+        def devices():
+            boundary_wait('devices')
+            return (SimpleNamespace(id='fixture-output', name='Output'),)
+    
+        monkeypatch.setattr(live_reading, 'output_devices', devices)
+        reader = object.__new__(live_reading.LiveReadingDialog)
+        reader.root = tmp_path
+        reader.guard = lambda: None
+        reader.registry = VoiceRegistry((Engine(),))
+        reader.registry._voices = (previous,)
+        reader.cancelled = Event()
+        reader.closed = reader.close_pending = reader.cleanup_pending = False
+        reader.playing = reader.through_book = reader.auto_advance = reader.pause_requested = False
+        reader.future = reader.session = reader.media_request = None
+        reader.player = SimpleNamespace(native=object(), stop=lambda: None)
+        reader.voice, reader.device = Choice(), Choice()
+        reader.voice_rows, reader.device_ids = [previous], [None]
+        reader.wx = SimpleNamespace(CallAfter=callbacks.put, NOT_FOUND=-1)
+        messages = []
+        reader._say, reader._enable = messages.append, lambda: None
+        reader.executor = ThreadPoolExecutor(max_workers=1)
+        queued = None
+        try:
+>           reader.reload()
+
+tests/ui/test_res02_discovery_handoff.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.ui.live_reading.LiveReadingDialog object at 0x7f7c63b4cf50>
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-1fszctw8/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices]
+0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued]
+0.00s setup    tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices]
+0.00s teardown tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued]
+0.00s call     tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices]
+=========================== short test summary info ============================
+FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[voices] - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[devices] - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+FAILED tests/ui/test_res02_discovery_handoff.py::test_stop_discovery_discards_late_catalog[queued] - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+============================== 3 failed in 0.20s ===============================
+FAIL: tests/ui/test_res02_discovery_handoff.py: junit_passed=0, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.55
+RUN: required suite: tests/ui/test_res02_voice_status.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0] FAILED [  7%]
+tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present1] FAILED [ 14%]
+tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present2] FAILED [ 21%]
+tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present3] FAILED [ 28%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure0] FAILED [ 35%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure1] FAILED [ 42%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2] FAILED [ 50%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure0] FAILED [ 57%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure1] FAILED [ 64%]
+tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure2] FAILED [ 71%]
+tests/ui/test_res02_voice_status.py::test_non_windows_discloses_both_sapi5_routes FAILED [ 78%]
+tests/ui/test_res02_voice_status.py::test_empty_reader_inventory_has_actionable_status_not_impossible_choice FAILED [ 85%]
+tests/ui/test_res02_voice_status.py::test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones FAILED [ 92%]
+tests/ui/test_res02_voice_status.py::test_voice_without_reason_is_disclosed_and_no_automatic_selection FAILED [100%]
+
+=================================== FAILURES ===================================
+___ test_system_route_status_is_explicit_and_never_confuses_sapi4[present0] ____
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_system_route_status_is_ex0')
+present = ()
+
+    @pytest.mark.parametrize('present', [(), ('System32',), ('SysWOW64',), ('System32', 'SysWOW64')])
+    def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, present):
+        identities = {'System32': 'sapi5', 'SysWOW64': 'sapi5-32'}
+        for directory in present:
+            install(system, directory)
+        registry = engines.default_registry()
+>       assert set(registry.engines) == {identities[directory] for directory in present}
+E       AssertionError: assert {'flite'} == set()
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E         - set()
+E         + {
+E         +     'flite',
+E         + }
+
+tests/ui/test_res02_voice_status.py:37: AssertionError
+___ test_system_route_status_is_explicit_and_never_confuses_sapi4[present1] ____
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_system_route_status_is_ex1')
+present = ('System32',)
+
+    @pytest.mark.parametrize('present', [(), ('System32',), ('SysWOW64',), ('System32', 'SysWOW64')])
+    def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, present):
+        identities = {'System32': 'sapi5', 'SysWOW64': 'sapi5-32'}
+        for directory in present:
+            install(system, directory)
+        registry = engines.default_registry()
+>       assert set(registry.engines) == {identities[directory] for directory in present}
+E       AssertionError: assert {'flite', 'sapi5'} == {'sapi5'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'sapi5',
+E           }
+
+tests/ui/test_res02_voice_status.py:37: AssertionError
+___ test_system_route_status_is_explicit_and_never_confuses_sapi4[present2] ____
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_system_route_status_is_ex2')
+present = ('SysWOW64',)
+
+    @pytest.mark.parametrize('present', [(), ('System32',), ('SysWOW64',), ('System32', 'SysWOW64')])
+    def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, present):
+        identities = {'System32': 'sapi5', 'SysWOW64': 'sapi5-32'}
+        for directory in present:
+            install(system, directory)
+        registry = engines.default_registry()
+>       assert set(registry.engines) == {identities[directory] for directory in present}
+E       AssertionError: assert {'flite', 'sapi5-32'} == {'sapi5-32'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'sapi5-32',
+E           }
+
+tests/ui/test_res02_voice_status.py:37: AssertionError
+___ test_system_route_status_is_explicit_and_never_confuses_sapi4[present3] ____
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_system_route_status_is_ex3')
+present = ('System32', 'SysWOW64')
+
+    @pytest.mark.parametrize('present', [(), ('System32',), ('SysWOW64',), ('System32', 'SysWOW64')])
+    def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, present):
+        identities = {'System32': 'sapi5', 'SysWOW64': 'sapi5-32'}
+        for directory in present:
+            install(system, directory)
+        registry = engines.default_registry()
+>       assert set(registry.engines) == {identities[directory] for directory in present}
+E       AssertionError: assert {'flite', 'sapi5-32', 'sapi5'} == {'sapi5-32', 'sapi5'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'sapi5',
+E               'sapi5-32',
+E           }
+
+tests/ui/test_res02_voice_status.py:37: AssertionError
+__ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure0] __
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84e51e10>
+failure = OSError('private local path'), broken = 'sapi5'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5-32',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+__ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure1] __
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84eac750>
+failure = ValueError('private local path'), broken = 'sapi5'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5-32',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+__ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2] __
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84eacc50>
+failure = EngineUnavailable('private local path'), broken = 'sapi5'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5-32',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+_ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure0] _
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84e6db80>
+failure = OSError('private local path'), broken = 'sapi5-32'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+_ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure1] _
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84e6e3f0>
+failure = ValueError('private local path'), broken = 'sapi5-32'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+_ test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure2] _
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_rejected_sapi_route_does_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84e97070>
+failure = EngineUnavailable('private local path'), broken = 'sapi5-32'
+
+    @pytest.mark.parametrize('failure', [OSError('private local path'), ValueError('private local path'),
+                                          engines.EngineUnavailable('private local path')])
+    @pytest.mark.parametrize('broken', ['sapi5', 'sapi5-32'])
+    def test_rejected_sapi_route_does_not_hide_other_local_engines(system, monkeypatch, failure, broken):
+        for directory in ('System32', 'SysWOW64'):
+            install(system, directory)
+        original = engines.SAPI5Engine
+        def admit(path, *, engine_id, native_fallback):
+            if engine_id == broken:
+                raise failure
+            return original(path, engine_id=engine_id, native_fallback=native_fallback)
+        monkeypatch.setattr(engines, 'SAPI5Engine', admit)
+        registry = engines.default_registry(piper_executable='selected', piper_manifest='reviewed')
+>       assert set(registry.engines) == {'sapi5', 'sapi5-32', 'piper'} - {broken}
+E       AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+E         
+E         Extra items in the left set:
+E         'flite'
+E         
+E         Full diff:
+E           {
+E         +     'flite',
+E               'piper',
+E               'sapi5',
+E           }
+
+tests/ui/test_res02_voice_status.py:65: AssertionError
+_________________ test_non_windows_discloses_both_sapi5_routes _________________
+
+system = PosixPath('/tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/pytest/test_non_windows_discloses_bot0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae84e97e70>
+
+    def test_non_windows_discloses_both_sapi5_routes(system, monkeypatch):
+        monkeypatch.setattr(engines, 'os', SimpleNamespace(name='posix'))
+        registry = engines.default_registry()
+        notices = {row['engine']: row for row in registry.notices}
+        for identity in ('sapi5', 'sapi5-32'):
+            assert notices[identity]['available'] is False and 'Windows' in notices[identity]['reason']
+>       assert 'sapi4' in notices and not registry.engines
+E       AssertionError: assert ('sapi4' in {'sapi5': {'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'}, 'sapi5-32': {'engine': 'sapi5-32', 'available': False, 'reason': 'SAPI 5 requires Windows.'}, 'espeak-ng': {'engine': 'espeak-ng', 'available': False, 'reason': 'eSpeak NG is not installed.'}, 'dordiai-voices': {'engine': 'dordiai-voices', 'available': False, 'reason': 'Select a verified installed dordiai-voices manifest; voices are never bundled automatically.'}, 'piper': {'engine': 'piper', 'available': False, 'reason': 'No verified local Piper voice is configured.'}, 'sapi4': {'engine': 'sapi4', 'available': False, 'reason': 'Legacy SAPI 4 requires a separately validated 32-bit helper; it is not yet supported.'}} and not {'flite': <carr_library.audio.engines.FliteEngine object at 0x7fae84e6f3e0>})
+E        +  where {'flite': <carr_library.audio.engines.FliteEngine object at 0x7fae84e6f3e0>} = <carr_library.audio.engines.VoiceRegistry object at 0x7fae84e6f200>.engines
+
+tests/ui/test_res02_voice_status.py:77: AssertionError
+___ test_empty_reader_inventory_has_actionable_status_not_impossible_choice ____
+
+    def test_empty_reader_inventory_has_actionable_status_not_impossible_choice():
+>       reader, status = refresh([], [notice('sapi4', 'Legacy helper not supported.')], ['sapi5'])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ui/test_res02_voice_status.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/ui/test_res02_voice_status.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = namespace(registry=namespace(voices=<Mock id='140387533938304'>, notices=[{'engine': 'sapi4', 'available': False, 'rea...=False, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x7fae84ecdb20>)
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+_ test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones _
+
+    def test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones():
+        good = engines.Voice('sapi5:uk', 'Український', ('uk-UA',), 'sapi5')
+        bad = engines.Voice('piper:en', 'English', ('en-US',), 'piper', available=False, reason='Model missing.')
+>       reader, status = refresh([good, bad], [notice('sapi4', 'Legacy helper missing.'),
+            notice('sapi4', 'Legacy helper missing.'), notice('sapi5', 'Old enumeration failure.')],
+            ['sapi5', 'piper'])
+
+tests/ui/test_res02_voice_status.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/ui/test_res02_voice_status.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = namespace(registry=namespace(voices=<Mock id='140387533940992'>, notices=[{'engine': 'sapi4', 'available': False, 'rea...=False, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x7fae84ecf2e0>)
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+______ test_voice_without_reason_is_disclosed_and_no_automatic_selection _______
+
+    def test_voice_without_reason_is_disclosed_and_no_automatic_selection():
+        unavailable = engines.Voice('dordiai-voices:uk', 'Local', ('uk',), 'dordiai-voices', available=False)
+>       reader, status = refresh([unavailable], [], ['dordiai-voices'])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ui/test_res02_voice_status.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/ui/test_res02_voice_status.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = namespace(registry=namespace(voices=<Mock id='140387533941328'>, notices=[], engines={'dordiai-voices': <object object...=False, cleanup_pending=False, future=None, session=None, _work=<function refresh.<locals>.<lambda> at 0x7fae84ecf600>)
+event = None
+
+    def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
+        self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+>       index = self.voice.GetSelection()
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+
+src/carr_library/ui/live_reading.py:425: AttributeError
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-sbxpntuf/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0]
+0.00s setup    tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0]
+0.00s call     tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2]
+0.00s call     tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present1]
+0.00s call     tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure0]
+=========================== short test summary info ============================
+FAILED tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present0] - AssertionError: assert {'flite'} == set()
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+  - set()
+  + {
+  +     'flite',
+  + }
+FAILED tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present1] - AssertionError: assert {'flite', 'sapi5'} == {'sapi5'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'sapi5',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present2] - AssertionError: assert {'flite', 'sapi5-32'} == {'sapi5-32'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'sapi5-32',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_system_route_status_is_explicit_and_never_confuses_sapi4[present3] - AssertionError: assert {'flite', 'sapi5-32', 'sapi5'} == {'sapi5-32', 'sapi5'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'sapi5',
+        'sapi5-32',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure0] - AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5-32',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure1] - AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5-32',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-failure2] - AssertionError: assert {'flite', 'sapi5-32', 'piper'} == {'sapi5-32', 'piper'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5-32',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure0] - AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure1] - AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_rejected_sapi_route_does_not_hide_other_local_engines[sapi5-32-failure2] - AssertionError: assert {'flite', 'piper', 'sapi5'} == {'piper', 'sapi5'}
+  
+  Extra items in the left set:
+  'flite'
+  
+  Full diff:
+    {
+  +     'flite',
+        'piper',
+        'sapi5',
+    }
+FAILED tests/ui/test_res02_voice_status.py::test_non_windows_discloses_both_sapi5_routes - AssertionError: assert ('sapi4' in {'sapi5': {'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'}, 'sapi5-32': {'engine': 'sapi5-32', 'available': False, 'reason': 'SAPI 5 requires Windows.'}, 'espeak-ng': {'engine': 'espeak-ng', 'available': False, 'reason': 'eSpeak NG is not installed.'}, 'dordiai-voices': {'engine': 'dordiai-voices', 'available': False, 'reason': 'Select a verified installed dordiai-voices manifest; voices are never bundled automatically.'}, 'piper': {'engine': 'piper', 'available': False, 'reason': 'No verified local Piper voice is configured.'}, 'sapi4': {'engine': 'sapi4', 'available': False, 'reason': 'Legacy SAPI 4 requires a separately validated 32-bit helper; it is not yet supported.'}} and not {'flite': <carr_library.audio.engines.FliteEngine object at 0x7fae84e6f3e0>})
+ +  where {'flite': <carr_library.audio.engines.FliteEngine object at 0x7fae84e6f3e0>} = <carr_library.audio.engines.VoiceRegistry object at 0x7fae84e6f200>.engines
+FAILED tests/ui/test_res02_voice_status.py::test_empty_reader_inventory_has_actionable_status_not_impossible_choice - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+FAILED tests/ui/test_res02_voice_status.py::test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+FAILED tests/ui/test_res02_voice_status.py::test_voice_without_reason_is_disclosed_and_no_automatic_selection - AttributeError: 'Choice' object has no attribute 'GetSelection'. Did you mean: 'SetSelection'?
+============================== 14 failed in 0.38s ==============================
+FAIL: tests/ui/test_res02_voice_status.py: junit_passed=0, failed=14, skipped=0, pytest_exit=1, elapsed_seconds=0.75
+RUN: required suite: tests/reader/test_res02_checkpoint_source_commit.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-encode] PASSED [ 14%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-fsync] PASSED [ 28%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-final_identity] PASSED [ 42%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-encode] PASSED [ 57%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-fsync] PASSED [ 71%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-final_identity] PASSED [ 85%]
+tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_after_committed_cursor_is_not_a_false_save_failure PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-qzq8dxzi/junit.xml -
+============================= slowest 5 durations ==============================
+0.05s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-encode]
+0.03s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-fsync]
+0.03s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-final_identity]
+0.02s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[True-encode]
+0.02s setup    tests/reader/test_res02_checkpoint_source_commit.py::test_source_change_inside_checkpoint_keeps_previous_cursor[False-final_identity]
+============================== 7 passed in 0.40s ===============================
+PASS: tests/reader/test_res02_checkpoint_source_commit.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+Required suites complete: 9; passed=7; failed=2

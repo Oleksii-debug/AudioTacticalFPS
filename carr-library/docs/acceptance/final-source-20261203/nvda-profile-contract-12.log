@@ -1,0 +1,33 @@
+RUN: required suite: tests/ui/test_windows_installed_nvda_smoke.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/nvda-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_handles_utf8_and_nonliteral_speech_commands_without_execution PASSED [  8%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_launch_is_profile_scoped_and_never_uses_global_quit PASSED [ 16%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_missing_case_cannot_be_a_success PASSED [ 25%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_native_profile_formatting_preserves_exact_semantics_and_raw_identity PASSED [ 33%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_non_windows_never_creates_a_portable_copy_or_reports_pass PASSED [ 41%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_parent_rederives_every_retained_announcement PASSED [ 50%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_does_not_normalize_trailing_spaces_bare_cr_or_added_lines 
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_does_not_normalize_trailing_spaces_bare_cr_or_added_lines PASSED [ 58%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_refuses_changed_keys_values_sections_and_migration_fields 
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_refuses_changed_keys_values_sections_and_migration_fields PASSED [ 66%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_rejects_invalid_utf8_and_oversized_input PASSED [ 75%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_requires_an_actual_focus_query_before_speech PASSED [ 83%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_stale_log_ranges_and_missing_focus_are_refused PASSED [ 91%]
+tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_wrong_input_and_incomplete_logger_records_are_not_evidence PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-native-tmp/carr-ci-4nm228nl/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_non_windows_never_creates_a_portable_copy_or_reports_pass
+0.00s call     tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_does_not_normalize_trailing_spaces_bare_cr_or_added_lines
+0.00s call     tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_handles_utf8_and_nonliteral_speech_commands_without_execution
+0.00s setup    tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_handles_utf8_and_nonliteral_speech_commands_without_execution
+0.00s call     tests/ui/test_windows_installed_nvda_smoke.py::RetainedAnnouncementContracts::test_profile_refuses_changed_keys_values_sections_and_migration_fields
+==================== 12 passed, 10 subtests passed in 0.11s ====================
+PASS: tests/ui/test_windows_installed_nvda_smoke.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+Required suites complete: 1; passed=1; failed=0

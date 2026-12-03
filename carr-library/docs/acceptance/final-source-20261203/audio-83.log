@@ -1,0 +1,174 @@
+RUN: required suite: tests/audio/test_local_audio_runtime.py
+RUN: required suite: tests/ui/test_local_audio_settings.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-7b05-final-fcb/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_local_audio_settings.py::test_component_review_runs_on_worker_and_requires_explicit_save PASSED [  8%]
+tests/ui/test_local_audio_settings.py::test_save_forwards_exact_review_and_prior_preference_digest PASSED [ 16%]
+tests/ui/test_local_audio_settings.py::test_changed_component_failure_does_not_report_saved_or_discard_review PASSED [ 25%]
+tests/ui/test_local_audio_settings.py::test_close_waits_for_cancelled_inventory_verification PASSED [ 33%]
+tests/ui/test_local_audio_settings.py::test_forget_is_explicit_and_never_deletes_runtime_files[False] PASSED [ 41%]
+tests/ui/test_local_audio_settings.py::test_forget_is_explicit_and_never_deletes_runtime_files[True] PASSED [ 50%]
+tests/ui/test_local_audio_settings.py::test_forget_confirmation_from_changed_selection_is_inert PASSED [ 58%]
+tests/ui/test_local_audio_settings.py::test_picker_return_after_library_change_cannot_start_review PASSED [ 66%]
+tests/ui/test_local_audio_settings.py::test_invalid_saved_settings_can_be_explicitly_forgotten PASSED [ 75%]
+tests/ui/test_local_audio_settings.py::test_localized_presentation_preserves_literal_selected_path[en] PASSED [ 83%]
+tests/ui/test_local_audio_settings.py::test_localized_presentation_preserves_literal_selected_path[uk] PASSED [ 91%]
+tests/ui/test_local_audio_settings.py::test_engine_settings_entry_uses_same_owner_and_is_disabled_during_work PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-root-tests/carr-ci-ci5uiuhd/junit.xml -
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_local_audio_settings.py::test_engine_settings_entry_uses_same_owner_and_is_disabled_during_work
+0.00s call     tests/ui/test_local_audio_settings.py::test_forget_is_explicit_and_never_deletes_runtime_files[True]
+0.00s setup    tests/ui/test_local_audio_settings.py::test_component_review_runs_on_worker_and_requires_explicit_save
+0.00s call     tests/ui/test_local_audio_settings.py::test_forget_confirmation_from_changed_selection_is_inert
+0.00s call     tests/ui/test_local_audio_settings.py::test_changed_component_failure_does_not_report_saved_or_discard_review
+============================== 12 passed in 0.31s ==============================
+PASS: tests/ui/test_local_audio_settings.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+RUN: required suite: tests/packaging/test_local_audio_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-7b05-final-fcb/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/audio/test_local_audio_runtime.py::test_unconfigured_discovery_and_review_are_read_only PASSED [  4%]
+tests/audio/test_local_audio_runtime.py::test_explicit_choice_survives_new_store_without_environment_or_library_state PASSED [  8%]
+tests/audio/test_local_audio_runtime.py::test_explicit_and_environment_choices_precede_even_invalid_saved_preferences PASSED [ 12%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[ffmpeg.exe] PASSED [ 16%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[ffprobe.exe] PASSED [ 20%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[LICENSE.txt] PASSED [ 24%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[manifest] PASSED [ 28%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[unexpected] PASSED [ 32%]
+tests/audio/test_local_audio_runtime.py::test_saved_runtime_changes_refuse_use_instead_of_falling_back[missing] PASSED [ 36%]
+tests/audio/test_local_audio_runtime.py::test_missing_runtime_can_be_explicitly_forgotten_without_deleting_its_files PASSED [ 40%]
+tests/audio/test_local_audio_runtime.py::test_bounded_invalid_settings_need_explicit_repair_and_can_be_forgotten[not JSON] PASSED [ 44%]
+tests/audio/test_local_audio_runtime.py::test_bounded_invalid_settings_need_explicit_repair_and_can_be_forgotten[{"schema":1,"schema":1}] PASSED [ 48%]
+tests/audio/test_local_audio_runtime.py::test_bounded_invalid_settings_need_explicit_repair_and_can_be_forgotten[{"schema":true,"settings_directory":"/old","selection":null}] PASSED [ 52%]
+tests/audio/test_local_audio_runtime.py::test_bounded_invalid_settings_need_explicit_repair_and_can_be_forgotten[{"schema":1,"settings_directory":"/old","selection":null}] PASSED [ 56%]
+tests/audio/test_local_audio_runtime.py::test_changed_review_cannot_overwrite_the_existing_choice PASSED [ 60%]
+tests/audio/test_local_audio_runtime.py::test_concurrent_new_choice_wins_over_stale_review_and_stale_forget PASSED [ 64%]
+tests/audio/test_local_audio_runtime.py::test_cancel_after_settings_stage_is_written_preserves_prior_selection PASSED [ 68%]
+tests/audio/test_local_audio_runtime.py::test_retained_runtime_rejects_replaced_inventory_before_preference_commit PASSED [ 72%]
+tests/audio/test_local_audio_runtime.py::test_preference_location_never_lives_in_the_portable_installation PASSED [ 76%]
+tests/audio/test_local_audio_runtime.py::test_runtime_and_preference_review_refuse_hardlink_aliases PASSED [ 80%]
+tests/audio/test_local_audio_runtime.py::test_oversized_saved_selection_is_not_silently_discarded PASSED [ 84%]
+tests/audio/test_local_audio_runtime.py::test_reader_registry_discovers_saved_flite_without_path_or_environment PASSED [ 88%]
+tests/audio/test_local_audio_runtime.py::test_broken_saved_flite_remains_visible_without_disabling_system_voice PASSED [ 92%]
+tests/audio/test_local_audio_runtime.py::test_registry_does_not_replace_an_invalid_explicit_audio_override[False] PASSED [ 96%]
+tests/audio/test_local_audio_runtime.py::test_registry_does_not_replace_an_invalid_explicit_audio_override[True] PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-root-tests/carr-ci-zq25lm1a/junit.xml -
+============================= slowest 5 durations ==============================
+0.08s call     tests/audio/test_local_audio_runtime.py::test_explicit_choice_survives_new_store_without_environment_or_library_state
+0.07s call     tests/audio/test_local_audio_runtime.py::test_reader_registry_discovers_saved_flite_without_path_or_environment
+0.02s call     tests/audio/test_local_audio_runtime.py::test_retained_runtime_rejects_replaced_inventory_before_preference_commit
+0.02s call     tests/audio/test_local_audio_runtime.py::test_cancel_after_settings_stage_is_written_preserves_prior_selection
+0.01s call     tests/audio/test_local_audio_runtime.py::test_missing_runtime_can_be_explicitly_forgotten_without_deleting_its_files
+============================== 25 passed in 0.49s ==============================
+PASS: tests/audio/test_local_audio_runtime.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.74
+RUN: required suite: tests/audio/test_publication_alias.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-7b05-final-fcb/carr-library
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/packaging/test_local_audio_setup.py::test_default_plan_does_not_load_preparer_write_or_download PASSED [  3%]
+tests/packaging/test_local_audio_setup.py::test_interactive_refusal_preserves_selected_sources[NO] PASSED [  6%]
+tests/packaging/test_local_audio_setup.py::test_interactive_refusal_preserves_selected_sources[] PASSED [ 10%]
+tests/packaging/test_local_audio_setup.py::test_interactive_refusal_preserves_selected_sources[yes] PASSED [ 13%]
+tests/packaging/test_local_audio_setup.py::test_explicit_download_uses_existing_preparer_and_retains_full_inventory PASSED [ 17%]
+tests/packaging/test_local_audio_setup.py::test_explicit_existing_archive_needs_no_network_or_registration PASSED [ 20%]
+tests/packaging/test_local_audio_setup.py::test_shipped_setup_remembers_verified_runtime_for_other_audio_windows PASSED [ 24%]
+tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[installation-child] PASSED [ 27%]
+tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[installation-parent] PASSED [ 31%]
+tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[existing] PASSED [ 34%]
+tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[changed-plan] PASSED [ 37%]
+tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[disk] PASSED [ 41%]
+tests/packaging/test_local_audio_setup.py::test_download_failure_never_publishes_or_executes_unverified_archive[corrupt] PASSED [ 44%]
+tests/packaging/test_local_audio_setup.py::test_download_failure_never_publishes_or_executes_unverified_archive[overflow] PASSED [ 48%]
+tests/packaging/test_local_audio_setup.py::test_download_failure_never_publishes_or_executes_unverified_archive[insecure-redirect] PASSED [ 51%]
+tests/packaging/test_local_audio_setup.py::test_download_failure_never_publishes_or_executes_unverified_archive[foreign-host] PASSED [ 55%]
+tests/packaging/test_local_audio_setup.py::test_download_failure_never_publishes_or_executes_unverified_archive[cancel] PASSED [ 58%]
+tests/packaging/test_local_audio_setup.py::test_download_cannot_replace_a_concurrent_destination PASSED [ 62%]
+tests/packaging/test_local_audio_setup.py::test_lock_must_match_current_full_identity_and_inventory[wrong-digest] PASSED [ 65%]
+tests/packaging/test_local_audio_setup.py::test_lock_must_match_current_full_identity_and_inventory[missing-original-notice] PASSED [ 68%]
+tests/packaging/test_local_audio_setup.py::test_lock_must_match_current_full_identity_and_inventory[boolean-schema] PASSED [ 72%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[http://github.com/archive] PASSED [ 75%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[https://localhost/archive] PASSED [ 79%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[https://github.com.example/archive] PASSED [ 82%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[https://user:password@github.com/archive] PASSED [ 86%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[https://github.com:444/archive] PASSED [ 89%]
+tests/packaging/test_local_audio_setup.py::test_redirects_cannot_expand_the_fixed_public_https_scope[https://github.com/archive#fragment] PASSED [ 93%]
+tests/packaging/test_local_audio_setup.py::test_source_lock_read_is_bounded_even_if_the_observed_payload_grows PASSED [ 96%]
+tests/packaging/test_local_audio_setup.py::test_download_revisits_deadline_between_single_buffer_reads PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-root-tests/carr-ci-rebad0at/junit.xml -
+============================= slowest 5 durations ==============================
+0.04s call     tests/packaging/test_local_audio_setup.py::test_shipped_setup_remembers_verified_runtime_for_other_audio_windows
+0.01s call     tests/packaging/test_local_audio_setup.py::test_explicit_download_uses_existing_preparer_and_retains_full_inventory
+0.01s call     tests/packaging/test_local_audio_setup.py::test_explicit_existing_archive_needs_no_network_or_registration
+0.00s call     tests/packaging/test_local_audio_setup.py::test_refusal_precedes_download_or_output_publication[disk]
+0.00s call     tests/packaging/test_local_audio_setup.py::test_download_cannot_replace_a_concurrent_destination
+============================== 29 passed in 0.20s ==============================
+PASS: tests/packaging/test_local_audio_setup.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41
+RUN: required suite: tests/audio/test_res05_neural_checkpoint_revision.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-7b05-final-fcb/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-noop] PASSED [  9%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-removes-stage] PASSED [ 18%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-noop] PASSED [ 27%]
+tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[other-directory-native-removes-stage] PASSED [ 36%]
+tests/audio/test_publication_alias.py::test_same_path_is_not_a_new_publication[file] PASSED [ 45%]
+tests/audio/test_publication_alias.py::test_same_path_is_not_a_new_publication[directory] PASSED [ 54%]
+tests/audio/test_publication_alias.py::test_alias_created_by_final_callback_is_refused_before_rename PASSED [ 63%]
+tests/audio/test_publication_alias.py::test_late_native_noop_is_not_reported_as_a_completed_move PASSED [ 72%]
+tests/audio/test_publication_alias.py::test_late_distinct_target_refusal_preserves_both_files PASSED [ 81%]
+tests/audio/test_publication_alias.py::test_completed_move_preserves_a_new_unrelated_source_name PASSED [ 90%]
+tests/audio/test_publication_alias.py::test_known_alias_is_not_deleted_by_a_later_companion_collision PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-root-tests/carr-ci-lc2vww16/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_publication_alias.py::test_known_alias_is_not_deleted_by_a_later_companion_collision
+0.00s setup    tests/audio/test_publication_alias.py::test_preexisting_alias_never_reaches_native_same_file_success[same-directory-native-noop]
+0.00s call     tests/audio/test_publication_alias.py::test_late_native_noop_is_not_reported_as_a_completed_move
+0.00s call     tests/audio/test_publication_alias.py::test_completed_move_preserves_a_new_unrelated_source_name
+0.00s call     tests/audio/test_publication_alias.py::test_late_distinct_target_refusal_preserves_both_files
+============================== 11 passed in 0.19s ==============================
+PASS: tests/audio/test_publication_alias.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.41
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-7b05-final-fcb/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-None] PASSED [ 16%]
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-1] PASSED [ 33%]
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-None] PASSED [ 50%]
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-0] PASSED [ 66%]
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[fluidsynth-None] PASSED [ 83%]
+tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[procedural-None] PASSED [100%]
+
+- generated xml file: /tmp/resonance-7b05-root-tests/carr-ci-ybkq4t7j/junit.xml -
+============================= slowest 5 durations ==============================
+0.45s call     tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-None]
+0.42s call     tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-None]
+0.41s call     tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[ace-step-0]
+0.41s call     tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[musicgen-1]
+0.33s call     tests/audio/test_res05_neural_checkpoint_revision.py::test_receipt_revision_and_continuation[fluidsynth-None]
+============================== 6 passed in 2.43s ===============================
+PASS: tests/audio/test_res05_neural_checkpoint_revision.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.65
+Required suites complete: 5; passed=5; failed=0

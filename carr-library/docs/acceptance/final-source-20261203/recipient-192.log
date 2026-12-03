@@ -1,0 +1,276 @@
+RUN: required suite: tests/packaging/test_local_native_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 63 items
+
+tests/packaging/test_local_native_setup.py::test_default_plan_is_stdlib_only_without_writes_or_downloads PASSED [  1%]
+tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[NO] PASSED [  3%]
+tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[] PASSED [  4%]
+tests/packaging/test_local_native_setup.py::test_declined_consent_never_reads_or_changes_bundle[yes] PASSED [  6%]
+tests/packaging/test_local_native_setup.py::test_shipped_plan_works_before_venv_without_application_imports PASSED [  7%]
+tests/packaging/test_local_native_setup.py::test_entire_core_is_verified_with_no_installed_environment PASSED [  9%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[runtime/python.exe] PASSED [ 11%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl] PASSED [ 12%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[tools/native-setup/prepare_native_runtime.py] PASSED [ 14%]
+tests/packaging/test_local_native_setup.py::test_changed_sealed_input_is_rejected_before_import_or_download[tools/native-setup/setup-dependencies.json] PASSED [ 15%]
+tests/packaging/test_local_native_setup.py::test_bootstrap_code_is_hash_checked_before_execution PASSED [ 17%]
+tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[missing-helper] PASSED [ 19%]
+tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[different-verifier] PASSED [ 20%]
+tests/packaging/test_local_native_setup.py::test_incomplete_or_already_extended_input_cannot_start_setup[already-native] PASSED [ 22%]
+tests/packaging/test_local_native_setup.py::test_read_only_snapshot_captures_wheel_and_all_helpers PASSED [ 23%]
+tests/packaging/test_local_native_setup.py::test_verified_application_can_zipimport_without_venv_or_native_dependencies PASSED [ 25%]
+tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[existing] PASSED [ 26%]
+tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[child] PASSED [ 28%]
+tests/packaging/test_local_native_setup.py::test_output_refuses_replacement_or_overlap[parent] PASSED [ 30%]
+tests/packaging/test_local_native_setup.py::test_exact_setup_dependency_pin_and_original_license_are_declared PASSED [ 31%]
+tests/packaging/test_local_native_setup.py::test_changed_setup_wheel_identity_is_rejected PASSED [ 33%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[http://conda.anaconda.org/package] PASSED [ 34%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://conda.anaconda.org.example/package] PASSED [ 36%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://files.pythonhosted.org:444/package] PASSED [ 38%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://user:pass@files.pythonhosted.org/package] PASSED [ 39%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://localhost/package] PASSED [ 41%]
+tests/packaging/test_local_native_setup.py::test_setup_egress_refuses_foreign_hosts_or_credentials[https://files.pythonhosted.org/package#fragment] PASSED [ 42%]
+tests/packaging/test_local_native_setup.py::test_setup_tls_does_not_honor_ambient_keylog_file PASSED [ 44%]
+tests/packaging/test_local_native_setup.py::test_existing_exact_inputs_are_copied_without_network PASSED [ 46%]
+tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[short] PASSED [ 47%]
+tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[long] PASSED [ 49%]
+tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[corrupt] PASSED [ 50%]
+tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[foreign-redirect] PASSED [ 52%]
+tests/packaging/test_local_native_setup.py::test_downloaded_bytes_are_admitted_before_any_native_use[status] PASSED [ 53%]
+tests/packaging/test_local_native_setup.py::test_download_cannot_overwrite_an_existing_stage_file PASSED [ 55%]
+tests/packaging/test_local_native_setup.py::test_setup_dependency_retains_exact_code_and_license PASSED [ 57%]
+tests/packaging/test_local_native_setup.py::test_owned_worker_is_stopped_before_setup_stage_can_be_released[False] PASSED [ 58%]
+tests/packaging/test_local_native_setup.py::test_owned_worker_is_stopped_before_setup_stage_can_be_released[True] PASSED [ 60%]
+tests/packaging/test_local_native_setup.py::test_worker_failure_preserves_entire_source_and_cleans_only_owned_stage PASSED [ 61%]
+tests/packaging/test_local_native_setup.py::test_no_space_refuses_before_import_or_download PASSED [ 63%]
+tests/packaging/test_local_native_setup.py::test_launcher_uses_bundled_python_before_installed_environment PASSED [ 65%]
+tests/packaging/test_local_native_setup.py::test_prepared_identity_cannot_accept_changed_source_or_resealed_app PASSED [ 66%]
+tests/packaging/test_local_native_setup.py::test_installer_refuses_existing_environment_before_any_application_import PASSED [ 68%]
+tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[complete] PASSED [ 69%]
+tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[missing-marker] PASSED [ 71%]
+tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[nonempty-marker] PASSED [ 73%]
+tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[changed-core] PASSED [ 74%]
+tests/packaging/test_local_native_setup.py::test_installer_process_settles_before_relay_or_failure[False] PASSED [ 76%]
+tests/packaging/test_local_native_setup.py::test_installer_process_settles_before_relay_or_failure[True] PASSED [ 77%]
+tests/packaging/test_local_native_setup.py::test_foreground_failure_is_waited_and_returned_without_shell PASSED [ 79%]
+tests/packaging/test_local_native_setup.py::test_foreground_interrupt_waits_then_stops_its_own_child PASSED [ 80%]
+tests/packaging/test_local_native_setup.py::test_main_does_not_report_success_when_installed_audio_continuation_fails PASSED [ 82%]
+tests/packaging/test_local_native_setup.py::test_declined_one_start_consent_does_not_prepare_install_or_launch PASSED [ 84%]
+tests/packaging/test_local_native_setup.py::test_invalid_continuation_cannot_start_work[arguments0] PASSED [ 85%]
+tests/packaging/test_local_native_setup.py::test_invalid_continuation_cannot_start_work[arguments1] PASSED [ 87%]
+tests/packaging/test_local_native_setup.py::test_invalid_continuation_cannot_start_work[arguments2] PASSED [ 88%]
+tests/packaging/test_local_native_setup.py::test_invalid_continuation_cannot_start_work[arguments3] PASSED [ 90%]
+tests/packaging/test_local_native_setup.py::test_invalid_continuation_cannot_start_work[arguments4] PASSED [ 92%]
+tests/packaging/test_local_native_setup.py::test_install_command_routes_transferable_core_to_single_start PASSED [ 93%]
+tests/packaging/test_local_native_setup.py::test_finish_returns_verified_audio_helper_failure_before_desktop PASSED [ 95%]
+tests/packaging/test_local_native_setup.py::test_finish_refuses_unaccepted_installation_before_executing_helper[changed-manifest] PASSED [ 96%]
+tests/packaging/test_local_native_setup.py::test_finish_refuses_unaccepted_installation_before_executing_helper[missing-marker] PASSED [ 98%]
+tests/packaging/test_local_native_setup.py::test_declined_audio_with_stale_selection_keeps_basic_desktop_available PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-u9z49jui/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/packaging/test_local_native_setup.py::test_shipped_plan_works_before_venv_without_application_imports
+0.09s call     tests/packaging/test_local_native_setup.py::test_verified_application_can_zipimport_without_venv_or_native_dependencies
+0.07s call     tests/packaging/test_local_native_setup.py::test_declined_audio_with_stale_selection_keeps_basic_desktop_available
+0.04s call     tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[complete]
+0.04s call     tests/packaging/test_local_native_setup.py::test_completion_requires_actual_marker_and_unchanged_core[missing-marker]
+============================== 63 passed in 0.98s ==============================
+PASS: tests/packaging/test_local_native_setup.py: junit_passed=63, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.28
+RUN: required suite: tests/packaging/test_windows_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks PASSED [  4%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_replaced_after_source_verification_is_rejected PASSED [  8%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_without_entrypoint_rejected PASSED [ 13%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_changed_wheel_rejected_before_output PASSED [ 17%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network PASSED [ 21%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate PASSED [ 26%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_duplicate_sbom_component_rejected PASSED [ 30%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle PASSED [ 34%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_existing_installation_preserved PASSED [ 39%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap PASSED [ 43%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_installer_detects_tampering_and_extra_wheels PASSED [ 47%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_lock_rejects_network_options_and_missing_hashes PASSED [ 52%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected PASSED [ 56%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_or_extra_wheel_rejected PASSED [ 60%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_platform_and_dependency_contracts_rejected PASSED [ 65%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected PASSED [ 69%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_initial_mismatch_rejected PASSED [ 73%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_replaced_after_validation_cannot_change_sealed_bytes PASSED [ 78%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel PASSED [ 82%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features PASSED [ 86%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots PASSED [ 91%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph PASSED [ 95%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/packaging/test_windows_bundle.py: 16 warnings
+  /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library/packaging/source_wheel.py:58: DeprecationWarning: pathlib.PurePath.is_reserved() is deprecated and scheduled for removal in Python 3.15. Use os.path.isreserved() to detect reserved paths on Windows.
+    if (part.rstrip(' .') != part or PureWindowsPath(part).is_reserved()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+------------- generated xml file: /tmp/carr-ci-hr12ng6b/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle
+0.02s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel
+0.01s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate
+0.01s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks
+0.01s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected
+============== 23 passed, 16 warnings, 8 subtests passed in 0.32s ==============
+PASS: tests/packaging/test_windows_bundle.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/packaging/test_res14_runtime_transfer_rights.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields0-None] PASSED [  2%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields1-None] PASSED [  5%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields2-None] PASSED [  8%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields3-None] PASSED [ 11%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields4-None] PASSED [ 13%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields5-None] PASSED [ 16%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields6-None] PASSED [ 19%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields7-None] PASSED [ 22%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields8-native-runtime/bin/msvcp140.dll] PASSED [ 25%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields9-Native-Runtime/bin/msvcp140_1.dll] PASSED [ 27%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields10-NATIVE-RUNTIME/LICENSE.TXT] PASSED [ 30%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields11-native-runtime] PASSED [ 33%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields12-None] PASSED [ 36%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields0-None] PASSED [ 38%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields1-None] PASSED [ 41%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields2-None] PASSED [ 44%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields3-None] PASSED [ 47%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields4-None] PASSED [ 50%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields5-None] PASSED [ 52%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields6-None] PASSED [ 55%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields7-None] PASSED [ 58%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields8-native-runtime/bin/msvcp140.dll] PASSED [ 61%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields9-Native-Runtime/bin/msvcp140_1.dll] PASSED [ 63%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields10-NATIVE-RUNTIME/LICENSE.TXT] PASSED [ 66%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields11-native-runtime] PASSED [ 69%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields12-None] PASSED [ 72%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[runtime/python.exe-fields0] PASSED [ 75%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[runtime/python.exe-fields1] PASSED [ 77%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[native-runtime-extra/readme.txt-fields0] PASSED [ 80%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[native-runtime-extra/readme.txt-fields1] PASSED [ 83%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[docs/native-runtime/readme.txt-fields0] PASSED [ 86%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[docs/native-runtime/readme.txt-fields1] PASSED [ 88%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[README.txt-fields0] PASSED [ 91%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_gate_does_not_confuse_host_or_other_namespaces[README.txt-fields1] PASSED [ 94%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_shared_gate_retains_audio_refusal[audio/bin/ffmpeg.exe] PASSED [ 97%]
+tests/packaging/test_res14_runtime_transfer_rights.py::test_shared_gate_retains_audio_refusal[audio-runtime/bin/ffprobe.exe] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5edxpo99/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields9-Native-Runtime/bin/msvcp140_1.dll]
+0.00s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields0-None]
+0.00s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[update-fields9-Native-Runtime/bin/msvcp140_1.dll]
+0.00s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields8-native-runtime/bin/msvcp140.dll]
+0.00s call     tests/packaging/test_res14_runtime_transfer_rights.py::test_supplement_cannot_enter_transfer[delivery-fields9-Native-Runtime/bin/msvcp140_1.dll]
+============================== 36 passed in 0.21s ==============================
+PASS: tests/packaging/test_res14_runtime_transfer_rights.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+RUN: required suite: tests/packaging/test_delivery_archive.py
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7b05b2134a5c/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7b05b2134a5c/recipient-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 70 items
+
+tests/packaging/test_delivery_archive.py::test_stable_file_can_retain_its_source_modification_time PASSED [  1%]
+tests/packaging/test_delivery_archive.py::test_real_two_archive_roundtrip_preserves_exact_manifest_and_trusted_install PASSED [  2%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields0-None] PASSED [  4%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields1-None] PASSED [  5%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields2-None] PASSED [  7%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields3-None] PASSED [  8%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields4-audio/bin/ffmpeg.exe] PASSED [ 10%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields5-audio-runtime/bin/ffplay.exe] PASSED [ 11%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields6-AuDiO/bin/ffprobe.exe] PASSED [ 12%]
+tests/packaging/test_delivery_archive.py::test_transfer_rejects_unreviewed_audio_before_staging[fields7-AUDIO-RUNTIME/provenance/source-lock.json] PASSED [ 14%]
+tests/packaging/test_delivery_archive.py::test_explicit_audio_absence_preserves_transfer PASSED [ 15%]
+tests/packaging/test_delivery_archive.py::test_unlisted_private_environments_and_tests_never_enter_archives PASSED [ 17%]
+tests/packaging/test_delivery_archive.py::test_archive_bytes_reproducible_and_input_bundle_unchanged PASSED [ 18%]
+tests/packaging/test_delivery_archive.py::test_wrong_or_invalid_source_rejected_before_publication[bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb] PASSED [ 20%]
+tests/packaging/test_delivery_archive.py::test_wrong_or_invalid_source_rejected_before_publication[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA] PASSED [ 21%]
+tests/packaging/test_delivery_archive.py::test_wrong_or_invalid_source_rejected_before_publication[aaaaaaaaaaaa] PASSED [ 22%]
+tests/packaging/test_delivery_archive.py::test_wrong_or_invalid_source_rejected_before_publication[] PASSED [ 24%]
+tests/packaging/test_delivery_archive.py::test_wrong_or_invalid_source_rejected_before_publication[../outside] PASSED [ 25%]
+tests/packaging/test_delivery_archive.py::test_tampered_sealed_payload_rejected_by_trusted_verifier PASSED [ 27%]
+tests/packaging/test_delivery_archive.py::test_missing_source_tar_cannot_be_replaced_by_external_companion PASSED [ 28%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names0] PASSED [ 30%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names1] PASSED [ 31%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names2] PASSED [ 32%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names3] PASSED [ 34%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names4] PASSED [ 35%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names5] PASSED [ 37%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names6] PASSED [ 38%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names7] PASSED [ 40%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names8] PASSED [ 41%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names9] PASSED [ 42%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names10] PASSED [ 44%]
+tests/packaging/test_delivery_archive.py::test_ambiguous_manifest_paths_rejected_before_access[names11] PASSED [ 45%]
+tests/packaging/test_delivery_archive.py::test_duplicate_manifest_keys_rejected PASSED [ 47%]
+tests/packaging/test_delivery_archive.py::test_existing_single_entry_companion_reused_without_copying_or_modification PASSED [ 48%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[wrong] PASSED [ 50%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[missing] PASSED [ 51%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[extra] PASSED [ 52%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[duplicate] PASSED [ 54%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[case] PASSED [ 55%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[traversal] PASSED [ 57%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[prefix] PASSED [ 58%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[link] PASSED [ 60%]
+tests/packaging/test_delivery_archive.py::test_invalid_source_companion_is_rejected_and_preserved[encrypted] PASSED [ 61%]
+tests/packaging/test_delivery_archive.py::test_oversized_zip_directory_rejected_before_zipfile_allocation PASSED [ 62%]
+tests/packaging/test_delivery_archive.py::test_source_changed_after_trusted_check_rejected_during_streaming PASSED [ 64%]
+tests/packaging/test_delivery_archive.py::test_manifest_changed_after_trusted_check_rejected PASSED [ 65%]
+tests/packaging/test_delivery_archive.py::test_manifest_aba_cannot_make_installer_validate_a_different_inventory PASSED [ 67%]
+tests/packaging/test_delivery_archive.py::test_trusted_verifier_snapshot_preserves_default_and_supplied_byte_checks PASSED [ 68%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[prefix] PASSED [ 70%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[trailer] PASSED [ 71%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[archive_comment] PASSED [ 72%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[entry_comment] PASSED [ 74%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[extra_field] PASSED [ 75%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[gap] PASSED [ 77%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[orphan_local_record] PASSED [ 78%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_rejects_unsealed_container_bytes[compressed_trailer] PASSED [ 80%]
+tests/packaging/test_delivery_archive.py::test_fresh_helper_zip64_source_companion_can_be_reused PASSED [ 81%]
+tests/packaging/test_delivery_archive.py::test_reused_companion_replaced_during_creation_is_not_published PASSED [ 82%]
+tests/packaging/test_delivery_archive.py::test_cancel_before_work_preserves_all_inputs PASSED [ 84%]
+tests/packaging/test_delivery_archive.py::test_cancel_during_payload_streaming_removes_only_staging PASSED [ 85%]
+tests/packaging/test_delivery_archive.py::test_cancel_after_union_verification_preserves_reused_companion PASSED [ 87%]
+tests/packaging/test_delivery_archive.py::test_existing_output_never_overwritten_even_when_empty[False] PASSED [ 88%]
+tests/packaging/test_delivery_archive.py::test_existing_output_never_overwritten_even_when_empty[True] PASSED [ 90%]
+tests/packaging/test_delivery_archive.py::test_output_created_at_publication_race_is_preserved[False] PASSED [ 91%]
+tests/packaging/test_delivery_archive.py::test_output_created_at_publication_race_is_preserved[True] PASSED [ 92%]
+tests/packaging/test_delivery_archive.py::test_failed_atomic_publication_cleans_own_stage_and_keeps_companion PASSED [ 94%]
+tests/packaging/test_delivery_archive.py::test_cleanup_never_deletes_a_replacement_staging_directory PASSED [ 95%]
+tests/packaging/test_delivery_archive.py::test_tampered_output_after_union_verification_is_rejected PASSED [ 97%]
+tests/packaging/test_delivery_archive.py::test_output_inside_input_bundle_rejected PASSED [ 98%]
+tests/packaging/test_delivery_archive.py::test_no_giant_payload_reads PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-beqrj6lz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/packaging/test_delivery_archive.py::test_archive_bytes_reproducible_and_input_bundle_unchanged
+0.02s call     tests/packaging/test_delivery_archive.py::test_fresh_helper_zip64_source_companion_can_be_reused
+0.02s call     tests/packaging/test_delivery_archive.py::test_real_two_archive_roundtrip_preserves_exact_manifest_and_trusted_install
+0.01s call     tests/packaging/test_delivery_archive.py::test_no_giant_payload_reads
+0.01s call     tests/packaging/test_delivery_archive.py::test_output_created_at_publication_race_is_preserved[True]
+============================== 70 passed in 0.64s ==============================
+PASS: tests/packaging/test_delivery_archive.py: junit_passed=70, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+Required suites complete: 4; passed=4; failed=0
+

@@ -11,6 +11,20 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — завершені локальні перевірки фінального складання
+
+Наведені результати закривають лише точні виконані source-обсяги. Початкові відмови, повні журнали, ревізії та контрольні суми збережено в [індексі приймання](acceptance/final-source-20261203/index.json). Встановлений Windows-комплект, реальне читання з NVDA та приватна передача готових архівів продовжуються окремо.
+
+| Статус | Завершена робота | Код і докази | Відкрита пов’язана дія |
+|---|---|---|---|
+| `DONE` | Явна стала прив’язка FFmpeg, налаштування й локальний установник; відмова same-file публікації та ревізія нейронних checkpoint | `fcb95cf1fe3fe6abfa838c938672022b35435eec`: п’ять повних наборів, 83 PASS, 0 FAIL/SKIP; [журнал](acceptance/final-source-20261203/audio-83.log) | Фактичне встановлення й аудіо на Windows |
+| `DONE` | Source-приймання локальних native prerequisites, складання, прав передачі та двох архівів | `fcb95cf1`: чотири набори, 192 різні PASS і 8 subtests, 0 FAIL/SKIP; [журнал](acceptance/final-source-20261203/recipient-192.log) | Повний встановлений комплект |
+| `DONE` | Відновлено повний синтетичний layout staged-wheel тесту після додавання штатного native setup | `c31bfd9a9b470b1e86e7aa830bf5b4166c1ecc04`: до 15 PASS / 3 FAIL, після 18 PASS; [журнал](acceptance/final-source-20261203/staged-after-18.log). Усі assertions збережені | Повтор цього набору у Windows |
+| `DONE` | Узгоджено контрольні заглушки reader discovery/voice status із пасивними preferences та спільним resolver | `27edf2f541b1626dccee9f9b0c8870d3a8efecf1`: ті самі перевірені два fixture blobs; дев’ять наборів, 202 PASS, 0 FAIL/SKIP після початкових 185 PASS / 17 FAIL; [журнал](acceptance/final-source-20261203/reader-after-202.log) | Реальний перший запуск читача з NVDA |
+| `DONE` | Точна ідентичність NVDA profile допускає лише штатне форматування ConfigObj | `b3a78ad14d93dabf081ee5baeb10dd8674b4229d`: 12 PASS і 10 subtests, 0 FAIL/SKIP; [журнал](acceptance/final-source-20261203/nvda-profile-contract-12.log) | Фактичні оголошення NVDA, окремо слухове приймання |
+
+Перший приватний Windows-прогін на `fcb95cf1` пройшов 207 source-перевірок і відтворив саме три застарілі staged-wheel fixtures. Виправлення вже включено; решту нативних і встановлених кроків той прогін не запускав. Його спроба збереження artifacts окремо відхилена через квоту сховища. Ці результати не оголошуються прийманням усієї платформи.
+
 ## 3 грудня 2026 — зведення поточного owner та перевіреного assembly
 
 До того самого кандидата включено source `c85b4811e9f99cceed6725db7965a6eca90a17d9` (пасивні voice/language preferences, повний backup, UK/EN читалка й actual NVDA harness) та `c9a839e68c034176efeade2934101ff9bea8b136` (стала явна локальна FFmpeg-прив’язка, налаштування й registry). Piper adapter revision 6 з поточного owner збережено. Із `029a521bf78c3f11533bb542a65242d02a818d0d` окремо взято лише відмову same-file/no-op publication та ACE-Step receipt revision з повними тестами; provider deadlines і конкуруючі preference stores не перенесено. Усі нові runtime/native результати тут `IN_PROGRESS`: один exact final branch запускає повний CARR gate й окремі installed FFmpeg/NVDA gates. До існуючих CARR перевірок додано 31 відсутній повний зачеплений набір, без вилучення попередніх випадків.

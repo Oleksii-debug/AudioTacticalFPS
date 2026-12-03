@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "scope": "Completed bounded source qualification and test-fixture repair",
+  "date": "2026-12-03",
+  "platform": "Linux",
+  "python": "3.13.5",
+  "product_source": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+  "fixture_commits": {
+    "reader": "27edf2f541b1626dccee9f9b0c8870d3a8efecf1",
+    "staged_wheel": "c31bfd9a9b470b1e86e7aa830bf5b4166c1ecc04"
+  },
+  "results": [
+    {
+      "scope": "Explicit FFmpeg binding, GUI selection, setup, publication alias and neural checkpoint revision",
+      "source": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+      "suites": 5,
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "log": "audio-83.log"
+    },
+    {
+      "scope": "Local native setup, bundle, transfer rights, archive delivery",
+      "source": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+      "suites": 4,
+      "passed": 192,
+      "subtests": 8,
+      "failed": 0,
+      "skipped": 0,
+      "log": "recipient-192.log"
+    },
+    {
+      "scope": "Staged wheel runtime fixture repair",
+      "production_source": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+      "test_blob": "6ed4dfe7601e453f93a14039cd4859c777cd16d1",
+      "suites": 1,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "original_passed": 15,
+      "original_failed": 3,
+      "log": "staged-after-18.log",
+      "original_log": "staged-before-15-pass-3-fail.log"
+    },
+    {
+      "scope": "Reader voice preferences, locale, appearance, discovery and checkpoints",
+      "production_source": "b3a78ad14d93dabf081ee5baeb10dd8674b4229d",
+      "fixture_commit": "27edf2f541b1626dccee9f9b0c8870d3a8efecf1",
+      "fixture_parent": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+      "suites": 9,
+      "passed": 202,
+      "failed": 0,
+      "skipped": 0,
+      "original_passed": 185,
+      "original_failed": 17,
+      "log": "reader-after-202.log",
+      "original_log": "reader-before-185-pass-17-fail.log",
+      "source_binding": "The two original fixture files were byte-identical between b3a78ad1 and fcb95cf1. The tested fixture blobs were applied unchanged to fcb95cf1. This is not a fresh Windows run of the final assembly."
+    },
+    {
+      "scope": "Pinned NVDA profile formatting and exact identity evidence contracts",
+      "source": "b3a78ad14d93dabf081ee5baeb10dd8674b4229d",
+      "passed": 12,
+      "subtests": 10,
+      "failed": 0,
+      "skipped": 0,
+      "log": "nvda-profile-contract-12.log"
+    }
+  ],
+  "logs": {
+    "audio-83.log": {
+      "sha256": "cae5ec0b316e80d4f06e87e870d9dfd689a4f84babe4d70b2bfe48e22b79af19"
+    },
+    "recipient-192.log": {
+      "sha256": "1f00092ced8627a262c6280ab2d8c137137b72183eb563a4ee92a4934df0e93c"
+    },
+    "staged-before-15-pass-3-fail.log": {
+      "sha256": "7b01127059c89e5e08e88c348adec8c0ba1ef4edf531355de40a95c669a0b87e"
+    },
+    "staged-after-18.log": {
+      "sha256": "1bf69a52975b19e0f6deba3a7891e54c22ffe0393b214b7c279b90c0d5bd6875"
+    },
+    "reader-before-185-pass-17-fail.log": {
+      "sha256": "a3638708d9d4a64b678511326d91935cd5bae31e617c3498731305cad21f5a57"
+    },
+    "reader-after-202.log": {
+      "sha256": "d518be4ecd50e35f27c97d729469b95e637f5064a4e7a80d77726c792f4e8977"
+    },
+    "nvda-profile-contract-12.log": {
+      "sha256": "3c6501ed94221a8fd9758e7dee54cec9f4b89f0bcc8fe7df95f8b76db430b96d"
+    }
+  },
+  "independent_review": "Root reviewed the exact three fixture diffs: only fixture layout/control interfaces and optional runtime isolation changed; assertions and production source were retained.",
+  "windows_partial": {
+    "run": "https://github.com/Oleksii-debug/kx-47/actions/runs/47013824860",
+    "public_source": "fcb95cf1fe3fe6abfa838c938672022b35435eec",
+    "passed": 207,
+    "failed": 3,
+    "scope": "Five recipient packaging source suites; exact three stale staged-wheel fixture errors reproduced. Native and installed downstream gates did not run.",
+    "evidence_storage": "GitHub artifact upload failed with storage quota; job logs remain original evidence."
+  },
+  "full_installed_windows": "IN_PROGRESS",
+  "actual_nvda_reader": "NOT_RUN",
+  "signed_distribution": "NOT_RUN",
+  "human_listening": "NOT_RUN"
+}
