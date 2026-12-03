@@ -66,7 +66,7 @@ CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 27),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 25),
-    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 25),
+    ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 26),
 )
 
 
@@ -438,16 +438,18 @@ def owned_command(arguments, *, output, label, watch, seconds, check, helpers=No
     except pending_type as error:
         first = error.__cause__ or error
         event = error.cleanup_owner.quiescent_event
-        while not event.is_set():
+        while True:
             try:
+                if event.is_set():
+                    break
                 settle(error)
+                if not event.is_set():
+                    # Keep every observation and fallback wait inside the
+                    # retained-owner boundary, including repeated interrupts.
+                    # A command/job deadline is not a settlement witness.
+                    event.wait(.25)
             except BaseException as secondary:
                 first = retain(first, secondary, 'Owned child cleanup wait also reported')
-            if not event.is_set():
-                # A command deadline is not permission to release its readers.
-                # Keep this owned scope until the native owner actually settles;
-                # an outer runner timeout is never recorded as native settlement.
-                event.wait(.25)
         row['owned_family_cleanup'] = 'SETTLED_AFTER_PENDING'
         first = retain(first, error, 'Native family initially required retained cleanup')
     except BaseException as error:

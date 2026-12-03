@@ -432,6 +432,52 @@ class OwnedFamilyTests(TempCase):
         self.assertEqual(row['status'], 'FAIL')
         self.assertIn('transient settlement', '\n'.join(failure.__notes__))
 
+    def test_second_interrupt_during_event_probe_and_wait_cannot_release_readers(self):
+        path = self.root / 'held.bin'
+        path.write_bytes(b'original owned input')
+        streams, state = [], dict(probes=0, waits=0, settles=0, done=False)
+        original_hold = setup._hold
+        def hold(stack, selected, row, check):
+            stream = original_hold(stack, selected, row, check)
+            streams.append(stream)
+            return stream
+        def require_held():
+            self.assertTrue(streams and all(not item.closed for item in streams))
+        class InterruptedEvent:
+            def is_set(event):
+                require_held()
+                state['probes'] += 1
+                if state['probes'] == 2:
+                    raise KeyboardInterrupt('second interrupt during owner probe')
+                return state['done']
+            def wait(event, timeout):
+                require_held()
+                state['waits'] += 1
+                raise SystemExit('second interrupt during fallback wait')
+        owner = SimpleNamespace(quiescent_event=InterruptedEvent())
+        failure = TimeoutError('first native deadline')
+        pending = self.Pending(owner)
+        pending.__cause__ = failure
+        def settle(error):
+            require_held()
+            state['settles'] += 1
+            if state['settles'] == 3:
+                state['done'] = True
+        with self.assertRaises(TimeoutError) as caught:
+            with probe.held_files(SimpleNamespace(setup=SimpleNamespace(_hold=hold)),
+                    {'native': (path, probe.file_row(path, 1024))}, lambda: False):
+                probe.owned_command([sys.executable, 'synthetic'], output=self.root, label='interrupts',
+                    watch=(), seconds=600, check=lambda: False,
+                    helpers=self.helpers(Mock(side_effect=pending), settle))
+        self.assertIs(caught.exception, failure)
+        self.assertEqual((state['settles'], state['waits'], state['done']), (3, 1, True))
+        self.assertTrue(all(item.closed for item in streams))
+        notes = '\n'.join(failure.__notes__)
+        self.assertIn('owner probe', notes)
+        self.assertIn('fallback wait', notes)
+        row = probe.producer.read_json(self.root / 'interrupts-command.json')
+        self.assertEqual((row['status'], row['owned_family_cleanup']), ('FAIL', 'SETTLED_AFTER_PENDING'))
+
     def test_original_failure_survives_post_hash_and_close_failures(self):
         path = self.root / 'held.bin'
         path.write_bytes(b'original')
