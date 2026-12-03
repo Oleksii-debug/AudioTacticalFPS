@@ -1,0 +1,71 @@
+name: RES-13 literal Edit lifecycle and edition providers 51beb1a
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-ci-native-reader-98a6435.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  native-reader:
+    if: github.head_ref == 'res13/ci-native-reader-98a6435'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 51beb1aa96fcd9c01dc58db7b6c15b6831de0bde
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 51beb1aa96fcd9c01dc58db7b6c15b6831de0bde
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        id: identity
+        run: |
+          New-Item -ItemType Directory -Force res13-native-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong source checkout' }
+          $actual | Set-Content res13-native-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Strict literal Edit lifecycle regression
+        if: always() && steps.identity.outcome == 'success'
+        timeout-minutes: 2
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/test_res13_literal_edit_name.py 2>&1 | Tee-Object res13-native-results/literal-edit-tests.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-native-results/literal-edit-tests-exit.txt
+          if ($rc -ne 0) { throw "Literal Edit lifecycle returned $rc; not accepted" }
+      - name: Edition selection in EN and UK
+        if: always() && steps.identity.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path + ';' + (Get-Location).Path
+          $failed = $false
+          foreach ($language in @('en','uk')) {
+            python -B tests/ui/native_res11_exact_edition_smoke.py --language $language 2>&1 | Tee-Object "res13-native-results/edition-$language.txt"
+            $rc = $LASTEXITCODE
+            $rc | Set-Content "res13-native-results/edition-$language-exit.txt"
+            if ($rc -ne 0) { $failed = $true }
+          }
+          if ($failed) { throw 'Edition provider or native keyboard gate failed' }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-native-reader-51beb1a
+          path: carr-library/res13-native-results/
+          if-no-files-found: warn
