@@ -1,0 +1,89 @@
+{
+  "schema": "res09-hplt-explicit-profile-source/1",
+  "product": {
+    "commit": "59200bc114bb4eb277cb5f3cdf5e733731a9f483",
+    "tree": "6abed74fdf766827bd58a378016dc49c014be5da",
+    "source_tree": "2b81fd77c8a3dcf9bcecc0a7596302270e4fa1ec",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "2bfafc31c0179b54e65cd6682b1ddc93aec9cf3b"
+  },
+  "groups": {
+    "common": [
+      "tests/assistant/test_res12_translation_preflight.py",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_local_wire.py",
+      "tests/assistant/test_translation_markdown_boundaries.py",
+      "tests/assistant/test_translation_retained_page_fences.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/assistant/test_translation_hplt.py",
+      "tests/e2e/test_google_translation_gateway.py",
+      "tests/e2e/test_google_translation_v3.py",
+      "tests/e2e/test_provider_budget_transitions.py",
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_provider_ledger_lifetime.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py",
+      "tests/e2e/test_res14_active_provider_reservation.py",
+      "tests/e2e/test_res14_provider_composition.py",
+      "tests/e2e/test_res14_direct_profile_validation.py",
+      "tests/e2e/test_res14_profile_admission.py",
+      "tests/e2e/test_res14_profile_publication.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/test_translation_cli.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/ui/test_res15_translation_lifecycle.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_translation_locale.py",
+      "tests/ui/test_translation_structure.py"
+    ],
+    "linux": [
+      "tests/e2e/test_res14_profile_owned_publication.py"
+    ],
+    "loopback": [
+      "tests/loopback/test_translation_local_adapter.py",
+      "tests/loopback/test_translation_qwen_adapter.py",
+      "tests/loopback/test_translation_hplt_adapter.py"
+    ]
+  },
+  "counts": {
+    "common": 29,
+    "linux_only": 1,
+    "loopback": 3,
+    "unique_modules": 33,
+    "linux": 33,
+    "windows": 32
+  },
+  "exact_new_cases": {
+    "tests/assistant/test_translation_hplt.py": 6,
+    "tests/loopback/test_translation_hplt_adapter.py": 5
+  },
+  "windows_omission": {
+    "suite": "tests/e2e/test_res14_profile_owned_publication.py",
+    "status": "NOT_SCHEDULED",
+    "reason": "Complete module contains native POSIX publication/symlink guards; all common and numeric-loopback full modules still run on Windows."
+  },
+  "permissions": {
+    "common": "OFFLINE",
+    "linux": "OFFLINE",
+    "loopback": "EXPLICIT_NUMERIC_LOOPBACK_SYNTHETIC_HTTP_ONLY"
+  },
+  "boundaries": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "public_model_download": "NOT_RUN",
+    "conversion": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "default_profiles": "UNCHANGED",
+    "runtime_family_admission": "NOT_PERFORMED"
+  },
+  "production_components": {
+    "explicit_family": "475810a043063b22a31cd46bf94db7d0f529db24",
+    "runner_allowlist": "4995920cf2b9f0ac9191484a7e998e61d2564afb",
+    "per_call_validation_reuse": "59200bc114bb4eb277cb5f3cdf5e733731a9f483",
+    "canonical_performance_twin": "a83319e93b7801326faf7a6fda513d666849ee68"
+  }
+}
