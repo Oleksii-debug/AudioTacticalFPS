@@ -1,0 +1,110 @@
+name: RES-10 historical Ukrainian isolated line diagnostic
+on:
+  push:
+    branches:
+      - 'resonance/res10-historic-lines-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify exact source and prepare diagnostic dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res10-historic-line-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-historic-line-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-historic-line-results/product-tree.txt
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr fonts-dejavu-core fonts-liberation
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = [x for x in p['dependencies'] if x.lower().startswith('pillow==')]
+          req += [x for x in p['optional-dependencies']['test'] if x.lower().startswith('pytest==')]
+          if len(req) != 2:
+              raise SystemExit('Require exact project Pillow and pytest pins')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          PY
+          tesseract --version | tee res10-historic-line-results/tesseract.txt
+          python -m pip list --format=json > res10-historic-line-results/dependencies.json
+          python -m pytest -q scripts/qualification/res10/test_historic_model_pin.py | tee res10-historic-line-results/pin-tests.txt
+      - name: Fetch and verify public immutable model inputs
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/res10-historic-inputs"
+          cd "$RUNNER_TEMP/res10-historic-inputs"
+          fetch() {
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --tlsv1.2 --max-time 120 --max-filesize 12000000 --retry 2 -o "$1" "$2"
+          }
+          fetch fast.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ukr.traineddata
+          fetch historic-fast.traineddata https://huggingface.co/bicolino34/tesseract-ukr-historic/resolve/672e50089a207fbde2ad672f060342f1bedf4bc0/tessdata_fast/ukr_historic.traineddata
+          fetch historic-best.traineddata https://huggingface.co/bicolino34/tesseract-ukr-historic/resolve/672e50089a207fbde2ad672f060342f1bedf4bc0/tessdata_best/ukr_historic.traineddata
+          printf '%s\n' 'd59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b  fast.traineddata' '678d36a9c7cb98d56cdfbecfbbb52ccaf3b02f39819cebd85838795b3b122c39  historic-fast.traineddata' 'be5e2df9690c14b39e8af9e1056f5f85797b593058a6a7b91e66c85f725a7b44  historic-best.traineddata' | sha256sum --check
+      - name: Execute 960 native line recognition cases
+        run: |
+          set -euo pipefail
+          root="$PWD/res10-historic-line-results"
+          python -B scripts/qualification/res10/historic_line_quality.py \
+            --model fast "$RUNNER_TEMP/res10-historic-inputs/fast.traineddata" \
+            --model historic-fast "$RUNNER_TEMP/res10-historic-inputs/historic-fast.traineddata" \
+            --model historic-best "$RUNNER_TEMP/res10-historic-inputs/historic-best.traineddata" \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf \
+            --font /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
+            --font /usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf \
+            --output "$root" 2>&1 | tee "$root/execution.log"
+      - name: Verify identical input receipts and preserve glyph quality verdict
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('res10-historic-line-results')
+          data = json.loads((root / 'historical-line-quality.json').read_text(encoding='utf-8'))
+          expected = [(p, m) for p in ('fast','historic-fast','historic-best') for m in (7,13)]
+          profiles = data['profiles']
+          assert [(p['profile'],p['psm']) for p in profiles] == expected
+          assert data['execution'] == 'PASS' and data['runs'] == 960
+          def identities(p):
+              return [(c['label'],c['line'],c['font'],c['pixels'],c['variant'],c['image_sha256'],c['expected_raw']) for c in p['cases']]
+          baseline = identities(profiles[0])
+          assert len(set(baseline)) == 160
+          for p in profiles:
+              assert p['runs'] == 160 and identities(p) == baseline and all(c['exit_code'] == 0 for c in p['cases'])
+              assert len(p['by_font_pair']) == 2 and all(r['runs'] == 80 for r in p['by_font_pair'])
+          print('Complete native receipts:', data['runs'])
+          print('Candidate glyph gate:', data['candidate_glyph_gate'])
+          if data['candidate_glyph_gate'] != 'PASS':
+              raise SystemExit('No isolated-line configuration met the strict glyph gate.')
+          PY
+      - name: Preserve synthetic receipts, never model binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-historic-lines-${{ github.sha }}
+          path: carr-library/res10-historic-line-results/
+          if-no-files-found: error
+          retention-days: 7
