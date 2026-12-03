@@ -232,7 +232,7 @@ assert result['state'] == 'complete'
 """
 
 
-def probe(setup, build_evidence, work, report):
+def probe(setup, build_evidence, work, report, *, qualify_ukrainian_voices=False):
     if os.name != 'nt':
         raise RuntimeError('This gate requires native Windows; no skip substitutes for execution.')
     from carr_library.installation_lease import installation_lease
@@ -312,6 +312,40 @@ def probe(setup, build_evidence, work, report):
             or desktop.get('ordinary_launch', {}).get('status') != 'PASS'
             or desktop['ordinary_launch'].get('ui_language') != 'uk'):
         raise RuntimeError('The managed desktop did not preserve its model and chosen language on ordinary restart.')
+
+    voice_qualification = None
+    voice_receipt = report / 'ukrainian-voice-installed/installed-ukrainian-voices.json'
+    if qualify_ukrainian_voices:
+        # This explicitly requested acquisition runs after the offline bootstrap
+        # and ordinary-launch checks, before maintenance changes this exact app.
+        # It uses the existing end-user helper and the actual three Piper voices.
+        owned_process([python, '-I', '-B', '-X', 'utf8',
+                       source / 'scripts/windows_ukrainian_voice_setup.py',
+                       '--source', source, '--private', work / 'ukrainian-voices-private',
+                       '--evidence', voice_receipt.parent, '--installed-program', root / 'app'],
+                      cwd=source, log=report / 'ukrainian-voice-installed.log', timeout=24 * 60)
+        voice_raw = voice_receipt.read_bytes()
+        if len(voice_raw) > 256 * 1024:
+            raise RuntimeError('The standard-installed voice receipt exceeds its evidence bound.')
+        voice_qualification = json.loads(voice_raw)
+        expected_runtime = 'bundled-private' if manifest.get('bundled_native_runtime') else 'system32'
+        required_cases = {f'speaker-{index}/{kind}' for index in range(3)
+                          for kind in ('plain', 'stress-a', 'stress-o')}
+        required_cases.update({'installed-helper-download-prepare-register',
+                               'actual-reader-pcm-cursor-release-resume'})
+        results = voice_qualification.get('results', [])
+        observed_cases = {row.get('case') for row in results}
+        if (voice_qualification.get('status') != 'PASS'
+                or voice_qualification.get('commit') != record['source_commit']
+                or voice_qualification.get('source_commit') != record['source_commit']
+                or voice_qualification.get('installed_bundle_manifest_sha256') != record['bundle_manifest_sha256']
+                or Path(voice_qualification.get('installed_program', '')).resolve() != (root / 'app').resolve()
+                or voice_qualification.get('native_runtime_admission') != expected_runtime
+                or voice_qualification.get('helper_layout') != 'actual-prepared-installed-bundle'
+                or not required_cases.issubset(observed_cases)
+                or len(observed_cases) != len(results)
+                or any(row.get('status') != 'PASS' for row in results)):
+            raise RuntimeError('The actual managed installation did not qualify its three Ukrainian voices and reader cursor.')
 
     # Populate an actual SQLite library through the installed wheel, outside all
     # program files. This fixture contains only original synthetic text.
@@ -403,6 +437,10 @@ def probe(setup, build_evidence, work, report):
         actual_ordinary_native_launch=True, actual_saved_ukrainian_restart=True,
         desktop_semantic_inference=desktop['semantic_inference'],
         ordinary_launch_sha256=sha(native_report), desktop_first_run_sha256=sha(desktop_report),
+        ukrainian_voice_setup='PASS' if voice_qualification is not None else 'NOT_RUN',
+        installed_ukrainian_voices=3 if voice_qualification is not None else 0,
+        ukrainian_voice_receipt_sha256=sha(voice_receipt) if voice_qualification is not None else None,
+        voice_native_runtime_admission=voice_qualification['native_runtime_admission'] if voice_qualification is not None else None,
         authenticode_verified=False, nvda_verified=False,
         unprivileged_account_qualification='NOT_RUN',
         native_network_trace='NOT_RUN', release_status='unsigned-private-candidate')
@@ -465,9 +503,12 @@ def main():
     parser.add_argument('--build-evidence', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--qualify-ukrainian-voices', action='store_true',
+                        help='Run the existing actual three-voice setup against this installed program before maintenance.')
     args = parser.parse_args()
     print(json.dumps(probe(args.setup.absolute(), args.build_evidence.absolute(),
-        args.work.absolute(), args.report.absolute()), indent=2))
+        args.work.absolute(), args.report.absolute(),
+        qualify_ukrainian_voices=args.qualify_ukrainian_voices), indent=2))
 
 
 if __name__ == '__main__':

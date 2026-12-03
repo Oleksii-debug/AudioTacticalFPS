@@ -2107,7 +2107,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build and qualify standard setup from the unchanged transferable core
-        timeout-minutes: 25
+        timeout-minutes: 50
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:CARR_NATIVE_SETUP_WORK
@@ -2120,7 +2120,7 @@ jobs:
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory $compiler
           & $installed -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $core --bundle-manifest-sha256 $manifest --output $setup --iscc (Join-Path $compiler 'tools/ISCC.exe') --toolchain-receipt (Join-Path $compiler 'toolchain-receipt.json') 2>&1 | Tee-Object ci-results/delivery-standard-installer-build.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
+          & $installed -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $setup 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $setup 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report --qualify-ukrainian-voices 2>&1 | Tee-Object ci-results/delivery-standard-installer-native.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item -LiteralPath (Join-Path $setup 'setup-build.json') -Destination (Join-Path $report 'setup-build.json')
           Copy-Item -LiteralPath (Join-Path $compiler 'toolchain-receipt.json') -Destination (Join-Path $report 'toolchain-receipt.json')
@@ -2256,7 +2256,10 @@ jobs:
                   and standard.get('setup_sha256') == setup_receipt['setup_sha256']
                   and standard.get('bundle_manifest_sha256') == setup_receipt['bundle_manifest_sha256'] == core_digest
                   and all(standard.get(gate) is True for gate in standard_gates)
-                  and standard.get('desktop_semantic_inference') == 'PASS',
+                  and standard.get('desktop_semantic_inference') == 'PASS'
+                  and standard.get('ukrainian_voice_setup') == 'PASS'
+                  and standard.get('installed_ukrainian_voices') == 3
+                  and standard.get('voice_native_runtime_admission') == 'system32',
                   'Actual standard install, ordinary startup, persisted language, repair and uninstall must match this exact core.')
           require(standard.get('release_status') == 'unsigned-private-candidate'
                   and standard.get('authenticode_verified') is False and standard.get('nvda_verified') is False
@@ -2268,6 +2271,18 @@ jobs:
               body = target.builder.maintenance.read(standard_report / name, 256 * 1024)
               require(hashlib.sha256(body).hexdigest() == standard.get(key),
                       'A retained standard first-launch observation changed after acceptance.')
+          standard_voice_raw = target.builder.maintenance.read(
+              standard_report / 'ukrainian-voice-installed/installed-ukrainian-voices.json', 256 * 1024)
+          standard_voices = verifier._decode_metadata(standard_voice_raw)
+          expected_standard_program = core.parent / 'standard-lifecycle/Resonance installed Ω/app'
+          require(hashlib.sha256(standard_voice_raw).hexdigest() == standard.get('ukrainian_voice_receipt_sha256')
+                  and standard_voices.get('status') == 'PASS' and standard_voices.get('source_commit') == commit
+                  and standard_voices.get('installed_bundle_manifest_sha256') == core_digest
+                  and pathlib.Path(standard_voices.get('installed_program', '')).resolve() == expected_standard_program.resolve()
+                  and standard_voices.get('native_runtime_admission') == 'system32'
+                  and standard_voices.get('results') and all(row.get('status') == 'PASS'
+                                                           for row in standard_voices['results']),
+                  'The transferred installer needs its own actual System32-based three-voice setup receipt.')
           # This function rechecks every sealed payload file, compiler receipt,
           # installer hash, template and helper, including both transfer refusals.
           standard_target = target.create_update_target(setup, commit, standard_destination)
@@ -2294,7 +2309,9 @@ jobs:
               actual_ukrainian_desktop_checks=len(desktop['checks']),
               launchers='PASS', ordinary_native_launch='PASS', saved_ukrainian_restart='PASS',
               native_launcher_sha256=original_files['ResearchLibrary.exe'],
-              standard_install_repair_uninstall='PASS', spelling_component='INCLUDED_CODE_ONLY',
+              standard_install_repair_uninstall='PASS', standard_ukrainian_voice_setup='PASS',
+              standard_ukrainian_voice_receipt_sha256=hashlib.sha256(standard_voice_raw).hexdigest(),
+              spelling_component='INCLUDED_CODE_ONLY',
               archive_union_verification='PASS',
               ukrainian_voice_setup='PASS', ukrainian_voices=3,
               ukrainian_voice_physical_listening='NOT_RUN',
@@ -2332,6 +2349,7 @@ jobs:
           core_proof = (destination / 'core-installation-qualification.json').read_bytes()
           for name, body in (('setup-build.json', setup_raw),
                              ('standard-installer-qualification.json', standard_raw),
+                             ('standard-ukrainian-voice-qualification.json', standard_voice_raw),
                              ('core-installation-qualification.json', core_proof),
                              ('START_HERE_UK.txt', final_guide)):
               publisher._write_verified_bytes(standard_destination / name, body, lambda: False)
@@ -2344,7 +2362,8 @@ jobs:
               native_launcher_sha256=original_files['ResearchLibrary.exe'],
               actual_standard_lifecycle='PASS', ordinary_native_launch='PASS',
               saved_ukrainian_restart='PASS', desktop_semantic_inference='PASS',
-              actual_installed_ukrainian_voices=3,
+              actual_installed_ukrainian_voices=3, voice_native_runtime_admission='system32',
+              standard_ukrainian_voice_qualification_sha256=hashlib.sha256(standard_voice_raw).hexdigest(),
               standard_qualification_sha256=hashlib.sha256(standard_raw).hexdigest(),
               core_qualification_sha256=hashlib.sha256(core_proof).hexdigest(),
               instructions_sha256=hashlib.sha256(final_guide).hexdigest(),
@@ -2356,7 +2375,8 @@ jobs:
               lambda: False)
           require({path.name for path in standard_destination.iterdir()} == {
               'managed-update.zip', 'target-build.json', 'ResonanceSetup.exe', 'setup-build.json',
-              'standard-installer-qualification.json', 'core-installation-qualification.json',
+              'standard-installer-qualification.json', 'standard-ukrainian-voice-qualification.json',
+              'core-installation-qualification.json',
               'START_HERE_UK.txt', 'standard-delivery-verification.json'},
               'The standard delivery contains unexpected files.')
           print(json.dumps(standard_delivery, ensure_ascii=False, sort_keys=True, indent=2))
@@ -2374,6 +2394,7 @@ jobs:
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/START_HERE_UK.txt
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/setup-build.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-installer-qualification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-ukrainian-voice-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/core-installation-qualification.json
             ${{ runner.temp }}/native-preinstall-acceptance/standard-delivery/standard-delivery-verification.json
           if-no-files-found: error
