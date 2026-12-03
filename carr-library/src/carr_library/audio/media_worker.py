@@ -284,8 +284,8 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
-def check_declared_extent(stream, container):
-    """Reject a truncated declared RIFF/RF64/AIFF; return native FLAC extent.
+def check_declared_extent(stream, container, *, cancelled=lambda: False):
+    """Reject truncated declared RIFF/RF64/AIFF/ASF; return native FLAC extent.
 
     A decoder may accept a complete prefix at an audio-frame boundary even
     with -xerror. Check the original header on the retained read lease, not
@@ -294,6 +294,9 @@ def check_declared_extent(stream, container):
     A native FLAC STREAMINFO with a nonzero sample count supplies an exact
     rate/frame contract; an unknown count must not be invented.
     """
+    if container == 'asf':
+        check_asf_extent(stream, cancelled=cancelled)
+        return
     if container not in ('wav', 'aiff', 'flac'):
         return
     position = stream.tell()
@@ -732,13 +735,11 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            source_extent = check_declared_extent(incoming, row['container'])
+            source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
             if row['container'] == 'mov':
                 check_mov_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'aac':
                 check_adts_extent(incoming, cancelled=cancelled)
-            elif row['container'] == 'asf':
-                check_asf_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'ogg':
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
@@ -775,13 +776,11 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
-                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format])
+                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format], cancelled=cancelled)
                 if OUTPUT_CONTAINERS[preset.format] == 'mov':
                     check_mov_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'aac':
                     check_adts_extent(output, cancelled=cancelled)
-                elif OUTPUT_CONTAINERS[preset.format] == 'asf':
-                    check_asf_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'ogg':
                     check_ogg_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
