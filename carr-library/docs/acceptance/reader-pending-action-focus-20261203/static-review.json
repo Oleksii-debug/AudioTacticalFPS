@@ -1,0 +1,79 @@
+{
+  "schema": "resonance-reader-pending-action-focus/1",
+  "status": "SOURCE_REVIEW_ACCEPTED_EXECUTION_PENDING",
+  "base_commit": "9a83204d008a5c5dc6089048b2345e848cb3daf8",
+  "reviewed_tree": "8a5af64676dc688a9a5a3f2ac0d2848188b02653",
+  "change": "While an already-shown reader dialog performs an explicitly requested operation, focus its real enabled Cancel reader operation button. Existing completion callbacks then focus the loaded source, location, saved status or error. The initial hidden dialog path is unchanged.",
+  "production": {
+    "path": "carr-library/src/carr_library/ui/reading_desk.py",
+    "before": "6001b9a79e5cec8ca515ba700da1aeac19764bcc",
+    "after": "e95e9d42d4bb50f70d47830ef869965932db7ee2",
+    "before_src_tree": "f3b33108f500ee0342c8ccfaffd505448d40eb3e",
+    "after_src_tree": "a1b2e2b0732a2040e8e567573d73c2285fce91ca",
+    "source_files": 514,
+    "unchanged_source_files": 513,
+    "exact_inverse": "Remove only two comments, the IsShown condition and Cancel.SetFocus call; the entire preceding production file is restored."
+  },
+  "reason": {
+    "nvda_commit": "08788e99cd9db570966063b549d2cd1f7496493a",
+    "edit_blob": "f091fe105aa7a951bb32d4894b0acbcd7f3adc6e",
+    "behavior_blob": "70f8d9afbd5bc91cec10997b8b461551aaf3f8f1",
+    "base_object_blob": "d2f9a04f62dc9a954fdf533e0d1f627001030871",
+    "editable_text_blob": "2c8d4efde7d17490cd0df6200fc371373023fb9c",
+    "static_finding": "The pinned same-control value/caret path does not itself queue the complete new source label/text. A genuine pending-action focus transition also makes cancellation directly available.",
+    "native_reproduction_of_next_page_failure": "NOT_RUN; original run stopped earlier at Ctrl+R"
+  },
+  "unchanged": [
+    "worker/result ownership",
+    "original source bytes",
+    "persistence and cancellation checks",
+    "all completion/error callbacks",
+    "NVDA observer",
+    "strict focus/native-text/speech oracle",
+    "model runtime and qualifiers"
+  ],
+  "regressions": {
+    "reading_actions": {
+      "blob": "5892ab7e09c99ad83b82053543024afbd7bf4d67",
+      "prior_cases": 41,
+      "added_cases": 7,
+      "complete_cases": 48,
+      "prior25_function_bodies": "BYTE_UNCHANGED",
+      "coverage": [
+        "EN/UK pending Cancel then exact source",
+        "initial hidden ShowModal path",
+        "failure",
+        "cancellation after worker result",
+        "late close/no publication",
+        "saved bookmark status"
+      ],
+      "faithful_fixture_change": "Provide real reader.help shortcut interface with F1."
+    },
+    "reader_command_dispatch": {
+      "blob": "69545093c711e493f47605318c8814d29d9fd459",
+      "complete_cases": 33,
+      "change": "One IsShown=False property on the deliberately hidden native dialog double; every existing assertion unchanged."
+    },
+    "execution": "NOT_RUN"
+  },
+  "caller_review": {
+    "exact_tree_modules_read": 153,
+    "read_errors": 0,
+    "remaining_known_fixture_gaps": 0
+  },
+  "model_composition": "A separate exact-one-file gate must bind the new source tree and compare all514 files with the actual qualified9a tree, permitting only this specific GUI blob pair. Model inference evidence does not qualify this GUI behavior.",
+  "required_before_construction": [
+    "complete current48-case reader actions module",
+    "complete unchanged33-case command-dispatch module",
+    "all4 fresh real EN/UK source/isolated-wheel reader NVDA scenarios",
+    "exact Windows managed runtime success with unchanged backend"
+  ],
+  "reviewers": [
+    "current_release_blockers",
+    "final_evidence",
+    "root"
+  ],
+  "actual_nvda": "PENDING",
+  "human_acceptance": "NOT_RUN",
+  "application_build": "NOT_RUN"
+}

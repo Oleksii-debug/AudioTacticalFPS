@@ -333,6 +333,10 @@ class ReadingDialog:
             button.Disable()
         self.cancel.Enable()
         self.status.ChangeValue(self._caption(title) + '…')
+        # An explicit visible operation gives the user its real cancel action.
+        # Before ShowModal, keep the dialog's initial focus behavior unchanged.
+        if self.dialog.IsShown():
+            self.cancel.SetFocus()
 
         def work():
             self.controller.check()

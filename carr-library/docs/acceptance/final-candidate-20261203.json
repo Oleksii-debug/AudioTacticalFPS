@@ -1,0 +1,199 @@
+{
+  "schema": "resonance-final-candidate/1",
+  "status": "READY_FOR_GATED_EXECUTION_NOT_RELEASED",
+  "parent_commit": "ec6051261bd9b4a595bc479d36e9dbca05653131",
+  "integration_base": {
+    "branch": "resonance/final-release-staging-20261203",
+    "commit": "e63551f31dfc7c041aa28f057587360990b98274"
+  },
+  "reviewed_code_tree_before_this_document": "ed3420409cf70a3c8e2d34f3a91aa32494f0a395",
+  "source_tree": "a1b2e2b0732a2040e8e567573d73c2285fce91ca",
+  "retained_original_ci_documents": {
+    "files": 30,
+    "accepted_pr": 1530,
+    "original_failures": "PRESERVED_UNCHANGED"
+  },
+  "pending_change_prs": [
+    1515,
+    1533,
+    1534,
+    1536
+  ],
+  "production_changes_from_windows_model_qualifier": {
+    "qualified_commit": "9a83204d008a5c5dc6089048b2345e848cb3daf8",
+    "qualified_source_tree": "f3b33108f500ee0342c8ccfaffd505448d40eb3e",
+    "source_files": 514,
+    "unchanged_source_files": 513,
+    "only_change": {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "old": "6001b9a79e5cec8ca515ba700da1aeac19764bcc",
+      "new": "e95e9d42d4bb50f70d47830ef869965932db7ee2"
+    },
+    "separate_acceptance": "current complete reader source modules and all4 fresh actual native NVDA reader scenarios"
+  },
+  "qualification_guards": {
+    "complete_reader_action_cases": 48,
+    "complete_reader_command_dispatch_cases": 33,
+    "complete_nvda_observation_cases": 18,
+    "complete_model_setup_ui_cases": 11,
+    "complete_managed_loopback_cases": 54,
+    "complete_prebuild_gate_cases": 15,
+    "actual_nvda_modes": [
+      "en-source",
+      "en-installed",
+      "uk-source",
+      "uk-installed"
+    ],
+    "actual_windows_model_run": 47044628955,
+    "actual_windows_model_attempt": 1,
+    "actual_windows_model_commit": "9a83204d008a5c5dc6089048b2345e848cb3daf8",
+    "terminal_model_success_required": true,
+    "all9_model_steps_required": true,
+    "original_and_independent_audit_artifacts_required": true,
+    "qualified_source_tree_api_comparison_required": true,
+    "actual645_checkout_file_byte_verification_before_and_after_required": true,
+    "all_final_constructors_after_qualification": true,
+    "auxiliary_constructor_needs_successful_main": true,
+    "previous_installed_and_receipt_gates": "UNCHANGED_REQUIRED"
+  },
+  "trigger": {
+    "branch": "resonance/final-bundle-20261203",
+    "workflow_files_reviewed": 49,
+    "matching_push_workflows": [
+      ".github/workflows/carr-windows.yml"
+    ],
+    "workflow_run_fanout": [],
+    "full_mode": true,
+    "main_workflow_blob": "3523dc7c8acebecb51b5f81d122289872ee5b7c0",
+    "new_final_ref_created": false
+  },
+  "reviewed_paths": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "old": "4734ceb726496fb1f0592437b2c9527c0af5f14c",
+      "new": "3523dc7c8acebecb51b5f81d122289872ee5b7c0"
+    },
+    {
+      "path": ".github/workflows/res09-managed-windows.yml",
+      "old": "0b139b1464ae0516825f3b2d3b1b47325920fa09",
+      "new": "4b33c96fcc4359f4994b71612fe46b3b907db662"
+    },
+    {
+      "path": ".github/workflows/resonance-final-fixes-source.yml",
+      "old": null,
+      "new": "61dbf84d8d513fa5753e6fec8e20f02e89574ef1"
+    },
+    {
+      "path": "carr-library/docs/acceptance/nvda-spoken-marker-20261203/static-review.json",
+      "old": null,
+      "new": "811dc1db32ac2996a9639f8311645c5cebf0814d"
+    },
+    {
+      "path": "carr-library/docs/acceptance/prebuild-managed-gate-20261203/single-gui-composition-review.json",
+      "old": null,
+      "new": "ce22765ac39abcf4f0c0fb7ebe15f8e6f9d9c477"
+    },
+    {
+      "path": "carr-library/docs/acceptance/prebuild-managed-gate-20261203/static-review.json",
+      "old": null,
+      "new": "875590c209c367b92b8554c5a98e743bcb5b6393"
+    },
+    {
+      "path": "carr-library/docs/acceptance/reader-pending-action-focus-20261203/static-review.json",
+      "old": null,
+      "new": "0e6c2ac19f064c33b68275a55a95247b9b55423e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res02-prebuild-nvda-20261203/static-review.json",
+      "old": null,
+      "new": "28b5c0217c5547b3437711f9afda91570e5bc08b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res09-windows-qualification-correction-20261203/static-review.json",
+      "old": null,
+      "new": "23eff5ac54a3f56988489c9b13a217b41fd58268"
+    },
+    {
+      "path": "carr-library/scripts/prebuild_managed_gate.py",
+      "old": null,
+      "new": "d41f4b5352476dc466c4530973ae9d988c66fd25"
+    },
+    {
+      "path": "carr-library/scripts/res09_historical_audit/audit_managed.py",
+      "old": null,
+      "new": "0cfc905ae0a62c52fb1bcc8c0e195bfef49fd5d2"
+    },
+    {
+      "path": "carr-library/scripts/res09_windows_artifact_audit.py",
+      "old": null,
+      "new": "423fdcd18b8002a5b944723b9b319c57d423c9ef"
+    },
+    {
+      "path": "carr-library/scripts/res09_windows_boundary.ps1",
+      "old": null,
+      "new": "c2458f5b3bace99d45c0fb409746bc9be4d17916"
+    },
+    {
+      "path": "carr-library/scripts/test_madlad_diagnostic.py",
+      "old": "74118cbec60f9a66a063825874d243dea05e88c5",
+      "new": "a1455646924bb766c4d3a01287bdb202dd6b32bf"
+    },
+    {
+      "path": "carr-library/scripts/windows_nvda_smoke.py",
+      "old": "472a18c5cb265aa49ee0177dc99de5ea198a516d",
+      "new": "32dddcde55cfa5eb33c9551a5b8cbc2b94cc338d"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "old": "d3c9cdfc3829b07e0309852476f89a27c00025fc",
+      "new": "359b848c15be15123e5f586f8b1c2539bf9f01dc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "old": "311213f4cc2997ae5b5d6dc047788132f512e614",
+      "new": "e95e9d42d4bb50f70d47830ef869965932db7ee2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk_labels.py",
+      "old": "35c3d7fe5edea81cb8526a3d85986faee0bfe214",
+      "new": "1a9388171a6c5e243d30fe034c159717f60f85b1"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "old": "7c75f747752e3b21f2f2dfc762a2524864edf9c5",
+      "new": "19fd3654094b07d51c7ad1975751cd4aa32be926"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_prebuild_managed_gate.py",
+      "old": null,
+      "new": "b303dd24d9316f25636b83cd5c1716318717a2d0"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_observation_contract.py",
+      "old": "fd0b31fd0d60ee5d35f7c29aa674300aaedc1b04",
+      "new": "7b814a984d2054642ff8630bae5c5fb2aa5e2dcd"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+      "old": "e3fdc5ef930f2a345eaeb6b7f29335fa236a191d",
+      "new": "69545093c711e493f47605318c8814d29d9fd459"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_desk_actions.py",
+      "old": "89009d0a1e466cb38e93888403580e91df552e03",
+      "new": "5892ab7e09c99ad83b82053543024afbd7bf4d67"
+    }
+  ],
+  "limits": {
+    "this_record": "SOURCE_AND_WORKFLOW_REVIEW_ONLY",
+    "new_python_execution": "NOT_RUN",
+    "current_native_nvda": "PENDING",
+    "current_windows_model": "PENDING",
+    "final_application_build": "NOT_RUN",
+    "final_installed_acceptance": "NOT_RUN",
+    "professional_translation_quality": "FAIL_UNCHANGED",
+    "human_nvda_and_audio_listening": "NOT_RUN",
+    "signed_public_release": "NOT_RUN"
+  },
+  "completion_rule": "Do not deliver or mark final product DONE before actual terminal final workflow success and verification of the resulting original downloadable package. Close only accepted narrow scopes with their exact evidence."
+}

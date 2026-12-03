@@ -1,7 +1,9 @@
 """Require the exact Windows managed-runtime qualification before final builds.
 
 This gate consumes GitHub's terminal result for one immutable source/workflow.
-It never substitutes source tests for actual model inference or linguistic review.
+The final checkout permits only one pinned reader GUI change, whose current source
+and native UI qualification remain separate. It never substitutes source tests for
+actual model inference or linguistic review.
 """
 from __future__ import annotations
 
@@ -25,8 +27,18 @@ QUALIFIED_COMMIT = "9a83204d008a5c5dc6089048b2345e848cb3daf8"
 QUALIFIED_BRANCH = "res09/managed-windows-finalization-20261203"
 WORKFLOW_PATH = ".github/workflows/res09-managed-windows.yml"
 WORKFLOW_BLOB = "4b33c96fcc4359f4994b71612fe46b3b907db662"
+SOURCE_ROOT = "carr-library/src"
+QUALIFIED_SOURCE_TREE = "f3b33108f500ee0342c8ccfaffd505448d40eb3e"
+FINAL_SOURCE_TREE = "a1b2e2b0732a2040e8e567573d73c2285fce91ca"
+SOURCE_FILE_COUNT = 514
+QUALIFIED_SOURCE_ROUTE = "/git/trees/" + QUALIFIED_SOURCE_TREE + "?recursive=1"
+GUI_DIFF = {
+    "path": "carr-library/src/carr_library/ui/reading_desk.py",
+    "qualified_blob": "6001b9a79e5cec8ca515ba700da1aeac19764bcc",
+    "final_blob": "e95e9d42d4bb50f70d47830ef869965932db7ee2",
+}
 TREE_PINS = {
-    "carr-library/src": "f3b33108f500ee0342c8ccfaffd505448d40eb3e",
+    SOURCE_ROOT: FINAL_SOURCE_TREE,
     "carr-library/bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "carr-library/packaging": "6327c0bcd79b79995be9acca68c59f1f9249a213",
 }
@@ -144,6 +156,57 @@ def validate_artifacts(payload):
     return sorted(receipts, key=lambda item: item["name"])
 
 
+def verify_source_composition(payload, current):
+    """Bind the one pinned GUI change without transferring its UI qualification."""
+    require(isinstance(payload, dict) and
+            payload.get("sha") == QUALIFIED_SOURCE_TREE and
+            payload.get("truncated") is False and isinstance(payload.get("tree"), list),
+            "The qualified source tree is absent, different or truncated.")
+    qualified = {}
+    seen = set()
+    for entry in payload["tree"]:
+        require(isinstance(entry, dict), "Malformed qualified source tree entry.")
+        relative = entry.get("path")
+        require(isinstance(relative, str) and bool(relative),
+                "Missing qualified source path.")
+        logical = PurePosixPath(relative)
+        require(bool(logical.parts) and not logical.is_absolute() and logical.as_posix() == relative and
+                all(part not in {"", ".", ".."} for part in logical.parts) and
+                "\\" not in relative and ":" not in relative and
+                not any(ord(character) < 32 for character in relative),
+                "Invalid qualified source path.")
+        require(relative not in seen, "Repeated qualified source tree path.")
+        seen.add(relative)
+        oid = entry.get("sha")
+        require(isinstance(oid, str) and re.fullmatch(r"[0-9a-f]{40}", oid) is not None,
+                "Invalid qualified source object identity.")
+        if entry.get("type") == "tree":
+            require(entry.get("mode") == "040000", "Invalid qualified source directory.")
+        else:
+            require(entry.get("type") == "blob" and entry.get("mode") == "100644",
+                    "The qualified source inventory must contain regular files.")
+            qualified[SOURCE_ROOT + "/" + relative] = oid
+    require(len(qualified) == SOURCE_FILE_COUNT,
+            "The qualified source inventory does not contain all 514 regular files.")
+    require(isinstance(current, dict) and set(current) == set(qualified),
+            "The final source path set differs from the complete qualified inventory.")
+    require(all(isinstance(oid, str) and re.fullmatch(r"[0-9a-f]{40}", oid) is not None
+                for oid in current.values()), "Invalid final source object identity.")
+    require(qualified.get(GUI_DIFF["path"]) == GUI_DIFF["qualified_blob"] and
+            current.get(GUI_DIFF["path"]) == GUI_DIFF["final_blob"],
+            "The reader GUI change is not the exact pinned old/new blob pair.")
+    differences = [
+        dict(path=path, qualified_blob=qualified[path], final_blob=current[path])
+        for path in sorted(qualified) if qualified[path] != current[path]
+    ]
+    require(differences == [GUI_DIFF],
+            "Only the single pinned reader GUI change may differ from model qualification.")
+    return dict(
+        qualified_source_tree=QUALIFIED_SOURCE_TREE, final_source_tree=FINAL_SOURCE_TREE,
+        source_file_count=SOURCE_FILE_COUNT, unchanged_source_files=SOURCE_FILE_COUNT - 1,
+        gui_diff=dict(GUI_DIFF),
+        scope="The other 513 source files are byte-identical; the reader GUI change requires separate current source and native UI qualification.")
+
 def git(root, *args):
     completed = subprocess.run(["git", "-C", str(root), *args], check=True,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
@@ -211,10 +274,15 @@ def verify_checkout(root, source):
                         "Untracked importable source cannot inherit qualification.")
     encoded = json.dumps(sorted(records, key=lambda row: row["path"]),
                          sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return dict(commit=source, qualified_commit=QUALIFIED_COMMIT,
-                trees=TREE_PINS, files=FILE_PINS, workflow_blob=WORKFLOW_BLOB,
-                checked_out_files=len(records),
-                checked_out_inventory_sha256=hashlib.sha256(encoded).hexdigest())
+    source_blobs = {row["path"]: row["git_blob"] for row in records
+                    if row["path"].startswith(SOURCE_ROOT + "/")}
+    require(len(source_blobs) == SOURCE_FILE_COUNT,
+            "The current checkout does not contain the complete pinned source inventory.")
+    receipt = dict(commit=source, qualified_commit=QUALIFIED_COMMIT,
+                   trees=TREE_PINS, files=FILE_PINS, workflow_blob=WORKFLOW_BLOB,
+                   checked_out_files=len(records),
+                   checked_out_inventory_sha256=hashlib.sha256(encoded).hexdigest())
+    return receipt, source_blobs
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -223,12 +291,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def api_json(suffix, token, deadline):
-    require(suffix in {"", "/jobs?filter=latest&per_page=100", "/artifacts?per_page=100"},
-            "Unexpected qualification API route.")
+    routes = {
+        item: f"/actions/runs/{RUN_ID}" + item
+        for item in ("", "/jobs?filter=latest&per_page=100", "/artifacts?per_page=100")
+    }
+    routes[QUALIFIED_SOURCE_ROUTE] = QUALIFIED_SOURCE_ROUTE
+    require(suffix in routes, "Unexpected qualification API route.")
     remaining = deadline - time.monotonic()
     require(remaining > 0, "Bounded qualification wait expired.")
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{REPOSITORY}/actions/runs/{RUN_ID}{suffix}",
+        f"https://api.github.com/repos/{REPOSITORY}{routes[suffix]}",
         headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "resonance-prebuild-qualification"})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
@@ -240,8 +312,10 @@ def api_json(suffix, token, deadline):
 
 def run_gate(root, source, output, token):
     require(bool(token), "The read-only Actions token is unavailable.")
-    before = verify_checkout(root, source)
+    before, before_source = verify_checkout(root, source)
     deadline = time.monotonic() + MAX_WAIT_SECONDS
+    composition = verify_source_composition(
+        api_json(QUALIFIED_SOURCE_ROUTE, token, deadline), before_source)
     while True:
         run = api_json("", token, deadline)
         if validate_run(run):
@@ -255,14 +329,15 @@ def run_gate(root, source, output, token):
     job = validate_jobs(api_json("/jobs?filter=latest&per_page=100", token, deadline))
     artifacts = validate_artifacts(api_json("/artifacts?per_page=100", token, deadline))
     require(validate_run(api_json("", token, deadline)), "Qualification changed during final binding.")
-    after = verify_checkout(root, source)
-    require(before == after, "Qualified source bytes changed while waiting.")
+    after, after_source = verify_checkout(root, source)
+    require(before == after and before_source == after_source,
+            "Qualified source bytes changed while waiting.")
     receipt = dict(
         schema="resonance-prebuild-managed-qualification/1", status="PASS",
         observed_at=datetime.now(timezone.utc).isoformat(),
         final_commit=source, qualification_run=RUN_ID, qualification_attempt=RUN_ATTEMPT,
         qualification_workflow=WORKFLOW_ID, qualified_commit=QUALIFIED_COMMIT,
-        source=after, job=job, artifacts=artifacts,
+        source=after, source_composition=composition, job=job, artifacts=artifacts,
         scope="Exact Windows owned inference, restart, private DLL origins, runtime boundary and independent 64-row receipt audit",
         known_professional_quality="FAIL", human_review="NOT_RUN",
         human_nvda_acceptance="NOT_RUN", model_redistribution="NOT_CLEARED",
