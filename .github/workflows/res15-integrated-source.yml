@@ -231,7 +231,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/reader/test_res02_preview_boundaries.py tests/reader/test_res02_unicode_structure.py tests/test_res07_bridge_integrity.py 2>&1 | Tee-Object res15-source-results/reader-asr-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_res02_preview_boundaries.py tests/reader/test_res02_piper_reader_probe.py tests/reader/test_res02_unicode_structure.py tests/test_res07_bridge_integrity.py 2>&1 | Tee-Object res15-source-results/reader-asr-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current voice PCM and recording settlement
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -279,7 +279,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 20
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_res10_mixed_corpus.py tests/citations/test_res10_same_edition_revision_snapshot.py tests/citations/test_res11_underline_exports.py tests/e2e/test_res11_topic_export_cancellation.py tests/research/test_res11_export_preflight.py 2>&1 | Tee-Object res15-source-results/mixed-import-citation-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_res10_mixed_corpus.py tests/e2e/test_res10_batch_result_binding.py tests/citations/test_res10_same_edition_revision_snapshot.py tests/citations/test_res11_underline_exports.py tests/e2e/test_res11_topic_export_cancellation.py tests/research/test_res11_export_preflight.py 2>&1 | Tee-Object res15-source-results/mixed-import-citation-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current chapter identity, cursor and speech preparation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -365,7 +365,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_complex_model_replay.py tests/search/test_res11_hybrid_terminal_admission.py tests/search/test_res11_source_evidence_admission.py tests/search/test_hybrid_clock_budget.py tests/search/test_thematic_hybrid_handoff.py tests/search/test_thematic_hybrid_fusion.py 2>&1 | Tee-Object res15-source-results/planning-hybrid-current.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res06_complex_model_replay.py tests/search/test_res11_hybrid_terminal_admission.py tests/search/test_res11_source_evidence_admission.py tests/search/test_hybrid_clock_budget.py tests/search/test_thematic_hybrid_handoff.py tests/search/test_thematic_hybrid_fusion.py 2>&1 | Tee-Object res15-source-results/planning-hybrid-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current exact music clocks and generation intent
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -423,7 +423,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_escaped_backticks.py tests/assistant/test_res09_escaped_shared_index.py tests/assistant/test_res12_translation_preflight.py 2>&1 | Tee-Object res15-source-results/translation-literal-preflight.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_escaped_backticks.py tests/assistant/test_res09_autolink_literals.py tests/assistant/test_res09_escaped_shared_index.py tests/assistant/test_res12_translation_preflight.py 2>&1 | Tee-Object res15-source-results/translation-literal-preflight.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current production role-effect boundaries and ASR finalization
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -450,6 +450,12 @@ jobs:
         timeout-minutes: 3
         run: |
           python -B scripts/windows_transcription_smoke.py --native --source 2>&1 | Tee-Object res15-source-results/transcription-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current publication close and exact citation metadata
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py tests/search/test_res11_prominence_cli.py 2>&1 | Tee-Object res15-source-results/publication-citation-current.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
@@ -554,8 +560,14 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res15-linux-results/finalization-dependencies.json
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py 2>&1 | tee res15-linux-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py tests/reader/test_res02_piper_reader_probe.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res09_autolink_literals.py tests/e2e/test_res10_batch_result_binding.py 2>&1 | tee res15-linux-results/finalization.txt
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
+      - name: Current publication close, citation metadata and native POSIX lease lifecycle
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res12_publication_flush_close.py tests/search/test_res11_gold_metadata_binding.py tests/search/test_res11_prominence_cli.py tests/test_res12_legacy_lease_retirement.py tests/test_res12_per_lease_release_race.py tests/test_res12_retained_lease_slots.py 2>&1 | tee res15-linux-results/publication-citation-lease-current.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
