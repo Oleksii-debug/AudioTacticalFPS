@@ -9,8 +9,8 @@ $ErrorActionPreference = 'Stop'
 $ApplicationCheckout = (Resolve-Path -LiteralPath $ApplicationCheckout).Path
 $Work = [System.IO.Path]::GetFullPath($Work)
 $Evidence = [System.IO.Path]::GetFullPath($Evidence)
-$expectedCommit = '52d8e377992ac68c86cf598cdc3f69d15e66c726'
-$expectedTree = 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
+$expectedCommit = 'f07e394bbcdb731d62d7df84d6f918a5e4bef162'
+$expectedTree = 'f00a52ed397723c3234d51fd11d5e1a6d393b731'
 Push-Location -LiteralPath $ApplicationCheckout
 try {
   $source = (git --no-replace-objects rev-parse HEAD).Trim()
@@ -114,7 +114,7 @@ assert verifier.read_bytes() == current('show', commit + ':carr-library/packagin
 proof = runpy.run_path(str(verifier))['verify_application_wheel'](wheel, project.parent, commit)
 assert proof['source_commit'] == commit and proof['source_tree'] == tree
 assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
-assert proof['required_runtime_files'] == 474
+assert proof['required_runtime_files'] == 475
 proof.update(status='PASS', wheel_relative=wheels[0], manifest_sha256=hashlib.sha256(raw).hexdigest(),
              verifier_sha256=hashlib.sha256(verifier.read_bytes()).hexdigest())
 target.write_text(json.dumps(proof, indent=2, sort_keys=True) + '\n', encoding='utf-8')

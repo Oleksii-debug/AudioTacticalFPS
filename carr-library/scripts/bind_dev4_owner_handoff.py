@@ -12,11 +12,14 @@ import sys
 import time
 import zipfile
 
-APP = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+APP = "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+TREE = "f00a52ed397723c3234d51fd11d5e1a6d393b731"
 MAX_JSON = 16*1024**2
 MAX_DIAGNOSTICS = 256*1024**2
 MAX_FILES = 8192
+EXECUTION_MODE = "ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION"
+COMPANION_BLOB = "6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4"
+COMPANION_SHA256 = "03152340eec383912e6243637b4b3f44499e352bddf1b62a9a9cdf3093226598"
 MAX_ASSET = 1_900_000_000
 
 def require(value, code):
@@ -90,6 +93,7 @@ def source(args):
                      "carr-library/scripts/inspect_dev4_owner_runtime.py",
                      "carr-library/scripts/qualify_dev4_owner_pack.py",
                      "carr-library/scripts/qualify_dev4_owner_pack.ps1",
+                     "carr-library/packaging/dev4_dll_directory_companion.py",
                      "carr-library/packaging/START_VOICES_UK.txt",
                      "carr-library/packaging/START_VOICES_EN.txt"):
         require((root / relative).read_bytes() == git("show", args.qualification_commit + ":" + relative),
@@ -106,6 +110,20 @@ def asset(path):
 
 
 def admit(prepared, qualification, owner, consumer, proof, commit):
+    compatibility = prepared.get("runtime_compatibility")
+    require(type(compatibility) is dict
+            and compatibility.get("execution_mode") == EXECUTION_MODE
+            and compatibility.get("status") == "EXACT_ADDITIONAL_COMPANION_BOUND"
+            and compatibility.get("source_git_blob") == COMPANION_BLOB
+            and compatibility.get("source_sha256") == COMPANION_SHA256
+            and compatibility.get("verification") == "GetDllDirectoryW_buffer_value"
+            and compatibility.get("settings_changed") == ["worker"]
+            and compatibility.get("original_file_bytes_unchanged") is True
+            and compatibility.get("model_weights_changed") is False, "companion_provenance")
+    for record in (prepared,qualification,owner,consumer):
+        require(record.get("execution_mode") == EXECUTION_MODE
+                and record.get("runtime_compatibility") == compatibility,
+                "explicit_companion_attribution_required")
     require(prepared.get("status") == "PACK_READY_FOR_INSTALLED_QUALIFICATION"
             and prepared.get("application") == {"commit":APP,"tree":TREE}
             and prepared.get("qualification_commit") == commit
@@ -115,7 +133,7 @@ def admit(prepared, qualification, owner, consumer, proof, commit):
             and prepared.get("nvda_addon_launcher") == "NOT_RUN"
             and prepared.get("python_resource_version") == "3.14.5"
             and prepared["addon"]["original_files"] == 10220
-            and prepared["moved"]["files"] == 10224, "original_preparation_incomplete")
+            and prepared["moved"]["files"] == 10225, "original_preparation_incomplete")
     require(qualification.get("status") == "PASS"
             and qualification.get("application_commit") == APP
             and qualification.get("application_tree") == TREE
@@ -125,18 +143,18 @@ def admit(prepared, qualification, owner, consumer, proof, commit):
             and qualification.get("selected_archive_sha256") == prepared["archive"]["sha256"]
             and qualification.get("manifest_sha256") == prepared["moved"]["manifest_sha256"]
             and qualification.get("original_files") == 10220
-            and qualification.get("ready_files") == 10224
+            and qualification.get("ready_files") == 10225
             and qualification.get("completed_cases") == 10
             and qualification.get("model_overlay") == "NONE"
             and qualification.get("nvda_addon_launcher") == "NOT_RUN", "qualified_delivery_identity")
     for key in ("moved_before_registration","registered_profile_reopened","cancellation_after_pcm",
-                "recovery","owned_processes_settled","firewall_cleanup","original_dev4_execution"):
+                "recovery","owned_processes_settled","firewall_cleanup","dev4_compatibility_execution"):
         require(qualification.get(key) == "PASS","qualification_milestone")
-    require(owner.get("status") == "PASS" and owner.get("actual_original_dev4_execution") == "PASS"
+    require(owner.get("status") == "PASS" and owner.get("actual_dev4_compatibility_execution") == "PASS"
             and owner.get("completed_cases") == 10, "owner_incomplete")
-    require(consumer.get("status") == "PASS" and consumer.get("actual_original_dev4_execution") == "PASS"
+    require(consumer.get("status") == "PASS" and consumer.get("actual_dev4_compatibility_execution") == "PASS"
             and consumer.get("completed_cases") == 10 and consumer.get("selected_profiles") == 3
-            and consumer.get("original_dev4_only") is True
+            and consumer.get("original_dev4_assets_only") is True
             and consumer.get("model_overlay") == "NONE"
             and consumer.get("nvda_addon_launcher") == "NOT_RUN", "native_matrix_incomplete")
     for key in ("registered_profile_reopened","outbound_negative_control","cancellation_after_pcm",
@@ -145,9 +163,9 @@ def admit(prepared, qualification, owner, consumer, proof, commit):
     for stage in ("installed_before","installed_after"):
         installed = consumer[stage]
         require(installed.get("commit") == APP and installed.get("tree") == TREE
-                and installed.get("installed_python_files") == 474
-                and installed.get("installed_wheel_members") == 562
-                and installed.get("wheel_archive_members") == 563,"current_installed_identity")
+                and installed.get("installed_python_files") == 475
+                and installed.get("installed_wheel_members") == 563
+                and installed.get("wheel_archive_members") == 564,"current_installed_identity")
     require(consumer["installed_before"] == consumer["installed_after"]
             and consumer["delivery_before"] == consumer["delivery_after"],"after_identity_changed")
     require(proof.get("status") == "PASS" and proof.get("source_commit") == APP
@@ -204,8 +222,9 @@ def ready(args, root):
         "qualification_sha256":qualification_sha,"owner_sha256":owner_sha,
         "consumer_sha256":consumer_sha,"source_proof_after_sha256":proof_sha,"firewall_cleanup_sha256":cleanup_sha,
         "input_provenance":prepared["input_provenance"],"original_addon":prepared["addon"],
-        "original_files":10220,"ready_files":10224,"original_file_bytes_unchanged":True,
+        "original_files":10220,"ready_files":10225,"original_file_bytes_unchanged":True,
         "moved_before_registration":True,"model_overlay":"NONE","nvda_addon_launcher":"NOT_RUN",
+        "execution_mode":EXECUTION_MODE,"runtime_compatibility":prepared["runtime_compatibility"],
         "qualification":qualification,"owner":owner,"consumer":consumer,
         "human_listening":"NOT_RUN","full_catalogue_quality":"NOT_CLAIMED"}
     save(args.handoff/"qualification.json",receipt)
@@ -214,7 +233,7 @@ def ready(args, root):
     source(args)
     save(args.control/"ready-draft-manifest.json",{"schema":1,"application_commit":APP,"files":files})
     print(json.dumps({"status":"ORIGINAL_DEV4_READY_BOUND","files":4,"original_files":10220,
-                      "native_completed_cases":10,"model_overlay":"NONE"}))
+                      "native_completed_cases":10,"model_overlay":"NONE","execution_mode":EXECUTION_MODE}))
 
 
 def diagnostics(args, root):

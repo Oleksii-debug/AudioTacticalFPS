@@ -106,6 +106,80 @@ class OwnerPackContracts(unittest.TestCase):
             with self.subTest(field=field,value=value), self.assertRaises(q.Refused):
                 q.reviewed_original_manifest(candidate,observed,originals,authorize_execution=True)
 
+    def companion_inputs(self):
+        candidate, observed, originals = self.review_inputs()
+        for index, (name,pin) in enumerate(q.ORIGINAL_BOOTSTRAP_SOURCES.items()):
+            old = f"runtime/file-{index}.bin"
+            originals.pop(old)
+            candidate["files"].pop(old)
+            originals["runtime/"+name] = copy.deepcopy(pin)
+            candidate["files"]["runtime/"+name] = pin["sha256"]
+        candidate["trusted_weights"] = True
+        candidate["settings"] = {"python":"runtime/file-2.bin","worker":"runtime/nvda_worker.py",
+            "protocol":"nvda-worker-jsonl-pcm24k-v1","nested":{"route":"original"}}
+        raw = (PATH.parents[1] / "packaging/dev4_dll_directory_companion.py").read_bytes()
+        return candidate, originals, raw
+
+    def test_companion_requires_explicit_existing_execution_and_trust(self):
+        candidate, originals, raw = self.companion_inputs()
+        for flag in (False,None,1,"true"):
+            with self.subTest(flag=flag), self.assertRaises(q.Refused):
+                q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=flag)
+        candidate["trusted_weights"] = False
+        with self.assertRaises(q.Refused):
+            q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)
+
+    def test_companion_changes_only_new_manifest_worker_and_preserves_originals(self):
+        candidate, originals, raw = self.companion_inputs()
+        before = copy.deepcopy((candidate,originals))
+        result, review = q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)
+        self.assertEqual((candidate,originals),before)
+        self.assertEqual(result["settings"]["worker"],"runtime/resonance_dev4_worker.py")
+        original_settings = copy.deepcopy(result["settings"])
+        original_settings["worker"] = candidate["settings"]["worker"]
+        self.assertEqual(original_settings,candidate["settings"])
+        self.assertEqual(result["files"],candidate["files"])
+        generated = q.extend_manifest(result,{review["added_worker"]:review["source_sha256"]})
+        self.assertEqual(len(generated["files"]),10221)
+        self.assertTrue(all(generated["files"][name] == pin["sha256"] for name,pin in originals.items()))
+        self.assertEqual(review["execution_mode"],"ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION")
+        self.assertEqual(review["settings_changed"],["worker"])
+        self.assertFalse(review["model_weights_changed"])
+        self.assertEqual(review["native_acceptance"],"PENDING")
+
+    def test_companion_refuses_each_changed_original_bootstrap_source(self):
+        for name in q.ORIGINAL_BOOTSTRAP_SOURCES:
+            for field,value in (("sha256","a"*64),("bytes",1)):
+                candidate, originals, raw = self.companion_inputs()
+                originals["runtime/"+name][field] = value
+                if field == "sha256":
+                    candidate["files"]["runtime/"+name] = value
+                with self.subTest(name=name,field=field), self.assertRaises(q.Refused):
+                    q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)
+
+    def test_companion_refuses_unreviewed_source_bytes(self):
+        candidate, originals, raw = self.companion_inputs()
+        for changed in (b"",raw+b"\n",bytes([raw[0]^1])+raw[1:]):
+            with self.subTest(size=len(changed)), self.assertRaises(q.Refused):
+                q.reviewed_bootstrap_companion(candidate,originals,changed,authorize_execution=True)
+
+    def test_companion_refuses_original_casefold_collision(self):
+        candidate, originals, raw = self.companion_inputs()
+        pin = originals.pop("runtime/file-2.bin")
+        candidate["files"].pop("runtime/file-2.bin")
+        originals["runtime/RESONANCE_DEV4_WORKER.PY"] = pin
+        candidate["files"]["runtime/RESONANCE_DEV4_WORKER.PY"] = pin["sha256"]
+        with self.assertRaises(q.Refused):
+            q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)
+
+    def test_companion_refuses_changed_protocol_or_original_worker_route(self):
+        for field,value in (("protocol","different"),("worker","../runtime/nvda_worker.py"),
+                            ("worker","runtime/other.py"),("worker","unreviewed/nvda_worker.py")):
+            candidate, originals, raw = self.companion_inputs()
+            candidate["settings"][field] = value
+            with self.subTest(field=field,value=value), self.assertRaises(q.Refused):
+                q.reviewed_bootstrap_companion(candidate,originals,raw,authorize_execution=True)
+
     def test_complete_seal_extract_move_preserves_every_original_byte(self):
         archive = self.root / "sealed.zip"
         result = q.write_archive(self.source, archive, self.expected, self.deadline)

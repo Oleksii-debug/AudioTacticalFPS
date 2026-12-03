@@ -24,8 +24,8 @@ import time
 import traceback
 import zipfile
 
-APP_COMMIT = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-APP_TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+APP_COMMIT = "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+APP_TREE = "f00a52ed397723c3234d51fd11d5e1a6d393b731"
 MUSICGEN_REVISION = "4c8334b02c6ec4e8664a91979669a501ec497792"
 AUDIOCRAFT_REVISION = "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d"
 LOG_BYTES = 16 * 1024 * 1024
@@ -150,7 +150,7 @@ def installed_identity(args):
     with zipfile.ZipFile(wheel) as archive:
         members = [row for row in archive.infolist() if not row.is_dir()]
         require(len(members) == len({row.filename for row in members}), "Duplicate wheel members.")
-        require(len(members) == 563 and sum(row.filename.endswith(".dist-info/RECORD") for row in members) == 1,
+        require(len(members) == 564 and sum(row.filename.endswith(".dist-info/RECORD") for row in members) == 1,
                 "The measured complete wheel archive inventory changed.")
         for row in members:
             if row.filename.endswith(".dist-info/RECORD"):
@@ -159,7 +159,7 @@ def installed_identity(args):
             require(target.is_relative_to(site) and target.read_bytes() == archive.read(row.filename),
                     "An installed wheel member differs from its admitted archive.")
             count += 1
-    require(count == 562, "The complete installed wheel-member count changed.")
+    require(count == 563, "The complete installed wheel-member count changed.")
     checker = committed(project.parent, APP_COMMIT, "carr-library/scripts/ci_check.py")
     declarations = [node for node in ast.parse(checker).body if isinstance(node, ast.Assign)
                     and any(isinstance(target, ast.Name) and target.id == "INSTALLED_IDENTITY"
@@ -168,7 +168,7 @@ def installed_identity(args):
     identity = {}
     exec(ast.literal_eval(declarations[0].value), identity)
     selected = {name: site / name for name in ("carr_library", "bootstrap")}
-    require(identity["verify_packaged_python"](project, selected) == 474,
+    require(identity["verify_packaged_python"](project, selected) == 475,
             "The complete declared application Python inventory changed.")
     # CORE imports are admitted only after all source and wheel members match.
     import carr_library
@@ -184,7 +184,7 @@ def installed_identity(args):
     require(all(importlib.util.find_spec(name) is None for name in ("torch", "audiocraft", "transformers")),
             "The model closure must remain separate from CORE.")
     return {**source, "source_proof_sha256": proof_sha, "wheel_sha256": proof["wheel_sha256"],
-            "manifest_sha256": proof["manifest_sha256"], "installed_python_files": 474,
+            "manifest_sha256": proof["manifest_sha256"], "installed_python_files": 475,
             "installed_wheel_members": count, "wheel_archive_members": len(members),
             "core_versions": pins, "python": sys.version,
             "executable": sys.executable, "base_executable": sys._base_executable}

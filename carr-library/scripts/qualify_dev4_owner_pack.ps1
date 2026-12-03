@@ -1,4 +1,4 @@
-# Actual installed CORE consumer of the exact original supplied dev4.
+# Actual installed CORE consumer of preserved dev4 with its explicit DLL companion.
 param(
   [Parameter(Mandatory=$true)][string]$ApplicationCheckout,
   [Parameter(Mandatory=$true)][string]$QualificationRoot,
@@ -22,8 +22,8 @@ $consumer = Join-Path $QualificationRoot 'carr-library/scripts/qualify_dev4_owne
 $prepareCore = Join-Path $QualificationRoot 'carr-library/scripts/prepare_owner_engine_core.ps1'
 $coreState = Get-Content -LiteralPath (Join-Path $CoreEvidence 'core-state.json') -Raw | ConvertFrom-Json
 $prepared = Get-Content -LiteralPath $preparedPath -Raw | ConvertFrom-Json
-if ($coreState.status -ne 'READY' -or $coreState.application_commit -ne '52d8e377992ac68c86cf598cdc3f69d15e66c726' -or [System.IO.Path]::GetFullPath($coreState.bundle) -cne [System.IO.Path]::GetFullPath($bundle)) { throw 'The exact installed CORE is not ready.' }
-if ($prepared.status -ne 'PACK_READY_FOR_INSTALLED_QUALIFICATION' -or $prepared.application.commit -ne $coreState.application_commit -or $prepared.qualification_commit -ne $QualificationCommit -or $prepared.model_overlay -ne 'NONE') { throw 'The unchanged original dev4 preparation is not ready.' }
+if ($coreState.status -ne 'READY' -or $coreState.application_commit -ne 'f07e394bbcdb731d62d7df84d6f918a5e4bef162' -or [System.IO.Path]::GetFullPath($coreState.bundle) -cne [System.IO.Path]::GetFullPath($bundle)) { throw 'The exact installed CORE is not ready.' }
+if ($prepared.status -ne 'PACK_READY_FOR_INSTALLED_QUALIFICATION' -or $prepared.application.commit -ne $coreState.application_commit -or $prepared.qualification_commit -ne $QualificationCommit -or $prepared.model_overlay -ne 'NONE' -or $prepared.execution_mode -ne 'ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION') { throw 'The preserved dev4 companion preparation is not ready.' }
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $prepared.archive.sha256 -or (Get-FileHash -LiteralPath (Join-Path $pack 'local-model.json') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $prepared.moved.manifest_sha256) { throw 'The sealed original dev4 delivery changed.' }
 $checkTools = @'
 import pathlib, shutil, subprocess, sys
@@ -37,7 +37,7 @@ assert checked(root,'rev-parse','HEAD').decode().strip() == commit
 checked(root,'diff','--exit-code','HEAD','--')
 for name in ('scripts/qualify_dev4_owner_pack.py','scripts/qualify_dev4_owner_pack.ps1',
              'scripts/prepare_dev4_owner_pack.py','scripts/qualify_musicgen_owner_kit.py',
-             'scripts/prepare_owner_engine_core.ps1'):
+             'scripts/prepare_owner_engine_core.ps1','packaging/dev4_dll_directory_companion.py'):
     assert (root/'carr-library'/name).read_bytes() == checked(root,'show',commit+':carr-library/'+name)
 assert checked(observer,'rev-parse','HEAD').decode().strip() == '99f6912092d55d31381a2c7fca9b6b6b4e27c008'
 assert checked(observer,'rev-parse','HEAD^{tree}').decode().strip() == '239d4fea02d62f610cc6f990435626900c96e893'
@@ -111,7 +111,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'The actual original dev4 installed consumer failed; preserve its private diagnostics.' }
   $owner = Get-Content -LiteralPath "$output/owner.json" -Raw | ConvertFrom-Json
   $child = Get-Content -LiteralPath "$output/consumer.json" -Raw | ConvertFrom-Json
-  if ($owner.status -ne 'PASS' -or $owner.actual_original_dev4_execution -ne 'PASS' -or $owner.completed_cases -ne 10 -or $child.status -ne 'PASS' -or $child.completed_cases -ne 10 -or $child.cancellation_after_pcm -ne $true -or $child.recovery -ne $true -or $child.owned_processes_settled -ne $true) { throw 'The complete original ten-case native qualification did not pass.' }
+  if ($owner.status -ne 'PASS' -or $owner.actual_dev4_compatibility_execution -ne 'PASS' -or $owner.completed_cases -ne 10 -or $child.status -ne 'PASS' -or $child.completed_cases -ne 10 -or $child.cancellation_after_pcm -ne $true -or $child.recovery -ne $true -or $child.owned_processes_settled -ne $true) { throw 'The complete original ten-case native qualification did not pass.' }
 } catch {
   $workloadFailure = $_
   throw
@@ -146,5 +146,5 @@ try {
 }
 & $prepareCore -ApplicationCheckout $ApplicationCheckout -Work $CoreWork -Evidence $CoreEvidence -Stage Verify
 if ($LASTEXITCODE -ne 0) { throw 'The final complete source-wheel verification failed.' }
-@{ status='PASS'; application_commit=$coreState.application_commit; application_tree=$coreState.application_tree; qualification_commit=$QualificationCommit; core_python='3.11.18'; original_companion_python='3.14.5'; selected_archive_sha256=$prepared.archive.sha256; manifest_sha256=$prepared.moved.manifest_sha256; original_files=10220; ready_files=10224; moved_before_registration='PASS'; registered_profile_reopened='PASS'; completed_cases=10; cancellation_after_pcm='PASS'; recovery='PASS'; owned_processes_settled='PASS'; firewall_cleanup='PASS'; firewall_cleanup_sha256=(Get-FileHash -LiteralPath "$Evidence/owner-firewall-cleanup.json" -Algorithm SHA256).Hash.ToLowerInvariant(); original_dev4_execution='PASS'; model_overlay='NONE'; nvda_addon_launcher='NOT_RUN'; owner_receipt_sha256=(Get-FileHash -LiteralPath "$output/owner.json" -Algorithm SHA256).Hash.ToLowerInvariant(); consumer_receipt_sha256=(Get-FileHash -LiteralPath "$output/consumer.json" -Algorithm SHA256).Hash.ToLowerInvariant(); source_proof_after_sha256=(Get-FileHash -LiteralPath "$CoreEvidence/source-wheel-after.json" -Algorithm SHA256).Hash.ToLowerInvariant(); human_listening='NOT_RUN'; full_catalogue_quality='NOT_CLAIMED' } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$Evidence/qualification.json" -Encoding utf8
-Write-Output 'PASS: original dev4, complete nine language cases, real cancellation and recovery through installed CORE.'
+@{ status='PASS'; application_commit=$coreState.application_commit; application_tree=$coreState.application_tree; qualification_commit=$QualificationCommit; core_python='3.11.18'; original_companion_python='3.14.5'; selected_archive_sha256=$prepared.archive.sha256; manifest_sha256=$prepared.moved.manifest_sha256; original_files=10220; ready_files=10225; moved_before_registration='PASS'; registered_profile_reopened='PASS'; completed_cases=10; cancellation_after_pcm='PASS'; recovery='PASS'; owned_processes_settled='PASS'; firewall_cleanup='PASS'; firewall_cleanup_sha256=(Get-FileHash -LiteralPath "$Evidence/owner-firewall-cleanup.json" -Algorithm SHA256).Hash.ToLowerInvariant(); dev4_compatibility_execution='PASS'; model_overlay='NONE'; nvda_addon_launcher='NOT_RUN'; execution_mode='ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION'; runtime_compatibility=$prepared.runtime_compatibility; owner_receipt_sha256=(Get-FileHash -LiteralPath "$output/owner.json" -Algorithm SHA256).Hash.ToLowerInvariant(); consumer_receipt_sha256=(Get-FileHash -LiteralPath "$output/consumer.json" -Algorithm SHA256).Hash.ToLowerInvariant(); source_proof_after_sha256=(Get-FileHash -LiteralPath "$CoreEvidence/source-wheel-after.json" -Algorithm SHA256).Hash.ToLowerInvariant(); human_listening='NOT_RUN'; full_catalogue_quality='NOT_CLAIMED' } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$Evidence/qualification.json" -Encoding utf8
+Write-Output 'PASS: preserved dev4 with explicit DLL companion, complete nine language cases, real cancellation and recovery through installed CORE.'

@@ -1,4 +1,4 @@
-"""Exercise the exact original dev4 through the unchanged installed CORE.
+"""Exercise preserved dev4 with its explicit DLL companion through unchanged CORE.
 
 Three unchanged selected profiles use Ukrainian, English and Russian; actual
 post-PCM cancellation and recovery retain the existing ten-case qualification.
@@ -18,10 +18,10 @@ import subprocess
 import sys
 import time
 
-APP_COMMIT = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-APP_TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+APP_COMMIT = "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+APP_TREE = "f00a52ed397723c3234d51fd11d5e1a6d393b731"
 SHARED_PATH = "carr-library/scripts/qualify_musicgen_owner_kit.py"
-SHARED_BLOB = "63b9ead3e1032272b469a0ec94e6cfefd0963c0f"
+SHARED_BLOB = "0a23d0da3164cd93e60d0bc36744ccfdb3d6576d"
 PREPARER_PATH = "carr-library/scripts/prepare_dev4_owner_pack.py"
 OBSERVER_COMMIT = "99f6912092d55d31381a2c7fca9b6b6b4e27c008"
 OBSERVER_TREE = "239d4fea02d62f610cc6f990435626900c96e893"
@@ -29,6 +29,7 @@ OBSERVER_PATH = "dordiai-voices/tools/research/resonance_adapter_qualification.p
 OBSERVER_BLOB = "6406deaf7ad1bc60be9cc5f9a17fbbb3cdf57744"
 OWNER_SECONDS = 2400
 LOG_BYTES = 32 * 1024**2
+EXECUTION_MODE = "ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION"
 
 def require(value, message):
     if not value:
@@ -97,7 +98,8 @@ def tooling(args):
             "The qualification checkout changed.")
     git(args.qualification_root, "diff", "--exit-code", "HEAD", "--")
     paths = (Path(__file__).resolve(strict=True).relative_to(args.qualification_root).as_posix(),
-             SHARED_PATH, PREPARER_PATH, "carr-library/scripts/qualify_dev4_owner_pack.ps1")
+             SHARED_PATH, PREPARER_PATH, "carr-library/scripts/qualify_dev4_owner_pack.ps1",
+             "carr-library/packaging/dev4_dll_directory_companion.py")
     records = {}
     for relative in paths:
         raw = (args.qualification_root / relative).read_bytes()
@@ -139,6 +141,7 @@ def prepared_identity(args, preparer):
             and record.get("original_file_bytes_unchanged") is True
             and record.get("original_prepared_and_extracted_paths_absent") is True
             and record.get("model_overlay") == "NONE"
+            and record.get("execution_mode") == EXECUTION_MODE
             and record.get("nvda_addon_launcher") == "NOT_RUN"
             and record.get("python_resource_version") == "3.14.5"
             and record["addon"]["original_files"] == 10220
@@ -157,15 +160,45 @@ def prepared_identity(args, preparer):
             "The retained archive changed.")
     require(all(expected[name] == value for name, value in record["original_files"].items())
             and len(record["original_files"]) == 10220
-            and len(expected) == 10224
+            and len(expected) == 10225
             and sha(args.pack / preparer.MANIFEST) == record["moved"]["manifest_sha256"],
             "An original byte, guide, provenance or manifest changed.")
+    compatibility = record.get("runtime_compatibility")
+    manifest, manifest_sha = read_json(args.pack / preparer.MANIFEST)
+    public_source = args.qualification_root / preparer.COMPANION
+    require(type(compatibility) is dict and compatibility.get("execution_mode") == EXECUTION_MODE
+            and compatibility.get("status") == "EXACT_ADDITIONAL_COMPANION_BOUND"
+            and compatibility.get("source_git_blob") == preparer.COMPANION_BLOB
+            and compatibility.get("verification") == "GetDllDirectoryW_buffer_value"
+            and compatibility.get("settings_changed") == ["worker"]
+            and compatibility.get("original_file_bytes_unchanged") is True
+            and compatibility.get("model_weights_changed") is False
+            and blob(public_source.read_bytes()) == preparer.COMPANION_BLOB
+            and compatibility.get("source_sha256") == sha(public_source)
+            and compatibility.get("added_worker") == manifest["settings"]["worker"]
+            and manifest_sha == record["moved"]["manifest_sha256"],
+            "The explicit dev4 compatibility execution is not the reviewed companion.")
+    original_worker = preparer.checked_name(compatibility["original_worker"])
+    added_worker = preparer.checked_name(compatibility["added_worker"])
+    require(Path(original_worker).name == "nvda_worker.py"
+            and Path(added_worker) == Path(original_worker).with_name("resonance_dev4_worker.py")
+            and expected[added_worker] == {"bytes":compatibility["source_bytes"],
+                                          "sha256":compatibility["source_sha256"]}
+            and sha(args.pack / added_worker) == sha(public_source),
+            "The added worker did not preserve the original worker directory.")
+    pins = {Path(original_worker).with_name(name).as_posix():pin
+            for name,pin in preparer.ORIGINAL_BOOTSTRAP_SOURCES.items()}
+    require(compatibility.get("original_source_pins") == pins
+            and all(record["original_files"].get(name) == pin for name,pin in pins.items())
+            and all(manifest["files"].get(name) == pin["sha256"] for name,pin in pins.items()),
+            "An original worker or bootstrap source is not the hash-bound preserved input.")
     require(not os.path.lexists(args.pack.parent / "prepared-original")
             and not os.path.lexists(args.pack.parent / "extracted-companion"),
             "Original staging or old extraction remains.")
     return record, {"prepared_sha256":checksum, "archive_sha256":observed[0],
         "archive_bytes":observed[1], "manifest_sha256":record["moved"]["manifest_sha256"],
-        "original_files":10220, "ready_files":len(expected)}
+        "original_files":10220, "ready_files":len(expected),
+        "execution_mode":EXECUTION_MODE, "companion_sha256":compatibility["source_sha256"]}
 
 
 def firewall_identity(args, prepared):
@@ -249,12 +282,14 @@ def run_child(args, shared, preparer, observer, helpers):
         "worker_diagnostics":[], "observed_chunks":0, "completed_cases":0,
         "minimum_frames":0, "maximum_frames":0, "selected_profiles":0,
         "human_listening":"NOT_RUN", "full_catalogue_quality":"NOT_CLAIMED",
-        "original_dev4_only":True, "model_overlay":"NONE", "nvda_addon_launcher":"NOT_RUN"}
+        "original_dev4_assets_only":True, "model_overlay":"NONE", "nvda_addon_launcher":"NOT_RUN",
+        "execution_mode":EXECUTION_MODE}
     target = args.output / "consumer.json"
     processes, hooks = [], None
     try:
         result["installed_before"] = shared.installed_identity(args)
         prepared, result["delivery_before"] = prepared_identity(args, preparer)
+        result["runtime_compatibility"] = prepared["runtime_compatibility"]
         result["firewall"] = firewall_identity(args, prepared)
         observer.negative_egress(read_json(args.network_control)[0], observer.host_image())
         result["outbound_negative_control"] = True
@@ -371,7 +406,7 @@ def run_child(args, shared, preparer, observer, helpers):
                 "The unchanged complete native matrix did not finish.")
         result.update(worker_processes=len(processes), owned_processes_settled=True,
             complete_runtime_identity=True,phase="complete",status="PASS",
-            actual_original_dev4_execution="PASS")
+            actual_dev4_compatibility_execution="PASS")
     except BaseException as error:
         result.update(status="FAIL",error_type=type(error).__name__,error=str(error))
         raise
@@ -445,7 +480,7 @@ def main():
         args.output.mkdir(exist_ok=False)
         report = {"status": "IN_PROGRESS", "installed_before": before,
                   "seconds_limit": OWNER_SECONDS, "log_limit_bytes": LOG_BYTES,
-                  "complete_native_matrix_cases": 10}
+                  "complete_native_matrix_cases": 10, "execution_mode":EXECUTION_MODE}
         process, started = None, time.monotonic()
         try:
             with (args.output / "stdout.log").open("xb", buffering=0) as stdout, (
@@ -467,15 +502,18 @@ def main():
                         "The settled original dev4 integration logs exceeded their byte budget.")
             child, _ = read_json(args.output / "consumer.json")
             require(report["returncode"] == 0 and child.get("status") == "PASS"
-                    and child.get("actual_original_dev4_execution") == "PASS"
-                    and child.get("completed_cases") == 10, "The actual installed original dev4 owner consumer failed.")
+                    and child.get("actual_dev4_compatibility_execution") == "PASS"
+                    and child.get("completed_cases") == 10
+                    and child.get("execution_mode") == EXECUTION_MODE,
+                    "The actual installed dev4 compatibility consumer failed.")
             report["installed_after"] = shared.installed_identity(args)
             require(report["installed_after"] == before, "The installed CORE changed.")
             _, _, _, after_helpers = tooling(args)
             require(after_helpers == helpers, "The committed original dev4 qualification tooling changed.")
             report.update(status="PASS", consumer_sha256=sha(args.output / "consumer.json"),
                           stdout_sha256=sha(args.output / "stdout.log"), stderr_sha256=sha(args.output / "stderr.log"),
-                          helpers=helpers, actual_original_dev4_execution="PASS", completed_cases=10)
+                          helpers=helpers, actual_dev4_compatibility_execution="PASS", completed_cases=10,
+                          runtime_compatibility=child["runtime_compatibility"])
             return 0
         except BaseException as error:
             report.update(status="FAIL", error_type=type(error).__name__, error=str(error))

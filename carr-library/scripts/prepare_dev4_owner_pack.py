@@ -17,14 +17,23 @@ import sys
 import time
 import zipfile
 
-APP = "52d8e377992ac68c86cf598cdc3f69d15e66c726"
-TREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"
+APP = "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+TREE = "f00a52ed397723c3234d51fd11d5e1a6d393b731"
 HERE = "carr-library/scripts/prepare_dev4_owner_pack.py"
 FULL = "carr-library/scripts/inspect_dev4_owner_runtime.py"
 FULL_BLOB = "a0045da6f45ac9238d20220a2f42c4ca03e0d1ef"
 MANIFEST = "local-model.json"
 PROVENANCE = "resonance-provenance/original-input.json"
 GUIDES = ("START_VOICES_UK.txt", "START_VOICES_EN.txt")
+COMPANION = "carr-library/packaging/dev4_dll_directory_companion.py"
+COMPANION_BLOB = "6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4"
+EXECUTION_MODE = "ORIGINAL_DEV4_WITH_DLL_DIRECTORY_COMPANION"
+ORIGINAL_BOOTSTRAP_SOURCES = {
+    "nvda_worker.py": {"bytes":20606,
+        "sha256":"69462fb7ac8b35fb2f20f77de6b2efa7a11390d710dafb4e9bc99fb7148ab935"},
+    "windows_runtime.py": {"bytes":1474,
+        "sha256":"d9bb4282c8a19a9e81ebe9c877fac3365572a39c1629d78c83f1b7a0483d8752"},
+}
 SECONDS = 1800
 MAX_ENTRIES = 40960
 MAX_BYTES = 3 * 1024**3
@@ -73,8 +82,9 @@ def digest(path, deadline):
 
 def source(root, commit):
     records = full.source(root, commit)
-    require(base.APPLICATION == APP and base.INPUT_APPLICATION != APP, "provenance_scope")
-    for relative in (HERE, *("carr-library/packaging/" + name for name in GUIDES)):
+    require(base.APPLICATION == "52d8e377992ac68c86cf598cdc3f69d15e66c726"
+            and base.INPUT_APPLICATION != base.APPLICATION, "historical_input_inspection_scope")
+    for relative in (HERE, COMPANION, *("carr-library/packaging/" + name for name in GUIDES)):
         raw = (root / relative).read_bytes()
         require(raw == base.git(root, "show", commit + ":" + relative), "committed_source")
         records[relative] = hashlib.sha256(raw).hexdigest()
@@ -181,6 +191,52 @@ def reviewed_original_manifest(candidate, observed, original_files, *, authorize
         "original_files":full.ADDON_MEMBERS,"original_file_bytes_unchanged":True,
         "license_acceptance_changed":False,"settings_changed":False,"native_acceptance":"PENDING"}
     return reviewed, review
+
+
+def reviewed_bootstrap_companion(candidate, original_files, raw, *, authorize_execution=False):
+    """Route only the generated manifest through the exact added DLL companion."""
+    require(authorize_execution is True and candidate.get("trusted_weights") is True
+            and candidate.get("license_accepted") is True, "explicit_companion_execution_required")
+    require(type(raw) is bytes and hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            == COMPANION_BLOB, "companion_source_changed")
+    settings = candidate.get("settings")
+    require(type(settings) is dict and settings.get("protocol") == "nvda-worker-jsonl-pcm24k-v1"
+            and type(settings.get("worker")) is str, "original_worker_route")
+    worker = checked_name(settings["worker"])
+    require(Path(worker).name == "nvda_worker.py", "original_worker_name")
+    bootstrap = Path(worker).with_name("windows_runtime.py").as_posix()
+    added = Path(worker).with_name("resonance_dev4_worker.py").as_posix()
+    require(added.casefold() not in {name.casefold() for name in original_files}
+            and len(original_files) == full.ADDON_MEMBERS
+            and set(candidate["files"]) == set(original_files)
+            and all(candidate["files"][name] == pin["sha256"] for name, pin in original_files.items()),
+            "companion_original_inventory")
+    pins = {}
+    for name, relative in (("nvda_worker.py", worker), ("windows_runtime.py", bootstrap)):
+        pin = ORIGINAL_BOOTSTRAP_SOURCES[name]
+        require(original_files.get(relative) == pin and candidate["files"].get(relative) == pin["sha256"],
+                "exact_original_bootstrap_required")
+        pins[relative] = dict(pin)
+    result = deepcopy(candidate)
+    result["settings"]["worker"] = added
+    original_settings = deepcopy(result["settings"])
+    original_settings["worker"] = worker
+    require(original_settings == settings and
+            {key:value for key,value in result.items() if key != "settings"} ==
+            {key:value for key,value in candidate.items() if key != "settings"},
+            "companion_changed_other_fields")
+    review = {"schema":"resonance-dev4-dll-directory-companion/1",
+        "execution_mode":EXECUTION_MODE, "status":"EXACT_ADDITIONAL_COMPANION_BOUND",
+        "original_source_commit":"041d51d84467b6774637fefce6249a978e4aa215",
+        "original_source_blobs":{"nvda_worker.py":"15063b06dd0cfbc953de77aeeba4d21c52259fed",
+                                 "windows_runtime.py":"c3d338e7a2444bfb3f12043318e5a53f85c3605c"},
+        "original_source_pins":pins, "original_worker":worker, "added_worker":added,
+        "source_git_blob":COMPANION_BLOB, "source_sha256":hashlib.sha256(raw).hexdigest(),
+        "source_bytes":len(raw), "replaced_symbol":"windows_runtime.reset_inherited_dll_directory",
+        "verification":"GetDllDirectoryW_buffer_value", "settings_changed":["worker"],
+        "original_file_bytes_unchanged":True, "model_weights_changed":False,
+        "native_acceptance":"PENDING"}
+    return result, review
 
 
 def extend_manifest(candidate, extra):
@@ -326,8 +382,16 @@ def prepare(root, commit, work, token):
     # Admission changes only the newly added manifest, after every original byte matches.
     reviewed, execution_review = reviewed_original_manifest(candidate, observed, originals,
                                                             authorize_execution=True)
+    companion_raw = (root / COMPANION).read_bytes()
+    reviewed, compatibility = reviewed_bootstrap_companion(reviewed, originals, companion_raw,
+                                                           authorize_execution=True)
     addon.unlink()
-    extra = {}
+    companion_path = original / compatibility["added_worker"]
+    with companion_path.open("xb") as stream:
+        require(stream.write(companion_raw) == len(companion_raw), "short_companion_write")
+        stream.flush()
+        os.fsync(stream.fileno())
+    extra = {compatibility["added_worker"]:compatibility["source_sha256"]}
     for name in GUIDES:
         raw = (root / "carr-library/packaging" / name).read_bytes()
         require(name not in originals, "guide_collision")
@@ -340,12 +404,14 @@ def prepare(root, commit, work, token):
     (original / PROVENANCE).parent.mkdir()
     provenance = {"schema": 1, "kind": "original-private-dev4", "input_application_commit": base.INPUT_APPLICATION,
                   "consuming_application_commit": APP, "consuming_application_tree": TREE,
+                  "metadata_inspection_application_commit":base.APPLICATION,
                   "qualification_commit": commit, "input_provenance": {"receipt": base.INPUT_RECEIPT,
                   "release": full.ADMITTED["release"], "assets": full.ADMITTED["files"]},
                   "addon_bytes": full.ADDON_BYTES, "addon_sha256": full.ADDON_SHA,
                   "original_files": len(originals), "original_file_bytes_unchanged": True,
                   "private_input_source": "ORIGINAL_SUPPLIED_DEV4", "nvda_addon_launcher": "NOT_RUN",
-                  "runtime_review": execution_review,
+                  "runtime_review": execution_review, "runtime_compatibility": compatibility,
+                  "execution_mode":EXECUTION_MODE,
                   "runtime_qualification": "PENDING_INSTALLED_CONSUMER"}
     extra[PROVENANCE] = base.save(original / PROVENANCE, provenance)
     manifest = extend_manifest(reviewed, extra)
@@ -378,13 +444,15 @@ def prepare(root, commit, work, token):
                   "files": len(expected), "bytes": sum(row["bytes"] for row in expected.values())},
         "original_prepared_and_extracted_paths_absent": True,
         "original_file_bytes_unchanged": True, "python_resource_version": "3.14.5",
-        "runtime_review": execution_review,
+        "runtime_review": execution_review, "runtime_compatibility": compatibility,
+        "execution_mode":EXECUTION_MODE,
         "payload_execution": "NOT_RUN", "nvda_addon_launcher": "NOT_RUN",
         "voice_reference_acquisition": "NOT_RUN", "model_overlay": "NONE"}
     receipt_sha = base.save(work / "prepared.json", receipt)
     print(json.dumps({"status": receipt["status"], "original_files": len(originals),
                       "ready_files": len(expected), "prepared_sha256": receipt_sha,
-                      "payload_execution": "NOT_RUN", "model_overlay": "NONE"}))
+                      "payload_execution": "NOT_RUN", "model_overlay": "NONE",
+                      "execution_mode":EXECUTION_MODE}))
     return receipt
 
 
