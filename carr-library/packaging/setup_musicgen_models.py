@@ -345,15 +345,16 @@ def verify(path):
     recorded = _read(manifest.root / "model-setup/source-lock.json")
     if recorded != raw:
         raise ValueError("The installed model source record differs from this profile.")
-    _, code, _ = _code(manifest.root, lock, lambda: False, installed=True)
+    _, code, code_raw = _code(manifest.root, lock, lambda: False, installed=True)
     listed = dict(manifest.files)
     expected = {name: row["sha256"] for name, row in code["files"].items()}
     expected.update({row["destination"]: row["sha256"] for row in lock["assets"]})
     expected.update({"model-setup/notices/" + name: row["sha256"] for name, row in lock["notices"].items()})
     expected["model-setup/source-lock.json"] = hashlib.sha256(raw).hexdigest()
+    expected["model-setup/runtime-code.json"] = hashlib.sha256(code_raw).hexdigest()
     expected["hf-cache/hub/models--t5-base/refs/main"] = hashlib.sha256(T5_REVISION.encode("ascii")).hexdigest()
     expected["hf-cache/hub/version.txt"] = hashlib.sha256(b"1").hexdigest()
-    if any(listed.get(name) != expected_hash for name, expected_hash in expected.items()):
+    if listed != expected:
         raise ValueError("The exact reviewed code, model assets or original notices differ from this manifest.")
     result = manifest.verify(require_complete=True, require_unlinked=True)
     return {"status": "VERIFIED", "manifest": str(manifest.path), "verification": result,
@@ -388,8 +389,8 @@ def main(argv=None):
             if args.interactive:
                 info = plan(args.companion)
                 print("MusicGen Small — локальна генерація музики / local music generation")
-                print("Завантаження / Download: " + str(info["download_bytes"]) + " bytes.")
-                print("Вільне місце / Free space required: " + str(info["free_bytes_required"]) + " bytes.")
+                print("Обсяг моделей / Model size: " + format(info["download_bytes"] / 1024**3, ".2f") + " GiB.")
+                print("Вільне місце / Free space required: " + format(info["free_bytes_required"] / 1024**3, ".2f") + " GiB.")
                 print("Моделі MusicGen: CC-BY-NC-4.0. Лише особисте некомерційне використання.")
                 print("Підтвердження стосується умов моделей і довіри саме до вказаних контрольних точок.")
                 print("MusicGen weights: CC-BY-NC-4.0. Personal noncommercial use; accept these exact trusted checkpoints.")
