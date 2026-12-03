@@ -15,7 +15,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      QUALIFICATION_SHA: f1c8c1b5571a6af9199716b653fc20662f468d69
+      QUALIFICATION_SHA: 9dfc8b87e363c694185e92fa494c8a18801b9d46
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res02-real-piper-f1c8c1-${{ github.run_id }}
+          name: res02-real-piper-9dfc8b-${{ github.run_id }}
           path: piper-runtime-evidence/
           if-no-files-found: warn
           retention-days: 14
