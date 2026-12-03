@@ -140,7 +140,39 @@ assembly and keeps listening_acceptance as NOT_RUN.
 
 Reviewed primary source, including the public request/result dataclasses and
 initializer download behavior:
-https://github.com/ace-step/ACE-Step-1.5/tree/ca1e85fe9430179831e6bc6be790c332190a3866
+https://github.com/ACE-Music/ACE-Step-1.5/tree/ca1e85fe9430179831e6bc6be790c332190a3866
+
+Exact-source recheck, 2026-12-03 (product base `5b4fe7ce1ab8bf232148540b7b7d04d582d39305`).
+The former `ace-step/ACE-Step-1.5` repository URL redirects to
+`ACE-Music/ACE-Step-1.5`. The new repository path was used to fetch the
+original bytes at the unchanged pinned commit. Do not change the pin or the
+entrypoint digests merely to repair the URL.
+
+| Upstream path | Bytes | SHA-256 |
+| --- | ---: | --- |
+| acestep/inference.py | 71074 | `f43827def02a1122e2de483961b04f16544e4da9108eed9e42fd529175c15df5` |
+| acestep/core/generation/handler/init_service_orchestrator.py | 8568 | `df1e3ac43db9018793adae343760b43c56e7e81648cfcd057730162352c49d72` |
+| acestep/core/generation/handler/init_service_downloads.py | 3184 | `02a95f2293dc0cd82ff5046816503668f8339157ba0b18715e061f3142999f8f` |
+| LICENSE | 1064 | `05a6bce42a62636d2cfb24139cc008b6b899754e244175814bb5dd2f4a485357` |
+| pyproject.toml | 4548 | `b9288eabb1e8eea6334c70b8cd33c9ba07da20c24f7ff5ffb8ff4bb43cd9355b` |
+
+All three code hashes match the product's existing pinned entrypoint map.
+The [exact LICENSE](https://github.com/ACE-Music/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/LICENSE)
+is MIT, copyright 2026 ACEStep; retain the copyright and permission notice.
+The [exact pyproject.toml](https://github.com/ACE-Music/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/pyproject.toml)
+declares version 1.5.0, Python >=3.11,<3.13, Windows torch/torchvision/torchaudio
+2.7.1/0.22.1/2.7.1 +cu128 and Linux x86_64 2.10.0/0.25.0/2.10.0 +cu128.
+This is upstream metadata, not proof of an installed or functional CPU/CUDA
+profile. The code license does not establish checkpoint, VAE, embedding-model,
+dependency or generated-output rights. Full manifest inventory, native offline
+inference, listening, redistribution and Windows/NVDA remain NOT_RUN here.
+
+Reproduce with a detached checkout of the exact upstream revision and
+`sha256sum LICENSE pyproject.toml acestep/inference.py acestep/core/generation/handler/init_service_{orchestrator,downloads}.py`.
+On Windows use PowerShell `Get-FileHash -Algorithm SHA256` for the same five
+files (preserve original file bytes, not a CRLF-converted checkout). The actual
+recheck fetched base64 file bytes via GitHub and computed SHA-256, with a known
+SHA-256 test vector, without executing the upstream code.
 
 Public implementation reused for interface integration:
 https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9efc5a7f439f63fa2c822771d081eaba0221ccdb
