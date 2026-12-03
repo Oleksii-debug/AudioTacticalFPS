@@ -1,0 +1,236 @@
+{
+  "schema": "res09-hplt-original-conversion-failure/1",
+  "scope": "Actual original Windows source/control pass and pre-inference conversion failure; no inferred stderr diagnosis or model quality.",
+  "control": {
+    "commit": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "tree": "72f73a5b845a8da6a50ed7e253fe6dd4750cab09",
+    "branch": "verification/res09-hplt-runtime-20261203"
+  },
+  "product": {
+    "commit": "272a99082b3487ef4a8724b039acf0cc98dbda85",
+    "tree": "38c4234264cd866e89f638db5a6137bdbd88509c",
+    "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724"
+  },
+  "original": {
+    "run": 47107993903,
+    "attempt": 1,
+    "job": 144258805246,
+    "name": "runtime",
+    "event": "push",
+    "conclusion": "failure",
+    "workflow": ".github/workflows/res09-hplt-runtime.yml"
+  },
+  "outcomes": {
+    "source_contracts": {
+      "complete_modules": 4,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "control_contracts": {
+      "complete_modules": 1,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "conversion": "ACTUAL_EXIT_1",
+    "inference80": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "holdout_quality": "NOT_REVIEWED",
+    "installed_runtime": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
+  },
+  "log": {
+    "path": "windows.original-job.log",
+    "representation": "Exact GitHub connector decoded log saved as UTF-8, no text normalization.",
+    "characters": 98366,
+    "utf8_bytes": 98368,
+    "sha256": "8292c82308c9407c318d1d0cd68599e30a37289cd89f455ee25c88700614fc67"
+  },
+  "provenance": {
+    "path": "runtime-control.original.json",
+    "representation": "Original HPLT_QUALIFIED_SOURCE_PROVENANCE JSON substring from the primary log, without timestamp or terminal CR; no parse-reserialization.",
+    "bytes": 7700,
+    "sha256": "2569b5a9dba87bf65dd81013e8237d14080294839978124f5bf2c0eeabbf51db"
+  },
+  "observed_converter": {
+    "packages": {
+      "ctranslate2": "4.9.1",
+      "sentencepiece": "0.2.3",
+      "numpy": "2.2.6",
+      "PyYAML": "6.0.3"
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "python_version": "3.11.18",
+    "python_implementation": "cpython",
+    "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+    "executable_observation": {
+      "bytes": 262144,
+      "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+    },
+    "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+    "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62",
+    "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae",
+    "converter_line_endings": "CRLF",
+    "quantization": "float32",
+    "device": "cpu",
+    "compute_type": "float32"
+  },
+  "original_source_files_before_after_equal": true,
+  "artifact": {
+    "artifacts": [
+      {
+        "id": 15721477189,
+        "name": "res09-hplt-runtime-dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+        "size_in_bytes": 22361,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15721477189",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15721477189/zip",
+        "expired": false,
+        "created_at": "2026-12-03T13:06:04Z",
+        "expires_at": "2026-12-17T13:06:03Z",
+        "updated_at": "2026-12-03T13:06:04Z",
+        "digest": "sha256:0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134",
+        "workflow_run": {
+          "id": 47107993903,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res09-hplt-runtime-20261203",
+          "head_sha": "dd4ec4e9dde3db27dff61e92b9b18077c776206f"
+        }
+      }
+    ]
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 144258805246,
+        "name": "runtime",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 47107993903,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Preserve exact source bytes before checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Admit source and prepare isolated CPython3.11.18 without an application",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Install only exact third-party source and numeric-converter dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run all28 source contracts with the unchanged strict runner and no weights",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Require complete actual-receiver evidence contracts before weights",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Acquire only the fixed public HPLT pair and run all80 actual translations",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 10
+          },
+          {
+            "name": "Preserve original public pairs, exports, source and native receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 20
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ]
+      }
+    ]
+  },
+  "six_primary_log_member_pins": {
+    "actual-runtime/original/invocation.json": {
+      "bytes": 1266,
+      "sha256": "40b929e46022254869844e4d9fc67da7dff8372e724c1a99df30a0762bbe697d"
+    },
+    "actual-runtime/original/qualification.json": {
+      "bytes": 5537,
+      "sha256": "315dd4ea0bcd466340091f1daa51c17f399613d07c5eb27e93ceee4a20a234f3"
+    },
+    "actual-runtime/original/conversion.process.json": {
+      "bytes": 1231,
+      "sha256": "59d13549c951b9ff0334e9b98c8413b65debae8196fe3637d68376d174d18d41"
+    },
+    "actual-runtime/original/conversion.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-runtime/original/conversion.stderr.log": {
+      "bytes": 2041,
+      "sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4"
+    },
+    "contracts/source-qualification.json": {
+      "bytes": 14790,
+      "sha256": "055ec2d101a14ff22589661c8acaa6feee1afa6d4ea530205b35a8fcf43a1c8c"
+    }
+  },
+  "stderr_observation": "NOT_YET_READ; 2041-byte retained original, SHA-256 ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4",
+  "collector_candidate": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39",
+  "historical_boundary": "This original dd4 job positively observes CRLF of the exact pinned converter. The earlier bb24 Windows preflight did not print raw bytes; no retrospective CRLF observation is claimed for that earlier failure."
+}
