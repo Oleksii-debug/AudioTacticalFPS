@@ -202,13 +202,23 @@ def _csv(items):
 def _bibtex_text(value):
     if not isinstance(value, str):
         raise ValueError('invalid BibTeX metadata')
-    # BibTeX counts braces even after a backslash. A simple \\{ / \\} escape
-    # therefore cannot safely represent an unbalanced literal brace. Fixed
-    # text macros keep both the BibTeX grouping and the rendered LaTeX safe.
+    # BibTeX counts braces even after a backslash. Literal brace escapes are
+    # portable when the whole field's brace nesting is balanced. Keep fixed
+    # text macros for an unbalanced value so it cannot close the BibTeX field.
+    balance = 0
+    for character in value:
+        if character == '{':
+            balance += 1
+        elif character == '}':
+            balance -= 1
+            if balance < 0:
+                break
     escapes = {'\\': r'{\textbackslash}', '{': r'{\textbraceleft}',
                '}': r'{\textbraceright}', '$': r'\$', '&': r'\&',
                '#': r'\#', '%': r'\%', '_': r'\_',
                '^': r'{\textasciicircum}', '~': r'{\textasciitilde}'}
+    if balance == 0:
+        escapes.update({'{': r'\{', '}': r'\}'})
     result = []
     for character in value:
         if character in '\t\r\n\u2028\u2029':

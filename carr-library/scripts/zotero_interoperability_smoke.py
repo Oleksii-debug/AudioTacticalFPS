@@ -93,11 +93,13 @@ def literal_metadata_roundtrip(root, output, report):
     """Preserve literal punctuation through the actual upstream note parsers."""
     app = LibraryApp(root)
     workspace = app.create_workspace("Literal bibliography metadata")
+    title = "Literal metadata {source} — Україна"
+    author = "Олена{Організація}"
     editions = ('Друге  {видання}', 'Третє "видання" \\ revised')
     volume = 'II \\ path "$" & ~ ^ _ # %'
     for number, edition in enumerate(editions):
-        imported = app.add_text(workspace, "Literal metadata source",
-            "Independent retained source " + str(number), authors=("Олена",),
+        imported = app.add_text(workspace, title,
+            "Independent retained source " + str(number), authors=(author,),
             language="uk", edition=edition, volume=volume)
         require(imported["state"] == "complete", "Literal source did not import.")
     for format in ("csl-json", "ris", "bibtex"):
@@ -119,11 +121,11 @@ def literal_metadata_roundtrip(root, output, report):
         hints = preview_references(returned.encode("utf-8"), format=return_format)
         require(len(hints) == 2 and {h.editions for h in hints} == {(value,) for value in editions},
                 "Actual Zotero changed literal edition punctuation: " + format)
-        require(all(h.volumes == (volume,) and h.titles == ("Literal metadata source",)
-                    and h.languages == ("uk",) and "Олена" in h.authors
+        require(all(h.volumes == (volume,) and h.titles == (title,)
+                    and h.languages == ("uk",) and h.authors == (author,)
                     and not h.metadata_verified for h in hints),
                 "Actual Zotero lost literal metadata or changed source admission: " + format)
-        report["checks"].append(format + " actual literal edition and volume return")
+        report["checks"].append(format + " actual literal title, author, edition and volume return")
 
 
 def probe(server_root, source_root, output):
@@ -135,7 +137,8 @@ def probe(server_root, source_root, output):
     require(git_head(server_root / "modules/translators") == TRANSLATORS_COMMIT,
             "Unexpected actual translator revision.")
     for relative in ("application.py", "catalog/bibliography.py", "catalog/reference_exchange.py",
-                     "catalog/bibliographic_metadata.py", "catalog/ris_preview.py"):
+                     "catalog/bibliographic_metadata.py", "catalog/ris_preview.py",
+                     "research/evidence_export.py"):
         require(sha(installed / relative) == sha(source_root / "src/carr_library" / relative),
                 "Installed application differs from selected source: " + relative)
 
