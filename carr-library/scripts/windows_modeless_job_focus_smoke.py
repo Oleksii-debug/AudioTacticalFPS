@@ -107,8 +107,12 @@ def run_probe(arguments, report, persist):
                     snapshot("before-failure-cleanup")
                 except Exception as observation:
                     report["observation_error"] = type(observation).__name__
+            message = str(error)
+            if not state["failed"]:
+                report["errors"].append(message[:16384])
+            elif len(report["errors"]) < 4 and message[:2048] not in report["errors"]:
+                report["errors"].append(message[:2048])
             state["failed"] = True
-            report["errors"].append(str(error)[:16384])
             release.set()
             persist()
 
@@ -240,10 +244,12 @@ def run_probe(arguments, report, persist):
 
         def tick():
             try:
-                if time.monotonic() >= global_deadline:
-                    raise TimeoutError("The model-free native focus regression exceeded 90 seconds.")
                 if state["failed"] or state["finished"]:
+                    # The original failure settles the real worker and owned
+                    # windows within the unchanged hard 105-second boundary.
                     close_owned()
+                elif time.monotonic() >= global_deadline:
+                    raise TimeoutError("The model-free native focus regression exceeded 90 seconds.")
                 else:
                     pending = state["pending"]
                     if pending is not None:
