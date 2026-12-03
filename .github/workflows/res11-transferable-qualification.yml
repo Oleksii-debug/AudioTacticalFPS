@@ -4,13 +4,13 @@ name: RES-11 verified transferable Windows Research product
 # The existing create_delivery native/audio transfer gates remain unchanged.
 on:
   push:
-    branches: ['delivery/resonance-windows-20261203-0f16']
+    branches: ['delivery/resonance-windows2025-20261203-0f16']
 
 permissions:
   contents: read
 
 concurrency:
-  group: res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b
+  group: res11-transfer-e29ce79de4df2cb51a742cbc6283112bc119710b-windows2025
   cancel-in-progress: true
 
 env:
@@ -19,7 +19,7 @@ env:
 
 jobs:
   transferable-research:
-    runs-on: windows-2022
+    runs-on: windows-2025
     timeout-minutes: 65
     defaults:
       run:
