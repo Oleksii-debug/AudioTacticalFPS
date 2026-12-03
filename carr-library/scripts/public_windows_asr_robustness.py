@@ -112,7 +112,12 @@ def finite_number(value):
         return False
 
 
-def check_observations(cases, observations, *, vad_filter=False):
+def multilingual_for(selected, enabled):
+    """Never override an explicit language with per-window detection."""
+    return enabled and selected == 'auto'
+
+
+def check_observations(cases, observations, *, vad_filter=False, multilingual=False):
     """Validate complete identities and measure boundary overrun separately from WER."""
     expected = {(name, language) for name, modes in PLAN.items() for language in modes}
     if set(cases) != set(PLAN) or type(observations) is not list or len(observations) != len(expected):
@@ -134,6 +139,7 @@ def check_observations(cases, observations, *, vad_filter=False):
         if (row.get('audio_sha256') != case['sha256'] or row.get('reference') != case['reference']
                 or row.get('inference_completed') is not True or type(row.get('beam_size')) is not int
                 or row['beam_size'] != BEAM or row.get('vad_filter') is not vad_filter
+                or row.get('multilingual') is not multilingual_for(key[1], multilingual)
                 or row.get('condition_on_previous_text') is not False):
             raise ValueError('Stress observation source or decoder settings differ.')
         if (not finite_number(row.get('duration')) or row['duration'] <= 0 or abs(row['duration'] - duration) > 0.020000001
@@ -160,10 +166,17 @@ def check_observations(cases, observations, *, vad_filter=False):
 
 def compare_vad(cases, baseline_cases, baseline_rows, vad_rows, quality):
     """Pair only identical PCM/reference receipts; report differences, not acceptance."""
+    return compare_modes(cases, baseline_cases, baseline_rows, vad_rows, quality, vad_filter=True)
+
+
+def compare_modes(cases, baseline_cases, baseline_rows, candidate_rows, quality, *,
+                  vad_filter=False, multilingual=False):
+    if vad_filter == multilingual:
+        raise ValueError('Compare exactly one decoding option against the baseline.')
     if cases != baseline_cases:
-        raise ValueError('VAD and baseline PCM receipts differ.')
+        raise ValueError('Candidate and baseline PCM receipts differ.')
     baseline = check_observations(cases, baseline_rows)
-    candidate = check_observations(cases, vad_rows, vad_filter=True)
+    candidate = check_observations(cases, candidate_rows, vad_filter=vad_filter, multilingual=multilingual)
     key = lambda row: (row['case'], row['selected_language'])
     lookup = {key(row): row for row in baseline}
     result = []
@@ -175,10 +188,10 @@ def compare_vad(cases, baseline_cases, baseline_rows, vad_rows, quality):
         before, after = score(old), score(row)
         result.append({'case': row['case'], 'selected_language': row['selected_language'],
                        'audio_sha256': row['audio_sha256'], 'reference_words': before['reference_words'],
-                       'baseline_errors': before['word_errors'], 'vad_errors': after['word_errors'],
+                       'baseline_errors': before['word_errors'], 'vad_errors' if vad_filter else 'multilingual_errors': after['word_errors'],
                        'delta_errors': after['word_errors'] - before['word_errors'],
-                       'baseline_wer': before['word_error_rate'], 'vad_wer': after['word_error_rate'],
-                       'baseline_boundary': old['boundary_check'], 'vad_boundary': row['boundary_check']})
+                       'baseline_wer': before['word_error_rate'], 'vad_wer' if vad_filter else 'multilingual_wer': after['word_error_rate'],
+                       'baseline_boundary': old['boundary_check'], 'vad_boundary' if vad_filter else 'multilingual_boundary': row['boundary_check']})
     return result
 
 
@@ -202,9 +215,13 @@ def inputs(base, evidence, source_commit):
     return uk_path, en_path, uk['reference'], english['phrase'], previous['corpus_revision']
 
 
+def output_name(args):
+    return 'robustness-vad' if args.vad else 'robustness-multilingual' if args.multilingual else 'robustness'
+
+
 def target(base, args):
     evidence, work = args.evidence_dir, args.work_dir
-    output = evidence / ('robustness-vad' if args.vad else 'robustness')
+    output = evidence / output_name(args)
     report = {'status': 'RUNNING', 'observations': [], 'source_commit': args.source_commit}
     try:
         if sys.platform != 'win32' or sys.version_info[:3] != (3, 11, 18):
@@ -235,18 +252,22 @@ def target(base, args):
             audio = output / (name + '.wav')
             for selected in modes:
                 started = time.monotonic()
+                per_window = multilingual_for(selected, args.multilingual)
                 generated, info = model.transcribe(str(audio), language=None if selected == 'auto' else selected,
-                    task='transcribe', beam_size=BEAM, vad_filter=args.vad, condition_on_previous_text=False)
+                    task='transcribe', beam_size=BEAM, vad_filter=args.vad, multilingual=per_window,
+                    condition_on_previous_text=False)
                 segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
                 elapsed = time.monotonic() - started
+                if info.transcription_options.multilingual is not per_window:
+                    raise ValueError('Runtime did not apply the requested multilingual option.')
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
-                    'vad_filter': args.vad, 'condition_on_previous_text': False, 'inference_completed': True,
+                    'vad_filter': args.vad, 'multilingual': per_window, 'condition_on_previous_text': False, 'inference_completed': True,
                     'audio_sha256': base.sha(audio), 'reference': metadata[name]['reference'], 'segments': segments,
                     'transcript': ' '.join(s['text'].strip() for s in segments).strip(), 'duration': info.duration,
                     'elapsed_seconds': elapsed, 'detected_language': info.language,
                     'language_probability': info.language_probability})
                 base.write_json(output / 'inference.json', report)
-        check_observations(metadata, report['observations'], vad_filter=args.vad)
+        check_observations(metadata, report['observations'], vad_filter=args.vad, multilingual=args.multilingual)
         base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='stress_inference')
         report['status'] = 'PASS'
     except BaseException as error:
@@ -258,10 +279,10 @@ def target(base, args):
 
 def host(base, args):
     evidence, work = args.evidence_dir, args.work_dir
-    output = evidence / ('robustness-vad' if args.vad else 'robustness')
+    output = evidence / output_name(args)
     output.mkdir()
     report = {'status': 'RUNNING', 'source_commit': args.source_commit, 'supplied_worker_execution': 'NOT_RUN',
-              'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
+              'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'multilingual_auto': args.multilingual, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
     try:
         if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != args.source_commit:
             raise ValueError('Stress QA needs the exact source checkout.')
@@ -291,6 +312,8 @@ def host(base, args):
                    '--work-dir', str(work), '--evidence-dir', str(evidence), '--source-commit', args.source_commit]
         if args.vad:
             command.append('--vad')
+        if args.multilingual:
+            command.append('--multilingual')
         with (output / 'inference.log').open('w', encoding='utf-8') as log:
             subprocess.run(command, cwd=evidence, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
         observed = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -305,22 +328,23 @@ def host(base, args):
             audio = output / (name + '.wav')
             if case['reference'] != expected_refs[name] or base.sha(audio) != case['sha256'] or inspect_pcm(audio) != case['frames']:
                 raise ValueError('Public stress audio or reference differs from its receipt.')
-        checked = check_observations(cases, observed['observations'], vad_filter=args.vad)
+        checked = check_observations(cases, observed['observations'], vad_filter=args.vad, multilingual=args.multilingual)
         quality = load('stress_quality', ROOT / 'src/carr_library/transcription_quality.py')
         for row in checked:
             row['word_review'] = quality.review_recognized_words(row['reference'], row['transcript'], allow_empty_reference=row['case'] == 'silence')
-        if args.vad:
+        if args.vad or args.multilingual:
             baseline_dir = evidence / 'robustness'
             baseline_cases = json.loads((baseline_dir / 'cases.json').read_text(encoding='utf-8'))
             baseline = json.loads((baseline_dir / 'inference.json').read_text(encoding='utf-8'))
             for name, case in cases.items():
                 audio = baseline_dir / (name + '.wav')
                 if base.sha(audio) != case['sha256'] or inspect_pcm(audio) != case['frames']:
-                    raise ValueError('Baseline PCM changed before VAD comparison.')
+                    raise ValueError('Baseline PCM changed before decoding comparison.')
             if baseline.get('status') != 'PASS' or baseline.get('source_commit') != args.source_commit:
-                raise ValueError('VAD comparison requires a completed baseline on the same source commit.')
-            report['vad_comparison'] = compare_vad(cases, baseline_cases, baseline['observations'],
-                                                   observed['observations'], quality)
+                raise ValueError('Decoding comparison requires a completed baseline on the same source commit.')
+            report['vad_comparison' if args.vad else 'multilingual_comparison'] = compare_modes(
+                cases, baseline_cases, baseline['observations'], observed['observations'], quality,
+                vad_filter=args.vad, multilingual=args.multilingual)
         verify_model()
         if (base.sha(uk), base.sha(en)) != source_hashes or base.inventory(runtime) != before or builder.NATIVE.verify_native_runtime(native_root) != native:
             raise ValueError('Public inputs or runtime changed during stress QA.')
@@ -344,7 +368,9 @@ def host(base, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', action='store_true')
-    parser.add_argument('--vad', action='store_true', help='Repeat the baseline PCM matrix with local VAD enabled.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--vad', action='store_true', help='Repeat the baseline PCM matrix with local VAD enabled.')
+    mode.add_argument('--multilingual', action='store_true', help='Repeat with per-window language detection only in automatic mode.')
     parser.add_argument('--work-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--evidence-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--source-commit', required=True)
