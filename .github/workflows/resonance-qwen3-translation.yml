@@ -1,0 +1,76 @@
+name: Official Qwen3 translation preparation
+
+on:
+  push:
+    branches: ["resonance/qwen3-translation-20261203-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Admit the exact metadata-only sources before any external request
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          root = pathlib.Path.cwd()
+          app = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+          tree = "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30).decode().strip()
+          assert git("rev-parse", app + "^{tree}") == tree
+          names = {
+              "carr-library/scripts/qualification/res09/prepare_qwen3_metadata.py": "be5e459b0a8357d51d6110cbaf08fdf5268a91da",
+              "carr-library/scripts/qualification/res09/qwen3-base-conversion-inputs.json": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
+          }
+          workflow = ".github/workflows/resonance-qwen3-translation.yml"
+          assert set(git("diff", "--name-status", app, "HEAD", "--").splitlines()) == {
+              "A\t" + path for path in (*names, workflow)
+          }
+          for path, expected in names.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert actual == expected == git("rev-parse", "HEAD:" + path), path
+              if path.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))
+                  compile(raw, path, "exec")
+          assert not git("diff", "--name-only", "HEAD", "--")
+          print("Exact source and immutable reused25-wheel seed admitted; no model or package code imported.")
+          PY
+      - name: Read only official model metadata and new converter-wheel metadata
+        timeout-minutes: 6
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          helper="$GITHUB_WORKSPACE/carr-library/scripts/qualification/res09"
+          python -I -B "$helper/prepare_qwen3_metadata.py" \
+            --seed "$helper/qwen3-base-conversion-inputs.json" \
+            --output "$RUNNER_TEMP/qwen3-official-metadata"
+          git diff --exit-code HEAD --
+      - name: Retain public source pins and original license metadata only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen3-official-metadata-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/qwen3-official-metadata/qwen3-input-metadata.json
+            ${{ runner.temp }}/qwen3-official-metadata/qwen3-conversion-wheels.lock
+          if-no-files-found: warn
+          retention-days: 14
