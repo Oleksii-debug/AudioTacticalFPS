@@ -1,0 +1,130 @@
+name: RES-14 transfer core source qualification
+
+on:
+  push:
+    branches: [resonance/res14-transfer-core-20261203]
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - .github/workflows/res14-transfer-core-source.yml
+      - carr-library/packaging/res10_private_package.py
+      - carr-library/packaging/res10_core_delivery.py
+      - carr-library/packaging/create_delivery.py
+      - carr-library/packaging/install_windows.py
+      - carr-library/packaging/prepare_native_runtime.py
+      - carr-library/packaging/add_native_runtime.py
+      - carr-library/packaging/native-runtime/**
+      - carr-library/src/carr_library/native_runtime.py
+      - carr-library/src/carr_library/native_file_metadata.py
+      - carr-library/src/carr_library/file_publication.py
+      - carr-library/src/carr_library/audio/capture_process.py
+      - carr-library/src/carr_library/audio/windows_job.py
+      - carr-library/tests/packaging/test_res10_core_delivery.py
+      - carr-library/tests/packaging/test_res10_private_package.py
+      - carr-library/tests/packaging/test_delivery_archive.py
+      - carr-library/tests/packaging/test_res14_delivery_publication.py
+      - carr-library/tests/packaging/test_res14_delivery_shared_admission.py
+      - carr-library/tests/packaging/test_res14_native_authority.py
+      - carr-library/tests/packaging/test_res14_native_preparation.py
+      - carr-library/tests/packaging/test_res14_native_publication.py
+      - carr-library/tests/conftest.py
+      - carr-library/scripts/ci_check.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-transfer-core-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      QUALIFICATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install test dependencies only
+        run: |
+          New-Item -ItemType Directory -Force res14-core-results | Out-Null
+          python -m pip install --only-binary=:all: pytest==9.0.2 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res14-core-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify exact checkout and source origins
+        run: |
+          $code = @'
+          import hashlib, importlib.metadata as m, json, os, pathlib, platform, subprocess, sys
+          root = pathlib.Path.cwd().resolve()
+          actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == os.environ['QUALIFICATION_SHA'], (actual, os.environ['QUALIFICATION_SHA'])
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / 'src')
+          assert not list(m.distributions(name='universal-research-library'))
+          selected = ['packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
+                      'packaging/create_delivery.py', 'packaging/install_windows.py',
+                      'packaging/prepare_native_runtime.py', 'packaging/add_native_runtime.py',
+                      'src/carr_library/native_runtime.py', 'scripts/ci_check.py',
+                      'tests/packaging/test_res10_core_delivery.py', 'tests/packaging/test_res10_private_package.py']
+          files = {}
+          for name in selected:
+              raw = (root / name).read_bytes()
+              actual_blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+              expected_blob = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/' + name], text=True).strip()
+              assert actual_blob == expected_blob, name
+              files[name] = {'git_blob': actual_blob, 'sha256': hashlib.sha256(raw).hexdigest()}
+          record = dict(source_commit=actual, source_tree=subprocess.check_output(
+              ['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip(),
+              files=files, python=sys.version, platform=platform.platform(),
+              pytest=m.version('pytest'), zstandard=m.version('zstandard'),
+              application_build='NOT_RUN', application_installation='NOT_RUN',
+              native_runtime_execution='NOT_RUN', nvda='NOT_RUN')
+          pathlib.Path('res14-core-results/source.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record))
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete core, delivery and native source suites
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_core_delivery.py tests/packaging/test_res10_private_package.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_delivery_publication.py tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_native_authority.py tests/packaging/test_res14_native_preparation.py tests/packaging/test_res14_native_publication.py 2>&1 | Tee-Object res14-core-results/strict-source.txt
+          exit $LASTEXITCODE
+      - name: Preserve source-only receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-core-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res14-core-results/*.json
+            carr-library/res14-core-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7
