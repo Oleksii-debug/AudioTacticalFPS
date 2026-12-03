@@ -1,0 +1,52 @@
+{
+  "schema": "legacy-513mib-genuine-v5-fixture-correction/1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "branch": "resonance/legacy-513-v5-20261203-764ac38",
+  "tree": "5c8f2161f0247c9114c382fa90391248f0e3aabb",
+  "paths": {
+    "carr-library/scripts/legacy_playlist_acceptance.py": "5ef99fd88bc78a3950e555e4e099117cfc74ee8e",
+    "carr-library/tests/storage/test_legacy_playlist_acceptance.py": "bc0ac9b544511964410d851be11b81315a50100c",
+    ".github/workflows/resonance-legacy-513-v5.yml": "1f4028d2ebddfcb68246d915f20ff17c948ecef6"
+  },
+  "original_failures": [
+    {
+      "job": 144456570782,
+      "log": "add886f0bdd1d7f0001f52629cb0ad3a61c1e6a1"
+    },
+    {
+      "job": 144456571155,
+      "log": "3675169b7d57c6c1827175f45b09f4f9c79c2372"
+    }
+  ],
+  "cause": "The large legacy harness created a current-schema catalog, then wrapped its actual newer schema in the historical root-sidecar envelope. The unchanged historical reader correctly rejects that envelope. The existing small fixtures already seed genuine released v5 databases.",
+  "authority": {
+    "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+    "blob": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b",
+    "functions": [
+      "historical_catalog_v5",
+      "assert_v5_snapshot"
+    ],
+    "historical_schema": 5,
+    "fingerprint": "c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220"
+  },
+  "harness_before": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+  "transforms": [
+    {
+      "before": "def main(argv=None):\n",
+      "after": "\ndef _historical_v5_base(root, archive, stopping):\n    \"\"\"Seed the same genuine v5 catalog used by the historical regression fixtures.\"\"\"\n    from contextlib import closing\n    import sqlite3\n    from unittest.mock import patch\n    from carr_library import application as application_module, library_backup as backup_module\n    from carr_library.storage.schema_identity import schema_fingerprint\n\n    # Scope the historical migration target to new fixture construction only.\n    # All subsequent restore, migration and rebackup use current production rules.\n    with patch.object(application_module, 'CURRENT_SCHEMA_VERSION', 5), \\\n            patch.object(backup_module, 'CURRENT_SCHEMA_VERSION', 5):\n        app = application_module.LibraryApp(root)\n        backup_module.create_backup(app, archive, cancelled=stopping)\n    metadata = json.loads((archive / 'manifest.json').read_bytes())\n    fingerprint = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'\n    if (metadata['version'] != 2 or metadata['schema_version'] != 5\n            or metadata['schema_fingerprint'] != fingerprint):\n        raise AssertionError('The historical fixture did not create a genuine released v5 catalog.')\n    for database in (app.database, archive / 'library.sqlite'):\n        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',\n                                     uri=True, isolation_level=None)) as db:\n            if (db.execute('PRAGMA user_version').fetchone()[0] != 5\n                    or schema_fingerprint(db) != fingerprint):\n                raise AssertionError('Historical fixture bytes do not match the released v5 schema.')\n    return app\n\n\ndef main(argv=None):\n",
+      "count": 1
+    },
+    {
+      "before": "    app = LibraryApp(work / 'source-library')\n    archive = work / 'canonical-backup'\n    phase('create_empty_base', lambda: create_backup(app, archive, cancelled=stopping))\n",
+      "after": "    archive = work / 'canonical-backup'\n    app = phase('create_empty_base', lambda: _historical_v5_base(\n        work / 'source-library', archive, stopping))\n",
+      "count": 1
+    }
+  ],
+  "tests_before": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+  "tests": "All original methods remain byte-exact; two meaningful cases verify real schema5 bytes/fingerprint and restoration of current schema authority even when fixture construction fails.",
+  "workflow": "Exact original legacy-queue job body copied without weakening any command, source gate, installed origin, PCM size, deadline or full restore/import/rebackup/hash assertion. Only a dedicated trigger runs this concrete failed lane, on both original OSes.",
+  "product_source": "UNCHANGED; no runtime guard, schema admission, migration or output changed.",
+  "actual_execution": "NOT_RUN"
+}

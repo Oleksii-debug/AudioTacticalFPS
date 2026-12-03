@@ -1,0 +1,60 @@
+{
+  "schema": "independent-source-review/1",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "packet": "258a84b5d7eb6240d91f61dd2407d1ac9bbfee59",
+  "candidate_tree": "5c8f2161f0247c9114c382fa90391248f0e3aabb",
+  "files": [
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "blob": "5ef99fd88bc78a3950e555e4e099117cfc74ee8e",
+      "bytes": 12879,
+      "sha256": "0cb94a9f2d67ad3917d921ce11a12901346fd87ef0a8f30baa310828d8ed4e21"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "blob": "bc0ac9b544511964410d851be11b81315a50100c",
+      "bytes": 5262,
+      "sha256": "1529871b750cb32cf5f4b22bface2a9717ce2bc5674a1f3c65b9f3530382bcf5"
+    },
+    {
+      "path": ".github/workflows/resonance-legacy-513-v5.yml",
+      "blob": "1f4028d2ebddfcb68246d915f20ff17c948ecef6",
+      "bytes": 2982,
+      "sha256": "45dd21a35a8bd75aa04755f7dada1401482f600b535bd94f10e27d3b64544ebb"
+    }
+  ],
+  "source_authorities": {
+    "existing_v5_fixture": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b",
+    "current_application": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+    "current_backup": "3ee4691401a549c49a56b8684df659ee49ae235d",
+    "unchanged_historical_reader": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+    "original_large_workflow": "c084ea9d8c0c42732a9e57f843d589d7124752b0"
+  },
+  "mechanical": {
+    "harness_two_unique_forward_inverse": "EXACT",
+    "all_original_test_bytes": "EXACT_PREFIX",
+    "original_methods": 4,
+    "appended_methods": 2,
+    "expected_total_cases": 8,
+    "complete_original_legacy_queue_job": "BYTE_EXACT"
+  },
+  "findings": [
+    "Read the complete corrected harness, full tests and workflow against the unchanged source/backup APIs and historical reader.",
+    "The helper scopes only application.CURRENT_SCHEMA_VERSION and library_backup.CURRENT_SCHEMA_VERSION to5 during new fixture creation/backup, using the same mechanism as the established historical fixture authority. LibraryApp and create_backup pass those actual targets into Storage.",
+    "Both targets restore before snapshot validation and all restore/import/rebackup operations. The new failure test verifies restoration even if create_backup raises; no temporary target leaks into current product migration.",
+    "The source database and backed-up library.sqlite are each opened read-only and must have PRAGMA user_version5 plus the exact released v5 schema fingerprint. The unedited generated manifest must already contain matching schema/version/fingerprint. No current DB is relabelled.",
+    "The success regression also calls the real unchanged verify_backup after restoration and verifies original manifest bytes remain untouched. The two new methods add meaningful admission and failure-lifetime checks.",
+    "Only initial fixture construction changes in the large harness. Its physical513MiB writer, disk admission, deadline, installed origins, all historical queue/provenance/migration checks, old-source deletion, independent new-root restore and final complete PCM hash remain byte-identical.",
+    "The dedicated Windows/Linux job body is byte-identical to the original carr-large-sources legacy-queue job, including four complete installed source modules, actual513MiB command and3600-second workload deadline."
+  ],
+  "status": {
+    "python_compile": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "actual_513mib_windows": "NOT_RUN",
+    "actual_513mib_linux": "NOT_RUN"
+  },
+  "production_changes": "NONE",
+  "ref_mutation": "NONE"
+}

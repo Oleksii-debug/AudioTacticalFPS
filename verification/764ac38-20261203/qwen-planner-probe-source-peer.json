@@ -1,0 +1,39 @@
+{
+  "schema": "qwen52-authored-assistant-probe-independent-api-review/1",
+  "verdict": "NO_CONCRETE_PROBE_API_OR_FIXTURE_BLOCKER",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "probe": {
+    "blob": "59b18d22eed02f5075317bc55b2b9a7cc81307bf",
+    "bytes": 19059,
+    "sha256": "9f68f28fd29fe1a1a8e8981c2f33f1d5063be0c48a57a8159571792cdf931d7c"
+  },
+  "preliminary_controller": "375055c602ebf453e96b9609c5af6eaaf0cea425",
+  "controller10_application_pins": "ALL_MATCH_CURRENT_TREE",
+  "read_source": {
+    "llm": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1",
+    "providers": "4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4",
+    "service": "ff9203a0223b673d546b940462882ac9c4a59bdf",
+    "models": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+    "production": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+    "local_tools": "1b36d8fd93c4bf992893034f2551c7270beffc5e",
+    "validation": "2c6c9925fd3832212228462bfc447bc197448bdc",
+    "studio_handoff": "703a79fa37b4d5475c71349780830f918cbee886",
+    "audio_studio": "825923c374903b0427a984c521653e57c975fc0b"
+  },
+  "checked": [
+    "ObservedTransport delegates actual DirectTransport.post with exact current JSON-object payload and empty credential headers; model output is never supplied or replaced by the probe.",
+    "ProfileStore.save/profiles, one-call JobApproval, zero-spend BudgetLedger.report and pre-transmission cancellation signatures/semantics match.",
+    "propose_local_plan produces an unsubmitted reviewed plan; exact parser preserves caller Scope, library-create refusal and PlanNeedsInput paths as checked.",
+    "AssistantService review/submit/run supports pause before dispatch, reopen/complete and completed result verification without a second model request.",
+    "audio.plan dispatch calls editable_plan and returns rendered=False without calling LocalProduction renderer; absent voice_ids leaves catalogue discovery inert.",
+    "studio_results/current_studio_result, ProductionPlan.from_dict, StudioController.from_production_plan/save_in_library/open all match actual APIs; open returns the controller and saved managed audio output remains empty.",
+    "Temporary fixtures contain only authored public content; exact literal Unicode/newlines/doubled spaces and original/unselected bytes are checked independently."
+  ],
+  "scope": "Six authored semantic integration scenarios, not a held-out benchmark, installed desktop claim or audio synthesis qualification.",
+  "remaining": "Final controller/workflow must carry the separately reviewed absolute PowerShell7 boundary correction before launch.",
+  "compile": "NOT_RUN",
+  "actual_model_proposals": "NOT_RUN",
+  "human_approval": "NOT_CLAIMED_BY_AUTHORED_FIXTURES",
+  "audio_synthesis": "NOT_RUN"
+}

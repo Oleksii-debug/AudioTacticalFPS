@@ -1,0 +1,57 @@
+{
+  "schema": "musicgen52-workflow-binder-invocation-peer/1",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "2ecf6be8ae3bf016c6dd5a3b4299ddfb93041763",
+  "scope": "Bounded final workflow, embedded handoff binder, PowerShell invocation and their actual selected APIs; no duplicate native execution or full materializer security review.",
+  "source": [
+    {
+      "source": "workflow",
+      "before": "20f7e66320260b85ec37589dd0c0808320754c22",
+      "after": "ca8f9d6ad091687f9dc73855ba7a855a4a4e23e9",
+      "transforms": 27,
+      "forward": true,
+      "inverse": true,
+      "bytes": 22167,
+      "sha256": "5881fa42147a1379f163955ee840eb9b0e2807b4a1d6b6cbcde390ea4d2b7068"
+    },
+    {
+      "source": "powershell",
+      "before": "08998b50a6ec6c9263fcf9607d73981bdb3b143b",
+      "after": "09b41b5dd37a54607fb2f7c648f6f6ea9258c293",
+      "transforms": 1,
+      "forward": true,
+      "inverse": true,
+      "bytes": 11107,
+      "sha256": "b156ccdfe6b95a31343984b5f11e4dd97e0a03ac320d81cd36b6cabb2ef0ef1d"
+    }
+  ],
+  "independent_findings": [
+    "All27 workflow transformations and the single PowerShell application literal transform independently reconstruct final files and reverse exactly to the retained passing owner branch; Git object identities, UTF-8 lengths and SHA256 match.",
+    "The exact16 setup,12 retained-materializer,10 input-reader and13 publisher contracts execute before private acquisition. Compile covers all10 Python sources, both PowerShell parsers and three embedded Python blocks.",
+    "The current52 CORE/source bindings and474 Python/562 non-RECORD installed comparisons/563 archive members match the reviewed shared consumer and the independently measured merged wheel. The old79 runtime build and476 donor consumer remain separately named provenance.",
+    "The retained archive CLI matches the new mutually exclusive --retained-owner-kit mode and produces exactly the files/expanded_bytes/archive identity fields consumed by the binder. Input reader engine, qualification-root, repository, consuming/source application and output filenames match.",
+    "The embedded binder reads the actual donor kit_build and receipt_sha256 keys from the original passing binder schema, rehashes both retained input and new copied ZIP, and admits current source/owner/consumer before publication. It preserves the original kit identity and does not relabel its build as52.",
+    "PowerShell paths and all installed consumer arguments match the current shared CLI. Setup remains an explicit owner download of the same six model assets followed by FULL9.1; the existing12-program24-rule move/profile/render gate and600/1200s bounds remain unchanged.",
+    "The final publisher is the unchanged pinned7abb helper with explicit application-repository. Models/runtime/ZIP remain outside ordinary Actions artifact paths; only evidence JSON/TXT/logs are retained there."
+  ],
+  "run_scalar_limits": {
+    "blocks": 9,
+    "max_characters": 7213,
+    "under_github21000": true
+  },
+  "earlier_component_reviews": {
+    "archive_materializer_packet": "05e13a50b73e3ff26a66141311abaff4f4a2e9e8",
+    "archive_materializer_peer": "d6f7e9895ff4c327a28828ecaa14685cf08a63ea",
+    "private_reader_packet": "566f3520c5edf9aef1f38fefd02080fddb027d5b",
+    "private_reader_peer": "9b210c9c41362fbf2e03853e037922f8917798ab",
+    "current_core_shared_packet": "f31e8e8601443d8cb171e893ab89993fbe0413b1",
+    "unchanged_setup": "46bba6835ee92ace87fc797742c5c66b0012e772",
+    "unchanged_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "execution": {
+    "compile": "NOT_RUN_BY_THIS_REVIEW",
+    "source_contracts": "NOT_RUN_BY_THIS_REVIEW",
+    "current_native_inference": "NOT_RUN",
+    "delivery": "NOT_RUN"
+  }
+}

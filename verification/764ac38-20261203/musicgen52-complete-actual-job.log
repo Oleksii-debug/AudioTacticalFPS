@@ -1,0 +1,960 @@
+﻿2026-12-03T18:09:29.3260275Z Current runner version: '2.338.2'
+2026-12-03T18:09:29.3279720Z ##[group]Runner Image Provisioner
+2026-12-03T18:09:29.3280392Z Hosted Compute Agent
+2026-12-03T18:09:29.3280819Z Version: 20261111.635
+2026-12-03T18:09:29.3281276Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T18:09:29.3281810Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T18:09:29.3282293Z Worker ID: {ebfd3f82-5bd0-4916-bbfa-3bb5f4eb8bfa}
+2026-12-03T18:09:29.3282808Z Region: southcentralus
+2026-12-03T18:09:29.3283236Z Cloud: Azure
+2026-12-03T18:09:29.3283596Z ##[endgroup]
+2026-12-03T18:09:29.3284581Z ##[group]Operating System
+2026-12-03T18:09:29.3285046Z Microsoft Windows Server 2022
+2026-12-03T18:09:29.3285510Z 10.0.20348
+2026-12-03T18:09:29.3285894Z Datacenter
+2026-12-03T18:09:29.3286267Z ##[endgroup]
+2026-12-03T18:09:29.3286703Z ##[group]Runner Image
+2026-12-03T18:09:29.3287108Z Image: windows-2022
+2026-12-03T18:09:29.3287496Z Version: 20261129.381.1
+2026-12-03T18:09:29.3288546Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T18:09:29.3289648Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T18:09:29.3290380Z ##[endgroup]
+2026-12-03T18:09:29.3291203Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T18:09:29.3292610Z Contents: write
+2026-12-03T18:09:29.3293032Z Metadata: read
+2026-12-03T18:09:29.3293414Z ##[endgroup]
+2026-12-03T18:09:29.3294917Z Secret source: Actions
+2026-12-03T18:09:29.3295546Z Cache mode: write
+2026-12-03T18:09:29.3296026Z Prepare workflow directory
+2026-12-03T18:09:29.3660129Z Prepare all required actions
+2026-12-03T18:09:29.3738968Z Getting action download info
+2026-12-03T18:09:29.8121078Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T18:09:29.9332126Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T18:09:30.0798099Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T18:09:30.3451796Z Complete job name: musicgen-windows
+2026-12-03T18:09:30.5473042Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:09:30.5473838Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:09:30.5474364Z [36;1m& git config --global core.autocrlf false[0m
+2026-12-03T18:09:30.5475142Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Could not preserve exact source bytes for checkout.' }[0m
+2026-12-03T18:09:30.5653202Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:09:30.5653952Z env:
+2026-12-03T18:09:30.5654294Z   PYTHONUTF8: 1
+2026-12-03T18:09:30.5654653Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:30.5655079Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:30.5655481Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:30.5655821Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:30.5656201Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:30.5656553Z ##[endgroup]
+2026-12-03T18:09:31.6329751Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T18:09:31.6330952Z with:
+2026-12-03T18:09:31.6331621Z   ref: 2530428c8f3901ddc53ce20da713715f1abf63c3
+2026-12-03T18:09:31.6332501Z   path: qualification
+2026-12-03T18:09:31.6333202Z   persist-credentials: false
+2026-12-03T18:09:31.6334388Z   repository: Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension
+2026-12-03T18:09:31.6340996Z   token: ***
+2026-12-03T18:09:31.6341611Z   ssh-strict: true
+2026-12-03T18:09:31.6342237Z   ssh-user: git
+2026-12-03T18:09:31.6342841Z   clean: true
+2026-12-03T18:09:31.6343478Z   sparse-checkout-cone-mode: true
+2026-12-03T18:09:31.6344229Z   fetch-depth: 1
+2026-12-03T18:09:31.6344866Z   fetch-tags: false
+2026-12-03T18:09:31.6345526Z   show-progress: true
+2026-12-03T18:09:31.6346634Z   lfs: false
+2026-12-03T18:09:31.6347680Z   submodules: false
+2026-12-03T18:09:31.6349943Z   set-safe-directory: true
+2026-12-03T18:09:31.6350741Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:09:31.6351527Z env:
+2026-12-03T18:09:31.6352184Z   PYTHONUTF8: 1
+2026-12-03T18:09:31.6352835Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:31.6353599Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:31.6354366Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:31.6355014Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:31.6355664Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:31.6356335Z ##[endgroup]
+2026-12-03T18:09:31.7606241Z Syncing repository: Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension
+2026-12-03T18:09:31.7608704Z ##[group]Getting Git version info
+2026-12-03T18:09:31.7610688Z Working directory is 'D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\qualification'
+2026-12-03T18:09:31.8246909Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:09:31.8469444Z git version 2.56.1.windows.1
+2026-12-03T18:09:31.8503025Z ##[endgroup]
+2026-12-03T18:09:31.8510139Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\acca3766-9216-4569-bdad-f56d5f70a45c\.gitconfig'
+2026-12-03T18:09:31.8526600Z Temporarily overriding HOME='D:\a\_temp\acca3766-9216-4569-bdad-f56d5f70a45c' before making global git config changes
+2026-12-03T18:09:31.8528537Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:09:31.8536004Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\qualification
+2026-12-03T18:09:31.8767625Z ##[group]Determining repository object format
+2026-12-03T18:09:31.8769377Z ##[endgroup]
+2026-12-03T18:09:31.8770515Z ##[group]Initializing the repository
+2026-12-03T18:09:31.8777384Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\qualification
+2026-12-03T18:09:31.9846249Z Initialized empty Git repository in D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git/
+2026-12-03T18:09:31.9879663Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension
+2026-12-03T18:09:32.0725148Z ##[endgroup]
+2026-12-03T18:09:32.0726758Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:09:32.0732136Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T18:09:32.0977982Z ##[endgroup]
+2026-12-03T18:09:32.0979312Z ##[group]Setting up auth
+2026-12-03T18:09:32.0980408Z Removing SSH command configuration
+2026-12-03T18:09:32.0988871Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:09:32.1242809Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:09:34.2550769Z Removing HTTP extra header
+2026-12-03T18:09:34.2563346Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:09:34.2799993Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:09:34.6608673Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:09:34.6617353Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:09:34.6847756Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:09:35.0843294Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T18:09:35.1088030Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git.path D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:35.1315966Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git/worktrees/*.path D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:35.1638264Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git.path /github/runner_temp/git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:35.1872956Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git/worktrees/*.path /github/runner_temp/git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:35.2104784Z ##[endgroup]
+2026-12-03T18:09:35.2105161Z ##[group]Fetching the repository
+2026-12-03T18:09:35.2114081Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 2530428c8f3901ddc53ce20da713715f1abf63c3
+2026-12-03T18:09:37.2348108Z From https://github.com/Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension
+2026-12-03T18:09:37.2349014Z  * branch            2530428c8f3901ddc53ce20da713715f1abf63c3 -> FETCH_HEAD
+2026-12-03T18:09:37.2384488Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 2530428c8f3901ddc53ce20da713715f1abf63c3^{object}
+2026-12-03T18:09:37.2698760Z 2530428c8f3901ddc53ce20da713715f1abf63c3
+2026-12-03T18:09:37.2725510Z ##[endgroup]
+2026-12-03T18:09:37.2725963Z ##[group]Determining the checkout info
+2026-12-03T18:09:37.2726395Z ##[endgroup]
+2026-12-03T18:09:37.2734249Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T18:09:37.3166538Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:09:37.3395270Z ##[group]Checking out the ref
+2026-12-03T18:09:37.3401463Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 2530428c8f3901ddc53ce20da713715f1abf63c3
+2026-12-03T18:09:37.5331499Z Note: switching to '2530428c8f3901ddc53ce20da713715f1abf63c3'.
+2026-12-03T18:09:37.5331888Z 
+2026-12-03T18:09:37.5332156Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T18:09:37.5332706Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T18:09:37.5333322Z state without impacting any branches by switching back to a branch.
+2026-12-03T18:09:37.5334291Z 
+2026-12-03T18:09:37.5334478Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T18:09:37.5334882Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T18:09:37.5335089Z 
+2026-12-03T18:09:37.5335188Z   git switch -c <new-branch-name>
+2026-12-03T18:09:37.5335339Z 
+2026-12-03T18:09:37.5335473Z Or undo this operation with:
+2026-12-03T18:09:37.5335600Z 
+2026-12-03T18:09:37.5336193Z   git switch -
+2026-12-03T18:09:37.5336290Z 
+2026-12-03T18:09:37.5336455Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T18:09:37.5336690Z 
+2026-12-03T18:09:37.5336871Z HEAD is now at 2530428 Requalify retained private MusicGen owner kit on installed 52d8
+2026-12-03T18:09:37.5556763Z ##[endgroup]
+2026-12-03T18:09:37.5971589Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T18:09:37.6191596Z 2530428c8f3901ddc53ce20da713715f1abf63c3
+2026-12-03T18:09:37.6217697Z ##[group]Removing auth
+2026-12-03T18:09:37.6218023Z Removing SSH command configuration
+2026-12-03T18:09:37.6224521Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:09:37.6462992Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:09:38.0267387Z Removing HTTP extra header
+2026-12-03T18:09:38.0276186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:09:38.0513265Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:09:38.4333855Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:09:38.4340375Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:09:38.4548965Z includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git.path
+2026-12-03T18:09:38.4550709Z includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git/worktrees/*.path
+2026-12-03T18:09:38.4551913Z includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T18:09:38.4552282Z includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T18:09:38.4579191Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git.path
+2026-12-03T18:09:38.4788383Z D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:38.4817082Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git.path D\:\\a\\_temp\\git\-credentials\-d10bbae4\-2964\-4b10\-8b6b\-287143e7f840\.config
+2026-12-03T18:09:38.5078569Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git/worktrees/*.path
+2026-12-03T18:09:38.5282076Z D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:38.5316287Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/qualification/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-d10bbae4\-2964\-4b10\-8b6b\-287143e7f840\.config
+2026-12-03T18:09:38.5549085Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T18:09:38.5751847Z /github/runner_temp/git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:38.5777296Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git.path \/github\/runner_temp\/git\-credentials\-d10bbae4\-2964\-4b10\-8b6b\-287143e7f840\.config
+2026-12-03T18:09:38.6008307Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T18:09:38.6205550Z /github/runner_temp/git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config
+2026-12-03T18:09:38.6231027Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d10bbae4\-2964\-4b10\-8b6b\-287143e7f840\.config
+2026-12-03T18:09:38.6457991Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:09:39.0429166Z Removing credentials config 'D:\a\_temp\git-credentials-d10bbae4-2964-4b10-8b6b-287143e7f840.config'
+2026-12-03T18:09:39.0438222Z ##[endgroup]
+2026-12-03T18:09:39.0695596Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T18:09:39.0695957Z with:
+2026-12-03T18:09:39.0696151Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:09:39.0696403Z   ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T18:09:39.0696626Z   path: owner-application
+2026-12-03T18:09:39.0696831Z   persist-credentials: false
+2026-12-03T18:09:39.0698774Z   token: ***
+2026-12-03T18:09:39.0698952Z   ssh-strict: true
+2026-12-03T18:09:39.0699108Z   ssh-user: git
+2026-12-03T18:09:39.0699252Z   clean: true
+2026-12-03T18:09:39.0699426Z   sparse-checkout-cone-mode: true
+2026-12-03T18:09:39.0699616Z   fetch-depth: 1
+2026-12-03T18:09:39.0699768Z   fetch-tags: false
+2026-12-03T18:09:39.0699929Z   show-progress: true
+2026-12-03T18:09:39.0700092Z   lfs: false
+2026-12-03T18:09:39.0700238Z   submodules: false
+2026-12-03T18:09:39.0700394Z   set-safe-directory: true
+2026-12-03T18:09:39.0700579Z   allow-unsafe-pr-checkout: false
+2026-12-03T18:09:39.0700802Z env:
+2026-12-03T18:09:39.0700942Z   PYTHONUTF8: 1
+2026-12-03T18:09:39.0701101Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:39.0701287Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:39.0701467Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:39.0701618Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:39.0701771Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:39.0701939Z ##[endgroup]
+2026-12-03T18:09:39.1555531Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:09:39.1564766Z ##[group]Getting Git version info
+2026-12-03T18:09:39.1565432Z Working directory is 'D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\owner-application'
+2026-12-03T18:09:39.2029795Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:09:39.2246164Z git version 2.56.1.windows.1
+2026-12-03T18:09:39.2279455Z ##[endgroup]
+2026-12-03T18:09:39.2285373Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8b114f18-fc6f-4ec5-965d-d55648d48888\.gitconfig'
+2026-12-03T18:09:39.2300531Z Temporarily overriding HOME='D:\a\_temp\8b114f18-fc6f-4ec5-965d-d55648d48888' before making global git config changes
+2026-12-03T18:09:39.2301084Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:09:39.2308418Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\owner-application
+2026-12-03T18:09:39.2532624Z ##[group]Determining repository object format
+2026-12-03T18:09:39.2534299Z ##[endgroup]
+2026-12-03T18:09:39.2534624Z ##[group]Initializing the repository
+2026-12-03T18:09:39.2541610Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\owner-application
+2026-12-03T18:09:39.2802082Z Initialized empty Git repository in D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git/
+2026-12-03T18:09:39.2830195Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:09:39.3066001Z ##[endgroup]
+2026-12-03T18:09:39.3066310Z ##[group]Disabling automatic garbage collection
+2026-12-03T18:09:39.3073195Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T18:09:39.3296482Z ##[endgroup]
+2026-12-03T18:09:39.3296784Z ##[group]Setting up auth
+2026-12-03T18:09:39.3297710Z Removing SSH command configuration
+2026-12-03T18:09:39.3305479Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:09:39.3531874Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:09:39.7465089Z Removing HTTP extra header
+2026-12-03T18:09:39.7475765Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:09:39.7750792Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:09:40.1536826Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:09:40.1545458Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:09:40.1815391Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:09:40.5812367Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T18:09:40.6057463Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git.path D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:40.6284421Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git/worktrees/*.path D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:40.6516097Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/owner-application/.git.path /github/runner_temp/git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:40.6752009Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/owner-application/.git/worktrees/*.path /github/runner_temp/git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:40.6983563Z ##[endgroup]
+2026-12-03T18:09:40.6983995Z ##[group]Fetching the repository
+2026-12-03T18:09:40.6993079Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T18:09:42.8914242Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T18:09:42.8914831Z  * branch            52d8e377992ac68c86cf598cdc3f69d15e66c726 -> FETCH_HEAD
+2026-12-03T18:09:42.8943268Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 52d8e377992ac68c86cf598cdc3f69d15e66c726^{object}
+2026-12-03T18:09:42.9152682Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T18:09:42.9171680Z ##[endgroup]
+2026-12-03T18:09:42.9172101Z ##[group]Determining the checkout info
+2026-12-03T18:09:42.9172676Z ##[endgroup]
+2026-12-03T18:09:42.9179704Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T18:09:42.9446433Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T18:09:42.9674292Z ##[group]Checking out the ref
+2026-12-03T18:09:42.9680770Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T18:09:43.5850986Z Note: switching to '52d8e377992ac68c86cf598cdc3f69d15e66c726'.
+2026-12-03T18:09:43.5851408Z 
+2026-12-03T18:09:43.5851688Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T18:09:43.5852321Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T18:09:43.5852942Z state without impacting any branches by switching back to a branch.
+2026-12-03T18:09:43.5853301Z 
+2026-12-03T18:09:43.5854596Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T18:09:43.5855220Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T18:09:43.5855555Z 
+2026-12-03T18:09:43.5855676Z   git switch -c <new-branch-name>
+2026-12-03T18:09:43.5855897Z 
+2026-12-03T18:09:43.5856010Z Or undo this operation with:
+2026-12-03T18:09:43.5856218Z 
+2026-12-03T18:09:43.5856326Z   git switch -
+2026-12-03T18:09:43.5856471Z 
+2026-12-03T18:09:43.5856744Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T18:09:43.5857158Z 
+2026-12-03T18:09:43.5857537Z HEAD is now at 52d8e37 Integrate local setup, translation, voices and completed accessibility repairs
+2026-12-03T18:09:43.5906566Z ##[endgroup]
+2026-12-03T18:09:43.6158310Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T18:09:43.6371421Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T18:09:43.6396688Z ##[group]Removing auth
+2026-12-03T18:09:43.6396996Z Removing SSH command configuration
+2026-12-03T18:09:43.6405785Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:09:43.6646074Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:09:44.0857779Z Removing HTTP extra header
+2026-12-03T18:09:44.0865666Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:09:44.1098093Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:09:44.4942894Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:09:44.4949234Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:09:44.5155635Z includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git.path
+2026-12-03T18:09:44.5157021Z includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git/worktrees/*.path
+2026-12-03T18:09:44.5157851Z includeif.gitdir:/github/workspace/owner-application/.git.path
+2026-12-03T18:09:44.5158482Z includeif.gitdir:/github/workspace/owner-application/.git/worktrees/*.path
+2026-12-03T18:09:44.5180075Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git.path
+2026-12-03T18:09:44.5384862Z D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:44.5414544Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git.path D\:\\a\\_temp\\git\-credentials\-df81a27b\-8518\-48d2\-97f6\-291ebcaddba0\.config
+2026-12-03T18:09:44.5648307Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git/worktrees/*.path
+2026-12-03T18:09:44.5859988Z D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:44.5889213Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/owner-application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-df81a27b\-8518\-48d2\-97f6\-291ebcaddba0\.config
+2026-12-03T18:09:44.6119566Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/owner-application/.git.path
+2026-12-03T18:09:44.6321023Z /github/runner_temp/git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:44.6344348Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/owner-application/.git.path \/github\/runner_temp\/git\-credentials\-df81a27b\-8518\-48d2\-97f6\-291ebcaddba0\.config
+2026-12-03T18:09:44.6575891Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/owner-application/.git/worktrees/*.path
+2026-12-03T18:09:44.6776367Z /github/runner_temp/git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config
+2026-12-03T18:09:44.6799769Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/owner-application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-df81a27b\-8518\-48d2\-97f6\-291ebcaddba0\.config
+2026-12-03T18:09:44.7025454Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:09:45.0889872Z Removing credentials config 'D:\a\_temp\git-credentials-df81a27b-8518-48d2-97f6-291ebcaddba0.config'
+2026-12-03T18:09:45.0898039Z ##[endgroup]
+2026-12-03T18:09:45.1146182Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T18:09:45.1146576Z with:
+2026-12-03T18:09:45.1146738Z   python-version: 3.11.9
+2026-12-03T18:09:45.1146920Z   architecture: x64
+2026-12-03T18:09:45.1147080Z   check-latest: false
+2026-12-03T18:09:45.1148986Z   token: ***
+2026-12-03T18:09:45.1149240Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T18:09:45.1149544Z   update-environment: true
+2026-12-03T18:09:45.1149728Z   allow-prereleases: false
+2026-12-03T18:09:45.1149902Z   freethreaded: false
+2026-12-03T18:09:45.1150058Z env:
+2026-12-03T18:09:45.1150196Z   PYTHONUTF8: 1
+2026-12-03T18:09:45.1150356Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:45.1150546Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:45.1150731Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:45.1150885Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:45.1151041Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:45.1151208Z ##[endgroup]
+2026-12-03T18:09:45.2233122Z ##[group]Installed versions
+2026-12-03T18:09:45.2269131Z Successfully set up CPython (3.11.9)
+2026-12-03T18:09:45.2269721Z ##[endgroup]
+2026-12-03T18:09:45.2454232Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:09:45.2454604Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:09:45.2454947Z [36;1m$project = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'[0m
+2026-12-03T18:09:45.2455442Z [36;1mforeach ($relative in @('scripts/prepare_owner_engine_core.ps1','scripts/qualify_musicgen_owner_kit.ps1')) {[0m
+2026-12-03T18:09:45.2455855Z [36;1m  $tokens = $null[0m
+2026-12-03T18:09:45.2456047Z [36;1m  $parseErrors = $null[0m
+2026-12-03T18:09:45.2456506Z [36;1m  [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project $relative), [ref]$tokens, [ref]$parseErrors) | Out-Null[0m
+2026-12-03T18:09:45.2457132Z [36;1m  if (@($parseErrors).Count -ne 0) { $parseErrors | Format-List; throw 'Owner PowerShell parse failed.' }[0m
+2026-12-03T18:09:45.2457481Z [36;1m}[0m
+2026-12-03T18:09:45.2457805Z [36;1m$compile = @'[0m
+2026-12-03T18:09:45.2457984Z [36;1mimport ast, pathlib, sys[0m
+2026-12-03T18:09:45.2458227Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-03T18:09:45.2458456Z [36;1massert sys.version_info[:3] == (3, 11, 9)[0m
+2026-12-03T18:09:45.2458811Z [36;1mfor name in ('packaging/build_musicgen_owner_kit.py', 'packaging/setup_musicgen.py',[0m
+2026-12-03T18:09:45.2459286Z [36;1m             'scripts/qualify_musicgen_owner_kit.py', 'scripts/materialize_musicgen_owner_kit.py',[0m
+2026-12-03T18:09:45.2459760Z [36;1m             'tests/packaging/test_musicgen_owner_setup.py', 'scripts/publish_owner_draft.py',[0m
+2026-12-03T18:09:45.2460259Z [36;1m             'scripts/materialize_owner_engine_input.py', 'tests/packaging/test_owner_engine_inputs.py',[0m
+2026-12-03T18:09:45.2460807Z [36;1m             'tests/packaging/test_owner_draft_delivery.py', 'tests/packaging/test_musicgen_retained_materializer.py'):[0m
+2026-12-03T18:09:45.2461216Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-03T18:09:45.2461485Z [36;1m    ast.parse(raw, filename=name, feature_version=(3, 11))[0m
+2026-12-03T18:09:45.2461772Z [36;1m    compile(raw, name, 'exec', dont_inherit=True)[0m
+2026-12-03T18:09:45.2462123Z [36;1mfor name, marker in (('scripts/prepare_owner_engine_core.ps1', '$checkSourceWheel'),[0m
+2026-12-03T18:09:45.2462518Z [36;1m                     ('scripts/qualify_musicgen_owner_kit.ps1', '$checkTools')):[0m
+2026-12-03T18:09:45.2462842Z [36;1m    raw = (root / name).read_text(encoding='utf-8')[0m
+2026-12-03T18:09:45.2463080Z [36;1m    prefix = marker + " = @'\n"[0m
+2026-12-03T18:09:45.2463289Z [36;1m    assert raw.count(prefix) == 1[0m
+2026-12-03T18:09:45.2463544Z [36;1m    embedded = raw.split(prefix, 1)[1].split("\n'@", 1)[0][0m
+2026-12-03T18:09:45.2463859Z [36;1m    ast.parse(embedded, filename=marker, feature_version=(3, 11))[0m
+2026-12-03T18:09:45.2464173Z [36;1m    compile(embedded, marker, 'exec', dont_inherit=True)[0m
+2026-12-03T18:09:45.2464423Z [36;1mimport textwrap[0m
+2026-12-03T18:09:45.2464793Z [36;1mworkflow = (root.parent / '.github/workflows/resonance-musicgen-windows.yml').read_text(encoding='utf-8')[0m
+2026-12-03T18:09:45.2465186Z [36;1mmarker = "          $bind = @'\n"[0m
+2026-12-03T18:09:45.2465396Z [36;1massert workflow.count(marker) == 1[0m
+2026-12-03T18:09:45.2465726Z [36;1membedded = textwrap.dedent(workflow.split(marker, 1)[1].split("\n          '@", 1)[0])[0m
+2026-12-03T18:09:45.2466148Z [36;1mast.parse(embedded, filename='owner-handoff-bind', feature_version=(3, 11))[0m
+2026-12-03T18:09:45.2466532Z [36;1mcompile(embedded, 'owner-handoff-bind', 'exec', dont_inherit=True)[0m
+2026-12-03T18:09:45.2466925Z [36;1mprint('PASS: ten Python files and three embedded blocks compile for CPython3.11')[0m
+2026-12-03T18:09:45.2467224Z [36;1m'@[0m
+2026-12-03T18:09:45.2467411Z [36;1m$compile | & python -I -B -X utf8 - $project[0m
+2026-12-03T18:09:45.2467710Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Owner Python syntax failed.' }[0m
+2026-12-03T18:09:45.2467981Z [36;1m$boundaries = @'[0m
+2026-12-03T18:09:45.2469254Z [36;1mimport importlib.util, pathlib, sys, unittest[0m
+2026-12-03T18:09:45.2469521Z [36;1mroot = pathlib.Path(sys.argv[1])[0m
+2026-12-03T18:09:45.2469796Z [36;1mfor filename, expected in (('test_musicgen_owner_setup.py', 16),[0m
+2026-12-03T18:09:45.2470204Z [36;1m                           ('test_musicgen_retained_materializer.py', 12),[0m
+2026-12-03T18:09:45.2470600Z [36;1m                           ('test_owner_engine_inputs.py', 10), ('test_owner_draft_delivery.py', 13)):[0m
+2026-12-03T18:09:45.2470946Z [36;1m    path = root / 'tests/packaging' / filename[0m
+2026-12-03T18:09:45.2471257Z [36;1m    spec = importlib.util.spec_from_file_location(path.stem, path)[0m
+2026-12-03T18:09:45.2471576Z [36;1m    module = importlib.util.module_from_spec(spec)[0m
+2026-12-03T18:09:45.2471827Z [36;1m    spec.loader.exec_module(module)[0m
+2026-12-03T18:09:45.2472125Z [36;1m    suite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T18:09:45.2472900Z [36;1m    assert suite.countTestCases() == expected[0m
+2026-12-03T18:09:45.2473183Z [36;1m    result = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T18:09:45.2473567Z [36;1m    assert result.testsRun == expected and result.wasSuccessful() and not result.skipped[0m
+2026-12-03T18:09:45.2473886Z [36;1m'@[0m
+2026-12-03T18:09:45.2474075Z [36;1m$boundaries | & python -I -B -X utf8 - $project[0m
+2026-12-03T18:09:45.2474437Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'All private input and delivery boundaries are required.' }[0m
+2026-12-03T18:09:45.2590000Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:09:45.2590278Z env:
+2026-12-03T18:09:45.2590436Z   PYTHONUTF8: 1
+2026-12-03T18:09:45.2590606Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:45.2590798Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:45.2590997Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:45.2591150Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:45.2591314Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:45.2591555Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:45.2591923Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:09:45.2592265Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:45.2592579Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:45.2592879Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:45.2593121Z ##[endgroup]
+2026-12-03T18:09:47.1116134Z PASS: ten Python files and three embedded blocks compile for CPython3.11
+2026-12-03T18:09:48.8802166Z test_absent_optional_notices_remain_null_and_wrong_version_still_fails (test_musicgen_owner_setup.OwnerMusicGenMetadataTests.test_absent_optional_notices_remain_null_and_wrong_version_still_fails) ... ok
+2026-12-03T18:09:48.8853880Z test_invalid_utf8_metadata_fails_without_replacing_the_original_notice (test_musicgen_owner_setup.OwnerMusicGenMetadataTests.test_invalid_utf8_metadata_fails_without_replacing_the_original_notice) ... ok
+2026-12-03T18:09:48.9303024Z test_utf8_folded_license_and_repeated_license_files_round_trip_without_changing_metadata (test_musicgen_owner_setup.OwnerMusicGenMetadataTests.test_utf8_folded_license_and_repeated_license_files_round_trip_without_changing_metadata) ... ok
+2026-12-03T18:09:49.1269735Z test_a_competing_destination_is_retained_and_not_overwritten (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_a_competing_destination_is_retained_and_not_overwritten) ... ok
+2026-12-03T18:09:49.1477283Z test_archive_paths_and_redirect_hosts_keep_the_fixed_local_and_https_boundaries (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_archive_paths_and_redirect_hosts_keep_the_fixed_local_and_https_boundaries) ... ok
+2026-12-03T18:09:49.1814699Z test_both_language_plans_never_create_outputs_or_acquire_assets (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_both_language_plans_never_create_outputs_or_acquire_assets) ... ok
+2026-12-03T18:09:49.3934132Z test_existing_assets_create_a_complete_separate_manifest_without_execution_or_network (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_existing_assets_create_a_complete_separate_manifest_without_execution_or_network) ... ok
+2026-12-03T18:09:49.4183864Z test_existing_output_is_never_modified (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_existing_output_is_never_modified) ... ok
+2026-12-03T18:09:49.4477908Z test_http_size_hash_status_and_deadline_errors_never_publish_a_model (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_http_size_hash_status_and_deadline_errors_never_publish_a_model) ... ok
+2026-12-03T18:09:49.4974666Z test_incomplete_extra_or_modified_kit_fails_before_output_creation (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_incomplete_extra_or_modified_kit_fails_before_output_creation) ... ok
+2026-12-03T18:09:49.5357975Z test_interactive_blank_and_negative_responses_never_prepare (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_interactive_blank_and_negative_responses_never_prepare) ... ok
+2026-12-03T18:09:49.5961542Z test_keyboard_interrupt_during_copy_does_not_publish_partial_installation (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_keyboard_interrupt_during_copy_does_not_publish_partial_installation) ... ok
+2026-12-03T18:09:49.6296574Z test_kit_manifest_requires_the_exact_asset_authority_and_helper (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_kit_manifest_requires_the_exact_asset_authority_and_helper) ... ok
+2026-12-03T18:09:49.7203397Z test_same_size_model_tampering_is_rejected_and_owned_stage_is_removed (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_same_size_model_tampering_is_rejected_and_owned_stage_is_removed) ... ok
+2026-12-03T18:09:49.7517345Z test_successful_exact_public_asset_response_is_published_with_its_original_bytes (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_successful_exact_public_asset_response_is_published_with_its_original_bytes) ... ok
+2026-12-03T18:09:49.8051358Z test_unattended_download_or_local_source_requires_explicit_acceptance (test_musicgen_owner_setup.OwnerMusicGenSetupTests.test_unattended_download_or_local_source_requires_explicit_acceptance) ... ok
+2026-12-03T18:09:49.8052412Z 
+2026-12-03T18:09:49.8052652Z ----------------------------------------------------------------------
+2026-12-03T18:09:49.8053077Z Ran 16 tests in 0.965s
+2026-12-03T18:09:49.8053246Z 
+2026-12-03T18:09:49.8053340Z OK
+2026-12-03T18:09:49.8224328Z test_case_collisions_and_missing_manifest_are_rejected (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_case_collisions_and_missing_manifest_are_rejected) ... ok
+2026-12-03T18:09:49.8356973Z test_changed_fixed_model_revision_is_rejected_by_original_parser (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_changed_fixed_model_revision_is_rejected_by_original_parser) ... ok
+2026-12-03T18:09:49.8640537Z test_changed_runtime_lock_or_setup_identity_is_rejected_by_original_parser (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_changed_runtime_lock_or_setup_identity_is_rejected_by_original_parser) ... ok
+2026-12-03T18:09:49.8805775Z test_complete_metadata_is_admitted_without_payload_execution_or_network (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_complete_metadata_is_admitted_without_payload_execution_or_network) ... ok
+2026-12-03T18:09:49.8932804Z test_duplicate_json_keys_are_rejected_and_metadata_stage_is_removed (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_duplicate_json_keys_are_rejected_and_metadata_stage_is_removed) ... ok
+2026-12-03T18:09:49.9137467Z test_inventory_count_and_expanded_size_are_bound_to_qualification (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_inventory_count_and_expanded_size_are_bound_to_qualification) ... ok
+2026-12-03T18:09:49.9174266Z test_manifest_byte_bound_is_checked_before_parser_use (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_manifest_byte_bound_is_checked_before_parser_use) ... ok
+2026-12-03T18:09:49.9211061Z test_manifest_checksum_is_bound_before_parser_use (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_manifest_checksum_is_bound_before_parser_use) ... ok
+2026-12-03T18:09:49.9700701Z test_member_type_compression_and_declared_size_are_not_inferred_from_manifest (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_member_type_compression_and_declared_size_are_not_inferred_from_manifest) ... ok
+2026-12-03T18:09:49.9858153Z test_same_count_replaced_member_cannot_escape_manifest_membership (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_same_count_replaced_member_cannot_escape_manifest_membership) ... ok
+2026-12-03T18:09:49.9996855Z test_traversal_in_manifest_is_rejected_without_extraction (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_traversal_in_manifest_is_rejected_without_extraction) ... ok
+2026-12-03T18:09:50.0032047Z test_wrong_archive_size_and_expired_deadline_fail_before_zip_parsing (test_musicgen_retained_materializer.RetainedMusicGenArchiveTests.test_wrong_archive_size_and_expired_deadline_fail_before_zip_parsing) ... ok
+2026-12-03T18:09:50.0033125Z 
+2026-12-03T18:09:50.0033334Z ----------------------------------------------------------------------
+2026-12-03T18:09:50.0033751Z Ran 12 tests in 0.189s
+2026-12-03T18:09:50.0033926Z 
+2026-12-03T18:09:50.0034010Z OK
+2026-12-03T18:09:50.0298460Z test_committed_contract_requires_both_exact_donor_files_for_each_engine (test_owner_engine_inputs.PrivateInputContracts.test_committed_contract_requires_both_exact_donor_files_for_each_engine) ... ok
+2026-12-03T18:09:50.0314726Z test_cross_engine_contract_is_refused_before_asset_admission (test_owner_engine_inputs.PrivateInputContracts.test_cross_engine_contract_is_refused_before_asset_admission) ... ok
+2026-12-03T18:09:50.0324559Z test_existing_output_is_never_replaced (test_owner_engine_inputs.PrivateInputContracts.test_existing_output_is_never_replaced) ... ok
+2026-12-03T18:09:50.3584650Z test_expired_deadline_prevents_native_download_connection (test_owner_engine_inputs.PrivateInputContracts.test_expired_deadline_prevents_native_download_connection) ... ok
+2026-12-03T18:09:50.3587198Z test_guard_requires_hidden_draft_and_both_exact_asset_memberships (test_owner_engine_inputs.PrivateInputContracts.test_guard_requires_hidden_draft_and_both_exact_asset_memberships) ... ok
+2026-12-03T18:09:50.5513633Z test_length_and_stream_growth_refuse_an_output (test_owner_engine_inputs.PrivateInputContracts.test_length_and_stream_growth_refuse_an_output) ... ok
+2026-12-03T18:09:50.6567820Z test_redirect_sends_credentials_only_to_api_and_rechecks_exact_downloaded_bytes (test_owner_engine_inputs.PrivateInputContracts.test_redirect_sends_credentials_only_to_api_and_rechecks_exact_downloaded_bytes) ... ok
+2026-12-03T18:09:51.1359127Z test_unapproved_redirect_is_refused_before_another_connection (test_owner_engine_inputs.PrivateInputContracts.test_unapproved_redirect_is_refused_before_another_connection) ... ok
+2026-12-03T18:09:51.1362293Z test_unknown_engine_is_refused_before_reading_a_path (test_owner_engine_inputs.PrivateInputContracts.test_unknown_engine_is_refused_before_reading_a_path) ... ok
+2026-12-03T18:09:51.2382827Z test_wrong_digest_refuses_publication_and_removes_only_its_partial (test_owner_engine_inputs.PrivateInputContracts.test_wrong_digest_refuses_publication_and_removes_only_its_partial) ... ok
+2026-12-03T18:09:51.2383845Z 
+2026-12-03T18:09:51.2384032Z ----------------------------------------------------------------------
+2026-12-03T18:09:51.2384484Z Ran 10 tests in 1.216s
+2026-12-03T18:09:51.2384647Z 
+2026-12-03T18:09:51.2384738Z OK
+2026-12-03T18:09:51.2468255Z test_application_identity_is_separate_from_owner_container_repository (test_owner_draft_delivery.OwnerDraftTests.test_application_identity_is_separate_from_owner_container_repository) ... ok
+2026-12-03T18:09:51.2482716Z test_credentials_cannot_be_sent_to_download_or_arbitrary_host (test_owner_draft_delivery.OwnerDraftTests.test_credentials_cannot_be_sent_to_download_or_arbitrary_host) ... ok
+2026-12-03T18:09:51.2513085Z test_duplicate_paths_names_and_probe_name_are_rejected (test_owner_draft_delivery.OwnerDraftTests.test_duplicate_paths_names_and_probe_name_are_rejected) ... ok
+2026-12-03T18:09:51.2531718Z test_linked_payload_is_rejected (test_owner_draft_delivery.OwnerDraftTests.test_linked_payload_is_rejected) ... ok
+2026-12-03T18:09:51.2543946Z test_manifest_rejects_application_substitution (test_owner_draft_delivery.OwnerDraftTests.test_manifest_rejects_application_substitution) ... ok
+2026-12-03T18:09:51.2566276Z test_manifest_rejects_missing_or_changed_bytes (test_owner_draft_delivery.OwnerDraftTests.test_manifest_rejects_missing_or_changed_bytes) ... ok
+2026-12-03T18:09:51.2596305Z test_no_path_traversal_or_windows_path_aliases (test_owner_draft_delivery.OwnerDraftTests.test_no_path_traversal_or_windows_path_aliases) ... ok
+2026-12-03T18:09:51.2614762Z test_probe_only_rejects_payload_before_any_api_access (test_owner_draft_delivery.OwnerDraftTests.test_probe_only_rejects_payload_before_any_api_access) ... ok
+2026-12-03T18:09:51.2637847Z test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft (test_owner_draft_delivery.OwnerDraftTests.test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft) ... ok
+2026-12-03T18:09:51.2667663Z test_real_payload_waits_for_all_anonymous_probe_routes (test_owner_draft_delivery.OwnerDraftTests.test_real_payload_waits_for_all_anonymous_probe_routes) ... ok
+2026-12-03T18:09:51.2681619Z test_redirect_is_not_followed_and_anonymous_request_has_no_token (test_owner_draft_delivery.OwnerDraftTests.test_redirect_is_not_followed_and_anonymous_request_has_no_token) ... ok
+2026-12-03T18:09:51.2703868Z test_upload_refuses_input_changed_after_review_before_network (test_owner_draft_delivery.OwnerDraftTests.test_upload_refuses_input_changed_after_review_before_network) ... ok
+2026-12-03T18:09:51.2813672Z test_visibility_and_remote_digest_failures_never_upload_payload (test_owner_draft_delivery.OwnerDraftTests.test_visibility_and_remote_digest_failures_never_upload_payload) ... ok
+2026-12-03T18:09:51.2814550Z 
+2026-12-03T18:09:51.2814748Z ----------------------------------------------------------------------
+2026-12-03T18:09:51.2815170Z Ran 13 tests in 0.038s
+2026-12-03T18:09:51.2815343Z 
+2026-12-03T18:09:51.2815428Z OK
+2026-12-03T18:09:51.3651588Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:09:51.3651931Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:09:51.3652228Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner'[0m
+2026-12-03T18:09:51.3652609Z [36;1m$handoff = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-handoff'[0m
+2026-12-03T18:09:51.3653002Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-evidence'[0m
+2026-12-03T18:09:51.3653401Z [36;1mNew-Item -ItemType Directory -Path $root, $handoff, $evidence | Out-Null[0m
+2026-12-03T18:09:51.3653790Z [36;1m$qualification = Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T18:09:51.3654773Z [36;1m& python -I -B -X utf8 (Join-Path $qualification 'carr-library/scripts/materialize_owner_engine_input.py') --engine musicgen --qualification-root $qualification --qualification-commit $env:GITHUB_SHA --output (Join-Path $root 'inputs') --receipt (Join-Path $evidence 'private-inputs.json')[0m
+2026-12-03T18:09:51.3655772Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The retained private MusicGen input identity or visibility failed.' }[0m
+2026-12-03T18:09:51.3684239Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:09:51.3684515Z env:
+2026-12-03T18:09:51.3684656Z   PYTHONUTF8: 1
+2026-12-03T18:09:51.3684826Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:09:51.3685023Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:09:51.3685213Z   OMP_NUM_THREADS: 2
+2026-12-03T18:09:51.3685365Z   MKL_NUM_THREADS: 2
+2026-12-03T18:09:51.3685526Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:09:51.3685757Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:51.3686107Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:09:51.3686446Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:51.3686761Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:51.3687065Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:09:51.3689137Z   GH_TOKEN: ***
+2026-12-03T18:09:51.3689303Z ##[endgroup]
+2026-12-03T18:10:20.5134112Z {"status":"PRIVATE_INPUTS_MATERIALIZED","inputs":2,"payload_execution":"NOT_RUN"}
+2026-12-03T18:10:20.5541788Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:10:20.5542151Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:10:20.5542466Z [36;1m$root = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner'[0m
+2026-12-03T18:10:20.5542852Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'resonance-musicgen-owner-evidence'[0m
+2026-12-03T18:10:20.5543421Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'[0m
+2026-12-03T18:10:20.5544794Z [36;1m& python -I -B -X utf8 (Join-Path $source 'scripts/materialize_musicgen_owner_kit.py') --qualification-source $source --qualification-commit $env:GITHUB_SHA --retained-owner-kit --archive (Join-Path $root 'inputs/Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip') --archive-sha256 a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb --output (Join-Path $root 'extracted-kit') --receipt (Join-Path $evidence 'kit-extracted.json')[0m
+2026-12-03T18:10:20.5546294Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The retained archive did not reconstruct its exact sealed owner kit.' }[0m
+2026-12-03T18:10:20.5575514Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:10:20.5575790Z env:
+2026-12-03T18:10:20.5575944Z   PYTHONUTF8: 1
+2026-12-03T18:10:20.5576121Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:10:20.5576353Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:10:20.5576550Z   OMP_NUM_THREADS: 2
+2026-12-03T18:10:20.5576711Z   MKL_NUM_THREADS: 2
+2026-12-03T18:10:20.5576870Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:10:20.5577114Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:10:20.5577476Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:10:20.5577823Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:10:20.5578140Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:10:20.5578452Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:10:20.5578701Z ##[endgroup]
+2026-12-03T18:12:21.9419009Z {"archive_bytes": 760269278, "archive_sha256": "a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb", "donor_provenance": {"archive_bytes": 760269278, "archive_sha256": "a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb", "asset_id": 827850586, "code_runtime_application": "79a7a49197f9400184aceb567b2a54c003c2b473", "expanded_bytes": 2537036258, "files": 35087, "manifest_sha256": "b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810", "original_consumer_application": "47616c6d0940060fe7286db22a475fbfc279778b", "release_id": 467971439}, "expanded_bytes": 2537036258, "files": 35087, "input_mode": "exact-retained-owner-kit", "kit_manifest_sha256": "b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810", "payload_execution": "NOT_RUN", "public_upload": "NONE", "qualification_commit": "2530428c8f3901ddc53ce20da713715f1abf63c3", "schema": 1, "setup_sha256": "aae9c30013efdcef42c768d2ffcbd94daae5c1f98bae92e3a9225885655f9105", "status": "PASS"}
+2026-12-03T18:12:21.9880797Z ##[group]Run & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/prepare_owner_engine_core.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Stage Prepare
+2026-12-03T18:12:21.9882657Z [36;1m& "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/prepare_owner_engine_core.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Stage Prepare[0m
+2026-12-03T18:12:21.9883650Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:12:21.9913184Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:12:21.9913457Z env:
+2026-12-03T18:12:21.9913618Z   PYTHONUTF8: 1
+2026-12-03T18:12:21.9913825Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:12:21.9914028Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:12:21.9914235Z   OMP_NUM_THREADS: 2
+2026-12-03T18:12:21.9914392Z   MKL_NUM_THREADS: 2
+2026-12-03T18:12:21.9914556Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:12:21.9914953Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:12:21.9915316Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:12:21.9915661Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:12:21.9915996Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:12:21.9916303Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:12:21.9916561Z ##[endgroup]
+2026-12-03T18:12:26.3148934Z Collecting setuptools==84.2.1
+2026-12-03T18:12:26.4752067Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T18:12:26.5285712Z Collecting wheel==0.48.0
+2026-12-03T18:12:26.5449300Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T18:12:26.5935622Z Collecting packaging<27,>=25
+2026-12-03T18:12:26.6115621Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T18:12:26.6447621Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T18:12:26.7406348Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-03T18:12:26.7562102Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T18:12:26.7885990Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T18:12:27.0755578Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T18:12:27.0760992Z   Attempting uninstall: setuptools
+2026-12-03T18:12:27.0775425Z     Found existing installation: setuptools 65.5.0
+2026-12-03T18:12:27.6446015Z     Uninstalling setuptools-65.5.0:
+2026-12-03T18:12:27.7032558Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T18:12:29.0606866Z 
+2026-12-03T18:12:29.0615638Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T18:12:30.2340615Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T18:12:30.4016402Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T18:12:30.5371104Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T18:12:30.5521576Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T18:12:30.6337872Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T18:12:30.6491928Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T18:12:30.9129965Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T18:12:30.9296552Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T18:12:31.1864948Z      ---------------------------------------- 4.0/4.0 MB 16.1 MB/s  0:00:00
+2026-12-03T18:12:31.3710314Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T18:12:31.3969672Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T18:12:31.7503940Z      ---------------------------------------- 12.6/12.6 MB 34.3 MB/s  0:00:00
+2026-12-03T18:12:31.9676649Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T18:12:31.9834888Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T18:12:32.1516922Z      ---------------------------------------- 7.3/7.3 MB 45.0 MB/s  0:00:00
+2026-12-03T18:12:32.2238687Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T18:12:32.2563354Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T18:12:32.3555100Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T18:12:32.3783750Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T18:12:32.5373542Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T18:12:32.5551149Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T18:12:32.6211689Z      ---------------------------------------- 3.9/3.9 MB 57.5 MB/s  0:00:00
+2026-12-03T18:12:32.6601569Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T18:12:32.6751463Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T18:12:32.7367534Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T18:12:32.7514860Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T18:12:32.8809988Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T18:12:32.8970880Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T18:12:33.0865307Z      ---------------------------------------- 16.5/16.5 MB 87.0 MB/s  0:00:00
+2026-12-03T18:12:33.1416047Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T18:12:33.1572961Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T18:12:33.2237783Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T18:12:33.2380214Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T18:12:33.3120785Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T18:12:33.3282655Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T18:12:33.5119918Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T18:12:33.5298101Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T18:12:33.5870594Z      ---------------------------------------- 3.8/3.8 MB 57.5 MB/s  0:00:00
+2026-12-03T18:12:33.6923389Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T18:12:33.7082206Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T18:12:33.7706358Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T18:12:33.7850386Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T18:12:33.8077837Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T18:12:33.8083031Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T18:12:33.8088553Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\filelock-3.29.0-py3-none-any.whl
+2026-12-03T18:12:33.8109572Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T18:12:33.8161404Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl
+2026-12-03T18:12:33.8191149Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T18:12:33.8197336Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T18:12:33.8203503Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T18:12:33.8222491Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T18:12:33.8228440Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T18:12:33.8233797Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T18:12:33.8291422Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T18:12:33.8297049Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T18:12:33.8302772Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T18:12:33.8309063Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T18:12:33.8328491Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T18:12:33.8334090Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T18:12:33.8339313Z Saved d:\a\_temp\resonance-musicgen-owner\core-work\wheelhouse\pycparser-3.12-py3-none-any.whl
+2026-12-03T18:12:33.8340790Z Successfully downloaded comtypes defusedxml filelock lxml numpy pillow platformdirs pypdf pypdfium2 python-docx typing-extensions wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser
+2026-12-03T18:12:34.7883016Z Processing .\.
+2026-12-03T18:12:34.7906959Z   Preparing metadata (pyproject.toml): started
+2026-12-03T18:12:35.5758426Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T18:12:35.5813197Z Building wheels for collected packages: universal-research-library
+2026-12-03T18:12:35.5829800Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T18:12:37.1115180Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T18:12:37.1169216Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726348 sha256=96237e77384881785df3fd674bed294cfa6e428ee65fb97f318b31c2fc5d6bff
+2026-12-03T18:12:37.1170412Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-1apu_uhw\wheels\9e\19\f1\289ec8c9496625d34625550ba78a93cbfcc33698f7f990f1a3
+2026-12-03T18:12:37.1236063Z Successfully built universal-research-library
+2026-12-03T18:12:56.2834452Z {"target": "Windows x64 / CPython 3.11", "wheels": 19, "output": "D:\\a\\_temp\\resonance-musicgen-owner\\core-work\\core", "manifest_sha256": "4d629d92168d675a11fb362287cf9b8f3f92360a3dd22498fdb6064a567fc2fc"}
+2026-12-03T18:12:56.6641956Z Резонанс: локальна підготовка Windows
+2026-12-03T18:12:56.6647633Z Початкова папка: D:\a\_temp\resonance-musicgen-owner\core-work\core
+2026-12-03T18:12:56.6648420Z Нова папка: D:\a\_temp\resonance-musicgen-owner\core-work\prepared
+2026-12-03T18:12:56.6652365Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T18:12:56.6654889Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T18:12:56.6656682Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T18:12:56.6657662Z Лише план: без завантажень і запису файлів. Для запуску додайте --interactive.
+2026-12-03T18:13:13.1249958Z Резонанс: локальна підготовка Windows
+2026-12-03T18:13:13.1250523Z Початкова папка: D:\a\_temp\resonance-musicgen-owner\core-work\core
+2026-12-03T18:13:13.1251935Z Нова папка: D:\a\_temp\resonance-musicgen-owner\core-work\prepared
+2026-12-03T18:13:13.1253769Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T18:13:13.1255257Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T18:13:13.1256435Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T18:13:13.1258518Z Підготовлено. Для встановлення відкрийте:
+2026-12-03T18:13:13.1259783Z D:\a\_temp\resonance-musicgen-owner\core-work\prepared\Install.cmd
+2026-12-03T18:13:13.1260887Z Ця підготовлена папка призначена для вашого локального використання.
+2026-12-03T18:13:16.9206800Z Verifying complete. Creating the application environment.
+2026-12-03T18:13:18.9052448Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpmdpoz35q
+2026-12-03T18:13:18.9205210Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpmdpoz35q\setuptools-79.0.1-py3-none-any.whl
+2026-12-03T18:13:18.9294693Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpmdpoz35q\pip-26.3-py3-none-any.whl
+2026-12-03T18:13:19.0620608Z Installing collected packages: setuptools, pip
+2026-12-03T18:13:20.6814423Z 
+2026-12-03T18:13:20.6821011Z Successfully installed pip-26.3 setuptools-79.0.1
+2026-12-03T18:13:21.9422615Z Looking in links: file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/bibtexparser-2.1.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/cffi-2.1.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/comtypes-1.5.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/defusedxml-0.7.1-py2.py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/filelock-3.29.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/lxml-6.1.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/pillow-13.0.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/platformdirs-4.10.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/pycparser-3.12-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/pylatexenc-2.11-py2.py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/pypdf-7.1.1-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/python_docx-1.2.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl, file:///D:/a/_temp/resonance-musicgen-owner/core-work/prepared/wheelhouse/wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T18:13:21.9626025Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 20))
+2026-12-03T18:13:21.9687679Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 21))
+2026-12-03T18:13:21.9733258Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 22))
+2026-12-03T18:13:21.9778474Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 23))
+2026-12-03T18:13:21.9882790Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 24))
+2026-12-03T18:13:21.9929953Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 25))
+2026-12-03T18:13:21.9967285Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 26))
+2026-12-03T18:13:22.0074870Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 27))
+2026-12-03T18:13:22.0371522Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 28))
+2026-12-03T18:13:22.0545165Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 29))
+2026-12-03T18:13:22.0580312Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 30))
+2026-12-03T18:13:22.0618978Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 31))
+2026-12-03T18:13:22.0657165Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 32))
+2026-12-03T18:13:22.0712524Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 33))
+2026-12-03T18:13:22.0842735Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 34))
+2026-12-03T18:13:22.0884144Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 35))
+2026-12-03T18:13:22.0926049Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 36))
+2026-12-03T18:13:22.0963400Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\universal_research_library-0.2.0.dev3-py3-none-any.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 37))
+2026-12-03T18:13:22.1092724Z Processing D:\a\_temp\resonance-musicgen-owner\core-work\prepared\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\resonance-musicgen-owner\core-work\prepared\.venv\carr-install-ej4ng2vt\install.lock (line 38))
+2026-12-03T18:13:22.1883598Z Installing collected packages: pylatexenc, wxpython, universal-research-library, typing-extensions, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, comtypes, cffi, bibtexparser
+2026-12-03T18:13:28.3651182Z 
+2026-12-03T18:13:28.3661946Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 universal-research-library-0.2.0.dev3 wxpython-4.2.4
+2026-12-03T18:13:28.9230606Z No broken requirements found.
+2026-12-03T18:13:29.4741524Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T18:13:31.1044505Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T18:13:31.1308533Z Installation complete. Open ResearchLibrary.cmd. Research data has not been changed.
+2026-12-03T18:13:31.6551139Z No broken requirements found.
+2026-12-03T18:13:32.1680083Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T18:13:33.8289559Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T18:13:47.9597633Z {"manifest_sha256": "4d0567948b6c47b934b4cf6b4b79d5b36bf5a73e3abb9927fa0e005eda53949a", "payload_files": 546, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 474, "source_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "source_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "96237e77384881785df3fd674bed294cfa6e428ee65fb97f318b31c2fc5d6bff"}
+2026-12-03T18:13:48.0139024Z ##[group]Run & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Kit "$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/consume" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence" -Stage Prepare
+2026-12-03T18:13:48.0142633Z [36;1m& "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Kit "$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/consume" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence" -Stage Prepare[0m
+2026-12-03T18:13:48.0144414Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:13:48.0173786Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:13:48.0174062Z env:
+2026-12-03T18:13:48.0174213Z   PYTHONUTF8: 1
+2026-12-03T18:13:48.0174399Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:13:48.0174605Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:13:48.0174806Z   OMP_NUM_THREADS: 2
+2026-12-03T18:13:48.0174966Z   MKL_NUM_THREADS: 2
+2026-12-03T18:13:48.0175128Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:13:48.0175372Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:13:48.0175728Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:13:48.0176243Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:13:48.0176558Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:13:48.0176865Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:13:48.0177111Z ##[endgroup]
+2026-12-03T18:13:48.5340800Z PASS: exact qualification scripts and extracted owner setup bytes
+2026-12-03T18:13:52.2827507Z Resonance: встановлення окремого MusicGen для особистого некомерційного використання
+2026-12-03T18:13:52.2828681Z Готове середовище: Windows x64, Python 3.11.9, Torch 2.1.0+cpu. Python і NumPy основної програми не змінюються.
+2026-12-03T18:13:52.2830092Z Нова папка встановлення: D:\a\_temp\resonance-musicgen-owner\consume\musicgen-installed
+2026-12-03T18:13:52.2831664Z Буде завантажено рівно шість перевірених файлів моделі й токенізатора: 1970674405 байтів.
+2026-12-03T18:13:52.2834459Z Модель MusicGen має ліцензію CC-BY-NC-4.0. Продовжуючи, ви підтверджуєте перевірку цього середовища й точних файлів моделі та приймаєте особисте некомерційне використання.
+2026-12-03T18:13:52.2835436Z Це приватний комплект власника. Дозвіл на публічне розповсюдження не надається.
+2026-12-03T18:13:52.2836699Z Перевіряю всі файли готового комплекту...
+2026-12-03T18:14:33.0658446Z Копіюю перевірене середовище до нової папки...
+2026-12-03T18:16:29.5093905Z Перевірено файл 1 із 6: state_dict.bin
+2026-12-03T18:16:32.3482618Z Перевірено файл 2 із 6: compression_state_dict.bin
+2026-12-03T18:16:41.0888340Z Перевірено файл 3 із 6: model.safetensors
+2026-12-03T18:16:41.3458999Z Перевірено файл 4 із 6: config.json
+2026-12-03T18:16:41.6513308Z Перевірено файл 5 із 6: spiece.model
+2026-12-03T18:16:41.9610883Z Перевірено файл 6 із 6: tokenizer.json
+2026-12-03T18:16:41.9624208Z Перевіряю повне встановлення та створюю маніфест...
+2026-12-03T18:18:06.1582933Z Встановлення готове. Синтез ще не запускався; профіль не створювався автоматично.
+2026-12-03T18:18:06.1587556Z Маніфест для вибору у програмі: D:\a\_temp\resonance-musicgen-owner\consume\musicgen-installed\local-model.json
+2026-12-03T18:18:06.1588715Z Відкрийте «Інструменти» → «Профілі локальних рушіїв», виберіть цей маніфест, дочекайтеся перевірки й збережіть реєстрацію.
+2026-12-03T18:18:06.1590030Z Якщо FFmpeg ще не налаштовано, запустіть SetupLocalAudio.cmd у комплекті програми. В аудіостудії відкрийте «Виробництво» → «Вибрати виконуваний файл FFmpeg» і виберіть надрукований ним шлях.
+2026-12-03T18:18:06.1590777Z Для першої перевірки музики виберіть MusicGen, цей маніфест і тривалість 2 секунди. Генерація на CPU може тривати кілька хвилин.
+2026-12-03T18:18:06.1592184Z Зберігайте всю папку разом. Після перенесення виберіть старий профіль і дію «Знайти перенесений музичний рушій», щоб сцени зберегли свої посилання.
+2026-12-03T18:18:06.1594234Z {"files": 35076, "inference": "NOT_RUN", "kit_manifest_sha256": "b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810", "manifest": "D:\\a\\_temp\\resonance-musicgen-owner\\consume\\musicgen-installed\\local-model.json", "manifest_sha256": "49ecb4ac4fa6afc263b4bfc440862656de5273c590239378c3c0df70ae7c8e91", "registration_changed": false, "status": "PREPARED"}
+2026-12-03T18:18:06.5437705Z Resonance: локальне налаштування FFmpeg FULL
+2026-12-03T18:18:06.5438414Z Версія: 9.1; SHA-256 архіву: f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48
+2026-12-03T18:18:06.5439683Z Нова папка аудіокомпонентів поза програмою: D:\a\_temp\resonance-musicgen-owner\consume\ffmpeg-full
+2026-12-03T18:18:06.5440763Z Джерело завантаження: https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip
+2026-12-03T18:18:06.5441765Z Розмір завантаження: 264268459 байтів.
+2026-12-03T18:18:06.5442260Z Оригінальні ліцензії та документація залишаться разом з аудіокомпонентами.
+2026-12-03T18:18:06.5445101Z Документи, голоси, облікові дані й налаштування бібліотек нікуди не надсилаються та не реєструються.
+2026-12-03T18:18:06.5446420Z Ця локальна підготовка не надає дозволу на подальше розповсюдження аудіокомпонентів.
+2026-12-03T18:18:06.5446883Z Завантажую перевірений публічний архів FULL...
+2026-12-03T18:18:09.4963923Z Перевіряю та готую локальні аудіокомпоненти...
+2026-12-03T18:18:19.4496156Z Файли підготовлено й перевірено. Аудіопрограми ще не запускалися.
+2026-12-03T18:18:19.4497415Z Відкрийте аудіостудію, вкладку «Виробництво», потім «Вибрати виконуваний файл FFmpeg»:
+2026-12-03T18:18:19.4498100Z D:\a\_temp\resonance-musicgen-owner\consume\ffmpeg-full\runtime\ffmpeg.exe
+2026-12-03T18:18:19.4498810Z Збережіть усю папку аудіокомпонентів. FFprobe розташовано поруч із FFmpeg:
+2026-12-03T18:18:19.4499544Z D:\a\_temp\resonance-musicgen-owner\consume\ffmpeg-full\runtime\ffprobe.exe
+2026-12-03T18:18:19.4500335Z Для визначення мовців виберіть цей самий файл ffmpeg.exe.
+2026-12-03T18:18:19.5326176Z ##[group]Run & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Kit "$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/consume" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence" -Stage Run
+2026-12-03T18:18:19.5332121Z [36;1m& "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualify_musicgen_owner_kit.ps1" -ApplicationCheckout "$env:GITHUB_WORKSPACE/owner-application/carr-library" -QualificationRoot "$env:GITHUB_WORKSPACE/qualification" -QualificationCommit $env:GITHUB_SHA -CoreWork "$env:RUNNER_TEMP/resonance-musicgen-owner/core-work" -CoreEvidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/core" -Kit "$env:RUNNER_TEMP/resonance-musicgen-owner/extracted-kit" -Work "$env:RUNNER_TEMP/resonance-musicgen-owner/consume" -Evidence "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence" -Stage Run[0m
+2026-12-03T18:18:19.5335323Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T18:18:19.5369626Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:18:19.5369946Z env:
+2026-12-03T18:18:19.5370143Z   PYTHONUTF8: 1
+2026-12-03T18:18:19.5370361Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:18:19.5370607Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:18:19.5370850Z   OMP_NUM_THREADS: 2
+2026-12-03T18:18:19.5371059Z   MKL_NUM_THREADS: 2
+2026-12-03T18:18:19.5371269Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:18:19.5371562Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:18:19.5371988Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:18:19.5372394Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:18:19.5372756Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:18:19.5373111Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:18:19.5373409Z ##[endgroup]
+2026-12-03T18:18:20.0491161Z PASS: exact qualification scripts and extracted owner setup bytes
+2026-12-03T18:28:22.9555786Z {"manifest_sha256": "4d0567948b6c47b934b4cf6b4b79d5b36bf5a73e3abb9927fa0e005eda53949a", "payload_files": 546, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 474, "source_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "source_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "96237e77384881785df3fd674bed294cfa6e428ee65fb97f318b31c2fc5d6bff"}
+2026-12-03T18:28:23.0056440Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:28:23.0057386Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:28:23.0057797Z [36;1m$bind = @'[0m
+2026-12-03T18:28:23.0058265Z [36;1mimport hashlib, json, pathlib, shutil, sys[0m
+2026-12-03T18:28:23.0058962Z [36;1mroot, evidence, handoff = (pathlib.Path(p).resolve(strict=True) for p in sys.argv[1:4])[0m
+2026-12-03T18:28:23.0059752Z [36;1msource = pathlib.Path(sys.argv[4]).resolve(strict=True)[0m
+2026-12-03T18:28:23.0060390Z [36;1mcommit = '52d8e377992ac68c86cf598cdc3f69d15e66c726'[0m
+2026-12-03T18:28:23.0060976Z [36;1mtree = 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'[0m
+2026-12-03T18:28:23.0061562Z [36;1mdonor_commit = '47616c6d0940060fe7286db22a475fbfc279778b'[0m
+2026-12-03T18:28:23.0062190Z [36;1mdonor_qualification = 'a12204f96acc38b921de5713476041a1f0e48c04'[0m
+2026-12-03T18:28:23.0062737Z [36;1mdef read(path):[0m
+2026-12-03T18:28:23.0063187Z [36;1m    raw = path.read_bytes()[0m
+2026-12-03T18:28:23.0063607Z [36;1m    assert 0 < len(raw) <= 8 * 1024 * 1024[0m
+2026-12-03T18:28:23.0064172Z [36;1m    return json.loads(raw), hashlib.sha256(raw).hexdigest()[0m
+2026-12-03T18:28:23.0064656Z [36;1mdef digest(path):[0m
+2026-12-03T18:28:23.0065019Z [36;1m    with path.open('rb') as stream:[0m
+2026-12-03T18:28:23.0065504Z [36;1m        return hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-03T18:28:23.0065978Z [36;1mqualification, qualification_sha = read(evidence / 'qualification.json')[0m
+2026-12-03T18:28:23.0066411Z [36;1mowner, owner_sha = read(evidence / 'consumer/owner.json')[0m
+2026-12-03T18:28:23.0066815Z [36;1mconsumer, consumer_sha = read(evidence / 'consumer/consumer.json')[0m
+2026-12-03T18:28:23.0067324Z [36;1minputs, inputs_sha = read(evidence / 'private-inputs.json')[0m
+2026-12-03T18:28:23.0067906Z [36;1mdonor, donor_sha = read(root / 'inputs/Resonance_MusicGen_Owner_Qualification_47616c6.json')[0m
+2026-12-03T18:28:23.0068421Z [36;1massert inputs['status'] == 'PASS' and inputs['engine'] == 'musicgen'[0m
+2026-12-03T18:28:23.0068961Z [36;1massert inputs['repository'] == 'Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension'[0m
+2026-12-03T18:28:23.0069817Z [36;1massert inputs['input_provenance_application'] == donor_commit and inputs['consuming_application'] == commit[0m
+2026-12-03T18:28:23.0070294Z [36;1massert inputs['release']['id'] == 467971439[0m
+2026-12-03T18:28:23.0070674Z [36;1massert inputs['release']['tag'] == 'resonance-owner-47135995224-1-76228060'[0m
+2026-12-03T18:28:23.0071217Z [36;1massert inputs['input_contract_sha256'] == 'd94ac7c98907f86d672882edb1f49c47eac256d80958a9c0ec59d265220b0ac2'[0m
+2026-12-03T18:28:23.0071719Z [36;1massert inputs['anonymous_draft_asset_denial'] == 'PASS'[0m
+2026-12-03T18:28:23.0072098Z [36;1massert inputs['qualification_commit'] == sys.argv[5][0m
+2026-12-03T18:28:23.0072675Z [36;1massert donor_sha == inputs['inputs']['qualification']['sha256'] == 'aec536da9e5191124a90992441c642d40fb7f87ff53ed17359c2f0ad32fd9958'[0m
+2026-12-03T18:28:23.0073294Z [36;1massert donor['status'] == 'PASS' and donor['application_commit'] == donor_commit[0m
+2026-12-03T18:28:23.0073784Z [36;1massert donor['application_tree'] == '9ad575d2cc2aacbd1bb2fc1aa6091e7b70dd4142'[0m
+2026-12-03T18:28:23.0074167Z [36;1mbuilt = donor['kit_build'][0m
+2026-12-03T18:28:23.0074465Z [36;1mbuilt_sha = donor['receipt_sha256']['kit_build'][0m
+2026-12-03T18:28:23.0074847Z [36;1mextracted, extracted_sha = read(evidence / 'kit-extracted.json')[0m
+2026-12-03T18:28:23.0075306Z [36;1mcore_before, core_before_sha = read(evidence / 'core/source-wheel-before.json')[0m
+2026-12-03T18:28:23.0075803Z [36;1mcore_after, core_after_sha = read(evidence / 'core/source-wheel-after.json')[0m
+2026-12-03T18:28:23.0076278Z [36;1massert qualification['status'] == owner['status'] == consumer['status'] == 'PASS'[0m
+2026-12-03T18:28:23.0078182Z [36;1massert qualification['application_commit'] == commit and qualification['application_tree'] == tree[0m
+2026-12-03T18:28:23.0078798Z [36;1massert owner['returncode'] == 0 and owner['consumer_sha256'] == consumer_sha[0m
+2026-12-03T18:28:23.0079240Z [36;1massert qualification['owner_receipt_sha256'] == owner_sha[0m
+2026-12-03T18:28:23.0079664Z [36;1massert qualification['source_proof_after_sha256'] == core_after_sha[0m
+2026-12-03T18:28:23.0080099Z [36;1massert core_after == core_before and core_after_sha == core_before_sha[0m
+2026-12-03T18:28:23.0080612Z [36;1massert core_after['source_commit'] == commit and core_after['source_tree'] == tree[0m
+2026-12-03T18:28:23.0081061Z [36;1massert consumer['actual_moved_musicgen_inference'] == 'PASS'[0m
+2026-12-03T18:28:23.0081480Z [36;1massert consumer['installed_before'] == consumer['installed_after'][0m
+2026-12-03T18:28:23.0081955Z [36;1massert owner['installed_before'] == owner['installed_after'] == consumer['installed_after'][0m
+2026-12-03T18:28:23.0082515Z [36;1massert consumer['installed_after']['commit'] == commit and consumer['installed_after']['tree'] == tree[0m
+2026-12-03T18:28:23.0083018Z [36;1massert consumer['installed_after']['installed_python_files'] == 474[0m
+2026-12-03T18:28:23.0083480Z [36;1massert consumer['installed_after']['installed_wheel_members'] == 562[0m
+2026-12-03T18:28:23.0083911Z [36;1massert consumer['installed_after']['wheel_archive_members'] == 563[0m
+2026-12-03T18:28:23.0084440Z [36;1massert built['status'] == 'CODE_RUNTIME_KIT_PREPARED' and built['archive']['all_member_bytes_rechecked'] is True[0m
+2026-12-03T18:28:23.0084903Z [36;1massert extracted['status'] == 'PASS'[0m
+2026-12-03T18:28:23.0085288Z [36;1moriginal = root / 'inputs/Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip'[0m
+2026-12-03T18:28:23.0085767Z [36;1massert original.stat().st_size == inputs['inputs']['archive']['bytes'] == 760269278[0m
+2026-12-03T18:28:23.0086321Z [36;1mexpected_archive_sha = 'a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb'[0m
+2026-12-03T18:28:23.0086852Z [36;1massert digest(original) == inputs['inputs']['archive']['sha256'] == expected_archive_sha[0m
+2026-12-03T18:28:23.0087332Z [36;1marchive = handoff / 'Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip'[0m
+2026-12-03T18:28:23.0087873Z [36;1mwith original.open('rb') as incoming, archive.open('xb') as outgoing:[0m
+2026-12-03T18:28:23.0088277Z [36;1m    shutil.copyfileobj(incoming, outgoing, 1024 * 1024)[0m
+2026-12-03T18:28:23.0088671Z [36;1massert digest(original) == digest(archive) == expected_archive_sha[0m
+2026-12-03T18:28:23.0089141Z [36;1massert archive.stat().st_size == built['archive']['bytes'] == extracted['archive_bytes'][0m
+2026-12-03T18:28:23.0089663Z [36;1massert digest(archive) == built['archive']['sha256'] == extracted['archive_sha256'][0m
+2026-12-03T18:28:23.0090298Z [36;1massert built['kit_manifest_sha256'] == extracted['kit_manifest_sha256'] == 'b3ba0352cbf80ce1bc5646f0018fd1bd9c43856d6ecee525ca204781b36b8810'[0m
+2026-12-03T18:28:23.0090931Z [36;1massert extracted['files'] == 35087 and extracted['expanded_bytes'] == 2537036258[0m
+2026-12-03T18:28:23.0091380Z [36;1massert consumer['kit_before'] == consumer['kit_after'][0m
+2026-12-03T18:28:23.0091791Z [36;1massert consumer['kit_before']['manifest_sha256'] == built['kit_manifest_sha256'][0m
+2026-12-03T18:28:23.0092167Z [36;1mkit = root / 'extracted-kit'[0m
+2026-12-03T18:28:23.0092482Z [36;1mkit_record, kit_sha = read(kit / 'musicgen-kit.json')[0m
+2026-12-03T18:28:23.0092827Z [36;1massert kit_sha == built['kit_manifest_sha256'][0m
+2026-12-03T18:28:23.0093134Z [36;1mguide = kit / 'START_MUSICGEN.txt'[0m
+2026-12-03T18:28:23.0093494Z [36;1massert guide.stat().st_size == kit_record['files']['START_MUSICGEN.txt']['bytes'][0m
+2026-12-03T18:28:23.0093948Z [36;1massert digest(guide) == kit_record['files']['START_MUSICGEN.txt']['sha256'][0m
+2026-12-03T18:28:23.0094469Z [36;1massert guide.read_bytes() == (source / 'packaging/MUSICGEN_OWNER_SETUP.txt').read_bytes()[0m
+2026-12-03T18:28:23.0095316Z [36;1mguide_target = handoff / 'Resonance_MusicGen_START_UK_EN.txt'[0m
+2026-12-03T18:28:23.0095668Z [36;1mwith guide_target.open('xb') as stream:[0m
+2026-12-03T18:28:23.0095968Z [36;1m    stream.write(guide.read_bytes())[0m
+2026-12-03T18:28:23.0096237Z [36;1mreceipt = {[0m
+2026-12-03T18:28:23.0096595Z [36;1m    'schema': 1, 'status': 'PASS', 'application_commit': commit, 'application_tree': tree,[0m
+2026-12-03T18:28:23.0097060Z [36;1m    'qualification': qualification, 'owner': owner, 'consumer': consumer,[0m
+2026-12-03T18:28:23.0097523Z [36;1m    'original_kit_build': built, 'kit_extraction': extracted, 'source_wheel': core_after,[0m
+2026-12-03T18:28:23.0098024Z [36;1m    'donor_qualification_commit': donor_qualification, 'donor_qualification': donor,[0m
+2026-12-03T18:28:23.0098425Z [36;1m    'donor_qualification_sha256': donor_sha,[0m
+2026-12-03T18:28:23.0098795Z [36;1m    'private_input_receipt': inputs, 'private_input_receipt_sha256': inputs_sha,[0m
+2026-12-03T18:28:23.0099291Z [36;1m    'receipt_sha256': {'qualification': qualification_sha, 'owner': owner_sha,[0m
+2026-12-03T18:28:23.0099698Z [36;1m                      'consumer': consumer_sha, 'kit_build': built_sha,[0m
+2026-12-03T18:28:23.0100100Z [36;1m                      'kit_extraction': extracted_sha, 'source_wheel': core_after_sha},[0m
+2026-12-03T18:28:23.0100586Z [36;1m    'private_owner_delivery': True, 'listening': 'NOT_RUN', 'long_form_generation': 'NOT_RUN'}[0m
+2026-12-03T18:28:23.0101060Z [36;1mtarget = handoff / 'Resonance_MusicGen_Owner_Qualification_52d8e37.json'[0m
+2026-12-03T18:28:23.0101479Z [36;1mwith target.open('x', encoding='utf-8') as stream:[0m
+2026-12-03T18:28:23.0101903Z [36;1m    json.dump(receipt, stream, ensure_ascii=False, indent=2, sort_keys=True)[0m
+2026-12-03T18:28:23.0102266Z [36;1m    stream.write('\n')[0m
+2026-12-03T18:28:23.0102511Z [36;1mfiles = [][0m
+2026-12-03T18:28:23.0102753Z [36;1mfor path in (archive, guide_target, target):[0m
+2026-12-03T18:28:23.0103153Z [36;1m    assert path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1[0m
+2026-12-03T18:28:23.0103545Z [36;1m    assert 0 < path.stat().st_size <= 1_900_000_000[0m
+2026-12-03T18:28:23.0104011Z [36;1m    files.append({'file': path.name, 'name': path.name, 'bytes': path.stat().st_size,[0m
+2026-12-03T18:28:23.0104420Z [36;1m                  'sha256': digest(path)})[0m
+2026-12-03T18:28:23.0104776Z [36;1mmanifest = {'schema': 1, 'application_commit': commit, 'files': files}[0m
+2026-12-03T18:28:23.0105262Z [36;1mwith (evidence / 'owner-draft-manifest.json').open('x', encoding='utf-8') as stream:[0m
+2026-12-03T18:28:23.0105702Z [36;1m    json.dump(manifest, stream, indent=2, sort_keys=True)[0m
+2026-12-03T18:28:23.0106014Z [36;1m    stream.write('\n')[0m
+2026-12-03T18:28:23.0106413Z [36;1mprint(json.dumps({'status': 'PASS', 'application_commit': commit, 'files': files}, sort_keys=True))[0m
+2026-12-03T18:28:23.0106807Z [36;1m'@[0m
+2026-12-03T18:28:23.0107596Z [36;1m$bind | & python -I -B -X utf8 - "$env:RUNNER_TEMP/resonance-musicgen-owner" "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence" "$env:RUNNER_TEMP/resonance-musicgen-owner-handoff" "$env:GITHUB_WORKSPACE/qualification/carr-library" $env:GITHUB_SHA[0m
+2026-12-03T18:28:23.0108544Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The exact private owner handoff was not admitted.' }[0m
+2026-12-03T18:28:23.0143321Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:28:23.0143651Z env:
+2026-12-03T18:28:23.0143851Z   PYTHONUTF8: 1
+2026-12-03T18:28:23.0144079Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:28:23.0144325Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:28:23.0144559Z   OMP_NUM_THREADS: 2
+2026-12-03T18:28:23.0144781Z   MKL_NUM_THREADS: 2
+2026-12-03T18:28:23.0144995Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:28:23.0145286Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:23.0145802Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:28:23.0146197Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:23.0146574Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:23.0146998Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:23.0147292Z ##[endgroup]
+2026-12-03T18:28:27.0808043Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "files": [{"bytes": 760269278, "file": "Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip", "name": "Resonance_MusicGen_Windows_Owner_Kit_47616c6.zip", "sha256": "a4b9f2c72dd4b36eddfb8209ec171941215129ca60978dc35ef644f2faabe4cb"}, {"bytes": 7363, "file": "Resonance_MusicGen_START_UK_EN.txt", "name": "Resonance_MusicGen_START_UK_EN.txt", "sha256": "cdbba727ddee577e51fe541fa3135963949eb53ec21e7e640d217fc04f4a5e09"}, {"bytes": 39035, "file": "Resonance_MusicGen_Owner_Qualification_52d8e37.json", "name": "Resonance_MusicGen_Owner_Qualification_52d8e37.json", "sha256": "50b471d0a188bd0aba40bb01546f353f24a3885b75bd344577dcf094d2a2558d"}], "status": "PASS"}
+2026-12-03T18:28:27.1501229Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T18:28:27.1501700Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T18:28:27.1502070Z [36;1m$source = Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T18:28:27.1502533Z [36;1m$publisher = Join-Path $source 'carr-library/scripts/publish_owner_draft.py'[0m
+2026-12-03T18:28:27.1503180Z [36;1m$identity = (git --no-replace-objects -C $source rev-parse ($env:GITHUB_SHA + ':carr-library/scripts/publish_owner_draft.py')).Trim()[0m
+2026-12-03T18:28:27.1503943Z [36;1mif ($LASTEXITCODE -ne 0 -or $identity -ne '7abbd74f15771e593894add35c5b6873ea5d23b0') { throw 'The committed draft-only publisher changed.' }[0m
+2026-12-03T18:28:27.1504584Z [36;1m$actual = (git --no-replace-objects -C $source hash-object $publisher).Trim()[0m
+2026-12-03T18:28:27.1505105Z [36;1mif ($LASTEXITCODE -ne 0 -or $actual -ne $identity) { throw 'The executed draft-only publisher changed.' }[0m
+2026-12-03T18:28:27.1506709Z [36;1mpython -I -B -X utf8 $publisher --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 52d8e377992ac68c86cf598cdc3f69d15e66c726 --artifact-dir "$env:RUNNER_TEMP/resonance-musicgen-owner-handoff" --manifest "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/owner-draft-manifest.json" --receipt "$env:RUNNER_TEMP/resonance-musicgen-owner-evidence/private-draft-receipt.json"[0m
+2026-12-03T18:28:27.1508473Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The verified private draft handoff failed; no public publication was attempted.' }[0m
+2026-12-03T18:28:27.1538662Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T18:28:27.1539000Z env:
+2026-12-03T18:28:27.1539209Z   PYTHONUTF8: 1
+2026-12-03T18:28:27.1539441Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:28:27.1539701Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:28:27.1539952Z   OMP_NUM_THREADS: 2
+2026-12-03T18:28:27.1540177Z   MKL_NUM_THREADS: 2
+2026-12-03T18:28:27.1540412Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:28:27.1540711Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:27.1541166Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:28:27.1541571Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:27.1541946Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:27.1542307Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:28:27.1549185Z   GH_TOKEN: ***
+2026-12-03T18:28:27.1549516Z ##[endgroup]
+2026-12-03T18:29:18.5072605Z {"asset_count": 3, "owner_url": "https://github.com/Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/releases/tag/untagged-97c49e3f85b3cf545914", "probe_only": false, "release_id": 468170928, "status": "PASS", "visibility_probe": "PASS_ANONYMOUS_404"}
+2026-12-03T18:29:18.5543091Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T18:29:18.5543542Z with:
+2026-12-03T18:29:18.5543915Z   name: musicgen-windows-personal-evidence-2530428c8f3901ddc53ce20da713715f1abf63c3-1
+2026-12-03T18:29:18.5544829Z   path: D:\a\_temp/resonance-musicgen-owner-evidence/**/*.json
+D:\a\_temp/resonance-musicgen-owner-evidence/**/*.txt
+D:\a\_temp/resonance-musicgen-owner-evidence/**/*.log
+
+2026-12-03T18:29:18.5566574Z   if-no-files-found: error
+2026-12-03T18:29:18.5566839Z   retention-days: 7
+2026-12-03T18:29:18.5567055Z   compression-level: 6
+2026-12-03T18:29:18.5567261Z   overwrite: false
+2026-12-03T18:29:18.5567483Z   include-hidden-files: false
+2026-12-03T18:29:18.5567736Z   archive: true
+2026-12-03T18:29:18.5567949Z env:
+2026-12-03T18:29:18.5568164Z   PYTHONUTF8: 1
+2026-12-03T18:29:18.5568398Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T18:29:18.5568650Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T18:29:18.5568971Z   OMP_NUM_THREADS: 2
+2026-12-03T18:29:18.5569214Z   MKL_NUM_THREADS: 2
+2026-12-03T18:29:18.5569404Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T18:29:18.5569655Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:29:18.5570061Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T18:29:18.5570466Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:29:18.5570834Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:29:18.5571189Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T18:29:18.5571504Z ##[endgroup]
+2026-12-03T18:29:19.2508017Z With the provided path, there will be 28 files uploaded
+2026-12-03T18:29:19.2512019Z Artifact name is valid!
+2026-12-03T18:29:19.2513233Z Root directory input is valid!
+2026-12-03T18:29:19.6056828Z Uploading artifact: musicgen-windows-personal-evidence-2530428c8f3901ddc53ce20da713715f1abf63c3-1.zip
+2026-12-03T18:29:19.6088013Z Beginning upload of artifact content to blob storage
+2026-12-03T18:29:19.9041195Z Uploaded bytes 19803
+2026-12-03T18:29:19.9450989Z Finished uploading artifact content to blob storage!
+2026-12-03T18:29:19.9451671Z SHA256 digest of uploaded artifact is 8c18fcd062acc0f4c5f9ce5a95d07767747f67fdeb33833d21478f549cf89437
+2026-12-03T18:29:19.9452634Z Finalizing artifact upload
+2026-12-03T18:29:20.4483308Z Artifact musicgen-windows-personal-evidence-2530428c8f3901ddc53ce20da713715f1abf63c3-1 successfully finalized. Artifact ID 15760755427
+2026-12-03T18:29:20.4484270Z Artifact musicgen-windows-personal-evidence-2530428c8f3901ddc53ce20da713715f1abf63c3-1 has been successfully uploaded! Final size is 19803 bytes. Artifact ID is 15760755427
+2026-12-03T18:29:20.4489483Z Artifact download URL: https://github.com/Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension/actions/runs/47170567113/artifacts/15760755427
+2026-12-03T18:29:20.4852498Z Post job cleanup.
+2026-12-03T18:29:20.6222065Z Post job cleanup.
+2026-12-03T18:29:20.7688109Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:29:20.7916797Z git version 2.56.1.windows.1
+2026-12-03T18:29:20.7956826Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b6932e60-49bb-4d20-af94-a3ce116cf29e\.gitconfig'
+2026-12-03T18:29:20.7976102Z Temporarily overriding HOME='D:\a\_temp\b6932e60-49bb-4d20-af94-a3ce116cf29e' before making global git config changes
+2026-12-03T18:29:20.7977199Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:29:20.7984760Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\owner-application
+2026-12-03T18:29:20.8229802Z Removing SSH command configuration
+2026-12-03T18:29:20.8237888Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:29:20.8481018Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:29:21.3003092Z Removing HTTP extra header
+2026-12-03T18:29:21.3011597Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:29:21.3247550Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:29:21.7194579Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:29:21.7203737Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:29:21.7445896Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:29:22.1698004Z Post job cleanup.
+2026-12-03T18:29:22.3083804Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T18:29:22.3301803Z git version 2.56.1.windows.1
+2026-12-03T18:29:22.3344876Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\f3c655f9-a16f-4765-be1a-a84766157704\.gitconfig'
+2026-12-03T18:29:22.3360483Z Temporarily overriding HOME='D:\a\_temp\f3c655f9-a16f-4765-be1a-a84766157704' before making global git config changes
+2026-12-03T18:29:22.3361287Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T18:29:22.3369877Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension\qualification
+2026-12-03T18:29:22.3605885Z Removing SSH command configuration
+2026-12-03T18:29:22.3614780Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T18:29:22.3859624Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T18:29:22.7669361Z Removing HTTP extra header
+2026-12-03T18:29:22.7678117Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T18:29:22.7906280Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T18:29:23.1908616Z Removing includeIf entries pointing to credentials config files
+2026-12-03T18:29:23.1909545Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T18:29:23.2141425Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T18:29:23.6183271Z Cleaning up orphan processes

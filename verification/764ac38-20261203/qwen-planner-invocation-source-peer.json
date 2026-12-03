@@ -1,0 +1,174 @@
+{
+  "schema": "independent-source-review/1",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "candidate_packet": "9b375aaaa3a2df011e03218661459e14c235c3b7",
+  "files": {
+    "controller": {
+      "blob": "321e731491f255a2f896c231d9973aff95402384",
+      "bytes": 21369,
+      "sha256": "7bf4813a83dc1f7ef5cbf7b17a6275a23951a52356468e42cd4c6bce633d9798"
+    },
+    "workflow": {
+      "blob": "e60cd1d468eb7874a48e5dd33b65ac418d475a6d",
+      "bytes": 16600,
+      "sha256": "aadd188dd728cb1c9d386e63709f729fb9fbe9dc7b7350088732d4b96f4d709b"
+    },
+    "probe": {
+      "blob": "59b18d22eed02f5075317bc55b2b9a7cc81307bf",
+      "api_review": "f11f5c93fe14dababe72813f361a8e7aefc2727f"
+    },
+    "firewall": {
+      "blob": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+      "modified": false
+    }
+  },
+  "base_controller": "27d9f681afb8b6d7d3b68538763650e3f2201d32",
+  "base_workflow": "448aff3c835771b2b831ae5727365e6da17135b4",
+  "exact_transform_counts": {
+    "controller": 11,
+    "workflow": 16,
+    "absolute_ps7_controller_overlay": 1,
+    "ps7_availability_workflow_overlay": 1
+  },
+  "mechanical": {
+    "controller_forward": true,
+    "controller_initial": true,
+    "workflow_forward": true,
+    "workflow_initial": true,
+    "controller_inverse": true,
+    "workflow_inverse": true
+  },
+  "unchanged_functions": [
+    {
+      "name": "require",
+      "byte_identical": true
+    },
+    {
+      "name": "encoded",
+      "byte_identical": true
+    },
+    {
+      "name": "save",
+      "byte_identical": true
+    },
+    {
+      "name": "digest",
+      "byte_identical": true
+    },
+    {
+      "name": "git",
+      "byte_identical": true
+    },
+    {
+      "name": "local",
+      "byte_identical": true
+    },
+    {
+      "name": "bound",
+      "byte_identical": true
+    },
+    {
+      "name": "module_origins",
+      "byte_identical": true
+    },
+    {
+      "name": "deadline",
+      "byte_identical": true
+    },
+    {
+      "name": "negative_control",
+      "byte_identical": true
+    }
+  ],
+  "application_pins": [
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "sha": "056417b51a8a61ae2d2783a532ae5830fc8d376f"
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/source-lock.json",
+      "sha": "fe41486242086f745062a45c06d460fbad36c749"
+    },
+    {
+      "path": "carr-library/packaging/windows-python.json",
+      "sha": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "sha": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha": "4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "sha": "ff9203a0223b673d546b940462882ac9c4a59bdf"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "sha": "a7ca04dd22ed13df3776f7c5283443a36b36285d"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/production.py",
+      "sha": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/studio_handoff.py",
+      "sha": "703a79fa37b4d5475c71349780830f918cbee886"
+    },
+    {
+      "path": "carr-library/scripts/verify_windows_loopback_boundary.py",
+      "sha": "cea373c7fb71aafbcc00292198a592bc0d88ffa9"
+    }
+  ],
+  "findings": [
+    "Read the entire final controller and workflow. Exact forward and inverse reconstruction succeeds against both original full64 texts and the stored pre-PS7 planning drafts.",
+    "The pre-acquisition PowerShell7 child check verifies the exact host path, Core edition/major version and all eight required hash/firewall commands. Boundary.call selects that same absolute host. The native complement-of-loopback rules and Check/Cleanup behavior are unchanged.",
+    "Application and qualification are separate immutable checkouts; source preflight, own helper/probe binding, all ten current application blob pins and before/after module-origin checks fit the SOURCE_APPLICATION claim.",
+    "Both prepare/run invocations match argparse and output layout. Exact CPython3.11.18 uses -I -B -X utf8; the original18 lock, actual pip check, full boundary18 and five full source modules precede model preparation.",
+    "The actual planning callback uses the reviewed probe.run interface and requires exactly six successful cases and six actual requests. The repeated-launch refusal, stopped event, endpoint release and original asset revalidation remain.",
+    "The 3000-second internal runtime bound and 60-minute step retain cleanup reserve. Original SIGTERM/SystemExit, cooperative deadline and stock native owner finally are preserved.",
+    "Evidence remains bounded authored public requests/results and source reports; runtime/model roots are separate and absent from upload paths. No installed desktop, synthesis, NVDA or held-out planning-quality claim is introduced."
+  ],
+  "run_block_characters": [
+    {
+      "i": 0,
+      "chars": 5876
+    },
+    {
+      "i": 1,
+      "chars": 3322
+    },
+    {
+      "i": 2,
+      "chars": 847
+    },
+    {
+      "i": 3,
+      "chars": 640
+    },
+    {
+      "i": 4,
+      "chars": 664
+    },
+    {
+      "i": 5,
+      "chars": 381
+    },
+    {
+      "i": 6,
+      "chars": 1735
+    }
+  ],
+  "scope": {
+    "python_compile": "NOT_RUN",
+    "powershell_parse": "NOT_RUN",
+    "yaml_execution": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "native_model_execution": "NOT_RUN"
+  },
+  "no_ref_mutation": true
+}

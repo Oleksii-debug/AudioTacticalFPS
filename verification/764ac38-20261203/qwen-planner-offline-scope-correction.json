@@ -1,0 +1,36 @@
+{
+  "schema": "actual-qwen-planner-source-gate-scope-correction/1",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "qualification_parent": "8e0abed9aa65645343f8f3a66915ec6764499859",
+  "branch": "resonance/qwen-assistant-20261203-764ac38",
+  "original_failure": {
+    "run_id": 47174259336,
+    "job_id": 144495696596,
+    "log": "6fa2d74ab14dd4866a986aa98617fe806cfb66b6",
+    "stage": "source contracts before model acquisition",
+    "passing_cases": {
+      "numeric_boundary": 18,
+      "local_model_setup": 47,
+      "qwen_adapter": 38
+    },
+    "not_run": [
+      "tests/assistant/test_local_llm.py",
+      "tests/assistant/test_planning_runtime.py",
+      "tests/assistant/test_local_assistant.py"
+    ],
+    "reason": "ci_check rejected numeric-loopback authority for three suites that are not explicitly allowlisted."
+  },
+  "unchanged_source_authority": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+  "path": ".github/workflows/resonance-qwen-assistant.yml",
+  "before_blob": "e60cd1d468eb7874a48e5dd33b65ac418d475a6d",
+  "after_blob": "bfa1257e3d1c19a24e9ad8264192b5cf0eaf5046",
+  "transform": {
+    "before": "          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/original-source-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }\n",
+    "after": "          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/original-source-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }\n          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/assistant-source-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'An unchanged complete assistant source module failed or skipped.' }\n",
+    "count": 1,
+    "forward_inverse_exact": true
+  },
+  "scope": "Preserve full original47+38 source modules under their original numeric-loopback scope, and run allthree complete assistant modules under the unchanged default OFFLINE policy. No allowlist expansion, selection deletion, test change, skip, deadline or production/runtime change.",
+  "actual_corrected_execution": "NOT_RUN",
+  "model_execution": "NOT_RUN"
+}

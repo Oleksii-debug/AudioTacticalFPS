@@ -1,0 +1,26 @@
+{
+  "schema": "qwen64-powershell7-host-independent-review/1",
+  "packet": "c840cba3d062fbcd712686b00ba0adb30514dc83",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "baseline_commit": "94795158f0522646e0185c340932346c28fca1d5",
+  "sources": {
+    "controller_before": "27d9f681afb8b6d7d3b68538763650e3f2201d32",
+    "controller_after": "bfe0379e198d929baefb75b7786d310d8534613c",
+    "workflow_before": "448aff3c835771b2b831ae5727365e6da17135b4",
+    "workflow_after": "1c14dfcdaa9416fca1497ff10fed8d95e3223c51",
+    "boundary_unchanged": "cc60a76e83f37759a5b40d90ab71b1216421cb5b"
+  },
+  "exact_forward_inverse_and_git_sha256_utf8_lengths": true,
+  "reviewed": [
+    "Only the controller's absolute PowerShell executable changes; all existing native helper flags, Action/Config arguments, timeout180, receipt decoding and cleanup remain byte-identical.",
+    "The new preflight names the same ProgramFiles/PowerShell/7/pwsh.exe and checks it against the actual job PSHOME and isolated child's executable/edition/major version.",
+    "The unchanged boundary helper uses the eight enumerated commands; Cmdlet and Function admission covers ordinary NetSecurity exported functions without invoking firewall changes.",
+    "The here-string is passed as one -Command argument with -NoProfile/-NonInteractive; native LASTEXITCODE is checked after Tee-Object before another executable runs.",
+    "Source/PowerShell parsing and command availability occur before dependency/model acquisition; the existing model, corpus64, policy, numeric readback and all workload deadlines are unchanged."
+  ],
+  "original_failure_scope": "Observed original Get-FileHash command-not-found under WindowsPowerShell5.1; underlying module-resolution cause remains unestablished.",
+  "verdict": "NO_CONCRETE_SOURCE_API_OR_INVOCATION_BLOCKER",
+  "compile": "NOT_RUN",
+  "native_repair": "NOT_RUN",
+  "model_execution": "NOT_RUN_BY_THIS_REVIEW"
+}

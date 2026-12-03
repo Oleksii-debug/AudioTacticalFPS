@@ -1,0 +1,225 @@
+{
+  "schema": "actual-qwen-assistant-source-qualification/1",
+  "status": "SOURCE_READY_REVIEW_ONLY",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "branch": "resonance/qwen-assistant-20261203-764ac38",
+  "paths": {
+    "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py": "321e731491f255a2f896c231d9973aff95402384",
+    "carr-library/scripts/qualification/res09/qwen_assistant_probe.py": "59b18d22eed02f5075317bc55b2b9a7cc81307bf",
+    "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    ".github/workflows/resonance-qwen-assistant.yml": "e60cd1d468eb7874a48e5dd33b65ac418d475a6d"
+  },
+  "original_controller": "27d9f681afb8b6d7d3b68538763650e3f2201d32",
+  "original_workflow": "448aff3c835771b2b831ae5727365e6da17135b4",
+  "controller_transforms": [
+    {
+      "before": "\"\"\"Run the unchanged full public EN/UK corpus through the stock owned Windows Qwen route.\n\nThis qualifies the exact source application, not the installed desktop. The\noriginal model, prompt, tokenizer, TranslationService probe and 64 source cases\nare unchanged. Native firewall rules are a qualification-only boundary around\nthe stock owned session; no model/runtime bytes are uploaded with evidence.\n\"\"\"\n",
+      "after": "\"\"\"Qualify actual local assistant proposals through the stock owned Windows Qwen runtime.\n\nUses authored public fixtures and unchanged production requests, validation,\nreview, persistence and Studio handoff. The caller retains the existing exact\nasset verification, native ownership and numeric-loopback firewall boundary.\nThis route qualifies SOURCE_APPLICATION and does not claim installed desktop use.\n\"\"\"\n",
+      "count": 1
+    },
+    {
+      "before": "HERE = \"carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py\"",
+      "after": "HERE = \"carr-library/scripts/qualification/res09/qualify_qwen_assistant.py\"\nPROBE = \"carr-library/scripts/qualification/res09/qwen_assistant_probe.py\"",
+      "count": 1
+    },
+    {
+      "before": "    \"scripts/res09_qwen_runtime_probe.py\": \"6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef\",\n    \"scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n    \"scripts/res09_local_runtime_probe.py\": \"48dfc841f65baae52cedc31f51641d00eeddbe2f\",\n",
+      "after": "    \"src/carr_library/assistant/llm.py\": \"7b60fa4ea537320bce87ec6a69e0487808b7c1b1\",\n    \"src/carr_library/providers.py\": \"4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4\",\n    \"src/carr_library/assistant/service.py\": \"ff9203a0223b673d546b940462882ac9c4a59bdf\",\n    \"src/carr_library/assistant/models.py\": \"a7ca04dd22ed13df3776f7c5283443a36b36285d\",\n    \"src/carr_library/assistant/production.py\": \"8d9c769d2edd23b3bead4c976629d3ee224d6a5d\",\n    \"src/carr_library/assistant/studio_handoff.py\": \"703a79fa37b4d5475c71349780830f918cbee886\",\n",
+      "count": 1
+    },
+    {
+      "before": "               for name in (HERE, FIREWALL)}",
+      "after": "               for name in (HERE, FIREWALL, PROBE)}",
+      "count": 1
+    },
+    {
+      "before": "    probe = importlib.import_module(\"res09_qwen_runtime_probe\")\n",
+      "after": "    probe_path = args.qualification / PROBE\n    probe_spec = importlib.util.spec_from_file_location(\"actual_qwen_assistant_probe\", probe_path)\n    probe = importlib.util.module_from_spec(probe_spec)\n    probe_spec.loader.exec_module(probe)\n",
+      "count": 1
+    },
+    {
+      "before": "    require(Path(probe.__file__).resolve(strict=True) == project / \"scripts/res09_qwen_runtime_probe.py\",\n            \"The frozen application probe came from another source.\")",
+      "after": "    require(Path(probe.__file__).resolve(strict=True) == probe_path.resolve(strict=True),\n            \"The actual assistant probe came from another qualification source.\")",
+      "count": 1
+    },
+    {
+      "before": "def exact_reviews(probe, output):\n    records, exports = [], []\n    require(len(probe.quality.CASES) == 32, \"The original corpus count changed.\")\n    for direction in (\"en-uk\", \"uk-en\"):\n        source, target = direction.split(\"-\")\n        folder = output / direction\n        raw = (folder / \"quality-review.json\").read_bytes()\n        review = json.loads(raw)\n        require(len(review[\"cases\"]) == 32, \"The complete frozen direction is missing.\")\n        for actual, expected in zip(review[\"cases\"], probe.quality.CASES, strict=True):\n            require(actual[\"id\"] == expected[0]\n                    and actual[\"source\"] == expected[1 if source == \"en\" else 2]\n                    and actual[\"reference\"] == expected[2 if source == \"en\" else 1],\n                    \"An original quality case or authored reference changed.\")\n            require(type(actual[\"derivative\"]) is str, \"A raw translated result is missing.\")\n            records.append({\"direction\": direction, **actual})\n        files = sorted((folder / \"export\").iterdir())\n        require(len(files) == 6, \"The complete application export count changed.\")\n        for path in files:\n            local(path)\n            require(path.is_file() and path.stat().st_nlink == 1, \"An application export is not ordinary.\")\n            exports.append({\"path\": path.relative_to(output).as_posix(),\n                            \"bytes\": path.stat().st_size, \"sha256\": digest(path)})\n    require(len(records) == 64 and len(exports) == 12, \"The complete frozen matrix is missing.\")\n    return records, exports\n\n\n",
+      "after": "",
+      "count": 1
+    },
+    {
+      "before": "        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,\n            output=args.evidence / \"run/matrix\", origin=setup.ENDPOINT, direction=\"both\", case=None))\n        require(result[\"status\"] == \"APPLICATION_PATH_PASS\"\n                and [row[\"direction\"] for row in result[\"directions\"]] == [\"en-uk\", \"uk-en\"]\n                and all(row[\"status\"] == \"APPLICATION_PATH_PASS\" and row[\"cases\"] == 32\n                        for row in result[\"directions\"]), \"The complete application matrix did not pass.\")\n        report[\"application_probe\"] = result\n        rows, exports = exact_reviews(probe, args.evidence / \"run/matrix\")\n        save(args.evidence / \"run/all64-review.json\", {\"linguistic_quality\": \"NOT_REVIEWED\", \"rows\": rows})\n        report[\"exports\"] = exports\n        report[\"quality_rows\"] = len(rows)\n        report[\"translation_posts\"] = sum(row[\"translation_posts\"] for row in result[\"directions\"])\n",
+      "after": "        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,\n            output=args.evidence / \"run/planning\", origin=setup.ENDPOINT,\n            model_alias=setup.MODEL, cancelled=stopped.is_set))\n        require(result[\"status\"] == \"PASS\" and len(result[\"cases\"]) == 6\n                and result[\"model_requests\"] == 6\n                and all(row[\"status\"] == \"PASS\" for row in result[\"cases\"]),\n                \"The complete actual assistant model path did not pass.\")\n        report[\"application_probe\"] = result\n        report[\"planning_cases\"] = len(result[\"cases\"])\n        report[\"model_requests\"] = result[\"model_requests\"]\n",
+      "count": 1
+    },
+    {
+      "before": "\"schema\": \"res09-qwen-full64-windows/1\"",
+      "after": "\"schema\": \"resonance-qwen-assistant-windows/1\"",
+      "count": 1
+    },
+    {
+      "before": "              \"linguistic_quality\": \"NOT_REVIEWED\", \"nvda\": \"NOT_RUN\",",
+      "after": "              \"planning_semantics\": \"EXACT_AUTHORED_FIXTURES\", \"nvda\": \"NOT_RUN\",",
+      "count": 1
+    },
+    {
+      "before": "                      \"quality_rows\": report.get(\"quality_rows\", 0),\n                      \"translation_posts\": report.get(\"translation_posts\", 0),\n                      \"linguistic_quality\": \"NOT_REVIEWED\"",
+      "after": "                      \"planning_cases\": report.get(\"planning_cases\", 0),\n                      \"model_requests\": report.get(\"model_requests\", 0),\n                      \"planning_semantics\": \"EXACT_AUTHORED_FIXTURES\"",
+      "count": 1
+    }
+  ],
+  "controller_removed_function_inverse": "The exact_reviews removal is inverted by inserting the recorded before text immediately before the unique def full_runtime declaration.",
+  "workflow_transforms": [
+    {
+      "before": "name: Full frozen EN UK Qwen translation",
+      "after": "name: Actual local Qwen assistant planning",
+      "count": 1
+    },
+    {
+      "before": "run-name: Full64 stock Qwen / APP52d8 /",
+      "after": "run-name: Actual assistant stock Qwen / APP52d8 /",
+      "count": 1
+    },
+    {
+      "before": "qwen-full64",
+      "after": "qwen-assistant",
+      "count": 4
+    },
+    {
+      "before": "qualify_qwen_full_corpus.py",
+      "after": "qualify_qwen_assistant.py",
+      "count": 4
+    },
+    {
+      "before": "resonance-qwen64-",
+      "after": "resonance-actual-qwen-planner-",
+      "count": 7
+    },
+    {
+      "before": "      - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+      "after": "      - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py\n      - carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+      "count": 1
+    },
+    {
+      "before": "      - name: Check committed source and parse both qualification helpers",
+      "after": "      - name: Check committed source and parse actual planning and boundary helpers",
+      "count": 1
+    },
+    {
+      "before": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'),",
+      "after": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'),\n              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_assistant_probe.py'),",
+      "count": 1
+    },
+    {
+      "before": "              (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),\n              (application,app,'carr-library/scripts/res09_quality_cases.py'),\n              (application,app,'carr-library/scripts/res09_local_runtime_probe.py'),",
+      "after": "              (application,app,'carr-library/src/carr_library/assistant/llm.py'),\n              (application,app,'carr-library/src/carr_library/providers.py'),\n              (application,app,'carr-library/src/carr_library/assistant/service.py'),\n              (application,app,'carr-library/src/carr_library/assistant/models.py'),\n              (application,app,'carr-library/src/carr_library/assistant/production.py'),\n              (application,app,'carr-library/src/carr_library/assistant/studio_handoff.py'),",
+      "count": 1
+    },
+    {
+      "before": "      - name: Run complete original setup and loopback-adapter contracts",
+      "after": "      - name: Run complete original setup, adapter and assistant contracts",
+      "count": 1
+    },
+    {
+      "before": "tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1",
+      "after": "tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1",
+      "count": 1
+    },
+    {
+      "before": "      - name: Run all64 unchanged cases with native loopback-only boundary",
+      "after": "      - name: Run six actual model planning cases with native loopback-only boundary",
+      "count": 1
+    },
+    {
+      "before": "The complete stock application matrix or owned cleanup failed; retain original output.",
+      "after": "The actual assistant planning path or owned cleanup failed; retain original output.",
+      "count": 1
+    },
+    {
+      "before": "Public frozen corpus and qualification evidence; no model payload",
+      "after": "Authored public planning fixtures and actual qualification evidence; no model payload",
+      "count": 1
+    },
+    {
+      "before": "application_commit=value['application_commit'],quality_rows=value.get('quality_rows'),\n                      translation_posts=value.get('translation_posts'),linguistic_quality='NOT_REVIEWED'",
+      "after": "application_commit=value['application_commit'],planning_cases=value.get('planning_cases'),\n                      model_requests=value.get('model_requests'),planning_semantics='EXACT_AUTHORED_FIXTURES'",
+      "count": 1
+    },
+    {
+      "before": "      - name: Retain original source contracts and all64 public translations",
+      "after": "      - name: Retain original contracts and actual authored planning results",
+      "count": 1
+    }
+  ],
+  "separately_applied_boundary_patch": {
+    "packet": "c840cba3d062fbcd712686b00ba0adb30514dc83",
+    "independent_peer": "a19052ac16dac5e82f8a6af88f211330d13fc956",
+    "changes": [
+      {
+        "path": "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py",
+        "before": "27d9f681afb8b6d7d3b68538763650e3f2201d32",
+        "after": "bfe0379e198d929baefb75b7786d310d8534613c",
+        "bytes": 22664,
+        "sha256": "f1d1375c944cb41db4ee6f0ae8bc258247aad93033fbb3bc3be45cd9d6efb3aa",
+        "transforms": [
+          {
+            "before": "self.powershell = local(Path(os.environ[\"SystemRoot\"]) / \"System32/WindowsPowerShell/v1.0/powershell.exe\")",
+            "after": "self.powershell = local(Path(os.environ[\"ProgramFiles\"]) / \"PowerShell/7/pwsh.exe\")",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "path": ".github/workflows/resonance-qwen-full64.yml",
+        "before": "448aff3c835771b2b831ae5727365e6da17135b4",
+        "after": "1c14dfcdaa9416fca1497ff10fed8d95e3223c51",
+        "bytes": 15882,
+        "sha256": "14828254a1fc9a066da83ed94066e7ea73adb8800abf1f5739ebd287f5f3293c",
+        "transforms": [
+          {
+            "before": "          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }\n",
+            "after": "          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }\n          $boundaryHost = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'\n          if ((Resolve-Path -LiteralPath $boundaryHost).Path -ine (Join-Path $PSHOME 'pwsh.exe')) {\n            throw 'Use the same absolute PowerShell7 host as this qualification job.'\n          }\n          $boundaryCommands = @'\n          $ErrorActionPreference = 'Stop'\n          $processPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName\n          $expectedPath = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'\n          if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -ne 7 -or\n              [System.IO.Path]::GetFullPath($processPath) -ine [System.IO.Path]::GetFullPath($expectedPath)) {\n            throw 'The isolated boundary child did not use the admitted PowerShell7 host.'\n          }\n          $names = @('Get-FileHash', 'Get-NetFirewallProfile', 'Set-NetFirewallProfile',\n            'Get-NetFirewallRule', 'New-NetFirewallRule', 'Remove-NetFirewallRule',\n            'Get-NetFirewallApplicationFilter', 'Get-NetFirewallAddressFilter')\n          $commands = @(\n            foreach ($name in $names) {\n              $found = @(Get-Command -Name $name -CommandType Cmdlet,Function -ErrorAction Stop)\n              if ($found.Count -ne 1) { throw 'A required native boundary command is absent or ambiguous.' }\n              @{ name=$name; source=$found[0].Source; command_type=[string]$found[0].CommandType }\n            }\n          )\n          @{ status='PASS'; executable=$processPath; edition=$PSVersionTable.PSEdition;\n            powershell_version=$PSVersionTable.PSVersion.ToString();\n            executable_sha256=(Get-FileHash -LiteralPath $processPath -Algorithm SHA256).Hash.ToLowerInvariant();\n            commands=$commands; firewall_mutation='NOT_RUN'; model_execution='NOT_RUN' } |\n            ConvertTo-Json -Depth 6 -Compress\n          '@\n          & $boundaryHost -NoProfile -NonInteractive -Command $boundaryCommands 2>&1 |\n            Tee-Object \"$evidence/boundary-powershell-preflight.json\"\n          if ($LASTEXITCODE -ne 0) { throw 'The exact native PowerShell boundary commands are unavailable.' }\n",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  "probe_peer": "f11f5c93fe14dababe72813f361a8e7aefc2727f",
+  "common_source_proof": {
+    "preserved_functions": [
+      "require",
+      "encoded",
+      "save",
+      "digest",
+      "git",
+      "local",
+      "bound",
+      "module_origins",
+      "deadline",
+      "negative_control"
+    ],
+    "firewall_class_byte_identical": true,
+    "stock_command_runtime_ownership_unchanged": true
+  },
+  "actual_model_cases": [
+    "P01 English library.list and persisted completion",
+    "P02 Ukrainian exact library.create and persisted completion",
+    "P03 English instruction with exact mixed-script narration, Studio save/reopen",
+    "P04 Ukrainian instruction and exact Ukrainian narration, Studio save/reopen",
+    "P05 Missing recording returns actual clarification without a job",
+    "P06 Actual proposed library.create is denied by caller scope"
+  ],
+  "actual_requests": 6,
+  "preserved": [
+    "Unchanged current llm.SYSTEM, LocalPlanRequest, ProviderGateway, DirectTransport, actual response parser and scope validator.",
+    "Unchanged exact Qwen2.5-7B/b6000 stock setup, runtime/model hashes, command, context4096,2CPUthreads, owned lifetime and300-second per-request bounds.",
+    "Exact inherited numeric-loopback WFP Apply/Check/Cleanup and native-owned finally, now existing job PowerShell7 host.",
+    "Each request and raw actual response captured without substitution; original fixture bytes untouched; no initial model-response execution authority.",
+    "Explicit review, zero-step cancelled execution, recreated service, completed job verification without another POST, actual managed Studio save/open.",
+    "No rendering/voice/cloning claim; source application route, not installed desktop."
+  ],
+  "source_gate": "Full original18 numeric boundary contracts plus unmodified setup/Qwen adapter/local_llm/planning_runtime/local_assistant modules with strict no-skips.",
+  "actual_execution": "NOT_RUN"
+}

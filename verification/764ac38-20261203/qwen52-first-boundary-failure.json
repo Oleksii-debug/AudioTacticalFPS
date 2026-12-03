@@ -1,0 +1,49 @@
+{
+  "schema": "qwen52-first-boundary-failure/1",
+  "status": "FAIL",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "qualification_commit": "94795158f0522646e0185c340932346c28fca1d5",
+  "run": 47170032445,
+  "job": 144480518261,
+  "raw_log": "ae83792d98b3714fac2341b43afbf55b9f0af703",
+  "steps": {
+    "source_python_powershell_preflight": "PASS",
+    "exact_python_and_dependencies": "PASS",
+    "complete_original_source_contracts": "PASS",
+    "stock_asset_preparation": "PASS",
+    "actual64translation": "NOT_STARTED",
+    "native_boundary_apply": "FAIL",
+    "always_cleanup_step": "PASS",
+    "original_evidence_retention": "PASS"
+  },
+  "first_observed_error": "AssertionError: Owned firewall operation failed: Apply",
+  "source_location": "qualify_qwen_full_corpus.py Boundary.call, called before stock _own_session",
+  "cause": "PENDING_ORIGINAL_CHILD_STDERR; no native policy or guard changed",
+  "artifact": {
+    "id": 15757821904,
+    "name": "resonance-qwen-full64-52d8-47170032445-1",
+    "size_in_bytes": 17005,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15757821904",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15757821904/zip",
+    "expired": false,
+    "created_at": "2026-12-03T18:10:36Z",
+    "expires_at": "2026-12-17T18:10:36Z",
+    "updated_at": "2026-12-03T18:10:36Z",
+    "digest": "sha256:493212abe3c20af5dd3a770a708a1497885ccb4443598e04b921b288efe9e428",
+    "workflow_run": {
+      "id": 47170032445,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/qwen-full64-20261203-764ac38",
+      "head_sha": "94795158f0522646e0185c340932346c28fca1d5"
+    }
+  },
+  "reader": {
+    "commit": "10477b2fd60d719d3bbd55d4b715954599235e47",
+    "tree": "5355931f4e7e7c4ab9296956eb646fd683daf742",
+    "packet": "9c114363e6df28f98f6ac86af0b25d384f6e987f",
+    "scope": "Read-only original archive, complete member hashes and bounded text; no payload execution."
+  },
+  "linguistic_quality": "NOT_RUN",
+  "model_server": "NOT_STARTED"
+}

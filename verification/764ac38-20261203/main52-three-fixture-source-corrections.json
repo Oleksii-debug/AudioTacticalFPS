@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "kind": "observed-main52-three-fixture-corrections",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "original": {
+    "run": 47163343339,
+    "job": 144456568910,
+    "step": 49,
+    "raw_log_blob": "6293bf440e4ac73015e9535ead7375ea36512ea0",
+    "artifact": {
+      "id": 15758307966,
+      "files": 333,
+      "bytes": 510885,
+      "sha256": "89146e12e1b2dc7ba44a66f5f463fe394567c4f4ba1c9c828669bb5941e16317"
+    },
+    "modules": [
+      {
+        "path": "carr-library/tests/ui/test_local_component_setup.py",
+        "passed": 51,
+        "failed": 2
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+        "passed": 29,
+        "failed": 39
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+        "passed": 46,
+        "failed": 26
+      }
+    ]
+  },
+  "source_facts": [
+    {
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "blob": "5806eecc358a080e353f1d449d01c95fa175d209",
+      "fact": "Launcher uses only subprocess.Popen and getattr(subprocess, 'CREATE_NEW_CONSOLE', 0x00000010). A module-local SimpleNamespace preserves the recorded spawn/options while the stdlib subprocess.Popen remains a class during lazy asyncio import."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d",
+      "fact": "The actual dialog builds and binds relocate after review, and controls() always addresses that key. The shared synthetic view omitted it, causing the observed KeyError and the caught-error/no-submit cascades."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "blob": "a5a734efac58fa7aa31349023decef835ba1f7d0",
+      "fact": "Existing translated moved-installation caption retains Latin mnemonic L. There are ten buttons plus profile-name mnemonic, requiring eleven distinct exact keys."
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/tests/ui/test_local_component_setup.py",
+      "before": "    monkeypatch.setattr(setup.subprocess, 'Popen', spawn)\n",
+      "after": "    monkeypatch.setattr(setup, 'subprocess', SimpleNamespace(Popen=spawn))\n",
+      "baseline_blob": "608664ac292c5cfddaab755af774df560954c558",
+      "candidate_blob": "80caf317587558525bda49db6f9005c7df8668bc",
+      "bytes": 9702,
+      "sha256": "99e9007ac87817b2ce57adfcb40c7087714c3fa8d0a2be0dd0b69407aae2ef24",
+      "inverse": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+      "before": "    v.buttons = {k: Control() for k in ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}\n",
+      "after": "    v.buttons = {k: Control() for k in ('choose', 'register', 'review', 'relocate', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}\n",
+      "baseline_blob": "198ace23e7f0578926ba4491a28d0fa524af5f02",
+      "candidate_blob": "24058025f19a981d3c1237d0019cfd17d19db978",
+      "bytes": 11620,
+      "sha256": "6ff4e26a0c0813b02e790f7895e086a59f0516bf201e22eba97a4034db98999c",
+      "inverse": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+      "before": "    assert len(set(keys)) == 10 and set(keys) == set('rskegfvcn4')\n",
+      "after": "    assert len(set(keys)) == 11 and set(keys) == set('rsklegfvcn4')\n",
+      "baseline_blob": "0aae9c619f6480392db3c9acd40ab5b695fe4a66",
+      "candidate_blob": "cb1d230591e7071e04a462b0a2352a1343a33af1",
+      "bytes": 12768,
+      "sha256": "0dd45785d1485680be522227b77b74c16dd778319e4025d0b8754b2930c39c4e",
+      "inverse": true
+    }
+  ],
+  "verification": {
+    "baseline_git_blobs_verified": true,
+    "candidate_git_blobs_verified": true,
+    "all_three_unique_forward_inverse": true,
+    "full_remote_readback_exact": true,
+    "scope": "Exactly one line in each existing complete module; no test additions/removals, production source, runtime policy, source selection, deadline or skip change.",
+    "expected_complete_cases": {
+      "local_component_setup": 53,
+      "res13_engine_locale": 68,
+      "res13_engine_projection": 72
+    },
+    "compile": "NOT_RUN executor unavailable",
+    "actual_corrected_modules": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "short_original_excerpts": [
+    "6-12-03T18:20:55.2002459Z >   class Popen(subprocess.Popen):\r\n2026-12-03T18:20:55.2002911Z E   TypeError: function() argument 'code' must be code, not str\r\n2026-12-03T18:20:55.2003219Z \r\n2026-12-03T18:20:55.2003521Z C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\asyncio\\windows_utils.py:125: TypeError\r\n2026-12-03T18:20:55.2004224Z _ test_studio_audio_setup_uses_the_actual_parent_language_without_implicit_download[uk] _\r\n2026-12-03T18:20:55.2004630Z \r\n2026-12-03T18:20:55",
+    "lected)\r\n2026-12-03T18:20:57.7086447Z >       self.buttons['relocate'].Enable(idle and selected\r\n2026-12-03T18:20:57.7086852Z         ^^^^^^^^^^^^^^^^^^^^^^^^\r\n2026-12-03T18:20:57.7087303Z             and self.profiles[self.list.GetSelection()].engine in MUSIC_ENGINES)\r\n2026-12-03T18:20:57.7087803Z E       KeyError: 'relocate'\r\n2026-12-03T18:20:57.7088012Z \r\n2026-12-03T18:20:57.7088190Z src\\carr_library\\ui\\engine_settings.py:105: KeyError\r\n2026-12-03T18:20:57.7088822Z _ test_rows_and_selected_de"
+  ]
+}

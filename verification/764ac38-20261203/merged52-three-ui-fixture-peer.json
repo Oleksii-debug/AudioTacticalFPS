@@ -1,0 +1,73 @@
+{
+  "schema": "independent-source-review/1",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "e46ce7feaeed84b28daca9ab5bd856f20eb543c2",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+  "exact_changes": [
+    {
+      "path": "carr-library/tests/ui/test_local_component_setup.py",
+      "baseline": "608664ac292c5cfddaab755af774df560954c558",
+      "candidate": "80caf317587558525bda49db6f9005c7df8668bc",
+      "forward": true,
+      "inverse": true,
+      "bytes": 9702,
+      "hash": "99e9007ac87817b2ce57adfcb40c7087714c3fa8d0a2be0dd0b69407aae2ef24",
+      "declared_match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+      "baseline": "198ace23e7f0578926ba4491a28d0fa524af5f02",
+      "candidate": "24058025f19a981d3c1237d0019cfd17d19db978",
+      "forward": true,
+      "inverse": true,
+      "bytes": 11620,
+      "hash": "6ff4e26a0c0813b02e790f7895e086a59f0516bf201e22eba97a4034db98999c",
+      "declared_match": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+      "baseline": "0aae9c619f6480392db3c9acd40ab5b695fe4a66",
+      "candidate": "cb1d230591e7071e04a462b0a2352a1343a33af1",
+      "forward": true,
+      "inverse": true,
+      "bytes": 12768,
+      "hash": "0dd45785d1485680be522227b77b74c16dd778319e4025d0b8754b2930c39c4e",
+      "declared_match": true
+    }
+  ],
+  "production_source_pins": [
+    {
+      "path": "carr-library/src/carr_library/ui/local_component_setup.py",
+      "blob": "5806eecc358a080e353f1d449d01c95fa175d209"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "6e5632bd3a7e860203748ebfc43f84934f5b4e8d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "blob": "a5a734efac58fa7aa31349023decef835ba1f7d0"
+    }
+  ],
+  "findings": [
+    "All three complete baseline and candidate modules were fetched, each unique one-line transformation applied and reversed exactly, and candidate UTF-8 sizes/SHA256 values matched the supplied packet. Baselines and production authorities match the complete immutable52 tree.",
+    "The local setup fixture already imports SimpleNamespace. The real launcher only uses subprocess.Popen and getattr(CREATE_NEW_CONSOLE,0x10), so replacing its local module binding preserves every exact command/options assertion without replacing the global stdlib Popen class used by lazy Windows asyncio imports.",
+    "The actual engine dialog creates/binds relocate and its controls method always addresses that button. Adding this key to the shared synthetic fixture restores the actual control inventory; all previous projection/locale state and failure assertions remain.",
+    "The actual ten buttons plus profile-name label provide eleven distinct mnemonic keys. Both translated and English relocate captions use L, so the corrected exact set retains uniqueness and requires the real command rather than weakening the caption contract.",
+    "An additive early execution of these three full modules can catch the observed fixture seams before long native preparation while retaining the original full later source gate."
+  ],
+  "expected_complete_cases": {
+    "local_component_setup": 53,
+    "res13_engine_locale": 68,
+    "res13_engine_projection": 72
+  },
+  "tests_added_or_removed": 0,
+  "production_changes": 0,
+  "execution": {
+    "python_compile": "NOT_RUN",
+    "corrected_windows_modules": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "ref_mutation": "NONE"
+}

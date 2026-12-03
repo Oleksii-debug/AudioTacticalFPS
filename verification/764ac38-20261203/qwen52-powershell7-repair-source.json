@@ -1,0 +1,77 @@
+{
+  "schema": "qwen64-native-boundary-host-repair/1",
+  "base_commit": "94795158f0522646e0185c340932346c28fca1d5",
+  "base_tree": "3b4c6cba00c4aba71ddcf784a897913991ab6e29",
+  "branch": "resonance/qwen-full64-20261203-764ac38",
+  "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py",
+      "before": "27d9f681afb8b6d7d3b68538763650e3f2201d32",
+      "after": "bfe0379e198d929baefb75b7786d310d8534613c",
+      "bytes": 22664,
+      "sha256": "f1d1375c944cb41db4ee6f0ae8bc258247aad93033fbb3bc3be45cd9d6efb3aa",
+      "transforms": [
+        {
+          "before": "self.powershell = local(Path(os.environ[\"SystemRoot\"]) / \"System32/WindowsPowerShell/v1.0/powershell.exe\")",
+          "after": "self.powershell = local(Path(os.environ[\"ProgramFiles\"]) / \"PowerShell/7/pwsh.exe\")",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-full64.yml",
+      "before": "448aff3c835771b2b831ae5727365e6da17135b4",
+      "after": "1c14dfcdaa9416fca1497ff10fed8d95e3223c51",
+      "bytes": 15882,
+      "sha256": "14828254a1fc9a066da83ed94066e7ea73adb8800abf1f5739ebd287f5f3293c",
+      "transforms": [
+        {
+          "before": "          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }\n",
+          "after": "          if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }\n          $boundaryHost = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'\n          if ((Resolve-Path -LiteralPath $boundaryHost).Path -ine (Join-Path $PSHOME 'pwsh.exe')) {\n            throw 'Use the same absolute PowerShell7 host as this qualification job.'\n          }\n          $boundaryCommands = @'\n          $ErrorActionPreference = 'Stop'\n          $processPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName\n          $expectedPath = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'\n          if ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -ne 7 -or\n              [System.IO.Path]::GetFullPath($processPath) -ine [System.IO.Path]::GetFullPath($expectedPath)) {\n            throw 'The isolated boundary child did not use the admitted PowerShell7 host.'\n          }\n          $names = @('Get-FileHash', 'Get-NetFirewallProfile', 'Set-NetFirewallProfile',\n            'Get-NetFirewallRule', 'New-NetFirewallRule', 'Remove-NetFirewallRule',\n            'Get-NetFirewallApplicationFilter', 'Get-NetFirewallAddressFilter')\n          $commands = @(\n            foreach ($name in $names) {\n              $found = @(Get-Command -Name $name -CommandType Cmdlet,Function -ErrorAction Stop)\n              if ($found.Count -ne 1) { throw 'A required native boundary command is absent or ambiguous.' }\n              @{ name=$name; source=$found[0].Source; command_type=[string]$found[0].CommandType }\n            }\n          )\n          @{ status='PASS'; executable=$processPath; edition=$PSVersionTable.PSEdition;\n            powershell_version=$PSVersionTable.PSVersion.ToString();\n            executable_sha256=(Get-FileHash -LiteralPath $processPath -Algorithm SHA256).Hash.ToLowerInvariant();\n            commands=$commands; firewall_mutation='NOT_RUN'; model_execution='NOT_RUN' } |\n            ConvertTo-Json -Depth 6 -Compress\n          '@\n          & $boundaryHost -NoProfile -NonInteractive -Command $boundaryCommands 2>&1 |\n            Tee-Object \"$evidence/boundary-powershell-preflight.json\"\n          if ($LASTEXITCODE -ne 0) { throw 'The exact native PowerShell boundary commands are unavailable.' }\n",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "forward_inverse": "PASS",
+  "original_evidence": {
+    "failed_run": 47170032445,
+    "failed_job": 144480518261,
+    "raw": "ae83792d98b3714fac2341b43afbf55b9f0af703",
+    "first_receipt": "573d49730cde727ffb51c1915ec9db5d3bcba5a0",
+    "reader_run": 47171928300,
+    "reader_job": 144487313087,
+    "reader_raw": "1f0844069101d5e2d70955784c5ea52d6abca215",
+    "complete18_original_members_and_text": "9397a11ecba8d1d7e068708c472c408bd04cf145",
+    "member_hash_proof": {
+      "count": 18,
+      "bom_reconstructed": [],
+      "mismatches": [],
+      "apply_member": "_temp/resonance-qwen64-evidence/run/firewall-0-Apply-stderr.log",
+      "apply_sha256": "4ce953b18b4497c7f1ab65cb4345e398b327ec8f8e332d7ba8d01afb32be4c71",
+      "qualification_member": "_temp/resonance-qwen64-evidence/run/qualification.json",
+      "qualification_sha256": "ad8350e04832c8732a5b19ea2962b76dfb1c6ea9b69746b8e98624edeb12619d"
+    },
+    "observed_error": "The term 'Get-FileHash' is not recognized as the name of a cmdlet, function, script file, or operable program.",
+    "old_host": "SystemRoot/System32/WindowsPowerShell/v1.0/powershell.exe",
+    "successful_emergency_cleanup_host": "ProgramFiles/PowerShell/7/pwsh.EXE",
+    "model_server_started": false,
+    "firewall_state_written": false,
+    "qualifier_source_before_after": "IDENTICAL"
+  },
+  "scope": "Use the exact existing job PowerShell7 host for the boundary child. Before dependency/model acquisition, invoke that child to verify host path/edition/major version and availability of all8 native boundary commands, and measure its executable hash without changing firewall state.",
+  "unchanged": {
+    "boundary_powershell_blob": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+    "model_pins": true,
+    "stock_owner": true,
+    "corpus64": true,
+    "language_prompts": true,
+    "policy_addresses": true,
+    "numeric_readback": true,
+    "deadlines": true,
+    "cleanup": true
+  },
+  "underlying_winps_module_resolution_cause": "NOT_ESTABLISHED_BEYOND_ORIGINAL_COMMAND_NOT_FOUND; no inherited environment diagnosis claimed.",
+  "execution": "NOT_RUN_FOR_NEW_SOURCE"
+}

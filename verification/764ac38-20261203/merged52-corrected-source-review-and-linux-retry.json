@@ -1,0 +1,56 @@
+{
+  "schema": "current52-corrected-independent-lanes/1",
+  "source_application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "source_review": {
+    "qualification_commit": "5667fffe23150c30515d35994ebc358d7ea5131d",
+    "run": 47169133668,
+    "jobs": [
+      144477337635,
+      144477338225
+    ],
+    "status": "PASS",
+    "raw_log": "29134149af2d4478653d0e76beec004d42ef80c9",
+    "actual_native_checks": 37,
+    "installed_python_before": 474,
+    "installed_python_after": 474,
+    "scenarios": [
+      {
+        "scenario": "pdf-review",
+        "ui_language": "en",
+        "status": "PASS",
+        "dismissal": "NATIVE_ESCAPE_CANCELLED"
+      },
+      {
+        "scenario": "pdf-review",
+        "ui_language": "uk",
+        "status": "PASS",
+        "dismissal": "NATIVE_ESCAPE_CANCELLED"
+      },
+      {
+        "scenario": "pdf-revoke",
+        "ui_language": "en",
+        "status": "PASS",
+        "dismissal": "NATIVE_ENTER_DEFAULT_NO"
+      },
+      {
+        "scenario": "pdf-revoke",
+        "ui_language": "uk",
+        "status": "PASS",
+        "dismissal": "NATIVE_ENTER_DEFAULT_NO"
+      }
+    ],
+    "boundary": "Only qualifier pin/count and additive isolated workflow trigger differ from52; all application leaves are unchanged. Original52 stale-pin failure retained."
+  },
+  "v3_linux_retry": {
+    "run": 47163343231,
+    "attempt": 2,
+    "job": 144478776079,
+    "status": "PASS",
+    "raw_log": "155b4d5881523a60358a2eafe4422ca5adbe33ad",
+    "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "source_changed": false,
+    "deadlines_changed": false,
+    "original_failure": "c83cef5b758b4c4dcda53064b643f3340c3e312d"
+  },
+  "whole_product": "IN_PROGRESS"
+}
