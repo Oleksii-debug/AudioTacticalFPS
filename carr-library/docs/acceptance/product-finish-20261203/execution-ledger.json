@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T09:38:29Z",
+  "updated_utc": "2026-12-03T10:02:28Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
@@ -305,6 +305,28 @@
       "receipt": "owner-a17/failure-record.json",
       "native_checks": 8,
       "limit": "Exact earlier diagnostic source. Main entrypoint, wx loop, visible Ukrainian menus, isolated SQLite, source origins, ordinary shutdown, zero return and database integrity passed; later managed-OCR QA failure prevented delivery."
+    },
+    {
+      "scope": "Final runtime Windows source rollback ownership and stopped-import hot-journal recovery",
+      "status": "DONE",
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057419232,
+      "job_id": 144084180461,
+      "receipt": "main-593-windows-failure.json",
+      "audio_rollback_cases": 9,
+      "complete_import_publication_cases": 37,
+      "new_hot_journal_cases": 3,
+      "failed": 0,
+      "skipped": 0,
+      "limits": "These source cases passed before the independent QA failure. Required sealed-bundle execution remains pending."
+    },
+    {
+      "scope": "Exact source review and integration of bounded Argos content recheck and current SBOM fixture",
+      "status": "DONE",
+      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "review": "main-qa-joint-review.json",
+      "equivalence": "main-qa-followup-source-equivalence.json",
+      "execution": "IN_PROGRESS in unchanged complete main run47081645768; no new PASS inferred."
     }
   ],
   "pending": [
@@ -322,15 +344,12 @@
     {
       "scope": "Complete main qualification including stopped-import and audio rollback corrections",
       "status": "IN_PROGRESS",
-      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-      "run_id": 47057419232,
-      "linux_job_id": 144084180482,
-      "windows_job_id": 144084180461,
-      "commands_job_id": 144084180049,
+      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "run_id": 47081645768,
       "required_stopped_import": "Complete 37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
       "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins.",
       "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-      "runtime_equivalence": "owner-ocr-source-comparison.json",
+      "runtime_equivalence": "main-qa-followup-source-equivalence.json",
       "components": {
         "native_commands": {
           "status": "DONE",
@@ -344,10 +363,11 @@
           "skipped": 0
         },
         "integrated_windows": {
-          "status": "IN_PROGRESS",
-          "job_id": 144084180461,
-          "observed_utc": "2026-12-03T09:38:29Z",
-          "current_stage": "Prepare the sealed local FFmpeg runtime before audio regressions"
+          "status": "QUEUED",
+          "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+          "run_id": 47081645768,
+          "observed_utc": "2026-12-03T10:02:28Z",
+          "required": "All unchanged full-main gates, with the two exact QA defects corrected."
         },
         "linux": {
           "status": "DONE",
@@ -360,7 +380,15 @@
           "skipped": 0,
           "deselected": 0
         }
-      }
+      },
+      "previous_attempt": {
+        "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+        "run_id": 47057419232,
+        "windows_job_id": 144084180461,
+        "status": "FAIL",
+        "receipt": "main-593-windows-failure.json"
+      },
+      "followup": "Same full workflow and all three jobs; three QA files only, all product and package inputs identical to593/241."
     },
     {
       "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
@@ -446,6 +474,46 @@
       "receipt": "owner-a17/failure-record.json",
       "log": "owner-a17/job.log",
       "delivery_archive": "NOT_RUN"
+    },
+    {
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057419232,
+      "job_id": 144084180461,
+      "stage": "Assistant step42; post-digest model mutation with unchanged queried metadata",
+      "reason": "test_mutation_during_hash[uk-en] did not raise. The first native metadata correction was insufficient; the precise timestamp mechanism is not established.",
+      "receipt": "main-593-windows-failure.json",
+      "raw_log": "main-593-windows-original.log",
+      "status": "FAIL"
+    },
+    {
+      "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+      "run_id": 47046994403,
+      "job_id": 144049113042,
+      "stage": "Integrated source gate43; two stale SBOM revision/full-blob assertions",
+      "reason": "Current reviewed revision6 SBOM snapshots retain exact inventories and locks; the source-wheel test still pinned revision4 snapshots.",
+      "receipt": "main-a17-source-wheel-failure.json",
+      "raw_log": "main-a17-windows-original.log",
+      "status": "FAIL"
+    },
+    {
+      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "run_id": 47053398438,
+      "job_id": 144070692041,
+      "stage": "Installed managed OCR fixture preflight",
+      "reason": "Repeated the original a17 direct-Tesseract Unicode fixture failure; 274 source plus19 subtests and98 installed cases passed;7 fixture errors, no archive.",
+      "receipt": "owner-8178/failure-record.json",
+      "raw_log": "owner-8178/job.log",
+      "status": "FAIL"
+    },
+    {
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057415861,
+      "job_id": 144084168529,
+      "stage": "Installed managed OCR fixture preflight",
+      "reason": "Repeated the original a17 direct-Tesseract Unicode fixture failure; actual native stages passed but research NVDA and archive were not run.",
+      "receipt": "owner-593/failure-record.json",
+      "raw_log": "owner-593/job.log",
+      "status": "FAIL"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
@@ -495,19 +563,22 @@
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
       "run_id": 47046994403,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T09:16:08Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T10:02:28Z",
       "reason_not_final": "New8178 includes the reviewed product corrections and installed stopped-import regressions.",
       "cancelled": false,
-      "current_stage": "Native commands and Linux completed SUCCESS; integrated Windows continues."
+      "current_stage": "Integrated source gate43; two stale SBOM revision/full-blob assertions",
+      "receipt": "main-a17-source-wheel-failure.json"
     },
     {
       "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
       "run_id": 47053398438,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T07:22:36Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T10:02:28Z",
       "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
-      "cancelled": false
+      "cancelled": false,
+      "receipt": "owner-8178/failure-record.json",
+      "current_stage": "Installed managed OCR fixture preflight"
     },
     {
       "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
@@ -521,10 +592,12 @@
     {
       "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
       "run_id": 47057415861,
-      "status_last_observed": "QUEUED",
-      "observed_utc": "2026-12-03T08:43:57Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T10:02:28Z",
       "cancelled": false,
-      "reason_not_final": "Exact shared managed-OCR test fixture bypass observed on a17 and corrected by a QA-only change in consumer 241. Production/build inputs are unchanged."
+      "reason_not_final": "Exact shared managed-OCR test fixture bypass observed on a17 and corrected by a QA-only change in consumer 241. Production/build inputs are unchanged.",
+      "receipt": "owner-593/failure-record.json",
+      "current_stage": "Installed managed OCR fixture preflight"
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
