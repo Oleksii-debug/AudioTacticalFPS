@@ -1,16 +1,19 @@
 {
   "schema": "res09-qwen3-initial-source-receiver-audit/1",
-  "observed_utc": "2026-12-03 15:23:35 UTC",
+  "observed_utc": "2026-12-03 15:34:44 UTC",
   "base": {
-    "commit": "c6a41621cd99f9714ba47da0a04f683386055346",
-    "tree": "dc26127d89c0614fa05b6e3d23cd7b480f97ae52",
-    "source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76",
+    "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+    "tree": "94bed5b27584a58f7360f81d0fd2e79f5976dfa6",
+    "source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
   },
   "branch": "verification/res09-qwen3-adapter-20261203",
   "publication": "NOT_PUBLISHED",
-  "branch_observation": "404_NOT_FOUND",
+  "branch_observation": {
+    "current_head": "e8982d6a8807aadaee3c50e1807ccc588e31da59",
+    "expected_head": "e8982d6a8807aadaee3c50e1807ccc588e31da59"
+  },
   "open_pull_requests": [],
   "no_pull_request_will_be_created": true,
   "inherited_count": 63,
@@ -697,14 +700,32 @@
   "new_event": "push with exact literal branch",
   "application_build_install": "NOT_RUN",
   "model_acquisition_inference": "NOT_RUN",
-  "source_tests": "NOT_RUN",
+  "source_tests": "NOT_RUN_ON_CORRECTED_PRODUCT",
   "parse_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
   "dependencies": "Exact previously executed fd966 third-party-only core/test/trusted-client closure. No application wheel or editable install.",
   "qualification": "Two complete modules, exactly9+7cases, independent offline and explicit numeric-loopback phases. Not full inherited compatibility or model-quality qualification.",
   "hashes": {
-    ".github/workflows/res09-qwen3-adapter-source.yml": "ab3fd11c73c6ec105e4854be9f9f5e854db9fa48f6c160d19e85a74efff46393",
-    "carr-library/scripts/qualify_res09_qwen3_adapter.py": "09dcf93e6f4dcac478c05ba9f3461909bbb91ee380ccb9d9dea6e6d98876cfdf",
-    "carr-library/tests/res09_qwen3_adapter_cases.json": "6c0a793ac91a9e550cbcae1a0592f5b1a1bc058f0687aafce25e24801d12f014",
+    ".github/workflows/res09-qwen3-adapter-source.yml": "8a0cbaaab8ee533de013c00925e8cc6ca0ff6f86ad8d712b52dd154c5e071adc",
+    "carr-library/scripts/qualify_res09_qwen3_adapter.py": "4cf1a1cf54ce9eb9af147f5e33ba9cf14daa7cb556bd1ba27f16132ae00dbeda",
+    "carr-library/tests/res09_qwen3_adapter_cases.json": "fc021893e0e8326128960770ba9b0855fcf690299a9f32d4747c29957fc4b498",
     "carr-library/packaging/qwen3-adapter-source-test-requirements.txt": "2fd1ed5032aae9ef6f781bcdb55acbde9ab81f70b466942057be14527d7de98a"
+  },
+  "original_failure": {
+    "control": "e8982d6a8807aadaee3c50e1807ccc588e31da59",
+    "product": "c6a41621cd99f9714ba47da0a04f683386055346",
+    "run_id": 47138271336,
+    "windows_job": 144366317283,
+    "linux_job": 144366318028,
+    "each_os": "9 wire PASS; 7 loopback fixture setup errors; zero skips; final FAIL",
+    "cause": "Omitted Qwen3 schema selector in TranslationStore.save_cache",
+    "proof_commit": "a2dc003cb9e8f217b676a8454b88c669d51566e6"
+  },
+  "rebind": {
+    "changed_product_paths": [
+      "carr-library/src/carr_library/assistant/translation_state.py"
+    ],
+    "source_delta": "Add only the explicit Qwen3 schema6 save-cache dispatch. Existing profile/request equality remains intact.",
+    "tests": "Both full modules and all 16 cases are byte-identical.",
+    "control": "Only immutable identity literals and provenance change. Dependencies, triggers, timeouts, strict runner, logs and success criteria are unchanged."
   }
 }

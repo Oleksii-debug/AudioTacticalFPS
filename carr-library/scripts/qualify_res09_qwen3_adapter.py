@@ -22,9 +22,9 @@ import sys
 
 CONTROL = Path(__file__).resolve().parents[2]
 MANIFEST = CONTROL / "carr-library/tests/res09_qwen3_adapter_cases.json"
-PRODUCT = "c6a41621cd99f9714ba47da0a04f683386055346"
-PRODUCT_TREE = "dc26127d89c0614fa05b6e3d23cd7b480f97ae52"
-SOURCE_TREE = "d5b54af0a754d6e395e57a34c388cc841c487e76"
+PRODUCT = "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3"
+PRODUCT_TREE = "94bed5b27584a58f7360f81d0fd2e79f5976dfa6"
+SOURCE_TREE = "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d"
 BOOTSTRAP_TREE = "f0122ae5349f55ccf39137ca85961e230bfc2212"
 CI_BLOB = "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
 EXECUTABLE = ("src", "bootstrap", "scripts", "tests", "packaging", "pyproject.toml")
