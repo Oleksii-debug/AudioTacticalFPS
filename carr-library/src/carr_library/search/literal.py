@@ -13,6 +13,8 @@ import sqlite3
 from time import monotonic
 import unicodedata as ud
 
+from .thematic import _close_owned
+
 MAX_PAGES = 20000
 MAX_CHARS = 5_000_000
 MAX_QUERY = 500
@@ -254,6 +256,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     index = sqlite3.connect(':memory:')
     rows, result = [], []
     size = seen = 0
+    primary = None
     try:
         index.set_progress_handler(progress, 1000)
         index.execute("CREATE VIRTUAL TABLE scoped USING fts5(text, tokenize='trigram case_sensitive 1')")
@@ -317,18 +320,21 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
                     return result
         check()
         return result
-    except sqlite3.OperationalError as exc:
-        if callback_error is not None:
-            if callback_error is exc:
-                raise
-            raise callback_error from exc
-        # Do not consult the callback again while handling an existing SQL
-        # failure. Only an observed cancellation/deadline owns this interrupt.
-        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
-            raise TimeoutError('literal search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            # Do not consult the callback again while handling an existing SQL
+            # failure. Only an observed cancellation/deadline owns this interrupt.
+            if (callback_error is None and latched
+                    and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+                primary = TimeoutError('literal search cancelled or timed out')
+                raise primary from exc
         raise
     finally:
-        index.close()
+        _close_owned(index, primary, 'literal index')
 
 
 def search_file(path, workspace, query, *, timeout=5.0,
@@ -397,7 +403,7 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
             raise TimeoutError('literal search cancelled or timed out')
 
     check()
-    db = None
+    db = primary = None
     try:
         uri = Path(path).absolute().as_uri() + '?mode=ro'
         db = sqlite3.connect(uri, uri=True, timeout=0.0)
@@ -418,16 +424,19 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
                       cancelled=stopped, **options)
         check()
         return hits
-    except sqlite3.OperationalError as exc:
-        if callback_error is not None:
-            if callback_error is exc:
-                raise
-            raise callback_error from exc
-        # Do not consult the callback again while handling an existing SQL
-        # failure. Only an observed cancellation/deadline owns this interrupt.
-        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
-            raise TimeoutError('literal search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            # Do not consult the callback again while handling an existing SQL
+            # failure. Only an observed cancellation/deadline owns this interrupt.
+            if (callback_error is None and latched
+                    and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+                primary = TimeoutError('literal search cancelled or timed out')
+                raise primary from exc
         raise
     finally:
         if db is not None:
-            db.close()
+            _close_owned(db, primary, 'literal source reader')
