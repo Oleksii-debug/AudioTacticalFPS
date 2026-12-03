@@ -228,7 +228,7 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
     }
     Invoke-OwnedProcess $python @('-I', '-B', ('"' + $observer + '"'),
         '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
-        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30
+        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
     $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
     $observerHash = (Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
