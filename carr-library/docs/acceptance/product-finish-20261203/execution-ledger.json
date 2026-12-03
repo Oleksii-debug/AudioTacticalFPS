@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T08:38:28Z",
+  "updated_utc": "2026-12-03T08:46:48Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-  "consumer_candidate": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
     {
       "scope": "Linux and Windows complete archive/rights/playback contracts",
@@ -183,17 +183,29 @@
       "original_member_sha256": "ea791ec2af202f04da2084564c6ce313b6d2b9a6654fc9d030d94952aa33ebdc",
       "receipt": "nvda-original-artifact-diagnosis.json",
       "limit": "Reads the original failed artifact only; this is not a new NVDA execution."
+    },
+    {
+      "scope": "Installed Ukrainian desktop after isolated child UTF-8 qualification correction",
+      "status": "DONE",
+      "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+      "run_id": 47046991675,
+      "job_id": 144049103105,
+      "receipt": "owner-a17/failure-record.json",
+      "native_checks": 8,
+      "limit": "Exact earlier diagnostic source. Main entrypoint, wx loop, visible Ukrainian menus, isolated SQLite, source origins, ordinary shutdown, zero return and database integrity passed; later managed-OCR QA failure prevented delivery."
     }
   ],
   "pending": [
     {
       "scope": "Complete owner installation, actual research NVDA and directly verified consumer archive",
       "status": "IN_PROGRESS",
-      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-      "run_id": 47057415861,
-      "job_id": 144084168529,
-      "expected_archive_name": "Resonance-Windows-5932694fe086.zip",
-      "required_research_nvda": "Both EN and UK, all twelve unchanged actual generated-speech observations per language, installed module/source identity."
+      "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+      "run_id": 47069253579,
+      "job_id": 144124144489,
+      "expected_archive_name": "Resonance-Windows-241cdd9ea47a.zip",
+      "required_research_nvda": "Both EN and UK, all twelve unchanged actual generated-speech observations per language, installed module/source identity.",
+      "runtime_equivalence": "owner-ocr-source-comparison.json",
+      "required_managed_ocr": "All seven unchanged actual managed OCR import/review/restore/orientation cases in the Unicode installed profile through the existing production run_ocr helper."
     },
     {
       "scope": "Complete main qualification including stopped-import and audio rollback corrections",
@@ -204,18 +216,21 @@
       "windows_job_id": 144084180461,
       "commands_job_id": 144084180049,
       "required_stopped_import": "Complete 37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
-      "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins."
+      "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins.",
+      "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+      "runtime_equivalence": "owner-ocr-source-comparison.json"
     },
     {
       "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
       "status": "IN_PROGRESS",
       "source": "f66eb79b80e33f2c680008792863e0738e19832c",
       "run_id": 47068105250,
-      "consumer_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
       "source_proof": "nvda-caption-source-proof.json",
       "required": "All 25 source admission cases and both actual six-observation EN/UK Spy cases, unchanged speech/native/source authority validators.",
       "original_failure": "nvda-original-artifact-diagnosis.json",
-      "consumer_inputs": "All production, packaging, sealed guides and owner/main inputs are byte-identical to consumer 593; exactly four QA files differ."
+      "consumer_inputs": "All production, packaging, sealed guides and owner/main inputs are byte-identical to f66/593. Consumer additionally fixes one managed-OCR QA fixture and preserves documentary evidence.",
+      "job_id": 144120221950
     }
   ],
   "failed_preserved": [
@@ -279,6 +294,16 @@
       "receipt": "search-center-native-original.json",
       "log": "search-center-native-original.log",
       "classification": "Original actual installed Search Center NVDA defect on exactly the old runtime blob also present in8eb/a17. New8178 changes that precise source; this original failure remains unchanged."
+    },
+    {
+      "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+      "run_id": 47046991675,
+      "job_id": 144049103105,
+      "stage": "Installed managed OCR fixture preflight on a Unicode owner path",
+      "reason": "Seven setup errors: direct raw Tesseract subprocess bypassed the already existing production Unicode-safe run_ocr helper. Earlier actual installed OCR recognition and exact model inventory passed.",
+      "receipt": "owner-a17/failure-record.json",
+      "log": "owner-a17/job.log",
+      "delivery_archive": "NOT_RUN"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
@@ -318,11 +343,11 @@
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
       "run_id": 47046991675,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T08:37:32Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T08:43:57Z",
       "reason_not_final": "Confirmed equal-source actual Search Center NVDA defect corrected in8178 together with stopped-import recovery; this older owner run does not contain the new research NVDA gate.",
       "cancelled": false,
-      "current_stage": "Source contracts, complete base assembly and actual owner bootstrap passed; installed native acceptance running."
+      "current_stage": "Native desktop, selftest, real SAPI/FFmpeg, readers and media passed; required installed suites had 98 PASS and 7 managed-OCR fixture errors; archive not run."
     },
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
@@ -347,6 +372,14 @@
       "observed_utc": "2026-12-03T07:22:36Z",
       "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
       "cancelled": false
+    },
+    {
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057415861,
+      "status_last_observed": "QUEUED",
+      "observed_utc": "2026-12-03T08:43:57Z",
+      "cancelled": false,
+      "reason_not_final": "Exact shared managed-OCR test fixture bypass observed on a17 and corrected by a QA-only change in consumer 241. Production/build inputs are unchanged."
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -367,5 +400,5 @@
       "after": "9bda7272486d550604322ab7e888fcb3627bd2e5"
     }
   ],
-  "source_integrity_review": "audio-final-source-comparison.json"
+  "source_integrity_review": "owner-ocr-source-comparison.json"
 }

@@ -1,0 +1,129 @@
+{
+  "schema": "resonance-owner-ocr-source-comparison/1",
+  "reviewed_utc": "2026-12-03T08:46:48Z",
+  "status": "ACCEPT_SOURCE_ONLY",
+  "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+  "consumer_tree": "7ac698fefc7b58d1925c7db669dc284a56ab03ed",
+  "production_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "main_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "main_run": 47057419232,
+  "nvda_source": "f66eb79b80e33f2c680008792863e0738e19832c",
+  "nvda_run": 47068105250,
+  "owner_run": 47069253579,
+  "owner_job": 144124144489,
+  "expected_archive_name": "Resonance-Windows-241cdd9ea47a.zip",
+  "complete_trees": true,
+  "production_files_unchanged": 507,
+  "production_tree": "0e6904680a78446e7e028436970a168348c15542",
+  "packaging_files_unchanged": 94,
+  "packaging_tree": "cc377824e543bae618ea534e84a73997c51a43a6",
+  "sealed_guides": [
+    {
+      "path": "carr-library/README.md",
+      "blob": "2261ffe4f71f65a5ed7490ee87885946fe135232"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "blob": "03ac845e210e0b478bef8fc2fc635a8dc45afd56"
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "blob": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "blob": "241dac88715ee332db916de78292f224caa064f6"
+    }
+  ],
+  "owner_workflow": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+  "main_workflow": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+  "delta_from_main_source": [
+    {
+      "path": ".github/workflows/res13-nvda-qualification.yml",
+      "before": "abb948ebf860494e6225dfcfffaac2b650b417c6",
+      "after": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd"
+    },
+    {
+      "path": "carr-library/docs/WORK_STATUS_UK.md",
+      "before": "6710cd3b7d437e8a6ba8e1cd11e8b60ca19adb97",
+      "after": "11efbf88092e4e8be41213a7a628fe9d6fc9221f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/execution-ledger.json",
+      "before": "422e9c7a4284981241fa20928fc1084bda43e7b9",
+      "after": "b8e6017c485014c1d1fcbd1bfbae29bf73599b96"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "before": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+      "after": "ac3b225ca1e0d33877f18544bc5012f78b7e19d9"
+    },
+    {
+      "path": "carr-library/tests/nvda/ResonanceNvda.py",
+      "before": "86ed7190ee890ff0e850c142ebb794c8a8643b65",
+      "after": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6"
+    },
+    {
+      "path": "carr-library/tests/nvda/fixture_host.py",
+      "before": "42f99689a7ce69a492140921acdda1c3e0c2bcf9",
+      "after": "d584c60df854297b1512548eea3cff5238e054ae"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+      "before": "bf02433ea5e3eb67f12525f1663c2982340e74d2",
+      "after": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/audio-final-source-comparison.json",
+      "after": "270072168fe2501a4b05507cfccd2b3cdb4b7d28"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-artifact-diagnostic-original.log",
+      "after": "0c0e0e3d1a9c29424069dff65ee9398cda8c0091"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-caption-root-review.json",
+      "after": "371952112a443b6707165c6bdb2650afae71f2a5"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-caption-source-proof.json",
+      "after": "169a6fcc0e1c0b0b2ee142b1a5a18c89ae959a38"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-original-announcements.json",
+      "after": "5d4253ac6f6f5e2c37664f585d946bec38524aa8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/product-finish-20261203/nvda-original-artifact-diagnosis.json",
+      "after": "d188e09cb3a8ab5396533e20ff50eb3196e99df2"
+    }
+  ],
+  "fixture": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "before": "0be1b6bb09e618d60db4855282937d2aca65f8ba",
+    "after": "ac3b225ca1e0d33877f18544bc5012f78b7e19d9",
+    "root_review": "Exact full-byte reproduction from only two imports and one call block. Every assertion, model pin and all seven actual cases remain unchanged.",
+    "independent_review": "readiness_audit independently reproduced exact bytes and ACCEPTed scope.",
+    "cause": "Direct fixture subprocess bypassed the existing run_ocr production path for narrow-argv Tesseract under a Ukrainian installation path.",
+    "helper": "carr-library/src/carr_library/extract/ocr_process.py @ 4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+    "deadline": "Original 15-second budget retained as a strict monotonic deadline; existing output bounds, nonzero rejection and child cleanup remain.",
+    "production_evidence": "Earlier actual a17 check_runtime used the same helper successfully: Tesseract5.5.4, eng/osd/slk/ukr inventory, synthetic RESEARCH recognition. This is not the corrected fixture execution."
+  },
+  "no_new_runtime_changes": true,
+  "publication": {
+    "branch": "resonance/owner-delivery-20261203",
+    "expected_old": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "new": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "force": false,
+    "succeeded": true
+  },
+  "execution": {
+    "corrected_owner": "PENDING",
+    "main": "PENDING",
+    "actual_nvda": "PENDING",
+    "local_tests": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "braille": "NOT_RUN"
+  }
+}
