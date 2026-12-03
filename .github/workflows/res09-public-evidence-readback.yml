@@ -1,0 +1,97 @@
+name: RES-09 read back exact public synthetic model evidence
+on:
+  push:
+    branches: [resonance/res09-runtime-qualification-db9f3a-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download the existing public synthetic artifact without running a model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir evidence-readback
+          ulimit -f 4096
+          timeout 90s gh api repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15672023286/zip > evidence-readback/verified-original.zip
+      - name: Verify the original archive and expose its exact review pairs
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          out = Path('evidence-readback')
+          raw = (out/'verified-original.zip').read_bytes()
+          digest = sha256(raw).hexdigest()
+          assert len(raw) == 336764
+          assert digest == 'ea96d3c0febc1fa9c2b3482512f31f2861ed02e88355aba2a41ef97fb832d815'
+          expected_models = {
+              'model.bin': '77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa',
+              'spiece.model': 'ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c',
+              'config.json': '90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece',
+              'shared_vocabulary.json': 'c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8',
+              'README.md': '2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0',
+          }
+          with ZipFile(out/'verified-original.zip') as archive:
+              names = archive.namelist()
+              assert 1 <= len(names) <= 4096 and len(names) == len(set(names))
+              assert sum(item.file_size for item in archive.infolist()) <= 20 * 1024 * 1024
+              assert all(not PurePosixPath(name).is_absolute() and '..' not in PurePosixPath(name).parts
+                         and ':' not in name and '\\' not in name for name in names)
+              assert archive.testzip() is None
+              def read(suffix):
+                  matches = [name for name in names if name == suffix or name.endswith('/' + suffix)]
+                  assert len(matches) == 1, (suffix, matches)
+                  return archive.read(matches[0])
+              commit = read('product-commit.txt').decode('ascii').strip()
+              product_tree = read('product-tree.txt').decode('ascii').strip()
+              assert commit == 'd809b88a0fb10ad445434c73e93b191e86458d98'
+              assert product_tree == '75c55ebd6a6a999d7ef416cdf30011927517a5c6'
+              assert read('diagnostic-commit.txt').decode('ascii').strip() == commit
+              before, after = read('model-before.sha256'), read('model-after.sha256')
+              assert before == after
+              observed_models = {line.split()[1]: line.split()[0] for line in before.decode('ascii').splitlines()}
+              assert observed_models == expected_models
+              runtime = json.loads(read('probe/runtime-evidence.json'))
+              assert runtime['status'] == 'APPLICATION_PATH_PASS'
+              assert [row['direction'] for row in runtime['directions']] == ['en-uk', 'uk-en']
+              paired = []
+              for item in runtime['directions']:
+                  assert item['posts'] == 40 and item['accepted_before_resume'] == 1
+                  review_bytes = read('probe/' + item['quality_review']['path'])
+                  assert sha256(review_bytes).hexdigest() == item['quality_review']['sha256']
+                  review = json.loads(review_bytes)
+                  assert review['schema'] == 'res09-quality-review/1'
+                  assert review['direction'] == item['direction'] and review['linguistic_quality'] == 'NOT_RUN'
+                  assert item['quality_review']['cases'] == len(review['cases']) == 32
+                  assert [row['id'] for row in review['cases']] == [f'Q{i:03}' for i in range(1, 33)]
+                  for row in review['cases']:
+                      assert sha256(row['source'].encode()).hexdigest() == row['source_sha256']
+                      assert sha256(row['derivative'].encode()).hexdigest() == row['derivative_sha256']
+                      pair = dict(direction=item['direction'], **row)
+                      paired.append(pair)
+                      print('RES09_EXACT_PAIR ' + json.dumps(pair, ensure_ascii=False), flush=True)
+          result = dict(schema='res09-public-evidence-readback/1', status='VERIFIED_ARTIFACT_READBACK',
+                        original_run=47003707014, original_artifact=15672023286,
+                        archive_bytes=len(raw), archive_sha256=digest, product_commit=commit,
+                        carr_library_tree=product_tree, actual_runtime_status=runtime['status'],
+                        original_review_status='NOT_RUN', linguistic_quality='NOT_ASSESSED_BY_THIS_JOB',
+                        new_inference='NOT_RUN', model_files_unchanged=observed_models,
+                        pairs=len(paired), module_sha256=runtime['module_sha256'])
+          (out/'review-64-pairs.json').write_text(json.dumps(paired, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+          (out/'verification.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
+          print('RES09_VERIFIED_READBACK ' + json.dumps(result, ensure_ascii=False), flush=True)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-d809-public-evidence-readback-${{ github.run_id }}
+          path: evidence-readback/
+          if-no-files-found: error
+          retention-days: 7
