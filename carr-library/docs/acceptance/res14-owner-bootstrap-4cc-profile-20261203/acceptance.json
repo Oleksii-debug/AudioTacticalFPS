@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "4cc3e6eb2d28863608d5b5506af6020dd3fea0a5",
+  "source_tree": "0ae016848a2100c4c208e1fe5f034678bfa01189",
+  "application_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+  "application_run": 47107258303,
+  "run_id": 47112730008,
+  "job_id": 144275471175,
+  "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+  "created_at": "2026-12-03T13:09:11Z",
+  "updated_at": "2026-12-03T13:16:24Z",
+  "accepted_scopes": {
+    "windows_strict_source": {
+      "status": "PASS",
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_seconds": 3.97,
+      "strict_seconds": 4.59
+    },
+    "native_parser": "PASS",
+    "actual_declined_cmd": "PASS",
+    "native_unicode_shortcut_shell_launch": "PASS",
+    "exact_successful_application_admission": "PASS",
+    "first_party_handoff_generation": "PASS",
+    "actual_owner_cmd_installation_and_final_shortcut": "PASS",
+    "shipped_launcher_cases": {
+      "status": "PASS",
+      "checks": 4
+    },
+    "installed_desktop": {
+      "status": "PASS",
+      "installed_modules": 265,
+      "source_commit": "dd8a0e0cb69b77332df775fb854232e89c971c67",
+      "manifest_sha256": "63dd3851c7db51f7a320176967c07fec4cb97bd1addef1c003076dc5ace9a86b",
+      "checks": [
+        "real installed main entrypoint",
+        "actual wxMSW event loop",
+        "visible Ukrainian DesktopFrame and menus",
+        "isolated SQLite data and preferences",
+        "exact installed module origins and candidate bytes",
+        "ordinary owned window shutdown",
+        "main returned zero",
+        "SQLite integrity"
+      ]
+    },
+    "persistent_ffmpeg_checks_before_failing_assertion": "COMPLETED_BEFORE_FAILURE"
+  },
+  "failure": {
+    "at": "2026-12-03T13:16:16.9041335Z",
+    "step": 13,
+    "expression": "assert asdict(store.snapshot().profile(prior['id'])) == prior",
+    "embedded_python_line": 50,
+    "workflow_line": 563,
+    "error": "ValueError: The local engine registration no longer exists.",
+    "meaning": "The synthetic pre-install prior profile is absent from the library in the owner voice receipt. The new registered profile lookup and actual three-speaker synthesis were not yet reached."
+  },
+  "not_run": [
+    "actual three-speaker owner synthesis",
+    "outer CMD semantic search/offline installed semantic suite",
+    "final13-key installed handoff binder",
+    "final first-party user artifact upload"
+  ],
+  "profile_path_observation": {
+    "seed_policy": "Path(LOCALAPPDATA) / 'Universal Research Library'",
+    "seeded_library": "D:\\a\\_temp\\Резонанс Owner Profile Ω\\Universal Research Library",
+    "production_policy": "Valid saved selected_directory, otherwise platformdirs.user_data_path('Universal Research Library',appauthor=False,roaming=False)",
+    "actual_receipt_library": "NOT_PRINTED_IN_ORIGINAL_LOG",
+    "pinned_platformdirs": "4.10.0",
+    "primary_source": "https://github.com/tox-dev/platformdirs/blob/4.10.0/src/platformdirs/windows.py",
+    "primary_blob": "476ffe73605f8399db49b802f8a553211d77cff3",
+    "static_finding": "The ctypes-capable Windows resolver uses SHGetKnownFolderPath, not plain LOCALAPPDATA. This proves the fixture's environment-derived path is not the same API contract as the production default path. No actual C: receipt spelling is inferred."
+  },
+  "native_observation_from_original_stdout": {
+    "status": "PASS",
+    "source_commit": "4cc3e6eb2d28863608d5b5506af6020dd3fea0a5",
+    "helper_sha256": "06c6f087737366255c98ba32bf0d69fc2d92f9e2c5b74773f98338de89afa9ae",
+    "actual_shell_launch": "PASS",
+    "target": "D:\\a\\_temp\\Резонанс Unicode Ω 984f721926b04283b672e0d536d2c478\\Запуск Ω.cmd",
+    "shortcut": "C:\\Users\\runneradmin\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Резонанс Unicode Ω diagnostic a42009f35f5b41abbeda9badd6d33633.lnk",
+    "working_directory": "D:\\a\\_temp\\Резонанс Unicode Ω 984f721926b04283b672e0d536d2c478",
+    "native": {
+      "TargetPath": "D:\\a\\_temp\\Резонанс Unicode Ω 984f721926b04283b672e0d536d2c478\\Запуск Ω.cmd",
+      "WorkingDirectory": "D:\\a\\_temp\\Резонанс Unicode Ω 984f721926b04283b672e0d536d2c478",
+      "Arguments": "",
+      "Description": "Резонанс / Resonance",
+      "reader": "IShellLinkW/IPersistFile",
+      "shortcut_sha256": "a56ddbf6af416602e4bc8d934774fab7d93fb959509e58954b5cceb6d6fd0d55"
+    },
+    "target_sha256": "542130ad3aef268fee88b4063b49e67280f72a9c59d9384d3fee1b72b17f923f",
+    "marker_sha256": "44a7963590dbf9ca1464e844acea6e0bcb0ba67c3efd83a2a70e3a355121c216"
+  },
+  "observations": {
+    "log_characters": 144502,
+    "log_utf8_bytes": 145214,
+    "log_start": "2026-12-03T13:10:27.3052828Z",
+    "log_end": "2026-12-03T13:16:21.6987758Z",
+    "artifact_zip_downloaded": false
+  },
+  "artifact": {
+    "id": 15723333363,
+    "name": "res14-owner-bootstrap-evidence-4cc3e6eb2d28863608d5b5506af6020dd3fea0a5-1",
+    "size_in_bytes": 37347,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723333363",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723333363/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:16:17Z",
+    "expires_at": "2026-12-10T13:16:17Z",
+    "updated_at": "2026-12-03T13:16:17Z",
+    "digest": "sha256:4cfb9cdc42f63ea0a0ab386fb416b4784e58cc39444915764cad990f53a1f78b",
+    "workflow_run": {
+      "id": 47112730008,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res14-owner-bootstrap-qualified-e28-20261203",
+      "head_sha": "4cc3e6eb2d28863608d5b5506af6020dd3fea0a5"
+    }
+  },
+  "raw_files": [
+    {
+      "name": "owner-job.original.log",
+      "kind": "original complete tool-returned job log",
+      "utf8_bytes": 145214
+    },
+    {
+      "name": "workflow-run.original.json",
+      "kind": "original API content string",
+      "utf8_bytes": 14008
+    },
+    {
+      "name": "jobs.tool.json",
+      "kind": "unmodified tool response serialized as JSON",
+      "utf8_bytes": 5003
+    },
+    {
+      "name": "artifacts.tool.json",
+      "kind": "unmodified tool response serialized as JSON",
+      "utf8_bytes": 1124
+    }
+  ],
+  "interpretation": "Full owner acceptance failed and no final package was published. Source/native-shortcut/actual setup/launcher/desktop scopes are accepted separately; source or application code is unchanged while the preservation fixture contract is investigated."
+}
