@@ -857,6 +857,20 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Ship the local native preparation tools as source only. The optional
+        # Microsoft DLLs are acquired by the account holder on their computer;
+        # neither those DLLs nor the temporary setup wheel enter this bundle.
+        shutil.copyfile(regular(HERE / "SetupLocalNative.cmd"), staged / "SetupLocalNative.cmd")
+        native_setup = staged / "tools" / "native-setup"
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_native.py", "prepare_native_runtime.py", "add_native_runtime.py",
+                     "install_windows.py", "setup-dependencies.json"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name),
+                            native_setup / "native-runtime" / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
+                        staged / "LOCAL_NATIVE_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
