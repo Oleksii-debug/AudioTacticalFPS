@@ -11,7 +11,24 @@ The prepared Windows bundle is for your private installation. Its Microsoft
 runtime terms are included; publishing or redistributing that binary package
 requires the applicable Microsoft redistribution grant.
 
-## Windows offline package
+## Windows installer and archive package
+
+### When the supplied package includes ResonanceSetup.exe
+
+Open `ResonanceSetup.exe` and choose the setup language and program folder.
+Use Tab and Shift+Tab to move between controls and Space to change a checkbox.
+On the **Windows components** page, the download checkbox starts unchecked.
+Read the explanation and select it if you approve the two files from their
+original publishers, then choose **Next** and **Install**. You can cancel setup
+without approving the downloads. During preparation, **Stop preparation**
+requests cancellation; wait for the owned preparation processes to finish.
+
+After installation succeeds, open **Start → Resonance → Resonance**.
+The same group contains **Repair Resonance** and **Uninstall Resonance**.
+Keep personal libraries outside the program folder. Additional voices and
+models are selected separately in the application.
+
+### Archive with Install.cmd
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
@@ -30,7 +47,7 @@ source package and existing research data remain unchanged. The setup command
 also accepts exact previously downloaded inputs; open `LOCAL_NATIVE_SETUP.txt`
 beside `Install.cmd` in the extracted package for those steps.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+After an archive installation, open `ResearchLibrary.cmd`. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -62,8 +79,12 @@ library data and backup/restore destinations inside that folder, including paths
 that resolve there through an alias or junction. Existing saved library locations
 use the same check. Choose a separate location for your research and backups.
 
-To uninstall, close the application and check your selected library, backup and
-export locations first. Earlier builds may have allowed research or backups
+For a copy installed by `ResonanceSetup.exe`, close the application and use
+**Start → Resonance → Uninstall Resonance**. The installer manages its program
+files, shortcuts and Windows application entry; your separate library remains.
+
+To remove an extracted archive installation, close the application and check
+your selected library, backup and export locations first. Earlier builds may have allowed research or backups
 inside the extracted program folder. Copy any such personal files to a separate
 location and verify the copy before deleting that program folder. Never delete
 a folder containing your only research copy. The application does not silently

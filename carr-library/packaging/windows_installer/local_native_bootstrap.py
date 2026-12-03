@@ -142,8 +142,8 @@ def _setup(plan):
     return module
 
 
-def reusable_runtime(plan, root):
-    """Reuse only an exact supplement in a previously completed owned install."""
+def reusable_runtime(plan, root, *, approve_download=False):
+    """Reuse exact owned files, or allow an explicitly approved fresh replacement."""
     root = maintenance.location(root)
     info = maintenance.marker(root)
     if info["state"] != "complete":
@@ -154,7 +154,12 @@ def reusable_runtime(plan, root):
         return None
     source = _directory(source)
     if maintenance.inventory(source)[0] != plan["native_files"]:
-        raise ValueError("The installed native supplement changed; it cannot be reused.")
+        # Ownership and ordinary-file admission have already succeeded. Never
+        # execute or copy this changed supplement into the replacement bundle.
+        # The existing repair transaction retains the previous application.
+        if approve_download is True:
+            return None
+        raise ValueError("The installed native supplement changed; approve a fresh download of the original files.")
     _bytes(source / "native-manifest.json", plan["native_sha256"])
     return source
 
@@ -258,7 +263,7 @@ def prepare(core, core_sha256, target_manifest, target_sha256, native_manifest, 
     if any(_overlap(output, value) for value in (plan["core"], root)):
         raise ValueError("Prepare a new temporary bundle outside the core and installed application.")
     with maintenance.installation_lease(root, exclusive=True, owner=owner):
-        source = reusable_runtime(plan, root)
+        source = reusable_runtime(plan, root, approve_download=approve_download)
         if source is None and approve_download is not True:
             raise ValueError("Explicit approval is required for the two original local setup downloads.")
         _cancel(cancelled)
