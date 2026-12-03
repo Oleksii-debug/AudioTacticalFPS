@@ -196,15 +196,7 @@ jobs:
         timeout-minutes: 5
         run: |
           $expected = python -c "from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256; print(FFMPEG_WINDOWS_SHA256)"
-          if ($LASTEXITCODE -ne 0 -or $expected -notmatch '^[0-9a-f]{64}
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: res04-studio-source-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
-          path: carr-library/studio-source-results/
-          if-no-files-found: warn
-          retention-days: 7
-) { throw 'Pinned FFmpeg identity unavailable.' }
+          if ($LASTEXITCODE -ne 0 -or $expected -notmatch '^[0-9a-f]{64}$') { throw 'Pinned FFmpeg identity unavailable.' }
           python -B scripts/windows_recording_smoke.py --source --ffmpeg $env:CARR_FFMPEG --expected-ffmpeg-sha256 $expected 2>&1 | Tee-Object studio-source-results/native-recording.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
