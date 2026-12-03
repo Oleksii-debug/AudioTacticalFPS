@@ -19,9 +19,9 @@ import time
 import traceback
 import unittest
 
-PRODUCT_SHA = "7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6"
-PRODUCT_TREE = "9876c1e935cbf3e73c760da64a07b7027de41523"
-CA_HELPER = "431c5b4056128ccab9b921c946f7f4c6dfea5a60"
+PRODUCT_SHA = "c5119c4ba3cf4dc605b7dc569ca785f0b16b4222"
+PRODUCT_TREE = "749810016d73521acf99aba47a0f6c50622023f4"
+CA_HELPER = "2c3d6c386202d0ea73ee6dc564d21eee8b93c06f"
 PLATFORM = "fe54f7e1ffbb864e3378a92885afcd0e94eccecf"
 NATIVE_SECONDS = 1170  # Reserve owned-family cleanup inside the original 20-minute step.
 MAX_OUTPUT = 16 * 1024**2
