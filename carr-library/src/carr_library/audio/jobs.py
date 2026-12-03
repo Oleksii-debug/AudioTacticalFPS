@@ -536,7 +536,7 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     else:
         # Windows CRT rejects fsync on read-only file descriptors. Stages are
         # writable; immutable/read-only inputs use publish_new's private copy.
-        with source.open('r+b') as stream:
+        with _close_stage_resource(source.open('r+b'), label='Publication stage flush') as stream:
             if _replacement_identity(os.fstat(stream.fileno())) != admitted:
                 raise ValueError('Publication stage changed while opening.')
             os.fsync(stream.fileno())
