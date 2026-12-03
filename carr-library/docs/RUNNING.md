@@ -1,17 +1,47 @@
-# Universal Research Library
+# Резонанс / Resonance
 
 An offline desktop research library with separate workspaces, books and
 collections, literal and thematic search, source context, saved evidence, notes,
 and exports. Quotations retain their source revision and page or text-segment
 reference. Unknown printed page numbers remain explicitly unknown.
 
-This is a development build. Windows and NVDA acceptance are recorded separately
-from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+Windows and NVDA qualification are recorded for the exact build separately.
+A successful installation does not certify every accessibility or model scenario.
+Locally prepared native and audio components retain their original terms and
+are separate from the transferable archive.
 
-## Windows offline package
+## Downloaded Resonance Windows archive
+
+For the complete `Resonance-Windows-<revision>.zip` delivery:
+
+1. Extract the entire ZIP into a new local folder. Open the extracted
+   `Universal-Research-Library` folder. Do not launch files inside the ZIP viewer.
+2. Open `SetupOnThisPC.cmd`. Python is included. The setup shows its new local
+   installation folder and the pinned supporting downloads.
+3. With an internet connection available, enter `YES` once to approve the shown
+   downloads and installation. Wait for the successful completion message.
+4. Open `ResearchLibrary.exe` from the **new installed bundle folder shown by
+   setup**, rather than the initial extracted transfer folder. A package without
+   the native launcher uses `ResearchLibrary.cmd`.
+
+The initial setup prepares the supplemental native runtime and FFmpeg locally,
+checks their sizes and hashes, installs the included wheels and runs the installed
+checks. It does not alter the original extracted transfer folder or an existing
+installation. Its normal audio preparation is activated automatically.
+The included local features work offline after successful setup; separately
+selected voice, transcription or translation engines have their own setup.
+
+`CheckInstallation.cmd` in the installed bundle checks that installation without
+changing personal research. Keep the new installation folder and setup logs if
+setup fails; retry with a fresh destination. See `LOCAL_INSTALL_SETUP_UK.txt`
+for the Ukrainian setup guide and the recorded installed path.
+
+## Already prepared offline Windows package
+
+This separate route applies to a complete package whose supplemental native
+runtime has already been prepared locally. The downloaded transfer archive above
+must first go through `SetupOnThisPC.cmd`; running its inner `Install.cmd`
+directly does not perform that preparation.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
@@ -62,11 +92,14 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
+The normal **SetupOnThisPC.cmd** route already prepares FFmpeg after the same
+explicit confirmation and activates that verified local runtime automatically.
+
+For an installation prepared without audio, run **SetupLocalAudio.cmd** from its
+installed bundle to review the pinned FFmpeg 9.1 FULL archive, its checksum and a
+new external destination. This separate route asks for confirmation and preserves
+the installation seal and library. It downloads no voices or models. After this
+separate preparation, choose the reported executable through
 **Audio Studio → Production → Choose FFmpeg executable** and retain the whole
 runtime directory with its notices. Existing configured runtimes can be selected
 through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
