@@ -243,3 +243,7 @@ main() adds bounded stdin admission. Their new assertions, setup/provisioning,
 direct-library UI, newer full-corpus managed probe and Windows execution are
 outside this historical PASS. No whole-file/current-product PASS is transferred
 across those differences.
+
+## Current source result and fixture correction
+
+On 2026-12-03 at 04:42 UTC, Linux job [143990082963](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47029351313/job/143990082963), source `2a6d42a34d6833a320229eb57063ba20ddea7008`, recorded 268 passes, four failures and zero skips across the 11 source suites. Ten suites passed, including all 54 worker and 13 translation-locale cases; the RES-15 lifecycle suite had 12 passes and four failures because its extracted-handler fixture supplied immutable `object()` where settlement now stores the dialog's setup-active flag. The later packaging/setup, owned-loopback and installed-wheel steps did not run. Original artifact `15685694316` is 234,541 bytes with SHA-256 `033d855802fd1c3516550b33824d65dbac6277325c7c1325962a46463b811ddf`. Test-only correction `72e45204b485e21d841932e27a7ee82046c6affc` replaces that fixture with a mutable namespace and adds setup-state/stale-callback assertions while retaining all 16 cases and existing assertions; every production and workflow file remains identical to its f57 parent. Its single follow-up run `47037494281` is pending execution in this record. No failed or unexecuted scope is marked passed.

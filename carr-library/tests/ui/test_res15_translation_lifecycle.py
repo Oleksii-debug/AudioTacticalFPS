@@ -47,7 +47,7 @@ def ui(tmp_path):
     controller = NS(reviewed='old approval')
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
-               dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
+               dialog=NS(_carr_translation_setup_active=False), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
                t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json, **controls)
     exec(handlers(), env)
@@ -63,15 +63,19 @@ def test_old_callbacks_cannot_settle_new_job(ui, terminal):
         return True
     ui.frame.run_job.side_effect = accept
     complete, error = Mock(), Mock()
+    ui.dialog._carr_translation_setup_active = True
     assert ui.begin('Translate', Mock(), complete, error)
     args, cb = ui.frame.run_job.call_args
     assert args[0] == 'UK:Translate'
     cb[terminal]('first')
+    assert ui.dialog._carr_translation_setup_active is False
     ui.frame.working = False
     assert ui.begin('Next', Mock(), Mock(), Mock())
+    ui.dialog._carr_translation_setup_active = True
     cb['done']('late')
     cb['failed']('late')
     assert ui.state()[0] is True
+    assert ui.dialog._carr_translation_setup_active is True
     assert complete.call_count + error.call_count == 1
     with pytest.raises(InterruptedError):
         args[1]()
@@ -88,6 +92,7 @@ def test_submission_guard(ui, mode):
         ui.frame.working = True
         return True
     ui.frame.run_job.side_effect = submit
+    ui.dialog._carr_translation_setup_active = True
     assert ui.begin('Translate', operation, Mock()) is (mode in ('cancel', 'close'))
     if mode == 'cancel':
         ui.cancel.set()
@@ -98,6 +103,7 @@ def test_submission_guard(ui, mode):
     operation.assert_not_called()
     if mode in ('reject', 'exception'):
         assert ui.state()[0] is False
+        assert ui.dialog._carr_translation_setup_active is False
 
 
 @pytest.mark.parametrize('phase', ['busy', 'closed', 'library-before', 'library-modal', 'busy-modal', 'closed-modal', 'cancel', 'invalid'])
