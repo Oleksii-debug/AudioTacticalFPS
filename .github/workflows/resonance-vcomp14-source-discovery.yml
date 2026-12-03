@@ -1,0 +1,65 @@
+name: Resonance original OpenMP package source discovery
+
+on:
+  push:
+    branches: ['resonance/vcomp14-source-discovery-20261203']
+    paths:
+      - .github/workflows/resonance-vcomp14-source-discovery.yml
+      - .github/scripts/discover_vcomp14.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-vcomp14-source-discovery-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  original-source-inventory:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require exact diagnostic source and passive parser contracts before acquisition
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test -x /usr/bin/zstd
+          /usr/bin/zstd --version
+          python3 -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          source = root / ".github/scripts/discover_vcomp14.py"
+          commit = os.environ["GITHUB_SHA"]
+          head = subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD"],
+                                         text=True, timeout=10).strip()
+          assert head == commit
+          assert not subprocess.check_output(["git", "--no-replace-objects", "status",
+                                             "--porcelain", "--untracked-files=all"], timeout=10)
+          raw = source.read_bytes()
+          expected = subprocess.check_output(["git", "--no-replace-objects", "show",
+              commit + ":.github/scripts/discover_vcomp14.py"], timeout=10)
+          assert raw == expected
+          compile(raw, str(source), "exec")
+          print(json.dumps({"diagnostic_commit": commit,
+                            "passive_source_sha256": hashlib.sha256(raw).hexdigest(),
+                            "original_package": "vcomp14-14.52.37029-hfcedb63_45.conda",
+                            "native_execution": "NOT_RUN"}))
+          PY
+          python3 -I -B -X utf8 .github/scripts/discover_vcomp14.py --self-test
+      - name: Read official publisher pins and passively inventory original DLL and licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 .github/scripts/discover_vcomp14.py
+          git diff --exit-code
