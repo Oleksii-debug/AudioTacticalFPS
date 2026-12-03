@@ -7,6 +7,7 @@ Real endpoint topology and WASAPI/NVDA outcomes remain separate native gates.
 from hashlib import sha256
 from pathlib import Path, PureWindowsPath
 import re
+import json
 import zipfile
 
 
@@ -23,6 +24,13 @@ PINS = {
 }
 INF, CAT, SYS, ARM, README = PINS
 CLASS_GUID = "{4d36e96c-e325-11ce-bfc1-08002be10318}"
+ROOT = Path(__file__).resolve().parents[1]
+PROCESS_SOURCES = (
+    "src/carr_library/__init__.py", "src/carr_library/offline_policy.py",
+    "src/carr_library/audio/__init__.py", "src/carr_library/audio/capture_types.py",
+    "src/carr_library/audio/cleanup.py", "src/carr_library/audio/windows_job.py",
+    "src/carr_library/audio/capture_process.py",
+)
 
 
 def require(condition, message):
@@ -56,8 +64,8 @@ def file_record(value, expected_path, pin=None):
         require((value["bytes"], value["sha256"]) == pin, "The exact pinned VBCABLE bytes differ.")
 
 
-def process_result(value, log):
-    require(type(value) is dict and set(value) == {"exit_code", "stdout", "stderr"}
+def process_result(value, log, source_commit):
+    require(type(value) is dict and set(value) == {"exit_code", "stdout", "stderr", "owner"}
             and type(value.get("exit_code")) is int and value["exit_code"] == 0,
             "The actual owned prerequisite command did not succeed normally.")
     file_record(value["stdout"], log)
@@ -65,6 +73,22 @@ def process_result(value, log):
     require(0 < value["stdout"]["bytes"] <= 1024 * 1024
             and value["stderr"]["bytes"] <= 1024 * 1024,
             "The owned command output is empty or exceeds its evidence bound.")
+    owner = value.get("owner")
+    require(type(owner) is dict and set(owner) ==
+            {"source_commit", "script_sha256", "source_files", "request", "receipt", "owned_family_cleanup"}
+            and owner["source_commit"] == source_commit and hex_text(owner["script_sha256"], 64)
+            and owner["owned_family_cleanup"] == "SETTLED", "The current-source command family did not settle.")
+    file_record(owner["request"], PureWindowsPath(str(log) + ".request.json"))
+    file_record(owner["receipt"], PureWindowsPath(str(log) + ".process.json"))
+    require(0 < owner["request"]["bytes"] <= 65536 and 0 < owner["receipt"]["bytes"] <= 65536,
+            "The owned command request or completion receipt exceeds its bound.")
+    sources = owner["source_files"]
+    require(type(sources) is list and len(sources) == len(PROCESS_SOURCES)
+            and all(type(row) is dict and set(row) == {"path", "bytes", "sha256"}
+                    and row["path"] in PROCESS_SOURCES and type(row["bytes"]) is int
+                    and 0 < row["bytes"] <= 1024 * 1024 and hex_text(row["sha256"], 64) for row in sources)
+            and {row["path"] for row in sources} == set(PROCESS_SOURCES),
+            "The existing source process-owner closure is missing or changed.")
 
 
 def validate_receipt(audio, runtime):
@@ -154,9 +178,9 @@ def validate_receipt(audio, runtime):
             args += ["/c", by_name[catalog]["path"]]
         args += [by_name[name]["path"]]
         require(check.get("arguments") == args, "Actual ordinary kernel verification arguments differ.")
-        process_result(check.get("result"), work / f"vbcable-kernel-{index}.log")
+        process_result(check.get("result"), work / f"vbcable-kernel-{index}.log", audio["source_commit"])
     require(len({check["os_policy"] for check in checks}) == 1, "Kernel checks used different Windows policies.")
-    process_result(audio.get("installation"), work / "vbcable-install.log")
+    process_result(audio.get("installation"), work / "vbcable-install.log", audio["source_commit"])
     owner = audio.get("ownership")
     require(type(owner) is dict and type(owner.get("schema")) is int and owner["schema"] == 1
             and type(owner.get("device_id")) is str
@@ -245,6 +269,33 @@ def validate_files(audio, runner_temp, system_root, program_files_x86, os_policy
     records += [audio["installation"]["stdout"], audio["installation"]["stderr"]]
     for record in records:
         actual_file(record)
+    commands = [(row["result"], audio["signtool"]["path"], row["arguments"])
+                for row in audio["kernel_verifications"]]
+    commands.append((audio["installation"], audio["devcon"]["used"]["path"],
+                     ["install", str(PureWindowsPath(audio["work_directory"]) / "audio" / "package" / INF), "VBAudioVACWDM"]))
+    for result, executable, arguments in commands:
+        owner = result["owner"]
+        actual_file(owner["request"])
+        actual_file(owner["receipt"])
+        require(sha256((ROOT / "scripts/windows_prerequisite_command.py").read_bytes()).hexdigest() ==
+                owner["script_sha256"], "The owned command bridge source changed after preparation.")
+        for row in owner["source_files"]:
+            actual_file(dict(path=str(ROOT / row["path"]), bytes=row["bytes"], sha256=row["sha256"]))
+        request = json.loads(Path(owner["request"]["path"]).read_text(encoding="utf-8"))
+        observed = json.loads(Path(owner["receipt"]["path"]).read_text(encoding="utf-8"))
+        require(request.get("source_commit") == audio["source_commit"] and request.get("executable") == executable
+                and request.get("arguments") == arguments and request.get("work_directory") == audio["work_directory"]
+                and request.get("log_path") == result["stdout"]["path"],
+                "The actual owned command request differs from its admitted verification or installation.")
+        require(observed.get("schema") == 1 and observed.get("kind") == "carr-owned-prerequisite-command"
+                and observed.get("status") == "COMPLETE" and observed.get("owned_family_cleanup") == "SETTLED"
+                and observed.get("source_commit") == owner["source_commit"]
+                and observed.get("script_sha256") == owner["script_sha256"]
+                and observed.get("source_files") == owner["source_files"]
+                and observed.get("request_sha256") == owner["request"]["sha256"]
+                and type(observed.get("exit_code")) is int and observed["exit_code"] == result["exit_code"]
+                and observed.get("stdout") == result["stdout"] and observed.get("stderr") == result["stderr"],
+                "The actual owned-family completion receipt differs from its admitted command evidence.")
     # Compare every retained full-package member with the actual pinned ZIP,
     # not just a caller-supplied inventory of the four installed driver files.
     inventory = {row["name"]: row for row in audio["package_inventory"]}

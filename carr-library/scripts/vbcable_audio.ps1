@@ -2,6 +2,27 @@
 # Dot-sourcing defines functions only. It never downloads, installs or changes trust.
 # The unchanged Scream preparer remains the default. Every VBCABLE installation
 # repeats ordinary kernel-policy catalog/member checks in the current run.
+function Close-VbCableResources([object[]]$Resources, $Primary = $null) {
+    $failures = [Collections.Generic.List[object]]::new()
+    foreach ($resource in $Resources) {
+        if ($null -ne $resource) {
+            try { $resource.Dispose() } catch { $failures.Add($_) }
+        }
+    }
+    if ($failures.Count -eq 0) { return }
+    $notes = @($failures | ForEach-Object { $_.Exception.ToString() })
+    if ($null -ne $Primary) {
+        $previous = if ($Primary.Exception.Data.Contains('VBCABLE_RESOURCE_CLEANUP_ERRORS')) {
+            @($Primary.Exception.Data['VBCABLE_RESOURCE_CLEANUP_ERRORS'])
+        } else { @() }
+        $Primary.Exception.Data['VBCABLE_RESOURCE_CLEANUP_ERRORS'] = @($previous + $notes)
+        Write-Warning ('Owned prerequisite cleanup also failed: ' + ($notes -join '; '))
+        return
+    }
+    $first = $failures[0]
+    $first.Exception.Data['VBCABLE_RESOURCE_CLEANUP_ERRORS'] = $notes
+    throw $first
+}
 function Get-VbCablePins {
     [ordered]@{
         'vbMmeCable64_win10.inf' = @(11361, 'cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee')
@@ -38,7 +59,7 @@ function Receive-VbCableArchive([string]$Destination) {
     $client = [Net.Http.HttpClient]::new($handler)
     $client.Timeout = [TimeSpan]::FromSeconds(60)
     $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds(90))
-    $response = $null; $inputStream = $null; $outputStream = $null
+    $response = $null; $inputStream = $null; $outputStream = $null; $primary = $null
     try {
         $response = $client.GetAsync($url, [Net.Http.HttpCompletionOption]::ResponseHeadersRead, $deadline.Token).GetAwaiter().GetResult()
         if ([int]$response.StatusCode -ne 200 -or
@@ -58,18 +79,15 @@ function Receive-VbCableArchive([string]$Destination) {
         $file = Get-VbCableFile $Destination
         Assert-VbCableFile $file 1324680 'bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90'
         [ordered]@{ source = $url; file = $file }
-    } finally {
-        if ($null -ne $outputStream) { $outputStream.Dispose() }
-        if ($null -ne $inputStream) { $inputStream.Dispose() }
-        if ($null -ne $response) { $response.Dispose() }
-        $client.Dispose(); $handler.Dispose(); $deadline.Dispose()
-    }
+    } catch { $primary = $_; throw }
+    finally { Close-VbCableResources @($outputStream, $inputStream, $response, $client, $handler, $deadline) $primary }
 }
 function Expand-VbCableArchive([string]$Archive, [string]$Destination) {
     if (Test-Path -LiteralPath $Destination) { throw 'The owned VBCABLE package directory must be absent.' }
     $null = New-Item -ItemType Directory -Path $Destination
     $root = [IO.Path]::GetFullPath($Destination).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
+    $primary = $null
     try {
         if ($zip.Entries.Count -lt 1 -or $zip.Entries.Count -gt 64) { throw 'Unexpected VBCABLE package entry count.' }
         [long]$expanded = 0; [long]$actualExpanded = 0
@@ -93,7 +111,7 @@ function Expand-VbCableArchive([string]$Archive, [string]$Destination) {
                 $null = New-Item -ItemType Directory -Force -Path $path
             } else {
                 $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($path))
-                $inputStream = $null; $outputStream = $null
+                $inputStream = $null; $outputStream = $null; $memberFailure = $null
                 try {
                     $inputStream = $entry.Open()
                     $outputStream = [IO.FileStream]::new($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
@@ -107,13 +125,12 @@ function Expand-VbCableArchive([string]$Archive, [string]$Destination) {
                     }
                     if ($actualMember -ne $entry.Length) { throw 'Actual archive member size differs from its declaration.' }
                     $outputStream.Flush($true)
-                } finally {
-                    if ($null -ne $outputStream) { $outputStream.Dispose() }
-                    if ($null -ne $inputStream) { $inputStream.Dispose() }
-                }
+                } catch { $memberFailure = $_; throw }
+                finally { Close-VbCableResources @($outputStream, $inputStream) $memberFailure }
             }
         }
-    } finally { $zip.Dispose() }
+    } catch { $primary = $_; throw }
+    finally { Close-VbCableResources @($zip) $primary }
     $files = @(Get-ChildItem -LiteralPath $Destination -File -Recurse | Sort-Object FullName)
     if ($files.Count -ne 31) { throw 'The pinned full VBCABLE package inventory changed.' }
     @($files | ForEach-Object {
@@ -148,37 +165,79 @@ function Get-VbCableVerificationPlan([string]$InfText) {
 }
 function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [string]$LogPath, [int]$Seconds = 30) {
     if ($Seconds -lt 1 -or $Seconds -gt 60) { throw 'Unexpected owned command deadline.' }
+    $python = [IO.Path]::GetFullPath($PythonExecutable)
+    $runner = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\') + '\'
+    if (-not $python.StartsWith($runner, [StringComparison]::OrdinalIgnoreCase) -or
+        -not (Test-Path -LiteralPath $python -PathType Leaf)) {
+        throw 'The prerequisite command requires the already prepared Python inside RUNNER_TEMP.'
+    }
+    $bridge = Join-Path $PSScriptRoot 'windows_prerequisite_command.py'
+    $requestPath = $LogPath + '.request.json'
+    $responsePath = $LogPath + '.process.json'
+    if ((Test-Path -LiteralPath $requestPath) -or (Test-Path -LiteralPath $responsePath)) {
+        throw 'Owned prerequisite command files must be absent.'
+    }
+    $request = [ordered]@{
+        schema = 1; source_commit = $env:GITHUB_SHA; executable = $Executable
+        arguments = @($Arguments); work_directory = $work
+        log_path = $LogPath; timeout = $Seconds
+    }
+    [IO.File]::WriteAllText($requestPath, (ConvertTo-Json -InputObject $request -Depth 5), [Text.UTF8Encoding]::new($false))
     $start = [Diagnostics.ProcessStartInfo]::new()
-    $start.FileName = $Executable; $start.UseShellExecute = $false
-    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
-    foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    $start.FileName = $python; $start.UseShellExecute = $false
+    # No redirected pipes here. The bridge owns the native family and captures
+    # its counted pipes into regular evidence files before returning.
+    foreach ($argument in @('-I', '-B', '-X', 'utf8', $bridge, '--request', $requestPath, '--receipt', $responsePath)) {
+        $start.ArgumentList.Add($argument)
+    }
     $child = [Diagnostics.Process]::new(); $child.StartInfo = $start
     $started = $false; $primary = $null
     try {
-        if (-not $child.Start()) { throw 'The owned prerequisite process did not start.' }
+        if (-not $child.Start()) { throw 'The owned prerequisite bridge did not start.' }
         $started = $true
-        $stdoutTask = $child.StandardOutput.ReadToEndAsync()
-        $stderrTask = $child.StandardError.ReadToEndAsync()
-        if (-not $child.WaitForExit($Seconds * 1000)) { throw 'The owned prerequisite process exceeded its deadline.' }
-        $stdout = $stdoutTask.GetAwaiter().GetResult(); $stderr = $stderrTask.GetAwaiter().GetResult()
-        if ([Text.Encoding]::UTF8.GetByteCount($stdout) -gt 1048576 -or [Text.Encoding]::UTF8.GetByteCount($stderr) -gt 1048576) {
-            throw 'The owned prerequisite command output exceeded its bound.'
+        # Shared run_process supplies the command budget. This outer allowance
+        # reserves bounded time for its retained family/stream cleanup.
+        if (-not $child.WaitForExit(($Seconds + 15) * 1000)) { throw 'The owned prerequisite bridge exceeded its cleanup allowance.' }
+        if ($child.ExitCode -ne 0) { throw "The owned prerequisite bridge failed: $($child.ExitCode)" }
+        $responseFile = Get-VbCableFile $responsePath
+        if ($responseFile.bytes -gt 65536) { throw 'The owned prerequisite bridge receipt exceeds its bound.' }
+        $response = [IO.File]::ReadAllText($responsePath) | ConvertFrom-Json
+        if ($response.schema -ne 1 -or $response.kind -cne 'carr-owned-prerequisite-command' -or
+            $response.status -cne 'COMPLETE' -or $response.source_commit -cne $env:GITHUB_SHA -or
+            $response.request_sha256 -cne (Get-VbCableFile $requestPath).sha256 -or
+            $response.script_sha256 -cne (Get-VbCableFile $bridge).sha256 -or
+            $response.owned_family_cleanup -cne 'SETTLED') {
+            throw 'The owned prerequisite bridge did not prove current-source completion and cleanup.'
         }
-        [IO.File]::WriteAllText($LogPath, $stdout, [Text.UTF8Encoding]::new($false))
-        [IO.File]::WriteAllText($LogPath + '.stderr', $stderr, [Text.UTF8Encoding]::new($false))
-        [ordered]@{ exit_code = $child.ExitCode; stdout = (Get-VbCableFile $LogPath)
-            stderr = (Get-VbCableFile ($LogPath + '.stderr')) }
+        foreach ($entry in @($response.stdout, $response.stderr)) {
+            $actual = Get-VbCableFile $entry.path
+            if ($actual.bytes -gt 1048576 -or $actual.bytes -ne $entry.bytes -or $actual.sha256 -cne $entry.sha256) {
+                throw 'Owned native command output changed after bounded collection.'
+            }
+        }
+        if ($response.stdout.path -cne $LogPath -or $response.stderr.path -cne ($LogPath + '.stderr')) {
+            throw 'The bridge returned output outside its exact owned logs.'
+        }
+        [ordered]@{ exit_code = $response.exit_code; stdout = $response.stdout; stderr = $response.stderr
+            owner = [ordered]@{ source_commit = $response.source_commit; script_sha256 = $response.script_sha256
+                source_files = @($response.source_files); request = (Get-VbCableFile $requestPath)
+                receipt = $responseFile; owned_family_cleanup = $response.owned_family_cleanup } }
     } catch { $primary = $_; throw }
     finally {
+        $terminationFailure = $null
         try {
             if ($started -and -not $child.HasExited) {
                 $child.Kill($true)
-                if (-not $child.WaitForExit(5000)) { throw 'The owned prerequisite child remains alive after its deadline.' }
+                if (-not $child.WaitForExit(5000)) { throw 'The owned prerequisite bridge remains alive after its deadline.' }
             }
-        } catch {
-            if ($null -eq $primary) { throw }
-            Write-Warning ('Owned process cleanup also failed: ' + $_.Exception.Message)
-        } finally { $child.Dispose() }
+        } catch { $terminationFailure = $_ }
+        $retained = if ($null -ne $primary) { $primary } else { $terminationFailure }
+        if ($null -ne $primary -and $null -ne $terminationFailure) {
+            $primary.Exception.Data['VBCABLE_PROCESS_CLEANUP_ERROR'] = $terminationFailure.Exception.ToString()
+            Write-Warning ('Owned process cleanup also failed: ' + $terminationFailure.Exception.Message)
+        }
+        Close-VbCableResources @($child) $retained
+        if ($null -eq $primary -and $null -ne $terminationFailure) { throw $terminationFailure }
     }
 }
 function Open-VbCableSignTool {
@@ -225,7 +284,11 @@ function Open-VbCableSignTool {
                 subject = $certificate.Subject; issuer = $certificate.Issuer; thumbprint = $certificate.Thumbprint }
         }
         [pscustomobject]@{ Stream = $stream; Observation = $observation }
-    } catch { $stream.Dispose(); throw }
+    } catch {
+        $primary = $_
+        Close-VbCableResources @($stream) $primary
+        throw
+    }
 }
 function Get-VbCableInventory {
     $devices = @(Get-CimInstance Win32_PnPEntity)
@@ -395,7 +458,7 @@ function Initialize-OwnedVbCableEndpoint {
         archive = $null; package_inventory = @(); files = @(); signatures = @()
         kernel_verifications = @(); kernel_policy_status = 'NOT_RUN'; signtool = $null; devcon = $null
         install_started = $false; installation = $null; device_ids = @(); device_status = @()
-        ownership = $null; error = $null
+        ownership = $null; error = $null; cleanup_notes = @()
     }
     Save-AudioReceipt $audio
     $locks = [Collections.Generic.List[object]]::new()
@@ -487,7 +550,13 @@ function Initialize-OwnedVbCableEndpoint {
         $audio.device_status = @($audio.ownership.device_status)
         Assert-VbCableExclusivePackage $audio.ownership.package.published_inf $audio.ownership.device_id
         $audio.status = 'PASS'
-    } catch { $primary = $_; $audio.error = $_.Exception.ToString(); throw }
+    } catch {
+        $primary = $_; $audio.error = $_.Exception.ToString()
+        foreach ($key in @('VBCABLE_RESOURCE_CLEANUP_ERRORS', 'VBCABLE_PROCESS_CLEANUP_ERROR')) {
+            if ($_.Exception.Data.Contains($key)) { $audio.cleanup_notes += @($_.Exception.Data[$key]) }
+        }
+        throw
+    }
     finally {
         # A partial installation never earns PASS. Capture complete ownership if
         # available so cleanup can remove only the exact newly created device.
@@ -511,6 +580,7 @@ function Initialize-OwnedVbCableEndpoint {
             try { $stream.Dispose() } catch { $releaseErrors += $_.Exception.Message }
         }
         if ($releaseErrors.Count -ne 0) {
+            $audio.cleanup_notes += $releaseErrors
             $audio.status = 'FAIL'
             if ($null -eq $primary) { $audio.error = 'Owned prerequisite file cleanup failed: ' + ($releaseErrors -join '; ') }
             else { Write-Warning ('Owned prerequisite file cleanup also failed: ' + ($releaseErrors -join '; ')) }

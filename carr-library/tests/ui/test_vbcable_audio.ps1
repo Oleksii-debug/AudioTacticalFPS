@@ -1,0 +1,374 @@
+param()
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+# Execute the shipped producer and cleanup orchestration with native boundaries
+# stubbed. No downloaded executable, driver, trust store or device is touched.
+$helper = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../scripts/vbcable_audio.ps1'))
+$preparer = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../scripts/prepare_nvda_acceptance.ps1'))
+foreach ($source in @($helper, $preparer)) {
+    $tokens = $null; $errors = $null
+    $null = [Management.Automation.Language.Parser]::ParseFile($source, [ref]$tokens, [ref]$errors)
+    if ($errors.Count -ne 0) { throw ($errors | Out-String) }
+}
+. $helper
+$script:realExpand = (Get-Command Expand-VbCableArchive).ScriptBlock
+function Assert-True([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Assert-Equal($Expected, $Actual, [string]$Message) {
+    if ($Expected -cne $Actual) { throw ($Message + ': expected ' + $Expected + ', observed ' + $Actual) }
+}
+function Assert-Throws([scriptblock]$Body, [string]$Message) {
+    $failed = $false
+    try { & $Body | Out-Null } catch { $failed = $true }
+    Assert-True $failed $Message
+}
+$script:passed = 0
+function Invoke-Contract([string]$Name, [scriptblock]$Body) {
+    & $Body
+    $script:passed += 1
+    Write-Output ('PASS: ' + $Name)
+}
+function Copy-TestObject($Value) { ConvertFrom-Json -InputObject (ConvertTo-Json -InputObject $Value -Depth 20) }
+$script:sourceText = '[SourceDisksFiles]' + [Environment]::NewLine +
+    'vbaudio_cable64_win10.sys=222' + [Environment]::NewLine +
+    'vbaudio_cable64arm_win10.sys=222' + [Environment]::NewLine + '[Manufacturer]'
+$script:temporary = Join-Path ([IO.Path]::GetTempPath()) ('carr-vbcable-contract-' + [Guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $script:temporary
+$oldEnvironment = @{}
+foreach ($key in @('GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_SHA', 'SystemRoot')) {
+    $oldEnvironment[$key] = [Environment]::GetEnvironmentVariable($key)
+}
+$env:GITHUB_RUN_ID = 'synthetic-contract-run'
+$env:GITHUB_RUN_ATTEMPT = '1'
+$env:GITHUB_SHA = '1111111111111111111111111111111111111111'
+$env:SystemRoot = 'C:\Windows'
+
+# The following functions are the explicit native/download/process boundaries.
+# File creation, hash checks, file handles, plan construction, ordering,
+# current-run absence checks and cleanup comparison remain shipped code.
+function Reset-Scenario {
+    $script:work = Join-Path $script:temporary ([Guid]::NewGuid().ToString('N'))
+    $null = New-Item -ItemType Directory -Path $script:work
+    $script:inventoryCalls = 0; $script:preexistingAt = 0; $script:failKernelAt = -1
+    $script:kernelCalls = 0; $script:installed = $false; $script:copyCalls = 0
+    $script:foreignUse = $false; $script:removed = $false; $script:deleted = $false
+    $script:saved = $null; $script:commands = [Collections.Generic.List[object]]::new()
+    $script:owner = [ordered]@{
+        schema = 1; device_id = 'ROOT\MEDIA\0001'; hardware_ids = @('VBAudioVACWDM')
+        service = 'VBAudioVACMME'; class_guid = '{4d36e96c-e325-11ce-bfc1-08002be10318}'
+        driver_key = '{4d36e96c-e325-11ce-bfc1-08002be10318}\0004'; driver_version = '3.5.2.0'
+        service_image_raw = '\SystemRoot\System32\DriverStore\FileRepository\owned\vbaudio_cable64_win10.sys'
+        service_image = 'C:\Windows\System32\DriverStore\FileRepository\owned\vbaudio_cable64_win10.sys'
+        service_type = 1; service_start = 3; service_error_control = 1
+        package = [ordered]@{ published_inf = 'oem42.inf'; provider = 'VB-Audio Software'; version = '3.5.2.0'
+            original_inf = 'C:\Windows\System32\DriverStore\FileRepository\owned\vbMmeCable64_win10.inf'
+            published_file = [ordered]@{ path = 'C:\Windows\INF\oem42.inf'; bytes = 3; sha256 = ('a' * 64) }
+            files = @([ordered]@{ name = 'vbaudio_cable64_win10.sys'; file = [ordered]@{ path = 'owned.sys'; bytes = 4; sha256 = ('b' * 64) } }) }
+        device_status = [ordered]@{ PNPDeviceID = 'ROOT\MEDIA\0001'; ConfigManagerErrorCode = 0 }
+        driver_state = 'Running'
+    }
+    $script:payloads = [ordered]@{
+        'vbMmeCable64_win10.inf' = [Text.Encoding]::UTF8.GetBytes($script:sourceText)
+        'vbaudio_cable64_win10.cat' = [Text.Encoding]::UTF8.GetBytes('unexecuted catalog fixture')
+        'vbaudio_cable64_win10.sys' = [Text.Encoding]::UTF8.GetBytes('unexecuted x64 fixture')
+        'vbaudio_cable64arm_win10.sys' = [Text.Encoding]::UTF8.GetBytes('unexecuted ARM64 fixture')
+        'readme.txt' = [Text.Encoding]::UTF8.GetBytes('retained license fixture')
+    }
+}
+function Save-AudioReceipt($Receipt) { $script:saved = Copy-TestObject $Receipt }
+function Get-VbCableInventory {
+    $script:inventoryCalls += 1
+    [ordered]@{ devices = @(); packages = @(); all_device_ids = @('ROOT\EXISTING\0000')
+        service_present = ($script:preexistingAt -eq $script:inventoryCalls) }
+}
+function Get-VbCablePins {
+    $values = [ordered]@{}
+    foreach ($name in $script:payloads.Keys) {
+        $bytes = $script:payloads[$name]
+        $values[$name] = @($bytes.Length, [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant())
+    }
+    $values
+}
+function Receive-VbCableArchive([string]$Destination) {
+    [IO.File]::WriteAllBytes($Destination, [Text.Encoding]::UTF8.GetBytes('not a native archive; owned orchestration fixture'))
+    [ordered]@{ source = 'synthetic-download-boundary'; file = (Get-VbCableFile $Destination) }
+}
+function Expand-VbCableArchive([string]$Archive, [string]$Destination) {
+    $null = New-Item -ItemType Directory -Path $Destination
+    foreach ($name in $script:payloads.Keys) {
+        [IO.File]::WriteAllBytes((Join-Path $Destination $name), $script:payloads[$name])
+        $file = Get-VbCableFile (Join-Path $Destination $name)
+        [ordered]@{ name = $name; bytes = $file.bytes; sha256 = $file.sha256 }
+    }
+}
+function Get-AuthenticodeSignature([string]$LiteralPath) {
+    [pscustomobject]@{ Status = [Management.Automation.SignatureStatus]::Valid
+        SignatureType = 'Authenticode'; SignerCertificate = [pscustomobject]@{ Subject = 'Synthetic boundary'; Thumbprint = ('d' * 40) } }
+}
+function Open-VbCableSignTool {
+    $path = Join-Path $script:work 'never-executed-signtool.exe'
+    [IO.File]::WriteAllBytes($path, [Text.Encoding]::UTF8.GetBytes('unexecuted tool fixture'))
+    [pscustomobject]@{ Stream = [IO.File]::OpenRead($path); Observation = (Get-VbCableFile $path) }
+}
+function Copy-InstalledWdkDevCon([string]$Destination) {
+    $script:copyCalls += 1
+    [IO.File]::WriteAllBytes($Destination, [Text.Encoding]::UTF8.GetBytes('unexecuted devcon fixture'))
+    [ordered]@{ schema = 1; source = (Get-VbCableFile $Destination); copied = (Get-VbCableFile $Destination); used = $null }
+}
+function Open-QualifiedDevCon([string]$Path) {
+    [pscustomobject]@{ Stream = [IO.File]::OpenRead($Path); Observation = (Get-VbCableFile $Path) }
+}
+function Assert-DevConCopyIdentity($Expected, $Observed) {
+    Assert-Equal $Expected.sha256 $Observed.sha256 'Synthetic native-tool boundary identity'
+}
+function Start-Service([string]$Name) {
+    Assert-True ($Name -in @('AudioEndpointBuilder', 'Audiosrv')) 'Unexpected service mutation'
+}
+function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [string]$LogPath, [int]$Seconds = 30) {
+    $script:commands.Add([ordered]@{ executable = $Executable; arguments = $Arguments; seconds = $Seconds })
+    $code = 0
+    if ($Arguments[0] -ceq 'verify') {
+        $index = $script:kernelCalls
+        $script:kernelCalls += 1
+        $exclusive = $null
+        $blocked = $false
+        try { $exclusive = [IO.File]::Open($Arguments[-1], [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None) }
+        catch [IO.IOException] { $blocked = $true }
+        finally { if ($null -ne $exclusive) { $exclusive.Dispose() } }
+        Assert-True $blocked 'The actual verified member must remain locked against replacement'
+        if ($script:failKernelAt -eq $index) { $code = 1 }
+    } elseif ($Arguments[0] -ceq 'install') { $script:installed = $true }
+    elseif ($Arguments[0] -ceq '/remove-device') { $script:removed = $true }
+    elseif ($Arguments[0] -ceq '/delete-driver') { $script:deleted = $true }
+    else { throw 'Unexpected native command in source contract.' }
+    [IO.File]::WriteAllText($LogPath, 'synthetic process output')
+    [IO.File]::WriteAllText($LogPath + '.stderr', '')
+    [ordered]@{ exit_code = $code; stdout = (Get-VbCableFile $LogPath); stderr = (Get-VbCableFile ($LogPath + '.stderr')) }
+}
+function Get-CimInstance([string]$ClassName, [string]$Filter) {
+    if ($ClassName -ceq 'Win32_PnPEntity' -and $script:installed -and -not $script:removed) {
+        [pscustomobject]@{ PNPDeviceID = $script:owner.device_id; ConfigManagerErrorCode = 0; Service = 'VBAudioVACMME' }
+    }
+}
+function Get-VbCableOwnership([string]$DeviceId, [switch]$AllowUnhealthy) {
+    Assert-Equal $script:owner.device_id $DeviceId 'Exact owned native device'
+    Copy-TestObject $script:owner
+}
+function Assert-VbCableExclusivePackage([string]$Inf, [string]$DeviceId) {
+    Assert-Equal 'oem42.inf' $Inf 'Exact owned OEM package'
+    Assert-Equal 'ROOT\MEDIA\0001' $DeviceId 'Exact owned device'
+    if ($script:foreignUse) { throw 'Another native device uses the package.' }
+}
+function Get-VbCablePackageEvidence([string]$PublishedInf) {
+    Assert-Equal 'oem42.inf' $PublishedInf 'Exact owned package readback'
+    Copy-TestObject $script:owner.package
+}
+function Get-WindowsDriver([switch]$Online) {
+    if (-not $script:deleted) { [pscustomobject]@{ Driver = 'oem42.inf' } }
+}
+# Capture the real filesystem Test-Path. Only registry observations are a stub.
+function Test-Path {
+    param([string]$LiteralPath, [string]$PathType)
+    if ($LiteralPath.StartsWith('HKLM:', [StringComparison]::Ordinal)) { return (-not $script:deleted) }
+    if ($PathType) { Microsoft.PowerShell.Management\Test-Path -LiteralPath $LiteralPath -PathType $PathType }
+    else { Microsoft.PowerShell.Management\Test-Path -LiteralPath $LiteralPath }
+}
+
+try {
+    Invoke-Contract 'The pinned INF closure requires CAT, INF, x64 and ARM64 membership' {
+        $plan = @(Get-VbCableVerificationPlan $script:sourceText)
+        Assert-Equal 4 $plan.Count 'Complete verification count'
+        Assert-Equal 'vbaudio_cable64_win10.cat' $plan[0].file 'Standalone catalog'
+        Assert-True ($null -eq $plan[0].catalog) 'Standalone catalog route'
+        Assert-Equal 'vbMmeCable64_win10.inf|vbaudio_cable64_win10.sys|vbaudio_cable64arm_win10.sys' (($plan | Select-Object -Skip 1 | ForEach-Object { $_.file }) -join '|') 'Exact declared closure'
+        Assert-Equal 3 @($plan | Where-Object { $_.catalog -ceq 'vbaudio_cable64_win10.cat' }).Count 'All member checks bind the same catalog'
+    }
+    Invoke-Contract 'Missing, duplicate, extra or malformed declared sources fail closed' {
+        foreach ($text in @(
+            $script:sourceText.Replace('vbaudio_cable64arm_win10.sys=222', ''),
+            $script:sourceText.Replace('vbaudio_cable64arm_win10.sys=222', 'vbaudio_cable64_win10.sys=222'),
+            $script:sourceText.Replace('[Manufacturer]', ('extra.sys=222' + [Environment]::NewLine + '[Manufacturer]')),
+            $script:sourceText.Replace('vbaudio_cable64_win10.sys=222', '../outside.sys=222'))) {
+            Assert-Throws { Get-VbCableVerificationPlan $text } 'Changed INF source closure was admitted'
+        }
+    }
+    Invoke-Contract 'The real producer verifies every member before its one exact installation' {
+        Reset-Scenario
+        Initialize-OwnedVbCableEndpoint | Out-Null
+        Assert-Equal 'PASS' $script:saved.status 'Producer contract completion'
+        Assert-Equal 2 $script:inventoryCalls 'Fresh initial and immediately pre-install inventories'
+        Assert-Equal 4 $script:kernelCalls 'Fresh kernel verification count'
+        Assert-Equal 5 $script:commands.Count 'Only four verifier commands and one installation'
+        Assert-Equal 'verify|verify|verify|verify|install' (($script:commands | ForEach-Object { $_.arguments[0] }) -join '|') 'Actual command ordering'
+        Assert-Equal 'VBAudioVACWDM' $script:commands[4].arguments[2] 'Literal declared hardware ID'
+        Assert-Equal 'vbMmeCable64_win10.inf' ([IO.Path]::GetFileName($script:commands[4].arguments[1])) 'Exact selected INF'
+        foreach ($command in $script:commands | Select-Object -First 4) {
+            Assert-Equal 'verify|/kp|/v|/o' (($command.arguments | Select-Object -First 4) -join '|') 'Unchanged ordinary kernel-policy flags'
+        }
+        Assert-Equal 'NOT_RUN' $script:saved.trust_store_changes 'No trust changes'
+        Assert-Equal 'NOT_RUN' $script:saved.default_audio_route_changes 'No default routing changes'
+    }
+    Invoke-Contract 'Any actual kernel nonzero exit prevents DevCon and preserves the failed result' {
+        foreach ($failedIndex in 0..3) {
+            Reset-Scenario
+            $script:failKernelAt = $failedIndex
+            Assert-Throws { Initialize-OwnedVbCableEndpoint } 'Failed kernel verification reached installation'
+            Assert-True (-not $script:installed) 'No installation after rejection'
+            Assert-Equal 0 $script:copyCalls 'No DevCon preparation after rejection'
+            Assert-Equal 'FAIL' $script:saved.status 'Failure receipt'
+            Assert-Equal ($failedIndex + 1) $script:saved.kernel_verifications.Count 'Completed verdicts retained'
+            Assert-Equal 1 $script:saved.kernel_verifications[-1].result.exit_code 'Actual failing exit retained'
+        }
+    }
+    Invoke-Contract 'Existing or newly appearing service ownership blocks installation' {
+        foreach ($phase in 1..2) {
+            Reset-Scenario
+            $script:preexistingAt = $phase
+            Assert-Throws { Initialize-OwnedVbCableEndpoint } 'Pre-existing service was changed'
+            Assert-True (-not $script:installed) 'No existing installation changed'
+            Assert-Equal 0 @($script:commands | Where-Object { $_.arguments[0] -ceq 'install' }).Count 'No install command'
+        }
+    }
+    Invoke-Contract 'Cleanup compares every actual device, software-key and package identity' {
+        Reset-Scenario
+        $expected = Copy-TestObject $script:owner
+        foreach ($key in @('device_id', 'service', 'class_guid', 'driver_key', 'driver_version', 'service_image_raw', 'service_image', 'service_type', 'service_start', 'service_error_control')) {
+            $changed = Copy-TestObject $expected
+            $changed.$key = 'different-owned-identity'
+            Assert-Throws { Assert-VbCableOwnershipEqual $expected $changed } ('Changed ownership admitted: ' + $key)
+        }
+        $changed = Copy-TestObject $expected
+        $changed.hardware_ids = @('different-hardware')
+        Assert-Throws { Assert-VbCableOwnershipEqual $expected $changed } 'Changed hardware admitted'
+        $changed = Copy-TestObject $expected
+        $changed.package.published_inf = 'oem43.inf'
+        Assert-Throws { Assert-VbCableOwnershipEqual $expected $changed } 'Changed published INF admitted'
+        $changed = Copy-TestObject $expected
+        $changed.package.files[0].file.sha256 = ('f' * 64)
+        Assert-Throws { Assert-VbCableOwnershipEqual $expected $changed } 'Changed installed image admitted'
+        $changed = Copy-TestObject $expected
+        $changed.driver_state = 'Stopped'
+        $changed.device_status.ConfigManagerErrorCode = 10
+        Assert-VbCableOwnershipEqual $expected $changed
+    }
+    Invoke-Contract 'Normal cleanup removes only the captured device and its published INF' {
+        Reset-Scenario
+        Initialize-OwnedVbCableEndpoint | Out-Null
+        $receipt = Copy-TestObject $script:saved
+        $script:commands.Clear()
+        Remove-OwnedVbCableEndpoint $receipt
+        Assert-Equal 'PASS' $script:saved.cleanup 'Owned normal cleanup'
+        Assert-Equal 2 $script:commands.Count 'Exact bounded removal commands'
+        Assert-Equal '/remove-device|ROOT\MEDIA\0001' ($script:commands[0].arguments -join '|') 'Exact device removal'
+        Assert-Equal '/delete-driver|oem42.inf' ($script:commands[1].arguments -join '|') 'No wildcard, force, uninstall or reboot'
+    }
+    Invoke-Contract 'Changed native ownership or foreign package use causes zero removal commands' {
+        foreach ($failure in @('image', 'foreign')) {
+            Reset-Scenario
+            Initialize-OwnedVbCableEndpoint | Out-Null
+            $receipt = Copy-TestObject $script:saved
+            $script:commands.Clear()
+            if ($failure -ceq 'image') { $script:owner.service_image = 'C:\Windows\other.sys' }
+            else { $script:foreignUse = $true }
+            Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Unowned cleanup was admitted'
+            Assert-Equal 0 $script:commands.Count 'No destructive command after ownership disagreement'
+            Assert-Equal 'FAIL' $script:saved.cleanup 'Cleanup failure retained'
+        }
+    }
+    Invoke-Contract 'Unknown partial-install ownership cannot be converted into cleanup PASS' {
+        Reset-Scenario
+        Initialize-OwnedVbCableEndpoint | Out-Null
+        $receipt = Copy-TestObject $script:saved
+        $receipt.ownership = $null
+        $script:commands.Clear()
+        Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Unproven partial ownership was removed'
+        Assert-Equal 0 $script:commands.Count 'Unproven partial device retained'
+    }
+    Invoke-Contract 'A kernel rejection before any installation needs no device removal' {
+        Reset-Scenario
+        $script:failKernelAt = 0
+        Assert-Throws { Initialize-OwnedVbCableEndpoint } 'Expected verifier rejection'
+        $receipt = Copy-TestObject $script:saved
+        $script:commands.Clear()
+        Remove-OwnedVbCableEndpoint $receipt
+        Assert-Equal 'PASS_NO_INSTALL' $script:saved.cleanup 'No-install cleanup has a distinct result'
+        Assert-Equal 0 $script:commands.Count 'No cleanup command without installation'
+    }
+    Invoke-Contract 'Cleanup cannot borrow another run or pre-existing native device' {
+        foreach ($change in @('run', 'attempt', 'preexisting')) {
+            Reset-Scenario
+            Initialize-OwnedVbCableEndpoint | Out-Null
+            $receipt = Copy-TestObject $script:saved
+            if ($change -ceq 'run') { $receipt.run_id = 'different' }
+            elseif ($change -ceq 'attempt') { $receipt.run_attempt = '2' }
+            else { $receipt.initial_device_ids = @('ROOT\MEDIA\0001') }
+            $script:commands.Clear()
+            Assert-Throws { Remove-OwnedVbCableEndpoint $receipt } 'Foreign receipt cleanup was admitted'
+            Assert-Equal 0 $script:commands.Count 'No foreign cleanup command'
+        }
+    }
+    Invoke-Contract 'The actual extractor retains all 31 ordinary members and rejects path aliases' {
+        Reset-Scenario
+        $archive = Join-Path $script:work 'fixture.zip'
+        $zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($index in 0..30) {
+                $entry = $zip.CreateEntry('retained-' + $index + '.txt')
+                $stream = $entry.Open()
+                try { $stream.WriteByte(65) } finally { $stream.Dispose() }
+            }
+        } finally { $zip.Dispose() }
+        $rows = @(& $script:realExpand $archive (Join-Path $script:work 'full-package'))
+        Assert-Equal 31 $rows.Count 'Complete ordinary inventory'
+        Assert-True (@($rows | Where-Object { $_.bytes -ne 1 }).Count -eq 0) 'Actual expanded bytes retained'
+        foreach ($badName in @('../outside.txt', 'CON.txt', 'duplicate.TXT')) {
+            $badArchive = Join-Path $script:work ([Guid]::NewGuid().ToString('N') + '.zip')
+            $zip = [IO.Compression.ZipFile]::Open($badArchive, [IO.Compression.ZipArchiveMode]::Create)
+            try {
+                $null = $zip.CreateEntry('duplicate.txt')
+                $null = $zip.CreateEntry($badName)
+            } finally { $zip.Dispose() }
+            $destination = Join-Path $script:work ([Guid]::NewGuid().ToString('N'))
+            Assert-Throws { & $script:realExpand $badArchive $destination } 'Unsafe archive path admitted'
+        }
+    }
+    Invoke-Contract 'Primary failure survives multiple real owned-resource close failures and every owner is released' {
+        $script:releaseTrace = [Collections.Generic.List[string]]::new()
+        function New-DisposeFixture([string]$Name, [bool]$Fail) {
+            $value = [pscustomobject]@{ Name = $Name; Fail = $Fail; Stream = [IO.MemoryStream]::new() }
+            $value | Add-Member -MemberType ScriptMethod -Name Dispose -Value {
+                $script:releaseTrace.Add($this.Name)
+                $this.Stream.Dispose()
+                if ($this.Fail) { throw ('close failure ' + $this.Name) }
+            }
+            $value
+        }
+        $one = New-DisposeFixture 'first' $true
+        $two = New-DisposeFixture 'second' $true
+        $three = New-DisposeFixture 'third' $false
+        $original = $null
+        try { throw 'original download or extraction failure' } catch { $original = $_ }
+        $oldWarning = $WarningPreference
+        try {
+            $WarningPreference = 'SilentlyContinue'
+            Close-VbCableResources @($one, $two, $three) $original
+        } finally { $WarningPreference = $oldWarning }
+        Assert-Equal 'original download or extraction failure' $original.Exception.Message 'Original failure retained'
+        Assert-Equal 'first|second|third' ($script:releaseTrace -join '|') 'Every owner released in order'
+        Assert-True (-not $one.Stream.CanRead -and -not $two.Stream.CanRead -and -not $three.Stream.CanRead) 'All actual owned streams closed'
+        Assert-Equal 2 @($original.Exception.Data['VBCABLE_RESOURCE_CLEANUP_ERRORS']).Count 'Both secondary failures retained'
+        $script:releaseTrace.Clear()
+        $one = New-DisposeFixture 'first' $true
+        $two = New-DisposeFixture 'second' $true
+        $observed = $null
+        try { Close-VbCableResources @($one, $two) } catch { $observed = $_ }
+        Assert-True ($null -ne $observed) 'A close-only failure cannot publish success'
+        Assert-True ($observed.Exception.ToString().Contains('close failure first')) 'First close-only failure retained'
+        Assert-Equal 'first|second' ($script:releaseTrace -join '|') 'Later close still attempted'
+    }
+    Assert-Equal 13 $script:passed 'Exact source contract count'
+    Write-Output 'PASS: 13 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.'
+} finally {
+    foreach ($key in $oldEnvironment.Keys) { [Environment]::SetEnvironmentVariable($key, $oldEnvironment[$key]) }
+    Microsoft.PowerShell.Management\Remove-Item -LiteralPath $script:temporary -Recurse -Force
+}
