@@ -154,6 +154,8 @@ def wheel_inventory(archive, *, cancelled=lambda: False, extract=None):
             raise ValueError('The inference wheel exceeds its entry allowance.')
         for item in members:
             _stop(cancelled)
+            if item.orig_filename != item.filename:
+                raise ValueError('The inference wheel member name was normalized.')
             name = item.filename.rstrip('/') if item.is_dir() else item.filename
             parts = PurePosixPath(name).parts
             if (not parts or PurePosixPath(name).is_absolute() or '\\' in name or ':' in name

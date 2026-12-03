@@ -364,13 +364,22 @@ def test_changed_download_plan_is_rejected_before_network(tmp_path, monkeypatch,
 
 
 @pytest.mark.parametrize('name', ['../escape', '/absolute', 'C:/escape', 'a\\escape', 'a/../escape',
-                                  'a//b', 'NUL', 'x.data/purelib/a.py'])
+                                  'a//b', 'NUL', 'x.data/purelib/a.py',
+                                  pytest.param('a\x00escape', id='nul-truncation')])
 def test_wheel_paths_are_refused_without_writing_outside_stage(tmp_path, name):
     archive = tmp_path / 'invalid.whl'
     with zipfile.ZipFile(archive, 'w') as writer:
-        writer.writestr(name, b'bad')
+        # ZipInfo normalizes backslashes on Windows and truncates NULs.
+        # Set the raw spelling after construction so this is the intended archive.
+        item = zipfile.ZipInfo('entry')
+        item.filename = item.orig_filename = name
+        writer.writestr(item, b'bad')
+    with zipfile.ZipFile(archive) as reader:
+        assert [item.orig_filename for item in reader.infolist()] == [name]
+    stage = tmp_path / 'stage'
     with pytest.raises(ValueError):
-        setup.wheel_inventory(archive, extract=tmp_path / 'stage')
+        setup.wheel_inventory(archive, extract=stage)
+    assert not stage.exists()
     assert not (tmp_path / 'escape').exists()
 
 

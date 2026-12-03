@@ -53,7 +53,7 @@ jobs:
           mkdir res06-piper-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
-          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 8326e17b4d9c835c938fc1fa6007dbf5cbc9ac12
           git rev-parse HEAD > res06-piper-results/source-commit.txt
           git rev-parse HEAD:carr-library > res06-piper-results/product-tree.txt
           git diff --exit-code

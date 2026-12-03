@@ -141,6 +141,9 @@ jobs:
             tests/audio/test_res05_generation_intent.py \
             tests/ui/test_studio_generation_language.py \
             tests/packaging/test_setup_local_musicgen.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/audio/test_legacy_playlist.py \
+            tests/audio/test_res03_receipt_provenance.py \
             2>&1 | tee composed-source-results/offline-contracts.txt
       - name: Require both real loopback adapters and owned setup boundaries
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}

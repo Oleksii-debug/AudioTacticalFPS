@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-director-source-pin-failure/1",
+  "status": "HISTORICAL_FAILURE_PRESERVED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "c401c5f5af66a70dcf5ebdfe6631b1e847f2c77d",
+  "source_tree": "743514d3a83848af4dd4194a655facd8772a24a3",
+  "run": {
+    "id": 47046897524,
+    "job_id": 144048786078,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046897524/job/144048786078",
+    "conclusion": "FAILURE",
+    "step": 4,
+    "step_name": "Require exact source and public runtime dependencies without installing the application"
+  },
+  "primary_log": {
+    "blob": "6c291a31bc311c4fc1d0c560f41c15cd2e38ab2f",
+    "utf8_bytes": 26123,
+    "representation": "Complete decoded primary job log; no excerpts substituted.",
+    "observed_error": "Process completed with exit code 1.",
+    "artifact_step": "FAILURE: no files found because exact-source preflight terminated before source receipt creation."
+  },
+  "exact_input_comparison": {
+    "final_preparation_commit": "57feab9e1e78955c53b49cbb626f9d591ee885de",
+    "prepare_helper": {
+      "path": "carr-library/scripts/prepare_piper_studio_runtime.py",
+      "expected_blob": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3",
+      "c401_blob": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3",
+      "final_blob": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3"
+    },
+    "qualifier": {
+      "path": "carr-library/scripts/qualify_piper_studio.py",
+      "expected_old_blob": "0eb8870fec4163b0a4e50228afb8fe3e1822d427",
+      "c401_blob": "8326e17b4d9c835c938fc1fa6007dbf5cbc9ac12",
+      "final_blob": "8326e17b4d9c835c938fc1fa6007dbf5cbc9ac12"
+    },
+    "diagnosis": "The second exact helper-identity test deterministically fails for the checked-out C401 source. The primary log reports the shell exit, not an individual traced assertion. No runtime dependency installation, source tests, model acquisition or actual director inference was reached.",
+    "qualifier_delta": "Only optional --bundle/--source-commit admission and installed-module-origin revalidation were added. The no-argument source qualification route remains unchanged."
+  },
+  "correction": {
+    "path": ".github/workflows/res06-real-piper-director.yml",
+    "before_blob": "f4984cc041f5036a72022c88fc02839c33155c15",
+    "after_blob": "fcad591cdad82e508838e43ff9d0ae0238f8c980",
+    "changed_literal": {
+      "before": "0eb8870fec4163b0a4e50228afb8fe3e1822d427",
+      "after": "8326e17b4d9c835c938fc1fa6007dbf5cbc9ac12"
+    },
+    "reverse_byte_exact": true,
+    "production_changed": false,
+    "execution": "NOT_RUN",
+    "preserved": "All source/model/runtime pins, complete source selection, actual proposal/speech/selective rerender/restore assertions, budgets and cleanup remain byte-identical.",
+    "required_followup": "Existing director qualification must run on the corrected composed commit; historical failure remains FAIL."
+  }
+}
