@@ -141,6 +141,14 @@ class LiveReadingDialog:
         self.warning = ''
         self.voice_rows, self.device_ids = [], [None]
         self.language_voices = ()
+        self.voice_preference_snapshot = None
+        self.voice_preference_notice = ''
+        try:
+            from ..reader.voice_preferences import load_preferences
+            self.voice_preference_snapshot = load_preferences(self.root)
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.voice_preference_notice = ('Saved reading settings could not be loaded. '
+                'Choose current voices explicitly; retained settings will not be overwritten. ' + str(exc))
         self.player = WavePlayer()
         from .operation_progress import operation_progress_for
         self.progress = operation_progress_for(parent)
@@ -297,7 +305,8 @@ class LiveReadingDialog:
 
     def _say(self, message):
         if not self.closed:
-            self.status.ChangeValue(str(message))
+            notice = getattr(self, 'voice_preference_notice', '')
+            self.status.ChangeValue(str(message) + ('\n' + notice if notice else ''))
 
     def _error(self, error):
         if self.session is None and self.future is None:
@@ -350,6 +359,12 @@ class LiveReadingDialog:
         index = self.voice.GetSelection()
         if 0 <= index < len(self.voice_rows):
             voice = self.voice_rows[index]
+            if event is not None and voice.languages and not any(
+                    language_base(code) == language_base(self.language.GetValue().strip())
+                    for code in voice.languages):
+                # The user selected this voice. Start with one of its declared
+                # languages instead of retaining an incompatible 'en' default.
+                self.language.ChangeValue(voice.languages[0])
             for name, control, default in (('rate', self.rate, '0'), ('pitch', self.pitch, '0'),
                                             ('volume', self.volume, '1')):
                 supported = name in voice.controls
@@ -385,6 +400,18 @@ class LiveReadingDialog:
                 or self.future is not None or self.session is not None):
             return
         self.cancelled.clear()
+        preferred = None
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is not None:
+            preferred = snapshot.preferences
+        index = self.voice.GetSelection()
+        if 0 <= index < len(self.voice_rows):
+            from ..reader.voice_preferences import VoicePreferences
+            try:
+                preferred = VoicePreferences(self.voice_rows[index].id,
+                    self.language.GetValue().strip(), tuple(self.language_voices))
+            except ValueError:
+                preferred = None
         self._say('Discovering explicitly configured local voices and output devices…')
         def discover():
             self.guard()
@@ -424,11 +451,39 @@ class LiveReadingDialog:
             else:
                 message = ('No usable local voices found. Install or configure a local voice, then refresh. '
                            'No substitute was used.')
+            if preferred is not None and preferred.voice is not None:
+                try:
+                    selected = preferred.current_index(self.voice_rows)
+                    self.voice.SetSelection(selected)
+                    self.language.ChangeValue(preferred.language)
+                    self.language_voices = preferred.language_voices
+                    message = (f'{len(self.voice_rows)} usable local voices found. '
+                        'The previously selected voice, language and automatic routes were rechecked and restored. '
+                        'Reading has not started. Voice controls are independent of playback speed and pitch.')
+                except ValueError as exc:
+                    message += '\n' + str(exc)
             if result[2]:
                 message += '\nUnavailable local routes:\n' + '\n'.join(
                     f'{identity}: {reason}' for identity, reason in result[2])
             self._say(message)
         self._work(discover, discovered)
+
+    def _remember_voice_choice(self, settings):
+        snapshot = getattr(self, 'voice_preference_snapshot', None)
+        if snapshot is None:
+            return
+        from ..reader.voice_preferences import VoicePreferences, save_preferences
+        try:
+            choices = VoicePreferences(settings.voice, settings.language, tuple(self.language_voices))
+            choices.current_index(self.voice_rows)
+            self.guard()
+            self.voice_preference_snapshot = save_preferences(self.root, choices,
+                expected_token=snapshot.token)
+            self.voice_preference_notice = self.voice_preference_snapshot.warning
+        except (OSError, ValueError, RuntimeError) as exc:
+            # A full/read-only disk or another window's save must not prevent
+            # explicitly chosen current speech. Do not overwrite that state.
+            self.voice_preference_notice = 'Reading settings were not saved: ' + str(exc)
 
     def _settings(self):
         index = self.voice.GetSelection()
@@ -519,6 +574,7 @@ class LiveReadingDialog:
     def _new_session(self, settings, selected, play):
         controls, budget = self._playback_settings()
         language_voices = self._automatic_settings(settings)
+        self._remember_voice_choice(settings)
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,

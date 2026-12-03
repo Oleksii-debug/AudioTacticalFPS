@@ -84,6 +84,10 @@ from .reader.reading_state import (
     FILENAME as READING_STATE, MAX_BYTES as MAX_READING_STATE, ReadingState,
     ReadingLocation, _decode as _decode_reading_state, _file_identity,
 )
+from .reader.voice_preferences import (
+    FILENAME as READER_VOICE_PREFERENCES, MAX_BYTES as MAX_READER_VOICE_BYTES,
+    validate_preferences as validate_reader_voice_preferences, snapshot_guard as _reader_voice_guard,
+)
 from .reader.appearance import (
     FILENAME as READER_APPEARANCE, MAX_APPEARANCE_BYTES,
     validate_appearance, snapshot_guard as _appearance_guard,
@@ -148,6 +152,7 @@ MAX_AUDIO_PROJECTS = 1000
 _PROJECT_ID = re.compile(r'[0-9a-f]{32}')
 _SIMPLE_SIDECARS = {
     READER_APPEARANCE: (MAX_APPEARANCE_BYTES, validate_appearance),
+    READER_VOICE_PREFERENCES: (MAX_READER_VOICE_BYTES, validate_reader_voice_preferences),
     LIVE_READING: (MAX_LIVE_READING_BYTES, decode_live_reading),
     PUBLICATION_READING: (MAX_PUBLICATION_READING_BYTES, decode_publication_reading),
     KEYBINDINGS: (MAX_KEYBINDINGS, decode_preferences),
@@ -611,6 +616,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             raise RestoreError('Resource allowances changed before backup; retry after the update.')
         enter(_legacy_ui_guard(root))
         enter(_appearance_guard(root))
+        enter(_reader_voice_guard(root))
         keymap_lock = root / 'keyboard-shortcuts.json.lock'
         _regular_if_present(keymap_lock, empty=True)
         try:
