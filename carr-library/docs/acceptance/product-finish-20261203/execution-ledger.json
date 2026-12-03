@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T10:02:28Z",
+  "updated_utc": "2026-12-03T10:10:04Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
@@ -367,7 +367,8 @@
           "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
           "run_id": 47081645768,
           "observed_utc": "2026-12-03T10:02:28Z",
-          "required": "All unchanged full-main gates, with the two exact QA defects corrected."
+          "required": "All unchanged full-main gates, with the two exact QA defects corrected.",
+          "job_id": 144166853464
         },
         "linux": {
           "status": "DONE",
@@ -388,7 +389,17 @@
         "status": "FAIL",
         "receipt": "main-593-windows-failure.json"
       },
-      "followup": "Same full workflow and all three jobs; three QA files only, all product and package inputs identical to593/241."
+      "followup": "Same full workflow and all three jobs; three QA files only, all product and package inputs identical to593/241.",
+      "linux_job_id": 144166852902,
+      "windows_job_id": 144166853464,
+      "commands_job_id": 144166853578,
+      "earlier_incomplete_case": {
+        "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+        "module": "tests/storage/test_streamed_source_backup.py",
+        "receipt": "main-8178-windows-failure.json",
+        "assessment": "main-8178-faulthandler-assessment.json",
+        "decision": "Keep current fe040 source and complete strict workflow unchanged; no extra retry or speculative runtime correction."
+      }
     },
     {
       "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
@@ -514,6 +525,27 @@
       "receipt": "owner-593/failure-record.json",
       "raw_log": "owner-593/job.log",
       "status": "FAIL"
+    },
+    {
+      "source": "1ab9658f0d429c21c1381336794394447dd69b18",
+      "run_id": 47045697684,
+      "job_id": 144044796309,
+      "receipt": "main-1ab-windows-failure.json",
+      "raw_log": "main-1ab-windows-original.log",
+      "reason": "Two stale SBOM assertions; all other required integrated source modules completed successfully.",
+      "status": "FAIL",
+      "stage": "Integrated source gate43"
+    },
+    {
+      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "run_id": 47053402252,
+      "job_id": 144070704713,
+      "receipt": "main-8178-windows-failure.json",
+      "raw_log": "main-8178-windows-original.log",
+      "reason": "Two stale SBOM assertions and one incomplete streamed-backup module: CPython3.11.9 exited with an access violation during the120-second faulthandler diagnostic. Exact cause is unproved; the independent600-second process deadline was not reached.",
+      "assessment": "main-8178-faulthandler-assessment.json",
+      "status": "FAIL",
+      "stage": "Integrated source gate43"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
@@ -545,11 +577,12 @@
     {
       "source": "1ab9658f0d429c21c1381336794394447dd69b18",
       "run_id": 47045697684,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T09:16:08Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T10:10:04Z",
       "cancelled": false,
       "reason_not_final": "Shared installed-desktop child encoding corrected in a17; the held-member correction is preserved unchanged.",
-      "current_stage": "Native commands and Linux completed SUCCESS. Windows passed through native OCR manager step31 and is at wx startup32."
+      "current_stage": "Two stale SBOM assertions; all other required integrated source modules completed successfully.",
+      "receipt": "main-1ab-windows-failure.json"
     },
     {
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
@@ -583,11 +616,12 @@
     {
       "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
       "run_id": 47053402252,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T09:29:42Z",
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T10:10:04Z",
       "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
       "cancelled": false,
-      "current_stage": "Native commands and Linux completed SUCCESS; integrated Windows remains a separate running qualification."
+      "current_stage": "Two stale SBOM assertions and one incomplete streamed-backup module: CPython3.11.9 exited with an access violation during the120-second faulthandler diagnostic. Exact cause is unproved; the independent600-second process deadline was not reached.",
+      "receipt": "main-8178-windows-failure.json"
     },
     {
       "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
