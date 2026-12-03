@@ -117,11 +117,22 @@ def _catalog(stream):
     raw = stream.read(128 * 1024 + 1)
     if len(raw) > 128 * 1024:
         raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
-    rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t')
-    fields = rows.fieldnames or []
-    if fields.count('language_id') != 1 or len(fields) != len(set(fields)):
-        raise ValueError('The OmniVoice language catalog has an invalid header.')
-    codes = {row['language_id'] for row in rows if row.get('language_id')}
+    codes = set()
+    try:
+        rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t', strict=True)
+        fields = rows.fieldnames or []
+        if (fields.count('language_id') != 1 or len(fields) != len(set(fields))
+                or not all(fields)):
+            raise ValueError('The OmniVoice language catalog has an invalid header.')
+        for row in rows:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError('The OmniVoice language catalog has an invalid row.')
+            code = row['language_id']
+            if _language(code) != code or code in codes:
+                raise ValueError('The OmniVoice language catalog contains a duplicate or noncanonical ID.')
+            codes.add(code)
+    except csv.Error as exc:
+        raise ValueError('The OmniVoice language catalog has invalid TSV syntax.') from exc
     if not codes:
         raise ValueError('The OmniVoice language catalog contains no language IDs.')
     return codes

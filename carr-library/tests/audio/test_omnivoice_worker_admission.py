@@ -80,3 +80,22 @@ def test_valid_catalog_with_bom_and_extra_columns():
 def test_catalog_exact_byte_boundary():
     start = b'language_id\nuk\n'
     assert _catalog(io.BytesIO(start+b'\n'*(128*1024-len(start)))) == {'uk'}
+
+
+@pytest.mark.parametrize('raw', [
+    b'language_id\nuk\nuk\n',
+    b'language_id\nuk\nUK\n',
+    b'language_id\nuk_ua\n',
+    b'language_id\nu\n',
+    b'language_id\nuk\x00\n',
+    b'language_id\n uk\n',
+    b'language_id\tname\nuk\n',
+    b'language_id\tname\nuk\tUkrainian\textra\n',
+    b'language_id\tname\n\tUnnamed\nuk\tUkrainian\n',
+    b'language_id\t\nuk\tUkrainian\n',
+    b'language_id\tname\nuk\t"unterminated\n',
+    b'language_id\nuk-' + b'a'*34 + b'\n',
+], ids=['duplicate','case-alias','underscore','short','nul','space','missing-field','extra-field','empty-id','empty-header','unclosed-quote','long-id'])
+def test_catalog_rejects_malformed_rows(raw):
+    with pytest.raises(ValueError):
+        _catalog(io.BytesIO(raw))
