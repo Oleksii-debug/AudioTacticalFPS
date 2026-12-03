@@ -282,3 +282,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `IN_PROGRESS` | Повне owner32b встановлення, усі12 actual Search Center NVDA спостережень кожною мовою, кінцевий ZIP і перевірена пряма передача. | [Run47091522117](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47091522117), job144201446017. Очікуваний `Resonance-Windows-32b6027a1006.zip` ще не створено. |
 
 [Первинний owner241 FAIL](acceptance/product-finish-20261203/owner-241/job.log) і точні EN/UK result/speech bytes збережені. Реальний Space змінював check state, але NVDA бачила звичайний LISTITEM і не озвучувала потрібне «not checked». Назву поля запиту та назву бібліотеки обома мовами вже було фактично підтверджено; стан selection не приймається замість checkbox state. Історичні записи вище описують свої ревізії; поточний стан наведений у [ledger](acceptance/product-finish-20261203/execution-ledger.json).
+
+
+### Додатково підтверджено на діагностичному fe040
+
+`DONE` — [Linux run47081645768/job144166852902](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47081645768/job/144166852902):196 різних модулів,5319 PASS,0 FAIL/SKIP/deselected. [Первинний запис](acceptance/product-finish-20261203/main-fe-linux.json) зберігає всі468 Argos-випадків, зокрема чотири нові регресії повторного читання того самого відкритого файла за незмінних метаданих. Root незалежно розібрав повний журнал. Це додаткове Linux-приймання точної QA-правки; воно не виконує новий32b provider/watchdog і не додається до попередніх чисел як новий унікальний обсяг.
+
+`DONE` — [незалежне звірення16 NVDA-входів та першого запуску](acceptance/product-finish-20261203/consumer32b-independent-delivery-review.json). [Межі фактичного комплекту](acceptance/product-finish-20261203/consumer32b-capability-review.json) окремо фіксують включені локальні функції та ресурси, які користувач обирає для додаткових LLM/перекладачів/нейронних голосів/Whisper. Legacy SAPI4 недоступний і не позначається завершеним. Ці review не замінюють поточних owner/main gates.

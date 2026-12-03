@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T11:08:25Z",
+  "updated_utc": "2026-12-03T11:23:11Z",
   "product_runtime_source": "32b6027a10069f673a260b73959c40b52c67f147",
   "consumer_candidate": "32b6027a10069f673a260b73959c40b52c67f147",
   "completed": [
@@ -175,6 +175,23 @@
           "deselected": 0,
           "receipt": "main-final-linux.json",
           "scope_note": "Exact final production source, including all nine audio rollback regressions and all 37 import-publication cases with three real stopped-worker journal recoveries. Windows/installed acceptance remains separate; do not sum overlapping runs."
+        },
+        {
+          "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+          "run_id": 47081645768,
+          "job_id": 144166852902,
+          "status": "DONE",
+          "passing_cases": 5319,
+          "non_overlapping_modules": 196,
+          "strict_modules": 191,
+          "strict_cases": 4568,
+          "complete_mixed_modules": 5,
+          "complete_mixed_cases": 751,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0,
+          "receipt": "main-fe-linux.json",
+          "scope_note": "Diagnostic repeat on superseded QA source; all468 Argos evidence cases and four new held-stream content regressions passed. This is not32b provider/watchdog execution and is not added to earlier unique counts."
         }
       ]
     },
@@ -377,6 +394,19 @@
       "source": "32b6027a10069f673a260b73959c40b52c67f147",
       "receipt": "main-optional-watchdog-source-review.json",
       "limit": "Only optional120-second dump is suppressed for exact Windows CPython3.11.9 and one exact module; fatal handlers,600-second owned deadline and all acceptance gates retained. Real9-case backup execution remains pending."
+    },
+    {
+      "scope": "Linux Argos same-held-stream content recheck under unchanged metadata",
+      "status": "DONE",
+      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "run_id": 47081645768,
+      "job_id": 144166852902,
+      "receipt": "main-fe-linux.json",
+      "full_module_cases": 468,
+      "new_regressions": 4,
+      "failed": 0,
+      "skipped": 0,
+      "limit": "Actual Linux only. Windows native evidence and32b whole-product qualification remain separate."
     }
   ],
   "pending": [
@@ -657,10 +687,11 @@
       "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
       "run_id": 47081645768,
       "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T11:07:53Z",
+      "observed_utc": "2026-12-03T11:21:43Z",
       "cancelled": false,
       "reason_not_final": "Contains accepted Argos and SBOM corrections but predates the actual owner241 Search Center accessibility correction. Preserve terminal result diagnostically.",
-      "current_stage": "Linux portable contracts running; Windows/native job state not refreshed in this observation."
+      "current_stage": "Linux completed successfully; native command and full integrated Windows jobs running, no observed failed step.",
+      "linux_receipt": "main-fe-linux.json"
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -687,5 +718,7 @@
     "expected_archive": "Resonance-Windows-32b6027a1006.zip",
     "status": "NOT_CREATED",
     "run_id": 47091522117
-  }
+  },
+  "delivery_scope_review": "consumer32b-capability-review.json",
+  "start_guide_review": "consumer32b-independent-delivery-review.json"
 }

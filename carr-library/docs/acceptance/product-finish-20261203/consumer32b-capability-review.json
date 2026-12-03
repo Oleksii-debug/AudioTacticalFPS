@@ -1,0 +1,101 @@
+{
+  "source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+  "verdict": "No additional demonstrated defect in the delivered default workflows from this bounded source review; final main/owner/native checkbox and exact ZIP gates remain required.",
+  "scope": "Not a complete18-area audit; no new testing or source mutation.",
+  "optional_prerequisites": [
+    {
+      "capability": "Local LLM planning",
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "lines": [
+        395,
+        408
+      ],
+      "required": "Explicit user-installed loopback model service/profile; no auto install/start."
+    },
+    {
+      "capability": "Translation",
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "blob": "53773c6b6a4c39c37db42b6bfdd9353cc7f07d7a",
+      "lines": [
+        133,
+        138,
+        527,
+        532
+      ],
+      "required": "Explicit Google or local translator profile and corresponding existing service."
+    },
+    {
+      "capability": "Neural TTS/music/cloning",
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "75f72ea6c7d3f91baaf18c2ea4136237958c0ca3",
+      "required": "Reviewed separately installed manifests/models; not base-bundled."
+    }
+  ],
+  "explicit_unsupported": {
+    "capability": "Legacy SAPI4",
+    "path": "carr-library/src/carr_library/audio/engines.py",
+    "blob": "7f4cc6df53aafa44592c9f0d34ca7d31e92cfac9",
+    "lines": [
+      1168,
+      1169
+    ]
+  },
+  "delivery_disclosure": {
+    "path": "carr-library/docs/RUNNING.md",
+    "blob": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+    "lines": [
+      31,
+      32
+    ]
+  },
+  "no_universal_ready_claim": true,
+  "schema": 1,
+  "kind": "bounded-release-capability-review",
+  "reviewed_utc": "2026-12-03 11:17:25 UTC",
+  "default_delivered_scope": [
+    "Library import, scoped research/search, exact quotations, academic catalog/export, persistence and backup/recovery.",
+    "Installed multilingual MiniLM retrieval and English/Ukrainian/Slovak OCR models with orientation.",
+    "Native desktop and readers; local synthesis using an available explicitly chosen SAPI voice and supported language.",
+    "Audio Studio, procedural/MIDI music and verified owner-local FFmpeg conversion/rendering.",
+    "Preparation and registration flow for an owner-supplied standalone transcription runtime."
+  ],
+  "execution_boundary": {
+    "earlier_actual_install_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "earlier_owner_run": 47069253579,
+    "installed_cases": {
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0
+    },
+    "earlier_owner_overall": "FAIL at actual Search Center unchecked-state announcement; no ZIP produced",
+    "preserved_original_evidence_commit": "80e12adf0db8d0e162e07b65cac3b43c068c11b9",
+    "current_source_change": "Reviewed actual native checkbox accessibility provider; requires current owner execution.",
+    "current_owner_run": 47091522117,
+    "current_owner_status": "QUEUED at this review",
+    "final_required": "Current main and owner qualification, unchanged actual both-locale Search Center speech predicates, complete source/manifest/ZIP verification and exact direct artifact digest.",
+    "not_implied": "No actual selected private Whisper/neural-engine inference, cloud-service execution, public signing identity, physical listening/recording/Braille, or universal18-area completion."
+  },
+  "additional_source_identities": {
+    "local_llm_service": {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "blob": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1"
+    },
+    "api_profiles": {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "blob": "6a535aa3525e0a5ba4b6e3bbdf0438362d3a34a4"
+    },
+    "optional_music_manifest_selection": {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "blob": "a12048ea40683a4d1ce4927e36f67f848a0ab506"
+    },
+    "actual_transfer_base_assembly": {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "blob": "002a832fdc47682172e58e57946c90c92c003342"
+    },
+    "selected_dependency_lock": {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e"
+    }
+  }
+}
