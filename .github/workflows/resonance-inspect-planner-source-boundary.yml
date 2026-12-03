@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15778664823
-          EXPECTED_SIZE = 64785
-          EXPECTED_SHA = "4c10002cbe0506802887901b03655280caf1f90440bae011c6cd3206ac469b79"
-          SOURCE = "08cbb7c168c59a105113338a6b3b46011ee2e4d3"
+          ARTIFACT_ID = 15783800320
+          EXPECTED_SIZE = 92900
+          EXPECTED_SHA = "bb9c48f623483f63b563e8bac87960e5dc188018f10050102fbfd153dce7cdc1"
+          SOURCE = "a1f3ebd3b1baa46dd881def9470fa38e7c8d5299"
           
           def require(value, message):
               if not value:
@@ -116,7 +116,7 @@ jobs:
                       retained[entry.filename] = value
               require(sum(len(value.encode("utf-8")) for value in retained.values()) <= 2 * 1024**2,
                       "Selected original planner evidence exceeds its output bound.")
-              require(len(files) == 39, "The complete original actual planning inventory differs.")
+              require(len(files) == 54, "The complete original actual planning inventory differs.")
               required = ("run/qualification.json", "run/owned-server.log", "run/planning/planning-evidence.json")
               for suffix in required:
                   matches = [name for name in retained if name == suffix or name.endswith("/" + suffix)]
@@ -124,7 +124,7 @@ jobs:
               print("PLANNER_SOURCE_BOUNDARY_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47215957015,
+                  "original_qualification_commit": SOURCE, "original_run": 47222272316,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, indent=2)
