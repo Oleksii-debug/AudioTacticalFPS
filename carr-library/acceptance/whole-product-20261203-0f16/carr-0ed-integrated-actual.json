@@ -1,0 +1,481 @@
+{
+  "schema": "res-carr-integrated-outcome/1",
+  "classification": "ACTUAL_FAILURE_STEP_TIMEOUT",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+    "root_tree": "ec599b049df1f2424139f30035c5fa0dfbbd0af6",
+    "product_tree": "eb68d66f5425ecbb3d253b520610dd1a73aa3e56",
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "a7b72d9f094836e32c859cf873f36939a2d8379f"
+  },
+  "run": {
+    "id": 47191726238,
+    "attempt": 1,
+    "job_id": 144558752775,
+    "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+    "job_conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47191726238/job/144558752775"
+  },
+  "evidence": {
+    "raw": {
+      "blob": "1041b2649de6b8de92d72b5056450d9d64ef00b9",
+      "characters": 5427103,
+      "bytes": 5428219,
+      "sha256": "ab3b6154cc1b7fe8694e90ddc692c35f866c9189ca3b24b1743b2f62ed002bad",
+      "git_blob": "1041b2649de6b8de92d72b5056450d9d64ef00b9"
+    },
+    "receipts_blob": "d2b7be73122a0abe25b01d0dd3d3f6504ae6624f",
+    "artifact": {
+      "id": 15778426803,
+      "name": "carr-windows-0ed7d6ec76a2830e7702662207bf6bacc4a118eb-1",
+      "size_in_bytes": 700387,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15778426803",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15778426803/zip",
+      "expired": false,
+      "created_at": "2026-12-03T22:07:34Z",
+      "expires_at": "2026-12-10T22:07:32Z",
+      "updated_at": "2026-12-03T22:07:34Z",
+      "digest": "sha256:0f574ddedd077e66ef558dc5b9165707e76787431fa6c287d5ed9f6d9dc61017",
+      "workflow_run": {
+        "id": 47191726238,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb"
+      }
+    },
+    "artifact_downloaded": false
+  },
+  "failure": {
+    "step": 50,
+    "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "observed_time": "2026-12-03T22:07:32.1125994Z",
+    "original_log_line": 37168,
+    "original_message": "The action 'Build, install and exercise the complete bundle with runtime egress blocked' has timed out after 60 minutes.",
+    "mechanism": "GitHub Actions aggregate step timeout during active final installed bulk pytest",
+    "specific_product_failure": "NOT_OBSERVED",
+    "specific_hang_cause": "NOT_PROVEN",
+    "final_pytest_exit": "NOT_RECORDED"
+  },
+  "completed_source_main": {
+    "status": "PASS",
+    "step": 47,
+    "modules": 303,
+    "unique_modules": 303,
+    "junit_passed": 7874,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "original_summary_line": 33987,
+    "original_summary_time": "2026-12-03T21:06:00.6123411Z",
+    "historical_problem_boundary": [
+      {
+        "log_line": 20537,
+        "time": "2026-12-03T20:40:01.6191593Z",
+        "status": "PASS",
+        "path": "tests/audio/test_cache_retained_readers.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.78
+      },
+      {
+        "log_line": 28926,
+        "time": "2026-12-03T20:59:17.1386997Z",
+        "status": "PASS",
+        "path": "tests/storage/test_streamed_source_backup.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 156.48
+      },
+      {
+        "log_line": 30786,
+        "time": "2026-12-03T21:01:28.1507744Z",
+        "status": "PASS",
+        "path": "tests/audio/test_musicgen_setup.py",
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 2.73
+      },
+      {
+        "log_line": 31278,
+        "time": "2026-12-03T21:02:21.4176676Z",
+        "status": "PASS",
+        "path": "tests/packaging/test_ci_check.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 44.45
+      }
+    ]
+  },
+  "other_strict_cohorts": [
+    {
+      "i": 0,
+      "summary": {
+        "log_line": 1254,
+        "time": "2026-12-03T20:05:14.7807961Z",
+        "suites": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "unique_modules": 16,
+      "counts": {
+        "passed": 556,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 1,
+      "summary": {
+        "log_line": 2213,
+        "time": "2026-12-03T20:06:40.4228014Z",
+        "suites": 14,
+        "passed": 14,
+        "failed": 0
+      },
+      "unique_modules": 14,
+      "counts": {
+        "passed": 609,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 2,
+      "summary": {
+        "log_line": 7400,
+        "time": "2026-12-03T20:15:25.3879927Z",
+        "suites": 120,
+        "passed": 120,
+        "failed": 0
+      },
+      "unique_modules": 120,
+      "counts": {
+        "passed": 2873,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 3,
+      "summary": {
+        "log_line": 7501,
+        "time": "2026-12-03T20:15:47.9528453Z",
+        "suites": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "unique_modules": 1,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 4,
+      "summary": {
+        "log_line": 7623,
+        "time": "2026-12-03T20:16:37.9449311Z",
+        "suites": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "unique_modules": 2,
+      "counts": {
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 5,
+      "summary": {
+        "log_line": 8219,
+        "time": "2026-12-03T20:17:12.3160497Z",
+        "suites": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "unique_modules": 2,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 6,
+      "summary": {
+        "log_line": 8771,
+        "time": "2026-12-03T20:20:46.9832702Z",
+        "suites": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "unique_modules": 4,
+      "counts": {
+        "passed": 235,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 7,
+      "summary": {
+        "log_line": 9697,
+        "time": "2026-12-03T20:28:36.6014037Z",
+        "suites": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      "unique_modules": 24,
+      "counts": {
+        "passed": 466,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 8,
+      "summary": {
+        "log_line": 11301,
+        "time": "2026-12-03T20:31:16.5504747Z",
+        "suites": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "unique_modules": 1,
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 9,
+      "summary": {
+        "log_line": 20017,
+        "time": "2026-12-03T20:39:07.6042439Z",
+        "suites": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "unique_modules": 2,
+      "counts": {
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 10,
+      "summary": {
+        "log_line": 20135,
+        "time": "2026-12-03T20:39:57.8962051Z",
+        "suites": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      "unique_modules": 2,
+      "counts": {
+        "passed": 81,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 12,
+      "summary": {
+        "log_line": 36616,
+        "time": "2026-12-03T21:12:43.9249574Z",
+        "suites": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "unique_modules": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    {
+      "i": 13,
+      "summary": {
+        "log_line": 36808,
+        "time": "2026-12-03T21:14:36.4560483Z",
+        "suites": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "unique_modules": 3,
+      "counts": {
+        "passed": 121,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    }
+  ],
+  "installed_completed": {
+    "ocr_detector": {
+      "i": 12,
+      "summary": {
+        "log_line": 36616,
+        "time": "2026-12-03T21:12:43.9249574Z",
+        "suites": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "unique_modules": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    "loopback_tls": {
+      "i": 13,
+      "summary": {
+        "log_line": 36808,
+        "time": "2026-12-03T21:14:36.4560483Z",
+        "suites": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "unique_modules": 3,
+      "counts": {
+        "passed": 121,
+        "failed": 0,
+        "skipped": 0
+      },
+      "nonzero": []
+    },
+    "sync": {
+      "log_line": 36842,
+      "time": "2026-12-03T21:17:43.1920313Z",
+      "value": {
+        "status": "PASS",
+        "installed_module": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\sync\\service.py",
+        "tests": 383,
+        "failed_or_skipped": 0,
+        "platform_selection": {
+          "collected": 398,
+          "deselected": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "platform": "win32",
+          "policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c",
+          "posix_cases": [
+            "tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]",
+            "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]",
+            "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected",
+            "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]",
+            "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed",
+            "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation",
+            "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"
+          ],
+          "selected": 383,
+          "status": "PASS",
+          "unexpected_skips": []
+        },
+        "nvda": "NOT_RUN"
+      },
+      "printed_json": "{\"status\": \"PASS\", \"installed_module\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\sync\\\\service.py\", \"tests\": 383, \"failed_or_skipped\": 0, \"platform_selection\": {\"collected\": 398, \"deselected\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"platform\": \"win32\", \"policy_sha256\": \"611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c\", \"posix_cases\": [\"tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]\", \"tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]\", \"tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected\", \"tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]\", \"tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed\", \"tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation\", \"tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker\"], \"selected\": 383, \"status\": \"PASS\", \"unexpected_skips\": []}, \"nvda\": \"NOT_RUN\"}"
+    },
+    "embedded_fixtures": {
+      "log_line": 36629,
+      "time": "2026-12-03T21:12:47.4599353Z",
+      "value": {
+        "status": "PASS",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "preferred_encoding": "cp1252",
+        "utf8_mode": 0,
+        "installed_origins": {
+          "carr_library": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\__init__.py",
+          "carr_library.ui.audio_studio": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py",
+          "carr_library.audio.media_conversion": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_conversion.py",
+          "carr_library.citations.csl": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\csl.py"
+        }
+      },
+      "printed_json": "{\"status\": \"PASS\", \"passed\": 5, \"failed\": 0, \"skipped\": 0, \"preferred_encoding\": \"cp1252\", \"utf8_mode\": 0, \"installed_origins\": {\"carr_library\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\__init__.py\", \"carr_library.ui.audio_studio\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\ui\\\\audio_studio.py\", \"carr_library.audio.media_conversion\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\audio\\\\media_conversion.py\", \"carr_library.citations.csl\": \"D:\\\\a\\\\_temp\\\\carr-bundle-ci\\\\complete bundle\\\\.venv\\\\Lib\\\\site-packages\\\\carr_library\\\\citations\\\\csl.py\"}}"
+    }
+  },
+  "installed_bulk": {
+    "status": "INCOMPLETE",
+    "python": "3.11.18",
+    "pytest": "9.0.2",
+    "pluggy": "1.7.0",
+    "session_start": "2026-12-03T21:17:59.9696473Z",
+    "collected": 7189,
+    "collection_line": 36849,
+    "last_observed_percent": 90,
+    "last_observed_time": "2026-12-03T22:07:23.1342925Z",
+    "last_observed_module": "tests/audio/test_measured_book_audio.py",
+    "last_original_line": "2026-12-03T22:07:23.1342925Z tests\\audio\\test_measured_book_audio.py ...............                  [ 90%]",
+    "junit_or_final_status": "NOT_PRODUCED_IN_LOG",
+    "passed_count": "NOT_CLAIMED_FROM_PROGRESS_DOTS",
+    "post_bulk_seal_check": "NOT_RUN",
+    "tested_application_wheel_receipt": "NOT_RUN"
+  },
+  "subsequent_standard_setup_step51": "SKIPPED_NOT_RUN",
+  "evidence_upload_step52": "SUCCESS",
+  "exact_scope_limits": [
+    "Whole integrated job remains FAILURE; source-main PASS does not qualify final installed bulk.",
+    "All cohort counts remain separate because their test modules overlap.",
+    "The 90% marker is original pytest progress, not completed-suite acceptance.",
+    "Printed native receipts are retained with their original NOT_RUN/UNAVAILABLE scope fields.",
+    "No inference/model rerun, artifact download, ref mutation, or source modification was performed for this outcome.",
+    "This historical 0ed result is not transferred to db4."
+  ],
+  "source_only_timeout_map": "df973f003c4a58abf967f8459ed1d8dafeec52d0",
+  "final_core_manifest": null
+}

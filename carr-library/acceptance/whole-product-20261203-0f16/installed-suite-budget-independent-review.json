@@ -1,0 +1,76 @@
+{
+  "schema": "resonance-installed-suite-aggregate-budget-independent-review/1",
+  "verdict": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "base_source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline_blob": "c97830c82f13d05192a455168b52831758dbbb15",
+  "candidate_blob": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e",
+  "exact_changes": [
+    {
+      "parsed_path": [
+        "jobs",
+        "integrated-desktop",
+        "timeout-minutes"
+      ],
+      "before": 150,
+      "after": 180
+    },
+    {
+      "parsed_path": [
+        "jobs",
+        "integrated-desktop",
+        "steps",
+        48,
+        "timeout-minutes"
+      ],
+      "before": 60,
+      "after": 90
+    }
+  ],
+  "independent_checks": {
+    "both_git_blob_identities": true,
+    "shared_candidate_equals_staged": true,
+    "yaml_parse": true,
+    "only_two_parsed_scalar_changes": true,
+    "two_unique_contextual_reverse_replacements": true,
+    "full_byte_reverse": true,
+    "entire_624_line_run_body_unchanged": true,
+    "all_other_jobs_unchanged": true,
+    "all_test_selections_arguments_receipts_and_guards_unchanged": true,
+    "internal_600_and_480_execution_allowances_and_quiescence_ownership_unchanged": true
+  },
+  "unchanged_run_body_sha256": "05b05bf26b71d66f73e92efd84bfd7606c29ff6a6807d5c0e84287e770f57239",
+  "evidence_basis": {
+    "author_proof": "ba2bd5e0050401d9024ce4d0b2eaac51093b24f8",
+    "original_raw": "1041b2649de6b8de92d72b5056450d9d64ef00b9",
+    "original_outcome": "3998dda14f34e41a481cd00d039973a99807c31f",
+    "prior_source_timeout_map": "df973f003c4a58abf967f8459ed1d8dafeec52d0",
+    "original_runtime_observations": "Supplied and preserved by root/workspace, not re-executed or re-fetched from the job endpoint by this reviewer. The exact author proof was read and hash-checked.",
+    "observed": {
+      "step_budget_minutes": 60,
+      "explicit_timeout_utc": "2026-12-03T22:07:32.1125994Z",
+      "installed_bulk_collected": 7189,
+      "last_printed_progress_percent": 90,
+      "last_progress_utc": "2026-12-03T22:07:23Z",
+      "final_bulk_junit_exit_status": "NOT_REPORTED",
+      "prior_job_elapsed_seconds": 3855,
+      "full_source_modules": 303,
+      "full_source_passed": 7874,
+      "full_source_failed": 0,
+      "full_source_skipped": 0
+    }
+  },
+  "assessment": "The change adds aggregate capacity to the same complete serial installed workload after an explicit step-budget expiry with continuing 90-percent progress. The observed 64m15s prelude plus the new 90m step totals 154m15s before cleanup, so the old 150m outer budget could not accommodate the new step fully. No individual test, worker allowance, cleanup ownership, success criterion, or native installer gate changes.",
+  "not_proven": {
+    "next_full_run": "NOT_RUN",
+    "uncompleted_0ed_installed_tests": "NOT_PASSED",
+    "exact_runtime_of_remaining_cases": "UNKNOWN",
+    "whole_product": "NOT_ACCEPTED"
+  },
+  "actions": {
+    "source_or_refs_changed_by_reviewer": false,
+    "new_tests_or_ci": false,
+    "new_running_log_reads": false
+  }
+}

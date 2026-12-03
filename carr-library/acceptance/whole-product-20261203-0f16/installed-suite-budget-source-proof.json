@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-installed-suite-aggregate-budget-source/1",
+  "status": "SOURCE_ONLY_TWO_SCALARS",
+  "recorded_at_utc": "2026-12-03T22:18:36.918000+00:00",
+  "base_source": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline_blob": "c97830c82f13d05192a455168b52831758dbbb15",
+  "candidate_blob": "4c986d6ab1a567b9dfff62ce4d171cb2e93df08e",
+  "original_source": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+  "original_run": 47191726238,
+  "original_job": 144558752775,
+  "original_raw": "1041b2649de6b8de92d72b5056450d9d64ef00b9",
+  "original_outcome": "3998dda14f34e41a481cd00d039973a99807c31f",
+  "observed_failure": {
+    "step_budget_minutes": 60,
+    "explicit_timeout_utc": "2026-12-03T22:07:32.1125994Z",
+    "installed_bulk_collected": 7189,
+    "last_printed_progress_percent": 90,
+    "last_progress_utc": "2026-12-03T22:07:23Z",
+    "final_bulk_junit_exit_status": "NOT_REPORTED",
+    "prior_job_elapsed_seconds": 3855,
+    "full_source_modules": 303,
+    "full_source_passed": 7874,
+    "full_source_failed": 0,
+    "full_source_skipped": 0
+  },
+  "changes": {
+    "integrated_job_minutes": {
+      "before": 150,
+      "after": 180
+    },
+    "installed_complete_step_minutes": {
+      "before": 60,
+      "after": 90
+    }
+  },
+  "rationale": "The serial installed acceptance was still making forward progress at 90 percent when its aggregate step budget expired. Provide 30 minutes of aggregate headroom. Its observed 64m15s prelude plus the new 90m step and cleanup also require an outer job budget greater than 150 minutes. This is capacity for the same complete workload, not a claim that any uncompleted case passed.",
+  "checks": {
+    "yaml_parse": true,
+    "exact_two_scalar_parsed_delta": true,
+    "full_byte_reverse": true,
+    "all_624_lines_of_step_run_body_unchanged": true,
+    "all_source_selections_and_assertions_unchanged": true,
+    "all_per_suite_and_process_deadlines_unchanged": true,
+    "all_other_jobs_including_native_installer_and_portable_unchanged": true,
+    "windows_core_recipe_unchanged": true,
+    "git_diff_check": true
+  },
+  "new_tests": "NOT_RUN_WORKFLOW_CONFIGURATION_ONLY",
+  "new_full_ci": "NOT_RUN",
+  "qualification": "PENDING_ACTUAL_COMPLETE_CURRENT_SOURCE_RUN",
+  "patch_blob": "152216bd826bbc6cc69c114b6c8046afeecc3c8e"
+}

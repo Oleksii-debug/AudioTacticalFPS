@@ -1,0 +1,863 @@
+{
+  "schema": "res02-integrated-step50-timeout-source-map/1",
+  "status": "SOURCE_ONLY_TRIAGE_MAP",
+  "source": {
+    "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+    "root_tree": "571f9b0ba28b9fa0c6c12b9218dad0703fc916b0",
+    "product_tree": "5016617b7c9103f840161f0f2b047c3a60bafcda",
+    "prior_commit": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "c97830c82f13d05192a455168b52831758dbbb15"
+  },
+  "step": {
+    "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "workflow_start_line": 939,
+    "run_first_line": 942,
+    "run_last_line": 1565,
+    "run_lines": 624,
+    "run_body_deindented_utf8_sha256": "05b05bf26b71d66f73e92efd84bfd7606c29ff6a6807d5c0e84287e770f57239",
+    "byte_equal_to_0ed": true,
+    "outer_timeout_minutes": 60
+  },
+  "phases": [
+    {
+      "workflow_lines": [
+        948,
+        974
+      ],
+      "phase": "Acquire locked application wheels and Python/native archives; prepare native runtime; build base bundle",
+      "evidence": [
+        "native-runtime-preparation.json",
+        "full-bundle-build.json"
+      ],
+      "local_wall_clock": "No explicit per-command outer timeout in workflow. build_windows_bundle git-source fallback subprocess is limited to 30 s at lines 251–254; ordinary file hashing/copying is synchronous."
+    },
+    {
+      "workflow_lines": [
+        980,
+        984
+      ],
+      "phase": "Read-only shipped native setup plan, then explicit download/preparation",
+      "evidence": [
+        "local-native-setup-plan.txt",
+        "full-bundle-native-runtime.txt"
+      ],
+      "local_wall_clock": "setup_local_native.py:48–49,177–188: 180 s elapsed download allowance plus socket timeout 15 s; worker lines 306–321 has 600 s active-child budget; inner pip lines 373–377 has timeout 180 s. Cleanup can extend parent return until quiescence."
+    },
+    {
+      "workflow_lines": [
+        986,
+        1045
+      ],
+      "phase": "Derive/verify 56-component SBOM; acquire test wheels; enforce runtime egress block; install bundle and self-test",
+      "evidence": [
+        "sealed-sbom.json",
+        "full-bundle-firewall.json",
+        "core-bundle-install.txt",
+        "core-bundle-self-test.json"
+      ],
+      "local_wall_clock": "install_windows.py:554–584 invokes six subprocess.run sites without a timeout keyword. Workflow itself adds no local subprocess timer; the 60 min step remains the aggregate boundary."
+    },
+    {
+      "workflow_lines": [
+        1052,
+        1136
+      ],
+      "phase": "Ordered installed-package native/UI/reader/translation/audio/backup/OCR probes",
+      "evidence": "See ordered_native_and_helper_invocations. Each call streams into its named ci-results file.",
+      "local_wall_clock": "Examples: ocr_catalog_smoke.py child calls 30/60 s; windows_installer_launchers_smoke.py incomplete launches 20 s and complete launches 120 s. UI helpers use event-loop/poll deadlines; these are cooperative and not independent process-kill deadlines."
+    },
+    {
+      "workflow_lines": [
+        1137,
+        1206
+      ],
+      "phase": "Reverify sealed manifest, install test-only dependencies offline, OCR detector source module, exact five embedded fixtures, three loopback/TLS modules",
+      "evidence": [
+        "full-bundle-verified.json",
+        "full-bundle-ocr-detector-inventory.txt",
+        "full-bundle-embedded-fixtures.txt",
+        "full-bundle-local-translation-http.txt"
+      ],
+      "local_wall_clock": "ci_check.py:24,114–150 gives each of the OCR/loopback/TLS module children a 600 s execution allowance, followed by mandatory owner cleanup. Exact five embedded fixtures call pytest.main inline at workflow:1185, without an independent aggregate timeout."
+    },
+    {
+      "workflow_lines": [
+        1207,
+        1209
+      ],
+      "phase": "Installed encrypted transfer and pre-bulk sealed re-verification",
+      "evidence": [
+        "full-bundle-encrypted-transfer.txt"
+      ],
+      "local_wall_clock": "installed_sync_probe.py:48–49 reuses ci_check _run_test_process with timeout=480 s, then mandatory owner cleanup."
+    },
+    {
+      "workflow_lines": [
+        1211,
+        1531
+      ],
+      "phase": "One inline installed semantic/OCR/application pytest process, then strict JUnit and sealed-bundle checks",
+      "evidence": [
+        "full-bundle-workflows.xml",
+        "full-bundle-workflows.json"
+      ],
+      "local_wall_clock": "workflow:1506 calls pytest.main directly; workflow:1526 pipes the inline program to installed Python. This path does not call ci_check._run_test_process, and has no separate wall-clock timeout. Existing collection/assertion/JUnit requirements remain unchanged.",
+      "literal_contents_suites": 234,
+      "additional_cli_selections": [
+        "tests/e2e/test_semantic_runtime.py",
+        "tests/e2e/test_import_worker.py",
+        "tests/e2e/test_import_batches_ocr.py",
+        "tests/e2e/test_notebook_research_workflow.py",
+        "tests/e2e/test_epub_import.py",
+        "tests/e2e/test_extended_document_workflows.py",
+        "tests/reader/test_ebook_reader.py",
+        "tests/e2e/test_catalog_insights_workflow.py",
+        "tests/e2e/test_academic_workflows.py",
+        "tests/e2e/test_academic_workflow.py",
+        "tests/e2e/test_academic_document_export.py",
+        "tests/e2e/test_result_presentation.py",
+        "tests/e2e/test_advanced_research_search.py",
+        "tests/search/test_advanced_search.py",
+        "tests/search/test_source_pagination.py",
+        "tests/search/test_federated_pagination.py",
+        "tests/e2e/test_search_pages_cli.py",
+        "tests/ui/test_search_paging.py",
+        "tests/ingest/test_scan_pagination.py",
+        "tests/e2e/test_import_scan_pages.py",
+        "tests/storage/test_scan_pages_backup.py",
+        "tests/ui/test_import_scan_pages.py",
+        "tests/ingest/test_streamed_text.py",
+        "tests/ingest/test_streamed_ingest.py",
+        "tests/citations/test_streamed_text_attestation.py",
+        "tests/reader/test_streamed_source_view.py",
+        "tests/ui/test_source_launch.py",
+        "tests/ui/test_source_open_handler.py",
+        "tests/e2e/test_streamed_source_import.py",
+        "tests/storage/test_streamed_source_backup.py",
+        "tests/e2e/test_streamed_import_cli.py",
+        "tests/ui/test_streamed_import.py",
+        "tests/ui/test_academic_actions.py",
+        "tests/ui/test_academic_library_dialog.py",
+        "tests/ui/test_catalog_tools_dialog.py",
+        "tests/ui/test_reading_desk_actions.py",
+        "tests/ui/test_import_center.py",
+        "tests/ui/test_academic_export_handler.py",
+        "tests/ui/probe_catalog_insights_actions.py"
+      ]
+    },
+    {
+      "workflow_lines": [
+        1532,
+        1565
+      ],
+      "phase": "Verify and retain exactly tested application wheel; finally remove own firewall rules and restore profile state",
+      "evidence": [
+        "source-wheel-proof.json",
+        "tested-application-wheel.json"
+      ],
+      "local_wall_clock": "Synchronous source-wheel verifier and firewall cmdlets have no extra workflow timeout parameters. No evidence that the running job reached this phase."
+    }
+  ],
+  "explicit_local_deadline_gaps": [
+    {
+      "locations": [
+        "carr-windows.yml:948–957,965,1019–1021,1144–1148"
+      ],
+      "fact": "Workflow invokes pip/download commands directly; Invoke-WebRequest has no explicit TimeoutSec. Underlying library/OS defaults were not redefined or treated as a proven indefinite hang.",
+      "causal_status": "POSSIBLE_WAIT_LOCATION_ONLY"
+    },
+    {
+      "locations": [
+        "packaging/install_windows.py:554–584"
+      ],
+      "fact": "Six subprocess.run calls omit timeout: ensurepip, offline pip install, pip check, native_checks, self-test, optional spelling import.",
+      "causal_status": "POSSIBLE_WAIT_LOCATION_ONLY"
+    },
+    {
+      "locations": [
+        "carr-windows.yml:1185,1203,1506,1526"
+      ],
+      "fact": "Both inline pytest.main paths lack a subprocess-level aggregate deadline; individual tests may have their own limits. The final bulk process is distinct from the bounded ci_check module runner.",
+      "causal_status": "POSSIBLE_WAIT_LOCATION_ONLY"
+    },
+    {
+      "locations": [
+        "scripts/ci_check.py:145–150",
+        "scripts/installed_sync_probe.py:48–49",
+        "packaging/setup_local_native.py:320–321",
+        "src/carr_library/audio/capture_process.py:59–82,199–207",
+        "src/carr_library/audio/cleanup.py:82–99"
+      ],
+      "fact": "After execution timeout/error the owner must confirm quiescence. wait_for_cleanup loops without a total deadline while preserving owned resources; therefore 600/480 s is not a hard bound on complete parent return. This is the existing safety/ownership contract, not authorization to release resources early.",
+      "causal_status": "POSSIBLE_PENDING_CLEANUP_ONLY"
+    }
+  ],
+  "cooperative_native_examples": [
+    {
+      "helper": "tests/ui/probe_source_open_native.py",
+      "location": 175,
+      "seconds": 45
+    },
+    {
+      "helper": "scripts/windows_citation_styles_smoke.py",
+      "location": 836,
+      "seconds": 150
+    },
+    {
+      "helper": "scripts/windows_book_batch_smoke.py",
+      "location": 92,
+      "seconds": 90
+    },
+    {
+      "helper": "scripts/windows_assistant_schedule_smoke.py",
+      "location": 30,
+      "seconds": 90
+    },
+    {
+      "helper": "tests/ui/probe_large_source_import_native.py",
+      "location": 166,
+      "seconds": 90
+    },
+    {
+      "helper": "scripts/windows_translation_smoke.py",
+      "location": 145,
+      "seconds": 90,
+      "invocations": 2
+    },
+    {
+      "helper": "scripts/windows_media_overlay_smoke.py",
+      "location": 49,
+      "seconds": 120
+    },
+    {
+      "helper": "scripts/windows_media_conversion_smoke.py",
+      "location": 110,
+      "seconds": 105
+    },
+    {
+      "helper": "scripts/windows_speech_preparation_smoke.py",
+      "location": 116,
+      "seconds": 45,
+      "invocations": 2
+    },
+    {
+      "helper": "tests/ui/probe_advanced_search_native.py",
+      "location": 380,
+      "seconds": 40
+    },
+    {
+      "helper": "tests/ui/probe_search_pages_native.py",
+      "location": 230,
+      "seconds": 60
+    },
+    {
+      "helper": "tests/ui/probe_streamed_import_native.py",
+      "location": 154,
+      "seconds": 60
+    },
+    {
+      "helper": "src/carr_library/audio/playback.py",
+      "location": 663,
+      "seconds": 3,
+      "scope": "each actual playback-state poll"
+    }
+  ],
+  "ordered_native_and_helper_invocations": [
+    {
+      "workflow_line": 969,
+      "helpers": [
+        "packaging/prepare_native_runtime.py"
+      ],
+      "output": "ci-results/native-runtime-preparation.json",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 973,
+      "helpers": [
+        "packaging/build_windows_bundle.py"
+      ],
+      "output": "ci-results/full-bundle-build.json",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1055,
+      "helpers": [
+        "scripts/ocr_catalog_smoke.py"
+      ],
+      "output": "ci-results/offline-bundle-ocr-catalogue.json",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1057,
+      "helpers": [
+        "scripts/windows_installer_launchers_smoke.py"
+      ],
+      "output": "ci-results/installed-launchers.json",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1061,
+      "helpers": [
+        "tests/ui/probe_source_open_native.py"
+      ],
+      "output": "ci-results/core-bundle-native.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1063,
+      "helpers": [
+        "scripts/windows_academic_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-academic-native.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1065,
+      "helpers": [
+        "scripts/windows_citation_styles_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-citation-styles.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1067,
+      "helpers": [
+        "scripts/windows_book_batch_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-book-batch.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1069,
+      "helpers": [
+        "scripts/windows_assistant_schedule_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-schedule.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1071,
+      "helpers": [
+        "scripts/windows_managed_queue_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-managed-queue.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1073,
+      "helpers": [
+        "scripts/windows_legacy_playlist_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-legacy-queue.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1075,
+      "helpers": [
+        "scripts/windows_assistant_templates_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-templates.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1077,
+      "helpers": [
+        "tests/ui/probe_large_source_import_native.py"
+      ],
+      "output": "ci-results/full-bundle-native-large-source.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1079,
+      "helpers": [
+        "scripts/windows_translation_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-translation-native.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1081,
+      "helpers": [
+        "scripts/windows_translation_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-translation-native-local.txt",
+      "local_or_native_flags": [
+        "--local"
+      ]
+    },
+    {
+      "workflow_line": 1083,
+      "helpers": [
+        "scripts/windows_language_matrix_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-language-matrix.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1085,
+      "helpers": [
+        "tests/audio/native_playback_probe.py"
+      ],
+      "output": "ci-results/full-bundle-native-playback.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1087,
+      "helpers": [
+        "tests/ui/native_save_all_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-save-all.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1089,
+      "helpers": [
+        "scripts/windows_audio_effects_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-audio-effects.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1091,
+      "helpers": [
+        "scripts/windows_clip_editor_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-clip-editing.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1093,
+      "helpers": [
+        "scripts/windows_live_reading_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-live-reading.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1095,
+      "helpers": [
+        "scripts/windows_media_overlay_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-recorded-reading.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1097,
+      "helpers": [
+        "scripts/windows_playback_controls_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-playback-controls.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1099,
+      "helpers": [
+        "scripts/windows_media_conversion_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-media-conversion.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1101,
+      "helpers": [
+        "scripts/windows_spellcheck_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-spelling-review.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1103,
+      "helpers": [
+        "tests/ui/native_trust_status_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-trust-about-native.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1105,
+      "helpers": [
+        "scripts/windows_reader_appearance_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-reader-appearance.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1107,
+      "helpers": [
+        "scripts/windows_speech_preparation_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-speech-preparation.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1109,
+      "helpers": [
+        "scripts/windows_speech_preparation_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-speech-preparation-uk.txt",
+      "local_or_native_flags": [
+        "--native",
+        "--ui-language uk"
+      ]
+    },
+    {
+      "workflow_line": 1113,
+      "helpers": [
+        "scripts/windows_incremental_backup_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-incremental-backup.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1115,
+      "helpers": [
+        "scripts/windows_progress_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-progress.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1117,
+      "helpers": [
+        "scripts/windows_transcription_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-transcription.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1119,
+      "helpers": [
+        "scripts/windows_legacy_transcription_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-native-legacy-transcription.txt",
+      "local_or_native_flags": [
+        "--native"
+      ]
+    },
+    {
+      "workflow_line": 1122,
+      "helpers": [
+        "scripts/windows_audio_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-audio-native.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1124,
+      "helpers": [
+        "tests/ui/probe_portable_sync_native.py"
+      ],
+      "output": "ci-results/full-bundle-encrypted-native.txt",
+      "local_or_native_flags": [
+        "--native",
+        "--encrypted"
+      ]
+    },
+    {
+      "workflow_line": 1126,
+      "helpers": [
+        "tests/ui/probe_advanced_search_native.py"
+      ],
+      "output": "ci-results/full-bundle-advanced-search.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1128,
+      "helpers": [
+        "tests/ui/probe_search_pages_native.py"
+      ],
+      "output": "ci-results/full-bundle-search-pages.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1130,
+      "helpers": [
+        "tests/ui/probe_streamed_import_native.py"
+      ],
+      "output": "ci-results/full-bundle-streamed-import.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1133,
+      "helpers": [
+        "scripts/windows_v3_reading_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-v3-reading-native.txt",
+      "local_or_native_flags": []
+    },
+    {
+      "workflow_line": 1135,
+      "helpers": [
+        "scripts/windows_ocr_languages_smoke.py"
+      ],
+      "output": "ci-results/full-bundle-ocr-languages-native.txt",
+      "local_or_native_flags": [
+        "--require-bundled"
+      ]
+    },
+    {
+      "workflow_line": 1152,
+      "helpers": [
+        "scripts/ci_check.py"
+      ],
+      "output": "ci-results/full-bundle-ocr-detector-inventory.txt",
+      "local_or_native_flags": [
+        "--installed"
+      ]
+    },
+    {
+      "workflow_line": 1205,
+      "helpers": [
+        "scripts/ci_check.py"
+      ],
+      "output": "ci-results/full-bundle-local-translation-http.txt",
+      "local_or_native_flags": [
+        "--installed",
+        "--allow-loopback"
+      ]
+    },
+    {
+      "workflow_line": 1207,
+      "helpers": [
+        "scripts/installed_sync_probe.py"
+      ],
+      "output": "ci-results/full-bundle-encrypted-transfer.txt",
+      "local_or_native_flags": []
+    }
+  ],
+  "helper_blob_identities": {
+    "carr-library/packaging/prepare_native_runtime.py": {
+      "git_blob": "535b8c03046e3b803cb2411cb47fb4c80d7421c2",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/packaging/build_windows_bundle.py": {
+      "git_blob": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/ocr_catalog_smoke.py": {
+      "git_blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_installer_launchers_smoke.py": {
+      "git_blob": "c0b4706a6ad788580aa8f05c7658afb760144188",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_source_open_native.py": {
+      "git_blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_academic_smoke.py": {
+      "git_blob": "c67b32f423fe807d82de96c45948766965dabe8d",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_citation_styles_smoke.py": {
+      "git_blob": "68f5da607f059542ac020edc9cc6037491f10728",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_book_batch_smoke.py": {
+      "git_blob": "236a58f12efafbd54768c3442ee2d647407a47b5",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_assistant_schedule_smoke.py": {
+      "git_blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_managed_queue_smoke.py": {
+      "git_blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_legacy_playlist_smoke.py": {
+      "git_blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_assistant_templates_smoke.py": {
+      "git_blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_large_source_import_native.py": {
+      "git_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_translation_smoke.py": {
+      "git_blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_language_matrix_smoke.py": {
+      "git_blob": "9ce5fd73738ba67cf87eced23ae7d1fa91c5abf1",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/audio/native_playback_probe.py": {
+      "git_blob": "2817c61687c3baebac089737590dd2e769a32d32",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/native_save_all_smoke.py": {
+      "git_blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_audio_effects_smoke.py": {
+      "git_blob": "848fb8f413e22dfb594947fd23d2049cf9a614c2",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_clip_editor_smoke.py": {
+      "git_blob": "37b30d07aa7b1cef42a46c677117f221a2697ece",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_live_reading_smoke.py": {
+      "git_blob": "e72c1c07988a90b61575aa976f2b259fddfb9a66",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_media_overlay_smoke.py": {
+      "git_blob": "3346863a11b1a2e0ebcef187021067892992fe44",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_playback_controls_smoke.py": {
+      "git_blob": "d60cad8598970fc898777588ee4553d240caf50d",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_media_conversion_smoke.py": {
+      "git_blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_spellcheck_smoke.py": {
+      "git_blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/native_trust_status_smoke.py": {
+      "git_blob": "f35d456fed35d42a7c1aa1cf98b81c911d72d8b4",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_reader_appearance_smoke.py": {
+      "git_blob": "abde070d4deee599f775cf8760de66fb17242056",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_speech_preparation_smoke.py": {
+      "git_blob": "d90873b757a5c725a50c61841c27c0263ec5e44f",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_incremental_backup_smoke.py": {
+      "git_blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_progress_smoke.py": {
+      "git_blob": "3c232864ecec69e6777b0e746527c7a410b1d672",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_transcription_smoke.py": {
+      "git_blob": "72cde36a2949dc1a3ad4b01c88693beca51f4d83",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_legacy_transcription_smoke.py": {
+      "git_blob": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_audio_smoke.py": {
+      "git_blob": "8e8756758341c3e01a8542fcbdf5535606a9411a",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_portable_sync_native.py": {
+      "git_blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_advanced_search_native.py": {
+      "git_blob": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_search_pages_native.py": {
+      "git_blob": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/tests/ui/probe_streamed_import_native.py": {
+      "git_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_v3_reading_smoke.py": {
+      "git_blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/windows_ocr_languages_smoke.py": {
+      "git_blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/scripts/installed_sync_probe.py": {
+      "git_blob": "e2c4a6650a32719e63afd5e1e1f4e63089afca0d",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/packaging/install_windows.py": {
+      "git_blob": "fad5059a254eb510be6ee9173a1881027d456656",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/packaging/setup_local_native.py": {
+      "git_blob": "4eff72214a8cefe23efcf815b04dbdc6bab7f369",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/src/carr_library/audio/capture_process.py": {
+      "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/src/carr_library/audio/cleanup.py": {
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/src/carr_library/audio/playback.py": {
+      "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "byte_equal_to_0ed": true
+    },
+    "carr-library/pyproject.toml": {
+      "git_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "byte_equal_to_0ed": true
+    }
+  },
+  "conclusion": {
+    "proven_current_inner_command": "UNKNOWN",
+    "proven_stall_cause": "UNKNOWN",
+    "source_justified_patch": "NONE_FROM_THIS_REVIEW",
+    "next_evidence": "Use the original terminal job log and the latest preceding command/probe marker or named ci-results output to select the actual phase. Do not infer current phase from elapsed time."
+  },
+  "limits": {
+    "running_logs_read": false,
+    "new_tests_or_native_execution": false,
+    "workflow_or_source_changes": false,
+    "deadline_or_guard_changes": false,
+    "refs_or_dispatch": false,
+    "review_extent": "One workflow run block and invoked helper timeout/cleanup boundaries, not an audit of every installed test body."
+  }
+}
