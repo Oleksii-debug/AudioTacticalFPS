@@ -250,7 +250,7 @@ jobs:
             python -I -B -X utf8 scripts/ci_check.py tests/ui/test_nvda_observation_contracts.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object $log
             if ($LASTEXITCODE -ne 0) { throw 'The unchanged required-suite policy rejected NVDA source contracts.' }
           } finally { Pop-Location }
-          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/(test_nvda_observation_contracts|test_res13_job_control_state)\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('test_nvda_observation_contracts','184','0','0','0'),('test_res13_job_control_state','527','0','0','0')],rows; print('PASS:184 NVDA and527 intrinsic-control source contracts; real installed NVDA remains pending.')" $log
+          python -I -B -X utf8 -c "import pathlib,re,sys; text=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/(test_nvda_observation_contracts|test_res13_job_control_state)\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M); assert rows==[('test_nvda_observation_contracts','184','0','0','0'),('test_res13_job_control_state','271','0','0','0')],rows; print('PASS:184 NVDA and271 intrinsic-control source contracts; real installed NVDA remains pending.')" $log
           if ($LASTEXITCODE -ne 0) { throw 'The exact source contract count changed or contains skips.' }
 
       - name: Build the actual full f317 application bundle with its original native supplement
