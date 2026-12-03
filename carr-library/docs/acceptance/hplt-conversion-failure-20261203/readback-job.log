@@ -1,0 +1,191 @@
+﻿2026-12-03T13:30:58.3326861Z Current runner version: '2.338.2'
+2026-12-03T13:30:58.3364780Z ##[group]Runner Image Provisioner
+2026-12-03T13:30:58.3366135Z Hosted Compute Agent
+2026-12-03T13:30:58.3367073Z Version: 20261111.635
+2026-12-03T13:30:58.3368117Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T13:30:58.3369455Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T13:30:58.3370554Z Worker ID: {a6ce96a4-d0c1-454c-9f3d-e5aaa27426ab}
+2026-12-03T13:30:58.3371748Z Region: centralus
+2026-12-03T13:30:58.3372841Z Cloud: Azure
+2026-12-03T13:30:58.3373761Z ##[endgroup]
+2026-12-03T13:30:58.3376138Z ##[group]Operating System
+2026-12-03T13:30:58.3377148Z Ubuntu
+2026-12-03T13:30:58.3378171Z 24.04.5
+2026-12-03T13:30:58.3379213Z LTS
+2026-12-03T13:30:58.3380217Z ##[endgroup]
+2026-12-03T13:30:58.3381788Z ##[group]Runner Image
+2026-12-03T13:30:58.3383527Z Image: ubuntu-24.04
+2026-12-03T13:30:58.3384512Z Version: 20261129.29.1
+2026-12-03T13:30:58.3386691Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T13:30:58.3389611Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T13:30:58.3391446Z ##[endgroup]
+2026-12-03T13:30:58.3394791Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T13:30:58.3397769Z Actions: read
+2026-12-03T13:30:58.3399088Z Contents: read
+2026-12-03T13:30:58.3400251Z Metadata: read
+2026-12-03T13:30:58.3401182Z ##[endgroup]
+2026-12-03T13:30:58.3404505Z Secret source: Actions
+2026-12-03T13:30:58.3406062Z Cache mode: write
+2026-12-03T13:30:58.3407982Z Prepare workflow directory
+2026-12-03T13:30:58.3795110Z Prepare all required actions
+2026-12-03T13:30:58.3975100Z Complete job name: readback
+2026-12-03T13:30:58.5276484Z ##[group]Run python3 - <<'PY'
+2026-12-03T13:30:58.5277712Z [36;1mpython3 - <<'PY'[0m
+2026-12-03T13:30:58.5278652Z [36;1mfrom hashlib import sha256[0m
+2026-12-03T13:30:58.5279382Z [36;1mfrom io import BytesIO[0m
+2026-12-03T13:30:58.5280052Z [36;1mimport json, os, re, stat[0m
+2026-12-03T13:30:58.5280886Z [36;1mfrom pathlib import PurePosixPath[0m
+2026-12-03T13:30:58.5281737Z [36;1mfrom urllib.error import HTTPError[0m
+2026-12-03T13:30:58.5282765Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-03T13:30:58.5283799Z [36;1mfrom urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler[0m
+2026-12-03T13:30:58.5284968Z [36;1mfrom zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED[0m
+2026-12-03T13:30:58.5285783Z [36;1m[0m
+2026-12-03T13:30:58.5286368Z [36;1mARTIFACT = 15721477189[0m
+2026-12-03T13:30:58.5287117Z [36;1mRUN = 47107993903[0m
+2026-12-03T13:30:58.5287859Z [36;1mSOURCE = 'dd4ec4e9dde3db27dff61e92b9b18077c776206f'[0m
+2026-12-03T13:30:58.5288933Z [36;1mPRODUCT = '272a99082b3487ef4a8724b039acf0cc98dbda85'[0m
+2026-12-03T13:30:58.5289771Z [36;1mEXPECTED_BYTES = 22361[0m
+2026-12-03T13:30:58.5290805Z [36;1mEXPECTED_SHA256 = '0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134'[0m
+2026-12-03T13:30:58.5294315Z [36;1mAPI = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/' + str(ARTIFACT)[0m
+2026-12-03T13:30:58.5296575Z [36;1mTEXT_NAMES = {'conversion.stderr.log', 'conversion.stdout.log',[0m
+2026-12-03T13:30:58.5298397Z [36;1m              'conversion.process.json', 'qualification.json', 'invocation.json'}[0m
+2026-12-03T13:30:58.5300296Z [36;1mMAX_FILES, MAX_FILE, MAX_TOTAL, MAX_OUTPUT = 32, 1048576, 8388608, 262144[0m
+2026-12-03T13:30:58.5301186Z [36;1m[0m
+2026-12-03T13:30:58.5301809Z [36;1mdef require(condition, message):[0m
+2026-12-03T13:30:58.5302794Z [36;1m    if not condition:[0m
+2026-12-03T13:30:58.5303619Z [36;1m        raise RuntimeError(message)[0m
+2026-12-03T13:30:58.5304373Z [36;1m[0m
+2026-12-03T13:30:58.5305070Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-03T13:30:58.5306066Z [36;1m    def redirect_request(self, request, fp, code, message, headers, newurl):[0m
+2026-12-03T13:30:58.5307014Z [36;1m        return None[0m
+2026-12-03T13:30:58.5307641Z [36;1m[0m
+2026-12-03T13:30:58.5308687Z [36;1mopener = build_opener(ProxyHandler({}), NoRedirect())[0m
+2026-12-03T13:30:58.5309681Z [36;1mheaders = {'Accept': 'application/vnd.github+json',[0m
+2026-12-03T13:30:58.5310688Z [36;1m           'Authorization': 'Bearer ' + os.environ['ARTIFACT_READ_TOKEN'],[0m
+2026-12-03T13:30:58.5311673Z [36;1m           'X-GitHub-Api-Version': '2022-11-28',[0m
+2026-12-03T13:30:58.5312773Z [36;1m           'User-Agent': 'Resonance-owned-public-artifact-readback'}[0m
+2026-12-03T13:30:58.5313772Z [36;1m[0m
+2026-12-03T13:30:58.5314626Z [36;1mwith opener.open(Request(API, headers=headers), timeout=30) as response:[0m
+2026-12-03T13:30:58.5315792Z [36;1m    require(response.status == 200, 'Artifact metadata was not returned.')[0m
+2026-12-03T13:30:58.5316782Z [36;1m    metadata_raw = response.read(65537)[0m
+2026-12-03T13:30:58.5317790Z [36;1mrequire(len(metadata_raw) <= 65536, 'Artifact metadata exceeds its bound.')[0m
+2026-12-03T13:30:58.5318711Z [36;1mmetadata = json.loads(metadata_raw)[0m
+2026-12-03T13:30:58.5319972Z [36;1mrequire(metadata['id'] == ARTIFACT and metadata['name'] == 'res09-hplt-runtime-dd4ec4e9dde3db27dff61e92b9b18077c776206f'[0m
+2026-12-03T13:30:58.5321357Z [36;1m        and metadata['size_in_bytes'] == EXPECTED_BYTES and metadata['expired'] is False[0m
+2026-12-03T13:30:58.5322504Z [36;1m        and metadata['digest'] == 'sha256:' + EXPECTED_SHA256[0m
+2026-12-03T13:30:58.5323768Z [36;1m        and metadata['workflow_run']['id'] == RUN[0m
+2026-12-03T13:30:58.5324618Z [36;1m        and metadata['workflow_run']['head_sha'] == SOURCE,[0m
+2026-12-03T13:30:58.5418883Z [36;1m        'Artifact identity differs from the reviewed failed run.')[0m
+2026-12-03T13:30:58.5420568Z [36;1m[0m
+2026-12-03T13:30:58.5421238Z [36;1mtry:[0m
+2026-12-03T13:30:58.5422280Z [36;1m    opener.open(Request(API + '/zip', headers=headers), timeout=30)[0m
+2026-12-03T13:30:58.5423807Z [36;1mexcept HTTPError as redirect:[0m
+2026-12-03T13:30:58.5425340Z [36;1m    require(redirect.code == 302, 'Artifact endpoint did not return its documented redirect.')[0m
+2026-12-03T13:30:58.5427039Z [36;1m    location = redirect.headers.get('Location', '')[0m
+2026-12-03T13:30:58.5428148Z [36;1m    redirect.close()[0m
+2026-12-03T13:30:58.5428958Z [36;1melse:[0m
+2026-12-03T13:30:58.5430215Z [36;1m    raise RuntimeError('Artifact download must use the documented redirect response.')[0m
+2026-12-03T13:30:58.5431675Z [36;1m[0m
+2026-12-03T13:30:58.5432966Z [36;1m# The repository token is never attached to an object-storage request.[0m
+2026-12-03T13:30:58.5434359Z [36;1mraw = None[0m
+2026-12-03T13:30:58.5435133Z [36;1mfor hop in range(3):[0m
+2026-12-03T13:30:58.5436021Z [36;1m    url = urlsplit(location)[0m
+2026-12-03T13:30:58.5437001Z [36;1m    host = (url.hostname or '').lower()[0m
+2026-12-03T13:30:58.5438387Z [36;1m    require(url.scheme == 'https' and not url.username and not url.password[0m
+2026-12-03T13:30:58.5439838Z [36;1m            and url.port in (None, 443) and not url.fragment[0m
+2026-12-03T13:30:58.5441214Z [36;1m            and (host.endswith('.blob.core.windows.net')[0m
+2026-12-03T13:30:58.5442564Z [36;1m                 or host.endswith('.actions.githubusercontent.com')),[0m
+2026-12-03T13:30:58.5444493Z [36;1m            'Artifact redirect is outside the fixed GitHub artifact-storage hosts.')[0m
+2026-12-03T13:30:58.5445914Z [36;1m    try:[0m
+2026-12-03T13:30:58.5447141Z [36;1m        with opener.open(Request(location, headers={'User-Agent': headers['User-Agent'],[0m
+2026-12-03T13:30:58.5448965Z [36;1m                                                     'Accept-Encoding': 'identity'}), timeout=30) as response:[0m
+2026-12-03T13:30:58.5450420Z [36;1m            require(response.status == 200, 'Artifact storage did not return its bytes.')[0m
+2026-12-03T13:30:58.5451416Z [36;1m            length = response.headers.get('Content-Length')[0m
+2026-12-03T13:30:58.5452408Z [36;1m            require(length is None or length == str(EXPECTED_BYTES), 'Archive length header differs.')[0m
+2026-12-03T13:30:58.5454622Z [36;1m            require(response.headers.get('Content-Encoding', 'identity') == 'identity',[0m
+2026-12-03T13:30:58.5455612Z [36;1m                    'Archive storage used an unexpected content encoding.')[0m
+2026-12-03T13:30:58.5456582Z [36;1m            raw = response.read(EXPECTED_BYTES + 1)[0m
+2026-12-03T13:30:58.5457457Z [36;1m        break[0m
+2026-12-03T13:30:58.5458166Z [36;1m    except HTTPError as redirect:[0m
+2026-12-03T13:30:58.5459013Z [36;1m        require(redirect.code in (301, 302, 303, 307, 308),[0m
+2026-12-03T13:30:58.5460343Z [36;1m                'Artifact storage download failed.')[0m
+2026-12-03T13:30:58.5461664Z [36;1m        location = redirect.headers.get('Location', '')[0m
+2026-12-03T13:30:58.5463079Z [36;1m        redirect.close()[0m
+2026-12-03T13:30:58.5464767Z [36;1mrequire(raw is not None and len(raw) == EXPECTED_BYTES and sha256(raw).hexdigest() == EXPECTED_SHA256,[0m
+2026-12-03T13:30:58.5466894Z [36;1m        'Downloaded archive differs from its exact expected size or digest.')[0m
+2026-12-03T13:30:58.5468655Z [36;1mprint('ARTIFACT_VERIFIED ' + json.dumps(dict([0m
+2026-12-03T13:30:58.5470603Z [36;1m    schema='res09-hplt-public-artifact-readback/1', readback_source=os.environ['READBACK_SOURCE_SHA'],[0m
+2026-12-03T13:30:58.5473198Z [36;1m    original_run=RUN, original_head=SOURCE, product_source=PRODUCT, artifact=ARTIFACT,[0m
+2026-12-03T13:30:58.5475133Z [36;1m    bytes=len(raw), sha256=EXPECTED_SHA256, original_result='FAIL_PRESERVED',[0m
+2026-12-03T13:30:58.5477141Z [36;1m    new_inference='NOT_RUN', linguistic_quality='NOT_REVIEWED'), sort_keys=True), flush=True)[0m
+2026-12-03T13:30:58.5479014Z [36;1m[0m
+2026-12-03T13:30:58.5479924Z [36;1mwith ZipFile(BytesIO(raw)) as archive:[0m
+2026-12-03T13:30:58.5481123Z [36;1m    entries = archive.infolist()[0m
+2026-12-03T13:30:58.5482781Z [36;1m    require(0 < len(entries) <= MAX_FILES, 'Archive member count exceeds its bound.')[0m
+2026-12-03T13:30:58.5484831Z [36;1m    require(sum(item.file_size for item in entries) <= MAX_TOTAL, 'Archive expands beyond its total bound.')[0m
+2026-12-03T13:30:58.5486226Z [36;1m    names, selected, selected_bytes = set(), [], 0[0m
+2026-12-03T13:30:58.5487326Z [36;1m    for info in entries:[0m
+2026-12-03T13:30:58.5488036Z [36;1m        name = info.filename[0m
+2026-12-03T13:30:58.5488668Z [36;1m        path = PurePosixPath(name)[0m
+2026-12-03T13:30:58.5490103Z [36;1m        require(len(name) <= 192 and not path.is_absolute() and len(path.parts) <= 6[0m
+2026-12-03T13:30:58.5491973Z [36;1m                and all(part not in ('.', '..') and re.fullmatch(r'[A-Za-z0-9_.-]{1,96}', part)[0m
+2026-12-03T13:30:58.5493776Z [36;1m                        for part in path.parts)[0m
+2026-12-03T13:30:58.5495298Z [36;1m                and '\\' not in name and ':' not in name and name.casefold() not in names,[0m
+2026-12-03T13:30:58.5497004Z [36;1m                'Archive contains a duplicate or unsafe member path.')[0m
+2026-12-03T13:30:58.5498101Z [36;1m        names.add(name.casefold())[0m
+2026-12-03T13:30:58.5498741Z [36;1m        mode = info.external_attr >> 16[0m
+2026-12-03T13:30:58.5499654Z [36;1m        require(not stat.S_ISLNK(mode) and stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-03T13:30:58.5501237Z [36;1m                and not info.flag_bits & 1 and info.compress_type in (ZIP_STORED, ZIP_DEFLATED)[0m
+2026-12-03T13:30:58.5502554Z [36;1m                and 0 <= info.file_size <= MAX_FILE, 'Unsupported archive member.')[0m
+2026-12-03T13:30:58.5503758Z [36;1m        wanted = not info.is_dir() and path.name in TEXT_NAMES[0m
+2026-12-03T13:30:58.5504717Z [36;1m        print('ARTIFACT_MEMBER ' + json.dumps(dict(path=name, bytes=info.file_size,[0m
+2026-12-03T13:30:58.5506099Z [36;1m                                                  selected=bool(wanted)), sort_keys=True), flush=True)[0m
+2026-12-03T13:30:58.5507520Z [36;1m        if wanted:[0m
+2026-12-03T13:30:58.5508576Z [36;1m            selected_bytes += info.file_size[0m
+2026-12-03T13:30:58.5510559Z [36;1m            require(selected_bytes <= MAX_OUTPUT, 'Selected text exceeds its output bound.')[0m
+2026-12-03T13:30:58.5512173Z [36;1m            payload = archive.read(info)[0m
+2026-12-03T13:30:58.5513825Z [36;1m            require(len(payload) == info.file_size, 'Member length changed.')[0m
+2026-12-03T13:30:58.5514946Z [36;1m            text = payload.decode('utf-8', errors='strict')[0m
+2026-12-03T13:30:58.5515702Z [36;1m            selected.append((name, payload, text))[0m
+2026-12-03T13:30:58.5516642Z [36;1m    required = {'conversion.stderr.log', 'conversion.process.json', 'qualification.json'}[0m
+2026-12-03T13:30:58.5517761Z [36;1m    require(required <= {PurePosixPath(name).name for name, _, _ in selected},[0m
+2026-12-03T13:30:58.5518740Z [36;1m            'The failed probe traceback or primary evidence is missing.')[0m
+2026-12-03T13:30:58.5519560Z [36;1m    for name, payload, text in selected:[0m
+2026-12-03T13:30:58.5520361Z [36;1m        # JSON escaping prevents evidence newlines or model text becoming[0m
+2026-12-03T13:30:58.5521285Z [36;1m        # workflow commands; no source file is imported or executed.[0m
+2026-12-03T13:30:58.5522245Z [36;1m        print('ARTIFACT_TEXT ' + json.dumps(dict(path=name, bytes=len(payload),[0m
+2026-12-03T13:30:58.5523507Z [36;1m            sha256=sha256(payload).hexdigest(), text=text), ensure_ascii=True,[0m
+2026-12-03T13:30:58.5524322Z [36;1m            sort_keys=True), flush=True)[0m
+2026-12-03T13:30:58.5525207Z [36;1mprint('READBACK_COMPLETE original_failure=preserved inference=NOT_RUN', flush=True)[0m
+2026-12-03T13:30:58.5526060Z [36;1mPY[0m
+2026-12-03T13:30:58.6370309Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T13:30:58.6371581Z env:
+2026-12-03T13:30:58.6376506Z   ARTIFACT_READ_TOKEN: ***
+2026-12-03T13:30:58.6377211Z   READBACK_SOURCE_SHA: e8399f6d9bd7bbeb546ad3544c92479c60ca1b20
+2026-12-03T13:30:58.6377909Z   PYTHONUNBUFFERED: 1
+2026-12-03T13:30:58.6378414Z   PYTHONUTF8: 1
+2026-12-03T13:30:58.6378861Z ##[endgroup]
+2026-12-03T13:30:59.9542008Z ARTIFACT_VERIFIED {"artifact": 15721477189, "bytes": 22361, "linguistic_quality": "NOT_REVIEWED", "new_inference": "NOT_RUN", "original_head": "dd4ec4e9dde3db27dff61e92b9b18077c776206f", "original_result": "FAIL_PRESERVED", "original_run": 47107993903, "product_source": "272a99082b3487ef4a8724b039acf0cc98dbda85", "readback_source": "e8399f6d9bd7bbeb546ad3544c92479c60ca1b20", "schema": "res09-hplt-public-artifact-readback/1", "sha256": "0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134"}
+2026-12-03T13:30:59.9545853Z ARTIFACT_MEMBER {"bytes": 0, "path": "actual-runtime/original/conversion.stdout.log", "selected": true}
+2026-12-03T13:30:59.9547059Z ARTIFACT_MEMBER {"bytes": 1231, "path": "actual-runtime/original/conversion.process.json", "selected": true}
+2026-12-03T13:30:59.9548213Z ARTIFACT_MEMBER {"bytes": 1266, "path": "actual-runtime/original/invocation.json", "selected": true}
+2026-12-03T13:30:59.9549477Z ARTIFACT_MEMBER {"bytes": 2041, "path": "actual-runtime/original/conversion.stderr.log", "selected": true}
+2026-12-03T13:30:59.9550655Z ARTIFACT_MEMBER {"bytes": 5537, "path": "actual-runtime/original/qualification.json", "selected": true}
+2026-12-03T13:30:59.9551772Z ARTIFACT_MEMBER {"bytes": 8735, "path": "actual-runtime/runtime-control.json", "selected": false}
+2026-12-03T13:30:59.9553061Z ARTIFACT_MEMBER {"bytes": 168, "path": "base-runtime.json", "selected": false}
+2026-12-03T13:30:59.9553950Z ARTIFACT_MEMBER {"bytes": 9404, "path": "actual-runtime.log", "selected": false}
+2026-12-03T13:30:59.9555118Z ARTIFACT_MEMBER {"bytes": 1151, "path": "contracts/source-contracts.process.json", "selected": false}
+2026-12-03T13:30:59.9556328Z ARTIFACT_MEMBER {"bytes": 11653, "path": "contracts/source-contracts.stdout.log", "selected": false}
+2026-12-03T13:30:59.9557511Z ARTIFACT_MEMBER {"bytes": 14790, "path": "contracts/source-qualification.json", "selected": false}
+2026-12-03T13:30:59.9558705Z ARTIFACT_MEMBER {"bytes": 0, "path": "contracts/source-contracts.stderr.log", "selected": false}
+2026-12-03T13:30:59.9560158Z ARTIFACT_MEMBER {"bytes": 3265, "path": "control-contracts.log", "selected": false}
+2026-12-03T13:30:59.9561239Z ARTIFACT_MEMBER {"bytes": 1423, "path": "dependencies.json", "selected": false}
+2026-12-03T13:30:59.9562242Z ARTIFACT_MEMBER {"bytes": 11778, "path": "source.log", "selected": false}
+2026-12-03T13:30:59.9563479Z ARTIFACT_MEMBER {"bytes": 864, "path": "windows-runtime-acquisition.json", "selected": false}
+2026-12-03T13:30:59.9565241Z ARTIFACT_TEXT {"bytes": 0, "path": "actual-runtime/original/conversion.stdout.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}
+2026-12-03T13:30:59.9574972Z ARTIFACT_TEXT {"bytes": 1231, "path": "actual-runtime/original/conversion.process.json", "sha256": "59d13549c951b9ff0334e9b98c8413b65debae8196fe3637d68376d174d18d41", "text": "{\r\n  \"command\": [\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-runtime-python\\\\environment\\\\Scripts\\\\python.exe\",\r\n    \"-I\",\r\n    \"-B\",\r\n    \"-X\",\r\n    \"utf8\",\r\n    \"-c\",\r\n    \"import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')\",\r\n    \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\",\r\n    \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\scripts\\\\res09_hplt_worker.py\",\r\n    \"convert\",\r\n    \"--assets\",\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-owned-model-work\\\\assets\",\r\n    \"--conversion\",\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-owned-model-work\\\\converted\",\r\n    \"--lock\",\r\n    \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\\\\carr-library\\\\packaging\\\\hplt-qualification\\\\source-lock.json\"\r\n  ],\r\n  \"pid\": 4652,\r\n  \"returncode\": 1,\r\n  \"seconds\": 1.6399999999998727,\r\n  \"owned_family_settled\": true,\r\n  \"stdout\": {\r\n    \"bytes\": 0,\r\n    \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\r\n  },\r\n  \"stderr\": {\r\n    \"bytes\": 2041,\r\n    \"sha256\": \"ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4\"\r\n  }\r\n}\r\n"}
+2026-12-03T13:30:59.9592268Z ARTIFACT_TEXT {"bytes": 1266, "path": "actual-runtime/original/invocation.json", "sha256": "40b929e46022254869844e4d9fc67da7dff8372e724c1a99df30a0762bbe697d", "text": "{\r\n  \"argv\": [\r\n    \"control/carr-library/scripts/qualify_res09_hplt_runtime.py\",\r\n    \"--product\",\r\n    \"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\product\",\r\n    \"--control-commit\",\r\n    \"dd4ec4e9dde3db27dff61e92b9b18077c776206f\",\r\n    \"--contracts\",\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-runtime-evidence\\\\contracts\",\r\n    \"--work\",\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-owned-model-work\",\r\n    \"--evidence\",\r\n    \"D:\\\\a\\\\_temp\\\\res09-hplt-runtime-evidence\\\\actual-runtime\",\r\n    \"--allow-public-models\",\r\n    \"--allow-loopback\"\r\n  ],\r\n  \"runtime_python\": \"D:\\\\a\\\\_temp\\\\res09-hplt-runtime-python\\\\environment\\\\Scripts\\\\python.exe\",\r\n  \"source\": {\r\n    \"commit\": \"272a99082b3487ef4a8724b039acf0cc98dbda85\",\r\n    \"tree\": \"38c4234264cd866e89f638db5a6137bdbd88509c\",\r\n    \"clean\": true,\r\n    \"application_installed\": false,\r\n    \"application_source_tree\": \"0b27803b2fce1f5b19f05d207a040ceb7c72d724\",\r\n    \"base_product\": \"d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb\"\r\n  },\r\n  \"source_lock_sha256\": \"71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf\",\r\n  \"model_license\": \"CC-BY-4.0\",\r\n  \"model_notice\": \"HPLT v2.0 + OPUS EN\u2194UK translation models. Conversion to CTranslate2 float32 is a modification; preserve this attribution and exact upstream revision links.\"\r\n}\r\n"}
+2026-12-03T13:30:59.9613736Z ARTIFACT_TEXT {"bytes": 2041, "path": "actual-runtime/original/conversion.stderr.log", "sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4", "text": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n  File \"<frozen runpy>\", line 291, in run_path\r\n  File \"<frozen runpy>\", line 98, in _run_module_code\r\n  File \"<frozen runpy>\", line 88, in _run_code\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_worker.py\", line 284, in <module>\r\n    raise SystemExit(main())\r\n                     ^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_worker.py\", line 272, in main\r\n    result = models.convert_pair(args.assets, args.conversion, lock)\r\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_models.py\", line 420, in convert_pair\r\n    inspected = {direction: inspect_checkpoint(raw_root / (direction + '.npz'), sp,\r\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_models.py\", line 420, in <dictcomp>\r\n    inspected = {direction: inspect_checkpoint(raw_root / (direction + '.npz'), sp,\r\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_models.py\", line 312, in inspect_checkpoint\r\n    headers = inspect_archive(path, cancelled=cancelled)\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_models.py\", line 204, in inspect_archive\r\n    rows[name] = array_header(stream, item.file_size, name)\r\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_hplt_models.py\", line 170, in array_header\r\n    raise ValueError('Only fixed numeric tensors and raw config bytes are allowed.')\r\nValueError: Only fixed numeric tensors and raw config bytes are allowed.\r\n"}
+2026-12-03T13:30:59.9661305Z ARTIFACT_TEXT {"bytes": 5537, "path": "actual-runtime/original/qualification.json", "sha256": "315dd4ea0bcd466340091f1daa51c17f399613d07c5eb27e93ceee4a20a234f3", "text": "{\r\n  \"schema\": \"res09-hplt-source-qualification/1\",\r\n  \"status\": \"FAIL\",\r\n  \"source\": {\r\n    \"commit\": \"272a99082b3487ef4a8724b039acf0cc98dbda85\",\r\n    \"tree\": \"38c4234264cd866e89f638db5a6137bdbd88509c\",\r\n    \"clean\": true,\r\n    \"application_installed\": false,\r\n    \"application_source_tree\": \"0b27803b2fce1f5b19f05d207a040ceb7c72d724\",\r\n    \"base_product\": \"d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb\"\r\n  },\r\n  \"family\": \"hplt-v2-opus-en-uk-ct2-float32-1\",\r\n  \"conversion\": \"NOT_RUN\",\r\n  \"application_path\": \"NOT_RUN\",\r\n  \"linguistic_quality\": \"NOT_REVIEWED\",\r\n  \"holdout_quality\": \"NOT_REVIEWED\",\r\n  \"native_windows\": \"NOT_RUN\",\r\n  \"installed_runtime\": \"NOT_RUN\",\r\n  \"error\": \"RuntimeError: Owned HPLT conversion failed with exit 1; raw logs retained.\",\r\n  \"loaded_product_origins\": {\r\n    \"carr_library.offline_policy\": {\r\n      \"path\": \"carr-library/src/carr_library/offline_policy.py\",\r\n      \"sha256\": \"0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0\"\r\n    },\r\n    \"carr_library\": {\r\n      \"path\": \"carr-library/src/carr_library/__init__.py\",\r\n      \"sha256\": \"dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25\"\r\n    },\r\n    \"carr_library.assistant.models\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/models.py\",\r\n      \"sha256\": \"60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40\"\r\n    },\r\n    \"carr_library.assistant.planner\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/planner.py\",\r\n      \"sha256\": \"e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94\"\r\n    },\r\n    \"carr_library.native_file_metadata\": {\r\n      \"path\": \"carr-library/src/carr_library/native_file_metadata.py\",\r\n      \"sha256\": \"0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e\"\r\n    },\r\n    \"carr_library.assistant.backup_receipt\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/backup_receipt.py\",\r\n      \"sha256\": \"d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336\"\r\n    },\r\n    \"carr_library.assistant.local_tools\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/local_tools.py\",\r\n      \"sha256\": \"5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d\"\r\n    },\r\n    \"carr_library.assistant.schedule_model\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/schedule_model.py\",\r\n      \"sha256\": \"f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e\"\r\n    },\r\n    \"carr_library.assistant.validation\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/validation.py\",\r\n      \"sha256\": \"64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004\"\r\n    },\r\n    \"carr_library.ingest\": {\r\n      \"namespace\": \"carr-library/src/carr_library/ingest\"\r\n    },\r\n    \"carr_library.ingest.writer_guard\": {\r\n      \"path\": \"carr-library/src/carr_library/ingest/writer_guard.py\",\r\n      \"sha256\": \"456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692\"\r\n    },\r\n    \"carr_library.audio\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/__init__.py\",\r\n      \"sha256\": \"1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f\"\r\n    },\r\n    \"carr_library.audio.paths\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/paths.py\",\r\n      \"sha256\": \"b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308\"\r\n    },\r\n    \"carr_library.audio.jobs\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/jobs.py\",\r\n      \"sha256\": \"c8369db261dd4cdd4ba868747e94e89e407d9e27609d6ddbf5edbde39ae3ffdb\"\r\n    },\r\n    \"carr_library.assistant.state\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/state.py\",\r\n      \"sha256\": \"55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec\"\r\n    },\r\n    \"carr_library.assistant.service\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/service.py\",\r\n      \"sha256\": \"396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14\"\r\n    },\r\n    \"carr_library.assistant\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/__init__.py\",\r\n      \"sha256\": \"acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f\"\r\n    },\r\n    \"carr_library.assistant.translation_qwen\": {\r\n      \"path\": \"carr-library/src/carr_library/assistant/translation_qwen.py\",\r\n      \"sha256\": \"c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce\"\r\n    },\r\n    \"carr_library.audio.capture_types\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/capture_types.py\",\r\n      \"sha256\": \"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb\"\r\n    },\r\n    \"carr_library.audio.capture_process\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/capture_process.py\",\r\n      \"sha256\": \"4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d\"\r\n    },\r\n    \"carr_library.audio.model_manifest\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/model_manifest.py\",\r\n      \"sha256\": \"09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17\"\r\n    },\r\n    \"carr_library.file_publication\": {\r\n      \"path\": \"carr-library/src/carr_library/file_publication.py\",\r\n      \"sha256\": \"c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3\"\r\n    },\r\n    \"carr_library.installation_lease\": {\r\n      \"path\": \"carr-library/src/carr_library/installation_lease.py\",\r\n      \"sha256\": \"fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a\"\r\n    },\r\n    \"carr_library.audio.windows_job\": {\r\n      \"path\": \"carr-library/src/carr_library/audio/windows_job.py\",\r\n      \"sha256\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\"\r\n    }\r\n  }\r\n}\r\n"}
+2026-12-03T13:30:59.9685754Z READBACK_COMPLETE original_failure=preserved inference=NOT_RUN
+2026-12-03T13:30:59.9831229Z Cleaning up orphan processes

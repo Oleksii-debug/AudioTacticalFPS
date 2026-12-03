@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_worker.py", line 284, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_worker.py", line 272, in main
+    result = models.convert_pair(args.assets, args.conversion, lock)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_models.py", line 420, in convert_pair
+    inspected = {direction: inspect_checkpoint(raw_root / (direction + '.npz'), sp,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_models.py", line 420, in <dictcomp>
+    inspected = {direction: inspect_checkpoint(raw_root / (direction + '.npz'), sp,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_models.py", line 312, in inspect_checkpoint
+    headers = inspect_archive(path, cancelled=cancelled)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_models.py", line 204, in inspect_archive
+    rows[name] = array_header(stream, item.file_size, name)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hplt_models.py", line 170, in array_header
+    raise ValueError('Only fixed numeric tensors and raw config bytes are allowed.')
+ValueError: Only fixed numeric tensors and raw config bytes are allowed.

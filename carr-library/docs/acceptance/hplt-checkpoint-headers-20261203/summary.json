@@ -1,0 +1,56 @@
+{
+  "schema": "resonance.hplt-config-header-fix/1",
+  "source_product": "272a99082b3487ef4a8724b039acf0cc98dbda85",
+  "readback_source": "8f3ccd55f2b48f5c48263f1146ac6023c5a12b5e",
+  "run": 47117934703,
+  "job": 144293888077,
+  "result": "READBACK_PASS",
+  "original_failure_run": 47107993903,
+  "conversion": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "whole_checkpoints_rehashed": false,
+  "actual": [
+    {
+      "direction": "en-uk",
+      "range_bytes": 66987,
+      "directory_sha256": "8395401025c8d890b108e6fb2fcb90a9856fc499104d3b95e5335984b177fbd6",
+      "arrays": 255,
+      "config_header": {
+        "descr": "<i1",
+        "fortran_order": false,
+        "shape": [
+          1298
+        ]
+      },
+      "config_npy_sha256": "96f7733c18aeb4d71954d1f4e20e65c574bb5806f89c7df7a15fde4f8dd99de0",
+      "config_body_bytes": 1298,
+      "first_nul": 1297,
+      "suffix_after_first_nul_is_all_zero": true
+    },
+    {
+      "direction": "uk-en",
+      "range_bytes": 66987,
+      "directory_sha256": "c6d5b6c296f94da645956f6f0203d3eb742007830c86d0922cc0142f91af2b54",
+      "arrays": 255,
+      "config_header": {
+        "descr": "<i1",
+        "fortran_order": false,
+        "shape": [
+          1298
+        ]
+      },
+      "config_npy_sha256": "96f7733c18aeb4d71954d1f4e20e65c574bb5806f89c7df7a15fde4f8dd99de0",
+      "config_body_bytes": 1298,
+      "first_nul": 1297,
+      "suffix_after_first_nul_is_all_zero": true
+    }
+  ],
+  "correction": {
+    "models_before": "9041d1007a62630e0d6c410e9033195c15eaa8dc",
+    "models_after": "ca93b78385d4a4c6bd4d54a8ba2de9a182ff8761",
+    "tests_before": "bf349712bb7bfa1a0c4b3967e91c13b5f613e150",
+    "tests_after": "b9473c504c8f484550e6054d016babace6d11c5a",
+    "source_change": "Canonicalize only signed 1-byte config descriptors <i1/>i1 to |i1; preserve raw bytes and every prior dtype, shape, size, pickle, YAML, NUL and architecture guard.",
+    "source_execution": "NOT_RUN"
+  }
+}

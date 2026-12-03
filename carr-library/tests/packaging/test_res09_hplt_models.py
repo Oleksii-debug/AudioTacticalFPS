@@ -71,6 +71,45 @@ class HpltModelContracts(unittest.TestCase):
             self.assertEqual(result['arrays'], 2)
             self.assertEqual(result['special_ids'], {'eos': 0, 'unknown': 1, 'bos': 2})
 
+    def test_marian_config_byte_order_aliases_use_real_numpy_without_casting(self):
+        import numpy as np
+        import yaml
+        raw_config = yaml.safe_dump(config()).encode('utf-8') + b'\0'
+        with TemporaryDirectory() as temporary:
+            for descriptor in ('<i1', '>i1', '|i1'):
+                with self.subTest(descriptor=descriptor):
+                    path = Path(temporary) / ('config-' + str(ord(descriptor[0])) + '.npz')
+                    with zipfile.ZipFile(path, 'w') as archive:
+                        archive.writestr('special:model.yml.npy', npy_header(
+                            descr=descriptor, shape=(len(raw_config),), body=raw_config))
+                        archive.writestr('Wemb.npy', npy_header(
+                            shape=(4, 512), body=b'\0' * (4 * 512 * 4)))
+                    admitted = subject.inspect_archive(path)
+                    self.assertEqual(admitted['special:model.yml'],
+                        {'shape': (len(raw_config),), 'descr': '|i1', 'payload_bytes': len(raw_config)})
+                    with np.load(path, allow_pickle=False, max_header_size=subject.MAX_HEADER) as arrays:
+                        self.assertEqual(arrays['special:model.yml'].dtype.str, '|i1')
+                        self.assertEqual(arrays['special:model.yml'].tobytes(), raw_config)
+                    actual = subject.inspect_checkpoint(path, Vocabulary())
+                    self.assertEqual(actual['config'], config())
+                    self.assertEqual(actual['config_sha256'], subject.digest(raw_config))
+                    self.assertEqual(actual['arrays'], 2)
+
+    def test_config_alias_does_not_admit_other_dtypes_or_tensor_bytes(self):
+        bad = [
+            ('special:model.yml', '|O', (1,), b'\0' * 8),
+            ('special:model.yml', '<i2', (1,), b'\0' * 2),
+            ('special:model.yml', '<f4', (1,), b'\0' * 4),
+            ('special:model.yml', '|S1', (1,), b'\0'),
+            ('special:model.yml', '<U1', (1,), b'\0' * 4),
+            ('Wemb', '<i1', (4, 512), b'\0' * (4 * 512)),
+        ]
+        for name, descriptor, shape, body in bad:
+            with self.subTest(name=name, descriptor=descriptor):
+                raw = npy_header(descr=descriptor, shape=shape, body=body)
+                with self.assertRaisesRegex(ValueError, 'fixed numeric'):
+                    subject.array_header(io.BytesIO(raw), len(raw), name)
+
     def test_object_array_is_rejected_before_numpy_is_called(self):
         import numpy as np
         with TemporaryDirectory() as temporary:

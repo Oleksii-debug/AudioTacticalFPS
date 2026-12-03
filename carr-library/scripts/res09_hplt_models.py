@@ -163,6 +163,11 @@ def array_header(stream, file_size, name):
     if not 1 <= count <= MAX_TENSOR_ELEMENTS:
         raise ValueError('Tensor exceeds the element allowance.')
     descr = header['descr']
+    # Marian cnpy writes an endian marker even for signed one-byte config
+    # storage. NumPy canonicalizes both markers to '|i1'; no value is cast or
+    # byte-swapped. Tensor descriptors retain their separate exact whitelist.
+    if name == 'special:model.yml' and type(descr) is str:
+        descr = {'<i1': '|i1', '>i1': '|i1'}.get(descr, descr)
     # Object, string, structured, subarray and platform-dependent dtypes are
     # refused. The one config array is raw bytes, never a Python object.
     allowed = {'|u1': 1, '|i1': 1} if name == 'special:model.yml' else {'<f4': 4}
