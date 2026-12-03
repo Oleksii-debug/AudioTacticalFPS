@@ -77,3 +77,75 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
     monkeypatch.setattr(music,'_run',run)
     music._render_musicgen_chunk(out,frame_count=8000,sample_rate=8000,mood='calm',tempo=90,seed=17,gain=.5,ffmpeg=ffmpeg,manifest=profile,previous=None,cancelled=lambda:stopped)
     return out,calls
+
+
+class _CacheScanFinished(Exception):
+    """Stop before worker preparation: these tests exercise real file enumeration only."""
+
+
+class _CountedCacheInventory:
+    def __init__(self, names):
+        self.entries = tuple((name, 'a' * 64) for name in names)
+        self.iterations = 0
+
+    def __iter__(self):
+        self.iterations += 1
+        return iter(self.entries)
+
+
+def _scan_musicgen_cache(monkeypatch, tmp_path, count, *, cancelled=lambda: False,
+                         unlisted=False, missing=False):
+    cache = tmp_path / 'hf-cache'
+    if not missing:
+        cache.mkdir()
+        for number in range(count):
+            (cache / f'{number}.bin').write_bytes(b'fixture')
+        if unlisted:
+            (cache / 'unexpected.bin').write_bytes(b'unreviewed fixture')
+    inventory = _CountedCacheInventory(f'hf-cache/{number}.bin' for number in range(count))
+    manifest = SimpleNamespace(root=tmp_path, files=inventory,
+        settings={'source_revision': music.MUSICGEN_SOURCE, 'python': 'python.exe'},
+        asset=lambda name: tmp_path / name)
+    monkeypatch.setattr(music, '_binary', lambda path: path)
+    def stop_before_worker():
+        raise _CacheScanFinished
+    monkeypatch.setattr(music, 'offline_environment', stop_before_worker)
+    return inventory, lambda: music._render_musicgen_chunk(
+        tmp_path / 'out.wav', frame_count=8000, sample_rate=8000, mood='calm',
+        tempo=90, seed=17, gain=.5, ffmpeg='unused', manifest=manifest,
+        previous=None, cancelled=cancelled)
+
+
+@pytest.mark.parametrize('count', [0, 1, 2, 64, 512])
+def test_musicgen_cache_inventory_indexed_at_most_once(monkeypatch, tmp_path, count):
+    inventory, scan = _scan_musicgen_cache(monkeypatch, tmp_path, count)
+    with pytest.raises(_CacheScanFinished):
+        scan()
+    assert inventory.iterations <= 1
+    assert not (tmp_path / 'out.wav').exists()
+    assert not list(tmp_path.glob('.musicgen-*'))
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 4, 6])
+def test_musicgen_cache_scan_observes_cancellation(monkeypatch, tmp_path, stop_at):
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop_at
+    _, scan = _scan_musicgen_cache(monkeypatch, tmp_path, 4, cancelled=cancelled)
+    with pytest.raises(InterruptedError, match='Music generation cancelled'):
+        scan()
+    assert not (tmp_path / 'out.wav').exists()
+    assert not list(tmp_path.glob('.musicgen-*'))
+
+
+@pytest.mark.parametrize('case', ['unlisted', 'missing'])
+def test_musicgen_cache_scan_still_rejects_unreviewed_assets(monkeypatch, tmp_path, case):
+    _, scan = _scan_musicgen_cache(monkeypatch, tmp_path, 3,
+                                    unlisted=case == 'unlisted', missing=case == 'missing')
+    with pytest.raises(music.ModelManifestError, match='listed in the verified manifest' if case == 'unlisted'
+                       else 'Install the required local text-encoder cache'):
+        scan()
+    assert not (tmp_path / 'out.wav').exists()
+    assert not list(tmp_path.glob('.musicgen-*'))
