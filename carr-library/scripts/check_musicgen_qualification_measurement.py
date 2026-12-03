@@ -11,7 +11,7 @@ import wave
 
 from carr_library.audio import ffmpeg as dsp
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "musicgen_qualification.py"
+SCRIPT = Path(__file__).resolve().with_name("musicgen_qualification.py")
 SPEC = importlib.util.spec_from_file_location("musicgen_qualification", SCRIPT)
 qualification = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(qualification)

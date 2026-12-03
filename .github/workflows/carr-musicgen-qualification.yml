@@ -57,7 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH="$GITHUB_WORKSPACE/carr-library/src" python -B -m unittest discover -s carr-library/tests/audio -p test_musicgen_qualification_measurement.py -v
+          PYTHONPATH="$GITHUB_WORKSPACE/carr-library/src" python -B -m unittest discover -s carr-library/scripts -p check_musicgen_qualification_measurement.py -v
       - name: Prepare isolated physical CPython runtime and exact upstream source
         shell: bash
         run: |
