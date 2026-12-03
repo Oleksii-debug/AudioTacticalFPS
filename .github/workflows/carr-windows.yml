@@ -2061,6 +2061,70 @@ jobs:
           python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $archive --model-dir $model --model-manifest $modelManifest --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $launcherOutput --spellcheck-wheel $spellingWheel --source-commit $source --output $core
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require shipped Setup help to stop before installation
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $core = Join-Path $env:CARR_NATIVE_SETUP_WORK 'core'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $probe = @'
+          import hashlib, importlib.util, json, os, pathlib, subprocess, sys
+          core = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          commit = sys.argv[2]
+          evidence = pathlib.Path('ci-results').resolve(strict=True)
+          log_path = evidence / 'shipped-setup-help.log'
+          report_path = evidence / 'native-setup-help.json'
+          report = dict(schema=1, status='RUNNING', source_commit=commit,
+                        expected_exit_code=130, exit_code=None,
+                        application_environment_absent=False,
+                        sealed_payload_unchanged=False, file_inventory_unchanged=False)
+          try:
+              path = pathlib.Path('packaging/install_windows.py').resolve(strict=True)
+              spec = importlib.util.spec_from_file_location('setup_help_verifier', path)
+              verifier = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(verifier)
+              raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+              manifest = verifier._manifest(core, raw)
+              if manifest.get('source_commit') != commit:
+                  raise ValueError('Setup help must use the exact assembled source.')
+              verifier.verify(core, manifest_bytes=raw)
+              before = verifier._tree_files(core, core)
+              if os.path.lexists(core / '.venv'):
+                  raise ValueError('Setup help requires an uninstalled core.')
+              report.update(bundle_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                            command_sha256=manifest['files']['Setup.cmd'],
+                            helper_sha256=manifest['files']['tools/windows-prerequisite/setup_windows_prerequisite.py'])
+              command = [str(pathlib.Path(os.environ['SystemRoot']) / 'System32/cmd.exe'),
+                         '/d', '/c', '.\\Setup.cmd', '--help']
+              with log_path.open('xb') as output:
+                  result = subprocess.run(command, cwd=core, input=b'\r\n', stdout=output,
+                                          stderr=subprocess.STDOUT, timeout=90, check=False)
+              report['exit_code'] = result.returncode
+              if result.returncode != 130:
+                  raise RuntimeError('The shipped Setup help did not stop with exit130 before installation.')
+              if os.path.lexists(core / '.venv'):
+                  raise ValueError('Setup help created an application environment.')
+              if verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST) != raw:
+                  raise ValueError('Setup help changed the sealed manifest.')
+              verifier.verify(core, manifest_bytes=raw)
+              if verifier._tree_files(core, core) != before:
+                  raise ValueError('Setup help changed the bundle file inventory.')
+              report.update(status='PASS', application_environment_absent=True,
+                            sealed_payload_unchanged=True, file_inventory_unchanged=True)
+          except BaseException as error:
+              report.update(status='FAIL', error=type(error).__name__ + ': ' + str(error))
+              raise
+          finally:
+              if log_path.is_file():
+                  with log_path.open('rb') as stream:
+                      report['stdout_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
+                  report['stdout_bytes'] = log_path.stat().st_size
+              report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + '\n',
+                                     encoding='utf-8', newline='\n')
+              print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+          '@
+          $probe | python -I -B -X utf8 - $core $source 2>&1 | Tee-Object ci-results/shipped-setup-help-probe.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare with the shipped bootstrap before any application environment exists
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2218,6 +2282,20 @@ jobs:
                   'The local installation may add only its separately acquired native supplement.')
           core_digest = hashlib.sha256(raw).hexdigest()
           prepared_digest = hashlib.sha256(local_raw).hexdigest()
+          help_raw = (project / 'ci-results/native-setup-help.json').read_bytes()
+          setup_help = json.loads(help_raw)
+          require(setup_help.get('status') == 'PASS' and setup_help.get('source_commit') == commit
+                  and setup_help.get('bundle_manifest_sha256') == core_digest
+                  and setup_help.get('command_sha256') == original_files['Setup.cmd']
+                  and setup_help.get('helper_sha256') ==
+                      original_files['tools/windows-prerequisite/setup_windows_prerequisite.py']
+                  and setup_help.get('expected_exit_code') == setup_help.get('exit_code') == 130
+                  and all(setup_help.get(key) is True for key in (
+                      'application_environment_absent', 'sealed_payload_unchanged', 'file_inventory_unchanged')),
+                  'The exact shipped Setup help must stop before installation without changing its core.')
+          with (project / 'ci-results/shipped-setup-help.log').open('rb') as stream:
+              require(hashlib.file_digest(stream, 'sha256').hexdigest() == setup_help.get('stdout_sha256'),
+                      'The actual shipped Setup help output changed after observation.')
           qualification = json.loads((project / 'ci-results/native-preinstall-qualification.json').read_bytes())
           desktop = json.loads((project / 'ci-results/native-installed-desktop.json').read_bytes())
           native = json.loads((project / 'ci-results/native-installed-launcher.json').read_bytes())
@@ -2340,6 +2418,8 @@ jobs:
               first_party_wheel_sha256=proof['wheel_sha256'], third_party_dependencies=len(pins),
               transferred_files=len(original_files), local_native_files=len(extra),
               every_transferred_file_identical_in_tested_installation=True,
+              shipped_setup_help=setup_help,
+              shipped_setup_help_receipt_sha256=hashlib.sha256(help_raw).hexdigest(),
               local_native_preparation='PASS', offline_installation='PASS',
               native_dependencies='PASS', actual_ukrainian_desktop='PASS',
               actual_ukrainian_desktop_checks=len(desktop['checks']),
