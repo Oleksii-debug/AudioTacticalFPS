@@ -124,7 +124,7 @@ def show_omnivoice(studio, toolkit, recording, *, runtime_profile=None, language
     try:
         if picker.ShowModal() != wx.ID_OK or not _current(studio):
             return
-        destination = Path(picker.GetPath()).resolve() / filename_component(values['folder'])
+        destination = checked_directory(Path(picker.GetPath())) / filename_component(values['folder'])
         parent_identity = checked_directory(destination.parent).stat()
     finally:
         picker.Destroy()
