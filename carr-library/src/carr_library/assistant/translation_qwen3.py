@@ -223,8 +223,9 @@ def response(raw, *, operation, text='', source='auto', target='en'):
     def same_float(key):
         actual = settings.get(key)
         fixed = SAMPLING[key]
-        return (type(actual) in (int, float) and math.isfinite(actual)
-                and actual in (fixed, struct.unpack('<f', struct.pack('<f', fixed))[0]))
+        return (type(actual) in (int, float)
+                and actual in (fixed, struct.unpack('<f', struct.pack('<f', fixed))[0])
+                and math.isfinite(actual))
     if (any(type(item) is not int for item in counts)
             or not 0 < counts[0] <= MAX_PROMPT_TOKENS
             or not 0 < counts[1] <= MAX_OUTPUT_TOKENS or sum(counts) > CONTEXT_TOKENS

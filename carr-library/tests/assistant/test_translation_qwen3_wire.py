@@ -70,6 +70,10 @@ class Qwen3WireTests(unittest.TestCase):
             lambda r: r['generation_settings'].update(presence_penalty=0),
             lambda r: r['generation_settings'].update(repeat_last_n=-1),
         ]
+        mutations.extend(
+            (lambda r, key=key: r['generation_settings'].update({key: 10 ** 400}))
+            for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty',
+                        'presence_penalty', 'frequency_penalty'))
         for index, mutate in enumerate(mutations):
             value = completion('Keep QX-17.')
             mutate(value)
