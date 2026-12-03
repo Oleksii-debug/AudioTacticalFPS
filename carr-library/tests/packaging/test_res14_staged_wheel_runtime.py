@@ -26,11 +26,15 @@ def layout(tmp_path, monkeypatch):
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',
-                 'add_native_runtime.py', 'setup-dependencies.json'):
+                 'add_native_runtime.py', 'setup-dependencies.json', 'Setup.cmd',
+                 'SetupUkrainianVoices.cmd', 'setup_windows_prerequisites.py', 'setup_local_piper.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
-    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
+    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
+                 'WINDOWS_PREREQUISITES_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt', 'AUDIO_STUDIO_V3.md',
+                 'COMPLETE_BACKUP.md', 'MANAGED_PLAYBACK_QUEUE.md', 'LEGACY_PLAYBACK_QUEUE_MIGRATION.md',
+                 'SUPPLIED_TRANSCRIPTION_BACKUP.md'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
