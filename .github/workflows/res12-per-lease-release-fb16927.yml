@@ -1,0 +1,60 @@
+name: RES12 actual per-lease release negative control
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-per-lease-release-fb16927.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        candidate: [aec8b1d0457bcbc076f31a3a65feaabab680c469]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.candidate }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ${{ matrix.candidate }}
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Verify unchanged production files and exact diagnostic
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 7f38fb21d69d99f18b93d43ee4b0d92ae01ed3be
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_per_lease_release_race.py)" = 1806157bec613b6c1656f606d8fd29aebf0a404b
+      - name: Sequential reservation positive control
+        run: python -m pytest -ra -q tests/test_res12_per_lease_release_race.py -k repeated_reservations
+      - name: POSIX actual per-lease release negative control (three expected defects)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          status=0
+          python -m pytest -ra -q tests/test_res12_per_lease_release_race.py -k late_per_lease --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('negative.xml').getroot()
+          cases = root.findall('.//testcase')
+          assert len(cases) == 3, len(cases)
+          for case in cases:
+              failure = case.find('failure')
+              assert failure is not None, case.attrib
+              assert 'late replacement was deleted by lease release' in failure.attrib.get('message', ''), failure.attrib
+          print('NEGATIVE CONTROL CONFIRMED: all three real production release paths deleted the late replacement; no fix claimed.')
+          PY
