@@ -32,7 +32,7 @@ def dialog_fixture(project, tmp_path):
     dialog.dialog = object()
     dialog.fields = {key: Control('') for key in ('start', 'end', 'speakers', 'text', 'find')}
     dialog.cues, dialog.status = CueList(), Control('')
-    dialog.buttons = {key: Control() for key in ('apply', 'undo', 'redo', 'find', 'previous', 'next',
+    dialog.buttons = {key: Control() for key in ('apply', 'split', 'merge', 'undo', 'redo', 'find', 'previous', 'next',
         'save', 'copy', 'open', 'import', 'export', 'stop', 'close')}
     dialog.wx = SimpleNamespace(YES=1, NO=2, YES_NO=4, NO_DEFAULT=8, ICON_QUESTION=16,
                                MessageBox=Mock(return_value=1))
@@ -179,3 +179,60 @@ def test_large_cue_list_is_paged_and_selection_search_keep_global_identity(proje
     assert dialog.index == 1199 and dialog.page_start == 1000
     assert len(dialog.cues.items) == 200 and dialog.cues.GetSelection() == 199
     assert not dialog.buttons['next'].enabled
+
+
+def test_split_combines_pending_draft_into_one_undoable_change(project, tmp_path):
+    controller = ui.SubtitleController(project, private_root=tmp_path)
+    fields = dict(text='Новий 😀 текст.', start='00:00:00.200', end='00:00:01.400', speakers='Олена')
+    selected = controller.split(0, at='00:00:00.800', text_index=8, fields=fields)
+    assert selected == 1 and len(controller.undo_stack) == 1
+    assert controller.project['cues'][0]['text'] + controller.project['cues'][1]['text'] == fields['text']
+    assert controller.project['cues'][1]['speakers'] == ['Олена']
+    result = deepcopy(controller.project)
+    controller.undo()
+    assert controller.project == project
+    controller.redo()
+    assert controller.project == result
+
+
+def test_failed_split_does_not_apply_pending_draft_or_change_history(project, tmp_path):
+    controller = ui.SubtitleController(project, private_root=tmp_path)
+    fields = dict(text='New pending text.', start='00:00:00.200', end='00:00:01.400', speakers='Олена')
+    with pytest.raises(ValueError):
+        controller.split(0, at='00:00:01.500', text_index=4, fields=fields)
+    assert controller.project == project and not controller.undo_stack
+
+
+def test_merge_combines_pending_draft_once_and_undo_restores_both_cues(project, tmp_path):
+    controller = ui.SubtitleController(project, private_root=tmp_path)
+    controller.merge(0, fields=dict(text='Виправлено.', start='00:00:00.100',
+        end='00:00:01.500', speakers='Олена'))
+    assert controller.project['cues'][0]['text'] == 'Виправлено.\nHello world.'
+    assert len(controller.undo_stack) == 1
+    controller.undo()
+    assert controller.project == project
+
+
+def test_split_prompt_cancel_preserves_draft_and_native_unicode_prefix(project, tmp_path, monkeypatch):
+    from carr_library.ui.research_actions import NativeDialogs
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    field = dialog.fields['text']
+    field.SetValue('Новий 😀 текст.')
+    field.GetInsertionPoint = Mock(return_value=9)
+    field.GetRange = Mock(return_value='Новий 😀 ')
+    monkeypatch.setattr(NativeDialogs, 'text', Mock(return_value=None))
+    dialog.split()
+    field.GetRange.assert_called_once_with(0, 9)
+    assert dialog.controller.project == project and not dialog.controller.undo_stack
+    assert field.GetValue() == 'Новий 😀 текст.'
+
+
+def test_merge_last_cue_is_disabled_and_selected_draft_is_preserved(project, tmp_path):
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.index = len(project['cues']) - 1
+    dialog.refresh()
+    assert not dialog.buttons['merge'].enabled
+    dialog.fields['text'].SetValue('Last draft.')
+    dialog.merge()
+    assert dialog.controller.project == project and not dialog.controller.undo_stack
+    assert dialog.fields['text'].GetValue() == 'Last draft.'

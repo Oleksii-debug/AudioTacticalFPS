@@ -18,6 +18,12 @@ _UK = {
     'Subtitle editor status': 'Стан редактора субтитрів',
     'Edit a separate timed copy. Speaker labels are manual or imported. Save the project to continue later.': 'Редагуйте окрему копію з часовими мітками. Позначення мовців додаються вручну або імпортуються. Збережіть проєкт, щоб продовжити пізніше.',
     '&Apply cue': 'Застосувати зміни сегмента (&A)',
+    'Split cue &here...': 'Поділити сегмент у позиції курсора... (&H)',
+    'Mer&ge next cue': 'Об’єднати з наступним сегментом (&G)',
+    'Split subtitle cue': 'Поділ сегмента субтитрів',
+    'Time of the split, hours:minutes:seconds.milliseconds': 'Час поділу, години:хвилини:секунди.мілісекунди',
+    'Cue split. The second part is selected.': 'Сегмент поділено. Вибрано другу частину.',
+    'Merged with the next cue.': 'Об’єднано з наступним сегментом.',
     '&Undo': 'Скасувати зміну (&U)',
     '&Redo': 'Повторити зміну (&R)',
     '&Find next': 'Знайти далі (&F)',
@@ -92,6 +98,28 @@ class SubtitleController:
         labels = [label.strip() for label in speakers.split(';') if label.strip()]
         self.replace(subtitles.revise_cue(self.project, index, text=text.replace('\r\n', '\n').replace('\r', '\n'),
             start_ms=subtitles.parse_timestamp(start), end_ms=subtitles.parse_timestamp(end), speakers=labels))
+
+    def _draft(self, index, fields):
+        if fields is None:
+            return self.project
+        return subtitles.revise_cue(self.project, index,
+            text=fields['text'].replace('\r\n', '\n').replace('\r', '\n'),
+            start_ms=subtitles.parse_timestamp(fields['start']),
+            end_ms=subtitles.parse_timestamp(fields['end']),
+            speakers=[label.strip() for label in fields['speakers'].split(';') if label.strip()])
+
+    def split(self, index, *, at, text_index, fields=None):
+        self.guard()
+        prior_ids = {row['id'] for row in self.project['cues']}
+        result = subtitles.split_cue(self._draft(index, fields), index,
+                                    at_ms=subtitles.parse_timestamp(at), text_index=text_index)
+        selected = next(i for i, row in enumerate(result['cues']) if row['id'] not in prior_ids)
+        self.replace(result)
+        return selected
+
+    def merge(self, index, *, fields=None):
+        self.guard()
+        self.replace(subtitles.merge_cues(self._draft(index, fields), index))
 
     def undo(self):
         self.guard()
@@ -169,7 +197,8 @@ class SubtitleDialog:
         self.status.SetName(t('Subtitle editor status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 5)
         row = wx.WrapSizer(wx.HORIZONTAL)
-        for key, label in (('apply', '&Apply cue'), ('undo', '&Undo'), ('redo', '&Redo'),
+        for key, label in (('apply', '&Apply cue'), ('split', 'Split cue &here...'),
+                ('merge', 'Mer&ge next cue'), ('undo', '&Undo'), ('redo', '&Redo'),
                 ('find', '&Find next'), ('previous', '&Previous cues'), ('next', '&Next cues'),
                 ('save', '&Save project...'), ('copy', 'Save a &copy...'),
                 ('open', '&Open project...'), ('import', '&Import speaker intervals...'),
@@ -184,7 +213,8 @@ class SubtitleDialog:
 
     def _bind(self):
         wx = self.wx
-        handlers = dict(apply=self.apply, undo=self.undo, redo=self.redo, find=self.find,
+        handlers = dict(apply=self.apply, split=self.split, merge=self.merge,
+            undo=self.undo, redo=self.redo, find=self.find,
             previous=lambda event: self.page(-1), next=lambda event: self.page(1),
             save=self.save, copy=lambda event: self.save(copy=True), open=self.open,
             import_=self.import_speakers, export=self.export, stop=lambda event: self.session.stop(), close=self.close)
@@ -213,6 +243,8 @@ class SubtitleDialog:
             if key not in ('close', 'stop'):
                 button.Enable(idle)
         self.buttons['apply'].Enable(idle and self.index >= 0)
+        self.buttons['split'].Enable(idle and self.index >= 0)
+        self.buttons['merge'].Enable(idle and 0 <= self.index < len(self.controller.project['cues']) - 1)
         self.buttons['undo'].Enable(idle and (bool(self.controller.undo_stack) or self._pending_fields()))
         self.buttons['redo'].Enable(idle and bool(self.controller.redo_stack))
         self.buttons['previous'].Enable(idle and self.page_start > 0)
@@ -271,6 +303,45 @@ class SubtitleDialog:
         try:
             self._apply()
             self.report(self.t('Cue updated.'))
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def split(self, event=None):
+        if self.session.busy:
+            return
+        try:
+            self.guard()
+            if self.index < 0:
+                raise ValueError(self.t('Choose a subtitle cue first.'))
+            fields = {key: self.fields[key].GetValue() for key in ('start', 'end', 'speakers', 'text')}
+            # wx positions on Windows are not Python Unicode indexes. Reading
+            # the native prefix keeps non-BMP characters and CRLF offsets exact.
+            field = self.fields['text']
+            prefix = field.GetRange(0, field.GetInsertionPoint()).replace('\r\n', '\n').replace('\r', '\n')
+            draft = self.controller._draft(self.index, fields)
+            cue = draft['cues'][self.index]
+            from .research_actions import NativeDialogs
+            at = NativeDialogs().text(self.dialog, self.t('Split subtitle cue'),
+                self.t('Time of the split, hours:minutes:seconds.milliseconds'),
+                value=subtitles.timestamp((cue['start_ms'] + cue['end_ms']) // 2))
+            if at is None:
+                return
+            self.index = self.controller.split(self.index, at=at, text_index=len(prefix), fields=fields)
+            self.refresh()
+            self.fields['text'].SetFocus()
+            self.report(self.t('Cue split. The second part is selected.'))
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def merge(self, event=None):
+        if self.session.busy:
+            return
+        try:
+            self.controller.merge(self.index, fields={key: self.fields[key].GetValue()
+                for key in ('start', 'end', 'speakers', 'text')})
+            self.refresh()
+            self.fields['text'].SetFocus()
+            self.report(self.t('Merged with the next cue.'))
         except Exception as exc:
             self.report(_error_text(exc))
 

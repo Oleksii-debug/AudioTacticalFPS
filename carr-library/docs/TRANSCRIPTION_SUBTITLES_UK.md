@@ -28,6 +28,20 @@
 початкового розташування бібліотеки. Він є окремим файлом: зберігайте його разом
 зі своїми робочими документами.
 
+## Поділ і об’єднання сегментів
+
+Поставте курсор у тексті між двома непорожніми частинами й натисніть
+**Поділити сегмент у позиції курсора (Alt+H)**. У діалозі введіть точний час
+поділу всередині сегмента; запропоновану середину можна змінити. Текст і
+позначення мовців зберігаються в обох частинах. Вибір переходить до другої
+частини. **Об’єднати з наступним сегментом (Alt+G)** об’єднує текст через
+перенесення рядка, охоплює обидва часові інтервали й зберігає всі різні
+позначення мовців.
+
+Кожна операція разом із незастосованим виправленням поточного сегмента
+скасовується одним **Undo**. Скасування діалогу поділу залишає введений текст
+на місці. Операція з некоректним часом або переповненням не змінює проєкт.
+
 ## Експорт
 
 **Export edited formats** створює нову папку з виправленими TXT, SRT, VTT та JSON,
@@ -59,6 +73,8 @@
 python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-project JOB_ID --source-output OUTPUT.json --output EDIT.json
 python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-show --project EDIT.json --query слово
 python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-update --project EDIT.json --cue-id cue-000001 --text-file CORRECTION.txt --start 00:00:00.500 --end 00:00:03.250 --speaker Мовець --output EDIT-2.json
+python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-split --project EDIT-2.json --cue-id cue-000001 --at 00:00:01.500 --text-index 8 --output SPLIT.json
+python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-merge --project SPLIT.json --cue-id cue-000001 --output MERGED.json
 python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-speakers --project EDIT-2.json --observation SPEAKERS.json --output EDIT-3.json
 python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-export --project EDIT-3.json --output NEW_EXPORT_FOLDER
 ```
@@ -66,3 +82,7 @@ python -m carr_library.transcription_cli --data-dir LIBRARY subtitle-export --pr
 `subtitle-update` створює новий файл. `--clear-speakers` очищає позначення
 вибраного сегмента. `subtitle-export --format srt --format vtt` обмежує набір
 форматів; редагований проєкт і перелік контрольних сум зберігаються завжди.
+
+`subtitle-split --text-index` рахує Unicode-символи перед поділом, а не байти.
+`subtitle-merge` об’єднує вибраний сегмент із наступним у хронологічному списку.
+Обидві команди зберігають новий проєкт за шляхом `--output`.

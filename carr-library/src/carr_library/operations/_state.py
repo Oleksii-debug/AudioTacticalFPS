@@ -120,15 +120,14 @@ def atomic_json(path, value, *, replace=False):
     primary = None
     try:
         # Retain descriptor ownership even if constructing the stream fails.
-        try:
+        with jobs._close_stage_resource(descriptor, label='Staging descriptor', close=os.close):
             info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+            with jobs._close_stage_resource(os.fdopen(descriptor, 'wb', closefd=False),
+                    label='Staging stream') as stream:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
-        finally:
-            os.close(descriptor)
         admitted = jobs._admit_json_stage(stage, owner, raw)
         if replace:
             _replace_state(stage, path, expected_stage_identity=admitted,

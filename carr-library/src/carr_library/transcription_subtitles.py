@@ -267,6 +267,46 @@ def revise_cue(project, index, *, text, start_ms, end_ms, speakers):
     return validate_project(result)
 
 
+def split_cue(project, index, *, at_ms, text_index):
+    """Split at an explicit time and Unicode text position, retaining source identity."""
+    validate_project(project)
+    _integer(index, 0, len(project['cues']) - 1)
+    if len(project['cues']) >= MAX_CUES:
+        raise ValueError('A subtitle project supports at most 100,000 cues.')
+    cue = project['cues'][index]
+    _integer(at_ms, cue['start_ms'] + 1, cue['end_ms'] - 1)
+    _integer(text_index, 1, len(cue['text']) - 1)
+    before, after = cue['text'][:text_index], cue['text'][text_index:]
+    if not before.strip() or not after.strip():
+        raise ValueError('Place the text cursor between two nonempty parts of the cue.')
+    used = {row['id'] for row in project['cues']}
+    identity = next(f'cue-{number:06d}' for number in range(1, MAX_CUES + 1)
+                    if f'cue-{number:06d}' not in used)
+    result = deepcopy(project)
+    first = result['cues'][index]
+    second = deepcopy(first)
+    first.update(end_ms=at_ms, text=before)
+    second.update(id=identity, start_ms=at_ms, text=after)
+    result['cues'].insert(index + 1, second)
+    # Other valid cues can overlap this interval. Keep their stable IDs and
+    # retain chronological order even when the new half belongs on a later page.
+    result['cues'].sort(key=lambda row: row['start_ms'])
+    return validate_project(result)
+
+
+def merge_cues(project, index):
+    """Merge a cue with the following chronological cue as one reversible edit."""
+    validate_project(project)
+    _integer(index, 0, len(project['cues']) - 2)
+    result = deepcopy(project)
+    first, second = result['cues'][index:index + 2]
+    first.update(end_ms=max(first['end_ms'], second['end_ms']),
+                 text=first['text'] + '\n' + second['text'],
+                 speakers=list(dict.fromkeys(first['speakers'] + second['speakers'])))
+    del result['cues'][index + 1]
+    return validate_project(result)
+
+
 def find_cue(project, query, *, after=-1, backwards=False):
     validate_project(project)
     _text(query, 1024)

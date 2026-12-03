@@ -65,7 +65,7 @@ def apply_ukrainian_stress(text, phonemize):
                 or not isinstance(phones[0], (list, tuple)) or not phones[0]):
             raise ValueError('The local phonemizer could not prepare the marked Ukrainian word.')
         if any(type(phone) is not str or len(phone) != 1 or phone.isspace()
-               or phone in '[]' or unicodedata.category(phone) in ('Cc', 'Cs')
+               or phone in '[]_^$' or unicodedata.category(phone) in ('Cc', 'Cs')
                for phone in phones[0]):
             raise ValueError('The local phonemizer split or returned invalid phones for the marked Ukrainian word.')
         unmarked = [phone for phone in phones[0] if phone not in _STRESS]
@@ -155,6 +155,10 @@ def prepare_ukrainian_text_inventory(text, config):
         return True
 
     text = unicodedata.normalize('NFC', text)
+    # Piper reserves these inventory entries for PAD/BOS/EOS, not speech.
+    if any(char in text for char in '_^$'):
+        raise ValueError('The selected text model cannot read reserved Piper sequence symbols. '
+                         'Spell them out or select a compatible voice.')
     # The inventory contains NFD pieces of ї and й and the acute token, but
     # their presence alone does not make an unattached mark valid input.
     # NFC consumes valid letter pairs but also composes non-Ukrainian ӑ/ӓ.
