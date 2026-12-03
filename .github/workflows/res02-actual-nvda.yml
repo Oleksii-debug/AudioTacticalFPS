@@ -21,8 +21,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: res02-actual-nvda-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: false
+  group: res02-actual-nvda-${{ startsWith(github.ref_name, 'resonance/res02-complete-') && github.ref_name || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: ${{ startsWith(github.ref_name, 'resonance/res02-complete-') }}
 
 jobs:
   actual-nvda:
@@ -77,6 +77,22 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/e2e/test_desktop_preferences.py tests/ui/test_res13_interface_language_dialog.py tests/ui/test_live_reading_locale.py tests/ui/test_live_reading.py tests/audio/test_publication_alias.py tests/packaging/test_local_audio_setup.py tests/audio/test_audio_runtime.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reading_desk_actions.py tests/reader/test_reading_desk.py tests/ui/test_nvda_observation_contract.py tests/ui/test_local_component_setup.py tests/packaging/test_windows_bundle.py 2>&1 | Tee-Object res02-nvda-results/desktop-reader-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the reviewed FFmpeg runtime for live-reader processing
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
+          if (Test-Path -LiteralPath $audioRoot) { throw 'Refusing to overwrite an existing test audio runtime.' }
+          New-Item -ItemType Directory -Path $audioRoot | Out-Null
+          $pin = python -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 180
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object 'res02-nvda-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Exercise actual native live reader and SAPI in the selected interface language
         run: |
           python -B scripts/windows_live_reading_smoke.py --native --ui-language '${{ matrix.language }}' 2>&1 | Tee-Object res02-nvda-results/native-live-reading.txt
@@ -118,7 +134,7 @@ jobs:
         run: |
           $failedModes = @()
           foreach ($mode in @('source', 'installed')) {
-            python -I -B scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_TEST_EXECUTABLE --nvda-installer $env:NVDA_TEST_INSTALLER --output "res02-nvda-results/${{ matrix.language }}-$mode" --ui-language '${{ matrix.language }}' --mode $mode --expected-commit $env:RES02_QUALIFIED_SHA 2>&1 | Tee-Object "res02-nvda-results/probe-${{ matrix.language }}-$mode.txt"
+            python -I -B -X utf8 scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_TEST_EXECUTABLE --nvda-installer $env:NVDA_TEST_INSTALLER --output "res02-nvda-results/${{ matrix.language }}-$mode" --ui-language '${{ matrix.language }}' --mode $mode --expected-commit $env:RES02_QUALIFIED_SHA 2>&1 | Tee-Object "res02-nvda-results/probe-${{ matrix.language }}-$mode.txt"
             if ($LASTEXITCODE -ne 0) { $failedModes += $mode }
           }
           if ($failedModes.Count -ne 0) { throw ('Actual NVDA failed for: ' + ($failedModes -join ', ')) }

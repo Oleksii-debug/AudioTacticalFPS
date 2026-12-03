@@ -4,6 +4,7 @@ A real native dialog, immutable source and selected installed SAPI voice are
 used. No hardware playback, NVDA, word timing or language-quality claim.
 """
 from argparse import ArgumentParser
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
@@ -37,6 +38,24 @@ def _qualified_voice_identity(voice, language, settings, excerpt):
             'language': language, 'advertised_languages': list(voice.languages)}
 
 
+@contextmanager
+def _isolated_preferences(temporary):
+    # platformdirs 4.10 supports this explicit Windows known-folder override.
+    # APPDATA alone does not override its native Windows shell-folder lookup.
+    key = 'WIN_PD_OVERRIDE_LOCAL_APPDATA'
+    previous = os.environ.get(key)
+    folder = Path(temporary) / 'desktop-settings'
+    folder.mkdir()
+    os.environ[key] = str(folder)
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = previous
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
@@ -57,7 +76,7 @@ def main():
     from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets
     from carr_library.ui.live_reading_labels import reading_text
 
-    checks, failures, timers, metrics = [], [], [], {}
+    checks, failures, timers, metrics, diagnostics = [], [], [], {}, []
     state = {'active': True, 'window': None, 'phase': 'ready', 'done': False}
     deadline = monotonic() + 90
     gui = wx.App(False)
@@ -80,7 +99,7 @@ def main():
         if not button.GetEventHandler().ProcessEvent(event):
             raise AssertionError('Native reader action was not handled.')
 
-    with tempfile.TemporaryDirectory(prefix='carr-native-live-reader-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='carr-native-live-reader-') as temporary, _isolated_preferences(temporary):
         root = Path(temporary)
         app = LibraryApp(root / 'library')
         workspace = app.create_workspace('Synthetic live reader')
@@ -251,6 +270,22 @@ def main():
                 schedule()
             except BaseException:
                 failures.append(traceback.format_exc())
+                window = state['window']
+                observed = {'phase': state['phase'], 'configured_ffmpeg': os.environ.get('CARR_FFMPEG')}
+                if window is not None:
+                    try:
+                        observed.update(
+                            status_text=window.status.GetValue(),
+                            has_session=window.session is not None,
+                            has_current_utterance=window.session is not None and window.session.current is not None,
+                            pending_worker=window.future is not None,
+                            cancelled=window.cancelled.is_set(),
+                            selected_language=window.language.GetValue(),
+                        )
+                    except RuntimeError as error:
+                        observed['diagnostic_error'] = str(error)
+                diagnostics.append(observed)
+                print('ACTUAL READER FAILURE: ' + json.dumps(observed, ensure_ascii=True), flush=True)
                 state['active'] = False
                 if state['window'] is not None:
                     state['window'].close()
@@ -275,7 +310,9 @@ def main():
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
               'ui_language': args.ui_language,
-              'checks': checks, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
+              'checks': checks, 'actual_sapi_pcm': metrics, 'failure_diagnostics': diagnostics,
+              'preferences': 'isolated synthetic Windows configuration directory',
+              'native_controls': 'EXECUTED',
               'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
               'word_alignment': 'NOT_CLAIMED', 'language_quality': 'NOT_CLAIMED'}
     print(json.dumps(result, ensure_ascii=False), flush=True)
