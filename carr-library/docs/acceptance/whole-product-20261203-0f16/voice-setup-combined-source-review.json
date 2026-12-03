@@ -1,0 +1,48 @@
+{
+  "schema": "res02-voices-combined-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "source_baseline": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+  "paths": {
+    "carr-library/packaging/setup_ukrainian_voices.py": {
+      "baseline": "ab6a7b57f72aa033182123fe8d8c94be00e06e88",
+      "candidate": "6443a91316df09f6f43bbea91733700cb9227371"
+    },
+    "carr-library/tests/packaging/test_setup_ukrainian_voices.py": {
+      "baseline": "4cce7706bc2736791382cfe84afb89128be9092c",
+      "fixture_candidate": "ffdedb8cf6a7bdc598043a1081aeaf8d9d839a08",
+      "cdn_additions_source": "1dc9d37b0b7a7a99091146356e82f377b019b34e",
+      "combined_candidate": "8358d336a1eeb8daeedeb4583e372da091ee04e3"
+    }
+  },
+  "fixture_review": "d95731bd19138bc7869a54dc7265b063b25e21a4",
+  "exact_checks": {
+    "helper_reverse_one_literal": true,
+    "combined_is_fixture_prefix_plus_exact_cdn_suffix_with_two_attribution_literals": true,
+    "old_assertion_lines_preserved": 52,
+    "old_test_functions_preserved": 21,
+    "added_functions": 3,
+    "added_parameter_cases": 5,
+    "expected_whole_existing_cohort": 96
+  },
+  "reviewed_behavior": [
+    "One literal HTTPS hostname us.aws.cdn.hf.co is admitted; no wildcard, user info, HTTP, non-443 port or fragment acceptance is added.",
+    "Unchanged original source record membership, exact download size/SHA-256, deadline/free-space cap, atomic ownership and cleanup remain the admission authority.",
+    "Added synthetic tests cover exact reviewed redirect, exact pinned bytes, same-size corruption and two unreviewed hostname lookalikes.",
+    "The combined file retains the approved scoped installer importer fix without changing real production hash/compile/exec checks.",
+    "New source comment attributes the exact CDN target to donor ad3d113. The reviewed source tests do not independently prove a live redirect; root independently read current official Hugging Face host documentation."
+  ],
+  "actual_old_failure": {
+    "run": 47107164694,
+    "job": 144255934185,
+    "passed": 84,
+    "failed": 7,
+    "raw": "0046f6d42ddedb6ca1ee4369c1225036b553599c",
+    "preserved": true
+  },
+  "corrected_compile": "NOT_RUN",
+  "corrected_execution": "NOT_RUN",
+  "actual_cdn_download": "NOT_RUN",
+  "native_voice_inference": "NOT_RUN",
+  "scope": "Two-path source correction; not a qualified final installer or whole-product claim."
+}

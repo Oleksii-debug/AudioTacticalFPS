@@ -1,0 +1,227 @@
+﻿2026-12-03T06:41:54.9675711Z Current runner version: '2.338.2'
+2026-12-03T06:41:54.9698774Z ##[group]Runner Image Provisioner
+2026-12-03T06:41:54.9699530Z Hosted Compute Agent
+2026-12-03T06:41:54.9700255Z Version: 20261111.635
+2026-12-03T06:41:54.9700893Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T06:41:54.9701507Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T06:41:54.9702109Z Worker ID: {f3d58251-5812-42c0-8fa6-faa19c4be321}
+2026-12-03T06:41:54.9702717Z Region: westus2
+2026-12-03T06:41:54.9703191Z Cloud: Azure
+2026-12-03T06:41:54.9703697Z ##[endgroup]
+2026-12-03T06:41:54.9705137Z ##[group]Operating System
+2026-12-03T06:41:54.9705649Z Ubuntu
+2026-12-03T06:41:54.9706172Z 24.04.5
+2026-12-03T06:41:54.9706665Z LTS
+2026-12-03T06:41:54.9707179Z ##[endgroup]
+2026-12-03T06:41:54.9707654Z ##[group]Runner Image
+2026-12-03T06:41:54.9708140Z Image: ubuntu-24.04
+2026-12-03T06:41:54.9708980Z Version: 20261122.23.1
+2026-12-03T06:41:54.9710183Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T06:41:54.9711526Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T06:41:54.9712299Z ##[endgroup]
+2026-12-03T06:41:54.9713380Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T06:41:54.9715208Z Actions: read
+2026-12-03T06:41:54.9715818Z Contents: read
+2026-12-03T06:41:54.9716297Z Metadata: read
+2026-12-03T06:41:54.9716792Z ##[endgroup]
+2026-12-03T06:41:54.9718650Z Secret source: Actions
+2026-12-03T06:41:54.9719551Z Cache mode: write
+2026-12-03T06:41:54.9720309Z Prepare workflow directory
+2026-12-03T06:41:54.9990475Z Prepare all required actions
+2026-12-03T06:41:55.0048382Z Getting action download info
+2026-12-03T06:41:55.4933830Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-03T06:41:55.9544320Z Complete job name: inspect-existing-evidence
+2026-12-03T06:41:56.0300764Z ##[group]Run python3 - <<'PY'
+2026-12-03T06:41:56.0301444Z [36;1mpython3 - <<'PY'[0m
+2026-12-03T06:41:56.0301954Z [36;1mimport json, os, ssl, urllib.request[0m
+2026-12-03T06:41:56.0302612Z [36;1mclass NoRedirect(urllib.request.HTTPRedirectHandler):[0m
+2026-12-03T06:41:56.0303370Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T06:41:56.0304116Z [36;1m        raise RuntimeError('Unexpected metadata redirect.')[0m
+2026-12-03T06:41:56.0304830Z [36;1mcontext = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)[0m
+2026-12-03T06:41:56.0305426Z [36;1mcontext.load_default_certs()[0m
+2026-12-03T06:41:56.0306159Z [36;1mopener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),[0m
+2026-12-03T06:41:56.0307012Z [36;1m                                    urllib.request.HTTPSHandler(context=context))[0m
+2026-12-03T06:41:56.0307638Z [36;1mtoken = os.environ.pop('GH_TOKEN')[0m
+2026-12-03T06:41:56.0308196Z [36;1mdef read(suffix):[0m
+2026-12-03T06:41:56.0308682Z [36;1m    request = urllib.request.Request([0m
+2026-12-03T06:41:56.0309415Z [36;1m        'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/' + suffix,[0m
+2026-12-03T06:41:56.0310298Z [36;1m        headers={'Authorization': 'Bearer ' + token,[0m
+2026-12-03T06:41:56.0310925Z [36;1m                 'Accept': 'application/vnd.github+json',[0m
+2026-12-03T06:41:56.0311542Z [36;1m                 'X-GitHub-Api-Version': '2026-03-10'})[0m
+2026-12-03T06:41:56.0312183Z [36;1m    with opener.open(request, timeout=30) as response:[0m
+2026-12-03T06:41:56.0312783Z [36;1m        assert response.status == 200[0m
+2026-12-03T06:41:56.0313320Z [36;1m        raw = response.read(128 * 1024 + 1)[0m
+2026-12-03T06:41:56.0313848Z [36;1m    assert len(raw) <= 128 * 1024[0m
+2026-12-03T06:41:56.0314371Z [36;1m    return json.loads(raw)[0m
+2026-12-03T06:41:56.0314865Z [36;1mrun = read('actions/runs/47018811818')[0m
+2026-12-03T06:41:56.0315406Z [36;1massert run['id'] == 47018811818[0m
+2026-12-03T06:41:56.0316034Z [36;1massert run['head_sha'] == '6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'[0m
+2026-12-03T06:41:56.0317064Z [36;1massert run['status'] == 'completed' and run['conclusion'] == 'failure'[0m
+2026-12-03T06:41:56.0317774Z [36;1martifact = read('actions/artifacts/15683254733')[0m
+2026-12-03T06:41:56.0318365Z [36;1massert artifact['id'] == 15683254733[0m
+2026-12-03T06:41:56.0319271Z [36;1massert artifact['name'] == 'res14-owner-local-package-evidence-6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'[0m
+2026-12-03T06:41:56.0320264Z [36;1massert artifact['expired'] is False[0m
+2026-12-03T06:41:56.0320826Z [36;1massert artifact['size_in_bytes'] == 3224810[0m
+2026-12-03T06:41:56.0321678Z [36;1massert artifact['digest'] == 'sha256:6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7'[0m
+2026-12-03T06:41:56.0322699Z [36;1massert artifact['workflow_run']['id'] == run['id'][0m
+2026-12-03T06:41:56.0323403Z [36;1massert artifact['workflow_run']['head_sha'] == run['head_sha'][0m
+2026-12-03T06:41:56.0324178Z [36;1mprint(json.dumps({'run_id': run['id'], 'artifact_id': artifact['id'],[0m
+2026-12-03T06:41:56.0325032Z [36;1m                  'source_commit': run['head_sha'], 'artifact_bytes': artifact['size_in_bytes'],[0m
+2026-12-03T06:41:56.0325843Z [36;1m                  'artifact_digest': artifact['digest']}, sort_keys=True))[0m
+2026-12-03T06:41:56.0326450Z [36;1mPY[0m
+2026-12-03T06:41:56.0370071Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T06:41:56.0370895Z env:
+2026-12-03T06:41:56.0374646Z   GH_TOKEN: ***
+2026-12-03T06:41:56.0375037Z ##[endgroup]
+2026-12-03T06:41:56.5750827Z {"artifact_bytes": 3224810, "artifact_digest": "sha256:6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7", "artifact_id": 15683254733, "run_id": 47018811818, "source_commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3"}
+2026-12-03T06:41:56.6007322Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-03T06:41:56.6008728Z with:
+2026-12-03T06:41:56.6009415Z   artifact-ids: 15683254733
+2026-12-03T06:41:56.6010631Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:41:56.6011592Z   run-id: 47018811818
+2026-12-03T06:41:56.6020210Z   github-token: ***
+2026-12-03T06:41:56.6020976Z   merge-multiple: true
+2026-12-03T06:41:56.6021907Z   path: /home/runner/work/_temp/owner-uk-voice-evidence-6d
+2026-12-03T06:41:56.6022985Z ##[endgroup]
+2026-12-03T06:41:56.9125886Z Downloading artifacts by ID
+2026-12-03T06:41:56.9129085Z Fetching artifact list for workflow run 47018811818 in repository Oleksii-debug/AudioTacticalFPS
+2026-12-03T06:41:56.9200757Z (node:2012) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T06:41:56.9202905Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T06:41:56.9403736Z (node:2012) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T06:41:57.2124706Z Found 1 artifact(s)
+2026-12-03T06:41:57.2127191Z Preparing to download the following artifacts:
+2026-12-03T06:41:57.2131745Z - res14-owner-local-package-evidence-6d214d6f21e0e23f50c6b1748d3bd32d5af10af3 (ID: 15683254733, Size: 3224810, Expected Digest: sha256:6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7)
+2026-12-03T06:41:57.2153846Z Downloading artifact '15683254733' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-03T06:41:57.5446218Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/be1914cf-018e-8521-9193-d22212b0478e/workflow-job-run-fe8116b6-24b0-58c7-b23e-ad7a733b7fb2/artifacts/e63cb6c298f6a6926dd96d88c7c48a4054e33a8ea66b2c078f3253819a506265.zip
+2026-12-03T06:41:57.5452771Z Starting download of artifact to: /home/runner/work/_temp/owner-uk-voice-evidence-6d
+2026-12-03T06:41:57.8755133Z (node:2012) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-03T06:41:58.5431454Z SHA256 digest of downloaded artifact is 6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7
+2026-12-03T06:41:58.5432831Z Artifact download completed successfully.
+2026-12-03T06:41:58.5433562Z Total of 1 artifact(s) downloaded
+2026-12-03T06:41:58.5434606Z Download artifact has finished successfully
+2026-12-03T06:41:58.5584407Z ##[group]Run python3 - <<'PY'
+2026-12-03T06:41:58.5584801Z [36;1mpython3 - <<'PY'[0m
+2026-12-03T06:41:58.5585092Z [36;1mimport hashlib, json, os, pathlib, secrets, stat, sys[0m
+2026-12-03T06:41:58.5585478Z [36;1mroot = pathlib.Path(os.environ['EVIDENCE_DIR']).absolute()[0m
+2026-12-03T06:41:58.5585889Z [36;1mselected = (('installed-ukrainian-voices/setup.log', 256 * 1024),[0m
+2026-12-03T06:41:58.5586368Z [36;1m            ('installed-ukrainian-voices/installed-ukrainian-voices.json', 128 * 1024))[0m
+2026-12-03T06:41:58.5586752Z [36;1madmitted = [][0m
+2026-12-03T06:41:58.5587025Z [36;1mfor relative, limit in selected:[0m
+2026-12-03T06:41:58.5587293Z [36;1m    path = root / relative[0m
+2026-12-03T06:41:58.5587567Z [36;1m    for parent in reversed(path.parents):[0m
+2026-12-03T06:41:58.5587997Z [36;1m        assert stat.S_ISDIR(parent.lstat().st_mode), 'Linked or non-directory evidence ancestor.'[0m
+2026-12-03T06:41:58.5588426Z [36;1m    before = path.lstat()[0m
+2026-12-03T06:41:58.5588782Z [36;1m    assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1[0m
+2026-12-03T06:41:58.5589214Z [36;1m    assert 0 < before.st_size <= limit, 'Evidence file exceeds its fixed byte limit.'[0m
+2026-12-03T06:41:58.5589705Z [36;1m    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:[0m
+2026-12-03T06:41:58.5590328Z [36;1m        actual = os.fstat(stream.fileno())[0m
+2026-12-03T06:41:58.5590762Z [36;1m        assert (actual.st_dev, actual.st_ino, actual.st_size) == (before.st_dev, before.st_ino, before.st_size)[0m
+2026-12-03T06:41:58.5591209Z [36;1m        raw = stream.read(limit + 1)[0m
+2026-12-03T06:41:58.5591497Z [36;1m        assert len(raw) == before.st_size[0m
+2026-12-03T06:41:58.5591789Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-12-03T06:41:58.5592162Z [36;1m        assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)[0m
+2026-12-03T06:41:58.5592552Z [36;1m    raw.decode('utf-8', errors='strict')[0m
+2026-12-03T06:41:58.5592839Z [36;1m    if relative.endswith('.json'):[0m
+2026-12-03T06:41:58.5593117Z [36;1m        receipt = json.loads(raw)[0m
+2026-12-03T06:41:58.5593470Z [36;1m        assert receipt['schema'] == 'res02-installed-ukrainian-voice-setup/1'[0m
+2026-12-03T06:41:58.5593958Z [36;1m        assert receipt['commit'] == '6d214d6f21e0e23f50c6b1748d3bd32d5af10af3'[0m
+2026-12-03T06:41:58.5594378Z [36;1m        assert receipt['status'] == 'FAIL'[0m
+2026-12-03T06:41:58.5594679Z [36;1m    admitted.append((relative, raw))[0m
+2026-12-03T06:41:58.5594970Z [36;1mfor relative, raw in admitted:[0m
+2026-12-03T06:41:58.5595243Z [36;1m    marker = secrets.token_hex(32)[0m
+2026-12-03T06:41:58.5595510Z [36;1m    while marker.encode() in raw:[0m
+2026-12-03T06:41:58.5595780Z [36;1m        marker = secrets.token_hex(32)[0m
+2026-12-03T06:41:58.5596080Z [36;1m    print('BEGIN_ORIGINAL_FILE ' + json.dumps([0m
+2026-12-03T06:41:58.5596480Z [36;1m        {'path': relative, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()},[0m
+2026-12-03T06:41:58.5596856Z [36;1m        sort_keys=True), flush=True)[0m
+2026-12-03T06:41:58.5597154Z [36;1m    print('::stop-commands::' + marker, flush=True)[0m
+2026-12-03T06:41:58.5597464Z [36;1m    sys.stdout.buffer.write(raw)[0m
+2026-12-03T06:41:58.5597734Z [36;1m    if not raw.endswith(b'\n'):[0m
+2026-12-03T06:41:58.5598003Z [36;1m        sys.stdout.buffer.write(b'\n')[0m
+2026-12-03T06:41:58.5598278Z [36;1m    sys.stdout.buffer.flush()[0m
+2026-12-03T06:41:58.5598565Z [36;1m    print('::' + marker + '::', flush=True)[0m
+2026-12-03T06:41:58.5599116Z [36;1m    print('END_ORIGINAL_FILE ' + relative, flush=True)[0m
+2026-12-03T06:41:58.5599426Z [36;1mPY[0m
+2026-12-03T06:41:58.5639839Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T06:41:58.5640426Z env:
+2026-12-03T06:41:58.5640711Z   EVIDENCE_DIR: /home/runner/work/_temp/owner-uk-voice-evidence-6d
+2026-12-03T06:41:58.5641034Z ##[endgroup]
+2026-12-03T06:41:58.5930333Z BEGIN_ORIGINAL_FILE {"bytes": 2646, "path": "installed-ukrainian-voices/setup.log", "sha256": "7e2c62090d2fbb68c744230d6da74cb715a3d1eddc38df4f8ec4695adde12f0d"}
+2026-12-03T06:41:58.5938231Z ::stop-commands::***
+2026-12-03T06:41:58.6175605Z Resonance — українські голоси / Ukrainian voices
+2026-12-03T06:41:58.6176148Z Голоси / Voices: Lada, Mykyta, Tetiana. Мова / Language: uk-UA.
+2026-12-03T06:41:58.6176758Z Бібліотека / Library: D:\a\_temp\res14-owner-local-package\installed-ukrainian-voices-private\selected-library
+2026-12-03T06:41:58.6177638Z Нова папка голосів / New voice folder: D:\a\_temp\res14-owner-local-package\installed-ukrainian-voices-private\voices
+2026-12-03T06:41:58.6178174Z Завантаження / Download: 99216238 bytes.
+2026-12-03T06:41:58.6178872Z piper_windows_amd64.zip: https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip
+2026-12-03T06:41:58.6179816Z uk_UA-ukrainian_tts-medium.onnx: https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx
+2026-12-03T06:41:58.6181054Z uk_UA-ukrainian_tts-medium.onnx.json: https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json
+2026-12-03T06:41:58.6182149Z MODEL_CARD: https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/MODEL_CARD
+2026-12-03T06:41:58.6182922Z PIPER_LICENSE: https://raw.githubusercontent.com/rhasspy/piper/38917ffd8c0e219c6581d73e07b30ef1d572fce1/LICENSE.md
+2026-12-03T06:41:58.6183676Z Ревізія моделі / Model revision: 0f820d155f56c1eff931a0089e248431b2194181
+2026-12-03T06:41:58.6184102Z Piper: MIT. Картка моделі вказує CC0 для набору даних.
+2026-12-03T06:41:58.6184543Z Оригінальні PIPER_LICENSE і MODEL_CARD залишаться поруч із голосами.
+2026-12-03T06:41:58.6185184Z Нативні залежності мають власні умови; це локальне встановлення, не дозвіл на поширення.
+2026-12-03T06:41:58.6185596Z Буде додано три локальні голоси до вказаної бібліотеки.
+2026-12-03T06:41:58.6185997Z Текстів бібліотеки не надсилаємо. Голос читання ви обираєте самостійно.
+2026-12-03T06:41:58.6186360Z Наголос можна вказати знаком U+0301: за́мок, замо́к.
+2026-12-03T06:41:58.6186737Z Для цієї моделі пишіть числа словами; чужомовний текст потребує сумісного голосу.
+2026-12-03T06:41:58.6187137Z Буде збережено перевірені нативні бібліотеки та їхні оригінальні умови.
+2026-12-03T06:41:58.6187512Z Завантаження / Downloading: piper_windows_amd64.zip
+2026-12-03T06:41:58.6187911Z Завантаження / Downloading: uk_UA-ukrainian_tts-medium.onnx
+2026-12-03T06:41:58.6188486Z Не вдалося встановити голоси / Voice setup failed: ValueError: The voice download redirected outside its reviewed HTTPS hosts.
+2026-12-03T06:41:58.6189030Z Retain created files. Check Local engines before retrying registration.
+2026-12-03T06:41:58.6190112Z ::***::
+2026-12-03T06:41:58.6190430Z END_ORIGINAL_FILE installed-ukrainian-voices/setup.log
+2026-12-03T06:41:58.6191140Z BEGIN_ORIGINAL_FILE {"bytes": 1694, "path": "installed-ukrainian-voices/installed-ukrainian-voices.json", "sha256": "ae6b0e1768352255eee1c1761aa5e8839fc28eccb292fd6d3c34db62e9525d79"}
+2026-12-03T06:41:58.6192591Z ::stop-commands::***
+2026-12-03T06:41:58.6192830Z {
+2026-12-03T06:41:58.6193083Z   "schema": "res02-installed-ukrainian-voice-setup/1",
+2026-12-03T06:41:58.6193434Z   "commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+2026-12-03T06:41:58.6193728Z   "status": "FAIL",
+2026-12-03T06:41:58.6193950Z   "modules": {
+2026-12-03T06:41:58.6194471Z     "carr_library.audio.engines": {
+2026-12-03T06:41:58.6194845Z       "sha256": "806d92e237239dd2b113cc99d2b506c182ea2c2cc4d03c80443d0bbb3fe0abb0",
+2026-12-03T06:41:58.6195211Z       "installed": true
+2026-12-03T06:41:58.6195439Z     },
+2026-12-03T06:41:58.6195664Z     "carr_library.audio.model_manifest": {
+2026-12-03T06:41:58.6196180Z       "sha256": "0ac8cde5cc96dbb3dae29dea8df46c4812992e654ad6eedc78b158b8511de1e7",
+2026-12-03T06:41:58.6196560Z       "installed": true
+2026-12-03T06:41:58.6196784Z     },
+2026-12-03T06:41:58.6197010Z     "carr_library.runtime_settings": {
+2026-12-03T06:41:58.6197385Z       "sha256": "3e769cff827511fb0a0b0c366a5b178bff80c57d350975fa50ae7219bebbdc42",
+2026-12-03T06:41:58.6197746Z       "installed": true
+2026-12-03T06:41:58.6197967Z     },
+2026-12-03T06:41:58.6198205Z     "carr_library.reader.live_speech": {
+2026-12-03T06:41:58.6198575Z       "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8",
+2026-12-03T06:41:58.6198933Z       "installed": true
+2026-12-03T06:41:58.6199170Z     }
+2026-12-03T06:41:58.6199360Z   },
+2026-12-03T06:41:58.6199564Z   "results": [
+2026-12-03T06:41:58.6199769Z     {
+2026-12-03T06:41:58.6200141Z       "case": "installed-helper-download-prepare-register",
+2026-12-03T06:41:58.6200458Z       "status": "FAIL",
+2026-12-03T06:41:58.6200695Z       "error_type": "AssertionError",
+2026-12-03T06:41:58.6200969Z       "error": "See setup.log",
+2026-12-03T06:41:58.6201223Z       "seconds": 1.094
+2026-12-03T06:41:58.6201441Z     }
+2026-12-03T06:41:58.6201641Z   ],
+2026-12-03T06:41:58.6201867Z   "listening_quality": "NOT_RUN",
+2026-12-03T06:41:58.6202134Z   "stress_acoustic_quality": "NOT_RUN",
+2026-12-03T06:41:58.6202409Z   "physical_keyboard": "NOT_RUN",
+2026-12-03T06:41:58.6202656Z   "nvda": "NOT_RUN",
+2026-12-03T06:41:58.6202887Z   "physical_audio_device": "NOT_RUN",
+2026-12-03T06:41:58.6203164Z   "native_egress": "NOT_MEASURED",
+2026-12-03T06:41:58.6203441Z   "full_sealed_bundle_bootstrap": "SEPARATE_GATE",
+2026-12-03T06:41:58.6203758Z   "public_redistribution": "NOT_CLEARED",
+2026-12-03T06:41:58.6204069Z   "helper_layout": "actual-prepared-installed-bundle",
+2026-12-03T06:41:58.6204374Z   "helpers": {
+2026-12-03T06:41:58.6204758Z     "setup_ukrainian_voices.py": "2de0d0d1609a23efbd11c98bfb9ad36b9c70b5b3bdeb222ba0f932359e27d850",
+2026-12-03T06:41:58.6205336Z     "prepare_piper_voice.py": "83c3fa02e6b379b0d1ea0f6abfa2cf11391139e0d70cdcd0c9e295f29df4cb6e",
+2026-12-03T06:41:58.6205934Z     "piper-windows.lock.json": "3f0282878db14d2703b27987affacc7beda8ec1b43bf319daae27b89e7e66c9d"
+2026-12-03T06:41:58.6206342Z   }
+2026-12-03T06:41:58.6206530Z }
+2026-12-03T06:41:58.6207083Z ::***::
+2026-12-03T06:41:58.6207427Z END_ORIGINAL_FILE installed-ukrainian-voices/installed-ukrainian-voices.json
+2026-12-03T06:41:58.6283020Z Cleaning up orphan processes
+2026-12-03T06:41:58.6690134Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

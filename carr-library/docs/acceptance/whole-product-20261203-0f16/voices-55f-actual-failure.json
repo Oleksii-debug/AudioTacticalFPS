@@ -1,0 +1,93 @@
+{
+  "schema": "res02-final-ukrainian-voices-qualification-outcome/1",
+  "status": "FAIL",
+  "source_commit": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+  "source_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+  "run": {
+    "id": 47107164694,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107164694"
+  },
+  "job": {
+    "id": 144255934185,
+    "name": "Windows installed setup, three actual Piper voices and reader cursor"
+  },
+  "raw_log_blob": "0046f6d42ddedb6ca1ee4369c1225036b553599c",
+  "observed": {
+    "passed": 84,
+    "failed": 7,
+    "pytest_exit": 1,
+    "selected_whole_modules": [
+      "tests/packaging/test_setup_ukrainian_voices.py",
+      "tests/ui/test_live_reading_preferences.py",
+      "tests/ui/test_live_reading_locale.py",
+      "tests/e2e/test_desktop_preferences.py"
+    ],
+    "failures": [
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_standard_bundle_uses_existing_system32_verifier_without_copying_dlls",
+        "error": "AssertionError: assert set() == {'msvcp140.dl...ime140_1.dll'}"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140.dll]",
+        "error": "Failed: missing prerequisite prompted consent"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140_1.dll]",
+        "error": "Failed: missing prerequisite prompted consent"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140.dll]",
+        "error": "Failed: missing prerequisite prompted consent"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140_1.dll]",
+        "error": "Failed: missing prerequisite prompted consent"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_standard_voice_plan_keeps_explicit_consent_and_reports_system_route",
+        "error": "AssertionError: assert 0 == 4"
+      },
+      {
+        "nodeid": "tests/packaging/test_setup_ukrainian_voices.py::test_installed_verifier_change_during_system_probe_refuses_admission",
+        "error": "ctypes.ArgumentError: argument 1: OverflowError: int too long to convert"
+      }
+    ]
+  },
+  "cause": {
+    "kind": "SCOPED_TEST_DOUBLE_NOT_PROPAGATED_TO_NEW_EXEC_NAMESPACE",
+    "fixture_blob": "f6566d9cafaf06afbc76d044fdab51c2ad0f5cb9",
+    "consumer_test_blob": "4cce7706bc2736791382cfe84afb89128be9092c",
+    "production_preparer_blob": "f6b23760116cc10fa716d4c20da103ba4b067ec9",
+    "installed_verifier_blob": "fad5059a254eb510be6ee9173a1881027d456656",
+    "explanation": "The installation fixture's module-local __builtins__.__import__ returns a scoped ctypes facade. The actual voice preparer executes the sealed installer into a new namespace without that fixture importer. Its lazy ctypes import therefore reaches real Windows APIs, so synthetic missing-DLL state and call records are not observed. The final test also patches the process-global WinDLL and wraps a real FreeLibrary function; its untyped original release receives a real 64-bit handle and raises OverflowError.",
+    "native_inference": "NOT_RUN; skipped after source test failure",
+    "actual_user_missing_runtime_behavior": "NOT_CLASSIFIED_BY_THIS_FAILED_FIXTURE",
+    "proposed_fix": "Bridge only the existing scoped importer into the actual verifier exec namespace in the test fixture, and patch that scoped facade in the mutation test. Keep all production bytes and existing assertions/cases."
+  },
+  "candidate_test_blob": "ffdedb8cf6a7bdc598043a1081aeaf8d9d839a08",
+  "corrected_execution": "NOT_RUN",
+  "artifacts": [
+    {
+      "id": 15720539474,
+      "name": "res02-installed-ukrainian-voices-47107164694",
+      "size_in_bytes": 5299,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15720539474",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15720539474/zip",
+      "expired": false,
+      "created_at": "2026-12-03T12:54:43Z",
+      "expires_at": "2026-12-10T12:54:42Z",
+      "updated_at": "2026-12-03T12:54:43Z",
+      "digest": "sha256:2f61502f8b2a6dc22080350915a9d4350ea45a333b9334fa2b871cb42eeb7d16",
+      "workflow_run": {
+        "id": 47107164694,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "55f3d3e272493cacc88ea45529de4dc80aea8ef5"
+      }
+    }
+  ]
+}

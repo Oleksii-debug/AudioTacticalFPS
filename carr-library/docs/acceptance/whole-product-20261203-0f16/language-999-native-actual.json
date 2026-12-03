@@ -1,0 +1,613 @@
+{
+  "schema": "resonance-language-components-native-completion/1",
+  "status": "PASS",
+  "completion_scope": "DONE: existing Ukrainian stress and complete Hunspell dictionary setup, passive machine-local selection persistence, explicit preview/apply/undo and English/Ukrainian native control fit on this installed-wheel source.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "qualification_commit": "999dbccff405a167f35421b3af7fca7811bedb70",
+    "root_tree": "0cdc06b24b3c0e178eb1d51df60a9baef2e367c9",
+    "same_tree_release_commit": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "product_tree": "50fd8619b82e16fe7872f6b5ace815402a55fe51",
+    "workflow_blob": "204755daa8a0138f6ec92bec0ec053fc3ed3fa94",
+    "probe_blob": "c7eb7646585fd9f77930d8285b76b84cf730c4e5"
+  },
+  "run": {
+    "id": 47107366655,
+    "job_id": 144256623311,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47107366655"
+  },
+  "source_tests": {
+    "full_offline_modules": 20,
+    "offline_passed": 579,
+    "full_loopback_modules": 1,
+    "loopback_passed": 57,
+    "total_passed": 636,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "new_cases_included_not_added": 41,
+    "by_module": {
+      "managed-translation-tests": {
+        "tests/loopback/test_managed_translation.py": 57
+      },
+      "offline-tests": {
+        "tests/e2e/test_desktop_preferences.py": 20,
+        "tests/e2e/test_language_preferences.py": 11,
+        "tests/reader/test_language_setup.py": 23,
+        "tests/reader/test_res02_spelling_protocol.py": 25,
+        "tests/reader/test_res02_stress_preview_binding.py": 17,
+        "tests/reader/test_speech_normalization.py": 228,
+        "tests/reader/test_ukrainian_stress_integrity.py": 18,
+        "tests/spelling/test_component.py": 13,
+        "tests/spelling/test_handlers.py": 17,
+        "tests/spelling/test_reader_hook.py": 9,
+        "tests/spelling/test_session.py": 1,
+        "tests/spelling/test_spellcheck.py": 38,
+        "tests/storage/test_keyboard_preferences.py": 32,
+        "tests/storage/test_legacy_ui_preferences.py": 36,
+        "tests/ui/test_language_component_setup.py": 7,
+        "tests/ui/test_live_reading_preferences.py": 22,
+        "tests/ui/test_res13_spelling_locale.py": 6,
+        "tests/ui/test_speech_preparation.py": 32,
+        "tests/ui/test_speech_preparation_hooks.py": 13,
+        "tests/ui/test_translation_setup.py": 11
+      }
+    },
+    "python": "3.11.9",
+    "os": "Windows Server 2022"
+  },
+  "installed_origin": {
+    "type": "independently installed application wheel",
+    "python_inventory_files": 481,
+    "initial_final_module_records_identical": true,
+    "modules": {
+      "carr_library.preferences": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\preferences.py",
+        "sha256": "a680780a6e4e12af5d1e3f503df4dd4cc8683246eaf53dc9174110af810d05e7"
+      },
+      "carr_library.reader.language_setup": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\reader\\language_setup.py",
+        "sha256": "3c031833e5b73f5e724317c58dc47f29195f46484ebfca88efbbf262d901937f"
+      },
+      "carr_library.reader.speech_normalization": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\reader\\speech_normalization.py",
+        "sha256": "140435a6dbc3753a4aca23e603503eeb3d6ac1ca1bee27de7ec372f1dac9eac7"
+      },
+      "carr_library.reader.spell_worker": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\reader\\spell_worker.py",
+        "sha256": "a996d1520eccfbb2785944a67a1d9ab5d3c4ed8ccbe74dc7d91f0ee88992f566"
+      },
+      "carr_library.reader.spellcheck": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\reader\\spellcheck.py",
+        "sha256": "bae8a8adc1edcfa1ae27ba67418487265eca70476bb212ed3ebd9c3f12995260"
+      },
+      "carr_library.reader.ukrainian_stress": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\reader\\ukrainian_stress.py",
+        "sha256": "6d2967fe01487e2aa3f2b374d5a7858e0db2fd8f17baf5aae2b6bdb73b27deb0"
+      },
+      "carr_library.ui.speech_preparation": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\ui\\speech_preparation.py",
+        "sha256": "40d5667da23f5fea97643562ca7d523100000d913a7d9c414282a1afdc28d52e"
+      },
+      "carr_library.ui.spellcheck_dialog": {
+        "path": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Lib\\site-packages\\carr_library\\ui\\spellcheck_dialog.py",
+        "sha256": "78f716bad2eabcfa982fe80b8eb7056b75f56137f10faa8d9f779c80114530de"
+      }
+    }
+  },
+  "actual": {
+    "preparation_checks": 3,
+    "offline_phases": 12,
+    "native_ui_checks": 20,
+    "locale_checks": {
+      "en": 10,
+      "uk": 10
+    },
+    "all_phase_statuses": "PASS",
+    "full_inventory_before_after_identical": true,
+    "prefs_before_after_sha256": "7b97b1bcd269182d97087dbf75559145d5ab37e225d6df936f5229567e9fdc2e",
+    "prefs_closed_reopened": true,
+    "stress": {
+      "name": "actual CPython314 marisa lexical stress and reversible reading edit",
+      "observed_process_tree_peak_rss_bytes": 84742144,
+      "original_sha256": "8597fdee6c19591e80b14930fcbf5c9f9d7b61bbadb16598bd6c207e7862d342",
+      "result_text": "Украї́на кни́га; замок; кни́га.",
+      "rss_sample_interval_seconds": 0.02,
+      "seconds": 1.4209999999999923,
+      "source_text": "Україна книга; замок; кни́га.",
+      "status": "PASS"
+    },
+    "uk_spelling": {
+      "checked_tokens": 3,
+      "default_budget": {
+        "max_issues": 200,
+        "max_suggestions": 8,
+        "max_tokens": 3000,
+        "memory_bytes": 805306368,
+        "timeout": 30
+      },
+      "issues": [
+        {
+          "end": 20,
+          "start": 14,
+          "suggestions": [
+            "книга",
+            "книг га",
+            "книг-га",
+            "книг"
+          ],
+          "word": "книгга"
+        }
+      ],
+      "name": "actual complete uk-dictionary review and reversible correction",
+      "observed_process_tree_peak_rss_bytes": 389468160,
+      "rss_sample_interval_seconds": 0.02,
+      "seconds": 5.593999999999994,
+      "status": "PASS"
+    },
+    "en_spelling": {
+      "checked_tokens": 3,
+      "default_budget": {
+        "max_issues": 200,
+        "max_suggestions": 8,
+        "max_tokens": 3000,
+        "memory_bytes": 805306368,
+        "timeout": 30
+      },
+      "issues": [
+        {
+          "end": 17,
+          "start": 12,
+          "suggestions": [
+            "world"
+          ],
+          "word": "wurld"
+        }
+      ],
+      "name": "actual complete en-dictionary review and reversible correction",
+      "observed_process_tree_peak_rss_bytes": 120918016,
+      "rss_sample_interval_seconds": 0.02,
+      "seconds": 1.0469999999999686,
+      "status": "PASS"
+    },
+    "uk_dictionary": {
+      "actual_lines": 350659,
+      "aff_sha256": "2219dd15e9802adebc45722c60943b1472640260491af38dd3e43b07e75585e6",
+      "baseline": "FAIL",
+      "baseline_error": "The dictionary exceeds its entry or line budget.",
+      "candidate": "PASS",
+      "declared_entries": 350658,
+      "dic_sha256": "2e5a9e67be63bdb089b3459addb5d71113319d13768e277bcae20f3cc1ad5a93",
+      "name": "same complete Ukrainian dictionary admission",
+      "status": "PASS"
+    },
+    "cancelled_setup": {
+      "name": "cancelled setup creates no component or changed preference",
+      "status": "PASS"
+    },
+    "native_controls": {
+      "checks": 20,
+      "engine_execution_in_geometry_probe": "NOT_RUN",
+      "locales": {
+        "en": {
+          "checks": [
+            "speech: passive close/reopen persistence",
+            "speech: all footer controls fit",
+            "stress_setup: localized name",
+            "stress_setup: native keyboard focus",
+            "stress_choose: localized name",
+            "stress_choose: native keyboard focus",
+            "spelling: passive close/reopen persistence",
+            "spelling: all footer controls fit",
+            "dictionary_setup: localized name",
+            "dictionary_setup: native keyboard focus"
+          ],
+          "geometry": {
+            "speech": {
+              "buttons": {
+                "apply": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 125,
+                  "x": 252,
+                  "y": 691
+                },
+                "cancel": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 101,
+                  "x": 528,
+                  "y": 691
+                },
+                "close": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 75,
+                  "x": 637,
+                  "y": 691
+                },
+                "preview": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 75,
+                  "x": 4,
+                  "y": 691
+                },
+                "stress": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 157,
+                  "x": 87,
+                  "y": 691
+                },
+                "stress_choose": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 210,
+                  "x": 158,
+                  "y": 722
+                },
+                "stress_setup": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 146,
+                  "x": 4,
+                  "y": 722
+                },
+                "undo": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 135,
+                  "x": 385,
+                  "y": 691
+                }
+              },
+              "client_height": 749,
+              "client_width": 964
+            },
+            "spelling": {
+              "buttons": {
+                "apply": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 159,
+                  "x": 128,
+                  "y": 646
+                },
+                "cancel": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 94,
+                  "x": 3,
+                  "y": 675
+                },
+                "choose": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 126,
+                  "x": 3,
+                  "y": 617
+                },
+                "close": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 75,
+                  "x": 103,
+                  "y": 675
+                },
+                "dictionary_setup": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 117,
+                  "x": 135,
+                  "y": 617
+                },
+                "preview": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 119,
+                  "x": 3,
+                  "y": 646
+                },
+                "review": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 102,
+                  "x": 258,
+                  "y": 617
+                },
+                "undo": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 128,
+                  "x": 293,
+                  "y": 646
+                }
+              },
+              "client_height": 701,
+              "client_width": 834
+            }
+          },
+          "status": "PASS"
+        },
+        "uk": {
+          "checks": [
+            "speech: passive close/reopen persistence",
+            "speech: all footer controls fit",
+            "stress_setup: localized name",
+            "stress_setup: native keyboard focus",
+            "stress_choose: localized name",
+            "stress_choose: native keyboard focus",
+            "spelling: passive close/reopen persistence",
+            "spelling: all footer controls fit",
+            "dictionary_setup: localized name",
+            "dictionary_setup: native keyboard focus"
+          ],
+          "geometry": {
+            "speech": {
+              "buttons": {
+                "apply": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 210,
+                  "x": 406,
+                  "y": 660
+                },
+                "cancel": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 196,
+                  "x": 4,
+                  "y": 691
+                },
+                "close": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 75,
+                  "x": 208,
+                  "y": 691
+                },
+                "preview": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 157,
+                  "x": 4,
+                  "y": 660
+                },
+                "stress": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 229,
+                  "x": 169,
+                  "y": 660
+                },
+                "stress_choose": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 221,
+                  "x": 219,
+                  "y": 722
+                },
+                "stress_setup": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 207,
+                  "x": 4,
+                  "y": 722
+                },
+                "undo": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 208,
+                  "x": 624,
+                  "y": 660
+                }
+              },
+              "client_height": 749,
+              "client_width": 964
+            },
+            "spelling": {
+              "buttons": {
+                "apply": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 253,
+                  "x": 194,
+                  "y": 646
+                },
+                "cancel": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 134,
+                  "x": 3,
+                  "y": 675
+                },
+                "choose": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 125,
+                  "x": 3,
+                  "y": 617
+                },
+                "close": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 75,
+                  "x": 143,
+                  "y": 675
+                },
+                "dictionary_setup": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 142,
+                  "x": 134,
+                  "y": 617
+                },
+                "preview": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 185,
+                  "x": 3,
+                  "y": 646
+                },
+                "review": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 158,
+                  "x": 282,
+                  "y": 617
+                },
+                "undo": {
+                  "height": 23,
+                  "inside_client": true,
+                  "width": 218,
+                  "x": 453,
+                  "y": 646
+                }
+              },
+              "client_height": 701,
+              "client_width": 834
+            }
+          },
+          "status": "PASS"
+        }
+      },
+      "nvda": "NOT_RUN",
+      "status": "PASS"
+    },
+    "egress": {
+      "negative_probes": [
+        {
+          "exit_code": 0,
+          "observed": {
+            "error": "PermissionError",
+            "python": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+            "status": "DENIED"
+          },
+          "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+          "status": "DENIED"
+        },
+        {
+          "exit_code": 0,
+          "observed": {
+            "error": "PermissionError",
+            "python": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\components\\uk-stress\\.venv-host\\Scripts\\python.exe",
+            "status": "DENIED"
+          },
+          "program": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\components\\uk-stress\\.venv-host\\Scripts\\python.exe",
+          "status": "DENIED"
+        },
+        {
+          "exit_code": 0,
+          "observed": {
+            "error": "PermissionError",
+            "python": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Scripts\\python.exe",
+            "status": "DENIED"
+          },
+          "program": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Scripts\\python.exe",
+          "status": "DENIED"
+        }
+      ],
+      "rules": [
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "name": "Res02-Language-47107366655-1-0",
+          "program": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "name": "Res02-Language-47107366655-1-1",
+          "program": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\components\\uk-stress\\.venv-host\\Scripts\\python.exe"
+        },
+        {
+          "action": "Block",
+          "direction": "Outbound",
+          "enabled": true,
+          "name": "Res02-Language-47107366655-1-2",
+          "program": "D:\\a\\_temp\\res02-windows-language-47107366655-1\\controller\\Scripts\\python.exe"
+        }
+      ],
+      "schema": "res02-program-egress/1",
+      "scope": "Three exact interpreter rules, not a machine-wide sandbox",
+      "status": "ENFORCED"
+    }
+  },
+  "historical_failure": {
+    "run_id": 47101290682,
+    "source_commit": "9f04c61aef9de3daa9d1350dd94d1103b8292a0c",
+    "remains": "FAIL",
+    "raw_blob": "3b71c71d45fb06c60735d1ea3c25286f62415769",
+    "outcome_blob": "98f864749637ede99504339ad92c408d59eed3dd",
+    "actual_uk_close_before": {
+      "x": 968,
+      "y": 691,
+      "width": 0,
+      "height": 23,
+      "inside_client": false
+    },
+    "actual_uk_close_after": {
+      "height": 23,
+      "inside_client": true,
+      "width": 75,
+      "x": 208,
+      "y": 691
+    },
+    "production_correction": "BoxSizer to WrapSizer for the existing speech footer; labels, callbacks, focus order and 20 native predicates preserved.",
+    "production_blob": "18b67d6d94bcf1ea16bb9b4770be183d67c0ed15",
+    "fixture_blob": "d5e49738a77e9a465bd0b970fb1fc55db44dbb6d"
+  },
+  "evidence": {
+    "raw_log_blob": "2333c79ae42b1ae8ad3706275beb3847d5ad0939",
+    "raw_bytes": 453271,
+    "raw_sha256": "ce2b870ab3f4578982a78f146621f6bca5de567d1ed0d8fbd7262185a97fa8f9",
+    "source_json_blob": "f64b1e4238e5289f857ddb9b34a2caa03b86435d",
+    "preparation_json_blob": "9f32efedeadadaa2198dc03984b97b15d43dec7b",
+    "actual_json_blob": "f2c02f45dadacebb70de5ec3f54b31c5149384cb",
+    "original_json_file_hashes_matched": true,
+    "qualification_printed_json_blob": "fc6cd7c5db05c19bc37281ec55299b393bd87b4d",
+    "original_observations_sha256": {
+      "actual.json": "53dc7ead8c72433ab011fcc38a3fd685ca641bf5b9ea2be7ed2d87760d5456d4",
+      "egress.json": "fb5ec619dd5d8c99c6a0461a395c0a5a8f26cfe638f82a3526db08614a36f802",
+      "managed-translation-tests.log": "9315a322c340aa275fcf09720018984da77939949e25d699024c3165e0342a44",
+      "offline-tests.log": "657743957cd1d7c1c12410053c8000b86308ab08a87e946f42448da3cfe7559d",
+      "preparation.json": "16021f254a5053c2ef4dd08a2aa0473c25a616aae536a71cf0915a38d8c67d91",
+      "source.json": "792064909ee5951bd7fc23588b39aa41a28c9169a6a33ae13a126c72bcde3e9d",
+      "spelling-backend.log": "9417e62f0f631adcd3de598fd21cce0f1e7f6f4026c62b929ffd3c2d9e6c95ac"
+    },
+    "artifact": {
+      "id": 15722821913,
+      "bytes": 46088,
+      "sha256": "d79f01e125610bf196c68c45df2bdcc99fe5db0176ebd3f88c00d32ae08b8b85",
+      "api_and_primary_upload_record_agree": true,
+      "independent_archive_download": "NOT_RUN"
+    }
+  },
+  "independent_receipt_checks": {
+    "counts": true,
+    "source": true,
+    "phase_count": true,
+    "ui": true,
+    "geometry": true,
+    "origin": true,
+    "preferences": true,
+    "inventory": true,
+    "egress": true,
+    "scope": true
+  },
+  "boundaries": {
+    "standard_exe_installation": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "linguistic_quality": "BOUNDED_AUTHORED_FIXTURE_ONLY",
+    "payload_uploads": "NONE",
+    "later_changed_source_acceptance": "NOT_CLAIMED",
+    "additional_execution_performed_for_review": false
+  }
+}

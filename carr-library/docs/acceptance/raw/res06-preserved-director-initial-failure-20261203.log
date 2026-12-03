@@ -1,0 +1,221 @@
+﻿2026-12-03T12:47:25.1100770Z Current runner version: '2.338.2'
+2026-12-03T12:47:25.1121404Z ##[group]Runner Image Provisioner
+2026-12-03T12:47:25.1122177Z Hosted Compute Agent
+2026-12-03T12:47:25.1122725Z Version: 20261111.635
+2026-12-03T12:47:25.1123279Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T12:47:25.1123952Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T12:47:25.1124594Z Worker ID: {397ae820-e749-4333-a097-a529178224fb}
+2026-12-03T12:47:25.1125229Z Region: westcentralus
+2026-12-03T12:47:25.1125768Z Cloud: Azure
+2026-12-03T12:47:25.1126246Z ##[endgroup]
+2026-12-03T12:47:25.1127632Z ##[group]Operating System
+2026-12-03T12:47:25.1128169Z Ubuntu
+2026-12-03T12:47:25.1128624Z 22.04.5
+2026-12-03T12:47:25.1129140Z LTS
+2026-12-03T12:47:25.1129612Z ##[endgroup]
+2026-12-03T12:47:25.1130258Z ##[group]Runner Image
+2026-12-03T12:47:25.1130836Z Image: ubuntu-22.04
+2026-12-03T12:47:25.1131327Z Version: 20261122.372.1
+2026-12-03T12:47:25.1132493Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261122.372/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-03T12:47:25.1133857Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261122.372
+2026-12-03T12:47:25.1134696Z ##[endgroup]
+2026-12-03T12:47:25.1135968Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T12:47:25.1137755Z Actions: read
+2026-12-03T12:47:25.1138254Z Contents: read
+2026-12-03T12:47:25.1138857Z Metadata: read
+2026-12-03T12:47:25.1139342Z ##[endgroup]
+2026-12-03T12:47:25.1141266Z Secret source: Actions
+2026-12-03T12:47:25.1142123Z Cache mode: write
+2026-12-03T12:47:25.1142737Z Prepare workflow directory
+2026-12-03T12:47:25.1424532Z Prepare all required actions
+2026-12-03T12:47:25.1481394Z Getting action download info
+2026-12-03T12:47:25.5114644Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T12:47:25.6226510Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T12:47:25.8108945Z Complete job name: read-original-evidence
+2026-12-03T12:47:25.8786935Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T12:47:25.8787737Z with:
+2026-12-03T12:47:25.8788135Z   ref: 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6
+2026-12-03T12:47:25.8788643Z   persist-credentials: false
+2026-12-03T12:47:25.8789089Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:47:25.8792683Z   token: ***
+2026-12-03T12:47:25.8793046Z   ssh-strict: true
+2026-12-03T12:47:25.8793405Z   ssh-user: git
+2026-12-03T12:47:25.8793751Z   clean: true
+2026-12-03T12:47:25.8794113Z   sparse-checkout-cone-mode: true
+2026-12-03T12:47:25.8794532Z   fetch-depth: 1
+2026-12-03T12:47:25.8794877Z   fetch-tags: false
+2026-12-03T12:47:25.8795237Z   show-progress: true
+2026-12-03T12:47:25.8795591Z   lfs: false
+2026-12-03T12:47:25.8795927Z   submodules: false
+2026-12-03T12:47:25.8796294Z   set-safe-directory: true
+2026-12-03T12:47:25.8796692Z   allow-unsafe-pr-checkout: false
+2026-12-03T12:47:25.8797323Z ##[endgroup]
+2026-12-03T12:47:26.0167256Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:47:26.0169257Z ##[group]Getting Git version info
+2026-12-03T12:47:26.0170376Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T12:47:26.0171287Z [command]/usr/bin/git version
+2026-12-03T12:47:26.0244734Z git version 2.56.1
+2026-12-03T12:47:26.0264177Z ##[endgroup]
+2026-12-03T12:47:26.0272546Z Temporarily overriding HOME='/home/runner/work/_temp/ba72d24e-5947-4362-993e-3ac2cba550c5' before making global git config changes
+2026-12-03T12:47:26.0274292Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:47:26.0283938Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T12:47:26.0315406Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T12:47:26.0318223Z ##[group]Determining repository object format
+2026-12-03T12:47:26.0319558Z ##[endgroup]
+2026-12-03T12:47:26.0320556Z ##[group]Initializing the repository
+2026-12-03T12:47:26.0323859Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T12:47:26.0397018Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T12:47:26.0398469Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T12:47:26.0399773Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T12:47:26.0402644Z hint: call:
+2026-12-03T12:47:26.0403319Z hint:
+2026-12-03T12:47:26.0404160Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T12:47:26.0405090Z hint:
+2026-12-03T12:47:26.0405946Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T12:47:26.0407254Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T12:47:26.0408404Z hint:
+2026-12-03T12:47:26.0409118Z hint: 	git branch -m <name>
+2026-12-03T12:47:26.0409932Z hint:
+2026-12-03T12:47:26.0410934Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T12:47:26.0411934Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T12:47:26.0414137Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:47:26.0448819Z ##[endgroup]
+2026-12-03T12:47:26.0449874Z ##[group]Disabling automatic garbage collection
+2026-12-03T12:47:26.0452517Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T12:47:26.0496719Z ##[endgroup]
+2026-12-03T12:47:26.0497847Z ##[group]Setting up auth
+2026-12-03T12:47:26.0498719Z Removing SSH command configuration
+2026-12-03T12:47:26.0504730Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:47:26.0536310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T12:47:26.0921976Z Removing HTTP extra header
+2026-12-03T12:47:26.0936745Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:47:26.0983358Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T12:47:26.1203717Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:47:26.1218684Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:47:26.1253366Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T12:47:26.1478241Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T12:47:26.1519691Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:26.1556872Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:26.1591419Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:26.1625219Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:26.1656385Z ##[endgroup]
+2026-12-03T12:47:26.1657267Z ##[group]Fetching the repository
+2026-12-03T12:47:26.1662686Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6
+2026-12-03T12:47:28.0159052Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T12:47:28.0160421Z  * branch            9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6 -> FETCH_HEAD
+2026-12-03T12:47:28.0167773Z [command]/usr/bin/git rev-parse --verify --quiet 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6^{object}
+2026-12-03T12:47:28.0196196Z 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6
+2026-12-03T12:47:28.0201203Z ##[endgroup]
+2026-12-03T12:47:28.0202376Z ##[group]Determining the checkout info
+2026-12-03T12:47:28.0203607Z ##[endgroup]
+2026-12-03T12:47:28.0205005Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T12:47:28.0248515Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T12:47:28.0281259Z ##[group]Checking out the ref
+2026-12-03T12:47:28.0285289Z [command]/usr/bin/git checkout --progress --force 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6
+2026-12-03T12:47:28.2594215Z Note: switching to '9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6'.
+2026-12-03T12:47:28.2594990Z 
+2026-12-03T12:47:28.2595496Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T12:47:28.2596566Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T12:47:28.2597622Z state without impacting any branches by switching back to a branch.
+2026-12-03T12:47:28.2598211Z 
+2026-12-03T12:47:28.2598632Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T12:47:28.2599886Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T12:47:28.2600841Z 
+2026-12-03T12:47:28.2601148Z   git switch -c <new-branch-name>
+2026-12-03T12:47:28.2601621Z 
+2026-12-03T12:47:28.2601921Z Or undo this operation with:
+2026-12-03T12:47:28.2602491Z 
+2026-12-03T12:47:28.2602813Z   git switch -
+2026-12-03T12:47:28.2603147Z 
+2026-12-03T12:47:28.2603740Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T12:47:28.2605186Z 
+2026-12-03T12:47:28.2606085Z HEAD is now at 9aa136b Recover exact completed Windows Qwen qualification receipts
+2026-12-03T12:47:28.2609500Z ##[endgroup]
+2026-12-03T12:47:28.2651636Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T12:47:28.2679672Z 9aa136b9345eb5aa4bc905e886bd3f6c7350c5a6
+2026-12-03T12:47:28.2688530Z ##[group]Removing auth
+2026-12-03T12:47:28.2689662Z Removing SSH command configuration
+2026-12-03T12:47:28.2692043Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:47:28.2726110Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T12:47:28.2951497Z Removing HTTP extra header
+2026-12-03T12:47:28.2953922Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:47:28.2988772Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T12:47:28.3207023Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:47:28.3209406Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:47:28.3237553Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T12:47:28.3240540Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T12:47:28.3242680Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T12:47:28.3244155Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T12:47:28.3248480Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T12:47:28.3278198Z /home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:28.3287539Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-181e901f\-16e7\-46b2\-8534\-d0763866f823\.config
+2026-12-03T12:47:28.3329183Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T12:47:28.3353699Z /home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:28.3361923Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-181e901f\-16e7\-46b2\-8534\-d0763866f823\.config
+2026-12-03T12:47:28.3396310Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T12:47:28.3421834Z /github/runner_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:28.3427907Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-181e901f\-16e7\-46b2\-8534\-d0763866f823\.config
+2026-12-03T12:47:28.3463443Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T12:47:28.3487470Z /github/runner_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config
+2026-12-03T12:47:28.3494154Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-181e901f\-16e7\-46b2\-8534\-d0763866f823\.config
+2026-12-03T12:47:28.3533998Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T12:47:28.3753695Z Removing credentials config '/home/runner/work/_temp/git-credentials-181e901f-16e7-46b2-8534-d0763866f823.config'
+2026-12-03T12:47:28.3761954Z ##[endgroup]
+2026-12-03T12:47:28.4073682Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T12:47:28.4075031Z with:
+2026-12-03T12:47:28.4075765Z   python-version: 3.11
+2026-12-03T12:47:28.4076603Z   check-latest: false
+2026-12-03T12:47:28.4084566Z   token: ***
+2026-12-03T12:47:28.4085670Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T12:47:28.4087025Z   update-environment: true
+2026-12-03T12:47:28.4087917Z   allow-prereleases: false
+2026-12-03T12:47:28.4088769Z   freethreaded: false
+2026-12-03T12:47:28.4089551Z ##[endgroup]
+2026-12-03T12:47:28.5114280Z ##[group]Installed versions
+2026-12-03T12:47:28.5241785Z Successfully set up CPython (3.11.18)
+2026-12-03T12:47:28.5243925Z ##[endgroup]
+2026-12-03T12:47:28.5375109Z ##[group]Run python -I -B -X utf8 -m py_compile carr-library/scripts/read_preserved_qwen_evidence.py
+2026-12-03T12:47:28.5377355Z [36;1mpython -I -B -X utf8 -m py_compile carr-library/scripts/read_preserved_qwen_evidence.py[0m
+2026-12-03T12:47:28.5686107Z shell: /usr/bin/bash -e {0}
+2026-12-03T12:47:28.5687024Z env:
+2026-12-03T12:47:28.5687942Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.5689401Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T12:47:28.5691124Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.5692483Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.5693808Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.5695147Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T12:47:28.5696293Z ##[endgroup]
+2026-12-03T12:47:28.9935653Z ##[group]Run python -I -B -X utf8 carr-library/scripts/read_preserved_qwen_evidence.py
+2026-12-03T12:47:28.9936171Z [36;1mpython -I -B -X utf8 carr-library/scripts/read_preserved_qwen_evidence.py[0m
+2026-12-03T12:47:28.9989435Z shell: /usr/bin/bash -e {0}
+2026-12-03T12:47:28.9989830Z env:
+2026-12-03T12:47:28.9990219Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.9990581Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T12:47:28.9990919Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.9991225Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.9991539Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T12:47:28.9991841Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T12:47:28.9994154Z   GH_TOKEN: ***
+2026-12-03T12:47:28.9994357Z ##[endgroup]
+2026-12-03T12:47:31.7263602Z Traceback (most recent call last):
+2026-12-03T12:47:31.7268611Z   File "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/scripts/read_preserved_qwen_evidence.py", line 85, in <module>
+2026-12-03T12:47:31.7280737Z     assert sum(member.file_size for member in members) <= 16 * 1024 * 1024
+2026-12-03T12:47:31.7290709Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T12:47:31.7291039Z AssertionError
+2026-12-03T12:47:31.7360642Z ##[error]Process completed with exit code 1.
+2026-12-03T12:47:31.7510866Z Post job cleanup.
+2026-12-03T12:47:31.8220832Z [command]/usr/bin/git version
+2026-12-03T12:47:31.8257974Z git version 2.56.1
+2026-12-03T12:47:31.8288885Z Temporarily overriding HOME='/home/runner/work/_temp/8e9ab0da-57f4-4a51-8829-69181e85651c' before making global git config changes
+2026-12-03T12:47:31.8290207Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T12:47:31.8295984Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T12:47:31.8325806Z Removing SSH command configuration
+2026-12-03T12:47:31.8333715Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T12:47:31.8362926Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T12:47:31.8615030Z Removing HTTP extra header
+2026-12-03T12:47:31.8620883Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T12:47:31.8660786Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T12:47:31.8907388Z Removing includeIf entries pointing to credentials config files
+2026-12-03T12:47:31.8915674Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T12:47:31.8950565Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T12:47:31.9347104Z Cleaning up orphan processes

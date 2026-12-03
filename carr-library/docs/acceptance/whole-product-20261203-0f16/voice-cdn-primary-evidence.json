@@ -1,0 +1,60 @@
+{
+  "schema": "resonance-ukrainian-voice-cdn-primary-evidence/1",
+  "status": "HISTORICAL_FAILURE_VERIFIED",
+  "original": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47018811818,
+    "source_commit": "6d214d6f21e0e23f50c6b1748d3bd32d5af10af3",
+    "conclusion": "FAILURE",
+    "artifact_id": 15683254733,
+    "artifact_bytes": 3224810,
+    "artifact_sha256": "6c5ee23571e03fb8276b8ae683ae6a21bb2e07b3612cbd747bc5dd2a3819ebe7"
+  },
+  "existing_reader": {
+    "run_id": 47034767299,
+    "job_id": 144008084951,
+    "source_commit": "4ae308a2c2edcb8d1ef4a8797b3417edabadd9d8",
+    "workflow_blob": "4bd75d6eea1c8441e5528040ddfc5449ac6c7023",
+    "conclusion": "SUCCESS",
+    "primary_log_blob": "54012776901ba2f9075e80e975869a307e51739d"
+  },
+  "original_files": [
+    {
+      "bytes": 2646,
+      "path": "installed-ukrainian-voices/setup.log",
+      "sha256": "7e2c62090d2fbb68c744230d6da74cb715a3d1eddc38df4f8ec4695adde12f0d",
+      "git_blob": "0aa769a1482723de83b1a0bc09e4ba455f52208a",
+      "byte_exact_sha256_match_from_printed_payload": true
+    },
+    {
+      "bytes": 1694,
+      "path": "installed-ukrainian-voices/installed-ukrainian-voices.json",
+      "sha256": "ae6b0e1768352255eee1c1761aa5e8839fc28eccb292fd6d3c34db62e9525d79",
+      "git_blob": "f5b22a1f37244cc7d15395ac582345d0580a15d9",
+      "byte_exact_sha256_match_from_printed_payload": true
+    }
+  ],
+  "observed_failure": {
+    "asset": "uk_UA-ukrainian_tts-medium.onnx",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx",
+    "error": "ValueError: The voice download redirected outside its reviewed HTTPS hosts.",
+    "original_helper_exit": "Not independently encoded as a top-level field; actual failed case and raw error retained",
+    "redirect_destination_in_raw_log": "NOT_PRESENT"
+  },
+  "attribution": {
+    "proposed_host": "us.aws.cdn.hf.co",
+    "donor_recorded_head_fixture": "70545adceb589ae0f33b42891f1d6380c5de89ab",
+    "donor_commit": "ad3d11356fa28518fa59a0f099ea2ed5ab2562be",
+    "current_receiver": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "current_receiver_helper": "ab6a7b57f72aa033182123fe8d8c94be00e06e88",
+    "raw_does_not_identify_destination": true,
+    "current_receiver_native_download": "NOT_RUN",
+    "fresh_head_request": "NOT_RUN"
+  },
+  "limits": [
+    "No model payload downloaded or executed by this investigation.",
+    "No new workflow or branch created.",
+    "The prior source6d failure is not attributed to current55f execution.",
+    "Corrected helper/tests require their normal source/native gates."
+  ]
+}

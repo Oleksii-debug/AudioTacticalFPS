@@ -1,0 +1,40 @@
+{
+  "schema": "res02-voice-fixture-independent-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "catalog_integration",
+  "path": "carr-library/tests/packaging/test_setup_ukrainian_voices.py",
+  "baseline_blob": "4cce7706bc2736791382cfe84afb89128be9092c",
+  "candidate_blob": "ffdedb8cf6a7bdc598043a1081aeaf8d9d839a08",
+  "reviewed_dependencies": {
+    "local_installer_fixture": "f6566d9cafaf06afbc76d044fdab51c2ad0f5cb9",
+    "production_preparer": "f6b23760116cc10fa716d4c20da103ba4b067ec9"
+  },
+  "actual_failure": {
+    "source": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "run": 47107164694,
+    "job": 144255934185,
+    "raw_blob": "0046f6d42ddedb6ca1ee4369c1225036b553599c",
+    "outcome_blob": "8e21cdbbcc218102783828c22026288223579fa9",
+    "passed": 84,
+    "failed": 7,
+    "exit_code": 1,
+    "native_voice_inference": "NOT_RUN"
+  },
+  "exact_delta_checks": {
+    "reverse_to_baseline": true,
+    "old_assertion_lines_preserved": 52,
+    "old_test_functions_preserved": 21
+  },
+  "findings": [
+    "Production check_native_dependencies still admits bundle, verifies exact inventoried install_windows.py SHA-256 and compiles the real bytes before the fixture wrapper sees the code.",
+    "The wrapper checks the expected private verifier namespace, installs the existing fixture-local builtins importer into that newly created namespace, and invokes builtin exec on the unchanged code object.",
+    "The scoped facade contains the fixture's existing WinDLL double; the mutation test now changes only that facade. No global ctypes, sys.modules, builtins.__import__, real WinDLL or kernel32 patch is introduced.",
+    "The actual _system_runtime_errors function executes; missing-DLL, exact load/free counts, consent-before-download, registration and concurrent authority change assertions remain intact.",
+    "Production local_path resolves the root; the actual failed pytest tmp_path fixtures shown in the preserved Windows log already use canonical runneradmin paths. No production path resolver change is part of this patch."
+  ],
+  "compile": "NOT_RUN",
+  "corrected_tests": "NOT_RUN",
+  "windows_native": "NOT_RUN",
+  "scope": "Fixture source correction only; historical 55f failure retained, no product or whole-platform PASS claim."
+}

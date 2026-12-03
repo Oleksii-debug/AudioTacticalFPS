@@ -1,0 +1,64 @@
+{
+  "schema": "resonance-final-public-source-integration/1",
+  "status": "SOURCE_REVIEWED_PUBLISHED_ACTUAL_WINDOWS_ACCEPTANCE_IN_PROGRESS",
+  "source": {
+    "branch": "resonance/res02-complete-integrated-20261203-0f16",
+    "commit": "0e0b3e03cefdfefa403d2d23846c8c3862c43c66",
+    "tree": "653c19f6b94911b18d342e844eac99301e1c1b05",
+    "product_tree": "7d66a1f7fed06635ceb11a151fd351af9963f35c",
+    "parent": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "published": true,
+    "source_delta_paths": 2,
+    "source_review": "4ce68789e9b7e5f1719c02d70cb1b8cf5e80a0f5",
+    "qualification": "IN_PROGRESS",
+    "release": false,
+    "known_fixed_source_defect": "Scoped Windows voice fixture bridge and documented exact HF CDN host"
+  },
+  "exact_changed_paths": {
+    "carr-library/packaging/setup_ukrainian_voices.py": "6443a91316df09f6f43bbea91733700cb9227371",
+    "carr-library/tests/packaging/test_setup_ukrainian_voices.py": "8358d336a1eeb8daeedeb4583e372da091ee04e3"
+  },
+  "preserved_parent": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+  "reviews": {
+    "fixture": "d95731bd19138bc7869a54dc7265b063b25e21a4",
+    "combined": "4ce68789e9b7e5f1719c02d70cb1b8cf5e80a0f5",
+    "root_fixture": {
+      "status": "APPROVED_SOURCE_ONLY",
+      "before": "4cce7706bc2736791382cfe84afb89128be9092c",
+      "after": "ffdedb8cf6a7bdc598043a1081aeaf8d9d839a08",
+      "reverse_exact": true,
+      "old_test_functions": 21,
+      "old_assertion_lines": 52,
+      "new_namespace_assertions": 2,
+      "production_changes": 0,
+      "actual_execution": "NOT_RUN"
+    }
+  },
+  "delta": {
+    "production": "Only add exact documented us.aws.cdn.hf.co to the existing HTTPS hostname allowlist; all URL, size, hash, source-record and publication guards unchanged.",
+    "tests": "Module-local verifier exec bridge preserves the fixture importer; mutation targets only the same facade. Append five CDN regression cases; 52 old assertions and21 old test functions unchanged."
+  },
+  "actual_failure": {
+    "source": "55f3d3e272493cacc88ea45529de4dc80aea8ef5",
+    "run": 47107164694,
+    "passed": 84,
+    "failed": 7,
+    "native_inference": "NOT_RUN",
+    "outcome": "8e21cdbbcc218102783828c22026288223579fa9"
+  },
+  "cdn_evidence": {
+    "primary_record": "39665d1bece2644b160bde797ed8df333f273152",
+    "official_host_documentation": "https://huggingface.co/docs/hub/models-downloading#downloading-behind-a-proxy-or-firewall",
+    "fresh_network_probe": "NOT_RUN",
+    "unprinted_redirect_hostname": "NOT_INFERRED_FROM_OLD_STDERR"
+  },
+  "registered_runs": {
+    "carr": 47112735342,
+    "nvda": 47112735312,
+    "voices": 47112735324,
+    "editions": 47112735345
+  },
+  "actual_core_manifest_sha256": null,
+  "private_join": "UNBOUND",
+  "whole_product_ready": false
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "res06-preserved-reader-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "path": "carr-library/scripts/read_preserved_qwen_evidence.py",
+  "baseline_blob": "d32364828c8dc839835bca501e8f3e7d5aa30d01",
+  "candidate_blob": "457f30061975e79e32a63db331d5a6e294319662",
+  "observed_reader_failure": {
+    "run_id": 47107028870,
+    "raw_log_blob": "917288bf030c35a7fa6db4b40842ea58c6de053d",
+    "failure": "AssertionError at aggregate declared uncompressed size > 16 MiB.",
+    "reached_after": "Exact original successful run/job/source/artifact metadata, 1,591,966-byte outer archive SHA256, and exact 13-member filename inventory."
+  },
+  "checks": [
+    "All acquisition transport, source/run/job/artifact pins and token separation are byte-identical to the prior reader.",
+    "All 13 members still receive the original flat-path, uniqueness, encryption and symlink metadata checks before any member read.",
+    "All seven required JSON receipts are mandatory and read before the six optional logs. The unchanged 8 MiB per-member and 16 MiB aggregate budgets apply to every admitted read.",
+    "Optional logs exceeding their per-file or remaining aggregate allowance are not decompressed. They receive explicit SKIPPED_NOT_DECOMPRESSED, crc_verification=NOT_RUN and sha256=null records.",
+    "Every read member is consumed through ZipFile.read, must have its full declared length, and receives a SHA256. CPython 3.11.9 ZipExtFile._update_crc checks CRC at EOF and raises BadZipFile on mismatch.",
+    "There is no testzip() call to decompress skipped logs outside the budget. Both index and completion records explicitly say whole_archive_crc=NOT_CLAIMED and required_receipts_crc=VERIFIED.",
+    "The complete required receipt acceptance block is byte-identical: 172 collected/passed cases, 44 native UI checks, 11 actual model phases, exact six receipt hashes, source/tree, egress and scope restrictions.",
+    "The original complete JSON emission and 32 KiB optional-log tail rules remain unchanged, including 512 KiB per emitted member and 2 MiB total stdout content budgets.",
+    "No installer, model, archive member or prior pipeline is executed or rerun by this change."
+  ],
+  "primary_reference": "https://raw.githubusercontent.com/python/cpython/v3.11.9/Lib/zipfile.py",
+  "execution": {
+    "compilation": "NOT_RUN",
+    "corrected_reader": "NOT_RUN",
+    "model_rerun": "NOT_RUN"
+  },
+  "limits": "Source approval only. The original failed reader remains FAIL. Actual required receipt retrieval and acceptance must be established by the corrected read-only run; skipped optional logs cannot be claimed as decompressed or CRC-verified."
+}
