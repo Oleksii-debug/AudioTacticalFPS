@@ -289,3 +289,12 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 `DONE` — [Linux run47081645768/job144166852902](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47081645768/job/144166852902):196 різних модулів,5319 PASS,0 FAIL/SKIP/deselected. [Первинний запис](acceptance/product-finish-20261203/main-fe-linux.json) зберігає всі468 Argos-випадків, зокрема чотири нові регресії повторного читання того самого відкритого файла за незмінних метаданих. Root незалежно розібрав повний журнал. Це додаткове Linux-приймання точної QA-правки; воно не виконує новий32b provider/watchdog і не додається до попередніх чисел як новий унікальний обсяг.
 
 `DONE` — [незалежне звірення16 NVDA-входів та першого запуску](acceptance/product-finish-20261203/consumer32b-independent-delivery-review.json). [Межі фактичного комплекту](acceptance/product-finish-20261203/consumer32b-capability-review.json) окремо фіксують включені локальні функції та ресурси, які користувач обирає для додаткових LLM/перекладачів/нейронних голосів/Whisper. Legacy SAPI4 недоступний і не позначається завершеним. Ці review не замінюють поточних owner/main gates.
+
+
+### Фактичний початок owner32b та підготовка інтеграції
+
+`DONE` — повторне Windows-приймання нативних команд на fe040:10 повних модулів/302 PASS,0 FAIL/SKIP та13 native-етапів. [Первинний receipt](acceptance/product-finish-20261203/main-fe-native-commands.json) і повний журнал збережено. Це повтор тієї самої функціональності на точному fe, не виконання32b provider. У повному Windowsfe успішні stages1–42, зокрема виправлена перевірка Argos; точні її counts будуть взяті з завершеного оригінального журналу.
+
+`DONE` — [обмежений source-review решти сценарію пошуку](acceptance/product-finish-20261203/consumer32b-remaining-research-review.json) і [повне попереднє звірення інтеграції](acceptance/product-finish-20261203/integration-preflight-d707.json). Канонічний7e8 є предком підготовленого d707; усі зміни поза carr-library обмежені42 workflow проєкту та вже наявним у8eb AGENTS. Сторонні файли й unrelated main не змінені. Перед реальною інтеграцією потрібне повторне читання актуальних refs/checks.
+
+`IN_PROGRESS` — owner32b фактично стартував: source-contract gate4 PASS, збирається повна transferable base. [Поточний run47091522117](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47091522117) поки не створив ZIP; реальний installed Search Center NVDA та пряма перевірена передача ще попереду.
