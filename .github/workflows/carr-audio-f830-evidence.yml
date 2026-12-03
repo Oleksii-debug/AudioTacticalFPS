@@ -283,6 +283,88 @@ jobs:
                   "tail_last_16384_characters": text[-16384:],
                   "coverage_warning": "Observed progress/outcomes only; module completeness and remaining scopes require exact collection/accepted-suite comparison."
               }
+          # Read-only context for the exact endings not parsed by the prior collector.
+          # These are original log lines, not new test execution or inferred passes.
+          assert "log_observation" in report, "Exact original job log is required for context extraction"
+          if "log_observation" in report:
+              assert len(raw) == 12559979
+              assert hashlib.sha256(raw).hexdigest() == "821861ce6222cb40a0bee58a89a7c61bd03a55d43a6eddc6bc1c03b0c14342a3"
+              original_lines = text.splitlines(keepends=True)
+              assert len(original_lines) == len(lines)
+              targets = {
+                  "tests/assistant/test_res06_artifact_receipts.py": 1,
+                  "tests/assistant/test_res06_renderer_identity.py": 1,
+                  "tests/audio/test_cli_signals.py": 1,
+                  "tests/audio/test_music_adapters.py": 2,
+                  "tests/audio/test_res04_consolidation_settlement.py": 112,
+              }
+              plain = [re.sub(r"^\d{4}-\d\d-\d\dT[0-9:.]+Z ", "", value) for value in lines]
+              verdict = re.compile(r"(tests/[^:\s]+\.py)::.*\s(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)(?:\s+\([^\r\n]*\))?(?:\s+\[[^]]+\])?\s*$")
+              positions = {}
+              end_positions = {}
+              for index, value in enumerate(plain):
+                  match = re.match(r"CASE_START (\d+) (.+)$", value)
+                  if match and match.group(2).split("::", 1)[0] in targets:
+                      number = int(match.group(1))
+                      assert number not in positions and len(positions) < 500
+                      positions[number] = {"node": match.group(2), "start": index}
+                  match = re.match(r"CASE_END (\d+) ([0-9.]+)s$", value)
+                  if match and int(match.group(1)) in positions:
+                      number = int(match.group(1))
+                      assert number not in end_positions
+                      end_positions[number] = index
+              def context(first, stop, limit=2048):
+                  first, stop = max(0, first), min(len(original_lines), stop)
+                  requested_first = first
+                  selected = "".join(original_lines[first:stop]).encode("utf-8")
+                  while len(selected) > limit and stop - first > 2:
+                      first += 1
+                      selected = "".join(original_lines[first:stop]).encode("utf-8")
+                  result = {"first_line": first + 1, "last_line": stop,
+                            "requested_first_line": requested_first + 1,
+                            "bytes": len(selected), "sha256": hashlib.sha256(selected).hexdigest(),
+                            "leading_lines_omitted_for_bound": first != requested_first}
+                  if len(selected) <= limit:
+                      result["text"] = selected.decode("utf-8")
+                      result["status"] = "ORIGINAL_UTF8_LOG_LINES"
+                  else:
+                      result["status"] = "CONTEXT_EXCEEDS_BOUND_NOT_PRINTED"
+                  return result
+              unresolved_contexts = []
+              selected_counts = collections.Counter()
+              for number, row in sorted(positions.items()):
+                  if number not in end_positions:
+                      continue
+                  first, last = row["start"], end_positions[number]
+                  assert first <= last
+                  module = row["node"].split("::", 1)[0]
+                  recognized = [verdict.match(value) for value in plain[first:last + 1]]
+                  recognized = [match for match in recognized if match and match.group(1) == module]
+                  if not recognized:
+                      selected_counts[module] += 1
+                      unresolved_contexts.append({"case": number, "node_without_parameter_id": row["node"],
+                          "case_start_line": first + 1, "case_end_line": last + 1,
+                          "context": context(first - 2, last + 3)})
+              skipped_contexts = []
+              for row in report["log_observation"]["nonpassing_result_lines"]:
+                  line = row["line"] - 1
+                  match = verdict.match(plain[line])
+                  if match and match.group(2) == "SKIPPED":
+                      assert len(skipped_contexts) < 500
+                      skipped_contexts.append({"result_line": row["line"], "module": match.group(1),
+                                              "context": context(line - 2, line + 4)})
+              report["bounded_unparsed_and_skip_context"] = {
+                  "representation": "Original UTF-8 source-job log line slices; SHA refers to the exact retained line-ending bytes.",
+                  "original_log_bytes": len(raw),
+                  "original_log_sha256": hashlib.sha256(raw).hexdigest(),
+                  "prior_unparsed_endings_by_module": targets,
+                  "selected_unparsed_endings_by_module": dict(sorted(selected_counts.items())),
+                  "selected_unparsed_count": len(unresolved_contexts),
+                  "unparsed_contexts": unresolved_contexts,
+                  "explicit_skip_context_count": len(skipped_contexts),
+                  "explicit_skip_contexts": skipped_contexts,
+                  "scope": "Bounded explanation only. Existing observed outcome counts remain unchanged; no new PASS or completed-coverage claim.",
+              }
           raw = (json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + "\n").encode("utf-8")
           assert len(raw) <= 2 * 1024 * 1024
           print("AUDIO_OBSERVATION_BYTES=" + str(len(raw)))
