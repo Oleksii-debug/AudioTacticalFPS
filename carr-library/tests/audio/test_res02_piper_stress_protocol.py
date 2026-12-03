@@ -30,6 +30,15 @@ def test_invalid_phonemizer_response_is_controlled(result):
         apply_ukrainian_stress('а\u0301', lambda *_: result)
 
 
+@pytest.mark.parametrize('token', ['_', '^', '$'])
+@pytest.mark.parametrize('position', [0, 1, 5])
+def test_res02_espeak_sequence_control_token_is_not_inserted_as_raw_ipa(token, position):
+    phones = list('zamok')
+    phones.insert(position, token)
+    with pytest.raises(ValueError, match='phonemizer'):
+        apply_ukrainian_stress('за́мок', lambda *_: [phones])
+
+
 def test_preserve_other_phones_and_mixed_text():
     calls = []
     def phonemize(lang, word):

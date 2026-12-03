@@ -65,7 +65,7 @@ def apply_ukrainian_stress(text, phonemize):
                 or not isinstance(phones[0], (list, tuple)) or not phones[0]):
             raise ValueError('The local phonemizer could not prepare the marked Ukrainian word.')
         if any(type(phone) is not str or len(phone) != 1 or phone.isspace()
-               or phone in '[]' or unicodedata.category(phone) in ('Cc', 'Cs')
+               or phone in '[]_^$' or unicodedata.category(phone) in ('Cc', 'Cs')
                for phone in phones[0]):
             raise ValueError('The local phonemizer split or returned invalid phones for the marked Ukrainian word.')
         unmarked = [phone for phone in phones[0] if phone not in _STRESS]
