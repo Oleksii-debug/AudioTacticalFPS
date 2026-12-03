@@ -95,6 +95,13 @@ class ResearchProfileTests(unittest.TestCase):
                 self.assertTrue(config.getboolean("update", "askedAllowUsageStats"))
                 self.assertFalse(config.getboolean("update", "allowUsageStats"))
                 self.assertEqual(config.get("speech", "synth"), "espeak")
+                self.assertEqual(config.get("keyboard", "keyboardLayout"), "desktop")
+                self.assertEqual(config.getint("keyboard", "NVDAModifierKeys"), 4)
+                reader_profile, _, _ = support.isolated_profile(root / "reader-private", root / "reader-events")
+                reader_config = ConfigParser()
+                reader_config.read(reader_profile / "nvda.ini", encoding="utf-8")
+                self.assertEqual(reader_config.get("keyboard", "keyboardLayout"), "desktop")
+                self.assertEqual(reader_config.getint("keyboard", "NVDAModifierKeys"), 4)
                 observer = profile / "scratchpad/globalPlugins/resonanceAcceptance.py"
                 self.assertEqual(observer.read_bytes(),
                     (ROOT / "tests/ui/nvda_capture_plugin.py").read_bytes())
@@ -266,38 +273,94 @@ class ResearchModuleOriginsTests(unittest.TestCase):
 
 
 class FailureLoopTests(unittest.TestCase):
-    def test_failure_requests_outer_exit_only_after_the_modal_callback_unwinds(self):
-        # Execute the shipped nested callback; only the native event-loop
-        # boundary is simulated. EndModal must never be mistaken for an
-        # already-returned ShowModal.
+    def test_failure_schedules_the_retained_outer_loop_even_while_modal_is_active(self):
+        # Execute the shipped callback. A queued callback can still run inside
+        # the nested modal; only the retained outer loop is the right owner.
         tree = ast.parse((ROOT / "tests/ui/native_nvda_research_smoke.py").read_text(encoding="utf-8"))
         node = next(node for node in ast.walk(tree)
                     if isinstance(node, ast.FunctionDef) and node.name == "fail")
         for modal in (True, False):
             with self.subTest(modal=modal):
-                calls, queued, failures = [], [], []
+                calls, failures = [], []
                 class Dialog:
                     def IsModal(self):
                         return modal
                     def EndModal(self, result):
                         calls.append(("end-modal", result))
-                gui = SimpleNamespace(ExitMainLoop=lambda: calls.append(("exit-loop",)))
+                class OuterLoop:
+                    def ScheduleExit(self, result):
+                        calls.append(("owned-outer-exit", result))
+                # Neither a global active-loop exit nor a callback queue is
+                # provided: both address the wrong lifetime in the baseline.
                 wx = SimpleNamespace(Dialog=Dialog, ID_CANCEL=9,
-                                     GetTopLevelWindows=lambda: [Dialog()],
-                                     CallAfter=lambda callback: queued.append(callback))
-                scope = dict(wx=wx, gui=gui, failures=failures)
+                                     GetTopLevelWindows=lambda: [Dialog()])
+                scope = dict(wx=wx, probe_loop=OuterLoop(), failures=failures)
                 exec(compile(ast.Module(body=[node], type_ignores=[]),
                              "<actual NVDA failure callback>", "exec"), scope)
                 scope["fail"]("the original actual speech failure")
                 self.assertEqual(failures, ["the original actual speech failure"])
-                if modal:
-                    self.assertEqual(calls, [("end-modal", 9)])
-                    self.assertEqual(len(queued), 1)
-                    queued.pop()()  # outer loop resumes after native modal return
-                    self.assertEqual(calls, [("end-modal", 9), ("exit-loop",)])
-                else:
-                    self.assertEqual(calls, [("exit-loop",)])
-                    self.assertEqual(queued, [])
+                expected = [("end-modal", 9)] if modal else []
+                self.assertEqual(calls, expected + [("owned-outer-exit", 1)])
+
+
+class NativeNvdaKeyTests(unittest.TestCase):
+    def test_native_command_requires_owned_foreground_and_releases_its_modifier(self):
+        calls = []
+        def verify():
+            calls.append("foreground")
+        simulator = SimpleNamespace(
+            KeyDown=lambda key: calls.append(("down", key)) or True,
+            Char=lambda key: calls.append(("command", key)) or True,
+            KeyUp=lambda key: calls.append(("up", key)) or True)
+        support.press_nvda_key(simulator, 81, insert_key=45, verify_foreground=verify)
+        self.assertEqual(calls, ["foreground", ("down", 45), "foreground",
+                                 ("command", 81), ("up", 45)])
+
+    def test_absent_or_changed_foreground_never_sends_a_command(self):
+        for fail_at in (1, 2):
+            with self.subTest(fail_at=fail_at):
+                calls, checks = [], []
+                primary = RuntimeError("owned foreground was lost")
+                def verify():
+                    checks.append(None)
+                    if len(checks) == fail_at:
+                        raise primary
+                simulator = SimpleNamespace(
+                    KeyDown=lambda key: calls.append(("down", key)) or True,
+                    Char=lambda key: calls.append(("command", key)) or True,
+                    KeyUp=lambda key: calls.append(("up", key)) or True)
+                with self.assertRaises(RuntimeError) as caught:
+                    support.press_nvda_key(simulator, 81, insert_key=45, verify_foreground=verify)
+                self.assertIs(caught.exception, primary)
+                self.assertEqual(calls, [] if fail_at == 1 else [("down", 45), ("up", 45)])
+
+    def test_command_interrupt_preserves_primary_after_modifier_release_failure(self):
+        for primary in (RuntimeError("command failed"), KeyboardInterrupt("command interrupted")):
+            with self.subTest(primary=type(primary).__name__):
+                simulator = SimpleNamespace(
+                    KeyDown=Mock(return_value=True), Char=Mock(side_effect=primary),
+                    KeyUp=Mock(side_effect=OSError("owned release failed")))
+                with self.assertRaises(type(primary)) as caught:
+                    support.press_nvda_key(simulator, 81, insert_key=45, verify_foreground=lambda: None)
+                self.assertIs(caught.exception, primary)
+                simulator.KeyUp.assert_called_once_with(45)
+                self.assertTrue(any("owned release failed" in note
+                                    for note in getattr(primary, "__notes__", ())))
+
+    def test_native_refusal_and_release_only_failure_cannot_publish_success(self):
+        for down, command, up, message in (
+            (False, True, True, "modifier key"),
+            (True, False, False, "command key"),
+            (True, True, False, "release"),
+        ):
+            with self.subTest(down=down, command=command, up=up):
+                simulator = SimpleNamespace(
+                    KeyDown=Mock(return_value=down), Char=Mock(return_value=command),
+                    KeyUp=Mock(return_value=up))
+                with self.assertRaisesRegex(AssertionError, message):
+                    support.press_nvda_key(simulator, 81, insert_key=45, verify_foreground=lambda: None)
+                simulator.KeyUp.assert_called_once_with(45)
+                self.assertEqual(simulator.Char.call_count, int(down))
 
 class CheckStateEventTests(unittest.TestCase):
     def test_actual_queued_checkbox_state_requires_exact_native_role_owner_and_state(self):

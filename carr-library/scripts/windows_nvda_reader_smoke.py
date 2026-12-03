@@ -459,6 +459,9 @@ allowUsageStats = False
 synth = espeak
 [[espeak]]
 rate = 100
+[keyboard]
+keyboardLayout = desktop
+NVDAModifierKeys = 4
 [development]
 enableScratchpadDir = True
 [virtualBuffers]
@@ -530,6 +533,31 @@ def module_origins(mode, *, required_modules=None):
     return hashes
 
 
+def press_nvda_key(simulator, key, *, insert_key, verify_foreground):
+    """Send one real desktop NVDA gesture, releasing only our held Insert key."""
+    verify_foreground()
+    primary = None
+    try:
+        require(simulator.KeyDown(insert_key), 'Windows refused the owned NVDA modifier key.')
+        verify_foreground()
+        require(simulator.Char(key), 'Windows refused the owned NVDA command key.')
+    except BaseException as error:
+        primary = error
+    finally:
+        try:
+            require(simulator.KeyUp(insert_key), 'Windows refused release of the owned NVDA modifier key.')
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                try:
+                    primary.add_note('Owned NVDA modifier release also failed: ' + repr(error))
+                except BaseException:
+                    pass
+    if primary is not None:
+        raise primary
+
+
 def exercise_reader(private, events, nvda, native, report):
     import wx
     from carr_library.application import LibraryApp
@@ -577,13 +605,23 @@ def exercise_reader(private, events, nvda, native, report):
         rows = read_events(events)
         return rows[-1]['sequence'] if rows else 0
 
-    def press(key, modifiers=wx.MOD_NONE):
+    def verify_foreground():
         focus = wx.Window.FindFocus()
         owner = wx.GetTopLevelParent(focus) if focus is not None else None
         require(owner is not None and native.GetForegroundWindow() == owner.GetHandle()
                 and window_pid(native, owner.GetHandle()) == own_pid,
                 'The owned product window must hold foreground focus before any simulated key.')
+
+    def press(key, modifiers=wx.MOD_NONE):
+        verify_foreground()
         require(simulator.Char(key, modifiers), 'Windows refused the native keyboard event.')
+        report.setdefault('keyboard_events', []).append(dict(key=key, modifiers=modifiers))
+
+    def read_current_line():
+        press_nvda_key(simulator, wx.WXK_UP, insert_key=wx.WXK_INSERT,
+                       verify_foreground=verify_foreground)
+        report.setdefault('keyboard_events', []).append(
+            dict(key=wx.WXK_UP, nvda_modifier='extended_insert', command='report_current_line'))
 
     def at_page(ordinal):
         return not reader.busy and reader.controller.current is not None and \
@@ -634,7 +672,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
-                checkpoint('next exact source announced after native shortcut', before, second,
+                require(wx.Window.FindFocus() == reader.text,
+                        'The next source must retain its actual reading focus.')
+                before = mark()
+                read_current_line()
+                checkpoint('next exact source read by native NVDA current-line command', before, second,
                            'Full source page or text segment')
 
                 before = mark()
@@ -654,7 +696,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
-                checkpoint('previous exact source announced after native shortcut', before, first,
+                require(wx.Window.FindFocus() == reader.text,
+                        'The previous source must restore its actual reading focus.')
+                before = mark()
+                read_current_line()
+                checkpoint('previous exact source read by native NVDA current-line command', before, first,
                            'Full source page or text segment')
 
                 before = mark()

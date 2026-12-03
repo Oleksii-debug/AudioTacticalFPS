@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "parent": "62af8dbb5d49bea0687dfd04e5adac05a8437909",
+  "actual_failure": {
+    "run": 47149505239,
+    "job": 144406714498,
+    "log_sha256": "48c44adec545b71ea080fc96e748677216dd754da7d8642f4d0200b8cc6f93a5",
+    "evidence_commit": "acd7ef04b81215f0fdbb662afe5163c0ed5bd8b1"
+  },
+  "changes": [
+    "Request real desktop NVDA current-line speech after page navigation; unchanged same-focused text updates are not counted as automatic announcements.",
+    "Use actual Ctrl+Home and NVDA say-all for full details/context; NVDA intentionally replaces selections of at least 512 characters with their count.",
+    "Require the opening dialog title to be genuinely queued, then request the real focused query via NVDA report-current-focus without accepting generated-only text.",
+    "Retain one owned wx.GUIEventLoop and address ScheduleExit on that owner even while a modal loop is active; stop owned timers after the outer loop returns.",
+    "Declare desktop keyboard layout and the extended Insert NVDA modifier only in fresh owned profiles; release the held modifier on failure while preserving the primary exception."
+  ],
+  "preserved": [
+    "Exact source nonce and quotation speech equality",
+    "Actual owned NVDA PID/native focus observations",
+    "Real eSpeak and strictly non-silent WASAPI capture",
+    "Exact endpoint identity before and after capture",
+    "Original driver and cleanup refusal predicates",
+    "Existing deadlines and independent flow collection"
+  ],
+  "unresolved": [
+    "All-zero actual WASAPI packet payload despite positive owned NVDA/session meters",
+    "Persistent owned service-key cleanup refusal"
+  ],
+  "primary_sources": [
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/globalCommands.py",
+      "blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04",
+      "facts": [
+        "reportCurrentLine: desktop NVDA+upArrow",
+        "reportCurrentFocus: NVDA+tab",
+        "sayAll: desktop NVDA+downArrow"
+      ]
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/speech/speech.py",
+      "blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+      "fact": "MAX_LENGTH_FOR_SELECTION_REPORTING is 512; selection helpers use count at and above this boundary."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/config/configSpec.py",
+      "blob": "ba5f32de45285e9f06b4872e725a5c0afa9fbfcc",
+      "fact": "NVDAModifierKeys bit4 is ExtendedInsert; keyboardLayout supports desktop."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "include/wx/evtloop.h",
+      "blob": "257b7574dcbc0bf271a0da8eda32f839d6f4c587",
+      "fact": "ScheduleExit can address an already-started outer loop while a nested loop is running."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/evtloopcmn.cpp",
+      "blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a",
+      "fact": "Run owns activation; ScheduleExit marks the selected loop and wakes it without PostQuitMessage."
+    }
+  ],
+  "planned_contracts": {
+    "total": 162,
+    "delta": 4,
+    "full_existing_modules": true,
+    "native_boundary_only": true
+  },
+  "execution": {
+    "source": "NOT_RUN",
+    "native": "NOT_RUN",
+    "manual": "NOT_RUN",
+    "physical_audio": "NOT_RUN"
+  }
+}

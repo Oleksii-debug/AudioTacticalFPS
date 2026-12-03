@@ -101,6 +101,8 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
         "rate = 100\n"
         "volume = 100\n"
         "[keyboard]\n"
+        "keyboardLayout = desktop\n"
+        "NVDAModifierKeys = 4\n"
         "speakTypedCharacters = False\n"
         "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
             .profile_audio_section(output_device) if output_device is not None else ""),
@@ -266,21 +268,16 @@ def main():
 
         def fail(reason):
             failures.append(reason)
-            closed_modal = False
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
-                        closed_modal = True
                 except RuntimeError:
                     pass
-            if closed_modal:
-                # EndModal requests the nested loop to return after this
-                # callback. ExitMainLoop here would address that same loop,
-                # leaving the outer probe alive until its 180-second watchdog.
-                wx.CallAfter(gui.ExitMainLoop)
-            else:
-                gui.ExitMainLoop()
+            # Address the retained outer loop itself. ScheduleExit is valid
+            # while a nested modal owns the active loop; CallAfter would still
+            # be dispatched inside that modal and ExitMainLoop could miss us.
+            probe_loop.ScheduleExit(1)
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -288,6 +285,8 @@ def main():
                 return False
 
         gui = ProbeApp(False)
+        probe_loop = wx.GUIEventLoop()
+        native_keys = support if support is not None else owned_source_support()
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
         foreground.restype = ctypes.c_void_p
@@ -310,14 +309,22 @@ def main():
             text = " ".join(row["text"] for row in speech_since(mark_name))
             return all(part.casefold() in text.casefold() for part in required)
 
-        def press(code, modifiers=wx.MOD_NONE):
+        def verify_foreground():
             focus = wx.Window.FindFocus()
             owner = wx.GetTopLevelParent(focus) if focus is not None else None
             if owner is None or foreground() != owner.GetHandle():
                 raise RuntimeError("The tested window does not own native foreground input.")
+
+        def press(code, modifiers=wx.MOD_NONE):
+            verify_foreground()
             if not simulator.Char(code, modifiers):
                 raise RuntimeError("Windows did not accept the requested keyboard event.")
             actions.append({"key": code, "modifiers": modifiers})
+
+        def nvda_key(code, command):
+            native_keys.press_nvda_key(simulator, code, insert_key=wx.WXK_INSERT,
+                                       verify_foreground=verify_foreground)
+            actions.append({"key": code, "nvda_modifier": "extended_insert", "command": command})
 
         def type_query(text):
             if not simulator.Text(text.encode("ascii")):
@@ -417,7 +424,13 @@ def main():
                 details = named(center, captions["details"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
-                yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
+                yield from speech("open", [captions["center"]], "dialog title")
+                # The opening instruction can still be speaking. Request the
+                # focused edit through NVDA's normal desktop command rather
+                # than count generated-but-not-yet-queued query speech.
+                mark("query_report")
+                nvda_key(wx.WXK_TAB, "report_current_focus")
+                yield from speech("query_report", [captions["query"]], "requested search input")
                 mark("libraries")
                 press(wx.WXK_TAB, wx.MOD_SHIFT)
                 yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
@@ -450,11 +463,13 @@ def main():
                 yield from speech("details", [captions["details"]], "read-only details name")
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
+                # NVDA deliberately reports only the character count for a
+                # selection of at least 512 characters. Read the real native
+                # text provider with its normal desktop say-all command.
+                press(wx.WXK_HOME, wx.MOD_CONTROL)
+                yield from wait(lambda: details.GetInsertionPoint() == 0, "details caret at start")
                 mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
+                nvda_key(wx.WXK_DOWN, "say_all")
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
@@ -466,8 +481,10 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
+                press(wx.WXK_HOME, wx.MOD_CONTROL)
+                yield from wait(lambda: reader.GetInsertionPoint() == 0, "context caret at start")
                 mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
+                nvda_key(wx.WXK_DOWN, "say_all")
                 yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
@@ -515,7 +532,7 @@ def main():
                       any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
                           for row in captured))
                 report["status"] = "PASS"
-                gui.ExitMainLoop()
+                probe_loop.ScheduleExit(0)
                 yield from ()
 
             driver = sequence()
@@ -544,7 +561,11 @@ def main():
 
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
-            gui.MainLoop()
+            try:
+                report["owned_event_loop_exit_code"] = probe_loop.Run()
+            finally:
+                for timer in timers:
+                    timer.Stop()
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in event_reader(events_path)
                                                 if r["kind"] == event_kind])
