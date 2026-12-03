@@ -143,3 +143,20 @@ def test_verify_local_cli_returns_only_verification_receipt(prepared):
     assert result["installed_execution"] == "NOT_RUN"
     assert result["transfer_clearance"] == "NOT_ESTABLISHED"
     assert_no_publication(output)
+
+@pytest.mark.parametrize("changed", [
+    b'{ "synthetic": 1 }\n',
+    b'{ "synthetic": true }\n',
+    b'{\n  "synthetic": true\n}\n\n',
+    b'{\n  "synthetic": true,\n  "synthetic": true\n}\n',
+])
+def test_local_metadata_admits_only_actual_newline_translation(prepared, changed):
+    bundle, evidence, commit, output = prepared
+    relative = package.METADATA[0]
+    (evidence / relative).write_bytes(changed)
+    manifest = json.loads((evidence / "bundle-manifest.json").read_bytes())
+    manifest["files"][relative] = package.digest(evidence / relative)
+    rebind_observed_manifest(evidence, manifest)
+    with pytest.raises(ValueError, match="Generated metadata differs|duplicate installation manifest key"):
+        package.verify_local(bundle, evidence, commit)
+    assert_no_publication(output)

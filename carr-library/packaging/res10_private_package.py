@@ -173,7 +173,7 @@ def _reconstruct(bundle, evidence, commit, output):
     verifier.verify(bundle, manifest_bytes=local_raw)
     # These three generated JSON files use host newline translation in existing
     # builders. Reuse the observed Windows bytes only when their parsed contents
-    # are identical; executable, model, source and license bytes are never adapted.
+    # are valid and bytes differ only by CRLF/LF; executable, model, source and license bytes are never adapted.
     adapted = {}
     for relative in METADATA:
         if local["files"][relative] != manifest["files"][relative]:
@@ -181,7 +181,11 @@ def _reconstruct(bundle, evidence, commit, output):
                                                expected=local["files"][relative])
             observed = verifier._read_metadata(evidence, evidence / relative, verifier.MAX_MANIFEST,
                                                expected=manifest["files"][relative])
-            if verifier._decode_metadata(original) != verifier._decode_metadata(observed):
+            verifier._decode_metadata(original)
+            verifier._decode_metadata(observed)
+            # Python equality treats JSON true as equal to 1. Only actual
+            # CRLF/LF translation is authorized, not a change of JSON bytes.
+            if original.replace(b"\r\n", b"\n") != observed.replace(b"\r\n", b"\n"):
                 raise ValueError("Generated metadata differs from the qualified content: " + relative)
             adapted[relative] = observed
     # Never rewrite the supplied input tree. Copy admitted bytes into a fresh,
