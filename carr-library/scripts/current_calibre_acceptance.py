@@ -124,7 +124,7 @@ MODULE_PINS = {
     },
     "carr_library.operations.broker": {
         "relative": "carr_library/operations/broker.py",
-        "git_blob": "7e490f51850d38a0dcca2aaa727fd2eeac73067b"
+        "git_blob": "a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3"
     },
     "carr_library.operations.models": {
         "relative": "carr_library/operations/models.py",
@@ -144,7 +144,7 @@ MODULE_PINS = {
     },
     "carr_library.audio.model_manifest": {
         "relative": "carr_library/audio/model_manifest.py",
-        "git_blob": "22fcd73486767360686e86471c5a1e7909d988f3"
+        "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc"
     },
     "carr_library.conversion.office_profile": {
         "relative": "carr_library/conversion/office_profile.py",

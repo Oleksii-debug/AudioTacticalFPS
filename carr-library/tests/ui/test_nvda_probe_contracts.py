@@ -2,6 +2,7 @@
 import ast
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -211,3 +212,130 @@ def test_passive_observer_records_actual_driver_for_each_event():
         assert observer._record.call_args.kwargs == {
             'text': 'Synthetic focus label', 'focus': focus, 'synthesizer': driver}
     assert lookup.call_count == 4
+
+
+@pytest.fixture
+def app_startup(tmp_path):
+    """Portable admission fixture; native Windows ownership is a separate gate."""
+    from carr_library.audio.windows_job import JobProcess
+
+    process = JobProcess.__new__(JobProcess)
+    process.pid = 2056  # The real failed da6 launcher's observed role.
+    process.args = ['owned-python.exe']
+    process._job = 9001
+    process._members = {}
+    process._verified_members = set()
+    process._process_ids = Mock(return_value=(2056, 4340))
+    process.poll = Mock(return_value=None)
+    def belongs(handle, job, output):
+        assert job == process._job
+        output._obj.value = 1
+        return 1
+    process._api = SimpleNamespace(
+        OpenProcess=Mock(side_effect=lambda access, inherited, pid: pid + 10000),
+        IsProcessInJob=Mock(side_effect=belongs),
+        WaitForSingleObject=Mock(return_value=0x102),
+        TerminateProcess=Mock(), TerminateJobObject=Mock(), CloseHandle=Mock())
+    value = dict(schema=1, kind='app_ready', app_pid=4340, source_commit='a' * 40,
+                 child_root=str(tmp_path.resolve()),
+                 python=str(Path(sys.executable).resolve(strict=True)))
+    path = tmp_path / 'app-identity.json'
+    path.write_text(json.dumps(value), encoding='utf-8')
+    return process, path, value
+
+
+def bind_app(probe, startup):
+    process, path, _ = startup
+    return probe.owned_app_identity(process, path, source_commit='a' * 40, child_root=path.parent)
+
+
+def test_observer_uses_the_actual_owned_interpreter_not_its_venv_launcher(probe, app_startup):
+    process, _, _ = app_startup
+    assert bind_app(probe, app_startup) == 4340 != process.pid
+    assert set(process._members) == {2056, 4340}
+    process._api.IsProcessInJob.assert_called_once()
+    assert process._api.IsProcessInJob.call_args.args[:2] == (14340, process._job)
+    process._api.WaitForSingleObject.assert_called_once_with(14340, 0)
+    process._api.TerminateProcess.assert_not_called()
+    process._api.TerminateJobObject.assert_not_called()
+    process._api.CloseHandle.assert_not_called()  # The existing owner retains identity until cleanup.
+
+
+def test_a_direct_interpreter_may_be_its_owned_launcher(probe, app_startup):
+    process, path, value = app_startup
+    value['app_pid'] = process.pid
+    path.write_text(json.dumps(value), encoding='utf-8')
+    assert bind_app(probe, app_startup) == process.pid
+
+
+@pytest.mark.parametrize('changes', [
+    {'app_pid': True}, {'app_pid': 0}, {'app_pid': -1}, {'app_pid': 0x100000000},
+    {'app_pid': '4340'}, {'schema': True}, {'kind': 'observer_ready'},
+    {'source_commit': 'b' * 40}, {'child_root': 'another-owner'}, {'python': 'foreign-python'},
+])
+def test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup(
+        probe, app_startup, changes):
+    process, path, value = app_startup
+    value.update(changes)
+    path.write_text(json.dumps(value), encoding='utf-8')
+    with pytest.raises(AssertionError, match='startup identity'):
+        bind_app(probe, app_startup)
+    process._process_ids.assert_not_called()
+
+
+@pytest.mark.parametrize('problem', ['foreign-pid', 'recycled-pid', 'membership-query', 'exited-child'])
+def test_recorded_pid_needs_a_retained_live_member_of_the_exact_native_job(
+        probe, app_startup, problem):
+    process, _, _ = app_startup
+    if problem == 'foreign-pid':
+        process._process_ids.return_value = (2056,)
+    elif problem == 'recycled-pid':
+        def foreign(handle, job, output):
+            output._obj.value = 0
+            return 1
+        process._api.IsProcessInJob.side_effect = foreign
+    elif problem == 'membership-query':
+        process._api.IsProcessInJob.side_effect = None
+        process._api.IsProcessInJob.return_value = 0
+    else:
+        process._api.WaitForSingleObject.return_value = 0
+    with pytest.raises(AssertionError, match='owned job'):
+        bind_app(probe, app_startup)
+    process._api.TerminateProcess.assert_not_called()
+    process._api.TerminateJobObject.assert_not_called()
+
+
+def test_launcher_exit_cannot_authorize_a_later_pid_report(probe, app_startup):
+    process, _, _ = app_startup
+    process.poll.return_value = 0
+    with pytest.raises(AssertionError, match='live privately owned'):
+        bind_app(probe, app_startup)
+    process._process_ids.assert_not_called()
+
+
+def test_app_identity_requires_the_actual_job_owner_type(probe, app_startup):
+    process, path, value = app_startup
+    foreign = SimpleNamespace(**vars(process))
+    with pytest.raises(AssertionError, match='privately owned'):
+        bind_app(probe, (foreign, path, value))
+    process._process_ids.assert_not_called()
+
+
+@pytest.mark.parametrize('raw', [
+    b' ' * 16385,
+    b'{"schema":1,"schema":1}',
+])
+def test_app_startup_record_is_bounded_and_rejects_duplicate_fields(probe, app_startup, raw):
+    process, path, _ = app_startup
+    path.write_bytes(raw)
+    with pytest.raises((AssertionError, ValueError)):
+        bind_app(probe, app_startup)
+    process._process_ids.assert_not_called()
+
+
+def test_startup_publication_exposes_only_the_complete_private_record(probe, tmp_path):
+    path = tmp_path / 'start.json'
+    value = dict(app_pid=4340, nvda_pid=1680)
+    probe.publish_startup(path, value)
+    assert json.loads(path.read_bytes()) == value
+    assert list(tmp_path.iterdir()) == [path]

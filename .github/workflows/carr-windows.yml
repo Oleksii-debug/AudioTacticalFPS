@@ -113,7 +113,7 @@ jobs:
       - name: Require supplied-worker supervision, receipt, recovery and UI contracts
         timeout-minutes: 6
         run: |
-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_res07_runtime_finalization.py tests/test_res07_timing_cancellation.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_subtitle_editor.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
+          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/test_transcription_receipt.py tests/test_transcription_service.py tests/storage/test_transcription_backup.py tests/storage/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_legacy_transcription_recovery.py tests/test_transcription_cli.py tests/test_transcription_exports.py tests/test_res07_runtime_finalization.py tests/test_res07_timing_cancellation.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_subtitle_editor.py tests/test_transcription_diarization.py tests/ui/test_transcription_diarization.py tests/packaging/test_nemo_diarization_package.py scripts/qualification/res07/test_product_diarization_probe.py 2>&1 | Tee-Object 'ci-results/transcription-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require shared tasks, V5 publication, local profiles and scoped reading contracts
@@ -1223,6 +1223,7 @@ jobs:
                               'carr_library.assistant.scheduling', 'carr_library.assistant.schedule_model',
                               'carr_library.reader.speech_normalization', 'carr_library.ui.speech_preparation',
                               'carr_library.transcription_cli', 'carr_library.transcription_exports',
+                              'carr_library.transcription_diarization', 'carr_library.ui.transcription_diarization',
                               'carr_library.audio.playback_devices', 'carr_library.audio.recording_monitor',
                               'carr_library.legacy_transcription', 'carr_library.legacy_transcription_schema',
                               'carr_library.legacy_transcription_values', 'carr_library.ui.legacy_transcription',
@@ -1257,6 +1258,10 @@ jobs:
                             'tests/test_transcription_terminal_diagnostics.py',
                             'tests/ui/test_transcription_dialog_language.py',
                             'tests/ui/test_transcription_subtitle_editor.py',
+                            'tests/test_transcription_diarization.py',
+                            'tests/ui/test_transcription_diarization.py',
+                            'tests/packaging/test_nemo_diarization_package.py',
+                            'tests/audio/test_model_manifest.py',
                             'tests/test_transcription_cli.py',
                             'tests/test_transcription_exports.py',
                             'tests/storage/test_transcription_backup.py',
@@ -1742,6 +1747,11 @@ jobs:
             tests/test_transcription_terminal_diagnostics.py \
             tests/ui/test_transcription_dialog_language.py \
             tests/ui/test_transcription_subtitle_editor.py \
+            tests/test_transcription_diarization.py \
+            tests/ui/test_transcription_diarization.py \
+            tests/packaging/test_nemo_diarization_package.py \
+            tests/audio/test_model_manifest.py \
+            scripts/qualification/res07/test_product_diarization_probe.py \
             tests/ui/test_transcription_dialog.py \
             tests/test_transcription_cli.py \
             tests/test_transcription_exports.py \

@@ -141,6 +141,7 @@ jobs:
           if ($receipt.status -ne 'PASS' -or $receipt.languages.Count -ne 2) { throw 'Both real NVDA language runs are required.' }
           foreach ($language in $receipt.languages) {
             if ($language.status -ne 'PASS' -or $language.actual_nvda_queued_speech -ne 'PASS' -or $language.native_keyboard -ne 'PASS' -or $language.ordinary_shutdown -ne 'PASS' -or $language.nvda_ordinary_exit -ne 'PASS') { throw 'A mandatory native gate did not pass.' }
+            if ($language.app_owned_job_identity -ne 'PASS' -or $language.app_launcher_pid -le 0 -or $language.app_pid -le 0 -or $language.nvda_runtime.target_pid -ne $language.app_pid) { throw 'The actual interpreter must belong to the owned launch job and match the NVDA target.' }
           }
 
       - name: Preserve only generated textual acceptance evidence
@@ -154,6 +155,8 @@ jobs:
             carr-library/ci-results/*.log
             carr-library/ci-results/nvda/result.json
             carr-library/ci-results/nvda/*/result.json
+            carr-library/ci-results/nvda/*/app-identity.json
+            carr-library/ci-results/nvda/*/start.json
             carr-library/ci-results/nvda/*/nvda-events.jsonl
             carr-library/ci-results/nvda/*/*.log
           if-no-files-found: error
