@@ -90,7 +90,7 @@
       "tests/audio/test_res12_read_descriptor_adoption.py"
     ],
     "updated_existing": "tests/audio/test_res03_completion_receipt.py",
-    "independent_der_oracle": "Separate source qualification script/workflow retains SciPy oracle; not relabeled as part of current offline suite."
+    "independent_der_oracle": "scripts/qualification/res07/test_der_capacity_oracle.py is already a complete common module in e469 with its fixed SciPy dependency. The canonical update adds capacity cases inside that existing selected module; the independent PR/manual workflow is also retained. The new canonical cases require the successor source gate, since e469 selected c737."
   },
   "workflow_scope": "Two existing scoped source workflows expanded; one PR/manual-only DER oracle added. No inherited build workflow changed and no PR created.",
   "execution": "NOT_RUN_FOR_THIS_SOURCE",

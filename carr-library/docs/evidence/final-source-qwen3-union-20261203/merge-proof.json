@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "kind": "composed-canonical-and-qwen3-source-candidate",
+  "base": {
+    "commit": "89bf2dfbaa1e04de5c8cf541df7fa9dd0989ea2f",
+    "tree": "d9e65d7fb806755e4619db06192dba9a263e4399",
+    "source_tree": "200ced429948e130a75ac8c2290cfefb88dccc8b"
+  },
+  "donors": [
+    {
+      "commit": "6f8ff38476c4b565bf143c0bc8a353474a0e7fa3",
+      "comparison_base": "c7371ebf004449b1cd915dbc6f17ca791fcd345c",
+      "files": [
+        {
+          "path": "carr-library/docs/QWEN3_EXPLICIT_QUALIFICATION.md",
+          "sha": "afd930ff2767cda12027b6650aa8506ae0900425"
+        },
+        {
+          "path": "carr-library/scripts/ci_check.py",
+          "sha": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha": "92868e8584decfe598aa63a2793d4c43bc5f58d7"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "sha": "ded2584817a2cc038ad08cfa27dcd225d4ab9e5b"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "sha": "f29ec2878aa4c36dcf9b892fd1ad728fde450fc2"
+        },
+        {
+          "path": "carr-library/src/carr_library/providers.py",
+          "sha": "9ce3bcae0b85b4829b7f2434c7a9c0f15df0b8f0"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_translation_qwen3_wire.py",
+          "sha": "083f4146297f8bfb35bf1ca850f558a9978a0bb6"
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+          "sha": "0ad159b57a865d35bf5c76efd9f34e74dbb91887"
+        }
+      ]
+    },
+    {
+      "commit": "5add3a4ce5fe217199fba682acc5490f0dd71674",
+      "comparison_base": "c6a41621cd99f9714ba47da0a04f683386055346",
+      "files": [
+        {
+          "path": "carr-library/docs/evidence/qwen3-staged-ui-20261203/source-audit.json",
+          "sha": "c79a04082c322884bdfdf09a032728d33afb4711"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+          "sha": "b6750450a4ed14158ab470ccfb07c77d207be1d0"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "sha": "3dbc9f611080debcdc298b58850484eace1cdf2d"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+          "sha": "048a3ce0d8b5cb9463df3f03fe7c38d1ca3f2376"
+        },
+        {
+          "path": "carr-library/tests/ui/test_api_connections_locale.py",
+          "sha": "736dd671f0619ae030482888ba4348a1c73043f0"
+        },
+        {
+          "path": "carr-library/tests/ui/test_translation_locale.py",
+          "sha": "a9b6ae0f16801cc19b918b9a4f9b1487c2cbbeef"
+        }
+      ]
+    }
+  ],
+  "unexpected_overlaps": [],
+  "deletions": [],
+  "workflow_changes": [],
+  "preserved_canonical": [
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "sha": "7ae60293891e48b198818ca5059405d7714c75a2"
+    },
+    {
+      "path": ".github/workflows/res04-studio-source.yml",
+      "sha": "37c0a213b336a0240e0a141c341dacee860fcbb8"
+    },
+    {
+      "path": ".github/workflows/res07-der-oracle.yml",
+      "sha": "770d0ba30c9b189e1fb57929ea57644b51872f69"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_der_capacity_oracle.py",
+      "sha": "76acfcf40ff47e937e6b3f67b0705dccf049e4e1"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "d542630569f30541e30fa628e3f3435fb19f746f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "sha": "4accab69878f6a5fb69f19c017f154e3f5416efe"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "sha": "019d308fd71a3102f78f534bb4b8d29826497e0c"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_completion_receipt.py",
+      "sha": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_admission.py",
+      "sha": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_dshow_inventory_authority.py",
+      "sha": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_read_descriptor_adoption.py",
+      "sha": "0460252b04c9b2586d48c241ec98be8d96dc4796"
+    }
+  ],
+  "metadata_correction": {
+    "path": "carr-library/docs/evidence/final-source-union-9cf10-20261203/merge-proof.json",
+    "scope": "Correct the existing DER oracle classification statement; no code or gate classification change."
+  },
+  "qualification": {
+    "complete_previous_product": "c737 at e469: Linux220/7728PASS/1exactskip; Windows242/10096PASS/7exactskips. This does not accept added source.",
+    "new_source_gate": "NOT_RUN",
+    "new_qwen3_initial16": "Corrected6f8 selected by b8b7, actual result pending.",
+    "model_quality": "NOT_ACCEPTED",
+    "installed_family": "NOT_PREPARED",
+    "application_build_install": "NOT_RUN"
+  },
+  "intended_next_gate": {
+    "unique_modules": 249,
+    "common": 216,
+    "linux": 2,
+    "windows": 2,
+    "media": 22,
+    "loopback": 4,
+    "mixed": 3,
+    "full_linux": 225,
+    "full_windows": 247
+  },
+  "scope": "Unreleased source candidate for complete regression qualification. Does not register a profile, acquire a model, execute an application installer or accept translation quality."
+}

@@ -149,6 +149,7 @@ def settings(tmp_path, monkeypatch):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('provider,index,endpoint,model,extra_choices,extra_answers', [
     ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),
+    ('qwen3-local-translation', 6, 'http://127.0.0.1:18093', 'qwen3-8b-q6_k-nonthinking', [], []),
     ('libretranslate-local', 4, 'http://127.0.0.1:5000', MODEL, [], [MODEL]),
     ('openai-compatible', 0, 'http://127.0.0.1:8080/v1', MODEL, [0], [MODEL, '']),
 ])
@@ -169,6 +170,11 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                                  else 'Збережені підключення до постачальників').items[0]
         status = view.find('Connection status' if language == 'en' else 'Стан підключення').value
         assert status.startswith('Profile saved.' if language == 'en' else 'Профіль збережено.')
+        adapters = view.forms[0][3]
+        assert len(adapters) == 7
+        assert adapters[6] == (
+            'Local Qwen3 translation (English/Ukrainian; Qwen3 8B Q6_K)' if language == 'en' else
+            'Локальний переклад Qwen3: англійська й українська; Qwen3 8B Q6_K')
         titles = [row[1] for row in view.forms]
         assert titles[0] == ('Provider adapter' if language == 'en' else 'Адаптер постачальника')
         assert all(title == ('Connection profile' if language == 'en' else 'Профіль підключення')
@@ -185,6 +191,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
 
 @pytest.mark.parametrize('stop,choices,answers', [
     ('adapter', [None], []), ('name', [5], [None]), ('endpoint', [5], [NAME, None]),
+    ('qwen3-name', [6], [None]), ('qwen3-endpoint', [6], [NAME, None]),
 ])
 def test_cancelled_local_form_preserves_existing_profile_bytes(settings, stop, choices, answers):
     original = ProviderProfile('retained', NAME, 'openai-compatible', 'http://127.0.0.1:8080/v1',
@@ -235,12 +242,16 @@ def test_unknown_diagnostic_remains_literal(settings, monkeypatch):
     settings('uk', inspect, choices=[5], answers=[NAME, 'http://127.0.0.1:18089'])
 
 
-def test_qwen_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch):
+@pytest.mark.parametrize('adapter,endpoint,model', [
+    ('qwen-local-translation', 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m'),
+    ('qwen3-local-translation', 'http://127.0.0.1:18093', 'qwen3-8b-q6_k-nonthinking'),
+])
+def test_qwen_settings_handoff_queues_existing_translation_workspace(
+        settings, monkeypatch, adapter, endpoint, model):
     from carr_library.ui import translation_dialog
     handed = []
     monkeypatch.setattr(translation_dialog, 'show_translation', handed.append)
-    profile = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',
-                              'qwen2.5-7b-instruct-q4_k_m', ('translation',), local=True)
+    profile = ProviderProfile('qwen', NAME, adapter, endpoint, model, ('translation',), local=True)
     def inspect(view):
         view.click('Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
