@@ -1,0 +1,406 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[en] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686e1cf8c0>
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            if kind in ('StaticText', 'TextCtrl', 'Choice', 'Button'):
+                created.append((kind, widget))
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, kind=name, **kwargs: control(kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+            expected_name = headings[key] if language == 'uk' else key
+            assert control.SetName.call_args_list
+            assert all(call.args == (expected_name,) for call in control.SetName.call_args_list)
+            # MSAA obtains edit/list names from the preceding native static label;
+            # a sizer's visual order and wx.SetName alone do not establish that pair.
+            index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+>           assert index > 0 and created[index - 1] == ('StaticText', p.field_labels[key])
+E           assert (0 > 0)
+
+tests/ui/test_search_panel_accessibility.py:143: AssertionError
+________ test_desktop_constructor_passes_frame_locale_to_grid_model[uk] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686e0cde50>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            if kind in ('StaticText', 'TextCtrl', 'Choice', 'Button'):
+                created.append((kind, widget))
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, kind=name, **kwargs: control(kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+            expected_name = headings[key] if language == 'uk' else key
+            assert control.SetName.call_args_list
+            assert all(call.args == (expected_name,) for call in control.SetName.call_args_list)
+            # MSAA obtains edit/list names from the preceding native static label;
+            # a sizer's visual order and wx.SetName alone do not establish that pair.
+            index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+>           assert index > 0 and created[index - 1] == ('StaticText', p.field_labels[key])
+E           assert (0 > 0)
+
+tests/ui/test_search_panel_accessibility.py:143: AssertionError
+_____ test_desktop_constructor_passes_frame_locale_to_grid_model[unknown] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686e1a7e90>
+language = 'unknown'
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            if kind in ('StaticText', 'TextCtrl', 'Choice', 'Button'):
+                created.append((kind, widget))
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, kind=name, **kwargs: control(kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+            expected_name = headings[key] if language == 'uk' else key
+            assert control.SetName.call_args_list
+            assert all(call.args == (expected_name,) for call in control.SetName.call_args_list)
+            # MSAA obtains edit/list names from the preceding native static label;
+            # a sizer's visual order and wx.SetName alone do not establish that pair.
+            index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+>           assert index > 0 and created[index - 1] == ('StaticText', p.field_labels[key])
+E           assert (0 > 0)
+
+tests/ui/test_search_panel_accessibility.py:143: AssertionError
+_______ test_desktop_constructor_passes_frame_locale_to_grid_model[None] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686e0b39b0>
+language = None
+
+    @pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+    def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+        """Execute all three real constructors with controlled wx widgets."""
+        import sys
+    
+        class Panel:
+            def __init__(self, parent):
+                self.parent = parent
+    
+            def SetSizer(self, sizer):
+                self.sizer = sizer
+    
+            def GetSizer(self):
+                return self.sizer
+    
+        flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+                 'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+        wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = Mock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            if kind in ('StaticText', 'TextCtrl', 'Choice', 'Button'):
+                created.append((kind, widget))
+            return widget
+        for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+            setattr(wx, name, Mock(side_effect=lambda *args, kind=name, **kwargs: control(kind, *args, **kwargs)))
+        wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+        grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+        env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+        root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+        for filename, name in (('search_panel.py', 'SearchPanel'),
+                               ('paged_search_panel.py', 'PagedSearchPanel'),
+                               ('desktop_app.py', 'DesktopSearchPanel')):
+            source = root / filename
+            tree = ast.parse(source.read_text(encoding='utf-8'))
+            cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+        collection_name = 'All books in this library {literal} & Джерело'
+        frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
+        if language is not None:
+            frame.ui_language = language
+        services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                                   load_context=Mock(), verified_copy=Mock())
+        p = env['DesktopSearchPanel'](object(), frame, services)
+        model = grid.call_args.args[1]
+        assert p.frame is frame and model is p.model
+        assert [c.label for c in model.columns()] == (
+            ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+            else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+        assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+        headings = {
+            'Search words or phrase': 'Пошукові слова або фраза',
+            'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+            'Selected result details': 'Відомості про вибраний результат',
+            'Search status': 'Стан пошуку',
+        }
+        assert set(p.field_labels) == set(headings)
+        for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                             ('Result mode', p.result_mode), ('Selected result details', p.details),
+                             ('Search status', p.status)):
+            expected_name = headings[key] if language == 'uk' else key
+            assert control.SetName.call_args_list
+            assert all(call.args == (expected_name,) for call in control.SetName.call_args_list)
+            # MSAA obtains edit/list names from the preceding native static label;
+            # a sizer's visual order and wx.SetName alone do not establish that pair.
+            index = next(i for i, (_, widget) in enumerate(created) if widget is control)
+>           assert index > 0 and created[index - 1] == ('StaticText', p.field_labels[key])
+E           assert (0 > 0)
+
+tests/ui/test_search_panel_accessibility.py:143: AssertionError
+__________ test_native_search_fields_follow_their_own_msaa_labels[en] __________
+
+center = namespace(app=<carr_library.application.LibraryApp object at 0x7f686d7d1a30>, one='b69f68792d6747e6aafbef1404350998', ...Dialogs object at 0x7f686eee0a40>, controller=<carr_library.ui.federated_search.SearchCenter object at 0x7f686f0e9be0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686e2276b0>
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_native_search_fields_follow_their_own_msaa_labels(center, monkeypatch, language):
+        from carr_library.ui.search_labels import search_caption
+        wx = MagicMock()
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = MagicMock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            created.append((kind, widget))
+            return widget
+        for kind in ('StaticText', 'CheckListBox', 'TextCtrl', 'Choice', 'Button', 'ListBox'):
+            getattr(wx, kind).side_effect = lambda *args, kind=kind, **kwargs: control(kind, *args, **kwargs)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        center.frame.ui_language = language
+        center.frame.active = (center.one, None)
+        native = NativeSearchCenter(center.frame, center.app.workspaces())
+        fields = [
+            ('Libraries to search (Space selects)', native.libraries_control),
+            ('Search query (Enter starts search)', native.query),
+            ('Retrieval method', native.retrieval),
+            ('Result presentation', native.presentation),
+            ('Maximum results per library', native.limit),
+            *[(label, native.filters[key]) for key, label in (
+                ('author', 'Author contains'), ('title', 'Title contains'),
+                ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))],
+        ]
+        for label, widget in fields:
+            index = next(i for i, (_, item) in enumerate(created) if item is widget)
+            assert index > 0 and created[index - 1][0] == 'StaticText'
+>           assert created[index - 1][1].GetLabel() == search_caption(label, language)
+E           AssertionError: assert 'Check the li...o its topics.' == 'Libraries to...pace selects)'
+E             
+E             - Libraries to search (Space selects)
+E             + Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.
+
+tests/ui/test_federated_search.py:532: AssertionError
+__________ test_native_search_fields_follow_their_own_msaa_labels[uk] __________
+
+center = namespace(app=<carr_library.application.LibraryApp object at 0x7f686d60f3e0>, one='f52a34bfa9dc4594b8c9a1b0bac02cca', ...Dialogs object at 0x7f686d60fa10>, controller=<carr_library.ui.federated_search.SearchCenter object at 0x7f686d60f620>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f686d60f9b0>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_native_search_fields_follow_their_own_msaa_labels(center, monkeypatch, language):
+        from carr_library.ui.search_labels import search_caption
+        wx = MagicMock()
+        created = []
+        def control(kind, *args, **kwargs):
+            widget = MagicMock()
+            widget.GetLabel.return_value = kwargs.get('label', '')
+            created.append((kind, widget))
+            return widget
+        for kind in ('StaticText', 'CheckListBox', 'TextCtrl', 'Choice', 'Button', 'ListBox'):
+            getattr(wx, kind).side_effect = lambda *args, kind=kind, **kwargs: control(kind, *args, **kwargs)
+        monkeypatch.setitem(sys.modules, 'wx', wx)
+        center.frame.ui_language = language
+        center.frame.active = (center.one, None)
+        native = NativeSearchCenter(center.frame, center.app.workspaces())
+        fields = [
+            ('Libraries to search (Space selects)', native.libraries_control),
+            ('Search query (Enter starts search)', native.query),
+            ('Retrieval method', native.retrieval),
+            ('Result presentation', native.presentation),
+            ('Maximum results per library', native.limit),
+            *[(label, native.filters[key]) for key, label in (
+                ('author', 'Author contains'), ('title', 'Title contains'),
+                ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))],
+        ]
+        for label, widget in fields:
+            index = next(i for i, (_, item) in enumerate(created) if item is widget)
+            assert index > 0 and created[index - 1][0] == 'StaticText'
+>           assert created[index - 1][1].GetLabel() == search_caption(label, language)
+E           AssertionError: assert 'Позначте біб...е в її темах.' == 'Бібліотеки д...біл позначає)'
+E             
+E             - Бібліотеки для пошуку (пробіл позначає)
+E             + Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.
+
+tests/ui/test_federated_search.py:532: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[en]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[uk]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[unknown]
+FAILED tests/ui/test_search_panel_accessibility.py::test_desktop_constructor_passes_frame_locale_to_grid_model[None]
+FAILED tests/ui/test_federated_search.py::test_native_search_fields_follow_their_own_msaa_labels[en]
+FAILED tests/ui/test_federated_search.py::test_native_search_fields_follow_their_own_msaa_labels[uk]
+6 failed in 0.84s

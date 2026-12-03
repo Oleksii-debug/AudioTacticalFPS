@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "scope": "Native search label order source correction",
+  "status": "DONE",
+  "source_commit": "8276fe05ea057cc34e52d1a520ac51256ec05907",
+  "source_tree": "4d7a1bfa54de8790971cd527a8d39fb86783744d",
+  "base_commit": "50d855cfca2ca60e6d88ea7b938d4eaf75f1d74e",
+  "source_gate": "PASS",
+  "tests": [
+    {
+      "path": "tests/ui/test_search_panel_accessibility.py",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res13_search_labels.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res13_desktop_search_locale.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_federated_search.py",
+      "passed": 200,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res11_exact_edition_search.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "total": {
+    "passed": 339,
+    "failed": 0,
+    "skipped": 0,
+    "complete_modules": 5
+  },
+  "regression_baseline": {
+    "failures": 6,
+    "description": "Both native Search Center locales and four DesktopSearchPanel locale/default constructor cases fail on incorrect preceding static labels before the production correction. Two stale assertions about repeated query SetName and the pre-existing clear-edition button were corrected to the existing contract."
+  },
+  "changed_files": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "sha256": "706f46ab231fe2da6cf2ad172218a3ab94ae03852c65c40d9e2ca71c05c074c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "sha256": "bdaac91bcb6e53e5afb5cc81b728529084a40aec7439f361340f87e0f8ece88c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/search_panel.py",
+      "sha256": "3d14a5c8331e12a205f7e882b884e42b5cb33965cd4076bcf0fc0613142c167c"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_search.py",
+      "sha256": "8468a58a6b2a327306c0de3ad28d0600aea8ee3b019d1ade76150a07d300a60e"
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+      "sha256": "9a92494d53dead365e18b29b683c84c1112404ee4d6d75734e7155aaef206a4e"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "source-tests.log",
+      "sha256": "38860c090f2278a945c078dc76576df01ba131f9f84d13cb66b5d536a20aed6f",
+      "bytes": 49816
+    },
+    {
+      "path": "baseline-failures.log",
+      "sha256": "94418dea0fa30057a41f35589b89c97d87215fc7528946436b04f8c30ed42ad6",
+      "bytes": 25078
+    }
+  ],
+  "native_windows": "NOT_RUN on this source commit",
+  "actual_nvda": "NOT_RUN on this source commit",
+  "human_nvda_or_braille": "NOT_RUN",
+  "full_product_release": "NOT_CLAIMED",
+  "reason": "Windows MSAA derives edit/list names from preceding native static controls. Create each label before its field and move label/control pairs together when preserving existing focusable tab order. Source model, filter IDs and source data are unchanged.",
+  "reference": "https://learn.microsoft.com/en-us/windows/win32/winauto/name-property"
+}
