@@ -624,6 +624,7 @@ def run_native(*, source=False):
             speaker_state = dict(view=None, phase=0, active=True)
             speaker_deadline = monotonic() + 8
             manifest_path, media_path = root / 'speaker-model.json', root / 'recording.wav'
+            ffmpeg_path = None if cancel else root / 'локальний-FFmpeg' / 'ffmpeg.exe'
             reviewed = SimpleNamespace(manifest=SimpleNamespace(path=manifest_path,
                 manifest_sha256='a' * 64, model_id='Synthetic speaker model',
                 revision='synthetic-ui-only', license='No model is loaded'))
@@ -634,9 +635,10 @@ def run_native(*, source=False):
                     raise AssertionError('Unexpected synthetic speaker model review.')
                 return reviewed
 
-            def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled):
+            def detect(project_arg, media, manifest, *, expected_manifest_sha256, private_root, cancelled, ffmpeg=None):
                 if (project_arg != project or media != media_path or manifest != manifest_path
-                        or expected_manifest_sha256 != 'a' * 64 or private_root != root):
+                        or expected_manifest_sha256 != 'a' * 64 or private_root != root
+                        or ffmpeg != ffmpeg_path):
                     raise AssertionError('Native speaker action did not retain its reviewed inputs.')
                 entered.set()
                 try:
@@ -667,8 +669,10 @@ def run_native(*, source=False):
                               and view.dialog.GetName() == ('Розрізнення мовців' if language == 'uk' else 'Detect speakers'))
                         check(language + ' native speaker input fields expose exact accessible names',
                               {key: field.GetName() for key, field in view.fields.items()} == (
-                                  {'media': 'Початковий запис', 'manifest': 'Маніфест локального рушія мовців'}
-                                  if language == 'uk' else {'media': 'Original recording', 'manifest': 'Speaker runtime manifest'}))
+                                  {'media': 'Початковий запис', 'manifest': 'Маніфест локального рушія мовців',
+                                   'ffmpeg': 'Виконуваний файл FFmpeg (необов’язково)'}
+                                  if language == 'uk' else {'media': 'Original recording', 'manifest': 'Speaker runtime manifest',
+                                                           'ffmpeg': 'FFmpeg executable (optional)'}))
                         check(language + ' native speaker model and status are named read-only fields',
                               not view.details.IsEditable() and not view.status.IsEditable()
                               and bool(view.details.GetName()) and bool(view.status.GetName()))
@@ -680,6 +684,7 @@ def run_native(*, source=False):
                               not view.buttons['start'].IsEnabled())
                         view.fields['media'].SetValue(str(media_path))
                         view.fields['manifest'].SetValue(str(manifest_path))
+                        view.fields['ffmpeg'].SetValue(str(ffmpeg_path) if ffmpeg_path else '')
                         speaker_state['phase'] = 1
                         press(view, 'review')
                         schedule_speaker()
@@ -700,7 +705,8 @@ def run_native(*, source=False):
                         check(language + ' native running speaker operation freezes selections and permits Stop',
                               view.session.busy and view.buttons['stop'].IsEnabled()
                               and not view.buttons['start'].IsEnabled()
-                              and all(not field.IsEnabled() for field in view.fields.values()))
+                              and all(not field.IsEnabled() for field in view.fields.values())
+                              and not view.buttons['ffmpeg'].IsEnabled())
                         if cancel:
                             press(view, 'close')
                             check('native speaker Close waits for owned cancellation to settle',
@@ -724,6 +730,7 @@ def run_native(*, source=False):
                     private_root=root, on_ready=speaker_ready)
                 if errors:
                     raise AssertionError('\n'.join(errors))
+                check(language + ' native speaker action preserves explicit FFmpeg or the empty default', entered.is_set())
                 check(language + ' native speaker operation settles before the modal returns',
                       finished.is_set() and not frame.working and speaker_state['view'].session.closed)
                 if cancel:

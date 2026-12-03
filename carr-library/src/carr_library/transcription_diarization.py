@@ -162,7 +162,7 @@ def _run(args, **kwargs):
         raise InterruptedError('Local speaker detection cancelled; the project was not changed.') from error
 
 
-def _pcm(source, stage, *, cancelled, budget, progress):
+def _pcm(source, stage, *, cancelled, budget, progress, ffmpeg=None):
     """Reuse the admitted local decoder for containers the native CLI cannot read."""
     try:
         info = wav_info(source)
@@ -173,7 +173,7 @@ def _pcm(source, stage, *, cancelled, budget, progress):
     if progress is not None:
         progress('decoding')
     target = stage / 'decoded.wav'
-    with media_worker.processors(cancelled=cancelled) as (binary, probe, _):
+    with media_worker.processors(selected=ffmpeg, cancelled=cancelled) as (binary, probe, _):
         container, _, streams = media_worker.probe_media(probe, source, cancelled=cancelled, budget=budget)
         with verified_reader(source) as incoming:
             media_worker.check_declared_extent(incoming, container)
@@ -215,12 +215,13 @@ def _environment(runtime, stage, threads):
 
 
 def diarize_project(project, media, manifest, *, expected_manifest_sha256, private_root,
-                    cancelled=lambda: False, timeout=3600, progress=None, broker=None):
+                    cancelled=lambda: False, timeout=3600, progress=None, broker=None, ffmpeg=None):
     """Return a complete revised project, or leave the input untouched on failure.
 
     The selected original file must match the subtitle source hash. Decoded
     duration must round to that exact source duration; no clipping or time warp
     repairs a mismatch. One stateful full-file pass retains stable speaker IDs.
+    An explicitly selected FFmpeg executable is used only when decoding is needed.
     """
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 1 <= timeout <= 604800:
         raise ValueError('Choose a speaker detection deadline between one second and seven days.')
@@ -301,7 +302,8 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                     budget = AudioBudget(timeout=remaining, max_output_bytes=disk,
                         max_log_bytes=LOG_BYTES, max_staging_files=16,
                         threads=max(1, min(2, limits.cpu_slots)))
-                    pcm, info = _pcm(captured, stage, cancelled=running_cancelled, budget=budget, progress=progress)
+                    pcm, info = _pcm(captured, stage, cancelled=running_cancelled, budget=budget,
+                                     progress=progress, ffmpeg=ffmpeg)
                     duration_ms = (info.frames * 1000 * 2 + info.rate) // (2 * info.rate)
                     if duration_ms != snapshot['duration_ms']:
                         raise ValueError('The decoded recording duration does not match the subtitle project.')
