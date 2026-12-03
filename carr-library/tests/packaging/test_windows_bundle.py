@@ -68,6 +68,29 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+    def test_shipped_cmd_launchers_have_native_line_endings_before_sealing(self):
+        # cmd.exe reads the shipped bytes, including a UTF-8 code-page switch.
+        # LF-only source caused real Setup to parse fragments as commands.
+        self.build()
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
+        launchers = tuple(sorted(self.output.glob("*.cmd")))
+        self.assertTrue({"Setup.cmd", "Install.cmd", "ResearchLibrary.cmd",
+                         "CheckInstallation.cmd", "SetupLocalAudio.cmd"}
+                        <= {path.name for path in launchers})
+        for path in launchers:
+            with self.subTest(launcher=path.name):
+                raw = path.read_bytes()
+                self.assertTrue(raw.startswith(b"@echo off\r\n"))
+                self.assertTrue(raw.endswith(b"\r\n"))
+                lines = raw.replace(b"\r\n", b"")
+                self.assertNotIn(b"\n", lines)
+                self.assertNotIn(b"\r", lines)
+                raw.decode("utf-8")
+                self.assertEqual(raw, (ROOT / "packaging" / path.name).read_bytes())
+                self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                                 manifest["files"][path.name])
+        installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()

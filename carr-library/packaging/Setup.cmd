@@ -8,7 +8,7 @@ set "TRANSFORMERS_OFFLINE=1"
 set "DO_NOT_TRACK=1"
 cd /d "%~dp0"
 if not exist "%~dp0runtime\python.exe" (
-  echo Потрібен повний пакет Windows. Розпакуйте обидва архіви в ту саму папку.
+  echo Потрібен повний пакет Windows. Повністю розпакуйте пакет програми перед установленням.
   pause
   exit /b 1
 )
