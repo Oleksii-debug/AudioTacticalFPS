@@ -18,7 +18,9 @@ from scripts.qualification.res10.test_process_death_corpus import (
 )
 
 BATCH_SIZE = 128
-PER_FORMAT = 1248
+PER_FORMAT = int(os.environ.get('RES10_PUBLICATION_PER_FORMAT', '1248'))
+if PER_FORMAT not in (12, 1248):
+    raise ValueError('Choose the 12-per-format smoke or the 1248-per-format qualification.')
 
 
 def partition(root, originals):
@@ -57,9 +59,9 @@ def test_five_thousand_publication(tmp_path):
         assert h not in authority
         authority[h] = ('txt', marker)
         originals[str(file.relative_to(root))] = h
-    assert len(originals) == 5000 and len(authority) == 4994
+    assert len(originals) == 4*PER_FORMAT + 8 and len(authority) == 4*PER_FORMAT + 2
     groups, tail = partition(root, originals)
-    assert [len(g) for g in groups] == [2497, 2497]
+    assert [len(g) for g in groups] == [2*PER_FORMAT + 1]*2
     assert len(tail) == 6
     expected = [{digest(p): authority[digest(p)] for p in group} for group in groups]
     assert set(expected[0]).isdisjoint(expected[1])
@@ -142,7 +144,7 @@ def test_five_thousand_publication(tmp_path):
         workspace.update(phase='PASS', verified_source_markers=len(expected[i]),
                          replay='PASS', sqlite_integrity='PASS', collections=2)
         _receipt(report, 'progress.json')
-    assert all_counts['complete'] == 4994
+    assert all_counts['complete'] == len(authority)
     assert all_counts['duplicate'] == 4 and all_counts['rejected'] == 2
     assert identities[0][0].isdisjoint(identities[1][0])
     assert identities[0][1].isdisjoint(identities[1][1])
