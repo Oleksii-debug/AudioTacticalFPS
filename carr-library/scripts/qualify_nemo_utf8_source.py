@@ -43,7 +43,7 @@ SUITES = (
 )
 FIXED_COUNTS = {
     'tests/packaging/test_nemo_utf8_manifest.py': 18,
-    'tests/packaging/test_nemo_utf8_diagnostic.py': 8,
+    'tests/packaging/test_nemo_utf8_diagnostic.py': 9,
     'scripts/qualification/res07/test_native_diarization_probe.py': 21,
     'scripts/qualification/res07/test_product_diarization_probe.py': 11,
 }
@@ -392,14 +392,107 @@ def signature_status(row, expected_path):
     return row
 
 
+def native_system_directory():
+    """Read the OS directory from the native API, never an environment override."""
+    require(os.name == 'nt', 'Native system PowerShell requires Windows.')
+    import ctypes as C
+    from ctypes import wintypes as W
+    kernel = C.WinDLL('kernel32', use_last_error=True)
+    kernel.GetSystemDirectoryW.argtypes = [W.LPWSTR, W.UINT]
+    kernel.GetSystemDirectoryW.restype = W.UINT
+    buffer = C.create_unicode_buffer(32768)
+    count = kernel.GetSystemDirectoryW(buffer, len(buffer))
+    require(0 < count < len(buffer), 'Cannot identify the native system directory.')
+    return plain(Path(buffer.value), directory=True)
+
+
+def system_file_operands(info):
+    return dict(device=info.st_dev, inode=info.st_ino, bytes=info.st_size,
+        links=info.st_nlink, mode=info.st_mode,
+        file_attributes=getattr(info, 'st_file_attributes', 0),
+        mtime_ns=info.st_mtime_ns, ctime_ns=info.st_ctime_ns,
+        regular=stat.S_ISREG(info.st_mode),
+        general_owned_input_admissible=stat.S_ISREG(info.st_mode) and info.st_nlink == 1)
+
+
 def powershell(context, script, values, evidence, stem):
-    executable = plain(Path(os.environ['SystemRoot']) /
-        'System32/WindowsPowerShell/v1.0/powershell.exe')
-    environment = dict(os.environ, **values)
-    command = [executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
-        "$ErrorActionPreference='Stop';[Console]::OutputEncoding="
-        "New-Object System.Text.UTF8Encoding($false);" + script]
-    return run_record(context, command, evidence, stem, timeout=30, env=environment)
+    # Only this fixed OS executable may have normal Windows component hardlinks.
+    # Models, source, copies and all other independent inputs still use plain().
+    maximum = 16 * 1024**2
+    primary, stream, result, process, before = None, None, None, None, None
+    row = dict(schema=1, status='FAIL', authority='GetSystemDirectoryW',
+               scope='FIXED_WINDOWS_SYSTEM_POWERSHELL_ONLY')
+    executable = None
+    try:
+        system = native_system_directory()
+        executable = system / 'WindowsPowerShell/v1.0/powershell.exe'
+        before = executable.lstat()
+        row.update(path=str(executable), observed_before=system_file_operands(before))
+        plain(executable.parent, directory=True)
+        require(executable.resolve(strict=True) == executable
+                and stat.S_ISREG(before.st_mode) and before.st_nlink >= 1
+                and not getattr(before, 'st_file_attributes', 0) & 0x400
+                and 0 < before.st_size <= maximum,
+                'The fixed native system executable is not an ordinary bounded file.')
+        # The already source-bound utility opens with FILE_SHARE_READ only:
+        # retain the actual OS image against writes/deletion until family exit.
+        stream = context.utility._open_reader(executable)
+
+        def snapshot():
+            opened = os.fstat(stream.fileno())
+            current = executable.lstat()
+            stamp = lambda info: (info.st_dev, info.st_ino, info.st_size,
+                                   info.st_mtime_ns, info.st_ctime_ns, info.st_nlink)
+            require(stamp(opened) == stamp(current) == stamp(before)
+                    and stat.S_ISREG(current.st_mode)
+                    and not getattr(current, 'st_file_attributes', 0) & 0x400,
+                    'The fixed system executable identity changed.')
+            plain(executable.parent, directory=True)
+            stream.seek(0)
+            raw = stream.read(maximum + 1)
+            require(len(raw) == before.st_size
+                    and stamp(os.fstat(stream.fileno())) == stamp(before)
+                    and stamp(executable.lstat()) == stamp(before),
+                    'The fixed system executable changed during observation.')
+            return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+        row['file_before'] = snapshot()
+        environment = dict(os.environ, **values)
+        command = [executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+            "$ErrorActionPreference='Stop';[Console]::OutputEncoding="
+            "New-Object System.Text.UTF8Encoding($false);" + script]
+        try:
+            result, process = run_record(context, command, evidence, stem, timeout=30, env=environment)
+        except BaseException as error:
+            primary = error
+        try:
+            row['file_after'] = snapshot()
+            row['observed_after'] = system_file_operands(executable.lstat())
+            require(row['file_after'] == row['file_before'],
+                    'The fixed system executable bytes changed during the owned command.')
+        except BaseException as error:
+            primary = retain(primary, error, 'System executable post-verification also failed')
+    except BaseException as error:
+        primary = retain(primary, error, 'System executable admission also failed')
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                primary = retain(primary, error, 'System executable reader close also failed')
+        row['status'] = 'FAIL' if primary is not None else 'PASS'
+        if primary is not None:
+            row['error'] = error_record(primary)
+        try:
+            write_json(Path(evidence) / (stem + '-system-executable.json'), row)
+            print('NEMO_SYSTEM_EXECUTABLE ' +
+                  json.dumps(row, ensure_ascii=True, sort_keys=True), flush=True)
+        except BaseException as error:
+            primary = retain(primary, error, 'System executable evidence also failed')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+    process['system_executable'] = row
+    return result, process
 
 
 def signature(context, path, evidence, stem):

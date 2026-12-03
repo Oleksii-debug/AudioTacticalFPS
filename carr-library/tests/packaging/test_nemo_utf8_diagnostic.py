@@ -3,6 +3,7 @@ from copy import deepcopy
 from hashlib import sha256
 import importlib.util
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -86,6 +87,113 @@ class DiagnosticContracts(unittest.TestCase):
                     probe.signature_status(changed, path)
             with self.assertRaises(ValueError):
                 probe.signature_status({**row, 'caller_certified': True}, path)
+
+    def test_only_fixed_native_system_image_allows_hardlinks_and_retains_its_reader(self):
+        utility = probe.load_module(PATH.with_name('nemo_utf8_manifest.py'),
+                                    '_nemo_system_image_contract')
+        context = SimpleNamespace(utility=utility)
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            system = root / 'System32'
+            executable = system / 'WindowsPowerShell/v1.0/powershell.exe'
+            executable.parent.mkdir(parents=True)
+            original = b'inert system-image fixture; never executed'
+            executable.write_bytes(original)
+            alias = root / 'component-store-image'
+            os.link(executable, alias)
+            self.assertEqual(executable.stat().st_nlink, 2)
+            with self.assertRaisesRegex(ValueError, 'independently owned'):
+                probe.plain(executable)  # General independent-input guard is unchanged.
+            streams, calls = [], []
+            open_reader = utility._open_reader
+            def opened(path):
+                stream = open_reader(path)
+                streams.append(stream)
+                return stream
+            def command(context, argv, evidence, stem, **options):
+                self.assertEqual(argv[0], executable)
+                self.assertFalse(streams[-1].closed)
+                self.assertEqual(os.fstat(streams[-1].fileno()).st_ino,
+                                 executable.stat().st_ino)
+                self.assertEqual(options['timeout'], 30)
+                calls.append(argv)
+                return SimpleNamespace(returncode=0), {'exit_code': 0}
+            with patch.object(probe, 'native_system_directory', return_value=system), \
+                    patch.object(utility, '_open_reader', side_effect=opened), \
+                    patch.object(probe, 'run_record', side_effect=command), \
+                    patch.dict(os.environ, {'SystemRoot': str(root / 'foreign')}):
+                result, receipt = probe.powershell(context, 'inert script', {}, root, 'system-ok')
+            self.assertEqual(len(calls), 1)
+            self.assertTrue(streams[-1].closed)
+            row = receipt['system_executable']
+            self.assertEqual(row['authority'], 'GetSystemDirectoryW')
+            self.assertEqual(row['status'], 'PASS')
+            self.assertEqual(row['observed_before']['links'], 2)
+            self.assertFalse(row['observed_before']['general_owned_input_admissible'])
+            self.assertEqual(row['file_before'], row['file_after'])
+            self.assertEqual(row['file_before']['sha256'], sha256(original).hexdigest())
+
+            def attempt_change(context, argv, evidence, stem, **options):
+                self.assertFalse(streams[-1].closed)
+                if os.name == 'nt':
+                    # The actual helper opens FILE_SHARE_READ only on Windows.
+                    with self.assertRaises(PermissionError):
+                        executable.write_bytes(b'changed while the image was held')
+                else:
+                    executable.write_bytes(b'changed while the image was held')
+                return SimpleNamespace(returncode=0), {'exit_code': 0}
+            with patch.object(probe, 'native_system_directory', return_value=system), \
+                    patch.object(utility, '_open_reader', side_effect=opened), \
+                    patch.object(probe, 'run_record', side_effect=attempt_change):
+                if os.name == 'nt':
+                    _, unchanged = probe.powershell(context, 'inert script', {}, root, 'system-held')
+                    self.assertEqual(unchanged['system_executable']['file_before'],
+                                     unchanged['system_executable']['file_after'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'identity changed'):
+                        probe.powershell(context, 'inert script', {}, root, 'system-held')
+            self.assertTrue(streams[-1].closed)
+            executable.write_bytes(original)
+
+            failure = RuntimeError('original owned command failure')
+            class CloseFault:
+                def __init__(self, actual):
+                    self.actual = actual
+                def __getattr__(self, name):
+                    return getattr(self.actual, name)
+                def close(self):
+                    self.actual.close()
+                    raise OSError('secondary system reader close')
+            raw_stream = open_reader(executable)
+            with patch.object(probe, 'native_system_directory', return_value=system), \
+                    patch.object(utility, '_open_reader', return_value=CloseFault(raw_stream)), \
+                    patch.object(probe, 'run_record', side_effect=failure):
+                with self.assertRaises(RuntimeError) as caught:
+                    probe.powershell(context, 'inert script', {}, root, 'system-failed')
+            self.assertIs(caught.exception, failure)
+            self.assertTrue(raw_stream.closed)
+            self.assertTrue(any('secondary system reader close' in note
+                                for note in failure.__notes__))
+
+            # The special boundary does not admit a directory or oversized file.
+            executable.unlink()
+            executable.mkdir()
+            with patch.object(probe, 'native_system_directory', return_value=system), \
+                    patch.object(probe, 'run_record') as run:
+                with self.assertRaisesRegex(ValueError, 'ordinary bounded file'):
+                    probe.powershell(context, 'inert script', {}, root, 'system-directory')
+                run.assert_not_called()
+            observed = json.loads((root / 'system-directory-system-executable.json').read_text())
+            self.assertFalse(observed['observed_before']['regular'])
+            executable.rmdir()
+            with executable.open('wb') as stream:
+                stream.truncate(16 * 1024**2 + 1)
+            with patch.object(probe, 'native_system_directory', return_value=system), \
+                    patch.object(probe, 'run_record') as run:
+                with self.assertRaisesRegex(ValueError, 'ordinary bounded file'):
+                    probe.powershell(context, 'inert script', {}, root, 'system-oversized')
+                run.assert_not_called()
+            self.assertEqual(alias.read_bytes(), original)
 
     def test_two_derived_copies_require_equal_actual_bytes_and_exact_original(self):
         with TemporaryDirectory() as folder:
