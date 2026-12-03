@@ -1,0 +1,66 @@
+name: RES-02 real Ukrainian Piper source diagnostic
+on:
+  push:
+    branches:
+      - resonance/res02-runtime-piper-20261203-aea31bc
+permissions:
+  contents: read
+jobs:
+  piper-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Separate diagnostic script from exact product checkout
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:RUNNER_TEMP 'res02-piper-diagnostic.py'
+          Copy-Item scripts/res02_piper_diagnostic.py $probe
+          git checkout --detach aea31bcbf563a69a216889afe58bf147377e8d88
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PYTHONPATH = Join-Path (Get-Location) 'src'
+          "PYTHONPATH=$env:PYTHONPATH" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "RES02_PROBE=$probe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "RES02_ROOT=$(Join-Path $env:RUNNER_TEMP 'res02-piper-private')" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "RES02_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'res02-piper-evidence')" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Acquire reviewed diagnostic runtime and model bytes
+        id: prepare
+        timeout-minutes: 13
+        run: |
+          New-Item -ItemType Directory -Force $env:RES02_EVIDENCE | Out-Null
+          python -B $env:RES02_PROBE prepare $env:RES02_ROOT $env:RES02_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'prepare.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run existing PiperEngine with real ONNX weights and synthetic text
+        if: steps.prepare.outcome == 'success'
+        timeout-minutes: 14
+        run: |
+          python -B $env:RES02_PROBE execute $env:RES02_ROOT $env:RES02_EVIDENCE 2>&1 | Tee-Object (Join-Path $env:RES02_EVIDENCE 'execute.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve only test receipts, not audio or weights
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-piper-actual-${{ github.run_id }}
+          path: ${{ runner.temp }}/res02-piper-evidence/
+          if-no-files-found: warn
+          retention-days: 7
