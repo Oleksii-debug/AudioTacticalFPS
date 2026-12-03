@@ -1,0 +1,140 @@
+{
+  "scope": "Primary job-log summary of public Windows faster-whisper Small INT8 stress probe, not supplied private worker or new composition runtime acceptance.",
+  "primary_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151549332/job/144414063712",
+  "artifact": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151549332/artifacts/15749686787",
+    "sha256": "0a4d1222a4ecf3206c5dc3edf7b376621ff1a66280b45f3b9278997f8e8ef4ff",
+    "bytes": 3145077,
+    "verification": "digest and size reported by upload log; artifact bytes not fetched"
+  },
+  "observed": {
+    "status": "PASS",
+    "source_commit": "36e10ba1abd0956e4e52139d6227d5fa8496d1df",
+    "supplied_worker_execution": "NOT_RUN",
+    "full_quality_acceptance": "NOT_CLAIMED",
+    "network_policy": "Python audit and offline environment; native egress NOT_RUN",
+    "input_count": 7,
+    "inference_count": 9,
+    "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "runtime_unchanged": "PASS",
+    "native_supplement_unchanged": "PASS",
+    "boundary_failures": 0,
+    "scorer_sha256": "66bba45a5c754a67f490ce9eca960958d38f0bab951c4e0836fe93e925ee8884",
+    "script_sha256": "e50e55e8357655673452e4ccd0ee6fe461cb915025a5a0f4f5e2b0e57f13247e",
+    "scores": [
+      {
+        "case": "uk-clean",
+        "selected_language": "auto",
+        "detected_language": "uk",
+        "word_errors": 0,
+        "reference_words": 14,
+        "word_error_rate": 0,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.25
+      },
+      {
+        "case": "uk-quiet",
+        "selected_language": "auto",
+        "detected_language": "uk",
+        "word_errors": 0,
+        "reference_words": 14,
+        "word_error_rate": 0,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.469000000000051
+      },
+      {
+        "case": "uk-noisy",
+        "selected_language": "auto",
+        "detected_language": "uk",
+        "word_errors": 5,
+        "reference_words": 14,
+        "word_error_rate": 0.35714285714285715,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.437000000000012
+      },
+      {
+        "case": "en-clean",
+        "selected_language": "auto",
+        "detected_language": "en",
+        "word_errors": 0,
+        "reference_words": 17,
+        "word_error_rate": 0,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.062999999999988
+      },
+      {
+        "case": "uk-en",
+        "selected_language": "auto",
+        "detected_language": "uk",
+        "word_errors": 17,
+        "reference_words": 31,
+        "word_error_rate": 0.5483870967741935,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.3439999999999372
+      },
+      {
+        "case": "uk-en",
+        "selected_language": "uk",
+        "detected_language": "uk",
+        "word_errors": 17,
+        "reference_words": 31,
+        "word_error_rate": 0.5483870967741935,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 1.9060000000000628
+      },
+      {
+        "case": "uk-en",
+        "selected_language": "en",
+        "detected_language": "en",
+        "word_errors": 30,
+        "reference_words": 31,
+        "word_error_rate": 0.967741935483871,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 1.5939999999999372
+      },
+      {
+        "case": "en-uk",
+        "selected_language": "auto",
+        "detected_language": "uk",
+        "word_errors": 18,
+        "reference_words": 31,
+        "word_error_rate": 0.5806451612903226,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 4.093000000000075
+      },
+      {
+        "case": "silence",
+        "selected_language": "auto",
+        "detected_language": "en",
+        "word_errors": 1,
+        "reference_words": 0,
+        "word_error_rate": null,
+        "boundary_check": "PASS",
+        "max_boundary_overrun_seconds": 0,
+        "elapsed_seconds": 3.046999999999912
+      }
+    ]
+  },
+  "independent_review": {
+    "score_cells": "9 distinct expected cases; WER recomputed for nonempty references; undefined for silence",
+    "source_contract": "49 passed in 0.12s in candidate job; composed local source tests 68 passed in 0.27s, exact five Python source/test blobs verified against candidate and base",
+    "quality_findings": [
+      "Noise at declared 10 dB SNR: 5/14 word errors; clean and quiet: 0/14 on this single Ukrainian sample.",
+      "Bilingual concatenations: 17/31, 17/31, 30/31, 18/31; automatic language selects one language rather than demonstrating code-switching competence.",
+      "Known silence: one inserted word; FAIL for zero hallucinated words on this fixture, WER undefined.",
+      "Zero boundary overruns do not establish word timestamp accuracy."
+    ],
+    "quality_acceptance": "NOT_ACCEPTED",
+    "native_network_egress": "NOT_RUN",
+    "actual_nvda": "NOT_RUN",
+    "new_composed_inference": "NOT_RUN"
+  }
+}

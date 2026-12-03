@@ -308,14 +308,20 @@ def main():
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
     parser.add_argument('--minimum-similarity', type=float,
                         help='Diagnostic model threshold only; never changes the application default')
+    parser.add_argument('--minimum-prominence', type=float,
+                        help='Diagnostic query prominence only (0 to 2); never changes the application default')
     args = parser.parse_args()
     if args.minimum_similarity is not None and (args.thematic_only
             or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
         parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
+    if args.minimum_prominence is not None and (args.thematic_only
+            or not 0 <= args.minimum_prominence <= 2):
+        parser.error('--minimum-prominence requires --model-dir and a finite number from 0 to 2')
+    diagnostic = {} if args.minimum_prominence is None else {'minimum_prominence': args.minimum_prominence}
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
-                              minimum_similarity=args.minimum_similarity),
+                              minimum_similarity=args.minimum_similarity, **diagnostic),
                      ensure_ascii=False, allow_nan=False))
 
 

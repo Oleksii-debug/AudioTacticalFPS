@@ -407,6 +407,79 @@ def _safe_xhtml(root, *, names):
             raise ValueError('Publication points outside its packaged documents.')
 
 
+def _epub_v2_structure(content, overlay, nav, intervals, check):
+    """Bind the generated chapter hierarchy to measured intervals and navigation.
+
+    This validates the publisher's own v2 profile, not arbitrary EPUBs.
+    Retain the documented v1 clock-only compatibility path.
+    """
+    ns, smil = '{' + XHTML + '}', '{' + SMIL + '}'
+    epub_type, textref = '{' + OPS + '}type', '{' + OPS + '}textref'
+    groups = []
+    for row in intervals:
+        check()
+        chapter, ident = row['chapter'], row['id']
+        if not groups or groups[-1][0] != chapter:
+            if chapter != f'chapter-{len(groups) + 1}':
+                raise ValueError('EPUB chapter structure differs from measured chapter order.')
+            groups.append((chapter, []))
+        groups[-1][1].append(ident)
+    chapters = [chapter for chapter, _ in groups]
+    bodies = content.findall(ns + 'body')
+    if len(bodies) != 1:
+        raise ValueError('EPUB chapter structure requires one content body.')
+    sections = bodies[0].findall(ns + 'section')
+    if ([section.get('id') for section in sections] != chapters
+            or len(list(content.iter(ns + 'section'))) != len(sections)):
+        raise ValueError('EPUB chapter structure differs from measured chapter order.')
+    for section, (_, identifiers) in zip(sections, groups):
+        check()
+        actual = []
+        for span in section.iter(ns + 'span'):
+            check()
+            if span.get('id') is not None:
+                actual.append(span.get('id'))
+        if section.get(epub_type) != 'chapter' or actual != identifiers:
+            raise ValueError('EPUB chapter structure differs from its measured text intervals.')
+    bodies = list(overlay)
+    if (len(bodies) != 1 or bodies[0].tag != smil + 'body'
+            or bodies[0].get(textref) != 'content.xhtml'):
+        raise ValueError('EPUB overlay structure requires its exact content body.')
+    sequences = list(bodies[0])
+    if len(sequences) != len(groups):
+        raise ValueError('EPUB overlay structure differs from measured chapters.')
+    for sequence, (chapter, identifiers) in zip(sequences, groups):
+        check()
+        if (sequence.tag != smil + 'seq' or sequence.get('id') != 'seq-' + chapter
+                or sequence.get(textref) != 'content.xhtml#' + chapter
+                or sequence.get(epub_type) != 'chapter' or len(sequence) != len(identifiers)):
+            raise ValueError('EPUB overlay structure differs from its measured chapter.')
+        for par, ident in zip(sequence, identifiers):
+            check()
+            if par.tag != smil + 'par' or par.get('id') != 'par-' + ident:
+                raise ValueError('EPUB overlay structure differs from its measured intervals.')
+    bodies = nav.findall(ns + 'body')
+    navigation = list(nav.iter(ns + 'nav'))
+    if (len(bodies) != 1 or len(navigation) != 1
+            or navigation[0] not in list(bodies[0])
+            or navigation[0].get(epub_type) != 'toc'):
+        raise ValueError('EPUB navigation structure requires its table of contents.')
+    lists = navigation[0].findall(ns + 'ol')
+    if len(lists) != 1:
+        raise ValueError('EPUB navigation structure requires one ordered chapter list.')
+    expected = ['content.xhtml#' + chapter for chapter in chapters] + ['source.xhtml']
+    if len(lists[0]) != len(expected):
+        raise ValueError('EPUB navigation structure differs from measured chapters.')
+    for item, href in zip(lists[0], expected):
+        check()
+        if (item.tag != ns + 'li' or len(item) != 1 or item[0].tag != ns + 'a'
+                or item[0].get('href') != href or not ''.join(item[0].itertext()).strip()):
+            raise ValueError('EPUB navigation structure differs from its ordered chapters.')
+    if len(list(nav.iter(ns + 'a'))) != len(expected):
+        raise ValueError('EPUB navigation structure contains unexpected links.')
+    check()
+
+
 def _sample_provenance(provenance):
     if not str(provenance.get('schema', '')).endswith('/2'):
         return  # Canonical v1 packages keep their documented clock-only proof.
@@ -649,6 +722,8 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             href = link.get('href', '')
             if href != 'source.xhtml' and not (href.startswith('content.xhtml#') and href.split('#')[1] in text_nodes):
                 raise ValueError('EPUB navigation points outside the packaged text.')
+        if provenance['schema'] == 'resonance-epub/2':
+            _epub_v2_structure(content, overlay, nav, intervals, check)
         digest, size = sha256(), 0
         with archive.open('EPUB/audio/master.mp3') as stream:
             while block := stream.read(1024 * 1024):

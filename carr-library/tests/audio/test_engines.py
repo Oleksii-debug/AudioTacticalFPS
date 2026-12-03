@@ -476,3 +476,82 @@ def test_res02_marked_piper_espeak_keeps_python_worker_route(tmp_path, monkeypat
     target = tmp_path / 'result.wav'
     engine.synthesize('за́мок, замо́к', target, voice=engine.voice_id, language='uk-UA')
     assert seen == ['за́мок, замо́к'] and target.is_file()
+
+
+# RES-02: native SAPI inventory/default and cache identities must not alias
+# different COM tokens that happen to have the same leaf name.
+_RES02_NATIVE_TOKEN = r'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\VOICE'
+_RES02_OTHER_TOKEN = r'HKEY_CURRENT_USER\SOFTWARE\Microsoft\Speech\Voices\Tokens\VOICE'
+
+
+def _res02_native_adapter(rows, default):
+    engine = object.__new__(SAPI5Engine)
+    engine.id = 'sapi5'
+    engine.binary = 'fixture'
+    engine._native_request = lambda *a, **k: {'voices': rows, 'default_token': default}
+    return engine
+
+
+def _res02_native_row(token, name='Desktop', lang='409'):
+    return {'token': token, 'name': name, 'language': lang}
+
+
+@pytest.mark.parametrize('default', [_RES02_OTHER_TOKEN, _RES02_NATIVE_TOKEN + '_ONLINE',
+                                     _RES02_NATIVE_TOKEN + '_MISSING'])
+def test_res02_explicit_different_default_is_not_replaced(default):
+    engine = _res02_native_adapter([_res02_native_row(_RES02_NATIVE_TOKEN)], default)
+    assert engine._native_voices(cancelled=lambda: False)[0]['default'] is False
+
+
+@pytest.mark.parametrize('default', ['', _RES02_NATIVE_TOKEN, _RES02_NATIVE_TOKEN.lower()])
+def test_res02_empty_or_exact_default_preserves_compatibility(default):
+    engine = _res02_native_adapter([_res02_native_row(_RES02_NATIVE_TOKEN)], default)
+    assert engine._native_voices(cancelled=lambda: False)[0]['default'] is True
+
+
+def test_res02_filtered_online_default_is_not_replaced():
+    rows = [_res02_native_row(_RES02_NATIVE_TOKEN),
+            _res02_native_row(_RES02_OTHER_TOKEN, 'Fixture Online')]
+    result = _res02_native_adapter(rows, _RES02_OTHER_TOKEN)._native_voices(cancelled=lambda: False)
+    assert len(result) == 1 and result[0]['default'] is False
+
+
+def test_res02_filtered_unrecognized_language_default_is_not_replaced():
+    rows = [_res02_native_row(_RES02_NATIVE_TOKEN),
+            _res02_native_row(_RES02_OTHER_TOKEN, lang='FFFF')]
+    result = _res02_native_adapter(rows, _RES02_OTHER_TOKEN)._native_voices(cancelled=lambda: False)
+    assert len(result) == 1 and result[0]['default'] is False
+
+
+def _res02_native_identity(token, monkeypatch):
+    engine = _res02_native_adapter([_res02_native_row(token)], token)
+    record = engine._native_voices(cancelled=lambda: False)[0]
+    engine._record = lambda *a, **k: record
+    monkeypatch.setattr('carr_library.audio.engines.digest_file', lambda *a, **k: 'a' * 64)
+    return engine.cache_identity('sapi5:fixture')
+
+
+@pytest.mark.parametrize('token', [_RES02_NATIVE_TOKEN, _RES02_OTHER_TOKEN,
+                                   _RES02_NATIVE_TOKEN.lower()])
+def test_res02_native_identity_binds_full_token(token, monkeypatch):
+    assert _res02_native_identity(token, monkeypatch)['native_token_sha256'] == sha256(token.encode()).hexdigest()
+
+
+def test_res02_same_leaf_different_full_token_changes_cache_key(monkeypatch):
+    a = _res02_native_identity(_RES02_NATIVE_TOKEN, monkeypatch)
+    b = _res02_native_identity(_RES02_OTHER_TOKEN, monkeypatch)
+    assert a['voice'] == b['voice']
+    assert a != b
+
+
+def test_res02_native_identity_stable_for_same_token(monkeypatch):
+    assert _res02_native_identity(_RES02_NATIVE_TOKEN, monkeypatch) == _res02_native_identity(
+        _RES02_NATIVE_TOKEN, monkeypatch)
+
+
+def test_res02_powershell_identity_unchanged(monkeypatch):
+    engine = _res02_native_adapter([], '')
+    engine._record = lambda *a, **k: {'id': 'VOICE', 'version': 'fixture'}
+    monkeypatch.setattr('carr_library.audio.engines.digest_file', lambda *a, **k: 'a' * 64)
+    result = engine.cache_identity('sapi5:fixture')
+    assert set(result) == {'adapter', 'engine', 'voice', 'version', 'binary_sha256'}
