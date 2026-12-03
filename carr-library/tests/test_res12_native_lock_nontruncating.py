@@ -56,15 +56,27 @@ def test_contention_and_reacquire(tmp_path):
     target = tmp_path / 'gate.lock'
     first, second = _locks.NativeLock(target), _locks.NativeLock(target)
     assert first.acquire()
+    before = os.fstat(first.lock._context.lock_file_fd)
     try:
         assert not second.acquire()
         assert first.held and not second.held
         assert target.read_bytes() == b''
     finally:
         first.release()
+    assert target.read_bytes() == b''
+    after = target.stat()
+    assert (after.st_dev, after.st_ino) == (before.st_dev, before.st_ino)
     assert second.acquire()
-    second.release()
-    assert not target.exists()
+    try:
+        assert not first.acquire()
+        assert second.held and not first.held
+        held = os.fstat(second.lock._context.lock_file_fd)
+        assert (held.st_dev, held.st_ino) == (before.st_dev, before.st_ino)
+    finally:
+        second.release()
+    final = target.stat()
+    assert (final.st_dev, final.st_ino) == (before.st_dev, before.st_ino)
+    assert target.read_bytes() == b''
 
 
 def test_existing_empty_mode_preserved(tmp_path):
