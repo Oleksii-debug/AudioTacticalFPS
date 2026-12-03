@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "status": "OBSERVED_NATIVE_DIAGNOSTIC_FAILURE",
+  "product_qualification": "NOT_RUN",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "142f895fc4cc45b31769b3d40832e2a2b9273ef4",
+    "tree": "f03df2a4e90751aa7f40b8fff471841ba94dd8e5",
+    "baseline_product_commit": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+    "baseline_template_blob": "d71b73ec31cb3a7ea1f9afd73b2036668c6f46c6",
+    "probe_sha256": "10f2a2cdbd5fdd11307cfa6839bd1a2c73063652e227dcc5809425ca7f15faba"
+  },
+  "workflow": {
+    "run_id": 47086560403,
+    "job_id": 144184101575,
+    "status": "completed",
+    "conclusion": "failure",
+    "completed_at": "2026-12-03T11:48:38Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47086560403"
+  },
+  "native_environment": {
+    "powershell": "5.1.20348.5773",
+    "host_executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+  },
+  "observation_derivation": {
+    "file": "observation-from-log.json",
+    "kind": "DERIVED_FROM_ORIGINAL_JOB_LOG",
+    "original_artifact_member": false,
+    "begin_marker": "RESONANCE_SHORTCUT_OBSERVATION_JSON_BEGIN",
+    "end_marker": "RESONANCE_SHORTCUT_OBSERVATION_JSON_END",
+    "marker_lines_1_based": {
+      "begin": 194,
+      "end": 9009
+    },
+    "marker_occurrences": {
+      "begin": 1,
+      "end": 1
+    },
+    "operation": "Split the original complete decoded job log on CRLF/LF, remove one leading GitHub ISO-8601 timestamp plus space from each line, take only lines strictly between the unique exact markers, join with LF and append LF. JSON parses and binds the exact probe source/run."
+  },
+  "observed_findings": [
+    "The instrumented WScript TargetPath getter already returns ASCII O (U+004F) instead of expected Greek capital Omega (U+03A9) before Save; the same value survives Save and ASCII staging reload.",
+    "For the four Unicode final shortcut filenames, WScript final readback returns an empty target and working directory, including the ASCII-target control.",
+    "For the ASCII final shortcut filename, WScript reads the persisted O target. Shell.Application reads that same persisted O target from the Unicode-final files; its ASCII-target control reads the expected ASCII target.",
+    "Same-directory staging does not remove the observed failure. All five original exact-target guards fail. A reader-only change would leave the persisted wrong target.",
+    "Root independently decoded and verified the twelve recorded .lnk snapshots and five dummy target captures, including sizes/SHA256. Root's binary-format review found a persisted O relative path and question marks in the non-ASCII description."
+  ],
+  "cases": [
+    {
+      "name": "baseline",
+      "diagnostic_execution": "COMPLETE",
+      "original_guard": "FAIL",
+      "target_bytes_unchanged": true,
+      "link_bytes_unchanged_by_later_readers": true
+    },
+    {
+      "name": "instrumented",
+      "diagnostic_execution": "COMPLETE",
+      "original_guard": "FAIL",
+      "target_bytes_unchanged": true,
+      "link_bytes_unchanged_by_later_readers": true,
+      "link_bytes_unchanged_by_move_and_reads": true
+    },
+    {
+      "name": "same-directory-control",
+      "diagnostic_execution": "COMPLETE",
+      "original_guard": "FAIL",
+      "target_bytes_unchanged": true,
+      "link_bytes_unchanged_by_later_readers": true
+    },
+    {
+      "name": "ascii-target-control",
+      "diagnostic_execution": "COMPLETE",
+      "original_guard": "FAIL",
+      "target_bytes_unchanged": true,
+      "link_bytes_unchanged_by_later_readers": true
+    },
+    {
+      "name": "ascii-link-control",
+      "diagnostic_execution": "COMPLETE",
+      "original_guard": "FAIL",
+      "target_bytes_unchanged": true,
+      "link_bytes_unchanged_by_later_readers": true
+    }
+  ],
+  "captured_snapshot_inventory": [
+    {
+      "case": "baseline",
+      "stage": "final_after_guard",
+      "bytes": 1099,
+      "sha256": "8f2a62265cfccc39fa79ad1e61fc706d1a152b5bfd229a6d1b51cc37d138c062"
+    },
+    {
+      "case": "baseline",
+      "stage": "final_after_readers",
+      "bytes": 1099,
+      "sha256": "8f2a62265cfccc39fa79ad1e61fc706d1a152b5bfd229a6d1b51cc37d138c062"
+    },
+    {
+      "case": "instrumented",
+      "stage": "stage_after_save",
+      "bytes": 1119,
+      "sha256": "6a12f948b0da3cecd9eae09f3c6e25a943daa8018de011440d60d1f3f2149dcd"
+    },
+    {
+      "case": "instrumented",
+      "stage": "stage_after_read",
+      "bytes": 1119,
+      "sha256": "6a12f948b0da3cecd9eae09f3c6e25a943daa8018de011440d60d1f3f2149dcd"
+    },
+    {
+      "case": "instrumented",
+      "stage": "final_after_guard",
+      "bytes": 1119,
+      "sha256": "6a12f948b0da3cecd9eae09f3c6e25a943daa8018de011440d60d1f3f2149dcd"
+    },
+    {
+      "case": "instrumented",
+      "stage": "final_after_readers",
+      "bytes": 1119,
+      "sha256": "6a12f948b0da3cecd9eae09f3c6e25a943daa8018de011440d60d1f3f2149dcd"
+    },
+    {
+      "case": "same-directory-control",
+      "stage": "final_after_guard",
+      "bytes": 1077,
+      "sha256": "bae7dddd7ff404e2e8deaa5283c8cc05d47cae850c3cbd7792a4c5c7b1ba5aa9"
+    },
+    {
+      "case": "same-directory-control",
+      "stage": "final_after_readers",
+      "bytes": 1077,
+      "sha256": "bae7dddd7ff404e2e8deaa5283c8cc05d47cae850c3cbd7792a4c5c7b1ba5aa9"
+    },
+    {
+      "case": "ascii-target-control",
+      "stage": "final_after_guard",
+      "bytes": 1546,
+      "sha256": "4d7b0f2836d7413040e58c7cd85f437ea91837f8712b5c55980c5a3a92d455c2"
+    },
+    {
+      "case": "ascii-target-control",
+      "stage": "final_after_readers",
+      "bytes": 1546,
+      "sha256": "4d7b0f2836d7413040e58c7cd85f437ea91837f8712b5c55980c5a3a92d455c2"
+    },
+    {
+      "case": "ascii-link-control",
+      "stage": "final_after_guard",
+      "bytes": 1149,
+      "sha256": "874bcfafd7e42fd9ea6785a3ad83fe067757595e471f4a6cddf080a257f132e2"
+    },
+    {
+      "case": "ascii-link-control",
+      "stage": "final_after_readers",
+      "bytes": 1149,
+      "sha256": "874bcfafd7e42fd9ea6785a3ad83fe067757595e471f4a6cddf080a257f132e2"
+    }
+  ],
+  "snapshot_verification": {
+    "performed_by": "root",
+    "lnk_snapshots": 12,
+    "dummy_target_files": 5,
+    "size_and_sha256": "VERIFIED_BY_ROOT_FROM_THE_LOG_CAPTURE",
+    "base64_available_in": "observation-from-log.json",
+    "note": "No binary artifact ZIP was downloaded or reconstructed by this archiver. Snapshot captures are retained as the actual logged base64 inside the explicitly derived observation JSON."
+  },
+  "cleanup": {
+    "owned_final_shortcuts": 5,
+    "removed_owned_files": 5,
+    "statuses": [
+      "REMOVED_OWNED_FILE"
+    ]
+  },
+  "artifact": {
+    "id": 15714253115,
+    "bytes": 63403,
+    "sha256": "503ac5e41a9759677999ff5030ae4eaeaa9319e8754a71461b3714947cf921b6",
+    "metadata_digest": "sha256:503ac5e41a9759677999ff5030ae4eaeaa9319e8754a71461b3714947cf921b6",
+    "downloaded": false,
+    "original_member_bytes": "NOT_CAPTURED"
+  },
+  "limits": {
+    "corrected_unicode_implementation": "NOT_RUN",
+    "product_installation": "NOT_RUN_IN_THIS_DIAGNOSTIC",
+    "product_pass": "NOT_CLAIMED",
+    "mutations": "Only an add-only evidence branch; no product source, workflow, runtime or model changes."
+  },
+  "files": [
+    {
+      "path": "owner-job.log",
+      "blob": "ce26bc80737d0c9142db8f58bc5715dde0234fa3",
+      "sha256": "7f2e15ad625a579725d9d0d768d8451d9434a5f5c47bafb851d802c009cf7300",
+      "kind": "ORIGINAL_DECODED_JOB_LOG",
+      "provenance": "Original complete job log captured by root from GitHub, read back without normalization from its exact Git blob.",
+      "bytes": 1097770,
+      "exact_full_blob_readback": true
+    },
+    {
+      "path": "workflow-run.json",
+      "kind": "ORIGINAL_FETCHED_JSON",
+      "provenance": "Unchanged JSON text returned by the GitHub run resource.",
+      "bytes": 14344,
+      "blob": "62d64c0d7ba85b69c4ca11a8bf6ad7f7386516ed",
+      "exact_full_blob_readback": true
+    },
+    {
+      "path": "workflow-jobs.json",
+      "kind": "ORIGINAL_FETCHED_JSON",
+      "provenance": "Unchanged JSON text returned by the GitHub run/jobs resource.",
+      "bytes": 2169,
+      "blob": "d04ec172157a0eb5ac5270bfe83a9504c1a24993",
+      "exact_full_blob_readback": true
+    },
+    {
+      "path": "artifact-metadata.json",
+      "kind": "ORIGINAL_FETCHED_JSON",
+      "provenance": "Unchanged JSON text returned by the GitHub run/artifacts resource. The artifact ZIP itself was not downloaded.",
+      "bytes": 840,
+      "blob": "51f12c9a032b72f52b8a5da58cdf1e1d1cdea50e",
+      "exact_full_blob_readback": true
+    },
+    {
+      "path": "observation-from-log.json",
+      "kind": "DERIVED_FROM_ORIGINAL_JOB_LOG",
+      "provenance": "Derived by removing one GitHub timestamp prefix from each line strictly between the unique exact RESONANCE_SHORTCUT_OBSERVATION_JSON_BEGIN and RESONANCE_SHORTCUT_OBSERVATION_JSON_END marker lines, joining those lines with LF, and appending LF. Parsed as JSON. This is not an original artifact member.",
+      "bytes": 809775,
+      "blob": "017e86525732b52c1c61391aeb8c0f543da8ab64",
+      "exact_full_blob_readback": true
+    }
+  ],
+  "original_log_sha256_provenance": "Root's original-capture checksum. The complete UTF-8 text was fully read back from blob ce26bc80737d0c9142db8f58bc5715dde0234fa3 and re-created to the identical Git blob."
+}
