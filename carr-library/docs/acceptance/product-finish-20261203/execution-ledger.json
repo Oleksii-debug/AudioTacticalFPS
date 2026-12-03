@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T09:16:08Z",
+  "updated_utc": "2026-12-03T09:29:42Z",
   "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
   "completed": [
@@ -58,6 +58,34 @@
           "failed": 0,
           "skipped": 0,
           "receipt": "main-a17-native-commands.json",
+          "same_scope_not_additional_unique_cases": true
+        },
+        {
+          "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+          "run_id": 47053402252,
+          "job_id": 144070704817,
+          "status": "DONE",
+          "passing_cases": 302,
+          "distinct_modules": 10,
+          "native_steps": 13,
+          "source_regression_steps": 1,
+          "failed": 0,
+          "skipped": 0,
+          "receipt": "main-8178-native-commands.json",
+          "same_scope_not_additional_unique_cases": true
+        },
+        {
+          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+          "run_id": 47057419232,
+          "job_id": 144084180049,
+          "status": "DONE",
+          "passing_cases": 302,
+          "distinct_modules": 10,
+          "native_steps": 13,
+          "source_regression_steps": 1,
+          "failed": 0,
+          "skipped": 0,
+          "receipt": "main-final-native-commands.json",
           "same_scope_not_additional_unique_cases": true
         }
       ]
@@ -117,6 +145,19 @@
           "deselected": 0,
           "receipt": "main-a17-linux.json",
           "scope_note": "Prior 5299 cases plus four corrected Argos held-stream guard regressions; overlapping diagnostic revalidation, not additional unique acceptance and not final593 execution."
+        },
+        {
+          "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+          "run_id": 47053402252,
+          "job_id": 144070704489,
+          "status": "DONE",
+          "passing_cases": 5306,
+          "non_overlapping_modules": 194,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0,
+          "receipt": "main-8178-linux.json",
+          "scope_note": "Includes the three actual stopped-import recovery cases on composed 8178/Linux; all earlier cases overlap and audio rollback changes are absent."
         }
       ]
     },
@@ -272,7 +313,28 @@
       "required_stopped_import": "Complete 37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
       "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins.",
       "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-      "runtime_equivalence": "owner-ocr-source-comparison.json"
+      "runtime_equivalence": "owner-ocr-source-comparison.json",
+      "components": {
+        "native_commands": {
+          "status": "DONE",
+          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+          "job_id": 144084180049,
+          "receipt": "main-final-native-commands.json",
+          "source_cases": 302,
+          "source_modules": 10,
+          "native_steps": 13,
+          "failed": 0,
+          "skipped": 0
+        },
+        "integrated_windows": {
+          "status": "QUEUED",
+          "job_id": 144084180461
+        },
+        "linux": {
+          "status": "QUEUED",
+          "job_id": 144084180482
+        }
+      }
     },
     {
       "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
@@ -425,10 +487,10 @@
       "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
       "run_id": 47053402252,
       "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T09:16:08Z",
+      "observed_utc": "2026-12-03T09:29:42Z",
       "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
       "cancelled": false,
-      "current_stage": "Integrated Windows started; Linux strict portable suite running."
+      "current_stage": "Native commands and Linux completed SUCCESS; integrated Windows remains a separate running qualification."
     },
     {
       "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
