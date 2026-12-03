@@ -29,6 +29,8 @@ import traceback
 
 CHECKOUT = Path(__file__).resolve().parents[1]
 MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024
+MAX_FAILURE_ROWS = 128
+MAX_FAILURE_ROW_BYTES = 256 * 1024
 NVDA_VERSION = "2026.3.1"
 NVDA_INSTALLER_SHA256 = "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052"
 NVDA_UPSTREAM_COMMIT = "08788e99cd9db570966063b549d2cd1f7496493a"
@@ -78,6 +80,74 @@ def observed_native_text(rows, after, process_id, name, expected):
                and row.get("focus", {}).get("name") == name
                and native_text_matches(row.get("focus", {}).get("text_info"), expected)
                for row in rows if row.get("kind") in ("focus", "speech_queued"))
+
+
+def failure_diagnostics(step, *, after, process_id, read_rows, read_focus):
+    """Observe a failed step; none of these values can qualify acceptance.
+
+    Capture before UI teardown. Keep the original transcript authoritative:
+    this bounded diagnostic prefix never replaces its nonce/sequence checks.
+    """
+    result = dict(
+        diagnostic_only=True, snapshot_phase="after_exception",
+        step=step["label"], after_sequence=after, process_id=process_id,
+        predicate_matched=None, native_text_matched=None, speech_matched=None,
+        focus_name=None, expected_speech=list(step["expected"]),
+        native_text_expectation=None, raw_rows=[], raw_rows_total=None,
+        raw_rows_omitted=None, raw_rows_json_bytes=2, diagnostic_errors=[],
+    )
+
+    def capture(field, read):
+        try:
+            return read()
+        except Exception as error:
+            result["diagnostic_errors"].append(dict(
+                field=field, error_type=type(error).__name__, message=str(error)[:2048]))
+            return None
+
+    result["focus_name"] = capture("focus_name", read_focus)
+    result["predicate_matched"] = capture("predicate_matched", lambda: bool(step["predicate"]()))
+    rows = capture("raw_rows", read_rows)
+    native_expected = step["native_text"]
+    if native_expected is None:
+        result["native_text_matched"] = True
+    else:
+        name, value = native_expected
+        result["native_text_expectation"] = dict(name=name, text=None)
+
+        def read_native():
+            expected = value() if callable(value) else value
+            result["native_text_expectation"]["text"] = expected
+            if rows is None:
+                return None
+            return observed_native_text(rows, after, process_id, name, expected)
+
+        result["native_text_matched"] = capture("native_text_matched", read_native)
+
+    if rows is not None:
+        def read_speech():
+            spoken = "\n".join(row["text"] for row in
+                               fresh_speech(rows, after, process_id)).casefold()
+            return all(part.casefold() in spoken for part in step["expected"])
+
+        result["speech_matched"] = capture("speech_matched", read_speech)
+
+        def copy_rows():
+            fresh = [row for row in rows if row.get("sequence", 0) > after]
+            result["raw_rows_total"] = len(fresh)
+            for row in fresh:
+                size = len(json.dumps(row, ensure_ascii=False,
+                                      separators=(",", ":")).encode("utf-8"))
+                size += bool(result["raw_rows"])
+                if (len(result["raw_rows"]) >= MAX_FAILURE_ROWS
+                        or result["raw_rows_json_bytes"] + size > MAX_FAILURE_ROW_BYTES):
+                    break
+                result["raw_rows"].append(row)
+                result["raw_rows_json_bytes"] += size
+            result["raw_rows_omitted"] = len(fresh) - len(result["raw_rows"])
+
+        capture("raw_rows_copy", copy_rows)
+    return result
 
 
 def validate_startup(row, *, pid, target_pid, profile, observer):
@@ -432,6 +502,16 @@ def run(args):
             unwind()
         except BaseException:
             errors.append(traceback.format_exc())
+            if current is not None:
+                try:
+                    report["failure_diagnostics"] = failure_diagnostics(
+                        current, after=recorder_start, process_id=os.getpid(),
+                        read_rows=all_rows, read_focus=focus_name)
+                except BaseException:
+                    # Diagnostics must never replace the original exception.
+                    report["failure_diagnostics"] = dict(
+                        diagnostic_only=True, step=current["label"],
+                        diagnostic_error=traceback.format_exc())
             unwind()
 
     try:

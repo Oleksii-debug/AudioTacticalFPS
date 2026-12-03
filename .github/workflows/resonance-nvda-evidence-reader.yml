@@ -1,0 +1,135 @@
+name: Resonance archived NVDA evidence reader
+
+on:
+  push:
+    branches: [resonance/nvda-evidence-recovery-20261203]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-archived-nvda-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source observation tests only
+        run: python -m pip install pytest==9.0.2 PyYAML==6.0.4
+      - name: Require the entire observation contract and parse the final routing
+        working-directory: carr-library
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONPATH: src:.
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/test_nvda_observation_contract.py
+          python -B -c "from pathlib import Path; import yaml; p=Path('../.github/workflows/carr-windows.yml'); d=yaml.safe_load(p.read_text()); t=d.get('on', d.get(True)); assert 'resonance/final-bundle-20261203' in t['push']['branches']; print('Final Windows workflow YAML parsed; no application built or executed.')"
+      - name: Decode the exact original failed artifact without running the application
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          
+          repo = "Oleksii-debug/AudioTacticalFPS"
+          artifact_id = 15684425038
+          run_id = 47018004836
+          source_sha = "645601e0f50b934dab9d022476bb3c43b6822ed4"
+          expected_sha = "9c845a4e8b5d212a682eab2c8ab1b0c0783df0ada360956fd1fdb32dcec29b9f"
+          expected_size = 86424
+          assert os.environ["GITHUB_REPOSITORY"] == repo
+          token = os.environ["GH_TOKEN"]
+          api_url = f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact_id}"
+          headers = {"Authorization": "Bearer " + token,
+                     "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"}
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, response_headers, new_url):
+                  return None
+          
+          opener = urllib.request.build_opener(NoRedirect)
+          with opener.open(urllib.request.Request(api_url, headers=headers), timeout=30) as response:
+              metadata_bytes = response.read(1024 * 1024 + 1)
+          assert len(metadata_bytes) <= 1024 * 1024
+          metadata = json.loads(metadata_bytes)
+          assert metadata["id"] == artifact_id and not metadata["expired"]
+          assert metadata["workflow_run"]["id"] == run_id
+          assert metadata["workflow_run"]["head_sha"] == source_sha
+          assert metadata["size_in_bytes"] == expected_size
+          assert metadata["digest"] == "sha256:" + expected_sha
+          
+          try:
+              response = opener.open(urllib.request.Request(api_url + "/zip", headers=headers), timeout=30)
+          except urllib.error.HTTPError as error:
+              if error.code != 302:
+                  raise
+              target = error.headers["Location"]
+              error.close()
+          else:
+              response.close()
+              raise RuntimeError("Expected the authenticated artifact redirect.")
+          parsed = urllib.parse.urlsplit(target)
+          assert parsed.scheme == "https" and parsed.username is None and parsed.password is None
+          assert parsed.hostname and (
+              parsed.hostname.endswith(".blob.core.windows.net")
+              or parsed.hostname.endswith(".githubusercontent.com")
+          )
+          # The signed storage request receives no GitHub authorization header.
+          with opener.open(urllib.request.Request(target), timeout=30) as response:
+              archive = response.read(expected_size + 1)
+          assert len(archive) == expected_size
+          assert hashlib.sha256(archive).hexdigest() == expected_sha
+          print("NVDA_ARCHIVE " + json.dumps({
+              "artifact_id": artifact_id, "run_id": run_id, "source_sha": source_sha,
+              "name": metadata["name"], "bytes": len(archive), "sha256": expected_sha,
+              "decoder_commit": os.environ["GITHUB_SHA"], "app_execution": "NOT_RUN",
+              "purpose": "Read the unchanged original failed NVDA observations"
+          }, ensure_ascii=False))
+          with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+              entries = zipped.infolist()
+              assert len(entries) <= 100
+              assert sum(entry.file_size for entry in entries) <= 16 * 1024 * 1024
+              assert len({entry.filename for entry in entries}) == len(entries)
+              selected = [entry for entry in entries
+                          if entry.filename.rsplit("/", 1)[-1] == "nvda-observations.jsonl"]
+              print("NVDA_MEMBERS " + json.dumps([
+                  {"name": entry.filename, "bytes": entry.file_size} for entry in entries
+              ], ensure_ascii=False))
+              assert len(selected) == 2, "Both source and installed observations must be present."
+              for entry in selected:
+                  assert not entry.is_dir() and entry.file_size <= 1024 * 1024
+                  assert not entry.flag_bits & 1
+                  raw = zipped.read(entry)
+                  assert len(raw) == entry.file_size and raw.endswith(b"\n")
+                  rows = [json.loads(line) for line in raw.splitlines() if line]
+                  assert rows and all(type(row) is dict for row in rows)
+                  assert [row["sequence"] for row in rows] == list(range(1, len(rows) + 1))
+                  assert len({row["nonce"] for row in rows}) == 1
+                  print("NVDA_MEMBER " + json.dumps({
+                      "name": entry.filename, "bytes": len(raw),
+                      "sha256": hashlib.sha256(raw).hexdigest(), "records": len(rows)
+                  }, ensure_ascii=False))
+                  for row in rows:
+                      print("NVDA_RAW " + json.dumps({
+                          "member": entry.filename, "record": row
+                      }, ensure_ascii=False))
+          print("NVDA_ARCHIVE_READ_PASS")
+          PY
