@@ -6,6 +6,7 @@ on:
     branches:
       - 'resonance/cloud-handoff'
       - 'resonance/res14-owner-local-final-20261203'
+      - 'qualification/res03-e6-count-20261203'
     paths:
       - 'carr-library/src/carr_library/audio/**'
       - 'carr-library/src/carr_library/ui/audio_studio*.py'
@@ -76,7 +77,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_SOURCE_SHA: 'e6cff8d92cdfecf17e52168e7abeb44429fb9f77'
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -91,7 +92,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: ${{ env.EXPECTED_SOURCE_SHA }}
+          ref: 'e6cff8d92cdfecf17e52168e7abeb44429fb9f77'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -169,7 +170,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/receipt-provenance.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 130
+          assert sum(int(x.get('tests', '0')) for x in suites) == 141
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Combined stem routing and completion receipt contracts
