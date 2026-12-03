@@ -77,3 +77,5 @@ No source/native result is claimed while the executor is unavailable. No workflo
 - [PyYAML 6.0.3 release files](https://pypi.org/project/PyYAML/6.0.3/#files)
 
 The model process requires CPython **3.11.18 x64** explicitly and records its actual executable byte count/SHA-256, full interpreter version, four exact package versions and the installed Marian converter blob. The executable hash is an observation, not independent publisher admission; the future receiver must authenticate the separately pinned interpreter archive and wheel closure before launching this controller.
+
+Child application probes retain the absolute selected source-client interpreter path when launching. On POSIX, resolving a venv's executable symlink would choose the base interpreter and lose the admitted dependency environment. The existing child-command source contract uses a real temporary venv and a fixture-only module to exercise this boundary; no application is installed.

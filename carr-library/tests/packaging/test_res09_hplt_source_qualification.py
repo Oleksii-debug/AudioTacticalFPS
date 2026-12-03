@@ -1,11 +1,13 @@
 """Owned-process and refusing-controller contracts; no model acquisition."""
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from types import SimpleNamespace
 import unittest
+import venv
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -127,7 +129,7 @@ class HpltControllerContracts(unittest.TestCase):
 
     def test_child_command_is_isolated_utf8_and_environment_excludes_credentials(self):
         root = Path('/explicit-source')
-        argv = subject.command(Path(sys.executable).resolve(), root, 'res09_hplt_worker.py', 'convert')
+        argv = subject.command(subject.source_client_python(), root, 'res09_hplt_worker.py', 'convert')
         self.assertEqual(argv[1:6], ['-I', '-B', '-X', 'utf8', '-c'])
         with TemporaryDirectory() as temporary:
             with patch.dict(subject.os.environ, {'TEST_PRIVATE_KEY': 'synthetic-secret',
@@ -138,6 +140,28 @@ class HpltControllerContracts(unittest.TestCase):
                 self.assertNotIn(key, child)
             self.assertEqual(child['HF_HUB_OFFLINE'], '1')
             self.assertEqual(child['TRANSFORMERS_OFFLINE'], '1')
+
+        # This is a real separate environment, not a mocked prefix. Linux's
+        # symlinked launcher must retain its venv while Windows uses its copied
+        # launcher. No application or third-party distribution is installed.
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            virtual = root / 'client-environment'
+            venv.EnvBuilder(with_pip=False, symlinks=os.name != 'nt').create(virtual)
+            python = virtual / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+            site = virtual / ('Lib/site-packages' if os.name == 'nt'
+                              else 'lib/python3.11/site-packages')
+            (site / 'hplt_environment_fixture.py').write_text(
+                "VALUE = 'selected-source-client'\n", encoding='utf-8')
+            with patch.object(subject.sys, 'executable', str(python)):
+                selected = subject.source_client_python()
+            observed = subject.run_command(
+                [str(selected), '-I', '-B', '-X', 'utf8', '-c',
+                 'import hplt_environment_fixture as f; print(f.VALUE)'],
+                root, 'client-environment', 10, env=subject.environment(root))
+            self.assertEqual(observed['returncode'], 0)
+            self.assertEqual((root / 'client-environment.stdout.log').read_text(
+                encoding='utf-8').strip(), 'selected-source-client')
 
 
 if __name__ == '__main__':

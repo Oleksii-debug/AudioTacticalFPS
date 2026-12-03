@@ -141,6 +141,12 @@ def load_setup(root):
     return module
 
 
+def source_client_python():
+    # A POSIX venv executable is commonly a symlink. Resolving it before
+    # launch selects the base interpreter and drops the admitted dependencies.
+    return Path(sys.executable).absolute()
+
+
 def command(python, root, script, *arguments):
     return [str(python), '-I', '-B', '-X', 'utf8', '-c', BOOTSTRAP,
             str(root), str(root / 'carr-library/scripts' / script), *map(str, arguments)]
@@ -327,7 +333,7 @@ def run(args, *, cancelled=lambda: False):
                 with owned_process(server_command, work, 'server', env=env, cancelled=cancelled) as server:
                     observed = await_server(server, ready, nonce, conversion_sha, work, cancelled=cancelled)
                     report['server'] = observed
-                    probe_command = command(Path(sys.executable).resolve(), root,
+                    probe_command = command(source_client_python(), root,
                         'res09_hplt_runtime_probe.py', '--product', root,
                         '--source-commit', args.source_commit, '--origin', observed['endpoint'],
                         '--output', work / 'probe', '--allow-loopback')
