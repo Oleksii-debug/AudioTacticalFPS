@@ -389,7 +389,9 @@ def _validate_reviewed_embedded_license(component, metadata, digest, notices, fi
 
 # Exact wheels and complete license-member inventories from the existing
 # trusted-client-dependencies.json review (Git blob 64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7).
-# The complete observed METADATA fields are separately bound before admission.
+# Actual selected-wheel METADATA and notices: run 47191163635, job 144556756951,
+# receipt 26521 bytes / SHA256 1f82ad0330c564a0520340ea3e77db4da8fadf50bb158170ff470629fc5baada.
+# This records only declaration and notice evidence; distribution remains separate.
 _REVIEWED_TRUSTED_CLIENT_LICENSES = {
     ("tuf", "7.0.1",
      "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c"): (
@@ -398,7 +400,7 @@ _REVIEWED_TRUSTED_CLIENT_LICENSES = {
              "d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9", 9694),
             ("tuf-7.0.1.dist-info/licenses/LICENSE-MIT",
              "ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27", 1086),
-        ), None),
+        ), (("Apache-2.0 OR MIT",), (), ("LICENSE", "LICENSE-MIT"))),
     ("securesystemslib", "1.6.0",
      "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e"): (
         "MIT", "CC0-1.0", (
@@ -406,7 +408,7 @@ _REVIEWED_TRUSTED_CLIENT_LICENSES = {
              "6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3", 1082),
             ("securesystemslib/_vendor/ed25519/LICENSE",
              "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499", 7048),
-        ), None),
+        ), (("MIT",), (), ("LICENSE",))),
 }
 
 
