@@ -135,7 +135,7 @@ jobs:
           # Hosted Windows has no audio endpoint for eSpeak's WavePlayer. Use
           # NVDA's real OneCore driver explicitly; queued speech and keyboard
           # acceptance remain separate from physical audio/listening quality.
-          & $env:NVDA_PYTHON -I -B scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_EXE --synthesizer oneCore --source-commit '${{ github.sha }}' --output (Join-Path (Get-Location) 'ci-results/nvda')
+          & $env:NVDA_PYTHON -I -B -X utf8 scripts/windows_nvda_smoke.py --nvda-exe $env:NVDA_EXE --synthesizer oneCore --source-commit '${{ github.sha }}' --output (Join-Path (Get-Location) 'ci-results/nvda')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $receipt = Get-Content -Raw 'ci-results/nvda/result.json' | ConvertFrom-Json
           if ($receipt.status -ne 'PASS' -or $receipt.languages.Count -ne 2) { throw 'Both real NVDA language runs are required.' }
