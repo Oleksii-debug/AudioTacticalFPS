@@ -1,6 +1,9 @@
 """Speaker-detection interaction races and immutable editor handoff."""
 from copy import deepcopy
-from types import SimpleNamespace
+from pathlib import Path
+from runpy import run_path
+import sys
+from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -10,6 +13,162 @@ from carr_library.ui.studio_dialog_language import dialog_translator
 from tests.test_transcription_subtitles import project
 from tests.ui.test_transcription_dialog import Control, session_fixture
 from tests.ui.test_transcription_subtitle_editor import dialog_fixture as editor_fixture
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('field,english,ukrainian', [
+    ('details', 'Reviewed speaker model', 'Перевірена модель мовців'),
+    ('status', 'Speaker detection status', 'Стан розрізнення мовців'),
+])
+def test_readonly_fields_have_immediately_preceding_native_labels(
+        project, tmp_path, monkeypatch, language, field, english, ukrainian):
+    """Run the real constructor; sizer order and wx SetName alone are insufficient."""
+    created = []
+
+    class RecordedControl(Mock):
+        def __init__(self, parent=None, *, kind, **options):
+            super().__init__()
+            self.parent, self.kind, self.options = parent, kind, options
+            self.GetValue.return_value = ''
+            created.append(self)
+
+        def _get_child_mock(self, **kwargs):
+            return Mock(**kwargs)
+
+    factories = {name: (lambda parent=None, _kind=name, **options:
+                        RecordedControl(parent, kind=_kind, **options))
+                 for name in ('Dialog', 'StaticText', 'TextCtrl', 'Button')}
+    constants = ('DEFAULT_DIALOG_STYLE RESIZE_BORDER VERTICAL HORIZONTAL EXPAND ALL '
+                 'LEFT RIGHT TOP TE_MULTILINE TE_READONLY ID_CLOSE ID_ANY '
+                 'EVT_BUTTON EVT_TEXT EVT_CLOSE').split()
+    wx = SimpleNamespace(**factories, **{name: 1 << i for i, name in enumerate(constants)},
+                         BoxSizer=lambda orientation: Mock(),
+                         WrapSizer=lambda orientation: Mock(), CallAfter=Mock())
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    _, frame, _, _, _ = session_fixture(tmp_path)
+    frame.ui_language = language
+    view = ui.DiarizationDialog(frame, project, frame=frame, private_root=tmp_path)
+    children = [control for control in created if control.parent is view.dialog]
+    control = getattr(view, field)
+    index = next(i for i, child in enumerate(children) if child is control)
+    label = children[index - 1]
+    expected = ukrainian if language == 'uk' else english
+    assert index > 0 and label.kind == 'StaticText'
+    assert label.options['label'] == expected
+    control.SetName.assert_called_once_with(expected)
+    assert control.options['style'] & wx.TE_READONLY
+    # Adding nonfocusable labels preserves the complete existing field/button order.
+    assert [child for child in children if child.kind != 'StaticText'] == [
+        view.fields['media'], view.buttons['media'],
+        view.fields['ffmpeg'], view.buttons['ffmpeg'],
+        view.fields['manifest'], view.buttons['manifest'],
+        view.details, view.status, view.buttons['review'], view.buttons['start'],
+        view.buttons['stop'], view.buttons['close'],
+    ]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mutation', ['none', 'uia_name', 'msaa_name', 'provider_error', 'wrong_control'])
+def test_native_smoke_requires_both_provider_names_and_retains_failures(monkeypatch, language, mutation):
+    """Admission contract only; actual Windows provider execution remains separate."""
+    probe_path = Path(__file__).resolve().parents[2] / 'scripts/windows_transcription_smoke.py'
+    observe_names = run_path(str(probe_path))['_observe_speaker_native_names']
+    captions = (('Перевірена модель мовців', 'Стан розрізнення мовців')
+                if language == 'uk' else ('Reviewed speaker model', 'Speaker detection status'))
+    view = SimpleNamespace(**{key: SimpleNamespace(GetHandle=lambda handle=handle: handle,
+        GetName=Mock(side_effect=AssertionError('wx GetName is not native evidence')))
+        for key, handle in (('details', 101), ('status', 102))})
+    app, records, requests = object(), [], []
+
+    def observe(actual_app, targets, *, timeout):
+        assert actual_app is app and timeout == 10
+        requests.extend(targets)
+        rows = [{**target, 'uia': dict(result='OBSERVED', name=caption),
+                 'msaa': dict(result='OBSERVED', name=caption)}
+                for target, caption in zip(targets, captions)]
+        if mutation == 'uia_name':
+            rows[1]['uia']['name'] = 'Unrelated preceding label'
+        elif mutation == 'msaa_name':
+            rows[0]['msaa']['name'] = None
+        elif mutation == 'provider_error':
+            rows[0]['msaa'] = dict(result='ERROR', error='Synthetic COM provider failure')
+        elif mutation == 'wrong_control':
+            rows[1]['hwnd'] = 999
+        return rows
+
+    monkeypatch.setitem(observe_names.__globals__, '_read_native_provider_names', observe)
+    if mutation == 'none':
+        assert observe_names(app, view, language, records) == records
+    else:
+        with pytest.raises(AssertionError, match='native name|another control'):
+            observe_names(app, view, language, records)
+    assert len(records) == 2
+    assert [(row['control'], row['hwnd'], row['expected_name']) for row in requests] == [
+        ('details', 101, captions[0]), ('status', 102, captions[1])]
+
+
+@pytest.mark.parametrize('stall', [False, True])
+def test_native_name_client_uses_isolated_utf8_and_settles_owned_process(tmp_path, monkeypatch, stall):
+    """Actual public protocol child; no Windows accessibility result is simulated."""
+    probe_path = Path(__file__).resolve().parents[2] / 'scripts/windows_transcription_smoke.py'
+    probe = run_path(str(probe_path))
+    fixture = tmp_path / 'provider-protocol.py'
+    fixture.write_text(
+        'import json, os, sys, time\n'
+        'assert sys.flags.isolated == 1 and sys.flags.utf8_mode == 1\n'
+        f'time.sleep({5 if stall else 0})\n'
+        'print(json.dumps({"client_pid":os.getpid(), "rows":json.loads(sys.argv[2])}, '
+        'ensure_ascii=False), flush=True)\n', encoding='utf-8')
+    popen, children = probe['subprocess'].Popen, []
+
+    def start(argv, **options):
+        assert argv[:5] == [sys.executable, '-I', '-X', 'utf8', '-B']
+        assert argv[5:7] == ['-c', probe['_NATIVE_NAME_CLIENT']]
+        assert Path(argv[7]) == probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+        assert Path(argv[8]).is_dir()
+        child = popen([*argv[:5], str(fixture), '--client', argv[9]], **options)
+        children.append(child)
+        return child
+
+    monkeypatch.setattr(probe['subprocess'], 'Popen', start)
+    app = SimpleNamespace(Yield=Mock())
+    targets = [{'name': 'Перевірена модель мовців'}]
+    if stall:
+        with pytest.raises(TimeoutError, match='deadline'):
+            probe['_read_native_provider_names'](app, targets, timeout=.15)
+        app.Yield.assert_called()
+    else:
+        assert probe['_read_native_provider_names'](app, targets, timeout=5) == targets
+    assert len(children) == 1 and children[0].poll() is not None
+
+
+def test_native_name_client_keeps_generated_com_wrappers_outside_install(tmp_path, monkeypatch):
+    """The real bootstrap configures COM generation before calling the unchanged client."""
+    probe_path = Path(__file__).resolve().parents[2] / 'scripts/windows_transcription_smoke.py'
+    probe = run_path(str(probe_path))
+    package = ModuleType('comtypes')
+    package.__path__ = []
+    client = ModuleType('comtypes.client')
+    client.gen_dir = 'sealed-install/comtypes/gen'
+    package.client = client
+    for name, module in (('comtypes', package), ('comtypes.client', client)):
+        monkeypatch.setitem(sys.modules, name, module)
+    # The pinned wheel omits this package; require the bootstrap to create it.
+    monkeypatch.setitem(sys.modules, 'comtypes.gen', None)
+    helper = probe_path.parents[1] / 'tests/ui/probe_catalog_quality_providers.py'
+    monkeypatch.setattr(sys, 'argv', ['-c', str(helper), str(tmp_path), '[]'])
+    observed = []
+
+    def load_client(path):
+        assert path == str(helper)
+        assert package.gen is sys.modules['comtypes.gen']
+        assert package.gen.__path__ == [str(tmp_path)] and client.gen_dir is None
+        return {'client': observed.append}
+
+    import runpy
+    monkeypatch.setattr(runpy, 'run_path', load_client)
+    exec(compile(probe['_NATIVE_NAME_CLIENT'], '<native-name-client>', 'exec'), {})
+    assert observed == [[]]
 
 
 def dialog_fixture(project, tmp_path, *, language='en'):

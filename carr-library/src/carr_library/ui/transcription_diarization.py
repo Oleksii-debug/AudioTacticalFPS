@@ -107,9 +107,11 @@ class DiarizationDialog:
         retained = self.private_root / DIRECTORY / source['job_id'] / source['input_path']
         if retained.is_file():
             self.fields['media'].ChangeValue(str(retained))
+        layout.Add(wx.StaticText(dialog, label=t('Reviewed speaker model')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
         self.details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 110))
         self.details.SetName(t('Reviewed speaker model'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 7)
+        layout.Add(wx.StaticText(dialog, label=t('Speaker detection status')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
         self.status = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 65))
         self.status.SetName(t('Speaker detection status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 7)
