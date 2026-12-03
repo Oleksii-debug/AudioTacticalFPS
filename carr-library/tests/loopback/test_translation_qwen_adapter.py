@@ -324,3 +324,77 @@ def test_qwen_complete_backup_retains_history_and_exports_without_model(local, t
     assert (tmp_path / 'restored-export/translated.txt').read_bytes() == source_text(document).encode()
     assert restored.gateway.ledger.report(identity) == []
     assert len(local.state.calls) == calls
+
+
+def test_repeated_source_validation_reuses_wire_work_but_keeps_every_real_call(local, monkeypatch):
+    from carr_library.assistant import translation_state as state
+    from carr_library.assistant.models import canonical
+    from carr_library.providers import QwenTranslationRequest
+
+    original = '# Repeated source\r\n\r\n' + (
+        'A sentence about QX-17 and A_B-09. ' * 4) + '\r\n'
+    identity = submit(local, original, structure=capture_text(original, markdown=True))
+    assert local.service.resume(identity)['status'] == 'complete'
+    job = local.service.jobs.load(identity)
+    parts, mask = state.job_parts(job)
+    remote_parts = [part for part, remote in zip(parts, mask) if remote]
+    assert len(remote_parts) > len(set(remote_parts)) > 1
+    selected = ProviderProfile.from_dict(job['profile'])
+    factory, fingerprint = state.translation_request, QwenTranslationRequest.fingerprint
+    expected = tuple(factory(selected, part, 'en', 'uk').fingerprint(selected)
+                     for part in remote_parts)
+    before = canonical(job)
+    calls = len(local.state.calls)
+    constructed, hashed = [], []
+
+    def observed_factory(*args, **kwargs):
+        result = factory(*args, **kwargs)
+        constructed.append(result.text)
+        return result
+
+    def observed_fingerprint(request, profile):
+        result = fingerprint(request, profile)
+        hashed.append((request.text, result))
+        return result
+
+    monkeypatch.setattr(state, 'translation_request', observed_factory)
+    monkeypatch.setattr(QwenTranslationRequest, 'fingerprint', observed_fingerprint)
+    for _ in range(2):
+        constructed.clear()
+        hashed.clear()
+        assert state.validate_translation_job(job) is job
+        assert constructed == list(dict.fromkeys(remote_parts))
+        assert [part for part, _ in hashed] == constructed
+        assert tuple(job['approval']['request_hashes']) == expected
+        assert [row['request_hash'] for row in job['receipts']
+                if row['operation_id'] is not None] == list(expected)
+        assert canonical(job) == before
+    assert len(local.state.calls) == calls
+    assert len([row for row in local.state.calls if row[0] == 'POST']) == len(remote_parts)
+    operations = local.service.gateway.ledger.report(identity)
+    assert len(operations) == len(remote_parts)
+    assert len({row['id'] for row in operations}) == len(remote_parts)
+
+
+def test_each_qwen_validation_rechecks_protocol_and_exact_receipt_binding(local, monkeypatch):
+    from carr_library.assistant import translation_state as state
+
+    original = 'Repeat QX-17 then A_B-09. Repeat QX-17 then A_B-09.'
+    identity = submit(local, original, structure=capture_text(original, markdown=True))
+    assert local.service.resume(identity)['status'] == 'complete'
+    job = local.service.jobs.load(identity)
+    assert state.validate_translation_job(job) is job
+    calls = len(local.state.calls)
+    remote = [row for row in job['receipts'] if row['operation_id'] is not None]
+    first = remote[0]
+    other = next(row for row in remote if row['request_hash'] != first['request_hash'])
+    changed = deepcopy(job)
+    changed['receipts'][first['index']]['request_hash'] = other['request_hash']
+    with pytest.raises(ValueError, match='approved request'):
+        state.validate_translation_job(changed)
+    with monkeypatch.context() as patch:
+        patch.setattr(qwen, 'PROTOCOL', qwen.PROTOCOL + '-changed')
+        with pytest.raises(ValueError, match='approval'):
+            state.validate_translation_job(job)
+    assert state.validate_translation_job(job) is job
+    assert len(local.state.calls) == calls

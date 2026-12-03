@@ -261,3 +261,79 @@ def test_observer_exception_cannot_relabel_or_repeat_durable_structured_output(r
     assert len(text_calls(transport)) == 4
     service.resume(identity)
     assert len(text_calls(transport)) == 4
+
+
+@pytest.mark.parametrize('repeated', [False, True], ids=['distinct-fragments', 'repeated-fragments'])
+def test_checkpoint_validation_reuses_hash_work_without_losing_order_or_calls(ready, monkeypatch, repeated):
+    """One validation needs one typed fingerprint per distinct exact fragment."""
+    from carr_library.assistant import translation_state as state
+    from carr_library.providers import GoogleTranslationRequest, ProviderProfile
+
+    service, profile, _, transport = ready
+    paragraphs = (['First exact paragraph.', 'Second exact paragraph.'] * 3 if repeated else
+                  [f'Exact paragraph number {index}.' for index in range(6)])
+    original = '\r\n\r\n'.join(paragraphs) + '\r\n'
+    document = capture_text(original, markdown=True)
+    identity = submit(service, profile, document)
+    assert service.resume(identity)['status'] == 'complete'
+    job = service.jobs.load(identity)
+    parts, mask = job_parts(job)
+    remote_parts = [part for part, remote in zip(parts, mask) if remote]
+    selected = ProviderProfile.from_dict(job['profile'])
+    factory, fingerprint = state.translation_request, GoogleTranslationRequest.fingerprint
+    expected = tuple(factory(selected, part, 'en', 'uk').fingerprint(selected)
+                     for part in remote_parts)
+    before, calls = canonical(job), len(text_calls(transport))
+    constructed, hashed = [], []
+
+    def observed_factory(*args, **kwargs):
+        result = factory(*args, **kwargs)
+        constructed.append(result.text)
+        return result
+
+    def observed_fingerprint(request, current):
+        result = fingerprint(request, current)
+        hashed.append((request.text, result))
+        return result
+
+    monkeypatch.setattr(state, 'translation_request', observed_factory)
+    monkeypatch.setattr(GoogleTranslationRequest, 'fingerprint', observed_fingerprint)
+    for _ in range(2):
+        constructed.clear()
+        hashed.clear()
+        assert state.validate_translation_job(job) is job
+        # A fresh validation must perform these checks again; there is no
+        # retained cross-job/source/protocol cache or deduplicated permission.
+        assert constructed == list(dict.fromkeys(remote_parts))
+        assert [part for part, _ in hashed] == constructed
+        assert tuple(job['approval']['request_hashes']) == expected
+        assert [row['request_hash'] for row in job['receipts']
+                if row['operation_id'] is not None] == list(expected)
+        assert job['approval']['max_calls'] == len(remote_parts)
+        assert canonical(job) == before
+    assert len(text_calls(transport)) == calls == len(remote_parts)
+    assert len(service.gateway.ledger.report(identity)) == len(remote_parts)
+
+
+def test_validation_reuse_never_accepts_reordered_or_forged_history(ready):
+    service, profile, _, _ = ready
+    document = capture_text('First exact.\n\nSecond exact.\n\nFirst exact.\n\nSecond exact.',
+                            markdown=True)
+    identity = submit(service, profile, document)
+    assert service.resume(identity)['status'] == 'complete'
+    original = service.jobs.load(identity)
+    remote = [row['index'] for row in original['receipts'] if row['operation_id'] is not None]
+    first, other = remote[:2]
+    assert original['receipts'][first]['request_hash'] != original['receipts'][other]['request_hash']
+    for field in ('receipt-hash', 'approval-order', 'profile'):
+        changed = deepcopy(original)
+        if field == 'receipt-hash':
+            changed['receipts'][first]['request_hash'] = changed['receipts'][other]['request_hash']
+        elif field == 'approval-order':
+            hashes = changed['approval']['request_hashes']
+            hashes[0], hashes[1] = hashes[1], hashes[0]
+        else:
+            changed['profile']['name'] = 'Different exact profile'
+        with pytest.raises(ValueError):
+            validate_translation_job(changed)
+    assert validate_translation_job(original) is original
