@@ -135,8 +135,12 @@ zero-collar DER with a global optimal anonymous-speaker mapping. WER and subtitl
 cue timing remain NOT_RUN because this probe supplies no recognition text/cues.
 
 Artifacts retain the attributed public PCM crop, both RTTMs, observations,
-score, manifests/provenance summaries and exact license files. They exclude the
-native binary, GGUF, caches and raw child diagnostics. Failure records remain
+score, manifests/provenance summaries, exact license files and bounded native
+stderr (at most 64 KiB). This diagnostic file is limited to the fixed public-only
+probe and its sanitized child environment; product worker logging is unchanged.
+The native binary, GGUF and caches are excluded. If optional diagnostic
+publication fails, that failure is recorded without replacing an observed
+nonzero native exit. Failure records remain
 FAIL; no accepted observation is emitted for malformed native output.
 
 A PASS means the native process returned zero, the exact pack remained intact,
