@@ -60,7 +60,8 @@ def test_local_plan_requests_json_and_remains_unapproved(context):
     assert route == '/chat/completions' and not headers
     assert payload['response_format'] == {'type':'json_object'}
     assert payload['stream'] is False
-    assert json.loads(payload['messages'][0]['content'][len(SYSTEM):]) == {'instruction':goal}
+    assert json.loads(payload['messages'][0]['content'][len(SYSTEM):]) == {
+        'instruction_lines': [[1, goal]]}
     assert len(c.state.calls) == 1 and c.service.jobs() == ()
 
 
