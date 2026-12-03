@@ -1,0 +1,81 @@
+{
+  "schema": "resonance-receiver-source-pin-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "delta": {
+    "candidate_blob": "da1836dcd2d0ea9753a27050a687db983fb876c5",
+    "baseline_blob": "3f4dcc995412f21474a7f072bec32e85f45a37e5",
+    "old_probe": "2d77aef14af11a32d970cb61d481cb6a7a8f8bbb",
+    "new_probe": "50a3710d54fdd7d93f1ceb3c40fd477895083fae",
+    "occurrences": 1,
+    "reverse_equal": true
+  },
+  "source_scope": "The sole offline-verifier change updates the installed MusicGen probe identity. All remaining fourteen source pins, four workflow pins and verification logic are byte-identical.",
+  "private_join_approval": null,
+  "retained_public_gate_constraints": {
+    "schema": "resonance-standard-installer-verification-input/1",
+    "metadata_roles": [
+      "carr",
+      "nvda",
+      "voices",
+      "editions"
+    ],
+    "source": "Every run and current-attempt job must bind to the selected immutable source; wrapper additionally requires push event and the exact complete-final branch.",
+    "jobs": "Complete jobs response total_count equals list length; unique positive IDs; exact run_id, head_sha, run_attempt. Nonempty inventory must have unique expected names, and PASS requires the complete role-specific name set.",
+    "carr_names": [
+      "Windows x64 / CPython 3.11 / integrated desktop",
+      "Windows x64 / native commands and draft recovery",
+      "Linux / portable shared state and process boundaries",
+      "Windows x64 / complete semantic, OCR and native installer delivery"
+    ],
+    "nvda_names": [
+      "Actual NVDA with en application",
+      "Actual NVDA with uk application"
+    ],
+    "voices_names": [
+      "Windows installed setup, three actual Piper voices and reader cursor"
+    ],
+    "editions_names": [
+      "windows-runtime"
+    ],
+    "pass": "Every run completed/success; every required job completed/success with a positive actual runner ID, runner name, start and completion timestamps.",
+    "job_fetch": "Wrapper uses /actions/runs/{run_id}/attempts/{actual_run_attempt}/jobs?per_page=100; it does not synthesize run_attempt fields or mix attempts.",
+    "artifact_binding": "Trusted wrapper ARTIFACT_BINDING must have exactly id, bytes, sha256, carr_run_attempt, populated only from a real retained artifact. None refuses before GET.",
+    "artifact_record": "Exact name Resonance-Windows-complete-{selected source}; nonexpired; exact producer run and head; exact byte count and GitHub SHA256. Failure evidence artifacts cannot satisfy this identity.",
+    "producer_steps": [
+      "Require shipped Setup help to stop before installation",
+      "Build and qualify standard setup from the unchanged transferable core",
+      "Create the verified complete installer and transferable core",
+      "Make the qualified standard Windows product available to download"
+    ],
+    "receiver": "Downloaded whole ZIP and nine flat members must verify; the receiver must return0 with artifact_verification PASS, core_execution_gates PASS, artifact_origin_binding PASS and actual matching source/tree/id/size/SHA before M is accepted."
+  },
+  "original633_observed_shape": {
+    "source": "6330a6669101a5ae5c474fee3399a3b34491f039",
+    "run_id": 47167291913,
+    "job_id": 144470759242,
+    "raw_api_run_attempt_field_present": true,
+    "run_attempt": 1,
+    "job_status": "completed",
+    "job_conclusion": "failure",
+    "outcome_blob": "cc24be616b167a536b4f34974ba2e1cb17941eed",
+    "native_failure_artifact_id": 15758212032,
+    "native_failure_artifact_is_qualified_product": false,
+    "original_result_preserved": true
+  },
+  "next_successor_requirements": {
+    "source_commit_tree_product_and_four_run_ids": "Await actual published successor and actual registrations; none invented by this review.",
+    "wrapper_receiver_pin": "Must become da1836dcd2d0ea9753a27050a687db983fb876c5 alongside the actual identity retarget.",
+    "artifact_binding": "Remain None until actual product artifact metadata is observed.",
+    "core_manifest": "633 observed failed M is not qualified and must not populate private join.",
+    "private_component": "UNBOUND; public CORE verification alone does not establish whole private product readiness."
+  },
+  "validation": {
+    "reverse_byte_equality": true,
+    "candidate_runtime_execution": "NOT_RUN",
+    "duplicate_local_tests": false,
+    "refs_or_runs_written": false,
+    "current_terminal_jobs_polled": false
+  }
+}
