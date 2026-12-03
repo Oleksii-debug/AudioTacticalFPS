@@ -1,0 +1,89 @@
+name: Native local setup GUI source contracts
+
+on:
+  push:
+    branches: [resonance/inno-local-native-gui-title-5d4bab7-20261203]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: 5d4bab7c467ba99744fbf35afe27d47b652ae280
+      PRODUCT_TREE: f4c8f5513cd685abce547a59afd45c96cef43ef1
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5d4bab7c467ba99744fbf35afe27d47b652ae280
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the exact source and compile the two isolated qualifier files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PRODUCT_TREE"
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, pathlib, struct, sys
+          assert sys.version_info[:3] == (3, 11, 9) and struct.calcsize("P") == 8
+          pins = {
+              "scripts/windows_local_native_setup_gui_smoke.py": "35062f1ad41e36ef3353fafba1cb7ed9c819536c",
+              "tests/packaging/test_local_native_setup_gui_probe.py": "6a7c38d2e1f643df65afb01f1ba794ced12cbf17",
+              "scripts/ci_check.py": "23cb8be8e56e5500c5041ca88226249f08737878",
+              "src/carr_library/audio/capture_process.py": "5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27",
+          }
+          for name, expected in pins.items():
+              raw = pathlib.Path(name).read_bytes().replace(b"\r\n", b"\n")
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert actual == expected, (name, actual, expected)
+              compile(raw, name, "exec")
+          print(json.dumps({"source_contracts": "PENDING", "pinned_files": pins,
+                            "native_installer": "NOT_RUN", "model_download": "NOT_RUN"}, sort_keys=True))
+          PY
+      - name: Install only the ordinary source test dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 -m pip install --only-binary=:all: pytest==9.0.2 packaging==26.4
+          python -I -B -X utf8 -m pip check
+      - name: Require all 28 portable file and native-observation contracts without skips
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inno-gui-contracts"
+          python -I -B -X utf8 scripts/ci_check.py tests/packaging/test_local_native_setup_gui_probe.py 2>&1 | tee "$RUNNER_TEMP/inno-gui-contracts/source.txt"
+          python -I -B -X utf8 - "$RUNNER_TEMP/inno-gui-contracts/source.txt" <<'PY'
+          import hashlib, json, pathlib, re, sys
+          raw = pathlib.Path(sys.argv[1]).read_bytes()
+          assert len(raw) <= 2 * 1024**2
+          text = raw.decode("utf-8")
+          rows = re.findall(r"^PASS: tests/packaging/test_local_native_setup_gui_probe\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),", text, re.M)
+          assert rows == [("28", "0", "0", "0")], rows
+          assert "Required suites complete: 1; passed=1; failed=0" in text
+          print(json.dumps({"status": "PASS", "source_contracts": 28, "failed": 0, "skipped": 0,
+                            "source_log_bytes": len(raw), "source_log_sha256": hashlib.sha256(raw).hexdigest(),
+                            "native_installer": "NOT_RUN", "nvda": "NOT_RUN",
+                            "source_commit": "5d4bab7c467ba99744fbf35afe27d47b652ae280",
+                            "source_tree": "f4c8f5513cd685abce547a59afd45c96cef43ef1"}, sort_keys=True))
+          PY
+          test -z "$(git status --porcelain --untracked-files=no)"
