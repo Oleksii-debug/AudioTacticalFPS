@@ -8,6 +8,7 @@ not semantic listening acceptance.
 from __future__ import annotations
 
 from hashlib import sha256
+import json
 import marshal
 from pathlib import PurePosixPath
 import re
@@ -311,8 +312,54 @@ def verify_original_pcm(capture, wav):
     return observed
 
 
+
+def observer_completion(value, events, nvda_pid, target_pid):
+    """A stopped row alone cannot attest later close/termination success."""
+    require(type(value) is dict
+            and set(value) == {"record", "transcript", "session_nonce", "observer_path"},
+            "The separate closed-observer completion evidence is absent.")
+    record, raw = value["record"], value["transcript"]
+    require(type(raw) is bytes and 0 < len(raw) <= 8 * 1024 * 1024 and raw.endswith(b"\n"),
+            "The complete original observer transcript is absent.")
+    require(type(record) is dict and set(record) == {
+        "schema", "status", "nvda_pid", "target_pid", "session_nonce", "records",
+        "transcript", "observer_path", "closed", "observer_errors"},
+        "The completion witness shape differs.")
+    require(type(record["schema"]) is int and record["schema"] == 1
+            and record["status"] == "OBSERVER_OWNERS_CLOSED"
+            and type(record["nvda_pid"]) is int and record["nvda_pid"] == nvda_pid
+            and type(record["target_pid"]) is int and record["target_pid"] == target_pid
+            and type(record["session_nonce"]) is str
+            and re.fullmatch("[0-9a-f]{32}", record["session_nonce"]) is not None
+            and record["session_nonce"] == value["session_nonce"]
+            and type(record["observer_path"]) is str and record["observer_path"] == value["observer_path"]
+            and type(record["records"]) is int and record["records"] == len(events)
+            and record["observer_errors"] == [],
+            "The closed-observer witness belongs to another process/session/source or failed owner.")
+    require(type(record["closed"]) is dict
+            and set(record["closed"]) == {"transcript", "runtime_readers", "base_plugin_termination"}
+            and all(flag is True for flag in record["closed"].values()),
+            "A required observer owner did not close successfully.")
+    require(record["transcript"] == dict(bytes=len(raw), sha256=sha256(raw).hexdigest()),
+            "The completion witness does not bind the complete original transcript.")
+    def unique(pairs):
+        result = {}
+        for key, item in pairs:
+            require(key not in result, "A complete original event duplicates a JSON key.")
+            result[key] = item
+        return result
+    decoded = [json.loads(line.decode("ascii"), object_pairs_hook=unique,
+        parse_constant=lambda item: (_ for _ in ()).throw(EvidenceError(item))) for line in raw.splitlines()]
+    # JSON serialization retains bool versus integer distinctions that Python
+    # container equality would otherwise collapse.
+    require(json.dumps(decoded, ensure_ascii=True, allow_nan=False, sort_keys=True)
+            == json.dumps(events, ensure_ascii=True, allow_nan=False, sort_keys=True),
+            "The supplied event rows differ from the complete original transcript.")
+    return dict(status=record["status"], transcript=dict(record["transcript"]),
+                session_nonce=record["session_nonce"], records=record["records"])
+
 def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, marker,
-                  after_sequence, expected_origins, gesture_window):
+                  after_sequence, expected_origins, gesture_window, completion):
     """Require actual script, queued nonce, synth/index/done, then interval PCM."""
     unsigned(nvda_pid, maximum=2**32 - 1)
     unsigned(target_pid, maximum=2**32 - 1)
@@ -323,6 +370,7 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
             and type(marker) is str and len(marker.split()) == 8 and source.count(marker) == 1,
             "The fresh complete synthetic source/marker is invalid.")
     code_origins(expected_origins)
+    closed_observer = observer_completion(completion, events, nvda_pid, target_pid)
     frequency = native_sequence(events, nvda_pid, target_pid)
     require(type(gesture_window) is dict and set(gesture_window) == {"before_qpc", "after_qpc"},
             "The original native keyboard dispatch QPC observations are absent.")
@@ -447,7 +495,7 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
             selected.append(packet["number"])
     require(len(selected) >= MIN_SIGNAL_PACKETS,
             "The actual script/synth interval lacks ten complete non-silent owned process packets.")
-    return dict(status="SCRIPT_SYNTH_PCM_INTERVAL_OBSERVED",
+    return dict(status="SCRIPT_SYNTH_PCM_INTERVAL_OBSERVED", observer_completion=closed_observer,
         queued_sequence=queued["sequence"], synth_sequence=synth["sequence"],
         final_index_sequence=index["sequence"], done_sequence=done["sequence"],
         control_only_intervening_sequences=intervening,

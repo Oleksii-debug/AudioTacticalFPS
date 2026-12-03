@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from contextlib import contextmanager
 import ctypes
 from hashlib import sha256
 import importlib.util
@@ -58,6 +59,8 @@ class Frames:
                 self.handler = handler
             def nextLine(self):
                 return outer.manager.speak()
+            def stop(self):
+                pass
         class Handler:
             def readText(self, cursor, startedFromScript=False):
                 return outer.reader.nextLine()
@@ -159,10 +162,108 @@ def resequence(events):
         row["sequence"] = index
 
 
+def completion_for(events):
+    raw = b"".join((json.dumps(row, ensure_ascii=True, allow_nan=False) + "\n").encode("ascii")
+                   for row in events)
+    record = dict(schema=1, status="OBSERVER_OWNERS_CLOSED", nvda_pid=111, target_pid=222,
+        session_nonce="d" * 32, records=len(events),
+        transcript=dict(bytes=len(raw), sha256=sha256(raw).hexdigest()),
+        observer_path="C:/owned/profile/observer.py",
+        closed=dict(transcript=True, runtime_readers=True, base_plugin_termination=True),
+        observer_errors=[])
+    return dict(record=record, transcript=raw, session_nonce="d" * 32,
+                observer_path=record["observer_path"])
+
+
 def bind(data):
     capture, events, wav, kwargs = data
-    return evidence.bind_interval(capture, events, wav, **kwargs)
+    arguments = dict(kwargs)
+    arguments.setdefault("completion", completion_for(events))
+    return evidence.bind_interval(capture, events, wav, **arguments)
 
+
+
+@contextmanager
+def passive_plugin(frames, stream=None):
+    """Only the NVDA import/native-object boundary is a fixture.
+
+    The returned class and all callbacks are the actual shipped plugin factory.
+    This does not produce an actual-native or acoustic acceptance result.
+    """
+    class Action:
+        def register(self, value):
+            pass
+        def unregister(self, value):
+            pass
+    class Base:
+        def terminate(self):
+            self.base_terminated = True
+    class IndexCommand:
+        def __init__(self, index):
+            self.index = index
+    class CallbackCommand:
+        def __init__(self, callback):
+            self._callback = callback
+    for value in (IndexCommand, CallbackCommand):
+        value.__module__, value.__qualname__ = "speech.commands", value.__name__
+    role = types.SimpleNamespace(name="EDITABLETEXT")
+    focus = types.SimpleNamespace(processID=222, windowHandle=333, role=role, states=set(),
+        makeTextInfo=lambda unused: types.SimpleNamespace(text=fixture()[3]["source"]))
+    current = dict(focus=focus)
+    synth = types.SimpleNamespace(name="espeak")
+    values = {
+        "api": dict(getFocusObject=lambda: current["focus"]),
+        "config": dict(conf={}),
+        "controlTypes": dict(Role=types.SimpleNamespace(EDITABLETEXT=role)),
+        "core": dict(postNvdaStartup=Action()),
+        "globalCommands": dict(GlobalCommands=type(frames.commands), commands=frames.commands),
+        "globalPluginHandler": dict(GlobalPlugin=Base),
+        "globalVars": dict(appArgs=types.SimpleNamespace(configPath="unused-fixture")),
+        "keyboardHandler": dict(KeyboardInputGesture=frames.Gesture),
+        "scriptHandler": dict(executeScript=frames.execute),
+        "speech.commands": dict(IndexCommand=IndexCommand, CallbackCommand=CallbackCommand),
+        "speech.manager": dict(SpeechManager=type(frames.manager)),
+        "speech.sayAll": dict(_SayAllHandler=type(frames.handler), _TextReader=type(frames.reader),
+            SayAllHandler=frames.handler, CURSOR=types.SimpleNamespace(CARET=frames.caret)),
+        "speech.extensions": dict(pre_speechQueued=Action(), pre_speechCanceled=Action()),
+        "synthDriverHandler": dict(getSynth=lambda: synth, pre_synthSpeak=Action(),
+            synthIndexReached=Action(), synthDoneSpeaking=Action()),
+        "textInfos": dict(POSITION_ALL="all"),
+        "versionInfo": dict(version="fixture-only"),
+    }
+    modules = {}
+    for name, content in values.items():
+        module = types.ModuleType(name)
+        vars(module).update(content)
+        modules[name] = module
+    package = types.ModuleType("speech")
+    package.__path__ = []
+    for name in ("commands", "manager", "sayAll", "extensions"):
+        setattr(package, name, modules["speech." + name])
+    modules["speech"] = package
+    stream = io.BytesIO() if stream is None else stream
+    ticks = iter(range(1000000, 1001000))
+    record = observer.Recorder(stream, lambda: dict(ticks=str(next(ticks)), frequency="10000000"), 111, 222)
+    record.emit("ready")
+    record.started = True
+    first = None
+    try:
+        with patch.dict(sys.modules, modules):
+            actual_class = observer.plugin_class(evidence)
+            plugin = actual_class.__new__(actual_class)
+            plugin.recorder, plugin.functions = record, frames.functions
+            plugin.registered, plugin.origins = [], None
+            yield plugin, stream, current, synth, IndexCommand
+    except BaseException as error:
+        first = error
+        raise
+    finally:
+        try:
+            record.close(lambda: {})
+        except BaseException as error:
+            if first is None:
+                raise
+            observer.keep(first, error, "Fixture observer close")
 
 class OriginalIntervalContracts(unittest.TestCase):
     def test_complete_original_packet_interval_and_large_integer_clocks(self):
@@ -360,7 +461,7 @@ class OriginalIntervalContracts(unittest.TestCase):
         capture, events, wav, kwargs = fixture()
         for changed in (wav[:-1], wav[:20] + b"\xff" + wav[21:]):
             with self.subTest(changed=len(changed)), self.assertRaises(evidence.EvidenceError):
-                evidence.bind_interval(capture, events, changed, **kwargs)
+                evidence.bind_interval(capture, events, changed, completion=completion_for(events), **kwargs)
 
     def test_original_silent_timestamp_and_interval_boundaries_cannot_supply_signal(self):
         for fields in (dict(flags=2), dict(flags=4), dict(frames=0), dict(qpc_100ns=True)):
@@ -393,6 +494,23 @@ class OriginalIntervalContracts(unittest.TestCase):
             change(data)
             with self.subTest(change=change), self.assertRaises(evidence.EvidenceError):
                 bind(data)
+        for bad in (None, {}, dict(completion_for(fixture()[1]),
+                    record={**completion_for(fixture()[1])["record"],
+                            "closed": dict(transcript=True, runtime_readers=False, base_plugin_termination=True)})):
+            data = fixture()
+            data[3]["completion"] = bad
+            with self.subTest(completion=bad), self.assertRaises(evidence.EvidenceError):
+                bind(data)
+        data = fixture()
+        data[3]["completion"] = completion_for(data[1])
+        data[3]["completion"]["record"]["session_nonce"] = "e" * 32
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
+        data = fixture()
+        data[3]["completion"] = completion_for(data[1])
+        data[3]["completion"]["transcript"] += b"\n"
+        with self.assertRaises(evidence.EvidenceError):
+            bind(data)
 
     def test_no_host_monotonic_epoch_or_aggregate_only_shortcut(self):
         data = fixture()
@@ -447,6 +565,28 @@ class PassiveObserverContracts(unittest.TestCase):
             self.assertEqual([row["kind"] for row in rows], ["ready", "cancel", "stopped"])
             self.assertEqual(rows[-1]["observer_errors"], [])
             self.assertEqual([row["qpc"]["ticks"] for row in rows], ["10", "11", "12"])
+            native_transcript = Path(folder).resolve() / "plugin.ndjson"
+            completion_path = Path(folder).resolve() / "observer-complete.json"
+            closed = []
+            class Origins:
+                rows = {}
+                def observe(self, functions, contracts):
+                    return {}
+                def close(self):
+                    closed.append("runtime readers")
+            with passive_plugin(Frames(), native_transcript.open("xb")) as (plugin, stream, current, synth, Index):
+                plugin.origins, plugin.configuration = Origins(), lambda: {}
+                plugin.completion_path, plugin.session_nonce = completion_path, "d" * 32
+                plugin.terminate()
+                self.assertTrue(plugin.base_terminated)
+                self.assertTrue(stream.closed)
+                self.assertEqual(closed, ["runtime readers"])
+            raw = native_transcript.read_bytes()
+            record = json.loads(completion_path.read_bytes())
+            admitted = evidence.observer_completion(dict(record=record, transcript=raw,
+                session_nonce="d" * 32, observer_path=str(SCRIPTS / "nvda_process_loopback_observer.py")),
+                caller.read_events(native_transcript, complete=True), 111, 222)
+            self.assertEqual(admitted["status"], "OBSERVER_OWNERS_CLOSED")
 
     def test_recorder_short_write_and_write_close_keep_first_failure_passively(self):
         first, later = OSError("write failed"), OSError("close failed")
@@ -454,6 +594,8 @@ class PassiveObserverContracts(unittest.TestCase):
             def write(self, value):
                 raise first
             def close(self):
+                if self.closed:
+                    return
                 super().close()
                 raise later
         stream = Broken()
@@ -474,6 +616,75 @@ class PassiveObserverContracts(unittest.TestCase):
         self.assertIsNone(record.observe(lambda: record.emit("queued")))
         with self.assertRaises(ValueError):
             record.close(lambda: {})
+        # Actual plugin termination must preserve a pre-existing observer error
+        # even when unregistering and closing another retained owner also fail.
+        original = RuntimeError("original passive observation")
+        unregister_error, close_error = OSError("unregister failed"), OSError("origin close failed")
+        completed = []
+        class Action:
+            def unregister(self, callback):
+                completed.append("unregister")
+                raise unregister_error
+        class Origins:
+            def observe(self, functions, contracts):
+                return {}
+            def close(self):
+                completed.append("origin close")
+                raise close_error
+        with passive_plugin(Frames()) as (plugin, stream, current, synth, Index):
+            plugin.recorder.problem(original)
+            plugin.registered = [(Action(), object())]
+            plugin.origins = Origins()
+            plugin.configuration = lambda: {}
+            with self.assertRaises(RuntimeError) as caught:
+                plugin.terminate()
+            self.assertIs(caught.exception, original)
+            self.assertTrue(stream.closed)
+            self.assertEqual(completed, ["unregister", "origin close"])
+            self.assertIn("unregister failed", "\n".join(original.__notes__))
+            self.assertIn("origin close failed", "\n".join(original.__notes__))
+        # NVDA catches terminate exceptions. A valid stopped row therefore is
+        # insufficient: late owner failure must leave no final closed witness.
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            transcript = root / "events.ndjson"
+            complete = root / "observer-complete.json"
+            class LateOrigins:
+                rows = {}
+                def observe(self, functions, contracts):
+                    return {}
+                def close(self):
+                    raise close_error
+            with passive_plugin(Frames(), transcript.open("xb")) as (plugin, stream, current, synth, Index):
+                plugin.origins = LateOrigins()
+                plugin.configuration = lambda: {}
+                plugin.completion_path, plugin.session_nonce = complete, "d" * 32
+                with self.assertRaises(OSError) as caught:
+                    plugin.terminate()
+                self.assertIs(caught.exception, close_error)
+            rows = caller.read_events(transcript, complete=True)
+            self.assertEqual(rows[-1]["kind"], "stopped")
+            self.assertEqual(rows[-1]["observer_errors"], [])
+            self.assertFalse(complete.exists())
+            with self.assertRaises(FileNotFoundError):
+                caller.read_bytes(complete, 65536)
+            # A pending-file close failure likewise cannot publish completion.
+            class LateClose(io.BytesIO):
+                def close(self):
+                    if self.closed:
+                        return
+                    super().close()
+                    raise OSError("pending close failed")
+            with patch.object(observer.Path, "open", return_value=LateClose()):
+                with self.assertRaisesRegex(OSError, "pending close"):
+                    observer.publish_completion(complete, dict(status="fixture"))
+            self.assertFalse(complete.exists())
+            # The real file publication succeeds only after closing the pending
+            # bytes; an already published result cannot be overwritten.
+            observer.publish_completion(complete, dict(status="closed fixture"))
+            self.assertEqual(json.loads(complete.read_bytes()), dict(status="closed fixture"))
+            with self.assertRaises(ValueError):
+                observer.publish_completion(complete, dict(status="replacement"))
 
     def test_recorder_clock_interrupt_does_not_change_registered_action_behavior(self):
         original = KeyboardInterrupt("original clock interrupt")
@@ -578,6 +789,27 @@ class PassiveObserverContracts(unittest.TestCase):
                          ["selected_say_all_line", "selected_say_all_stop", "unadmitted_callback"])
         self.assertEqual(result["commands"][0]["owner_token"], str(id(reader)))
         self.assertEqual(result["commands"][-1]["index"], 9)
+        # Execute the actual shipped callbacks from both a real script-shaped
+        # frame chain and ordinary focus-like queue dispatch. Same source text
+        # alone cannot give the latter the selected-script witness.
+        selected = {}
+        frames = Frames(callback=lambda: selected["plugin"].on_queued([fixture()[3]["source"]]))
+        original_functions = dict(frames.functions)
+        with passive_plugin(frames) as (plugin, stream, current, synth, Index):
+            selected["plugin"] = plugin
+            frames.run()
+            plugin.on_queued([fixture()[3]["source"]])
+            plugin.on_synth([fixture()[3]["source"], Index(7)])
+            plugin.on_index(synth=synth, index=7)
+            plugin.on_done(synth=synth)
+            rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+            self.assertEqual(rows[1]["execution"]["status"], evidence.SCRIPT_STATUS)
+            self.assertEqual(rows[2]["execution"]["status"], "NOT_SELECTED_EXECUTION")
+            self.assertEqual(rows[3]["indices"], [7])
+            self.assertTrue(rows[3]["is_current"])
+            self.assertEqual(rows[3]["synth_token"], rows[4]["synth_token"])
+            self.assertEqual(rows[4]["synth_token"], rows[5]["synth_token"])
+            self.assertEqual(frames.functions, original_functions)
 
     def test_foreign_speech_text_is_redacted_but_cannot_be_control_only(self):
         class IndexCommand:
@@ -593,6 +825,19 @@ class PassiveObserverContracts(unittest.TestCase):
         self.assertTrue(result["redacted_text"])
         self.assertNotIn("private text", json.dumps(result))
         self.assertFalse(evidence.control_only(result, "42"))
+        frames = Frames()
+        with passive_plugin(frames) as (plugin, stream, current, synth, Index):
+            current["focus"] = types.SimpleNamespace(processID=999)
+            continued = []
+            plugin.event_gainFocus(current["focus"], lambda: continued.append("native next handler"))
+            plugin.on_queued(["not owned private text"])
+            plugin.on_cancel()
+            rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+            self.assertEqual(continued, ["native next handler"])
+            self.assertTrue(rows[-2]["redacted_text"])
+            self.assertEqual(rows[-2]["text"], [])
+            self.assertEqual(rows[-1]["kind"], "cancel")
+            self.assertNotIn("private text", stream.getvalue().decode("ascii"))
 
 
 class CallerOwnershipContracts(unittest.TestCase):
@@ -655,6 +900,8 @@ class CallerOwnershipContracts(unittest.TestCase):
             def write(self, raw):
                 raise first
             def close(self):
+                if self.closed:
+                    return
                 super().close()
                 raise later
         with patch.object(caller.Path, "open", return_value=Broken()):

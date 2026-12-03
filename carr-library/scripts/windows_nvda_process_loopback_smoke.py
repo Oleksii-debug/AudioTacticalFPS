@@ -222,14 +222,16 @@ def prepare_profile(private, executable, output_device, reader):
     ini = (PROFILE + reader.render_capture_support().profile_audio_section(output_device)).encode("utf-8")
     before = write_new(profile / "nvda.ini", ini)
     write_new(private.parent / "profile-before.ini", ini)
+    completion_path, session_nonce = private / "observer-complete.json", uuid4().hex
     environment = dict(os.environ, RESONANCE_NVDA_TARGET_PID=str(os.getpid()),
-        RESONANCE_NVDA_EVENTS=str(events), RESONANCE_NVDA_RUNTIME=str(executable.parent))
+        RESONANCE_NVDA_EVENTS=str(events), RESONANCE_NVDA_RUNTIME=str(executable.parent),
+        RESONANCE_NVDA_COMPLETION=str(completion_path), RESONANCE_NVDA_SESSION_NONCE=session_nonce)
     for name in ("APPDATA", "LOCALAPPDATA"):
         path = private / name.lower()
         path.mkdir()
         environment[name] = str(path)
     return dict(profile=profile, package=package, events=events, environment=environment,
-                plugin=plugin, before=before)
+                plugin=plugin, before=before, completion_path=completion_path, session_nonce=session_nonce)
 
 
 def check_configuration(row, *, profile, observer, output_device):
@@ -408,7 +410,7 @@ def run(args, report):
     private = args.report.parent / "private"
     private.mkdir()
     first, nvda, profile = None, None, None
-    rows, capture_result, origins = None, None, None
+    rows, capture_result, origins, completion = None, None, None, None
     with ExitStack() as held:
         report["helper_origins_before"] = {
             name: held.enter_context(held_file(CHECKOUT / "scripts" / name, 512 * 1024))
@@ -499,6 +501,15 @@ def run(args, report):
                     rows = read_events(profile["events"], complete=True)
                     raw = read_bytes(profile["events"], MAX_REPORT)
                     report["original_transcript"] = write_new(args.report.parent / "nvda-events.ndjson", raw)
+                    completion_raw = read_bytes(profile["completion_path"], 65536)
+                    completion_row = json.loads(completion_raw.decode("ascii"), object_pairs_hook=unique_object)
+                    completion = dict(record=completion_row, transcript=raw,
+                        session_nonce=profile["session_nonce"],
+                        observer_path=str(profile["package"] / "observer.py"))
+                    report["closed_observer"] = contracts.observer_completion(
+                        completion, rows, nvda.pid, os.getpid())
+                    report["original_observer_completion"] = write_new(
+                        args.report.parent / "observer-complete.json", completion_raw)
                     require(rows and rows[-1].get("kind") == "stopped", "The actual observer did not close completely.")
                     report["configuration_after"] = check_configuration(rows[-1], profile=profile["profile"],
                         observer=profile["package"] / "observer.py", output_device=output_device)
@@ -515,7 +526,8 @@ def run(args, report):
             nvda_pid=nvda.pid, target_pid=os.getpid(), hwnd=report["edit_hwnd"],
             source=report["source_text"], marker=report["spoken_marker"],
             after_sequence=report["after_sequence"], expected_origins=origins,
-            gesture_window={key: report["keyboard"][key] for key in ("before_qpc", "after_qpc")})
+            gesture_window={key: report["keyboard"][key] for key in ("before_qpc", "after_qpc")},
+            completion=completion)
     report["status"] = "SCRIPT_SYNTH_PROCESS_PCM_OBSERVED"
 
 

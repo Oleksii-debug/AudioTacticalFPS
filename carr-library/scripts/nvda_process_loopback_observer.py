@@ -11,6 +11,7 @@ from hashlib import sha256
 import json
 import marshal
 import os
+import re
 from pathlib import Path
 import stat
 import sys
@@ -71,6 +72,7 @@ class Recorder:
         self.nvda_pid, self.target_pid = nvda_pid, target_pid
         self.lock = threading.RLock()
         self.sequence = self.written = 0
+        self.digest = sha256()
         self.started = self.closed = False
         self.first = None
         self.errors = []
@@ -88,6 +90,7 @@ class Recorder:
             self.stream.flush()
             self.sequence += 1
             self.written += len(raw)
+            self.digest.update(raw)
             return row
 
     def problem(self, error):
@@ -261,6 +264,36 @@ def sequence_record(sequence, *, owned, commands, stop_function, next_line_funct
     return dict(text=text, commands=control, redacted_text=redacted)
 
 
+
+def publish_completion(path, result):
+    """Only a successfully closed pending file can become the final witness.
+
+    The hard-link operation creates a new final name atomically without
+    overwriting another result. Both owned small files are retained. An error
+    closing the pending stream leaves no final completion name.
+    """
+    path = Path(path)
+    pending = path.with_name(path.name + ".pending")
+    require(not path.exists() and not pending.exists(), "A completion name already exists.")
+    raw = (json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True) + "\n").encode("ascii")
+    require(0 < len(raw) <= 65536, "The bounded observer completion is invalid.")
+    stream, first = pending.open("xb"), None
+    try:
+        require(stream.write(raw) == len(raw), "Observer completion write was incomplete.")
+    except BaseException as error:
+        first = error
+        raise
+    finally:
+        try:
+            stream.close()
+        except BaseException as error:
+            if first is None:
+                raise
+            keep(first, error, "Completion pending-file close also failed")
+    # No native operation or required cleanup follows publication.
+    os.link(pending, path, follow_symlinks=False)
+
+
 def plugin_class(contracts):
     """Called by the exact copied private scratchpad package, inside real NVDA."""
     import api
@@ -289,6 +322,13 @@ def plugin_class(contracts):
                     "This passive plugin is not inside the selected owned NVDA runtime.")
             self.profile = Path(globalVars.appArgs.configPath).resolve(strict=True)
             self.path = Path(os.environ["RESONANCE_NVDA_EVENTS"])
+            self.completion_path = Path(os.environ["RESONANCE_NVDA_COMPLETION"])
+            self.session_nonce = os.environ["RESONANCE_NVDA_SESSION_NONCE"]
+            require(re.fullmatch("[0-9a-f]{32}", self.session_nonce) is not None
+                    and self.completion_path.parent.resolve(strict=True) == self.path.parent.resolve(strict=True)
+                    and self.completion_path.name == "observer-complete.json"
+                    and not self.completion_path.exists(),
+                    "The private observer completion/session identity is invalid.")
             require(self.path.parent.resolve(strict=True) == self.profile.parent
                     and not self.path.exists(), "The transcript must be a new sibling of the fresh private profile.")
             try:
@@ -417,7 +457,7 @@ def plugin_class(contracts):
                 nextHandler()
 
         def terminate(self):
-            first = None
+            first = self.recorder.first if self.recorder is not None else None
             for action, callback in reversed(self.registered):
                 try:
                     action.unregister(callback)
@@ -444,5 +484,16 @@ def plugin_class(contracts):
                 first = keep(first, error, "Base plugin termination failed")
             if first is not None:
                 raise first.with_traceback(first.__traceback__)
+            require(self.recorder is not None and self.recorder.started and self.recorder.closed
+                    and self.recorder.stream.closed and self.origins is not None
+                    and all(row["stream"].closed for row in self.origins.rows.values()),
+                    "Every actual observer owner must close before completion publication.")
+            publish_completion(self.completion_path, dict(schema=1, status="OBSERVER_OWNERS_CLOSED",
+                nvda_pid=self.recorder.nvda_pid, target_pid=self.recorder.target_pid,
+                session_nonce=self.session_nonce, records=self.recorder.sequence,
+                transcript=dict(bytes=self.recorder.written, sha256=self.recorder.digest.hexdigest()),
+                observer_path=str(Path(__file__).resolve(strict=True)),
+                closed=dict(transcript=True, runtime_readers=True, base_plugin_termination=True),
+                observer_errors=[]))
 
     return GlobalPlugin
