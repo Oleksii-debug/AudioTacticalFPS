@@ -30,6 +30,7 @@ PROJECT = HERE.parent
 REPOSITORY = PROJECT.parent
 sys.path.insert(0, str(PROJECT / "src"))
 
+from carr_library import native_runtime as NATIVE
 from carr_library.audio.jobs import file_identity, verified_reader
 from carr_library.audio.model_manifest import (
     LocalModelManifest, _complete_inventory, _digest_snapshot, _relative,
@@ -229,6 +230,40 @@ def _install_wheels(selected, runtime):
             raise ValueError("The installed companion is missing an inference package: " + name)
 
 
+def _stage_native_runtime(source, runtime, provenance, expected):
+    """Reuse the reviewed private supplement; leave CPython's DLLs untouched."""
+    source = local_path(source)
+    admitted = NATIVE.verify_native_runtime(source)
+    if admitted != expected:
+        raise ValueError("The private native supplement changed after admission.")
+    inner, inner_hash = NATIVE._read_snapshot(source / NATIVE.MANIFEST)
+    if inner_hash != admitted["manifest_sha256"]:
+        raise ValueError("The private native manifest changed after admission.")
+    for name, checksum in NATIVE.HOST_DLLS.items():
+        actual, _size = _digest_snapshot(runtime / name, require_unlinked=True, max_bytes=NATIVE.MAX_BYTES)
+        if actual != checksum:
+            raise ValueError("The pinned bundled Python host DLL changed: " + name)
+    existing = {path.name.casefold() for path in runtime.iterdir()}
+    if any(name.casefold() in existing for name in NATIVE.DLLS):
+        raise ValueError("An app-local native supplement DLL collides with existing runtime content.")
+    # Keep the entire approved supplement, including original Microsoft notices,
+    # its inner manifest, source lock and static compatibility record.
+    inventory = {**inner["files"], NATIVE.MANIFEST: inner_hash}
+    for name, checksum in sorted(inventory.items()):
+        _copy(source / name, provenance / name, checksum, maximum=NATIVE.MAX_BYTES)
+    if NATIVE.verify_native_runtime(provenance) != admitted:
+        raise ValueError("The private native supplement changed while being copied.")
+    # A parent process's AddDllDirectory does not apply to the ASR subprocess.
+    # Place only the admitted MSVCP files beside its python.exe. Windows loader
+    # behavior still requires actual target execution; no DLL is loaded here.
+    for name, (_size, checksum) in sorted(NATIVE.DLLS.items()):
+        _copy(provenance / "bin" / name, runtime / name, checksum, maximum=NATIVE.MAX_BYTES)
+    for name, checksum in NATIVE.HOST_DLLS.items():
+        if _digest_snapshot(runtime / name, require_unlinked=True, max_bytes=NATIVE.MAX_BYTES)[0] != checksum:
+            raise ValueError("The bundled Python host DLL changed during native staging: " + name)
+    return admitted
+
+
 def _model_input(path, expected_sha256):
     model = LocalModelManifest.load(path, engine="supplied-whisper", expected_sha256=expected_sha256)
     model.verify(require_complete=True, require_unlinked=True)
@@ -246,7 +281,7 @@ def _model_input(path, expected_sha256):
     return model
 
 
-def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
+def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_lock_sha256,
           model_manifest, reviewed_model_sha256, output, provenance=()):
     """Publish one new sealed companion. Never alter an existing installation."""
     output = local_path(output, must_exist=False)
@@ -256,10 +291,11 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
         raise ValueError("Private runtime output must stay outside the public repository.")
     if not output.parent.is_dir():
         raise ValueError("Create the private output parent before building.")
-    for source in (worker, python_archive, wheelhouse, lock, model_manifest, *provenance):
+    for source in (worker, python_archive, native_runtime, wheelhouse, lock, model_manifest, *provenance):
         source = local_path(source)
         if source.is_relative_to(output) or output.is_relative_to(source if source.is_dir() else source.parent):
             raise ValueError("The companion output must be separate from all input directories.")
+    native_admission = NATIVE.verify_native_runtime(local_path(native_runtime))
     original = PREPARER._read_source(local_path(worker))
     prepared = PREPARER.prepare(original)
     if hashlib.sha256(prepared).hexdigest() != PREPARER.PREPARED_SHA256:
@@ -281,6 +317,7 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
         _copy(python_archive, python_source, python_pin["download"]["sha256"], maximum=512 * 1024**2)
         runtime = _extract_python(python_source, scratch / "unpacked")
         _install_wheels(selected, runtime)
+        native_report = _stage_native_runtime(native_runtime, runtime, records / "native-runtime", native_admission)
         runtime.rename(staged / "runtime")
         (staged / "supplied_v43.py").write_bytes(prepared)
         (staged / "supplied_asr_v43_bridge.py").write_bytes(bridge)
@@ -306,6 +343,8 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
             "model_manifest_sha256": reviewed_model_sha256, "dependency_lock_sha256": reviewed_lock_sha256,
             "python_archive_sha256": python_pin["download"]["sha256"],
             "wheel_installer": "PyPA installer " + INSTALLER_VERSION,
+            "native_runtime": native_report,
+            "native_app_local_dlls": sorted(NATIVE.DLLS),
             "windows_runtime_execution": "NOT_RUN", "acoustic_acceptance": "NOT_RUN",
             "redistribution_permission": "not_granted_by_this_builder",
         }
@@ -340,7 +379,7 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ("worker", "python-archive", "wheelhouse", "lock", "model-manifest", "output"):
+    for option in ("worker", "python-archive", "native-runtime", "wheelhouse", "lock", "model-manifest", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--reviewed-lock-sha256", required=True)
     parser.add_argument("--reviewed-model-sha256", required=True)

@@ -12,6 +12,7 @@ Keep every private input and the resulting companion outside the public checkout
 |---|---|
 | Original worker | Exact original bytes and SHA-256 accepted by `scripts/prepare_supplied_asr.py`; the current deterministic transformation is reused. |
 | Windows Python archive | Exact Windows x64 CPython 3.11.18 archive declared by `packaging/windows-python.json`. |
+| Private native supplement | Explicit `--native-runtime` directory admitted by the existing `verify_native_runtime`: exact eight-file inventory, inner manifest, pinned MSVCP DLLs, original Microsoft license files and reviewed source lock. |
 | Windows wheels | One compatible wheel per exact named requirement, all hashes admitted by the reviewed lock. |
 | Dependency lock | Exact reviewed SHA-256 supplied explicitly; root pins are faster-whisper 1.2.1, ctranslate2 4.8.0 and av 17.1.0. Shared packages retain the product's Windows lock versions. |
 | Local model | Existing `LocalModelManifest` schema with a complete ordinary-file inventory, exact model revision, explicit review flags and exact manifest SHA-256. |
@@ -34,6 +35,16 @@ av==17.1.0
 Resolve for Windows x64 and Python 3.11, even when building on Linux. For example, colorama is activated by a Windows dependency marker and can be missed by host-only resolution. The companion builder independently checks active Windows markers, transitive extras and `Requires-Python` before installation.
 
 Keep the resolver log, approved wheel inventory and official acquisition receipt outside the checkout. Supply the receipt with `--provenance` when assembling the companion.
+
+## Admit the existing private C++ supplement
+
+Prepare the supplement from the exact locally supplied package using the existing `packaging/prepare_native_runtime.py --package <reviewed local package> --output <new private native directory>` workflow. That preparer does not download, install or execute a Microsoft binary; it preserves the original license files and the existing `private-local-installation` scope. The source/package/file identities remain those in `packaging/native-runtime/source-lock.json`.
+
+Pass the prepared directory explicitly with `--native-runtime`. The companion builder reuses `native_runtime.verify_native_runtime`, copies the complete admitted eight-file inventory and inner manifest, verifies the copied supplement again, and places only its two approved MSVCP DLLs beside the ASR `python.exe`. It checks the pinned CPython `HOST_DLLS` before and after this step and never replaces VCRUNTIME, UCRT, an existing MSVCP destination, or a case alias. Every preserved notice and app-local copy enters the final complete runtime manifest.
+
+Parent-process `AddDllDirectory` activation does not apply to the separately launched ASR interpreter. This app-local placement supplies an explicit private dependency input; actual target-Windows imports and loaded-module origins still determine native compatibility. The builder never borrows System32 DLLs, invokes a Microsoft installer, accepts license terms, or establishes a public redistribution grant.
+
+`add_native_runtime.py` itself targets an application installation bundle with `bundle-manifest.json` and an application wheel. It must not be pointed at the ASR companion's different `runtime-manifest.json` layout.
 
 ## Review the local model
 
@@ -69,7 +80,7 @@ Run from `carr-library` using a supported build Python and the pinned build tool
 
 ```text
 python -m pip install -r packaging/supplied-asr-build-requirements.txt
-python -B packaging/build_supplied_asr_companion.py --worker "<private-input>/worker.py" --python-archive "<private-input>/windows-python.tar.gz" --wheelhouse "<private-input>/wheelhouse" --lock "<private-input>/windows-asr-cp311.lock" --reviewed-lock-sha256 "<reviewed lock SHA-256>" --model-manifest "<private-model>/model-review.json" --reviewed-model-sha256 "<reviewed model-review SHA-256>" --provenance "<private-input>/model-acquisition.json" --provenance "<private-input>/wheel-acquisition.json" --output "<new private companion directory>"
+python -B packaging/build_supplied_asr_companion.py --worker "<private-input>/worker.py" --python-archive "<private-input>/windows-python.tar.gz" --native-runtime "<admitted-private-native-runtime>" --wheelhouse "<private-input>/wheelhouse" --lock "<private-input>/windows-asr-cp311.lock" --reviewed-lock-sha256 "<reviewed lock SHA-256>" --model-manifest "<private-model>/model-review.json" --reviewed-model-sha256 "<reviewed model-review SHA-256>" --provenance "<private-input>/model-acquisition.json" --provenance "<private-input>/wheel-acquisition.json" --output "<new private companion directory>"
 ```
 
 Build-tool installation is a separate provisioning step. Companion assembly reads only local inputs and does not execute the downloaded Windows binaries or the supplied private worker.
@@ -78,11 +89,11 @@ The builder uses the existing lock/wheel validators and [PyPA installer](https:/
 
 The published directory contains:
 
-- `runtime/python.exe`, its standard library and the installed Windows dependencies;
+- `runtime/python.exe`, its standard library, installed Windows dependencies and admitted app-local `msvcp140.dll` / `msvcp140_1.dll`;
 - `supplied_v43.py` prepared by the existing exact-source transformation;
 - `supplied_asr_v43_bridge.py` copied from the current product source;
 - `models/<selected model>/` with the reviewed model bytes;
-- the original private source, review records, dependency lock, wheel inventory and build receipt in `provenance/`;
+- the original private source, review records, dependency lock, wheel inventory and build receipt in `provenance/`, including the entire admitted native supplement at `provenance/native-runtime/`;
 - Python notices and the license files preserved by wheel installation;
 - `runtime-manifest.json`, which covers every other file in the complete directory.
 
