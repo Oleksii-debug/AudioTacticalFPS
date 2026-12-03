@@ -1,0 +1,184 @@
+name: Resonance ACE turbo shift source contracts
+on:
+  push:
+    branches: ['resonance/acestep-turbo-shift-source-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-ace-shift-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONUNBUFFERED: '1'
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      BASE_SOURCE: d6bfef5adefb5fcb49e809aa336a95c3276261f5
+      PRODUCT_CANDIDATE: 763b4589646bb92a1cfdcfecb939874535f32a58
+    steps:
+      - name: Preserve original source bytes on both platforms
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the exact accepted source and unchanged test runner before dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, struct, subprocess, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ace-turbo-shift-source-evidence'
+          evidence.mkdir()
+          def git(*args):
+              return subprocess.check_output(['git', '-C', str(root), *args], timeout=30).decode('utf-8').strip()
+          assert '.'.join(map(str, sys.version_info[:3])) == os.environ['EXPECTED_PYTHON']
+          assert struct.calcsize('P') == 8
+          assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
+          assert git('rev-parse', 'HEAD^') == os.environ['BASE_SOURCE']
+          assert git('rev-parse', os.environ['BASE_SOURCE'] + '^{tree}') == '3284164e8bab1163f20ade1715394d1c0f45777f'
+          assert not git('status', '--porcelain', '--untracked-files=all')
+          changed = sorted(git('diff', '--name-status', os.environ['BASE_SOURCE'], 'HEAD').splitlines())
+          expected_changed = sorted([
+              'M\tcarr-library/src/carr_library/audio/music.py',
+              'A\tcarr-library/tests/audio/test_res05_acestep_turbo_shift.py',
+              'A\tcarr-library/docs/acceptance/acestep-turbo-shift-candidate-20261203/README.md',
+              'A\t.github/workflows/resonance-acestep-turbo-shift-source.yml',
+          ])
+          assert changed == expected_changed, changed
+          pins = {
+              'carr-library/src/carr_library/audio/music.py': '345515381aa159d3d9c5ba74c7ac9a555742aa77',
+              'carr-library/tests/audio/test_res05_acestep_turbo_shift.py': 'fc093ad0bf90a22604d18fa701211c66c692f99f',
+              'carr-library/docs/acceptance/acestep-turbo-shift-candidate-20261203/README.md': '17473344bca1d9b32e592ddb0f4fc7a763e796d0',
+              'carr-library/tests/audio/test_res05_acestep_duration.py': 'c1d45440d4b71affacba3ca4db698765327000dd',
+              'carr-library/tests/audio/test_res05_acestep_receipt.py': '87a1f66dea132e05e17fb03eab1c5d3ec6e8f513',
+              'carr-library/tests/packaging/test_acestep_companion.py': '76618c73367f6d5ff4a706915bc5dcdcd8e65252',
+              'carr-library/packaging/build_acestep_companion.py': 'd583eb7821f675d7aa4782621b9f2a8cface2aca',
+              'carr-library/packaging/acestep-cpu-inputs.json': 'a8f2676d9368fabef8f0d921cc4f8ea2815104a7',
+              'carr-library/packaging/windows-acestep-cpu-cp311.lock': 'd190a542f04558a576edd07f5db0a01958e7cf02',
+              'carr-library/scripts/ci_check.py': 'ad373550f0a95a6274e17d415e9ed8d76a3de639',
+              'carr-library/pyproject.toml': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+          }
+          rows = {}
+          for relative, expected in pins.items():
+              raw = (root / relative).read_bytes()
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected, (relative, actual, expected)
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+              rows[relative] = {'git_blob': actual, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          record = {
+              'status': 'SOURCE_BOUND',
+              'source_commit': os.environ['GITHUB_SHA'], 'source_tree': git('rev-parse', 'HEAD^{tree}'),
+              'original_tooling_source': os.environ['BASE_SOURCE'],
+              'accepted_product_candidate': os.environ['PRODUCT_CANDIDATE'],
+              'python': sys.version, 'platform': sys.platform, 'files': rows,
+              'model_acquisition': 'NOT_RUN', 'musical_inference': 'NOT_RUN',
+              'audio_quality': 'NOT_ATTESTED',
+          }
+          raw = (json.dumps(record, sort_keys=True, ensure_ascii=True, indent=2) + '\n').encode('ascii')
+          with (evidence / 'source-contract.json').open('xb') as output:
+              output.write(raw)
+          print(raw.decode('ascii'))
+          PY
+      - name: Install only the existing pinned source-test dependencies
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -m pip install 'pytest==9.0.2' 'packaging==26.4' 'installer==0.7.0' 'zstandard==0.25.0' 'filelock==3.29.0' 'platformdirs==4.10.0'
+          python -m pip check
+      - name: Require all94 original and new source cases with no skips
+        working-directory: carr-library
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -B -X utf8 scripts/ci_check.py \
+            tests/audio/test_res05_acestep_turbo_shift.py \
+            tests/audio/test_res05_acestep_duration.py \
+            tests/audio/test_res05_acestep_receipt.py \
+            tests/packaging/test_acestep_companion.py \
+            | tee "$RUNNER_TEMP/ace-turbo-shift-source-evidence/source-tests.txt"
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ace-turbo-shift-source-evidence'
+          raw = (evidence / 'source-tests.txt').read_bytes()
+          text = raw.decode('utf-8-sig')
+          actual = re.findall(r'^PASS: (\S+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),', text, re.M)
+          expected = [
+              ('tests/audio/test_res05_acestep_turbo_shift.py', '7', '0', '0', '0'),
+              ('tests/audio/test_res05_acestep_duration.py', '11', '0', '0', '0'),
+              ('tests/audio/test_res05_acestep_receipt.py', '22', '0', '0', '0'),
+              ('tests/packaging/test_acestep_companion.py', '54', '0', '0', '0'),
+          ]
+          assert actual == expected, actual
+          assert text.count('Required suites complete: 4; passed=4; failed=0') == 1
+          assert not re.search(r'^FAIL:', text, re.M)
+          subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], timeout=30, check=True)
+          record = {
+              'status': 'PASS', 'scope': 'SOURCE_CONTRACTS_ONLY',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'accepted_product_candidate': os.environ['PRODUCT_CANDIDATE'],
+              'selected_suites': actual, 'passed': 94, 'failed': 0, 'skipped': 0,
+              'test_log_bytes': len(raw), 'test_log_sha256': hashlib.sha256(raw).hexdigest(),
+              'model_acquisition': 'NOT_RUN', 'musical_inference': 'NOT_RUN',
+              'audio_quality': 'NOT_ATTESTED',
+          }
+          raw = (json.dumps(record, sort_keys=True, ensure_ascii=True, indent=2) + '\n').encode('ascii')
+          with (evidence / 'qualification.json').open('xb') as output:
+              output.write(raw)
+          print(raw.decode('ascii'))
+          PY
+      - name: Retain bounded source receipts in the complete job log
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ace-turbo-shift-source-evidence'
+          remaining = 2 * 1024 * 1024
+          for name in ('source-contract.json', 'source-tests.txt', 'qualification.json'):
+              path = root / name
+              if not path.exists():
+                  print(json.dumps({'path': name, 'status': 'ABSENT'}, sort_keys=True))
+                  continue
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and not path.is_symlink() and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+              assert before.st_size <= 2 * 1024 * 1024
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert os.path.samestat(before, opened)
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+                  after = os.fstat(stream.fileno())
+              now = path.lstat()
+              stamp = lambda value: (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns, value.st_nlink)
+              assert stamp(before) == stamp(opened) == stamp(after) == stamp(now) and len(raw) == before.st_size
+              complete = len(raw) <= 256 * 1024
+              selected = raw if complete else raw[-64 * 1024:]
+              row = {'path': name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+                     'complete': complete, 'content': selected.decode('utf-8-sig', 'backslashreplace')}
+              line = json.dumps(row, sort_keys=True, ensure_ascii=True)
+              remaining -= len(line.encode('ascii')) + 1
+              assert remaining >= 0
+              print(line)
+          PY

@@ -922,6 +922,7 @@ with contextlib.redirect_stdout(sys.stderr):
     params = GenerationParams(caption=job['prompt'], lyrics='[Instrumental]', instrumental=True,
         bpm=round(job['tempo']), keyscale=job['keyscale'], timesignature=job.get('timesignature', '4'),
         duration=job['duration'], seed=job['seed'], inference_steps=job['inference_steps'],
+        shift=3.0 if job['model_name'] == 'acestep-v15-turbo' else 1.0,
         thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False,
         enable_normalization=False)
     config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[job['seed']], audio_format='wav')
@@ -1122,6 +1123,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
         settings['acestep_receipt_revision'] = 1
+        # Turbo now selects the pinned upstream's recommended timestep profile.
+        # Old shift=1 chunks remain intact and cannot be reused as shift=3 audio.
+        if model.settings['model_name'] == 'acestep-v15-turbo':
+            settings['acestep_timestep_shift'] = 3.0
     if description:
         settings['description'] = description
     if direction is not None:
