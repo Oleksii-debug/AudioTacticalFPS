@@ -245,3 +245,55 @@ def test_default_registration_still_requires_the_original_legacy_runtime(prepare
         omni.prepare_profile(p.wav, REFERENCE, p.root, tmp_path / "legacy",
             name="Voice", languages=("uk",), device="CPU", authorized=True)
     assert not (tmp_path / "legacy").exists()
+
+
+
+@pytest.mark.parametrize("version", [2, 3])
+def test_registration_and_review_use_the_explicit_profile_runtime(prepared, tmp_path, monkeypatch, version):
+    """Real registry operations retain their selected synthetic admission route."""
+    p = prepared
+    folder = shutil.copytree(p.manifest.parent, tmp_path / ("registered-v" + str(version)))
+    raw = json.loads(p.manifest.read_text(encoding="utf-8"))
+    if version == 2:
+        raw["settings"]["profile_format"] = 2
+        raw["settings"].pop("runtime_profile")
+        raw["settings"].pop("runtime_manifest_sha256")
+        raw["settings"]["runtime"] = omni.digest(omni._ASSETS)
+    raw["revision"] = omni.digest({"files": raw["files"], "settings": raw["settings"]})
+    path = folder / "manifest.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    manifest = LocalModelManifest.load(path, engine=omni.ENGINE)
+    calls = []
+    original_cpu = cpu.admitted_runtime
+
+    @contextmanager
+    def cpu_admission(root, *, expected_manifest_sha256=None, cancelled=lambda: False):
+        calls.append(("cpu", Path(root).resolve(), expected_manifest_sha256))
+        assert version == 3, "A legacy profile must retain legacy runtime admission."
+        with original_cpu(root, expected_manifest_sha256=expected_manifest_sha256,
+                          cancelled=cancelled) as admitted:
+            yield admitted
+
+    @contextmanager
+    def legacy_admission(root, cancelled, *, interpreter_sha=None):
+        calls.append(("legacy", Path(root).resolve(), interpreter_sha))
+        assert version == 2, "An explicit CPU profile cannot use legacy runtime admission."
+        assert not cancelled() and interpreter_sha == p.interpreter_sha
+        # Declared inert legacy seam: profile files and registry remain real.
+        yield Path(root).resolve(), Path(sys.executable).resolve(), p.interpreter_sha, {"en", "uk"}
+
+    monkeypatch.setattr(cpu, "admitted_runtime", cpu_admission)
+    monkeypatch.setattr(omni, "_runtime", legacy_admission)
+    library = tmp_path / ("registry-v" + str(version))
+    library.mkdir()
+    store = EngineProfileStore(library)
+    registered = store.register(path, expected_sha256=manifest.manifest_sha256)
+    reviewed = store.review(registered.id)
+    expected = ("cpu", p.root.resolve(), p.checksum) if version == 3 else (
+        "legacy", p.root.resolve(), p.interpreter_sha)
+    assert calls == [expected, expected]
+    assert reviewed.manifest.manifest_sha256 == manifest.manifest_sha256
+    assert registered.manifest_path == str(manifest.path)
+    expected_id = sha256(("kx47-omnivoice-profile:" + omni.portable_binding(manifest)).encode("ascii")).hexdigest()[:32]
+    assert registered.id == expected_id and registered.enabled is True
+    assert p.state["held"] == 0
