@@ -30,6 +30,15 @@ def test_invalid_phonemizer_response_is_controlled(result):
         apply_ukrainian_stress('а\u0301', lambda *_: result)
 
 
+@pytest.mark.parametrize('token', ['_', '^', '$'])
+@pytest.mark.parametrize('position', [0, 1, 5])
+def test_res02_espeak_sequence_control_token_is_not_inserted_as_raw_ipa(token, position):
+    phones = list('zamok')
+    phones.insert(position, token)
+    with pytest.raises(ValueError, match='phonemizer'):
+        apply_ukrainian_stress('за́мок', lambda *_: [phones])
+
+
 def test_preserve_other_phones_and_mixed_text():
     calls = []
     def phonemize(lang, word):
@@ -319,4 +328,21 @@ def test_text_model_refuses_orphan_ukrainian_combining_marks(source, cli):
 @pytest.mark.parametrize('cli', ['standalone', 'python-module'])
 def test_text_model_preserves_valid_ukrainian_combining_marks(source, expected, cli):
     from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    assert prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli) == expected
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('source', ['_', '^', '$', 'а_б', 'а^б', 'а$б',
+                                    'слово _$^ слово', 'за́мок $'])
+def test_text_model_refuses_piper_sequence_control_symbols(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='reserved Piper sequence'):
+        prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('source', ['слово — два!', 'П’Я́ТЬ', 'їжа́', 'а-б'])
+def test_text_model_keeps_spoken_punctuation_and_stress(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    expected = source.lower().replace('’', "'")
     assert prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli) == expected

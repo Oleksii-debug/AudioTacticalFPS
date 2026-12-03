@@ -1,6 +1,5 @@
 """Actual headless entrypoint processes over real local research libraries."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -12,11 +11,8 @@ from bootstrap.vendor.cairn_extractors import hasher
 from carr_library.application import LibraryApp
 
 
-ROOT = Path(__file__).resolve().parents[2]
-
-
 @pytest.fixture
-def cli(tmp_path):
+def cli(tmp_path, source_child_env):
     app = LibraryApp(tmp_path / 'library')
     selected = []
     for author, language in (('First author', 'uk'), ('Second author', 'sk'), ('Unselected author', 'en')):
@@ -25,8 +21,7 @@ def cli(tmp_path):
         imported = app.add_text(workspace, 'Synthetic source', 'Railway history — Straße.',
                                 authors=(author,), language=language, edition='First')
         assert imported['state'] == 'complete'
-    env = dict(os.environ)
-    env['PYTHONPATH'] = os.pathsep.join((str(ROOT / 'src'), str(ROOT)))
+    env = source_child_env.copy()
     env['PYTHONUTF8'] = '1'
     def run(*arguments, expected=0):
         result = subprocess.run([sys.executable, '-m', 'carr_library', '--data-dir', str(app.root),
@@ -65,8 +60,8 @@ def test_existing_modes_and_metadata_filters_apply_in_each_selected_library(cli,
         assert any('unavailable' in text.lower() for text in result['notices'])
 
 
-def test_missing_library_selection_is_an_error_and_does_not_create_data(tmp_path):
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(ROOT / 'src'), str(ROOT))))
+def test_missing_library_selection_is_an_error_and_does_not_create_data(tmp_path, source_child_env):
+    env = source_child_env.copy()
     destination = tmp_path / 'must-not-exist'
     result = subprocess.run([sys.executable, '-m', 'carr_library', '--data-dir', str(destination),
                              '--search', 'history'], env=env, capture_output=True, text=True, timeout=30)

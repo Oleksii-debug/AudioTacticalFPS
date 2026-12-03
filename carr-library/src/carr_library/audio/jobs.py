@@ -425,6 +425,27 @@ def _admit_json_stage(stage, owner, encoded):
     return _replacement_identity(info)
 
 
+@contextmanager
+def _close_stage_resource(resource, *, label, close=None):
+    """Close exactly once, preserving an earlier operation error on I/O failure."""
+    primary = None
+    try:
+        yield resource
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        try:
+            if close is None:
+                resource.close()
+            else:
+                close(resource)
+        except OSError as cleanup:
+            if primary is None:
+                raise
+            primary.add_note(f'{label} close also failed (errno={cleanup.errno}).')
+
+
 def atomic_json(path, value, *, guard=None, limit=None):
     """Publish JSON; an optional guard raises on revoked pre-commit authority."""
     if limit is not None and (type(limit) is not int or limit < 1):
@@ -451,17 +472,16 @@ def atomic_json(path, value, *, guard=None, limit=None):
     primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
-        try:
+        with _close_stage_resource(descriptor, label='Staging descriptor', close=os.close):
             info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+            with _close_stage_resource(os.fdopen(descriptor, 'wb', closefd=False),
+                    label='Staging stream') as stream:
                 if guard is not None:
                     guard()
                 stream.write(encoded)
                 stream.flush()
                 os.fsync(stream.fileno())
-        finally:
-            os.close(descriptor)
         if guard is not None:
             guard()
         admitted = _admit_json_stage(stage, owner, encoded)
@@ -594,10 +614,11 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
-        try:
+        with _close_stage_resource(descriptor, label='Staging descriptor', close=os.close):
             info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            with os.fdopen(descriptor, 'wb', closefd=False) as target:
+            with _close_stage_resource(os.fdopen(descriptor, 'wb', closefd=False),
+                    label='Staging stream') as target:
                 check_cancelled(cancelled)
                 with verified_reader(source, expected_identity=expected_identity) as stream:
                     expected_size = remaining = os.fstat(stream.fileno()).st_size
@@ -613,8 +634,6 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                 os.fsync(target.fileno())
                 if os.fstat(target.fileno()).st_size != expected_size:
                     raise ValueError('Publication copy size changed during flush.')
-        finally:
-            os.close(descriptor)
         # Windows can defer the last-write timestamp until close. Bind the
         # closed path to our open descriptor before recording its full identity.
         info = regular_file(stage)

@@ -52,6 +52,7 @@ _ACTION_UK = {
     'Incremental backup repository...': 'Сховище інкрементних резервних копій...',
     'Export active topic': 'Експортувати активну тему',
     'Search saved research': 'Шукати у збережених дослідженнях',
+    'Search selected edition': 'Шукати у вибраному виданні',
     'Build advanced query': 'Створити розширений запит',
     'Edit tags for selected evidence...': 'Редагувати мітки вибраного джерельного свідчення...',
     'Save a topic search': 'Зберегти запит для теми',

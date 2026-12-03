@@ -69,6 +69,13 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/search/test_res11_exact_edition.py \
+            tests/search/test_federated_pagination.py \
+            tests/search/test_federated.py \
+            tests/search/test_federated_independent.py \
+            tests/e2e/test_search_pages_cli.py \
+            tests/e2e/test_advanced_research_search.py \
+            tests/ui/test_res11_exact_edition_search.py \
             tests/search/test_res11_window_identity_admission.py \
             tests/search/test_res11_evaluation_input_integrity.py \
             tests/citations/test_res11_word_transport_boundaries.py \
