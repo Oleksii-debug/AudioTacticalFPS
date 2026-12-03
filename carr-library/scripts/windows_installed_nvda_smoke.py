@@ -153,6 +153,29 @@ def captured_speech(raw):
     return result
 
 
+
+def profile_identity(raw):
+    """Admit only the pinned profile, allowing NVDA's native formatting.
+
+    Pinned schema 25 is reserialized during startup independently of the
+    save-on-exit setting. ConfigObj uses CRLF and section indentation. No
+    key, value, section, line order, blank line or additional field may change.
+    """
+    require(type(raw) is bytes and len(raw) <= 65536,
+            'The dedicated NVDA profile exceeds its fixed input bound.')
+
+    def normalized(value):
+        return '\n'.join(line.lstrip(' \t') for line in
+                         value.decode('utf-8').replace('\r\n', '\n').split('\n'))
+
+    actual = normalized(raw)
+    expected = normalized(PROFILE.encode('utf-8'))
+    require(actual == expected, 'The dedicated NVDA profile differs from its fixed configuration.')
+    return {'sha256': sha256(raw).hexdigest(), 'bytes': len(raw),
+            'canonical_sha256': sha256(actual.encode('utf-8')).hexdigest(),
+            'schema_version': 25,
+            'normalization': 'CRLF and line-leading spaces/tabs only'}
+
 def desktop_probe():
     path = CHECKOUT / 'scripts/windows_installed_desktop_smoke.py'
     spec = importlib.util.spec_from_file_location('_installed_nvda_desktop_helpers', path)
@@ -291,8 +314,7 @@ def prepare(args, report, bundle):
         wait_owned(child, monotonic() + PREPARE_SECONDS, (log, output))
     refuse_existing_nvda()
     files = inventory(portable)
-    require((profile / 'nvda.ini').read_bytes() == PROFILE.encode('utf-8'),
-            'Preparation changed the private NVDA configuration.')
+    report['profile_prepared'] = profile_identity((profile / 'nvda.ini').read_bytes())
     report.update(status='PREPARED', portable_files=files,
                   executables=[str(portable / name) for name in files if name.lower().endswith('.exe')],
                   installer=str(installer), private_profile=str(profile),
@@ -312,8 +334,7 @@ def prepared(args, report, bundle):
             'Portable NVDA preparation belongs to another pin, source or bundle.')
     require(inventory(work / 'portable') == receipt['portable_files'],
             'The prepared portable NVDA files changed.')
-    require((work / 'profile/nvda.ini').read_bytes() == PROFILE.encode('utf-8'),
-            'The dedicated NVDA profile differs from the fixed qualification profile.')
+    report['profile_before_run'] = profile_identity((work / 'profile/nvda.ini').read_bytes())
     return work, receipt
 
 
@@ -543,8 +564,7 @@ def run(args, report, bundle):
                       source_sha256=result['source_sha256'], installed_modules=result['installed_modules'],
                       native_application='PASS', sqlite_integrity=result['sqlite_integrity'])
     refuse_existing_nvda()
-    require((work / 'profile/nvda.ini').read_bytes() == PROFILE.encode('utf-8'),
-            'The private NVDA configuration changed.')
+    report['profile_after_run'] = profile_identity((work / 'profile/nvda.ini').read_bytes())
     report.update(status='PASS', nvda_generated_speech='PASS', native_keyboard='PASS',
                   owned_process_cleanup='PASS', portable_executables=receipt['executables'])
 

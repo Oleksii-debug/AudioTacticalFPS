@@ -82,6 +82,49 @@ class RetainedAnnouncementContracts(unittest.TestCase):
         self.assertNotIn('--quit', args)
         self.assertNotIn('-q', args)
 
+
+    def test_native_profile_formatting_preserves_exact_semantics_and_raw_identity(self):
+        original = probe.PROFILE.encode('utf-8')
+        native = ('\r\n'.join('\t' + line.lstrip(' \t') if line else ''
+                              for line in probe.PROFILE.split('\n'))).encode('utf-8')
+        before, after = probe.profile_identity(original), probe.profile_identity(native)
+        self.assertEqual(before['schema_version'], 25)
+        self.assertEqual(before['canonical_sha256'], after['canonical_sha256'])
+        self.assertNotEqual(before['sha256'], after['sha256'])
+        self.assertEqual(after['bytes'], len(native))
+
+    def test_profile_refuses_changed_keys_values_sections_and_migration_fields(self):
+        original = probe.PROFILE
+        changed = (
+            original.replace('schemaVersion = 25', 'schemaVersion = 26'),
+            original.replace('synth = silence', 'synth = auto'),
+            original.replace('[speech]', '[otherSpeech]'),
+            original.replace('enableScratchpadDir = False', 'enableScratchpadDir = True'),
+            original + 'unexpected = True\n',
+            original + 'schemaVersion = 25\n',
+        )
+        for value in changed:
+            with self.subTest(value=value[-100:]):
+                with self.assertRaisesRegex(AssertionError, 'fixed configuration'):
+                    probe.profile_identity(value.encode('utf-8'))
+
+    def test_profile_does_not_normalize_trailing_spaces_bare_cr_or_added_lines(self):
+        for value in (
+            probe.PROFILE.replace('synth = silence', 'synth = silence '),
+            probe.PROFILE.replace('\n', '\r'),
+            probe.PROFILE + '\n',
+            probe.PROFILE.replace('[speech]\n', '[speech]\n# extra configuration comment\n'),
+        ):
+            with self.subTest(value=value[-100:]):
+                with self.assertRaisesRegex(AssertionError, 'fixed configuration'):
+                    probe.profile_identity(value.encode('utf-8'))
+
+    def test_profile_rejects_invalid_utf8_and_oversized_input(self):
+        with self.assertRaises(UnicodeDecodeError):
+            probe.profile_identity(b'\xff')
+        with self.assertRaisesRegex(AssertionError, 'input bound'):
+            probe.profile_identity(b'x' * 65537)
+
     def test_non_windows_never_creates_a_portable_copy_or_reports_pass(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
