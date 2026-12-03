@@ -19,24 +19,29 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', docs):
+                   here / 'native-runtime', here / 'qwen-setup', here / 'qwen3-setup', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
+                 'SetupLocalTranslation.cmd', 'StartLocalTranslation.cmd',
                  'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
-                 'setup_local_model.py'):
+                 'setup_local_model.py', 'setup_local_qwen3.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
                  'QWEN_LICENSE.txt', 'QWEN_MODEL_CARD.md'):
         (here / 'qwen-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
+                 'QWEN3_LICENSE.txt', 'QWEN3_MODEL_CARD.md'):
+        (here / 'qwen3-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
                  'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt',
-                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt'):
+                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt',
+                 'QWEN3_TRANSLATION_SETUP_UK.txt', 'QWEN3_TRANSLATION_SETUP_EN.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
@@ -253,6 +258,16 @@ _SETUP_FILES = (
     ('packaging/qwen-setup/QWEN_MODEL_CARD.md', 'tools/qwen-setup/QWEN_MODEL_CARD.md'),
     ('docs/LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_UK.txt'),
     ('docs/LOCAL_MODEL_SETUP_EN.txt', 'LOCAL_MODEL_SETUP_EN.txt'),
+    ('packaging/SetupLocalTranslation.cmd', 'SetupLocalTranslation.cmd'),
+    ('packaging/StartLocalTranslation.cmd', 'StartLocalTranslation.cmd'),
+    ('packaging/setup_local_qwen3.py', 'tools/qwen3-setup/setup_local_qwen3.py'),
+    ('packaging/qwen3-setup/source-lock.json', 'tools/qwen3-setup/source-lock.json'),
+    ('packaging/qwen3-setup/LLAMA_LICENSE.txt', 'tools/qwen3-setup/LLAMA_LICENSE.txt'),
+    ('packaging/qwen3-setup/LLVM_LICENSE.txt', 'tools/qwen3-setup/LLVM_LICENSE.txt'),
+    ('packaging/qwen3-setup/QWEN3_LICENSE.txt', 'tools/qwen3-setup/QWEN3_LICENSE.txt'),
+    ('packaging/qwen3-setup/QWEN3_MODEL_CARD.md', 'tools/qwen3-setup/QWEN3_MODEL_CARD.md'),
+    ('docs/QWEN3_TRANSLATION_SETUP_UK.txt', 'QWEN3_TRANSLATION_SETUP_UK.txt'),
+    ('docs/QWEN3_TRANSLATION_SETUP_EN.txt', 'QWEN3_TRANSLATION_SETUP_EN.txt'),
 )
 
 
