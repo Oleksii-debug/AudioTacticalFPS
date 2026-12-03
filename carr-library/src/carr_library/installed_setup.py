@@ -42,6 +42,19 @@ MODEL_NOT_VERIFIED = ('Local model tools could not be verified. '
                       'Repair this installation and try again.')
 MODEL_NOT_OPENED = 'Windows could not open the local model command. Check this installation and try again.'
 
+QWEN3_SETUP_LAUNCHER = 'SetupLocalTranslation.cmd'
+QWEN3_START_LAUNCHER = 'StartLocalTranslation.cmd'
+QWEN3_DIRECTORY = 'tools/qwen3-setup'
+QWEN3_REQUIRED = frozenset((QWEN3_SETUP_LAUNCHER, QWEN3_START_LAUNCHER,
+    QWEN3_DIRECTORY + '/setup_local_qwen3.py', QWEN3_DIRECTORY + '/source-lock.json',
+    QWEN3_DIRECTORY + '/LLAMA_LICENSE.txt', QWEN3_DIRECTORY + '/LLVM_LICENSE.txt',
+    QWEN3_DIRECTORY + '/QWEN3_LICENSE.txt', QWEN3_DIRECTORY + '/QWEN3_MODEL_CARD.md'))
+QWEN3_NOT_INSTALLED = ('Qwen3 translation tools are not installed with this copy. '
+                       'Install the Windows desktop package to use this command.')
+QWEN3_NOT_VERIFIED = ('Qwen3 translation tools could not be verified. '
+                      'Repair this installation and try again.')
+QWEN3_NOT_OPENED = 'Windows could not open Qwen3 translation. Check this installation and try again.'
+
 AUDIO_LAUNCHER = 'SetupLocalAudio.cmd'
 AUDIO_DIRECTORY = 'tools/audio-setup'
 AUDIO_REQUIRED = frozenset((AUDIO_LAUNCHER,
@@ -166,3 +179,18 @@ def open_local_audio_setup(opener):
     return _open_setup(opener, launcher=AUDIO_LAUNCHER, setup_directory=AUDIO_DIRECTORY,
         launchers=(AUDIO_LAUNCHER,), required=AUDIO_REQUIRED, not_installed=AUDIO_NOT_INSTALLED,
         not_verified=AUDIO_NOT_VERIFIED, not_opened=AUDIO_NOT_OPENED)
+
+
+
+def open_local_translation_setup(opener):
+    """Open only the verified Qwen3 setup from this running installation."""
+    return _open_setup(opener, launcher=QWEN3_SETUP_LAUNCHER, setup_directory=QWEN3_DIRECTORY,
+        launchers=(QWEN3_SETUP_LAUNCHER, QWEN3_START_LAUNCHER), required=QWEN3_REQUIRED,
+        not_installed=QWEN3_NOT_INSTALLED, not_verified=QWEN3_NOT_VERIFIED, not_opened=QWEN3_NOT_OPENED)
+
+
+def open_local_translation_start(opener):
+    """Open the fixed Qwen3 start; the helper verifies and owns its runtime."""
+    return _open_setup(opener, launcher=QWEN3_START_LAUNCHER, setup_directory=QWEN3_DIRECTORY,
+        launchers=(QWEN3_SETUP_LAUNCHER, QWEN3_START_LAUNCHER), required=QWEN3_REQUIRED,
+        not_installed=QWEN3_NOT_INSTALLED, not_verified=QWEN3_NOT_VERIFIED, not_opened=QWEN3_NOT_OPENED)

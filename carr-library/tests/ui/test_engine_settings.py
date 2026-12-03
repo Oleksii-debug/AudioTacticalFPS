@@ -107,10 +107,11 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 5
+    assert len(menu.items) == registered.call_count == 7
     assert [call.args[1].command_id for call in registered.call_args_list] == [
         'engines.local', 'engines.ukrainian_setup', 'engines.local_audio_setup',
-        'engines.local_model_setup', 'engines.local_model_start']
+        'engines.local_model_setup', 'engines.local_model_start',
+        'engines.qwen3_translation_setup', 'engines.qwen3_translation_start']
     show.assert_not_called()
     action()
     show.assert_called_once_with(frame)
@@ -320,3 +321,55 @@ def test_audio_action_preserves_unavailable_busy_and_closing_states(monkeypatch)
     ui.show_local_audio_setup(frame)
     opened.assert_not_called()
     frame.report.assert_not_called()
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action, caption, translated', [
+    ('setup', 'Set up Qwen3 translation', 'Налаштувати перекладач Qwen3'),
+    ('start', 'Start Qwen3 translation', 'Запустити перекладач Qwen3'),
+])
+def test_qwen3_actions_are_distinct_localized_fixed_handoffs(monkeypatch, language, action, caption, translated):
+    from carr_library import installed_setup
+    from carr_library.ui.command_registry import CommandSpec
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_local_translation_' + action, opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    getattr(ui, 'show_local_translation_' + action)(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    message = frame.report.call_args.args[0]
+    assert 'Qwen3' in message and ('підтвердьте' if language == 'uk' else 'confirm') in message
+    if action == 'start':
+        assert 'qwen3-runtime.json' in message
+    command = CommandSpec('engines.qwen3_translation_' + action, caption)
+    expected = translated if language == 'uk' else caption
+    assert command_label(language, command) == expected
+    assert matches_command(language, command, '', expected)
+
+
+@pytest.mark.parametrize('action', ['setup', 'start'])
+def test_qwen3_handoff_reports_unavailable_and_respects_busy_or_closing(monkeypatch, action):
+    from carr_library import installed_setup
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.QWEN3_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_local_translation_' + action, opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    handler = getattr(ui, 'show_local_translation_' + action)
+    handler(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    opened.reset_mock()
+    frame.working = True
+    handler(frame)
+    opened.assert_not_called()
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    frame._closing = True
+    frame.report.reset_mock()
+    handler(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()
+    native.assert_not_called()

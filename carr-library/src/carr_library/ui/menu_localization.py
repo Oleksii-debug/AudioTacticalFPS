@@ -105,6 +105,8 @@ _ACTION_UK = {
     'Set up local audio...': 'Налаштувати локальне аудіо...',
     'Set up local model...': 'Налаштувати локальну модель...',
     'Start local model...': 'Запустити локальну модель...',
+    'Set up Qwen3 translation...': 'Налаштувати перекладач Qwen3...',
+    'Start Qwen3 translation...': 'Запустити перекладач Qwen3...',
     'Tasks and resources...': 'Завдання й ресурси...',
     'Import earlier reading-copy history...': 'Імпортувати попередню історію копій для читання...',
     'Open retained reading-copy history...': 'Відкрити збережену історію копій для читання...',

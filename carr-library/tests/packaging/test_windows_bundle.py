@@ -74,6 +74,7 @@ class WindowsBundleTests(unittest.TestCase):
             "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
             "Setup.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
+            "SetupLocalTranslation.cmd", "StartLocalTranslation.cmd",
         }
         packaging = ROOT / "packaging"
         self.assertEqual({path.name for path in packaging.glob("*.cmd")}, names)
@@ -166,6 +167,32 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
         helper = self.output / "tools/qwen-setup/source-lock.json"
         helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_qwen3_translation_commands_ship_the_complete_distinct_source_family(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {name: ROOT / "packaging" / name
+                    for name in ("SetupLocalTranslation.cmd", "StartLocalTranslation.cmd")}
+        expected.update({name: ROOT / "docs" / name
+                         for name in ("QWEN3_TRANSLATION_SETUP_UK.txt", "QWEN3_TRANSLATION_SETUP_EN.txt")})
+        expected["tools/qwen3-setup/setup_local_qwen3.py"] = ROOT / "packaging/setup_local_qwen3.py"
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN3_LICENSE.txt", "QWEN3_MODEL_CARD.md"):
+            expected["tools/qwen3-setup/" + name] = ROOT / "packaging/qwen3-setup" / name
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/qwen3-setup/")},
+                         {name for name in expected if name.startswith("tools/qwen3-setup/")})
+        self.assertFalse(any(name.endswith((".gguf", "llama-server.exe")) for name in manifest))
+        self.assertNotEqual((self.output / "tools/qwen3-setup/source-lock.json").read_bytes(),
+                            (self.output / "tools/qwen-setup/source-lock.json").read_bytes())
+        notice = self.output / "tools/qwen3-setup/QWEN3_LICENSE.txt"
+        notice.write_bytes(notice.read_bytes() + b"\n")
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 

@@ -354,3 +354,84 @@ def test_audio_open_failure_is_not_reported_as_started(audio_installed):
         setup.open_local_audio_setup(opened)
     assert str(error.value) == setup.AUDIO_NOT_OPENED
     opened.assert_called_once_with(str(audio_installed / 'SetupLocalAudio.cmd'))
+
+
+
+QWEN3_FILES = (
+    'SetupLocalTranslation.cmd', 'StartLocalTranslation.cmd',
+    'tools/qwen3-setup/setup_local_qwen3.py', 'tools/qwen3-setup/source-lock.json',
+    'tools/qwen3-setup/LLAMA_LICENSE.txt', 'tools/qwen3-setup/LLVM_LICENSE.txt',
+    'tools/qwen3-setup/QWEN3_LICENSE.txt', 'tools/qwen3-setup/QWEN3_MODEL_CARD.md',
+)
+
+
+@pytest.fixture
+def qwen3_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in QWEN3_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted Qwen3 setup asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+@pytest.mark.parametrize('action, launcher', [
+    (setup.open_local_translation_setup, 'SetupLocalTranslation.cmd'),
+    (setup.open_local_translation_start, 'StartLocalTranslation.cmd'),
+])
+def test_qwen3_handoff_uses_its_own_fixed_files_and_retains_maintenance_lease(qwen3_installed, action, launcher):
+    managed(qwen3_installed)
+    before = {path: path.read_bytes() for path in qwen3_installed.rglob('*') if path.is_file()}
+    calls = []
+    def native(path):
+        assert path == str(qwen3_installed / launcher)
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(qwen3_installed.parent, exclusive=True):
+                pytest.fail('Maintenance overlapped Qwen3 setup handoff.')
+        calls.append(path)
+        return True
+    assert action(native) == qwen3_installed / launcher
+    assert calls == [str(qwen3_installed / launcher)]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(qwen3_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', QWEN3_FILES)
+def test_qwen3_handoff_requires_each_fixed_original_support_file(qwen3_installed, missing):
+    manifest_path = qwen3_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (qwen3_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    for action in (setup.open_local_translation_setup, setup.open_local_translation_start):
+        with pytest.raises(setup.SetupUnavailable, match='not installed'):
+            action(opened)
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', [
+    'StartLocalTranslation.cmd', 'tools/qwen3-setup/source-lock.json',
+    'tools/qwen3-setup/unlisted.py',
+])
+def test_qwen3_handoff_refuses_changed_companion_and_unlisted_files(qwen3_installed, changed):
+    (qwen3_installed / changed).write_bytes(b'Changed or unlisted Qwen3 support.')
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_translation_setup(opened)
+    assert str(error.value) == setup.QWEN3_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_legacy_qwen_installation_cannot_supply_qwen3_commands(model_installed):
+    opened = Mock(return_value=True)
+    for action in (setup.open_local_translation_setup, setup.open_local_translation_start):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            action(opened)
+        assert str(error.value) == setup.QWEN3_NOT_INSTALLED
+    opened.assert_not_called()

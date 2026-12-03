@@ -345,6 +345,20 @@ def show_local_audio_setup(frame, event=None):
         'Opening local audio setup. Review the licenses and confirm the download in its window. After preparation, choose ffmpeg.exe in Audio Studio > Production.')
 
 
+def show_local_translation_setup(frame, event=None):
+    from ..installed_setup import open_local_translation_setup
+
+    return _show_installed_command(frame, open_local_translation_setup,
+        'Opening Qwen3 translation setup. Review the licenses and confirm the download in its window. Provider registration remains a separate choice.')
+
+
+def show_local_translation_start(frame, event=None):
+    from ..installed_setup import open_local_translation_start
+
+    return _show_installed_command(frame, open_local_translation_start,
+        'Opening Qwen3 translation. Select the prepared qwen3-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.')
+
+
 def install_engine_settings_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -366,7 +380,9 @@ def install_engine_settings_actions(frame):
     for command, caption, label, handler in (
             ('engines.local_audio_setup', 'Set up local audio', 'Set up local &audio...', show_local_audio_setup),
             ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
-            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start)):
+            ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
+            ('engines.qwen3_translation_setup', 'Set up Qwen3 translation', 'Set up &Qwen3 translation...', show_local_translation_setup),
+            ('engines.qwen3_translation_start', 'Start Qwen3 translation', 'Start Qwen3 &translation...', show_local_translation_start)):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, lambda event, handler=handler: handler(frame, event), item)
         register_menu_command(frame, CommandSpec(command, caption, 'main'), item)
