@@ -35,7 +35,47 @@
     "core_installation_binding_original_sha256": "224629c1940bf9a07be816560ea7e9819cbd4264530f4b441694eb56ced9c324",
     "windows_qualification_original_sha256": "02edb71060833229d701a1276cd3b8d2b0636b9fa2a6318e70186c0b1d9bfe14",
     "semantic_model_manifest_sha256": "5803e37c35491491a1bb0ab3f8b39e3dfe88f22bc521e09739fb3a945430c95a",
-    "meaning": "Only owner_local_manifest_sha256 identifies the completed local installation for the private OpenVoice binding; the unchanged transfer core has a different manifest."
+    "meaning": "Only owner_local_manifest_sha256 identifies the completed local installation for the private OpenVoice binding; the unchanged transfer core has a different manifest.",
+    "raw_original_manifest_verification": {
+      "status": "PASS",
+      "same_source_commit_and_root_tree": {
+        "owner_local_manifest_sha256": "baba2da4d4e935b1e431c1ada070c631020b7fd958a261249f73bdd554fdc206",
+        "root_tree": "9aa04882776eb48730123db1b7a432b6471c896b",
+        "source_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+        "transfer_core_manifest_sha256": "e10bef1890944eff9f83209471992108b312249b2ac168992057895b76c430f9"
+      },
+      "core": {
+        "bytes": 545713,
+        "crc32": "283c7250",
+        "expected_sha256": "e10bef1890944eff9f83209471992108b312249b2ac168992057895b76c430f9",
+        "manifest_summary": {
+          "bundled_native_runtime": false,
+          "bundled_python": true,
+          "payload_files": 4354,
+          "source_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+          "source_tree": "9aa04882776eb48730123db1b7a432b6471c896b",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "core-bundle-manifest.json",
+        "sha256": "e10bef1890944eff9f83209471992108b312249b2ac168992057895b76c430f9"
+      },
+      "local": {
+        "bytes": 546750,
+        "crc32": "734a30df",
+        "expected_sha256": "baba2da4d4e935b1e431c1ada070c631020b7fd958a261249f73bdd554fdc206",
+        "manifest_summary": {
+          "bundled_native_runtime": true,
+          "bundled_python": true,
+          "payload_files": 4363,
+          "source_commit": "62c396a1c1af69085c65035ac886a73ff7db4ca6",
+          "source_tree": "9aa04882776eb48730123db1b7a432b6471c896b",
+          "target": "Windows x64 / CPython 3.11"
+        },
+        "raw_zip_member": "local-bundle-manifest.json",
+        "sha256": "baba2da4d4e935b1e431c1ada070c631020b7fd958a261249f73bdd554fdc206"
+      },
+      "provenance": "Exact original members read only after mandatory actual ZIP byte count and SHA256 verification in the isolated metadata reader. Original manifest hashes/lengths and parsed source/tree summaries retained; full inventory bytes are not published here."
+    }
   },
   "checks": {
     "source": {
@@ -124,7 +164,23 @@
       "no_profile_or_wav_published_after_refusal": "PASS",
       "real_voice_synthesis": "NOT_RUN",
       "voice_license": "NOT_CLEARED",
-      "raw_firewall_file": "Pending independent bounded artifact read; owner step8 and its existing ActiveStore assertions completed successfully"
+      "raw_firewall_file": {
+        "status": "ORIGINAL_ARTIFACT_MEMBER_VERIFIED",
+        "git_blob": "37f699687d7fbb73414cf5b7dea81e71cc9e4085",
+        "bytes": 377,
+        "sha256": "60ed44c412f6f1710643a629165802c32010d77c8cf817b1389fca43698354b8",
+        "program": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "active_store_readback": "PASS",
+        "direction": "Outbound",
+        "action": "Block",
+        "scope": "Exact installed SAPI4 x86 worker host. No real licensed SAPI4 voice synthesis claim."
+      },
+      "original_setup_report": {
+        "git_blob": "10c379dcfbfc3c25fb032f758aeee13c44ba0fc5",
+        "bytes": 31985,
+        "sha256": "639afa6c9f66d5ec84e9b74a90e9a6027e1950371eea10e5c7604610faf154bf",
+        "all_fields_equal_primary_log_object": true
+      }
     },
     "installed_semantic_ocr_recovery": {
       "complete_modules": 11,
@@ -368,23 +424,76 @@
       {
         "path": "artifact-readback-trigger-projection.json",
         "git_blob": "6d67d4377a976cbfb0ff325095268fca245bac71"
+      },
+      {
+        "path": "artifact-readback/job-144413077423.log",
+        "git_blob": "cf76a3f151b048f1f831d2b7035e397de1da0fc7",
+        "bytes": 91088,
+        "sha256": "81a23267ebf03d346c028a440d274c7d731d408bc0095e8157c24fa6f9a15a9c"
+      },
+      {
+        "path": "artifact-readback/original-metadata-report.json",
+        "git_blob": "d06c50ea622e1a17c5048dcb49a8c84de8955b10",
+        "bytes": 49535,
+        "sha256": "c2243a3ce98c8c596e811557c43bc0fd64aca24b089081e13403a5c3a680e3c0"
+      },
+      {
+        "path": "artifact-readback/originals/core-installation-binding.json",
+        "git_blob": "6d970318690374026efdc253a48b03e4f780a85d",
+        "bytes": 946,
+        "sha256": "224629c1940bf9a07be816560ea7e9819cbd4264530f4b441694eb56ced9c324"
+      },
+      {
+        "path": "artifact-readback/originals/installed-sapi4-firewall.json",
+        "git_blob": "37f699687d7fbb73414cf5b7dea81e71cc9e4085",
+        "bytes": 377,
+        "sha256": "60ed44c412f6f1710643a629165802c32010d77c8cf817b1389fca43698354b8"
+      },
+      {
+        "path": "artifact-readback/originals/installed-sapi4-setup.json",
+        "git_blob": "10c379dcfbfc3c25fb032f758aeee13c44ba0fc5",
+        "bytes": 31985,
+        "sha256": "639afa6c9f66d5ec84e9b74a90e9a6027e1950371eea10e5c7604610faf154bf"
+      },
+      {
+        "path": "artifact-readback/originals/windows-qualification.json",
+        "git_blob": "cd36d387dc2be231fca532134b3517e4087ffba4",
+        "bytes": 768,
+        "sha256": "02edb71060833229d701a1276cd3b8d2b0636b9fa2a6318e70186c0b1d9bfe14"
       }
     ],
     "primary_log": "Exact unchanged decoded job log retained as UTF-8.",
-    "normalized_reports": "Log-extracted objects with exact primary line references; no original artifact whitespace/byte identity is asserted for those normalized files.",
-    "artifact_and_release_metadata": "Fresh normalized API readbacks. Owner workflow verified complete archive members before upload; server digest/size readbacks match. The released797MB ZIP has not been independently downloaded here."
+    "normalized_reports": "Files named .log-extracted.json preserve parsed primary objects with line references, not original artifact whitespace. In artifact-readback/originals/, four separately verified files preserve exact original artifact member bytes. The full original manifests are represented only by verified byte lengths, digests and source/tree summaries.",
+    "artifact_and_release_metadata": "Normalized API snapshots remain separate from actual artifact-readback evidence. The 3480186-byte qualification ZIP was actually downloaded and strictly SHA256-verified by the read-only runner; only six metadata members were read. No independent download of the 797239507-byte delivery archive is claimed."
   },
   "original_artifact_metadata_recovery": {
-    "status": "AUTHORIZED_READ_ONLY_EXTRACTOR_QUEUED",
+    "status": "DONE_ORIGINAL_ARTIFACT_METADATA_VERIFIED",
     "controller_commit": "5e888c17bda594ceb0a0e3632ae024a43c3b7eee",
     "workflow_blob": "d797202b9f139d060ffc2681cf26e2804e1b542a",
     "projection_blob": "6d67d4377a976cbfb0ff325095268fca245bac71",
     "run_id": 47151266956,
     "job_id": 144413077423,
+    "conclusion": "success",
+    "all_three_steps": "completed/success",
     "artifact_id": 15747252238,
-    "expected_zip_bytes": 3480186,
-    "expected_zip_sha256": "d8f8412a72dabfe817c19ee58fde6bff3ca6b4bcb32f9af649199c332bb7201b",
-    "scope": "Six original metadata members only; no application/model execution and no delivery ZIP acquisition. A later evidence update will record actual raw-member results without changing this completed owner run."
+    "actual_zip_bytes": 3480186,
+    "actual_zip_sha256": "d8f8412a72dabfe817c19ee58fde6bff3ca6b4bcb32f9af649199c332bb7201b",
+    "archive_entries": 57,
+    "primary": {
+      "git_blob": "cf76a3f151b048f1f831d2b7035e397de1da0fc7",
+      "bytes": 91088,
+      "sha256": "81a23267ebf03d346c028a440d274c7d731d408bc0095e8157c24fa6f9a15a9c"
+    },
+    "original_report": {
+      "git_blob": "d06c50ea622e1a17c5048dcb49a8c84de8955b10",
+      "bytes": 49535,
+      "sha256": "c2243a3ce98c8c596e811557c43bc0fd64aca24b089081e13403a5c3a680e3c0",
+      "primary_base64_chunks": 6,
+      "byte_reconstruction_and_sha256": "PASS"
+    },
+    "four_original_small_json_members": "Decoded unchanged UTF-8 from original_base64; original member byte count and SHA256 reverified independently before Git blob creation.",
+    "local_source_tree_manifest_binding": "PASS: source62c/root9aa/owner-localbaba; transferable coree10 remains distinct.",
+    "scope": "Read-only six selected metadata members; no application/model execution, no delivery ZIP download, no unselected member extraction."
   },
   "boundaries": {
     "counts": "Source, installed, localized and separate qualification runs overlap; do not sum as unique product scenarios.",
