@@ -4,6 +4,9 @@ Runs the unmodified portable NVDA binary with one read-only observer plugin.
 The application is the actual DesktopFrame, with a temporary synthetic library.
 After initial focus every application action uses native keyboard injection;
 application handlers, NVDA objects and speech functions are never substituted.
+Page changes are followed by ordinary NVDA text navigation: Ctrl+PageDown
+updates the focused source, then native Ctrl+Home reads its exact TextInfo.
+This probe does not require or claim automatic narration on a page change.
 Automated software input/output does not claim human listening, physical input,
 Braille, neural-model quality, or complete installed-platform acceptance.
 """
@@ -171,6 +174,8 @@ def run(args):
                   installer_sha256=sha256(installer), executable_sha256=sha256(executable),
                   observer_sha256=sha256(observer), keyboard_input="native wx.UIActionSimulator",
                   observation="NVDA pre_speechQueued and gainFocus events",
+                  page_navigation_scope="ordinary NVDA text navigation after native page selection",
+                  automatic_page_narration="NOT_RUN",
                   manual_nvda="NOT_RUN", physical_keyboard="NOT_RUN", physical_audio="NOT_RUN",
                   braille="NOT_RUN", nvda_synthesized_audio="NOT_RUN",
                   application_installation="PENDING" if args.mode == "installed" else "NOT_RUN",
@@ -317,10 +322,16 @@ def run(args):
                  lambda: modal(rd("Read book")) is not None and focus_name() == rd("Full source page or text segment"),
                  (rd("Full source page or text segment"), "Resonance fixture text", nonce),
                  native_text=(rd("Full source page or text segment"), first_source))
-        yield do("Ctrl+PageDown reads the next exact source", lambda: keys("CTRL", "PAGEDOWN"),
+        # A read-only edit can replace its text while retaining keyboard focus.
+        # Wait for the actual new control value, then use ordinary NVDA text
+        # navigation. Only its fresh speech and TextInfo qualify the new source.
+        yield do("Ctrl+PageDown opens the next exact source", lambda: keys("CTRL", "PAGEDOWN"),
+                 lambda: focus_name() == rd("Full source page or text segment")
+                         and wx.Window.FindFocus().GetValue() == second_source)
+        yield do("Native Ctrl+Home reads the next exact source through NVDA", lambda: keys("CTRL", "HOME"),
                  lambda: focus_name() == rd("Full source page or text segment")
                          and wx.Window.FindFocus().GetValue() == second_source,
-                 (rd("Full source page or text segment"), "Second exact source", nonce),
+                 ("Second exact source", nonce),
                  native_text=(rd("Full source page or text segment"), second_source))
         yield do("Where am I exposes the current source location", lambda: keys("CTRL", "SHIFT", "L"),
                  lambda: focus_name() == rd("Current source location and verification status"),
