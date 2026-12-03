@@ -60,7 +60,8 @@ def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     assert engine.calls == []
     receipt = probe.render_checked(handoff, VOICE, languages)
     assert all(receipt[key] == 'PASS' for key in ('handoff', 'cancelled_render',
-        'manual_render', 'direct_render', 'profile_identity_parity', 'source_identity_parity'))
+        'manual_render', 'direct_render', 'profile_identity_parity', 'source_identity_parity',
+        'journal_receipt_parity'))
     expected = [(VOICE, languages[0], probe.CASES[languages[0]][0]),
                 (VOICE, languages[1], probe.CASES[languages[1]][1])]
     assert engine.calls == expected * 2
@@ -232,3 +233,56 @@ def test_cancelled_studio_artifact_rejected_before_second_render(tmp_path, probe
     with pytest.raises(ValueError, match='Cancellation published output'):
         probe.render_checked(handoff, VOICE, ('uk', 'en'))
     assert len(calls) == 1 and not engine.calls
+
+
+@pytest.mark.parametrize('variant', ['exact', 'outside', 'format', 'output_name', 'run_key',
+    'input_kind', 'source', 'plan', 'duration', 'missing', 'duplicate', 'checksum'])
+def test_direct_journal_receipt_bound_to_renderer_and_reviewed_plan(tmp_path, probe, variant):
+    """The isolated oracle rejects altered receipt metadata before audio inspection."""
+    import json
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio.models import digest
+    from carr_library.audio.production import parse_script
+
+    plan = replace(parse_script(probe.script_for(VOICE, ('uk', 'en'), edited=True)),
+                   disk_budget_bytes=probe.BUDGET)
+    scope = SimpleNamespace(output_root=tmp_path / 'approved')
+    scope.output_root.mkdir()
+    folder = (tmp_path if variant == 'outside' else scope.output_root) / 'render'
+    folder.mkdir()
+    master = folder / ('wrong.mp3' if variant == 'format' else 'master.mp3')
+    master.write_bytes(b'fixture')
+    files = [{'name': master.name, 'size': 7, 'sha256': probe.sha(master)},
+             {'name': 'timeline.json', 'size': 2, 'sha256': 'a' * 64}]
+    marker = {'status': 'complete', 'output_name': master.name, 'run_key': 'b' * 64,
+              'input_kind': plan.input_kind, 'source_sha256': plan.source_sha256,
+              'plan_sha256': digest(plan.to_dict()), 'duration_seconds': 1.0, 'files': files}
+    actual = {'output': str(master), 'run_key': marker['run_key'], 'input_kind': plan.input_kind,
+              'source_sha256': plan.source_sha256, 'duration_seconds': 1.0,
+              'artifacts': [{'path': str(folder / row['name']), 'size': row['size'],
+                             'sha256': row['sha256']} for row in files]}
+    if variant == 'output_name':
+        marker['output_name'] = 'another.mp3'
+    elif variant == 'run_key':
+        actual['run_key'] = 'c' * 64
+    elif variant == 'input_kind':
+        actual['input_kind'] = 'narration'
+    elif variant == 'source':
+        marker['source_sha256'] = 'd' * 64
+    elif variant == 'plan':
+        marker['plan_sha256'] = 'e' * 64
+    elif variant == 'duration':
+        actual['duration_seconds'] = 2.0
+    elif variant == 'missing':
+        actual['artifacts'].pop()
+    elif variant == 'duplicate':
+        actual['artifacts'].append(actual['artifacts'][0].copy())
+    elif variant == 'checksum':
+        actual['artifacts'][1]['sha256'] = 'f' * 64
+    (folder / 'complete.json').write_text(json.dumps(marker), encoding='utf-8')
+    if variant == 'exact':
+        assert probe.verify_direct_receipt(actual, scope, plan) == {**marker, 'output': str(master)}
+    else:
+        with pytest.raises(ValueError, match='Direct output|Direct job'):
+            probe.verify_direct_receipt(actual, scope, plan)
