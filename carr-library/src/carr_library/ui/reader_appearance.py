@@ -225,6 +225,7 @@ class ReaderAppearance:
         if self.closed or self.active_dialog is not None:
             return
         dialog = None
+        reported = False
         try:
             self.check()
             snapshot = load_appearance(self.root)
@@ -234,6 +235,7 @@ class ReaderAppearance:
         except (OSError, ValueError, RuntimeError) as exc:
             if not self.closed and self.alive() and self.window:
                 self.report(dialog_translator(self.window, _UK)(str(exc)))
+                reported = True
         finally:
             if dialog is not None:
                 dialog.dispose()
@@ -241,7 +243,14 @@ class ReaderAppearance:
                     dialog.Destroy()
             self.active_dialog = None
         if not self.closed and self.alive() and self.window and self.text:
-            self.text.SetFocus()
+            # A native modal loop can change the library or reader owner.
+            # Liveness alone does not authorize restoring focus to old text.
+            try:
+                self.check()
+                self.text.SetFocus()
+            except (OSError, ValueError, RuntimeError) as exc:
+                if not reported and not self.closed and self.alive() and self.window:
+                    self.report(dialog_translator(self.window, _UK)(str(exc)))
 
 
 def create_appearance_dialog(binding, snapshot):
