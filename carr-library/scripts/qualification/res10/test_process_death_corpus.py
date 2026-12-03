@@ -29,6 +29,13 @@ CRASH_BEFORE = 78
 CRASH_AFTER = 79
 
 
+def observe_phase(name, **values):
+    """Report progress of the unchanged synthetic corpus without changing its work."""
+    print("RES10_CORPUS_PHASE " + json.dumps(dict(
+        phase=name, pid=os.getpid(), monotonic_seconds=round(time.monotonic(), 6),
+        **values), ensure_ascii=True, sort_keys=True), flush=True)
+
+
 def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
@@ -125,9 +132,12 @@ def run_child(app, scope, batch, phase, expected):
                                                      os.environ.get('PYTHONPATH', ''))),
            'PYTHONUTF8': '1', 'PYTHONUNBUFFERED': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
     started = time.monotonic()
+    observe_phase('child.enter', boundary=phase)
     p = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve()), '--child',
                         str(app.root), scope, batch, phase], env=env,
                        capture_output=True, encoding='utf-8', timeout=180)
+    observe_phase('child.return', boundary=phase, exit_code=p.returncode,
+                  seconds=round(time.monotonic() - started, 3))
     assert p.returncode == expected, (phase, p.returncode, p.stdout, p.stderr)
     prefix = 'CRASH_' + phase.upper() + ' '
     lines = [line for line in p.stdout.splitlines() if line.startswith(prefix)]
@@ -190,8 +200,10 @@ def verify_scope(app, scope, cols, final, authority):
 def test_process_death_mixed_corpus(tmp_path, per_format):
     valid = len(FORMATS) * per_format
     started = time.monotonic()
+    observe_phase('case.enter', per_format=per_format, unique_documents=valid)
     source = tmp_path / 'Матеріали-č'
     authority, originals = generate(source, per_format)
+    observe_phase('generate.return', unique_documents=len(authority), original_files=len(originals))
     app = LibraryApp(tmp_path / 'Бібліотеки-ľ')
     scopes = [app.create_workspace('Перша незалежна бібліотека'),
               app.create_workspace('Druhá nezávislá knižnica')]
@@ -201,10 +213,13 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
               'unique_documents': valid, 'original_files': len(originals),
               'workspaces': len(scopes), 'collections_per_workspace': 2,
               'formats': dict.fromkeys(FORMATS, per_format), 'scopes': []}
+    observe_phase('libraries.return', workspaces=len(scopes))
     identities = []
     for scope, cols in zip(scopes, collections):
         t0 = time.monotonic()
+        observe_phase('plan.enter', workspace_index=len(identities))
         plan = app.plan_import_batch(scope, [source], collections=cols)
+        observe_phase('plan.return', workspace_index=len(identities), counts=plan['counts'])
         assert plan['counts']['queued'] == valid, plan['counts']
         assert plan['counts']['duplicate'] == 4 and plan['counts']['rejected'] == 2
         batch = plan['batch_id']
@@ -245,17 +260,23 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
             nonlocal stopped
             stopped = record['counts']['complete'] >= 8
 
+        observe_phase('pause.enter', workspace_index=len(identities))
         partial = app.run_import_batch(scope, batch, cancelled=lambda: stopped, progress=progress)
+        observe_phase('pause.return', workspace_index=len(identities), counts=partial['counts'])
         assert partial['state'] == 'paused' and partial['counts']['complete'] == 8
         app = LibraryApp(app.root)
+        observe_phase('resume.enter', workspace_index=len(identities))
         final = app.run_import_batch(scope, batch)
+        observe_phase('resume.return', workspace_index=len(identities), counts=final['counts'])
         assert final['counts']['complete'] == valid
         assert final['counts']['duplicate'] == 4 and final['counts']['rejected'] == 2
         assert all(final['counts'][key] == 0 for key in ('queued', 'running', 'failed', 'quarantined'))
         assert app.run_import_batch(scope, batch)['rows'] == final['rows']
         done, = [r for r in final['rows'] if r['request_id'] == same['request_id']]
         assert done['result']['id'] == revision
+        observe_phase('verify.enter', workspace_index=len(identities))
         ids = verify_scope(app, scope, cols, final, authority)
+        observe_phase('verify.return', workspace_index=len(identities), unique_documents=valid)
         if not identities:
             assert app.browse(other) == ()
             assert app.search(other, next(iter(authority.values()))[1]) == ()
@@ -280,6 +301,7 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
         path = Path(output).with_stem(Path(output).stem + f'-{valid}')
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    observe_phase('case.return', per_format=per_format, elapsed_seconds=report['elapsed_seconds'])
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 

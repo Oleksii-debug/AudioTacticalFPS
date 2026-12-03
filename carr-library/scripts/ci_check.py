@@ -390,6 +390,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),
             ], env=env)
+            print(f'EXIT: required suite: {suite}; returncode={returncode}', flush=True)
             receipt = ET.parse(report).getroot()
             suites = [receipt] if receipt.tag == 'testsuite' else list(receipt) if receipt.tag == 'testsuites' else []
             if not suites or any(s.tag != 'testsuite' for s in suites):

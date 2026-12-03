@@ -87,6 +87,7 @@ def test_offline():
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
         self.assertIn('collected 0 items', result.stdout)
+        self.assertIn('EXIT: required suite: test_sample.py; returncode=5', result.stdout)
         self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
         self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
         self.assertNotIn('PASS:', result.stdout)
