@@ -1,0 +1,91 @@
+name: RES-13 catalog panel provider and source comparison
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-catalog-panel-provider-014b171.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  provider-observation:
+    if: github.head_ref == 'resonance/res13-catalog-panel-provider-ci-014b171'
+    runs-on: windows-2022
+    timeout-minutes: 16
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 014b1718d9b093ba5c16f485939c45602c0a712b
+      BASE_SHA: d7b436efba560b0f0e95c3454231a80452052964
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-panel-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $actual = git rev-parse HEAD:carr-library/src
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library/src"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product source differs' }
+          @($env:BASE_SHA,$env:TESTED_SHA,$actual) | Set-Content res13-panel-results/source-identity.txt
+      - name: Reproduce source and provider regressions
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $candidate = $env:TESTED_SHA
+          $file = 'src/carr_library/ui/catalog_panel.py'
+          git restore --source=$env:BASE_SHA --worktree -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          $env:TESTED_SHA = $env:BASE_SHA
+          try {
+            python -B -m pytest -q -p no:cacheprovider tests/ui/test_res13_catalog_locale.py --junitxml=res13-panel-results/baseline-source.xml 2>&1 | Tee-Object res13-panel-results/baseline-source.txt
+            if ($LASTEXITCODE -ne 1) { throw 'Baseline source did not reproduce expected failures' }
+            @'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res13-panel-results/baseline-source.xml').getroot()
+          suite = root if root.tag == 'testsuite' else root.find('testsuite')
+          failed = [case.get('name') for case in suite.findall('testcase') if case.find('failure') is not None]
+          assert (int(suite.get('tests')), int(suite.get('failures')), int(suite.get('errors')), int(suite.get('skipped'))) == (38, 12, 0, 0)
+          assert all(name.startswith(('test_catalog_native_label_precedes_control_and_relabels_in_place[','test_catalog_tab_creation_order_matches_visible_command_order[')) for name in failed), failed
+          '@ | python -B -
+            if ($LASTEXITCODE -ne 0) { throw 'Unexpected baseline source counts' }
+            python -B tests/ui/probe_catalog_panel_providers.py --output res13-panel-results/before.json 2>&1 | Tee-Object res13-panel-results/before.log
+            $before = $LASTEXITCODE
+          } finally {
+            git restore --source=$candidate --worktree -- $file
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+            $env:TESTED_SHA = $candidate
+          }
+          git diff --exit-code -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate bytes differ' }
+          python -B tests/ui/probe_catalog_panel_providers.py --output res13-panel-results/after.json 2>&1 | Tee-Object res13-panel-results/after.log
+          $after = $LASTEXITCODE
+          @("before=$before","after=$after") | Set-Content res13-panel-results/exit-codes.txt
+          if ($after -ne 0) { throw 'Candidate provider observation failed' }
+          if ($before -ne 1) { throw 'Baseline did not reproduce expected provider defect' }
+      - name: Strict new regressions and existing catalog and metadata routes
+        if: always()
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_catalog_locale.py tests/ui/probe_catalog_panel.py tests/ui/probe_workspace_shell.py tests/ui/test_res13_metadata_selection.py 2>&1 | Tee-Object res13-panel-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-catalog-panel-provider-014b171
+          path: carr-library/res13-panel-results/
+          if-no-files-found: warn
