@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "omnivoice-explicit-avx2-fma-qualification",
+  "variant": "res02-omnivoice-avx2-fma-affinity-v1",
+  "baseline_producer": "681cb9cbe8cd6f577a69ed70f2888e07efa15835",
+  "upstream": {
+    "commit": "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4",
+    "tree": "70180d528ffb2b8d2e6cdadf16faaa97dcd8eeaf"
+  },
+  "ggml": {
+    "commit": "0d403add5cb6329935290f02462e1072045aacd2",
+    "tree": "f6b4427d4d3051704e2354efcdacbbb5a2633535",
+    "path": "src/ggml-cpu/arch/x86/repack.cpp",
+    "original": {
+      "bytes": 665038,
+      "sha256": "c69735f83caf854172cac78eed2cbc022ef81c077e5f6aca55a49d3404a02331",
+      "git_blob": "af1cebad131d17118c26634faccb9a6e0c08a6f9"
+    },
+    "derived": {
+      "bytes": 665050,
+      "sha256": "971c5e716189fd945d7a2a74b3a2fa22453461606ecd97801617f633ae5b580b",
+      "git_blob": "e839b8b6144a67627e16fb7eeee027f32ed3d95c"
+    },
+    "patch": {
+      "bytes": 698,
+      "sha256": "d00f043398a013dfc0511248821c267ea0ebfa0bebd18f3655aa2d20d513a928",
+      "git_blob": "18ffef82dd4955e445619d5a7c54a3a0237f85de"
+    }
+  },
+  "capability_source": {
+    "bytes": 5034,
+    "sha256": "5ca3fab3fd42492df5ff3a23bf37f73050674cead074928a839b8576e258ca84",
+    "git_blob": "4ed4d935077841640697b7f33c14675915e932d0"
+  },
+  "enabled_options": [
+    "GGML_AVX",
+    "GGML_AVX2",
+    "GGML_FMA"
+  ],
+  "openmp": "OFF",
+  "blas": "OFF",
+  "native_tuning": "OFF",
+  "capability": "All permitted processors: CPUID AVX2/FMA/XSAVE/OSXSAVE/AVX and XCR0 XMM+YMM; before any optimized DLL load.",
+  "application_build_install": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "product_profile_admission": "NOT_GRANTED"
+}

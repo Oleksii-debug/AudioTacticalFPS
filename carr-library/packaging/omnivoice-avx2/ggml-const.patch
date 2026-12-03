@@ -1,0 +1,21 @@
+diff --git a/src/ggml-cpu/arch/x86/repack.cpp b/src/ggml-cpu/arch/x86/repack.cpp
+--- a/src/ggml-cpu/arch/x86/repack.cpp
++++ b/src/ggml-cpu/arch/x86/repack.cpp
+@@ -73,7 +73,7 @@
+ 
+     return _mm256_loadu_ps(tmp);
+ }
+-static inline __m256 __avx_repeat_f32cx8_load(ggml_fp16_t *x) {
++static inline __m256 __avx_repeat_f32cx8_load(const ggml_fp16_t *x) {
+     float tmp[8];
+ 
+     for (int i = 0; i < 4; i++) {
+@@ -83,7 +83,7 @@
+ 
+     return _mm256_loadu_ps(tmp);
+ }
+-static inline __m256 __avx_rearranged_f32cx8_load(ggml_fp16_t *x, __m128i arrangeMask) {
++static inline __m256 __avx_rearranged_f32cx8_load(const ggml_fp16_t *x, __m128i arrangeMask) {
+     uint16_t tmphalf[8];
+     float tmp[8];
+ 
