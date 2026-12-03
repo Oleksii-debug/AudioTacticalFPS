@@ -2,13 +2,16 @@
 
 This optional QA extension is not the supplied private worker or an accuracy
 acceptance benchmark. It records actual manual-UK/auto output and existing
-minimum-edit word scores, preserving the public corpus attribution.
+minimum-edit word scores, preserving the public corpus attribution. One separate
+observation reuses row zero with automatic language, VAD and previous-text
+conditioning enabled; it does not alter the six baseline word-score aggregates.
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -23,6 +26,11 @@ CORPUS_SHA256 = "6b495a04bc8c630f978f6e3ec071bd08d00958ea7bce524eec90a0b5105b104
 CORPUS_BYTES = 510536923
 PYARROW_WHEEL = "pyarrow-19.0.1-cp311-cp311-win_amd64.whl"
 NUMPY_WHEEL = "numpy-2.3.5-cp311-cp311-win_amd64.whl"
+DEFAULT_OBSERVATION_SETTINGS = {
+    "model": "small", "device": "cpu", "compute_type": "int8",
+    "cpu_threads": 2, "num_workers": 1, "language": None, "task": "transcribe",
+    "beam_size": 1, "vad_filter": True, "condition_on_previous_text": True,
+}
 
 
 def load(name, path):
@@ -109,7 +117,7 @@ def extract_cases(work, evidence):
 
 def target(args):
     report = {
-        "scope": "three public natural Ukrainian inputs, manual UK and auto compatibility observations",
+        "scope": "three public Ukrainian inputs: six baseline calls plus one separate default-settings call",
         "supplied_worker_execution": "NOT_RUN", "full_quality_acceptance": "NOT_CLAIMED",
         "status": "RUNNING", "observations": [],
     }
@@ -153,9 +161,75 @@ def target(args):
                 name = f"fleurs-uk-row-{case['row_index']:03d}-{selected}.txt"
                 (args.report.parent / name).write_text(transcript + "\n", encoding="utf-8")
         BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_six_uk_inferences")
-        report.update(status="PASS", input_count=3, inference_count=6)
+        # Reuse one existing input and the same loaded model. No second corpus or
+        # direct VAD-only inference is introduced by this observation.
+        from faster_whisper.utils import get_assets_path
+        from faster_whisper.vad import get_vad_model
+
+        case = cases[0]
+        audio = Path(case["audio"])
+        if audio.parent != args.report.parent or BASE.sha(audio) != case["audio_sha256"]:
+            raise ValueError("The selected default-settings input changed.")
+        runtime = Path(sys.executable).parent
+        vad_asset = Path(get_assets_path()) / "silero_vad_v6.onnx"
+        vad_relative = vad_asset.relative_to(runtime).as_posix()
+        vad_before = get_vad_model.cache_info()
+        if vad_before.currsize != 0:
+            raise ValueError("The VAD model was unexpectedly loaded before the VAD observation.")
+        default = {
+            "status": "ATTEMPTED", "row_index": case["row_index"], "id": case["id"],
+            "selected_language": "auto", "audio_sha256": case["audio_sha256"],
+            "reference": case["reference"], "settings": dict(DEFAULT_OBSERVATION_SETTINGS),
+            "supplied_worker_execution": "NOT_RUN",
+            "conditioning_effect_on_long_audio": "NOT_ASSESSED",
+        }
+        report["default_settings_observation"] = default
+        BASE.write_json(args.report, report)
+        started = time.monotonic()
+        generated, info = model.transcribe(str(audio), language=None, task="transcribe",
+            beam_size=1, vad_filter=True, condition_on_previous_text=True)
+        segments = [{"start": segment.start, "end": segment.end, "text": segment.text}
+                    for segment in generated]
+        transcript = " ".join(segment["text"].strip() for segment in segments).strip()
+        vad_after = get_vad_model.cache_info()
+        if (not transcript or info.vad_options is None
+                or vad_after.misses != vad_before.misses + 1 or vad_after.currsize != 1
+                or info.transcription_options.beam_size != 1
+                or info.transcription_options.condition_on_previous_text is not True
+                or not math.isfinite(info.duration)
+                or not math.isfinite(info.duration_after_vad)
+                or not 0 < info.duration_after_vad <= info.duration):
+            raise ValueError("Default-settings transcription did not complete its actual VAD path.")
+        # The cache was populated by transcribe above. Inspecting its existing
+        # session does not run the model again or replace any inference callable.
+        providers = get_vad_model().session.get_providers()
+        if providers != ["CPUExecutionProvider"]:
+            raise ValueError("The actual Silero VAD session did not use the requested CPU provider.")
+        default.update(
+            status="PASS", inference_completed=True, transcript=transcript, segments=segments,
+            detected_language=info.language, language_probability=info.language_probability,
+            duration=info.duration, duration_after_vad=info.duration_after_vad,
+            elapsed_seconds=time.monotonic() - started,
+            effective_transcription_options={
+                "beam_size": info.transcription_options.beam_size,
+                "condition_on_previous_text": info.transcription_options.condition_on_previous_text,
+            },
+            vad={"status": "PASS", "options_present": True,
+                 "new_model_cache_misses": vad_after.misses - vad_before.misses,
+                 "onnx_session_providers": providers,
+                 "model_relative_path": vad_relative, "model_sha256": BASE.sha(vad_asset)},
+        )
+        BASE.write_json(args.report, report)
+        (args.report.parent / "fleurs-uk-row-000-default-settings.txt").write_text(
+            transcript + "\n", encoding="utf-8")
+        BASE.require_bundled_native_modules(report, runtime, phase="after_default_settings_vad_inference")
+        report.update(status="PASS", input_count=3, inference_count=7,
+                      baseline_inference_count=6, default_settings_inference_count=1)
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        default = report.get("default_settings_observation", {})
+        if default.get("status") == "ATTEMPTED":
+            default.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         BASE.write_json(args.report, report)
         raise
     BASE.write_json(args.report, report)
@@ -212,8 +286,43 @@ def run(args):
                            check=True, timeout=1200)
         observed = json.loads(child_report.read_text(encoding="utf-8"))
         if (observed.get("status") != "PASS" or len(observed["observations"]) != 6
+                or observed.get("inference_count") != 7
+                or observed.get("baseline_inference_count") != 6
+                or observed.get("default_settings_inference_count") != 1
                 or observed.get("loaded_vc_or_openmp_all_bundled") is not True):
-            raise ValueError("All six bounded Ukrainian inferences must complete.")
+            raise ValueError("All six baseline calls and the separate default-settings call must complete.")
+        pairs = [(row["row_index"], row["selected_language"]) for row in observed["observations"]]
+        if pairs != [(case["row_index"], selected) for case in cases for selected in ("uk", "auto")]:
+            raise ValueError("The six baseline observations differ from the selected input/language matrix.")
+        for row in observed["observations"]:
+            case = cases[row["row_index"]]
+            if (row.get("inference_completed") is not True
+                    or any(row.get(key) != case[key] for key in ("id", "audio_sha256", "reference"))):
+                raise ValueError("A baseline observation differs from its pinned public input.")
+        default = observed.get("default_settings_observation")
+        if type(default) is not dict:
+            raise ValueError("The separate default-settings observation is missing.")
+        vad = default.get("vad", {})
+        duration, retained = default.get("duration"), default.get("duration_after_vad")
+        elapsed = default.get("elapsed_seconds")
+        if (any(type(value) not in (int, float) or not math.isfinite(value)
+                for value in (duration, retained, elapsed))
+                or not 0 < retained <= duration or elapsed <= 0):
+            raise ValueError("The default-settings observation has invalid elapsed or VAD durations.")
+        if (default.get("status") != "PASS" or default.get("inference_completed") is not True
+                or default.get("settings") != DEFAULT_OBSERVATION_SETTINGS
+                or default.get("selected_language") != "auto"
+                or any(default.get(key) != cases[0][key]
+                       for key in ("row_index", "id", "audio_sha256", "reference"))
+                or not isinstance(default.get("transcript"), str) or not default["transcript"].strip()
+                or default.get("effective_transcription_options")
+                    != {"beam_size": 1, "condition_on_previous_text": True}
+                or type(vad) is not dict or vad.get("status") != "PASS"
+                or vad.get("options_present") is not True or vad.get("new_model_cache_misses") != 1
+                or vad.get("onnx_session_providers") != ["CPUExecutionProvider"]
+                or vad.get("model_relative_path") not in before
+                or before[vad["model_relative_path"]] != vad.get("model_sha256")):
+            raise ValueError("The default-settings observation lacks its exact input, settings or bundled VAD result.")
         quality_path = ROOT / "src/carr_library/transcription_quality.py"
         quality = load("public_uk_existing_quality", quality_path)
         scored = []
@@ -233,13 +342,16 @@ def run(args):
             raise ValueError("The preserved native supplement changed during natural-speech QA.")
         if BASE.inventory(runtime) != before:
             raise ValueError("The acquired runtime changed during natural-speech QA.")
-        report.update(status="PASS", input_count=len(cases), inference_count=6,
+        report.update(status="PASS", input_count=len(cases), inference_count=7,
+                      baseline_inference_count=6, default_settings_inference_count=1,
+                      default_settings_observation={**default, "word_review": quality.review_recognized_words(
+                          default["reference"], default["transcript"])},
                       quality_scorer_sha256=BASE.sha(quality_path),
                       observations=scored, aggregate_by_selected_language=totals,
                       runtime_unchanged="PASS", native_supplement_unchanged="PASS",
                       loaded_vc_or_openmp_all_bundled=observed["loaded_vc_or_openmp_all_bundled"],
                       external_vc_or_openmp_modules=observed["external_vc_or_openmp_modules"],
-                      interpretation="Measured word errors on three selected rows; no quality threshold or full-corpus claim.")
+                      interpretation="Six baseline scores on three selected rows, plus one separate VAD/default-conditioning observation; no quality threshold, long-audio conditioning or full-corpus claim.")
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
         BASE.write_json(evidence / "fleurs-uk-quality.json", report)
