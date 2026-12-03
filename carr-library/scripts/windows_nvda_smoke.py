@@ -21,6 +21,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
 import shutil
 import subprocess
@@ -68,6 +69,32 @@ def fresh_speech(rows, after, process_id):
     return [row for row in rows if row.get("kind") == "speech_queued"
             and row.get("sequence", 0) > after and type(row.get("text")) is str
             and row.get("focus", {}).get("process_id") == process_id]
+
+
+def checkbox_speech_matches(row, checked, *, pid, name):
+    """Require actual speech and the matching owned accessible check state.
+
+    NVDA itself uses English in both application-language runs. Row selection
+    and the words 'not selected' never establish a checkbox's check mark.
+    """
+    if type(row) is not dict or row.get("kind") != "speech_queued":
+        return False
+    focus = row.get("focus")
+    if type(focus) is not dict or type(row.get("text")) is not str:
+        return False
+    states = focus.get("states")
+    if (type(checked) is not bool or type(states) is not list
+            or any(type(state) is not str for state in states)
+            or type(focus.get("process_id")) is not int
+            or focus["process_id"] != pid or focus.get("name") != name
+            or focus.get("role") != "CHECKBOX"
+            or ("CHECKED" in states) is not checked):
+        return False
+    spoken = " ".join(row["text"].casefold().split())
+    if not checked:
+        return re.search(r"\bnot checked\b", spoken) is not None
+    return (re.search(r"\bchecked\b", spoken) is not None
+            and re.search(r"\b(?:not checked|unchecked)\b", spoken) is None)
 
 
 def native_text_matches(actual, expected):
@@ -135,7 +162,8 @@ def module_identities(mode):
     required = ("carr_library.application", "carr_library.ui.desktop_app",
                 "carr_library.ui.reading_desk", "carr_library.ui.reading_shortcuts",
                 "carr_library.reader.reading_desk", "carr_library.reader.reading_state",
-                "carr_library.ui.federated_search", "carr_library.ui.search_labels")
+                "carr_library.ui.federated_search", "carr_library.ui.search_labels",
+                "carr_library.ui.checklist_accessibility")
     if any(name not in imported for name in required):
         raise ValueError("A required production reader or search module did not execute.")
     return imported
@@ -260,7 +288,8 @@ def run(args):
         codes = {"CTRL": wx.WXK_CONTROL, "SHIFT": wx.WXK_SHIFT,
                  "ALT": wx.WXK_ALT, "TAB": wx.WXK_TAB, "ENTER": wx.WXK_RETURN,
                  "ESC": wx.WXK_ESCAPE, "F1": wx.WXK_F1, "HOME": wx.WXK_HOME,
-                 "PAGEUP": wx.WXK_PAGEUP, "PAGEDOWN": wx.WXK_PAGEDOWN}
+                 "PAGEUP": wx.WXK_PAGEUP, "PAGEDOWN": wx.WXK_PAGEDOWN,
+                 "SPACE": wx.WXK_SPACE}
         values = [codes[part] if part in codes else ord(part) for part in parts]
         pressed = []
         try:
@@ -396,6 +425,39 @@ def run(args):
 
         yield search_field("NVDA names the actual Search Center query",
                            lambda: keys("CTRL", "ALT", "F"), query_name, (center_title,))
+        libraries_name = caption("Libraries to search (Space selects)")
+
+        def libraries_control():
+            window = modal(center_title)
+            if window is None:
+                return None
+            return next((child for child in window.GetChildren()
+                         if isinstance(child, wx.CheckListBox)
+                         and child.GetName() == libraries_name), None)
+
+        def library_checkbox(label, action, checked):
+            def observed():
+                control = libraries_control()
+                if (control is None or focus_name() != libraries_name
+                        or control.GetCount() < 1 or control.GetSelection() != 0
+                        or bool(control.IsChecked(0)) is not checked):
+                    return False
+                return any(checkbox_speech_matches(
+                    row, checked, pid=os.getpid(), name=control.GetString(0))
+                    for row in fresh_speech(all_rows(), step["start"], os.getpid()))
+
+            step = wait(label, observed)
+            action()
+            return step
+
+        yield library_checkbox("NVDA identifies the initially checked source library",
+                               lambda: (keys("SHIFT", "TAB"), keys("HOME")), True)
+        yield library_checkbox("Native Space unchecks the source and NVDA announces not checked",
+                               lambda: keys("SPACE"), False)
+        yield library_checkbox("Native Space rechecks the source and NVDA announces checked",
+                               lambda: keys("SPACE"), True)
+        yield search_field("Tab restores the spoken query after checking the source",
+                           lambda: keys("TAB"), query_name)
         sibling_fields = ("Retrieval method", "Result presentation",
                           "Maximum results per library", "Author contains", "Title contains",
                           "Language code (exact)", "Edition (exact)")

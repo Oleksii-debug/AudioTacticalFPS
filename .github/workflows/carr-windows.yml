@@ -753,6 +753,7 @@ jobs:
             'tests/search/test_federated.py',
             'tests/search/test_federated_independent.py',
             'tests/ui/test_federated_search.py',
+            'tests/ui/test_checklist_accessibility.py',
             'tests/search/test_federated_epub.py',
             'tests/storage/test_saved_query_v4_upgrade.py',
             'tests/e2e/test_research_workflow_roundtrip.py',
@@ -1343,6 +1344,7 @@ jobs:
                             'tests/ui/test_res13_desktop_search_locale.py',
                             'tests/ui/test_nvda_observation_contract.py',
                             'tests/ui/test_federated_search.py',
+                            'tests/ui/test_checklist_accessibility.py',
                             'tests/ui/test_desktop_handlers.py',
                             'tests/audio/test_ffmpeg_resources.py',
                             'tests/audio/test_res12_chunk_admission.py',
@@ -1817,6 +1819,7 @@ jobs:
             tests/ui/test_res13_desktop_search_locale.py \
             tests/ui/test_nvda_observation_contract.py \
             tests/ui/test_federated_search.py \
+            tests/ui/test_checklist_accessibility.py \
             tests/audio/test_ffmpeg_resources.py \
             tests/audio/test_res12_chunk_admission.py \
             tests/assistant/test_artifact_retained_reader.py \
@@ -2527,7 +2530,7 @@ jobs:
               observed = verifier._decode_metadata(observed_raw)
               speech = target.builder.maintenance.read(
                   standard_report / ('nvda-installed-' + language) / 'nvda-observations.jsonl', 8 * 1024 * 1024)
-              require(observation.get('status') == 'PASS' and observation.get('checks') == 32
+              require(observation.get('status') == 'PASS' and observation.get('checks') == 36
                       and hashlib.sha256(observed_raw).hexdigest() == observation.get('result_sha256')
                       and hashlib.sha256(speech).hexdigest() == observation.get('observations_sha256')
                           == observed.get('observations_sha256')
@@ -2536,7 +2539,7 @@ jobs:
                       and observed.get('application_installation') == 'EXECUTED'
                       and observed.get('nvda_automated_speech_and_focus') == 'PASS'
                       and observed.get('errors') == []
-                      and len(observed.get('checks', [])) == 32
+                      and len(observed.get('checks', [])) == 36
                       and all(row.get('result') == 'PASS' for row in observed['checks']),
                       'Retained standard-install NVDA observations changed or are incomplete.')
           # This function rechecks every sealed payload file, compiler receipt,

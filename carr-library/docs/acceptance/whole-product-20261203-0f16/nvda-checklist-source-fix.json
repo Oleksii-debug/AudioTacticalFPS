@@ -1,0 +1,109 @@
+{
+  "schema": "resonance-nvda-checklist-source-fix/1",
+  "date": "2026-12-03",
+  "parent_commit": "1b675d177b7af9be433296a466a21980362d6371",
+  "parent_tree": "476eddb4d54e2cb52ecb860938ad818fee4f9909",
+  "requirement": "Native Windows/NVDA operation of source-library checkboxes, retaining library identities and keyboard navigation.",
+  "observed_failure": {
+    "run_id": 47036943567,
+    "job_id": 144015411754,
+    "source_commit": "715af90a68ed2096db75932fcb9041850b4eebf0",
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "result": "FAIL",
+    "reason": "Native IsChecked changed, but the stock wxMSW owner-drawn listbox exposed LISTITEM and selection states; NVDA never announced the unchecked check state.",
+    "outcome_blob": "ba4b017e2e1c28312d8f36f18f374fddb939e236",
+    "original_log_blob": "34e7a9d8517b0e9dca653c44ac45b582ff3a441f"
+  },
+  "completed": [
+    {
+      "status": "DONE",
+      "scope": "Implement and independently review a Windows-only MSAA simple-child adapter using the actual item name, IsChecked, focus and selection, and native state-change notification.",
+      "evidence_blobs": [
+        "25c37dd4eb1fe766f58e146d0195b8c5ebd368bc",
+        "949d997eca27d23756827c8d5986dcaca0859b5b"
+      ]
+    },
+    {
+      "status": "DONE",
+      "scope": "Extend the existing canonical real-NVDA probe by four native keyboard cases and update strict installed-artifact counts from 32 to 36, preserving all previous scenarios and the unchanged read-only observer.",
+      "evidence_blobs": [
+        "4eb591c36ca32f9ac16553203a070fb96a8eff81",
+        "3a45bcc173e0de5bcd3e57fb318f024ed2089db9"
+      ]
+    }
+  ],
+  "source_changes": [
+    {
+      "path": "carr-library/scripts/windows_nvda_smoke.py",
+      "blob": "c8156988326297db97941ac4aa215c72581c49d5"
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_observation_contract.py",
+      "blob": "2b2914c9987aee24f0a635d5abd50bc04a5437a0"
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "blob": "da251b082390564d3277e0d6a1be8442eb084642"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob": "8252c9e4eeb64913b698a36ed3c249cbefb98f9a"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/checklist_accessibility.py",
+      "blob": "431774c796c30bf24190a6a8cfe5c9239c810adb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "blob": "71e65c4c2d7a39ef5856c862f8fc460f116b1fc2"
+    },
+    {
+      "path": "carr-library/tests/ui/test_checklist_accessibility.py",
+      "blob": "e2506c8c0b38e7947c9b98b1f8825456c3ba2da0"
+    }
+  ],
+  "contracts": {
+    "product_cases": 17,
+    "observation_cases": 15,
+    "previous_observation_cases_retained": 8,
+    "new_observation_cases": 7,
+    "native_scenarios_per_language": 36,
+    "previous_native_scenarios_retained": 32,
+    "expected_application_languages": [
+      "en",
+      "uk"
+    ],
+    "canonical_nvda_version": "2026.3.1",
+    "canonical_nvda_upstream": "08788e99cd9db570966063b549d2cd1f7496493a",
+    "observer_blob_unchanged": "ba7336a75e1a88cff611c73cdcdc5f6600848e67"
+  },
+  "verification": {
+    "source_review": "PASS",
+    "source_reverse_diffs": "PASS",
+    "new_python_compile": "NOT_RUN",
+    "new_unit_execution": "NOT_RUN",
+    "new_native_nvda": "NOT_RUN",
+    "new_installed_artifact": "NOT_RUN",
+    "reason": "Execution environment unavailable; exact new source must complete its own CI and installed qualification."
+  },
+  "preserved": [
+    "Native Space, focus and selection behavior",
+    "Stable library identifiers and controller invalidation",
+    "All previous canonical NVDA scenarios",
+    "Full source/installed/Linux suite entries",
+    "55 pinned base dependencies plus derived 56-component runtime SBOM",
+    "SOURCE_DATE_EPOCH=0 in both CORE producers",
+    "Standard EXE installation, repair, uninstall and data-preservation gates"
+  ],
+  "whole_product_status": "IN_PROGRESS",
+  "not_established": [
+    "Manual NVDA, physical input/audio and Braille",
+    "All 18 platform requirements or all 135 language capabilities",
+    "Private installed ASR/OpenVoice qualification",
+    "Professional model quality",
+    "Publisher Authenticode signing"
+  ]
+}

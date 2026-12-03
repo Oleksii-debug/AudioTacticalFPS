@@ -101,6 +101,78 @@ class SpeechAndTextInfoTests(unittest.TestCase):
         self.assertFalse(probe.native_text_matches(expected + ' ', expected))
 
 
+class CheckboxSpeechTests(unittest.TestCase):
+    def setUp(self):
+        self.name = "NVDA keyboard acceptance"
+        self.row = dict(kind="speech_queued", text=self.name + " check box checked",
+                        focus=dict(process_id=17, name=self.name, role="CHECKBOX",
+                                   states=["CHECKED", "FOCUSABLE", "FOCUSED", "SELECTED"]))
+
+    def matches(self, row, checked):
+        return probe.checkbox_speech_matches(row, checked, pid=17, name=self.name)
+
+    def test_real_role_state_and_positive_speech_are_required_together(self):
+        self.assertTrue(self.matches(self.row, True))
+        row = deepcopy(self.row)
+        row["text"] = "  CHECKED\t"
+        self.assertTrue(self.matches(row, True))
+        row["text"] = self.name + " check box"
+        self.assertFalse(self.matches(row, True))
+
+    def test_unchecked_speech_qualifies_while_row_remains_selected(self):
+        row = deepcopy(self.row)
+        row["focus"]["states"].remove("CHECKED")
+        row["text"] = "not\nchecked"
+        self.assertTrue(self.matches(row, False))
+        self.assertFalse(self.matches(row, True))
+        row["focus"]["states"].remove("SELECTED")
+        self.assertTrue(self.matches(row, False))
+
+    def test_selection_words_and_listitem_role_never_establish_check_state(self):
+        row = deepcopy(self.row)
+        row["focus"]["states"].remove("CHECKED")
+        for role, text in (("LISTITEM", "not selected"), ("LISTITEM", "not checked"),
+                           ("CHECKBOX", "not selected"), ("CHECKBOX", self.name)):
+            with self.subTest(role=role, text=text):
+                row["focus"]["role"], row["text"] = role, text
+                self.assertFalse(self.matches(row, False))
+
+    def test_negative_speech_cannot_pass_as_the_substring_checked(self):
+        for text in ("not checked", "unchecked", "checked not checked",
+                     "checked unchecked", "prechecked"):
+            with self.subTest(text=text):
+                self.assertFalse(self.matches({**self.row, "text": text}, True))
+
+    def test_speech_and_native_state_cannot_contradict_each_other(self):
+        row = deepcopy(self.row)
+        row["text"] = "not checked"
+        self.assertFalse(self.matches(row, False))
+        row["focus"]["states"].remove("CHECKED")
+        row["text"] = "checked"
+        self.assertFalse(self.matches(row, True))
+        self.assertFalse(self.matches(row, False))
+
+    def test_other_process_name_role_or_event_does_not_qualify(self):
+        for field, value in (("process_id", 18), ("process_id", True),
+                             ("name", "Other library"), ("role", "LISTITEM")):
+            with self.subTest(field=field):
+                row = deepcopy(self.row)
+                row["focus"][field] = value
+                self.assertFalse(self.matches(row, True))
+        self.assertFalse(self.matches({**self.row, "kind": "focus"}, True))
+
+    def test_missing_or_malformed_observations_fail_closed(self):
+        for row in (None, [], {}, {**self.row, "focus": None},
+                    {**self.row, "text": ["checked"]}):
+            with self.subTest(row=row):
+                self.assertFalse(self.matches(row, True))
+        for states in (None, "CHECKED", ["CHECKED", None]):
+            with self.subTest(states=states):
+                row = deepcopy(self.row)
+                row["focus"]["states"] = states
+                self.assertFalse(self.matches(row, True))
+
+
 class StartupIdentityTests(unittest.TestCase):
     def test_actual_identity_and_isolated_paths_are_required(self):
         with TemporaryDirectory() as temporary:

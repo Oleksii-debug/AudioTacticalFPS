@@ -276,8 +276,8 @@ def qualify_installed_nvda(python, app_root, source, report, record, *,
                 or result.get('installer_sha256') != sha(nvda_installer)
                 or result.get('observer_sha256') != sha(source / 'scripts/nvda_observer.py')
                 or result.get('errors') != []
-                or len(checks) != 32
-                or len({row.get('name') for row in checks}) != 32
+                or len(checks) != 36
+                or len({row.get('name') for row in checks}) != 36
                 or any(row.get('result') != 'PASS' for row in checks)
                 or not result.get('foreground_input_checks')
                 or not modules
