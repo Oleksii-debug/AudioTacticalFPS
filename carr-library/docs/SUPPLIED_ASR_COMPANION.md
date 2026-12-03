@@ -85,7 +85,7 @@ python -B packaging/build_supplied_asr_companion.py --worker "<private-input>/wo
 
 Build-tool installation is a separate provisioning step. Companion assembly reads only local inputs and does not execute the downloaded Windows binaries or the supplied private worker.
 
-The builder uses the existing lock/wheel validators and [PyPA installer](https://installer.pypa.io/en/stable/) for wheel installation. An explicit Windows scheme and `win-amd64` launchers prevent host POSIX entrypoints from entering a Windows companion. Launcher interpreter references use the bundled launcher's relative-path convention. Host bytecode is not generated. The extracted runtime's bootstrap site-packages and Scripts directories are replaced inside the owned stage by the exact locked inference closure.
+The builder uses the existing lock/wheel validators and [PyPA installer](https://installer.pypa.io/en/stable/) for wheel installation. An explicit Windows scheme and `win-amd64` launchers prevent host POSIX entrypoints from entering a Windows companion. Launcher interpreter references use the bundled launcher's relative-path convention. The generated launcher's embedded ZIP metadata uses a fixed date and Windows platform tag before its bytes enter the installed `RECORD`; PyPA's executable stub, relative interpreter reference and generated code are preserved. Wheel-supplied executables are not rewritten. This makes complete rebuilds independent of launcher-generation time and the build host's ZIP platform metadata. Host bytecode is not generated. The extracted runtime's bootstrap site-packages and Scripts directories are replaced inside the owned stage by the exact locked inference closure.
 
 The published directory contains:
 

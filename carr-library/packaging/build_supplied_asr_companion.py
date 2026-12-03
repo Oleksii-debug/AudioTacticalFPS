@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import importlib.util
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
@@ -17,7 +18,7 @@ import stat
 import sys
 import tarfile
 import tempfile
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -199,13 +200,48 @@ def _extract_python(archive_path, destination):
     return runtime
 
 
+def _stable_launcher(data):
+    """Keep PyPA's Windows launcher/code; remove generated ZIP clock metadata."""
+    if not data.startswith(b"MZ"):
+        raise ValueError("The pinned installer did not generate a Windows launcher.")
+    with ZipFile(BytesIO(data)) as archive:
+        members = archive.infolist()
+        if len(members) != 1 or members[0].filename != "__main__.py":
+            raise ValueError("The pinned Windows launcher's generated ZIP layout changed.")
+        prefix = data[:members[0].header_offset]
+        code = archive.read(members[0])
+    # Generate the ZIP separately, retaining the original PE/shebang prefix and
+    # concatenated-ZIP offsets. This touches no wheel-supplied executable.
+    frozen = BytesIO()
+    info = ZipInfo("__main__.py", date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 0
+    info.external_attr = 0o600 << 16
+    with ZipFile(frozen, "w") as archive:
+        archive.writestr(info, code)
+    return prefix + frozen.getvalue()
+
+
 def _install_wheels(selected, runtime):
     """Use PyPA's installer with an explicit Windows scheme, on either host OS."""
     if importlib.metadata.version("installer") != INSTALLER_VERSION:
         raise ValueError("Use pinned build dependency installer==" + INSTALLER_VERSION)
     from installer import install
     from installer.destinations import SchemeDictionaryDestination
+    from installer.scripts import Script
     from installer.sources import WheelFile
+
+    class StableWindowsDestination(SchemeDictionaryDestination):
+        def write_script(self, name, module, attr, section):
+            script_name, data = Script(name, module, attr, section).generate(
+                self.interpreter, self.script_kind)
+            # Normalize before write_to_fs hashes bytes for installed RECORD.
+            # The pinned base destination's permission behavior is preserved.
+            with BytesIO(_stable_launcher(data)) as stream:
+                entry = self.write_to_fs("scripts", script_name, stream, is_executable=True)
+            path = Path(self._path_with_destdir("scripts", script_name))
+            mode = path.stat().st_mode
+            path.chmod(mode | ((mode & 0o444) >> 2))
+            return entry
 
     # Only the owned, freshly extracted tree is changed. Stock bootstrap pip
     # and setuptools are replaced by the exact locked inference closure.
@@ -217,7 +253,7 @@ def _install_wheels(selected, runtime):
         shutil.rmtree(scripts)
     scheme = {"purelib": str(site), "platlib": str(site), "scripts": str(scripts),
               "headers": str(runtime / "Include"), "data": str(runtime)}
-    destination = SchemeDictionaryDestination(scheme,
+    destination = StableWindowsDestination(scheme,
         interpreter=r"<launcher_dir>\..\python.exe", script_kind="win-amd64",
         bytecode_optimization_levels=())
     for path, _version, _metadata in (value for _name, value in sorted(selected.items())):

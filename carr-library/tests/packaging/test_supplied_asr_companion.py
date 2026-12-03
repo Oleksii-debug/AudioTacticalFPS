@@ -386,6 +386,34 @@ def test_changed_python_host_dll_is_rejected_without_replacement(assembly, monke
     assert not assembly.args["output"].exists()
 
 
+def test_complete_rebuild_survives_launcher_clock_changes(assembly, monkeypatch, tmp_path):
+    import zipfile
+
+    monkeypatch.setattr(zipfile.time, "localtime", lambda *args: (2020, 1, 1, 0, 0, 0, 2, 1, -1))
+    first = assembly.module.build(**assembly.args)
+    output = assembly.args["output"]
+    first_inventory = json.loads((output / "runtime-manifest.json").read_text())["files"]
+    launcher = output / "runtime/Scripts/companion-probe.exe"
+    with ZipFile(launcher) as archive:
+        info = archive.getinfo("__main__.py")
+        assert info.date_time == (1980, 1, 1, 0, 0, 0)
+        assert info.create_system == 0
+        assert b"faster_whisper" in archive.read(info)
+    record = output / "runtime/Lib/site-packages/faster_whisper-1.2.1.dist-info/RECORD"
+    with record.open(newline="", encoding="utf-8") as stream:
+        rows = [row for row in csv.reader(stream) if row[0].endswith("/companion-probe.exe")]
+    checksum = base64.urlsafe_b64encode(hashlib.sha256(launcher.read_bytes()).digest()).rstrip(b"=").decode()
+    assert len(rows) == 1
+    assert rows[0][1:] == ["sha256=" + checksum, str(launcher.stat().st_size)]
+
+    monkeypatch.setattr(zipfile.time, "localtime", lambda *args: (2026, 12, 3, 1, 30, 0, 3, 337, -1))
+    assembly.args["output"] = tmp_path / "different-clock-output"
+    second = assembly.module.build(**assembly.args)
+    second_inventory = json.loads((assembly.args["output"] / "runtime-manifest.json").read_text())["files"]
+    assert second_inventory == first_inventory
+    assert second["manifest_sha256"] == first["manifest_sha256"]
+
+
 def test_public_probe_preserves_os_rows_and_accepts_bundled_prerequisites(monkeypatch, tmp_path):
     probe = load("public_probe_native_closure_test", ROOT / "scripts/public_windows_asr_probe.py")
     rows = []
