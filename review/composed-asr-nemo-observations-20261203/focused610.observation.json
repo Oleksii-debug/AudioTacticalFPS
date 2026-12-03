@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "source": "8928ddb6da7a60a1857d07e91c413e7075d6773e",
+  "control": "610f7e770f3e012f3c48fc63ddf8b7b3eb34649c",
+  "run": 47184183728,
+  "job": 144531434272,
+  "status": "PASS",
+  "scope": "FIVE_COMPLETE_OBSERVED_FAILURE_MODULES_ONLY",
+  "original": {
+    "bytes": 177159,
+    "sha256": "acecf5cb2f4e2d125263b78db99f2623fd3359ff9a1a8b26a52860ecc88c31e0"
+  },
+  "verdicts": [
+    {
+      "module": "tests/operations/test_res12_reusable_lock_slots.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 19.67
+    },
+    {
+      "module": "tests/extract/test_res10_preset_snapshot.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.92
+    },
+    {
+      "module": "tests/research/test_academic_library.py",
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 10.3
+    },
+    {
+      "module": "tests/packaging/test_ci_check.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 56.27
+    },
+    {
+      "module": "scripts/qualification/res10/test_process_death_corpus.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 432.94
+    }
+  ],
+  "passed": 186,
+  "failed": 0,
+  "skipped": 0,
+  "artifact_metadata": {
+    "artifacts": [
+      {
+        "id": 15763289836,
+        "name": "windows-corpus-observation-610f7e770f3e012f3c48fc63ddf8b7b3eb34649c-1",
+        "size_in_bytes": 17701,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15763289836",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15763289836/zip",
+        "expired": false,
+        "created_at": "2026-12-03T19:31:36Z",
+        "expires_at": "2026-12-17T19:31:35Z",
+        "updated_at": "2026-12-03T19:31:36Z",
+        "digest": "sha256:8cb6e503ee3a33d2d5c8087f2ae6f2f195e931c1e83221e4bbbc6e86e70fa7bb",
+        "workflow_run": {
+          "id": 47184183728,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res11-windows-corpus-observation-20261203",
+          "head_sha": "610f7e770f3e012f3c48fc63ddf8b7b3eb34649c"
+        }
+      }
+    ]
+  },
+  "interpretation": "Both corrected Windows fixtures, academic fixture, complete CI harness and unchanged real two-case process-death corpus passed. The corpus completed431.89s within its unchanged600s bound. No earlier native crash cause is established and no full current-product qualification is inferred."
+}

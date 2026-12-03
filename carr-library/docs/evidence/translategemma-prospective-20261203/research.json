@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "status": "PROSPECTIVE_SOURCE_PLAN_NOT_MODEL_QUALIFICATION",
+  "observed_utc": "2026-12-03",
+  "authorization": {
+    "public_fixed_model_download": "AUTHORIZED_BY_ROOT_WITHIN_EXISTING_USER_PUBLIC_MODEL_SCOPE",
+    "login": "NOT_USED",
+    "gated_official_download": "NOT_USED",
+    "account_terms_click": "NOT_USED",
+    "model_execution": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "ref_mutation": "NONE"
+  },
+  "decision": "Prepare a distinct translation-only 12B Q6_K diagnostic using the existing fixed b6000 native completion server. Preserve the full known 80 and freeze a fresh balanced 16 before inference. The 4B Q8_0 asset is an explicit separately qualified resource alternative, never automatic fallback.",
+  "candidates": [
+    {
+      "role": "primary",
+      "publisher": "bullerwins",
+      "repository": "bullerwins/translategemma-12b-it-GGUF",
+      "revision": "d7d1d8cc4ff53d4bc883ef33eae3894f07833b63",
+      "weight_upload_commit": "3281d991f2af15f96cdd65facafc0c8ba92e63f1",
+      "file": "translategemma-12b-it-Q6_K.gguf",
+      "bytes": 9660826944,
+      "sha256": "bb867330f19324e4c82bef96ace5ce4bdcddd1ff1c49060828e74e453f97f954",
+      "base_model": "google/translategemma-12b-it",
+      "base_model_exact_revision": "NOT_OBSERVED",
+      "quantization_recipe": "NOT_PUBLISHED_IN_INSPECTED_CARD",
+      "pointer_observation": "main raw pointer and immutable upload/file-history identity observed; pinned raw endpoint could not be retrieved by web tool",
+      "url": "https://huggingface.co/bullerwins/translategemma-12b-it-GGUF/resolve/d7d1d8cc4ff53d4bc883ef33eae3894f07833b63/translategemma-12b-it-Q6_K.gguf"
+    },
+    {
+      "role": "separate_explicit_resource_alternative",
+      "publisher": "bullerwins",
+      "repository": "bullerwins/translategemma-4b-it-GGUF",
+      "revision": "7c938465a870d8624bcfa98a8e4a3510053c19a8",
+      "weight_upload_commit": "4faf4721252dda2078972d8f633209bbb5c67ce0",
+      "file": "translategemma-4b-it-Q8_0.gguf",
+      "bytes": 4130417472,
+      "sha256": "75e70fb909803e68e5e0eaa22ee95881fc5fa4e55d8dfd6712b39e4983379345",
+      "base_model": "google/translategemma-4b-it",
+      "base_model_exact_revision": "NOT_OBSERVED",
+      "pointer_observation": "full immutable raw pointer observed",
+      "url": "https://huggingface.co/bullerwins/translategemma-4b-it-GGUF/resolve/7c938465a870d8624bcfa98a8e4a3510053c19a8/translategemma-4b-it-Q8_0.gguf"
+    }
+  ],
+  "publisher_contract": {
+    "sources": [
+      "https://huggingface.co/google/translategemma-12b-it",
+      "https://arxiv.org/pdf/2601.09012v3",
+      "https://blog.google/innovation-and-ai/technology/developers-tools/translategemma/",
+      "https://github.com/google-gemini/gemma-cookbook/blob/461e9f6fd44015171ca0efdbbfe7979427da8ea3/Research/%5BTranslateGemma%5DExample.ipynb"
+    ],
+    "official_cookbook_blob": "246f0f8039721d5ac0949b6ac4370b97710e3c8e",
+    "model_family": "Gemma 3, translation-specialized",
+    "roles": [
+      "user",
+      "assistant"
+    ],
+    "user_content": "exactly one text object with source_lang_code, target_lang_code and source text only",
+    "context_tokens_documented": 2048,
+    "recommended_prompt": "Exact generic publisher Figure3; no case references, glossary hints or output-dependent edits",
+    "decoding": "Google direct initialization and official cookbook explicitly use do_sample=False; prospective native route is greedy with neutral repetition/presence/frequency settings",
+    "ukrainian_evidence": "Paper AppendixC Table6 lists Ukrainian(uk) from English; it is absent from the table of English pairs in both directions. This does not establish UK→EN quality.",
+    "official_jinja_body": "GATED_NOT_RETRIEVED; public research Figure3 plus pinned native Gemma turn structure form the prospective prompt. Embedded GGUF template must be observed and checked before inference.",
+    "quality": "NO_LOCAL_OUTPUTS_YET"
+  },
+  "license": {
+    "identifier": "gemma",
+    "terms_url": "https://ai.google.dev/gemma/terms",
+    "observed_redirect": "https://gemma.ai/resources/terms/",
+    "observed_terms_date": "2026-04-01",
+    "scope": "Gemma terms apply to derivatives regardless of source. Public community download does not make the model Apache licensed or erase conditions.",
+    "distribution": "Retain terms/use-restriction notice and modification/provenance notices; do not claim Google endorsement.",
+    "publisher_attribution": "Community quantization attributed to Google base, not an official Google GGUF or independently reproduced conversion."
+  },
+  "runtime": {
+    "release": "b6000",
+    "source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "archive_bytes": 14374025,
+    "archive_sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d",
+    "server_bytes": 5690880,
+    "server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+    "member_count": 36,
+    "source_inventory": [
+      {
+        "path": "src/llama-model.cpp",
+        "blob": "71f89e19072ded81e794f7c781ec0f077719475e"
+      },
+      {
+        "path": "src/llama-arch.cpp",
+        "blob": "062a99776781f6146783b4670fe14df9ebde32d0"
+      },
+      {
+        "path": "src/llama-vocab.cpp",
+        "blob": "e8bae645088dded8d15be3b0b58ecafec53c8c19"
+      },
+      {
+        "path": "src/llama-chat.cpp",
+        "blob": "d34bb26878c2a971cc978cc08592974ad14b4586"
+      },
+      {
+        "path": "common/chat.cpp",
+        "blob": "114dbfccdbfe78904325f75eeaceb83ef697ccf9"
+      },
+      {
+        "path": "common/arg.cpp",
+        "blob": "060053595dbfd6dfda71e32e1c8eb3c41fe65ee8"
+      },
+      {
+        "path": "common/common.h",
+        "blob": "00f42694eafa8ceba8d5f923767a1d8271b6f0b5"
+      },
+      {
+        "path": "tools/server/server.cpp",
+        "blob": "022b5d0b310340044bfa3e3233d7700cfa83246f"
+      },
+      {
+        "path": "tools/server/utils.hpp",
+        "blob": "f3dfc8225da4dfb8651121b6d813c735c84e7dcf"
+      },
+      {
+        "path": "convert_hf_to_gguf.py",
+        "blob": "2c51b6c42d4c595f779ad22140abd73526af7956"
+      }
+    ],
+    "compatibility": "Source supports gemma3 architecture, 34-layer4B and48-layer12B, SPM and native /completion. Actual artifact metadata/load/tokenization remain NOT_RUN.",
+    "mandatory_preflight": [
+      "Authenticate full model/runtime bytes and retain input readers through child-family settlement",
+      "Observe exact GGUF architecture/dimensions/tokenizer/template as inert bounded metadata",
+      "Use explicit supported --chat-template gemma for unused server chat initialization; native completion carries full publisher prompt",
+      "Confirm /tokenize(add_special=true,parse_special=true) produces exactly one BOS and the exact Gemma user/end/model token sequence",
+      "No literal second BOS; native b6000 completion adds special tokens itself",
+      "Enforce documented2048 total context, no context-shift truncation, finite output/deadline/memory/disk budgets",
+      "Refuse malformed, truncated, wrong-model, unowned-service, prompt-echo or control-token output"
+    ]
+  },
+  "qualification": {
+    "base_source": "a47715fdd645d960645a41a028cae1768c399e30",
+    "known_cases": 80,
+    "fresh_holdout": 16,
+    "directions": "unchanged40+40 known; proposed8+8 fresh",
+    "fresh_holdout_status": "TO_FREEZE_BEFORE_FIRST_INFERENCE",
+    "model_request_references": "FORBIDDEN",
+    "prompt_after_output_tuning": "FORBIDDEN",
+    "source_gate": "complete meaningful portable and real-loopback modules, strict before weights",
+    "receipt": "all original request/response bytes, orderedIDs, SHA256, timings, native generation settings, exact source/runtime/model identity, exports and positive owned settlement",
+    "linguistic_gate": "Independent review of every output with unchanged meaning/language/number/identifier/omission criteria; runtime PASS is separate",
+    "installed_profile": "NOT_ACTIVATED",
+    "workflow": "TO_PREPARE_UNREFERENCED_FOR_ROOT_REVIEW"
+  }
+}

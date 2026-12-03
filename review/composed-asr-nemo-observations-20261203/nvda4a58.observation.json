@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "source": "4a58ab651fa4231cac755df37c0d716364789f51",
+  "run": 47189461469,
+  "job": 144550578382,
+  "status": "FAIL",
+  "original": {
+    "bytes": 180355,
+    "sha256": "3c210c8de84114decc6cfb0fea96103770ad25e38e40f991f47288f32192defe"
+  },
+  "source_contracts": {
+    "modules": 9,
+    "tests": 190,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "original_emitted_summary": {
+    "status": "FAIL",
+    "source_commit": "4a58ab651fa4231cac755df37c0d716364789f51",
+    "diagnostic": "SIMULTANEOUS_OWNED_RENDER_AND_CAPTURE",
+    "product_nvda_acceptance": "NOT_RUN",
+    "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC",
+    "owned_nvda_pid": 5076,
+    "queued_speech": {
+      "sequence": 4,
+      "kind": "speech",
+      "monotonic_ns": 630754363700,
+      "nvda_pid": 5076,
+      "target_pid": 3668,
+      "focus": {
+        "process_id": 3668,
+        "hwnd": 197004,
+        "name": "Paired audio diagnostic source",
+        "value": "Paired audio diagnostic iris lake amber willow birch garden fern iris.",
+        "text_info": "Paired audio diagnostic iris lake amber willow birch garden fern iris.",
+        "role": "EDITABLETEXT",
+        "states": [
+          "FOCUSABLE",
+          "FOCUSED",
+          "MULTILINE",
+          "READONLY"
+        ]
+      },
+      "text": [
+        "Paired audio diagnostic source  ",
+        "edit  ",
+        "read only  ",
+        "multi line  ",
+        "Paired audio diagnostic iris lake amber willow birch garden fern iris.  "
+      ],
+      "command_types": [
+        "LangChangeCommand",
+        "FocusLossCancellableSpeechCommand"
+      ]
+    },
+    "nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 5076,
+      "forced_termination": false,
+      "window_handle": 393406,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    },
+    "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 624, in _capture_session\n    with backend:\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 408, in __enter__\n    self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 193, in _call\n    require(code in allowed, operation + \" failed: HRESULT 0x%08X\" % code)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 44, in require\n    raise CaptureError(message)\n_resonance_paired_windows_wasapi_capture.CaptureError: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 644, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 611, in run\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 569, in run\n    streams.finish(report[\"streams\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 362, in finish\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 556, in run\n    streams.start()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 229, in start\n    raise ended[0][\"error\"]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 180, in _run\n    row[\"core\"] = capture._capture_session(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 743, in _capture_session\n    raise CaptureError(\"WASAPI capture did not qualify: \" + str(exc), evidence) from exc\n_resonance_paired_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\nStream completion evidence also refused: The real stream or its native/file cleanup did not complete.\nfinal paired topology: AssertionError: The complete owned paired topology/properties changed during the observation.\noriginal transcript/profile: AssertionError: The private NVDA profile changed during the observation.\n",
+    "render_followup_requested": true,
+    "render_followup": {
+      "status": "RENDER_READY_FOR_OBSERVATION",
+      "paired_capture": "FAIL_ACCESS_DENIED",
+      "capture_retries": 0,
+      "native_capture_closed": true,
+      "original_error": "WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005",
+      "render_endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}",
+      "render_ready_at": 629.453,
+      "privacy_changes": "NONE",
+      "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC",
+      "interval": {
+        "status": "OBSERVED_RENDER_INTERVAL",
+        "signal_observation": "ZERO_SAMPLES",
+        "strict_capture_status": "FAIL",
+        "paired_audio_acceptance": "FAIL",
+        "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC"
+      }
+    },
+    "profile_before": {
+      "file": "profile-before.ini",
+      "bytes": 510,
+      "sha256": "6ef1dffb0833d17a66221ea10c3067a58c960196ec85716000aa62026d7d19bb"
+    },
+    "profile_after": {
+      "file": "profile-after.ini",
+      "bytes": 597,
+      "sha256": "ff8af1d21e25ebe24998b81e9b5d348b9ac29f32ebfe0c39308e21bc0d1b2d4b"
+    },
+    "streams": {
+      "render_loopback": {
+        "observation": "COMPLETE",
+        "signal_observation": "ZERO_SAMPLES",
+        "strict_capture_status": "FAIL",
+        "endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}",
+        "wav": {
+          "bytes": 1651280,
+          "sha256": "977f774f6f2ce3a251d8e9a844b344e0dc323a55eb4edc11e45397b51e06a45c"
+        }
+      },
+      "paired_capture": {
+        "observation": null,
+        "signal_observation": null,
+        "strict_capture_status": null,
+        "endpoint_id": "{0.0.1.00000000}.{6218b5d4-141d-4f54-9717-18b1f66f5834}",
+        "wav": null
+      }
+    },
+    "report": {
+      "bytes": 1825024,
+      "sha256": "a3f47b608b88844c1feafd82a0ba1038812dfe458abc432dcd2050caae950bd4"
+    }
+  },
+  "artifact_metadata": {
+    "artifacts": [
+      {
+        "id": 15766782387,
+        "name": "res02-nvda-render-observation-4a58ab651fa4231cac755df37c0d716364789f51-1",
+        "size_in_bytes": 1491603,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15766782387",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15766782387/zip",
+        "expired": false,
+        "created_at": "2026-12-03T19:53:19Z",
+        "expires_at": "2026-12-10T19:53:17Z",
+        "updated_at": "2026-12-03T19:53:19Z",
+        "digest": "sha256:5cba838e0f7e11013590eafe6c476c02b7ba8990b3946a6a23446b18cf49f39b",
+        "workflow_run": {
+          "id": 47189461469,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res02-nvda-render-observation-20261203",
+          "head_sha": "4a58ab651fa4231cac755df37c0d716364789f51"
+        }
+      }
+    ]
+  },
+  "interpretation": "Exact closed eCapture Initialize access denial remains the original failure. The already-owned render stayed active through a real queued fresh source/nonce; completed rendering contains only zero samples and remains strictFAIL. Both profiles were preserved before unchanged equality refusal. Native shutdown is ordinary exit0 without forced termination. Device cleanup step failed; its fresh raw removal operands are not yet collected. No privacy/default policy changed and no product NVDA or physical-hearing qualification is claimed."
+}

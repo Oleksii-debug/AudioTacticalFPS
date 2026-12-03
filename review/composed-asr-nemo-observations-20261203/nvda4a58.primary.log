@@ -1,0 +1,1252 @@
+﻿2026-12-03T19:50:50.4315215Z Current runner version: '2.338.2'
+2026-12-03T19:50:50.4339962Z ##[group]Runner Image Provisioner
+2026-12-03T19:50:50.4340782Z Hosted Compute Agent
+2026-12-03T19:50:50.4341316Z Version: 20261111.635
+2026-12-03T19:50:50.4341926Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:50:50.4342620Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:50:50.4343221Z Worker ID: {984d85d2-860c-4c76-b702-bf61f40b21e5}
+2026-12-03T19:50:50.4343917Z Region: westus
+2026-12-03T19:50:50.4344407Z Cloud: Azure
+2026-12-03T19:50:50.4344880Z ##[endgroup]
+2026-12-03T19:50:50.4346136Z ##[group]Operating System
+2026-12-03T19:50:50.4346728Z Microsoft Windows Server 2022
+2026-12-03T19:50:50.4347319Z 10.0.20348
+2026-12-03T19:50:50.4347782Z Datacenter
+2026-12-03T19:50:50.4348244Z ##[endgroup]
+2026-12-03T19:50:50.4348730Z ##[group]Runner Image
+2026-12-03T19:50:50.4349250Z Image: windows-2022
+2026-12-03T19:50:50.4349804Z Version: 20261129.381.1
+2026-12-03T19:50:50.4351047Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T19:50:50.4352506Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T19:50:50.4353375Z ##[endgroup]
+2026-12-03T19:50:50.4354375Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:50:50.4356122Z Contents: read
+2026-12-03T19:50:50.4356733Z Metadata: read
+2026-12-03T19:50:50.4357248Z ##[endgroup]
+2026-12-03T19:50:50.4359159Z Secret source: Actions
+2026-12-03T19:50:50.4360063Z Cache mode: write
+2026-12-03T19:50:50.4360738Z Prepare workflow directory
+2026-12-03T19:50:50.4941737Z Prepare all required actions
+2026-12-03T19:50:50.5012940Z Getting action download info
+2026-12-03T19:50:51.0477313Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T19:50:51.1728676Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T19:50:51.3522763Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T19:50:51.6332031Z Complete job name: observe-owned-pair
+2026-12-03T19:50:51.8189399Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T19:50:51.8190443Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T19:50:51.8369650Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:50:51.8370719Z env:
+2026-12-03T19:50:51.8371163Z   PYTHONUTF8: 1
+2026-12-03T19:50:51.8371645Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:50:51.8372175Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:50:51.8372768Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:50:51.8373391Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:50:51.8373973Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:50:51.8374468Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:50:51.8375051Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:50:51.8375678Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:50:51.8376193Z   DO_NOT_TRACK: 1
+2026-12-03T19:50:51.8376799Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:50:51.8377760Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:50:51.8378717Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:50:51.8379589Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:50:51.8380240Z ##[endgroup]
+2026-12-03T19:50:52.8798293Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:50:52.8799302Z with:
+2026-12-03T19:50:52.8799793Z   ref: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:50:52.8800431Z   persist-credentials: false
+2026-12-03T19:50:52.8801000Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:50:52.8805396Z   token: ***
+2026-12-03T19:50:52.8805846Z   ssh-strict: true
+2026-12-03T19:50:52.8806291Z   ssh-user: git
+2026-12-03T19:50:52.8808315Z   clean: true
+2026-12-03T19:50:52.8808784Z   sparse-checkout-cone-mode: true
+2026-12-03T19:50:52.8809340Z   fetch-depth: 1
+2026-12-03T19:50:52.8809784Z   fetch-tags: false
+2026-12-03T19:50:52.8810289Z   show-progress: true
+2026-12-03T19:50:52.8810744Z   lfs: false
+2026-12-03T19:50:52.8811451Z   submodules: false
+2026-12-03T19:50:52.8811946Z   set-safe-directory: true
+2026-12-03T19:50:52.8812463Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:50:52.8813017Z env:
+2026-12-03T19:50:52.8813441Z   PYTHONUTF8: 1
+2026-12-03T19:50:52.8813880Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:50:52.8814366Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:50:52.8814887Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:50:52.8815444Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:50:52.8815976Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:50:52.8816434Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:50:52.8816961Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:50:52.8817490Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:50:52.8817971Z   DO_NOT_TRACK: 1
+2026-12-03T19:50:52.8818519Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:50:52.8819368Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:50:52.8820207Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:50:52.8821033Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:50:52.8821736Z ##[endgroup]
+2026-12-03T19:50:53.0323368Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:50:53.0325405Z ##[group]Getting Git version info
+2026-12-03T19:50:53.0326200Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T19:50:53.1230859Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:50:53.1512612Z git version 2.56.1.windows.1
+2026-12-03T19:50:53.1549665Z ##[endgroup]
+2026-12-03T19:50:53.1559216Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\374192fc-3b08-4687-b953-07b2d8c9f651\.gitconfig'
+2026-12-03T19:50:53.1579815Z Temporarily overriding HOME='D:\a\_temp\374192fc-3b08-4687-b953-07b2d8c9f651' before making global git config changes
+2026-12-03T19:50:53.1581772Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:50:53.1590744Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:50:53.1865466Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T19:50:53.1869302Z ##[group]Determining repository object format
+2026-12-03T19:50:53.1871656Z ##[endgroup]
+2026-12-03T19:50:53.1873747Z ##[group]Initializing the repository
+2026-12-03T19:50:53.1881690Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:50:53.2941024Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T19:50:53.2973805Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:50:53.3819517Z ##[endgroup]
+2026-12-03T19:50:53.3820947Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:50:53.3827935Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T19:50:53.4110760Z ##[endgroup]
+2026-12-03T19:50:53.4112605Z ##[group]Setting up auth
+2026-12-03T19:50:53.4113962Z Removing SSH command configuration
+2026-12-03T19:50:53.4124737Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:50:53.4402614Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:50:55.4106912Z Removing HTTP extra header
+2026-12-03T19:50:55.4116281Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:50:55.4405217Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:50:55.8972276Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:50:55.8983354Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:50:55.9268700Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:50:56.3993014Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T19:50:56.4286588Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:50:56.4575467Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:50:56.4944209Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:50:56.5225178Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:50:56.5519480Z ##[endgroup]
+2026-12-03T19:50:56.5520009Z ##[group]Fetching the repository
+2026-12-03T19:50:56.5536906Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:50:59.6080670Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:50:59.6081870Z  * branch            4a58ab651fa4231cac755df37c0d716364789f51 -> FETCH_HEAD
+2026-12-03T19:50:59.6120589Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4a58ab651fa4231cac755df37c0d716364789f51^{object}
+2026-12-03T19:50:59.6483293Z 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:50:59.6509228Z ##[endgroup]
+2026-12-03T19:50:59.6509971Z ##[group]Determining the checkout info
+2026-12-03T19:50:59.6512007Z ##[endgroup]
+2026-12-03T19:50:59.6518689Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T19:50:59.6988427Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:50:59.7267650Z ##[group]Checking out the ref
+2026-12-03T19:50:59.7275410Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:00.5693742Z Note: switching to '4a58ab651fa4231cac755df37c0d716364789f51'.
+2026-12-03T19:51:00.5694267Z 
+2026-12-03T19:51:00.5694602Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T19:51:00.5695219Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T19:51:00.5695717Z state without impacting any branches by switching back to a branch.
+2026-12-03T19:51:00.5696019Z 
+2026-12-03T19:51:00.5697118Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T19:51:00.5697649Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T19:51:00.5697908Z 
+2026-12-03T19:51:00.5698063Z   git switch -c <new-branch-name>
+2026-12-03T19:51:00.5698233Z 
+2026-12-03T19:51:00.5698331Z Or undo this operation with:
+2026-12-03T19:51:00.5698484Z 
+2026-12-03T19:51:00.5698576Z   git switch -
+2026-12-03T19:51:00.5698686Z 
+2026-12-03T19:51:00.5698890Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:51:00.5699383Z 
+2026-12-03T19:51:00.5699688Z HEAD is now at 4a58ab6 Observe owned render after exact closed capture denial while retaining paired failure
+2026-12-03T19:51:00.5835682Z ##[endgroup]
+2026-12-03T19:51:00.6329309Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T19:51:00.6592192Z 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:00.6621384Z ##[group]Removing auth
+2026-12-03T19:51:00.6621708Z Removing SSH command configuration
+2026-12-03T19:51:00.6629377Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:51:00.6912024Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:51:01.1612653Z Removing HTTP extra header
+2026-12-03T19:51:01.1622487Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:51:01.1920854Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:51:01.6551158Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:51:01.6559210Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:51:01.6817099Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T19:51:01.6818205Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T19:51:01.6818950Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:51:01.6819601Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:51:01.6846598Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T19:51:01.7108602Z D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:51:01.7139813Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-76775771\-6c81\-40e5\-879f\-a47e537a226d\.config
+2026-12-03T19:51:01.7427941Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T19:51:01.7680700Z D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:51:01.7713235Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-76775771\-6c81\-40e5\-879f\-a47e537a226d\.config
+2026-12-03T19:51:01.8111205Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T19:51:01.8364418Z /github/runner_temp/git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:51:01.8393749Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-76775771\-6c81\-40e5\-879f\-a47e537a226d\.config
+2026-12-03T19:51:01.8677010Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T19:51:01.8942211Z /github/runner_temp/git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config
+2026-12-03T19:51:01.8970698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-76775771\-6c81\-40e5\-879f\-a47e537a226d\.config
+2026-12-03T19:51:01.9249981Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:51:02.4524717Z Removing credentials config 'D:\a\_temp\git-credentials-76775771-6c81-40e5-879f-a47e537a226d.config'
+2026-12-03T19:51:02.4537736Z ##[endgroup]
+2026-12-03T19:51:02.4866429Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T19:51:02.4866890Z with:
+2026-12-03T19:51:02.4867094Z   python-version: 3.11
+2026-12-03T19:51:02.4867303Z   architecture: x64
+2026-12-03T19:51:02.4867493Z   check-latest: false
+2026-12-03T19:51:02.4870227Z   token: ***
+2026-12-03T19:51:02.4870547Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T19:51:02.4870923Z   update-environment: true
+2026-12-03T19:51:02.4871138Z   allow-prereleases: false
+2026-12-03T19:51:02.4871342Z   freethreaded: false
+2026-12-03T19:51:02.4871537Z env:
+2026-12-03T19:51:02.4871693Z   PYTHONUTF8: 1
+2026-12-03T19:51:02.4871899Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:02.4872104Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:02.4872331Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:02.4872572Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:02.4872787Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:02.4873021Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:02.4873241Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:02.4873469Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:02.4873658Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:02.4873895Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:02.4874270Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:02.4874652Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:02.4875040Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:02.4875357Z ##[endgroup]
+2026-12-03T19:51:02.6239476Z ##[group]Installed versions
+2026-12-03T19:51:02.6475136Z Successfully set up CPython (3.11.9)
+2026-12-03T19:51:02.6475928Z ##[endgroup]
+2026-12-03T19:51:02.6707619Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:51:02.6708058Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:51:02.6708484Z [36;1mNew-Item -ItemType Directory -Force nvda-paired-results | Out-Null[0m
+2026-12-03T19:51:02.6708928Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-03T19:51:02.6709369Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }[0m
+2026-12-03T19:51:02.6709906Z [36;1m$sha | Set-Content nvda-paired-results/tested-commit.txt[0m
+2026-12-03T19:51:02.6710334Z [36;1m$sourceTree = (git rev-parse HEAD:carr-library/src).Trim()[0m
+2026-12-03T19:51:02.6710787Z [36;1mif ($LASTEXITCODE -ne 0 -or $sourceTree -cne $env:PRODUCT_SOURCE_TREE) {[0m
+2026-12-03T19:51:02.6711316Z [36;1m  throw 'The complete application source tree differs from the reviewed product.'[0m
+2026-12-03T19:51:02.6711716Z [36;1m}[0m
+2026-12-03T19:51:02.6712060Z [36;1m$bootstrapTree = (git rev-parse HEAD:carr-library/bootstrap).Trim()[0m
+2026-12-03T19:51:02.6712566Z [36;1mif ($LASTEXITCODE -ne 0 -or $bootstrapTree -cne $env:PRODUCT_BOOTSTRAP_TREE) {[0m
+2026-12-03T19:51:02.6713076Z [36;1m  throw 'The complete bootstrap tree differs from the reviewed product.'[0m
+2026-12-03T19:51:02.6713432Z [36;1m}[0m
+2026-12-03T19:51:02.6713699Z [36;1m$sourceTree | Set-Content nvda-paired-results/source-tree.txt[0m
+2026-12-03T19:51:02.6714039Z [36;1m[ordered]@{[0m
+2026-12-03T19:51:02.6714237Z [36;1m  control_commit = $sha[0m
+2026-12-03T19:51:02.6714516Z [36;1m  product_basis_commit = $env:PRODUCT_SOURCE_COMMIT[0m
+2026-12-03T19:51:02.6714842Z [36;1m  application_source_tree = $sourceTree[0m
+2026-12-03T19:51:02.6715124Z [36;1m  bootstrap_tree = $bootstrapTree[0m
+2026-12-03T19:51:02.6715386Z [36;1m  application_build = 'NOT_RUN'[0m
+2026-12-03T19:51:02.6715641Z [36;1m  application_install = 'NOT_RUN'[0m
+2026-12-03T19:51:02.6716084Z [36;1m} | ConvertTo-Json -Depth 4 | Set-Content nvda-paired-results/product-source-binding.json[0m
+2026-12-03T19:51:02.6717302Z [36;1m$suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT[0m
+2026-12-03T19:51:02.6717741Z [36;1m$work = Join-Path $env:RUNNER_TEMP ('res02-nvda-paired-' + $suffix)[0m
+2026-12-03T19:51:02.6718197Z [36;1m$venv = Join-Path $env:RUNNER_TEMP ('res02-paired-python-' + $suffix)[0m
+2026-12-03T19:51:02.6718687Z [36;1mif ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {[0m
+2026-12-03T19:51:02.6719141Z [36;1m  throw 'Both owned runtime directories must be absent.'[0m
+2026-12-03T19:51:02.6719455Z [36;1m}[0m
+2026-12-03T19:51:02.6719786Z [36;1m"NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T19:51:02.6720338Z [36;1m"NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T19:51:02.6841537Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:02.6841879Z env:
+2026-12-03T19:51:02.6842055Z   PYTHONUTF8: 1
+2026-12-03T19:51:02.6842247Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:02.6842462Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:02.6842697Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:02.6842940Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:02.6843163Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:02.6843349Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:02.6843580Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:02.6843806Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:02.6843998Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:02.6844239Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:02.6844624Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:02.6845010Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:02.6845387Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:02.6845779Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:02.6847705Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:02.6848224Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:02.6848625Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:02.6849023Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:02.6849332Z ##[endgroup]
+2026-12-03T19:51:03.1873518Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:51:03.1873973Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:51:03.1874326Z [36;1mpython -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV[0m
+2026-12-03T19:51:03.1874710Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1875098Z [36;1m$python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'[0m
+2026-12-03T19:51:03.1875716Z [36;1m& $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T19:51:03.1876271Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1876818Z [36;1m& $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T19:51:03.1877372Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1877827Z [36;1m# Exact declared PDF-fixture dependency; Pillow is in the runtime lock.[0m
+2026-12-03T19:51:03.1878445Z [36;1m& $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3[0m
+2026-12-03T19:51:03.1879003Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1879448Z [36;1m& $python -I -B -X utf8 -m pip check | Tee-Object nvda-paired-results/pip-check.txt[0m
+2026-12-03T19:51:03.1879894Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1880165Z [36;1m@'[0m
+2026-12-03T19:51:03.1880369Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T19:51:03.1880808Z [36;1mimport json[0m
+2026-12-03T19:51:03.1881009Z [36;1mfrom pathlib import Path[0m
+2026-12-03T19:51:03.1881517Z [36;1mimport platform[0m
+2026-12-03T19:51:03.1882009Z [36;1mimport sys[0m
+2026-12-03T19:51:03.1882383Z [36;1mroot = Path(".").resolve(strict=True)[0m
+2026-12-03T19:51:03.1882727Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-03T19:51:03.1883174Z [36;1m# -I ignores PYTHONUTF8; the command-line mode must survive isolation.[0m
+2026-12-03T19:51:03.1883720Z [36;1massert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'[0m
+2026-12-03T19:51:03.1884202Z [36;1massert metadata.version('reportlab') == '4.4.9'[0m
+2026-12-03T19:51:03.1884570Z [36;1massert metadata.version('charset-normalizer') == '3.5.3'[0m
+2026-12-03T19:51:03.1884931Z [36;1mfrom reportlab.pdfgen.canvas import Canvas[0m
+2026-12-03T19:51:03.1885350Z [36;1massert not list(metadata.distributions(name="universal-research-library"))[0m
+2026-12-03T19:51:03.1885786Z [36;1msys.path[:0] = [str(root / "src"), str(root)][0m
+2026-12-03T19:51:03.1886065Z [36;1mimport carr_library[0m
+2026-12-03T19:51:03.1886279Z [36;1mimport bootstrap[0m
+2026-12-03T19:51:03.1886477Z [36;1mimport wx[0m
+2026-12-03T19:51:03.1886825Z [36;1massert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"[0m
+2026-12-03T19:51:03.1887364Z [36;1massert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"[0m
+2026-12-03T19:51:03.1887922Z [36;1mprint(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),[0m
+2026-12-03T19:51:03.1888453Z [36;1m                      application_build="NOT_RUN", application_installed=False,[0m
+2026-12-03T19:51:03.1888864Z [36;1m                      source=str(root), manual_nvda="NOT_RUN")))[0m
+2026-12-03T19:51:03.1889306Z [36;1m'@ | & $python -I -B -X utf8 - | Tee-Object nvda-paired-results/source-runtime.json[0m
+2026-12-03T19:51:03.1889745Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1890238Z [36;1m& $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-paired-results/dependencies.json[0m
+2026-12-03T19:51:03.1890730Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:03.1891184Z [36;1m"NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T19:51:03.1931814Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:03.1932204Z env:
+2026-12-03T19:51:03.1932372Z   PYTHONUTF8: 1
+2026-12-03T19:51:03.1932555Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:03.1932760Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:03.1932995Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:03.1933238Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:03.1933458Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:03.1933641Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:03.1933854Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:03.1934079Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:03.1934267Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:03.1934516Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:03.1934897Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:03.1935291Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:03.1935677Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:03.1936070Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:03.1936497Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:03.1936919Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:03.1937296Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:03.1937681Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:03.1938056Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:51:03.1938534Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:51:03.1938862Z ##[endgroup]
+2026-12-03T19:51:12.7883269Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T19:51:13.0047320Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T19:51:13.1293249Z      -------------------------------------- 325.6/325.6 kB 2.9 MB/s eta 0:00:00
+2026-12-03T19:51:13.1644600Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T19:51:13.1769863Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T19:51:13.3203736Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T19:51:13.3336013Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T19:51:13.7810827Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T19:51:13.7953985Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T19:51:14.0750439Z      ---------------------------------------- 4.0/4.0 MB 14.3 MB/s eta 0:00:00
+2026-12-03T19:51:14.3594635Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T19:51:14.3782238Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T19:51:14.6526362Z      --------------------------------------- 12.6/12.6 MB 46.7 MB/s eta 0:00:00
+2026-12-03T19:51:14.9035622Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T19:51:14.9171139Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T19:51:15.0174876Z      ---------------------------------------- 7.3/7.3 MB 77.3 MB/s eta 0:00:00
+2026-12-03T19:51:15.0732735Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T19:51:15.0869166Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T19:51:15.1637431Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T19:51:15.1759059Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T19:51:15.1997989Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-03T19:51:15.3616488Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T19:51:15.3754319Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T19:51:15.4314237Z      ---------------------------------------- 3.9/3.9 MB 62.5 MB/s eta 0:00:00
+2026-12-03T19:51:15.4666658Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T19:51:15.4791292Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T19:51:15.5002759Z      ------------------------------------- 253.0/253.0 kB 15.2 MB/s eta 0:00:00
+2026-12-03T19:51:15.5325822Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T19:51:15.5456426Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T19:51:15.5701608Z      ---------------------------------------- 45.6/45.6 kB 1.1 MB/s eta 0:00:00
+2026-12-03T19:51:15.6201057Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T19:51:15.6335659Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T19:51:15.8350338Z      --------------------------------------- 16.5/16.5 MB 59.4 MB/s eta 0:00:00
+2026-12-03T19:51:15.8842234Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T19:51:15.9077287Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T19:51:15.9348679Z      ---------------------------------------- 50.1/50.1 kB 1.3 MB/s eta 0:00:00
+2026-12-03T19:51:15.9656270Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T19:51:15.9794366Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T19:51:15.9981260Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T19:51:16.0563049Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T19:51:16.0799241Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T19:51:16.1133034Z      ------------------------------------- 401.4/401.4 kB 12.6 MB/s eta 0:00:00
+2026-12-03T19:51:16.3661054Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T19:51:16.3826762Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T19:51:16.4469813Z      ---------------------------------------- 3.8/3.8 MB 61.5 MB/s eta 0:00:00
+2026-12-03T19:51:16.5922586Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T19:51:16.6059421Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T19:51:16.6321393Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T19:51:16.6573510Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T19:51:16.6697817Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T19:51:16.7074344Z      ---------------------------------------- 62.6/62.6 kB 1.7 MB/s eta 0:00:00
+2026-12-03T19:51:16.9270660Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T19:51:22.9425141Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T19:51:24.4219442Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T19:51:24.6011626Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T19:51:24.7817943Z      -------------------------------------- 374.8/374.8 kB 2.1 MB/s eta 0:00:00
+2026-12-03T19:51:24.8134614Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T19:51:24.8178940Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T19:51:24.8610982Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T19:51:24.8649534Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T19:51:24.9161385Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T19:51:24.9204552Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T19:51:24.9635792Z      ---------------------------------------- 1.3/1.3 MB 26.4 MB/s eta 0:00:00
+2026-12-03T19:51:24.9964343Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T19:51:25.0003360Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T19:51:25.1908725Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T19:51:25.1960441Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T19:51:25.2256296Z      ------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T19:51:25.2643828Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T19:51:25.2686855Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T19:51:25.3572957Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T19:51:25.3614259Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T19:51:25.3928054Z      -------------------------------------- 140.0/140.0 kB 4.1 MB/s eta 0:00:00
+2026-12-03T19:51:25.6007196Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T19:51:25.6010120Z   Attempting uninstall: setuptools
+2026-12-03T19:51:25.6101675Z     Found existing installation: setuptools 65.5.0
+2026-12-03T19:51:25.6679589Z     Uninstalling setuptools-65.5.0:
+2026-12-03T19:51:25.7493813Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T19:51:27.7038686Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T19:51:29.1959293Z Collecting reportlab==4.4.9
+2026-12-03T19:51:29.3718048Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T19:51:29.5868050Z Collecting charset-normalizer==3.5.3
+2026-12-03T19:51:29.5920221Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T19:51:29.6695056Z      -------------------------------------- 44.2/44.2 kB 435.1 kB/s eta 0:00:00
+2026-12-03T19:51:29.6849478Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T19:51:29.7780362Z    ---------------------------------------- 2.0/2.0 MB 20.7 MB/s eta 0:00:00
+2026-12-03T19:51:29.7840989Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T19:51:29.8113339Z    ---------------------------------------- 212.9/212.9 kB 6.5 MB/s eta 0:00:00
+2026-12-03T19:51:29.8331893Z Installing collected packages: reportlab, charset-normalizer
+2026-12-03T19:51:30.5509170Z Successfully installed charset-normalizer-3.5.3 reportlab-4.4.9
+2026-12-03T19:51:31.1845016Z No broken requirements found.
+2026-12-03T19:51:31.4173846Z {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "application_build": "NOT_RUN", "application_installed": false, "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library", "manual_nvda": "NOT_RUN"}
+2026-12-03T19:51:31.9763710Z ##[group]Run @'
+2026-12-03T19:51:31.9764018Z [36;1m@'[0m
+2026-12-03T19:51:31.9764201Z [36;1mimport json[0m
+2026-12-03T19:51:31.9764443Z [36;1mfrom pathlib import Path[0m
+2026-12-03T19:51:31.9764693Z [36;1mimport unittest[0m
+2026-12-03T19:51:31.9764920Z [36;1msuite = unittest.TestSuite()[0m
+2026-12-03T19:51:31.9765181Z [36;1mloader = unittest.TestLoader()[0m
+2026-12-03T19:51:31.9765586Z [36;1mmodules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",[0m
+2026-12-03T19:51:31.9766098Z [36;1m           "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",[0m
+2026-12-03T19:51:31.9766582Z [36;1m           "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",[0m
+2026-12-03T19:51:31.9767102Z [36;1m           "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",[0m
+2026-12-03T19:51:31.9767546Z [36;1m           "test_nvda_paired_audio.py")[0m
+2026-12-03T19:51:31.9767851Z [36;1mfor pattern in modules:[0m
+2026-12-03T19:51:31.9768212Z [36;1m    suite.addTests(loader.discover("tests/ui", pattern=pattern))[0m
+2026-12-03T19:51:31.9768662Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T19:51:31.9769082Z [36;1mverdict = dict(modules=list(modules), tests=result.testsRun,[0m
+2026-12-03T19:51:31.9769522Z [36;1m               failures=len(result.failures), errors=len(result.errors),[0m
+2026-12-03T19:51:31.9770033Z [36;1m               skipped=len(result.skipped), expected_failures=len(result.expectedFailures),[0m
+2026-12-03T19:51:31.9770547Z [36;1m               unexpected_successes=len(result.unexpectedSuccesses),[0m
+2026-12-03T19:51:31.9770933Z [36;1m               native_nvda_acceptance="NOT_RUN")[0m
+2026-12-03T19:51:31.9771325Z [36;1mPath("nvda-paired-results/source-contracts.json").write_text([0m
+2026-12-03T19:51:31.9771755Z [36;1m    json.dumps(verdict, indent=2) + "\n", encoding="utf-8")[0m
+2026-12-03T19:51:31.9772121Z [36;1mprint(json.dumps(verdict), flush=True)[0m
+2026-12-03T19:51:31.9772486Z [36;1massert result.testsRun == 190 and result.wasSuccessful()[0m
+2026-12-03T19:51:31.9773209Z [36;1massert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses[0m
+2026-12-03T19:51:31.9773892Z [36;1m'@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-paired-results/source-contracts.txt[0m
+2026-12-03T19:51:31.9774401Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:31.9814541Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:31.9814879Z env:
+2026-12-03T19:51:31.9815052Z   PYTHONUTF8: 1
+2026-12-03T19:51:31.9815243Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:31.9815463Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:31.9815706Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:31.9815956Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:31.9816186Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:31.9816378Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:31.9816617Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:31.9816869Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:31.9817082Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:31.9817332Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:31.9817726Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:31.9818121Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:31.9818509Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:31.9818905Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:31.9819335Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:31.9819773Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:31.9820154Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:31.9820545Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:31.9822539Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:51:31.9823017Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:51:31.9823500Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:51:31.9823886Z ##[endgroup]
+2026-12-03T19:51:32.9942312Z [31;1mtest_fresh_owned_queued_speech_qualifies (test_nvda_acceptance_evidence.FreshSpeechTests.test_fresh_owned_queued_speech_qualifies) ... ok[0m
+2026-12-03T19:51:32.9957249Z [31;1mtest_native_edit_textinfo_preserves_all_content_except_windows_line_endings (test_nvda_acceptance_evidence.FreshSpeechTests.test_native_edit_textinfo_preserves_all_content_except_windows_line_endings) ... ok[0m
+2026-12-03T19:51:32.9965840Z [31;1mtest_other_process_wrong_focus_and_nontext_items_never_qualify (test_nvda_acceptance_evidence.FreshSpeechTests.test_other_process_wrong_focus_and_nontext_items_never_qualify) ... ok[0m
+2026-12-03T19:51:32.9973523Z [31;1mtest_source_nonce_is_required_in_actual_speech (test_nvda_acceptance_evidence.FreshSpeechTests.test_source_nonce_is_required_in_actual_speech) ... ok[0m
+2026-12-03T19:51:32.9985999Z [31;1mtest_stale_speech_and_wrong_target_never_qualify (test_nvda_acceptance_evidence.FreshSpeechTests.test_stale_speech_and_wrong_target_never_qualify) ... ok[0m
+2026-12-03T19:51:32.9994150Z [31;1mtest_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected (test_nvda_acceptance_evidence.RealPcmFormatTests.test_invalid_rate_width_channel_count_and_incomplete_frames_are_rejected) ... ok[0m
+2026-12-03T19:51:33.0002427Z [31;1mtest_pinned_driver_header_describes_complete_pcm_frames (test_nvda_acceptance_evidence.RealPcmFormatTests.test_pinned_driver_header_describes_complete_pcm_frames) ... ok[0m
+2026-12-03T19:51:33.0010056Z [31;1mtest_truncated_oversized_and_mutable_packets_are_rejected (test_nvda_acceptance_evidence.RealPcmFormatTests.test_truncated_oversized_and_mutable_packets_are_rejected) ... ok[0m
+2026-12-03T19:51:33.0018382Z [31;1mtest_actual_used_file_readback_rejects_changed_bytes_and_wrong_installed_root (test_nvda_acceptance_evidence.RuntimePinTests.test_actual_used_file_readback_rejects_changed_bytes_and_wrong_installed_root) ... ok[0m
+2026-12-03T19:51:33.0026494Z [31;1mtest_bounded_source_path_owned_copy_and_identical_used_bytes_are_required (test_nvda_acceptance_evidence.RuntimePinTests.test_bounded_source_path_owned_copy_and_identical_used_bytes_are_required) ... ok[0m
+2026-12-03T19:51:33.0033497Z [31;1mtest_changed_release_url_size_hash_or_unowned_preparation_is_rejected (test_nvda_acceptance_evidence.RuntimePinTests.test_changed_release_url_size_hash_or_unowned_preparation_is_rejected) ... ok[0m
+2026-12-03T19:51:33.0041013Z [31;1mtest_devcon_requires_x64_microsoft_signature_and_versioned_identity (test_nvda_acceptance_evidence.RuntimePinTests.test_devcon_requires_x64_microsoft_signature_and_versioned_identity) ... ok[0m
+2026-12-03T19:51:33.0048041Z [31;1mtest_exact_official_pin_is_admitted (test_nvda_acceptance_evidence.RuntimePinTests.test_exact_official_pin_is_admitted) ... ok[0m
+2026-12-03T19:51:33.0055994Z [31;1mtest_missing_truncated_or_status_only_audio_is_not_evidence (test_nvda_acceptance_evidence.RuntimePinTests.test_missing_truncated_or_status_only_audio_is_not_evidence) ... ok[0m
+2026-12-03T19:51:33.0063731Z [31;1mtest_native_endpoint_requires_one_healthy_owned_device (test_nvda_acceptance_evidence.RuntimePinTests.test_native_endpoint_requires_one_healthy_owned_device) ... ok[0m
+2026-12-03T19:51:33.0070585Z [31;1mtest_no_devcon_phase_can_be_omitted_or_replaced_with_a_pass_flag (test_nvda_acceptance_evidence.RuntimePinTests.test_no_devcon_phase_can_be_omitted_or_replaced_with_a_pass_flag) ... ok[0m
+2026-12-03T19:51:33.0078289Z [31;1mtest_original_scream_pins_signatures_and_attempt_ownership_remain_required (test_nvda_acceptance_evidence.RuntimePinTests.test_original_scream_pins_signatures_and_attempt_ownership_remain_required) ... ok[0m
+2026-12-03T19:51:33.0087693Z [31;1mtest_real_ready_identity_includes_pid_version_profile_and_genuine_synth (test_nvda_acceptance_evidence.RuntimePinTests.test_real_ready_identity_includes_pid_version_profile_and_genuine_synth) ... ok[0m
+2026-12-03T19:51:33.0094474Z [31;1mtest_absent_transcript_is_not_evidence (test_nvda_acceptance_evidence.TranscriptTests.test_absent_transcript_is_not_evidence) ... ok[0m
+2026-12-03T19:51:33.0101167Z [31;1mtest_duplicate_missing_and_reordered_records_fail (test_nvda_acceptance_evidence.TranscriptTests.test_duplicate_missing_and_reordered_records_fail) ... ok[0m
+2026-12-03T19:51:33.0112825Z [31;1mtest_malformed_complete_record_fails (test_nvda_acceptance_evidence.TranscriptTests.test_malformed_complete_record_fails) ... ok[0m
+2026-12-03T19:51:33.0123065Z [31;1mtest_partial_live_record_cannot_be_counted_as_speech (test_nvda_acceptance_evidence.TranscriptTests.test_partial_live_record_cannot_be_counted_as_speech) ... ok[0m
+2026-12-03T19:51:33.0133346Z [31;1mtest_truncated_first_record_is_not_evidence (test_nvda_acceptance_evidence.TranscriptTests.test_truncated_first_record_is_not_evidence) ... ok[0m
+2026-12-03T19:51:33.0141944Z [31;1mtest_unbounded_transcript_fails_before_parse (test_nvda_acceptance_evidence.TranscriptTests.test_unbounded_transcript_fails_before_parse) ... ok[0m
+2026-12-03T19:51:33.0150138Z [31;1mtest_existing_source_mode_honestly_records_an_installed_distribution (test_nvda_source_origin.ApplicationIdentityTests.test_existing_source_mode_honestly_records_an_installed_distribution) ... ok[0m
+2026-12-03T19:51:33.0158367Z [31;1mtest_explicit_source_only_mode_refuses_an_installed_application (test_nvda_source_origin.ApplicationIdentityTests.test_explicit_source_only_mode_refuses_an_installed_application) ... ok[0m
+2026-12-03T19:51:33.0165030Z [31;1mtest_installed_mode_cannot_claim_uninstalled_acceptance (test_nvda_source_origin.ApplicationIdentityTests.test_installed_mode_cannot_claim_uninstalled_acceptance) ... ok[0m
+2026-12-03T19:51:33.0172248Z [31;1mtest_installed_mode_preserves_its_distribution_version_contract (test_nvda_source_origin.ApplicationIdentityTests.test_installed_mode_preserves_its_distribution_version_contract) ... ok[0m
+2026-12-03T19:51:33.0179545Z [31;1mtest_source_metadata_must_identify_this_application_and_an_explicit_version (test_nvda_source_origin.ApplicationIdentityTests.test_source_metadata_must_identify_this_application_and_an_explicit_version) ... ok[0m
+2026-12-03T19:51:33.0186621Z [31;1mtest_source_version_works_without_an_installed_distribution (test_nvda_source_origin.ApplicationIdentityTests.test_source_version_works_without_an_installed_distribution) ... ok[0m
+2026-12-03T19:51:33.0194496Z [31;1mtest_unknown_mode_does_not_fall_back_to_installed_metadata (test_nvda_source_origin.ApplicationIdentityTests.test_unknown_mode_does_not_fall_back_to_installed_metadata) ... ok[0m
+2026-12-03T19:51:33.0201828Z [31;1mtest_bootstrap_from_another_location_is_rejected_even_with_identical_bytes (test_nvda_source_origin.ImportedModuleOriginTests.test_bootstrap_from_another_location_is_rejected_even_with_identical_bytes) ... ok[0m
+2026-12-03T19:51:33.0227024Z [31;1mtest_installed_bootstrap_bytes_must_match_the_selected_source (test_nvda_source_origin.ImportedModuleOriginTests.test_installed_bootstrap_bytes_must_match_the_selected_source) ... ok[0m
+2026-12-03T19:51:33.0244477Z [31;1mtest_source_origin_includes_the_actual_bootstrap_package_bytes (test_nvda_source_origin.ImportedModuleOriginTests.test_source_origin_includes_the_actual_bootstrap_package_bytes) ... ok[0m
+2026-12-03T19:51:33.0250920Z [31;1mtest_actual_queued_checkbox_state_requires_exact_native_role_owner_and_state (test_nvda_owned_research.CheckStateEventTests.test_actual_queued_checkbox_state_requires_exact_native_role_owner_and_state) ... ok[0m
+2026-12-03T19:51:33.0260784Z [31;1mtest_nested_modal_failure_schedules_owned_loops_and_handles_null_restore (test_nvda_owned_research.FailureLoopTests.test_nested_modal_failure_schedules_owned_loops_and_handles_null_restore) ... ok[0m
+2026-12-03T19:51:33.0268227Z [31;1mtest_new_loop_after_failure_is_stopped_after_run_initialization (test_nvda_owned_research.FailureLoopTests.test_new_loop_after_failure_is_stopped_after_run_initialization) ... ok[0m
+2026-12-03T19:51:33.0277866Z [31;1mtest_one_loop_exit_failure_keeps_first_failure_and_attempts_other_owners (test_nvda_owned_research.FailureLoopTests.test_one_loop_exit_failure_keeps_first_failure_and_attempts_other_owners) ... ok[0m
+2026-12-03T19:51:33.0751436Z [31;1mtest_actual_passive_decider_never_invokes_or_blocks_the_native_command (test_nvda_owned_research.NativeGestureObservationTests.test_actual_passive_decider_never_invokes_or_blocks_the_native_command) ... ok[0m
+2026-12-03T19:51:33.0771185Z [31;1mtest_only_actual_bound_command_and_owned_focus_admit_a_gesture (test_nvda_owned_research.NativeGestureObservationTests.test_only_actual_bound_command_and_owned_focus_admit_a_gesture) ... ok[0m
+2026-12-03T19:51:33.0850291Z [31;1mtest_absent_or_changed_foreground_never_sends_a_command (test_nvda_owned_research.NativeNvdaKeyTests.test_absent_or_changed_foreground_never_sends_a_command) ... ok[0m
+2026-12-03T19:51:33.0881372Z [31;1mtest_command_interrupt_preserves_primary_after_modifier_release_failure (test_nvda_owned_research.NativeNvdaKeyTests.test_command_interrupt_preserves_primary_after_modifier_release_failure) ... ok[0m
+2026-12-03T19:51:33.0885621Z [31;1mtest_native_command_requires_owned_foreground_and_releases_its_modifier (test_nvda_owned_research.NativeNvdaKeyTests.test_native_command_requires_owned_foreground_and_releases_its_modifier) ... ok[0m
+2026-12-03T19:51:33.0899018Z [31;1mtest_native_refusal_and_release_only_failure_cannot_publish_success (test_nvda_owned_research.NativeNvdaKeyTests.test_native_refusal_and_release_only_failure_cannot_publish_success) ... ok[0m
+2026-12-03T19:51:33.0903149Z [31;1mtest_complete_owned_request_requires_source_and_genuine_espeak (test_nvda_owned_research.OwnedOptionsTests.test_complete_owned_request_requires_source_and_genuine_espeak) ... ok[0m
+2026-12-03T19:51:33.0913948Z [31;1mtest_legacy_installed_and_source_modes_remain_explicit (test_nvda_owned_research.OwnedOptionsTests.test_legacy_installed_and_source_modes_remain_explicit) ... ok[0m
+2026-12-03T19:51:33.0917106Z [31;1mtest_partial_or_text_only_owned_request_cannot_fall_back_to_legacy (test_nvda_owned_research.OwnedOptionsTests.test_partial_or_text_only_owned_request_cannot_fall_back_to_legacy) ... ok[0m
+2026-12-03T19:51:33.0927701Z [31;1mtest_absent_window_does_not_authorize_any_native_message (test_nvda_owned_research.OwnedShutdownTests.test_absent_window_does_not_authorize_any_native_message) ... ok[0m
+2026-12-03T19:51:33.0930621Z [31;1mtest_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated (test_nvda_owned_research.OwnedShutdownTests.test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated) ... ok[0m
+2026-12-03T19:51:33.0941095Z [31;1mtest_nonzero_graceful_exit_is_not_passed_or_sent_another_quit (test_nvda_owned_research.OwnedShutdownTests.test_nonzero_graceful_exit_is_not_passed_or_sent_another_quit) ... ok[0m
+2026-12-03T19:51:33.0943796Z [31;1mtest_premature_exit_never_counts_as_controlled_shutdown (test_nvda_owned_research.OwnedShutdownTests.test_premature_exit_never_counts_as_controlled_shutdown) ... ok[0m
+2026-12-03T19:51:33.0952220Z [31;1mtest_rejected_quit_is_failure_even_when_owned_fallback_stops_process (test_nvda_owned_research.OwnedShutdownTests.test_rejected_quit_is_failure_even_when_owned_fallback_stops_process) ... ok[0m
+2026-12-03T19:51:33.0954877Z [31;1mtest_shutdown_timeout_remains_failure_after_owned_fallback (test_nvda_owned_research.OwnedShutdownTests.test_shutdown_timeout_remains_failure_after_owned_fallback) ... ok[0m
+2026-12-03T19:51:33.0957481Z [31;1mtest_verified_window_receives_quit_and_normal_exit_is_recorded (test_nvda_owned_research.OwnedShutdownTests.test_verified_window_receives_quit_and_normal_exit_is_recorded) ... ok[0m
+2026-12-03T19:51:33.0960871Z [31;1mtest_fresh_locations_restore_existing_and_absent_environment_on_failure (test_nvda_owned_research.ProductLocationsTests.test_fresh_locations_restore_existing_and_absent_environment_on_failure) ... ok[0m
+2026-12-03T19:51:33.0963588Z [31;1mtest_research_scope_cannot_omit_bootstrap_identity (test_nvda_owned_research.ResearchModuleOriginsTests.test_research_scope_cannot_omit_bootstrap_identity) ... ok[0m
+2026-12-03T19:51:33.0966432Z [31;1mtest_research_scope_requires_its_real_modules_without_forcing_reader_imports (test_nvda_owned_research.ResearchModuleOriginsTests.test_research_scope_requires_its_real_modules_without_forcing_reader_imports) ... ok[0m
+2026-12-03T19:51:33.0969631Z [31;1mtest_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile (test_nvda_owned_research.ResearchProfileTests.test_fresh_profile_disables_modal_prompts_without_overwriting_existing_profile) ... ok[0m
+2026-12-03T19:51:33.0972591Z [31;1mtest_capture_cleanup_error_remains_first_and_post_observation_still_runs (test_nvda_wasapi_binding.CaptureBindingTests.test_capture_cleanup_error_remains_first_and_post_observation_still_runs) ... ok[0m
+2026-12-03T19:51:33.0975532Z [31;1mtest_changed_or_missing_wave_bytes_fail_and_do_not_skip_final_identity_check (test_nvda_wasapi_binding.CaptureBindingTests.test_changed_or_missing_wave_bytes_fail_and_do_not_skip_final_identity_check) ... ok[0m
+2026-12-03T19:51:33.0978669Z [31;1mtest_changed_speaker_property_or_opaque_part_after_capture_retains_native_pcm_but_fails (test_nvda_wasapi_binding.CaptureBindingTests.test_changed_speaker_property_or_opaque_part_after_capture_retains_native_pcm_but_fails) ... ok[0m
+2026-12-03T19:51:33.0981628Z [31;1mtest_changed_topology_after_capture_fails_without_erasing_actual_audio_records (test_nvda_wasapi_binding.CaptureBindingTests.test_changed_topology_after_capture_fails_without_erasing_actual_audio_records) ... ok[0m
+2026-12-03T19:51:33.0984275Z [31;1mtest_changed_topology_before_capture_never_opens_audio_or_falls_back (test_nvda_wasapi_binding.CaptureBindingTests.test_changed_topology_before_capture_never_opens_audio_or_falls_back) ... ok[0m
+2026-12-03T19:51:33.0987312Z [31;1mtest_explicit_speaker_capture_reobserves_same_policy_without_generic_fallback (test_nvda_wasapi_binding.CaptureBindingTests.test_explicit_speaker_capture_reobserves_same_policy_without_generic_fallback) ... ok[0m
+2026-12-03T19:51:33.0990196Z [31;1mtest_flow_error_survives_capture_cleanup_and_final_observation_errors (test_nvda_wasapi_binding.CaptureBindingTests.test_flow_error_survives_capture_cleanup_and_final_observation_errors) ... ok[0m
+2026-12-03T19:51:33.0993032Z [31;1mtest_missing_endpoint_or_native_observer_error_never_selects_another_device (test_nvda_wasapi_binding.CaptureBindingTests.test_missing_endpoint_or_native_observer_error_never_selects_another_device) ... ok[0m
+2026-12-03T19:51:33.0996087Z [31;1mtest_native_speaker_refusal_before_capture_never_uses_default_or_generic_path (test_nvda_wasapi_binding.CaptureBindingTests.test_native_speaker_refusal_before_capture_never_uses_default_or_generic_path) ... ok[0m
+2026-12-03T19:51:33.0999210Z [31;1mtest_native_startup_failure_stays_primary_after_close_and_post_observation_failure (test_nvda_wasapi_binding.CaptureBindingTests.test_native_startup_failure_stays_primary_after_close_and_post_observation_failure) ... ok[0m
+2026-12-03T19:51:33.1002246Z [31;1mtest_silence_protocol_only_or_incomplete_native_results_do_not_qualify (test_nvda_wasapi_binding.CaptureBindingTests.test_silence_protocol_only_or_incomplete_native_results_do_not_qualify) ... ok[0m
+2026-12-03T19:51:33.1005321Z [31;1mtest_two_real_boundary_observations_surround_capture_and_complete_records_are_retained (test_nvda_wasapi_binding.CaptureBindingTests.test_two_real_boundary_observations_surround_capture_and_complete_records_are_retained) ... ok[0m
+2026-12-03T19:51:33.1009513Z [31;1mtest_actual_ready_observation_must_report_the_exact_configured_device (test_nvda_wasapi_binding.ProfileBindingTests.test_actual_ready_observation_must_report_the_exact_configured_device) ... ok[0m
+2026-12-03T19:51:33.1012527Z [31;1mtest_literal_configobj_strings_retain_backslashes_comments_and_punctuation (test_nvda_wasapi_binding.ProfileBindingTests.test_literal_configobj_strings_retain_backslashes_comments_and_punctuation) ... ok[0m
+2026-12-03T19:51:33.1015603Z [31;1mtest_reader_profile_contains_exact_device_without_modifying_existing_location (test_nvda_wasapi_binding.ProfileBindingTests.test_reader_profile_contains_exact_device_without_modifying_existing_location) ... ok[0m
+2026-12-03T19:51:33.1083372Z [31;1mtest_research_profile_uses_same_literal_setting_before_process_creation (test_nvda_wasapi_binding.ProfileBindingTests.test_research_profile_uses_same_literal_setting_before_process_creation) ... ok[0m
+2026-12-03T19:51:33.2353007Z [31;1mtest_unsafe_profile_scalars_fail_before_any_native_launch (test_nvda_wasapi_binding.ProfileBindingTests.test_unsafe_profile_scalars_fail_before_any_native_launch) ... ok[0m
+2026-12-03T19:51:33.2360061Z [31;1mtest_cleanup_only_failure_cannot_turn_a_completed_flow_into_success (test_nvda_wasapi_binding.ReaderCleanupTests.test_cleanup_only_failure_cannot_turn_a_completed_flow_into_success) ... ok[0m
+2026-12-03T19:51:33.2415555Z [31;1mtest_primary_failure_is_retained_while_all_owned_cleanup_is_attempted (test_nvda_wasapi_binding.ReaderCleanupTests.test_primary_failure_is_retained_while_all_owned_cleanup_is_attempted) ... ok[0m
+2026-12-03T19:51:33.2423111Z [31;1mtest_explicit_speaker_policy_cannot_attach_to_an_unrelated_legacy_driver (test_nvda_wasapi_binding.ReceiptBindingTests.test_explicit_speaker_policy_cannot_attach_to_an_unrelated_legacy_driver) ... ok[0m
+2026-12-03T19:51:33.2480763Z [31;1mtest_only_absent_selection_retains_existing_scream_capture (test_nvda_wasapi_binding.ReceiptBindingTests.test_only_absent_selection_retains_existing_scream_capture) ... ok[0m
+2026-12-03T19:51:33.2685542Z [31;1mtest_present_partial_unknown_or_untyped_selection_cannot_fall_back (test_nvda_wasapi_binding.ReceiptBindingTests.test_present_partial_unknown_or_untyped_selection_cannot_fall_back) ... ok[0m
+2026-12-03T19:51:33.2691649Z [31;1mtest_render_selection_never_relaxes_existing_driver_signature_or_runtime_pins (test_nvda_wasapi_binding.ReceiptBindingTests.test_render_selection_never_relaxes_existing_driver_signature_or_runtime_pins) ... ok[0m
+2026-12-03T19:51:33.2848481Z [31;1mtest_selection_is_exact_and_detached_from_later_receipt_edits (test_nvda_wasapi_binding.ReceiptBindingTests.test_selection_is_exact_and_detached_from_later_receipt_edits) ... ok[0m
+2026-12-03T19:51:33.2854789Z [31;1mtest_topology_and_owned_adapter_are_literal_not_friendly_names_or_aliases (test_nvda_wasapi_binding.ReceiptBindingTests.test_topology_and_owned_adapter_are_literal_not_friendly_names_or_aliases) ... ok[0m
+2026-12-03T19:51:33.2864310Z [31;1mtest_actual_packet_adapter_copies_then_releases_the_exact_frame_count (test_windows_wasapi_capture.WasapiContracts.test_actual_packet_adapter_copies_then_releases_the_exact_frame_count) ... ok[0m
+2026-12-03T19:51:33.2878369Z [31;1mtest_audio_diagnostics_do_not_turn_real_silence_into_signal (test_windows_wasapi_capture.WasapiContracts.test_audio_diagnostics_do_not_turn_real_silence_into_signal) ... ok[0m
+2026-12-03T19:51:33.2893500Z [31;1mtest_byte_exhaustion_fails_without_truncating_a_packet (test_windows_wasapi_capture.WasapiContracts.test_byte_exhaustion_fails_without_truncating_a_packet) ... ok[0m
+2026-12-03T19:51:33.2907246Z [31;1mtest_capture_writes_exact_payload_format_and_bounded_sample_evidence (test_windows_wasapi_capture.WasapiContracts.test_capture_writes_exact_payload_format_and_bounded_sample_evidence) ... ok[0m
+2026-12-03T19:51:33.2943312Z [31;1mtest_changed_endpoint_state_direction_and_format_are_all_refused (test_windows_wasapi_capture.WasapiContracts.test_changed_endpoint_state_direction_and_format_are_all_refused) ... ok[0m
+2026-12-03T19:51:33.2956867Z [31;1mtest_close_failure_cannot_publish_successful_sample_evidence (test_windows_wasapi_capture.WasapiContracts.test_close_failure_cannot_publish_successful_sample_evidence) ... ok[0m
+2026-12-03T19:51:33.2971724Z [31;1mtest_context_reports_a_real_worker_failure_after_readiness (test_windows_wasapi_capture.WasapiContracts.test_context_reports_a_real_worker_failure_after_readiness) ... ok[0m
+2026-12-03T19:51:33.2981212Z [31;1mtest_context_starts_and_stops_only_its_owned_worker (test_windows_wasapi_capture.WasapiContracts.test_context_starts_and_stops_only_its_owned_worker) ... ok[0m
+2026-12-03T19:51:33.2988892Z [31;1mtest_empty_native_buffer_is_not_released_and_release_error_is_not_hidden (test_windows_wasapi_capture.WasapiContracts.test_empty_native_buffer_is_not_released_and_release_error_is_not_hidden) ... ok[0m
+2026-12-03T19:51:33.2996165Z [31;1mtest_exact_extensible_pcm_and_float_metadata_is_preserved (test_windows_wasapi_capture.WasapiContracts.test_exact_extensible_pcm_and_float_metadata_is_preserved) ... ok[0m
+2026-12-03T19:51:33.3009096Z [31;1mtest_existing_output_is_never_overwritten_or_started (test_windows_wasapi_capture.WasapiContracts.test_existing_output_is_never_overwritten_or_started) ... ok[0m
+2026-12-03T19:51:33.3017083Z [31;1mtest_limits_reject_ambiguous_or_unbounded_requests (test_windows_wasapi_capture.WasapiContracts.test_limits_reject_ambiguous_or_unbounded_requests) ... ok[0m
+2026-12-03T19:51:33.3026144Z [31;1mtest_malformed_or_uninterpretable_negotiated_formats_fail (test_windows_wasapi_capture.WasapiContracts.test_malformed_or_uninterpretable_negotiated_formats_fail) ... ok[0m
+2026-12-03T19:51:33.3039292Z [31;1mtest_native_invalid_packet_is_released_without_reading_or_truncating (test_windows_wasapi_capture.WasapiContracts.test_native_invalid_packet_is_released_without_reading_or_truncating) ... ok[0m
+2026-12-03T19:51:33.3047973Z [31;1mtest_native_silent_flag_never_reads_undefined_pointer_bytes (test_windows_wasapi_capture.WasapiContracts.test_native_silent_flag_never_reads_undefined_pointer_bytes) ... ok[0m
+2026-12-03T19:51:33.3065638Z {"status": "NOT_RUN", "actual_native": "NOT_RUN", "physical_hearing": "NOT_RUN", "reason": "Windows WASAPI is unavailable on this platform."}
+2026-12-03T19:51:33.3075197Z [31;1mtest_non_windows_cli_records_not_run_without_creating_audio (test_windows_wasapi_capture.WasapiContracts.test_non_windows_cli_records_not_run_without_creating_audio) ... ok[0m
+2026-12-03T19:51:33.3085418Z [31;1mtest_owned_close_releases_every_reference_even_after_stop_failure (test_windows_wasapi_capture.WasapiContracts.test_owned_close_releases_every_reference_even_after_stop_failure) ... ok[0m
+2026-12-03T19:51:33.3107239Z [31;1mtest_packet_count_and_owner_duration_exhaustion_are_not_success (test_windows_wasapi_capture.WasapiContracts.test_packet_count_and_owner_duration_exhaustion_are_not_success) ... ok[0m
+2026-12-03T19:51:33.3114362Z [31;1mtest_pcm_valid_bit_padding_is_checked_without_converting_samples (test_windows_wasapi_capture.WasapiContracts.test_pcm_valid_bit_padding_is_checked_without_converting_samples) ... ok[0m
+2026-12-03T19:51:33.3129224Z [31;1mtest_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners (test_windows_wasapi_capture.WasapiContracts.test_readonly_audio_bounds_and_primary_failures_release_all_temporary_owners) ... ok[0m
+2026-12-03T19:51:33.3139242Z [31;1mtest_readonly_audio_unavailable_meter_and_shared_session_are_explicit (test_windows_wasapi_capture.WasapiContracts.test_readonly_audio_unavailable_meter_and_shared_session_are_explicit) ... ok[0m
+2026-12-03T19:51:33.3147864Z [31;1mtest_readonly_native_audio_snapshot_keeps_only_the_requested_process (test_windows_wasapi_capture.WasapiContracts.test_readonly_native_audio_snapshot_keeps_only_the_requested_process) ... ok[0m
+2026-12-03T19:51:33.3154971Z [31;1mtest_silence_means_samples_not_nonzero_container_bytes (test_windows_wasapi_capture.WasapiContracts.test_silence_means_samples_not_nonzero_container_bytes) ... ok[0m
+2026-12-03T19:51:33.3183899Z [31;1mtest_silent_or_empty_capture_never_qualifies (test_windows_wasapi_capture.WasapiContracts.test_silent_or_empty_capture_never_qualifies) ... ok[0m
+2026-12-03T19:51:33.3207620Z [31;1mtest_wav_body_and_finalization_failures_survive_close_failure (test_windows_wasapi_capture.WasapiContracts.test_wav_body_and_finalization_failures_survive_close_failure) ... ok[0m
+2026-12-03T19:51:33.3224317Z [31;1mtest_wav_close_failure_alone_rejects_an_otherwise_complete_capture (test_windows_wasapi_capture.WasapiContracts.test_wav_close_failure_alone_rejects_an_otherwise_complete_capture) ... ok[0m
+2026-12-03T19:51:33.3237443Z [31;1mtest_wav_header_failure_survives_a_secondary_close_failure (test_windows_wasapi_capture.WasapiContracts.test_wav_header_failure_survives_a_secondary_close_failure) ... ok[0m
+2026-12-03T19:51:33.3259974Z [31;1mtest_actual_walker_follows_topology_twice_and_frees_every_owned_result (test_windows_render_endpoints.RenderEndpointContracts.test_actual_walker_follows_topology_twice_and_frees_every_owned_result) ... ok[0m
+2026-12-03T19:51:33.3300274Z [31;1mtest_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail (test_windows_render_endpoints.RenderEndpointContracts.test_ambiguous_cli_keeps_original_failure_even_when_property_diagnostics_fail) ... ok[0m
+2026-12-03T19:51:34.3915967Z [31;1mtest_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner (test_windows_render_endpoints.RenderEndpointContracts.test_blocked_native_worker_admits_no_partial_result_and_keeps_cleanup_on_owner) ... ok[0m
+2026-12-03T19:51:34.3948670Z [31;1mtest_cleanup_only_failure_cannot_return_an_inventory (test_windows_render_endpoints.RenderEndpointContracts.test_cleanup_only_failure_cannot_return_an_inventory) ... ok[0m
+2026-12-03T19:51:34.3974149Z [31;1mtest_com_initialization_lifetime_is_exact_even_for_s_false_or_failure (test_windows_render_endpoints.RenderEndpointContracts.test_com_initialization_lifetime_is_exact_even_for_s_false_or_failure) ... ok[0m
+2026-12-03T19:51:34.4001610Z [31;1mtest_count_flow_state_property_and_topology_refusals_release_owned_com (test_windows_render_endpoints.RenderEndpointContracts.test_count_flow_state_property_and_topology_refusals_release_owned_com) ... ok[0m
+2026-12-03T19:51:34.4010439Z [31;1mtest_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner (test_windows_render_endpoints.RenderEndpointContracts.test_deadline_does_not_skip_cleanup_and_other_threads_cannot_use_owner) ... ok[0m
+2026-12-03T19:51:34.4028171Z [31;1mtest_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated (test_windows_render_endpoints.RenderEndpointContracts.test_duplicate_opaque_endpoint_ids_are_not_silently_deduplicated) ... ok[0m
+2026-12-03T19:51:34.4051700Z [31;1mtest_non_windows_cli_never_claims_native_success_or_overwrites_a_report (test_windows_render_endpoints.RenderEndpointContracts.test_non_windows_cli_never_claims_native_success_or_overwrites_a_report) ... ok[0m
+2026-12-03T19:51:34.4091961Z [31;1mtest_property_count_duplicate_and_changed_count_refuse_partial_diagnostics (test_windows_render_endpoints.RenderEndpointContracts.test_property_count_duplicate_and_changed_count_refuse_partial_diagnostics) ... ok[0m
+2026-12-03T19:51:34.4098981Z [31;1mtest_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values (test_windows_render_endpoints.RenderEndpointContracts.test_property_decoding_bounds_precede_pointer_access_and_do_not_invent_values) ... ok[0m
+2026-12-03T19:51:34.4104689Z [31;1mtest_property_error_survives_cleanup_errors_and_all_releases_continue (test_windows_render_endpoints.RenderEndpointContracts.test_property_error_survives_cleanup_errors_and_all_releases_continue) ... ok[0m
+2026-12-03T19:51:34.4114682Z [31;1mtest_property_primary_error_survives_clear_failure_and_all_com_owners_release (test_windows_render_endpoints.RenderEndpointContracts.test_property_primary_error_survives_clear_failure_and_all_com_owners_release) ... ok[0m
+2026-12-03T19:51:34.4175342Z [31;1mtest_property_walker_retains_all_owned_keys_and_opaque_parts_twice (test_windows_render_endpoints.RenderEndpointContracts.test_property_walker_retains_all_owned_keys_and_opaque_parts_twice) ... ok[0m
+2026-12-03T19:51:34.4237160Z [31;1mtest_public_observer_owns_a_fresh_thread_and_preserves_worker_failure (test_windows_render_endpoints.RenderEndpointContracts.test_public_observer_owns_a_fresh_thread_and_preserves_worker_failure) ... ok[0m
+2026-12-03T19:51:34.4422372Z [31;1mtest_public_property_diagnostic_checks_exact_topology_and_settles_its_worker (test_windows_render_endpoints.RenderEndpointContracts.test_public_property_diagnostic_checks_exact_topology_and_settles_its_worker) ... ok[0m
+2026-12-03T19:51:34.4427154Z [31;1mtest_reviewed_native_abi_and_property_identity (test_windows_render_endpoints.RenderEndpointContracts.test_reviewed_native_abi_and_property_identity) ... ok[0m
+2026-12-03T19:51:34.4442072Z [31;1mtest_second_observation_rejects_changed_adapter_binding (test_windows_render_endpoints.RenderEndpointContracts.test_second_observation_rejects_changed_adapter_binding) ... ok[0m
+2026-12-03T19:51:34.4447539Z [31;1mtest_selection_requires_one_complete_literal_adapter_id (test_windows_render_endpoints.RenderEndpointContracts.test_selection_requires_one_complete_literal_adapter_id) ... ok[0m
+2026-12-03T19:51:34.4465833Z [31;1mtest_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing (test_windows_render_endpoints.RenderEndpointContracts.test_utf16_bounds_nulls_and_surrogates_are_checked_without_id_parsing) ... ok[0m
+2026-12-03T19:51:34.4634095Z [31;1mtest_changed_semantics_or_opaque_connector_between_passes_is_refused (test_windows_render_endpoints.SpeakerSelectionContracts.test_changed_semantics_or_opaque_connector_between_passes_is_refused) ... ok[0m
+2026-12-03T19:51:34.4726031Z [31;1mtest_explicit_cli_retains_native_policy_observations_and_default_stays_strict (test_windows_render_endpoints.SpeakerSelectionContracts.test_explicit_cli_retains_native_policy_observations_and_default_stays_strict) ... ok[0m
+2026-12-03T19:51:34.4855186Z [31;1mtest_public_remaining_budget_preserves_coarse_clock_cap_and_expiration (test_windows_render_endpoints.SpeakerSelectionContracts.test_public_remaining_budget_preserves_coarse_clock_cap_and_expiration) ... ok[0m
+2026-12-03T19:51:34.4920415Z [31;1mtest_real_walker_selects_typed_owned_speaker_without_names_or_order (test_windows_render_endpoints.SpeakerSelectionContracts.test_real_walker_selects_typed_owned_speaker_without_names_or_order) ... ok[0m
+2026-12-03T19:51:34.4931511Z [31;1mtest_unknown_or_untyped_policy_stops_before_any_native_library (test_windows_render_endpoints.SpeakerSelectionContracts.test_unknown_or_untyped_policy_stops_before_any_native_library) ... ok[0m
+2026-12-03T19:51:34.5334585Z [31;1mtest_wrong_native_types_missing_keys_and_invalid_guids_do_not_select (test_windows_render_endpoints.SpeakerSelectionContracts.test_wrong_native_types_missing_keys_and_invalid_guids_do_not_select) ... ok[0m
+2026-12-03T19:51:34.5496867Z [31;1mtest_zero_or_multiple_native_speaker_matches_remain_refused (test_windows_render_endpoints.SpeakerSelectionContracts.test_zero_or_multiple_native_speaker_matches_remain_refused) ... ok[0m
+2026-12-03T19:51:34.5553221Z [31;1mtest_current_runner_policy_is_checked_before_any_recorded_file_is_admitted (test_nvda_vbcable_receipt.VbCableActualFileTests.test_current_runner_policy_is_checked_before_any_recorded_file_is_admitted) ... ok[0m
+2026-12-03T19:51:34.7253403Z [31;1mtest_full_archive_and_member_readback_rejects_changed_retained_material (test_nvda_vbcable_receipt.VbCableActualFileTests.test_full_archive_and_member_readback_rejects_changed_retained_material) ... ok[0m
+2026-12-03T19:51:34.7274625Z [31;1mtest_real_file_change_and_link_cannot_reuse_an_old_file_observation (test_nvda_vbcable_receipt.VbCableActualFileTests.test_real_file_change_and_link_cannot_reuse_an_old_file_observation) ... ok[0m
+2026-12-03T19:51:34.8627799Z [31;1mtest_all_native_device_service_software_key_and_image_fields_are_binding (test_nvda_vbcable_receipt.VbCableReceiptTests.test_all_native_device_service_software_key_and_image_fields_are_binding) ... ok[0m
+2026-12-03T19:51:34.9200265Z [31;1mtest_archive_source_and_all_declared_members_are_required (test_nvda_vbcable_receipt.VbCableReceiptTests.test_archive_source_and_all_declared_members_are_required) ... ok[0m
+2026-12-03T19:51:34.9316662Z [31;1mtest_complete_synthetic_contract_is_admitted_without_executing_a_native_api (test_nvda_vbcable_receipt.VbCableReceiptTests.test_complete_synthetic_contract_is_admitted_without_executing_a_native_api) ... ok[0m
+2026-12-03T19:51:35.0391913Z [31;1mtest_current_attempt_initial_absence_and_unchanged_policy_are_mandatory (test_nvda_vbcable_receipt.VbCableReceiptTests.test_current_attempt_initial_absence_and_unchanged_policy_are_mandatory) ... ok[0m
+2026-12-03T19:51:35.0802780Z [31;1mtest_device_image_accepts_only_exact_ordinary_windows_path_forms (test_nvda_vbcable_receipt.VbCableReceiptTests.test_device_image_accepts_only_exact_ordinary_windows_path_forms) ... ok[0m
+2026-12-03T19:51:35.1752273Z [31;1mtest_driverstore_closure_health_and_original_inventory_are_independent_checks (test_nvda_vbcable_receipt.VbCableReceiptTests.test_driverstore_closure_health_and_original_inventory_are_independent_checks) ... ok[0m
+2026-12-03T19:51:35.3449847Z [31;1mtest_each_kernel_verdict_must_be_present_ordered_and_have_actual_zero_exit (test_nvda_vbcable_receipt.VbCableReceiptTests.test_each_kernel_verdict_must_be_present_ordered_and_have_actual_zero_exit) ... ok[0m
+2026-12-03T19:51:35.4119278Z [31;1mtest_each_signed_binary_and_installed_sdk_identity_remain_required (test_nvda_vbcable_receipt.VbCableReceiptTests.test_each_signed_binary_and_installed_sdk_identity_remain_required) ... ok[0m
+2026-12-03T19:51:35.4487607Z [31;1mtest_full_inventory_and_nonexecuted_license_material_cannot_be_omitted_or_aliased (test_nvda_vbcable_receipt.VbCableReceiptTests.test_full_inventory_and_nonexecuted_license_material_cannot_be_omitted_or_aliased) ... ok[0m
+2026-12-03T19:51:35.4973729Z [31;1mtest_installation_nonzero_reboot_and_status_only_results_cannot_be_admitted (test_nvda_vbcable_receipt.VbCableReceiptTests.test_installation_nonzero_reboot_and_status_only_results_cannot_be_admitted) ... ok[0m
+2026-12-03T19:51:35.5062458Z [31;1mtest_missing_wasapi_cannot_reach_udp_even_when_factory_is_called_directly (test_nvda_vbcable_receipt.VbCableReceiptTests.test_missing_wasapi_cannot_reach_udp_even_when_factory_is_called_directly) ... ok[0m
+2026-12-03T19:51:35.5446097Z [31;1mtest_no_status_flag_can_replace_current_source_family_settlement (test_nvda_vbcable_receipt.VbCableReceiptTests.test_no_status_flag_can_replace_current_source_family_settlement) ... ok[0m
+2026-12-03T19:51:35.6598103Z [31;1mtest_ordinary_kernel_policy_catalog_and_actual_arguments_cannot_be_weakened (test_nvda_vbcable_receipt.VbCableReceiptTests.test_ordinary_kernel_policy_catalog_and_actual_arguments_cannot_be_weakened) ... ok[0m
+2026-12-03T19:51:35.6625529Z [31;1mtest_original_scream_contract_and_absent_selection_still_work (test_nvda_vbcable_receipt.VbCableReceiptTests.test_original_scream_contract_and_absent_selection_still_work) ... ok[0m
+2026-12-03T19:51:35.7767807Z [31;1mtest_present_malformed_or_foreign_selection_never_falls_back (test_nvda_vbcable_receipt.VbCableReceiptTests.test_present_malformed_or_foreign_selection_never_falls_back) ... ok[0m
+2026-12-03T19:51:35.7773357Z [31;1mtest_producer_and_consumer_pin_the_same_complete_declared_source_closure (test_nvda_vbcable_receipt.VbCableReceiptTests.test_producer_and_consumer_pin_the_same_complete_declared_source_closure) ... ok[0m
+2026-12-03T19:51:35.7965351Z [31;1mtest_a_foreign_cached_module_is_rejected_before_launch (test_windows_prerequisite_command.OwnedSourceBoundaryTests.test_a_foreign_cached_module_is_rejected_before_launch) ... ok[0m
+2026-12-03T19:51:35.8026039Z [31;1mtest_generic_runner_error_cannot_synthesize_a_settlement_witness (test_windows_prerequisite_command.OwnedSourceBoundaryTests.test_generic_runner_error_cannot_synthesize_a_settlement_witness) ... ok[0m
+2026-12-03T19:51:35.8030866Z [31;1mtest_no_installed_distribution_can_replace_the_exact_source_owner (test_windows_prerequisite_command.OwnedSourceBoundaryTests.test_no_installed_distribution_can_replace_the_exact_source_owner) ... ok[0m
+2026-12-03T19:51:35.8128404Z [31;1mtest_pending_cleanup_is_settled_before_the_first_failure_is_returned (test_windows_prerequisite_command.OwnedSourceBoundaryTests.test_pending_cleanup_is_settled_before_the_first_failure_is_returned) ... ok[0m
+2026-12-03T19:51:35.8226539Z [31;1mtest_secondary_cleanup_exception_does_not_replace_the_first_failure (test_windows_prerequisite_command.OwnedSourceBoundaryTests.test_secondary_cleanup_exception_does_not_replace_the_first_failure) ... ok[0m
+2026-12-03T19:51:39.9050530Z [31;1mtest_real_exited_leader_with_descendant_pipe_holder_fails_and_settles_family (test_windows_prerequisite_command.RealOwnedCommandTests.test_real_exited_leader_with_descendant_pipe_holder_fails_and_settles_family) ... ok[0m
+2026-12-03T19:51:40.9447852Z [31;1mtest_real_live_leader_timeout_stops_only_its_owned_family (test_windows_prerequisite_command.RealOwnedCommandTests.test_real_live_leader_timeout_stops_only_its_owned_family) ... ok[0m
+2026-12-03T19:51:40.9895223Z [31;1mtest_real_nonzero_exit_and_raw_output_are_retained_after_family_settlement (test_windows_prerequisite_command.RealOwnedCommandTests.test_real_nonzero_exit_and_raw_output_are_retained_after_family_settlement) ... ok[0m
+2026-12-03T19:51:41.0369214Z [31;1mtest_real_output_at_exact_limit_is_preserved_completely (test_windows_prerequisite_command.RealOwnedCommandTests.test_real_output_at_exact_limit_is_preserved_completely) ... ok[0m
+2026-12-03T19:51:41.1317696Z [31;1mtest_real_stdout_and_stderr_overflow_cannot_be_truncated_into_success (test_windows_prerequisite_command.RealOwnedCommandTests.test_real_stdout_and_stderr_overflow_cannot_be_truncated_into_success) ... ok[0m
+2026-12-03T19:51:41.1336459Z [31;1mtest_actual_capture_protocol_preserves_capture_payload_format_and_closed_wav (test_nvda_paired_audio.PairedAudioContracts.test_actual_capture_protocol_preserves_capture_payload_format_and_closed_wav) ... ok[0m
+2026-12-03T19:51:41.1439811Z [31;1mtest_actual_eall_walker_retains_both_flows_properties_and_all_owned_releases (test_nvda_paired_audio.PairedAudioContracts.test_actual_eall_walker_retains_both_flows_properties_and_all_owned_releases) ... ok[0m
+2026-12-03T19:51:41.1474821Z [31;1mtest_actual_native_initialize_uses_loopback_only_for_render (test_nvda_paired_audio.PairedAudioContracts.test_actual_native_initialize_uses_loopback_only_for_render) ... ok[0m
+2026-12-03T19:51:41.1494184Z [31;1mtest_all_zero_original_signal_failure_retains_actual_closed_bytes_and_hash (test_nvda_paired_audio.PairedAudioContracts.test_all_zero_original_signal_failure_retains_actual_closed_bytes_and_hash) ... ok[0m
+2026-12-03T19:51:41.1517158Z [31;1mtest_arbitrary_source_loader_and_replaced_original_wave_are_refused (test_nvda_paired_audio.PairedAudioContracts.test_arbitrary_source_loader_and_replaced_original_wave_are_refused) ... ok[0m
+2026-12-03T19:51:41.1657929Z [31;1mtest_both_real_worker_scopes_settle_and_keep_zero_render_separate_from_capture_signal (test_nvda_paired_audio.PairedAudioContracts.test_both_real_worker_scopes_settle_and_keep_zero_render_separate_from_capture_signal) ... ok[0m
+2026-12-03T19:51:41.1770377Z [31;1mtest_capture_properties_connector_or_container_cannot_change_between_passes (test_nvda_paired_audio.PairedAudioContracts.test_capture_properties_connector_or_container_cannot_change_between_passes) ... ok[0m
+2026-12-03T19:51:41.2588467Z [31;1mtest_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles (test_nvda_paired_audio.PairedAudioContracts.test_cleanup_deadline_retains_enclosing_scope_until_real_capture_worker_settles) ... ok[0m
+2026-12-03T19:51:41.2691418Z [31;1mtest_container_type_zero_missing_and_other_value_remain_refused (test_nvda_paired_audio.PairedAudioContracts.test_container_type_zero_missing_and_other_value_remain_refused) ... ok[0m
+2026-12-03T19:51:41.3133251Z [31;1mtest_explicit_render_observation_keeps_capture_access_denial_primary (test_nvda_paired_audio.PairedAudioContracts.test_explicit_render_observation_keeps_capture_access_denial_primary) ... ok[0m
+2026-12-03T19:51:41.3155022Z [31;1mtest_failed_native_close_and_wav_close_cannot_be_observed_as_complete (test_nvda_paired_audio.PairedAudioContracts.test_failed_native_close_and_wav_close_cannot_be_observed_as_complete) ... ok[0m
+2026-12-03T19:51:41.3173012Z [31;1mtest_hash_route_or_error_substitution_cannot_relabel_an_observation (test_nvda_paired_audio.PairedAudioContracts.test_hash_route_or_error_substitution_cannot_relabel_an_observation) ... ok[0m
+2026-12-03T19:51:41.3183884Z [31;1mtest_interrupted_first_join_still_stops_and_attempts_both_owners (test_nvda_paired_audio.PairedAudioContracts.test_interrupted_first_join_still_stops_and_attempts_both_owners) ... ok[0m
+2026-12-03T19:51:41.3300404Z [31;1mtest_missing_multiple_and_foreign_capture_are_refused_despite_shared_container (test_nvda_paired_audio.PairedAudioContracts.test_missing_multiple_and_foreign_capture_are_refused_despite_shared_container) ... ok[0m
+2026-12-03T19:51:41.4988971Z [31;1mtest_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup (test_nvda_paired_audio.PairedAudioContracts.test_paired_inventory_deadline_retains_scope_until_actual_com_worker_cleanup) ... ok[0m
+2026-12-03T19:51:41.6026920Z [31;1mtest_partial_startup_native_error_stays_primary_and_other_owner_is_stopped (test_nvda_paired_audio.PairedAudioContracts.test_partial_startup_native_error_stays_primary_and_other_owner_is_stopped) ... ok[0m
+2026-12-03T19:51:41.6133979Z [31;1mtest_prepared_speaker_full_identity_is_independent_of_new_capture (test_nvda_paired_audio.PairedAudioContracts.test_prepared_speaker_full_identity_is_independent_of_new_capture) ... ok[0m
+2026-12-03T19:51:41.6207403Z [31;1mtest_private_profile_snapshots_preserve_exact_before_and_after_bytes (test_nvda_paired_audio.PairedAudioContracts.test_private_profile_snapshots_preserve_exact_before_and_after_bytes) ... ok[0m
+2026-12-03T19:51:41.6316121Z [31;1mtest_public_pair_worker_owns_native_library_and_unknown_policy_never_loads_it (test_nvda_paired_audio.PairedAudioContracts.test_public_pair_worker_owns_native_library_and_unknown_policy_never_loads_it) ... ok[0m
+2026-12-03T19:51:41.6325296Z [31;1mtest_queued_nonce_requires_fresh_full_owned_native_source (test_nvda_paired_audio.PairedAudioContracts.test_queued_nonce_requires_fresh_full_owned_native_source) ... ok[0m
+2026-12-03T19:51:41.6341524Z [31;1mtest_render_followup_refuses_other_failures_and_unsettled_capture (test_nvda_paired_audio.PairedAudioContracts.test_render_followup_refuses_other_failures_and_unsettled_capture) ... ok[0m
+2026-12-03T19:51:41.6350781Z [31;1mtest_render_overlap_keeps_failed_pair_and_existing_interval_bounds (test_nvda_paired_audio.PairedAudioContracts.test_render_overlap_keeps_failed_pair_and_existing_interval_bounds) ... ok[0m
+2026-12-03T19:51:41.6359957Z [31;1mtest_speech_interval_must_overlap_both_complete_original_captures (test_nvda_paired_audio.PairedAudioContracts.test_speech_interval_must_overlap_both_complete_original_captures) ... ok[0m
+2026-12-03T19:51:41.6375677Z [31;1mtest_wrong_flow_or_mid_capture_change_never_becomes_a_complete_observation (test_nvda_paired_audio.PairedAudioContracts.test_wrong_flow_or_mid_capture_change_never_becomes_a_complete_observation) ... ok[0m
+2026-12-03T19:51:41.6388078Z [31;1m[0m
+2026-12-03T19:51:41.6391291Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T19:51:41.6402409Z [31;1mRan 190 tests in 8.783s[0m
+2026-12-03T19:51:41.6405496Z [31;1m[0m
+2026-12-03T19:51:41.6408491Z [31;1mOK[0m
+2026-12-03T19:51:41.6411781Z {"modules": ["test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py", "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py", "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py", "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py", "test_nvda_paired_audio.py"], "tests": 190, "failures": 0, "errors": 0, "skipped": 0, "expected_failures": 0, "unexpected_successes": 0, "native_nvda_acceptance": "NOT_RUN"}
+2026-12-03T19:51:41.7481883Z ##[group]Run pwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object nvda-paired-results/vbcable-source-contracts.txt
+2026-12-03T19:51:41.7483045Z [36;1mpwsh -NoProfile -NonInteractive -File tests/ui/test_vbcable_audio.ps1 2>&1 | Tee-Object nvda-paired-results/vbcable-source-contracts.txt[0m
+2026-12-03T19:51:41.7483732Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:41.7484487Z [36;1mpwsh -NoProfile -NonInteractive -File tests/ui/test_owned_render_selection.ps1 2>&1 | Tee-Object nvda-paired-results/speaker-selection-source-contracts.txt[0m
+2026-12-03T19:51:41.7485233Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:41.7524023Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:41.7524359Z env:
+2026-12-03T19:51:41.7524534Z   PYTHONUTF8: 1
+2026-12-03T19:51:41.7524729Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:41.7524945Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:41.7525240Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:41.7525497Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:41.7525725Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:41.7525915Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:41.7526137Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:41.7526368Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:41.7526656Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:41.7526966Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:41.7527395Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:41.7527891Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:41.7528370Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:41.7528836Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:41.7529332Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:41.7529988Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:41.7530476Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:41.7530936Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:41.7531373Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:51:41.7542919Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:51:41.7543444Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:51:41.7543888Z ##[endgroup]
+2026-12-03T19:51:42.4942592Z PASS: The pinned INF closure requires CAT, INF, x64 and ARM64 membership
+2026-12-03T19:51:42.7808805Z PASS: The real amd64 package observer admits exact installed bytes without an ARM64 image
+2026-12-03T19:51:42.9953272Z VBCABLE_SYSTEM_DRIVER_OBSERVATION {"schema":1,"status":"OBSERVED_BEFORE_REFUSAL","comparison":"RESOLVED_IMAGE","original_row_count":1,"reported_rows":[{"raw_path_name":"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-vbcable-contract-4bc97e4bfe6c4ddaad76f0d2041b2737\\Windows-fixture\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_0000000000000000\\vbaudio_cable64_win10.sys","native_state":"Running"}],"omitted_rows":0,"expected_service_image":"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-vbcable-contract-4bc97e4bfe6c4ddaad76f0d2041b2737\\Windows-fixture\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_4269981a095f4158\\vbaudio_cable64_win10.sys","resolved_system_driver_image":"C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-vbcable-contract-4bc97e4bfe6c4ddaad76f0d2041b2737\\Windows-fixture\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_0000000000000000\\vbaudio_cable64_win10.sys"}
+2026-12-03T19:51:42.9960078Z PASS: The real installed observer rejects missing changed foreign and wrongly published package bytes
+2026-12-03T19:51:43.0014517Z PASS: Missing, duplicate, extra or malformed declared sources fail closed
+2026-12-03T19:51:43.2231888Z PASS: The real producer verifies every member before its one exact installation
+2026-12-03T19:51:43.4020524Z PASS: Any actual kernel nonzero exit prevents DevCon and preserves the failed result
+2026-12-03T19:51:43.4654202Z PASS: Existing or newly appearing service ownership blocks installation
+2026-12-03T19:51:43.5324882Z PASS: Cleanup compares every actual device, software-key and package identity
+2026-12-03T19:51:43.9064873Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":0,"subkey_count":0,"values":[],"subkeys":[],"value_inventory":"OBSERVED_BOUNDED_NAMES_AND_KINDS","subkey_inventory":"OBSERVED_IMMEDIATE_NAMES_ONLY"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":0,"reported_packages":[],"service_key_present":true,"software_key_present":false,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:43.9931763Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"KEY_ABSENT_AT_READ","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":0,"subkey_count":0,"values":[],"subkeys":[],"value_inventory":"NOT_READ_KEY_ABSENT","subkey_inventory":"NOT_READ_KEY_ABSENT"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":0,"reported_packages":[],"service_key_present":false,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:43.9965934Z PASS: Normal cleanup removes only the captured device and its published INF
+2026-12-03T19:51:44.1673679Z PASS: Changed native ownership or foreign package use causes zero removal commands
+2026-12-03T19:51:44.3032975Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":0,"subkey_count":0,"values":[],"subkeys":[],"value_inventory":"OBSERVED_BOUNDED_NAMES_AND_KINDS","subkey_inventory":"OBSERVED_IMMEDIATE_NAMES_ONLY"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":1,"reported_packages":[{"published_inf":"oem42.inf","original_file_name":"synthetic-owned-package.inf"}],"service_key_present":true,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:44.3492999Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":6,"subkey_count":2,"values":[{"name":"Start","kind":"DWord","value_status":"OBSERVED","value":3},{"name":"DeleteFlag","kind":"DWord","value_status":"OBSERVED","value":1},{"name":"ImagePath","kind":"ExpandString","value_status":"OBSERVED","value":"%SystemRoot%\\System32\\drivers\\owned.sys"},{"name":"Owners","kind":"MultiString","value_status":"OBSERVED","value":["oem42.inf","owned-fixture.inf"]},{"name":"UnknownBinary","kind":"Binary","value_status":"NOT_READ_NOT_ALLOWLISTED"},{"name":"ErrorControl","kind":"String","value_status":"NOT_READ_UNEXPECTED_KIND"}],"subkeys":["Enum","Parameters"],"value_inventory":"OBSERVED_BOUNDED_NAMES_AND_KINDS","subkey_inventory":"OBSERVED_IMMEDIATE_NAMES_ONLY"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":1,"reported_packages":[{"published_inf":"oem42.inf","original_file_name":"synthetic-owned-package.inf"}],"service_key_present":true,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:44.3631539Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":33,"subkey_count":17,"values":[],"subkeys":[],"value_inventory":"NOT_READ_OVER_COUNT_BOUND","subkey_inventory":"NOT_READ_OVER_COUNT_BOUND"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":1,"reported_packages":[{"published_inf":"oem42.inf","original_file_name":"synthetic-owned-package.inf"}],"service_key_present":true,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:44.3718408Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":2,"subkey_count":1,"values":[{"name":"DisplayName","kind":"String","value_status":"NOT_PRINTED_OVER_VALUE_BOUND_OR_TYPE_CHANGED"},{"name_status":"NOT_PRINTED_OVER_NAME_BOUND","name_utf16_units":257,"kind":"NOT_READ_OVER_NAME_BOUND"}],"subkeys":[{"status":"NOT_PRINTED_OVER_NAME_BOUND","utf16_units":257}],"value_inventory":"OBSERVED_BOUNDED_NAMES_AND_KINDS","subkey_inventory":"OBSERVED_IMMEDIATE_NAMES_ONLY"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":1,"reported_packages":[{"published_inf":"oem42.inf","original_file_name":"synthetic-owned-package.inf"}],"service_key_present":true,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:44.3793400Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"status":"READ_FAILED","path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","access":"READ_ONLY","recursive":false,"error":"System.IO.IOException: secondary exact-key read failure"},"delete_driver_exit_code":0,"expected_published_inf":"oem42.inf","expected_device_id":"ROOT\\MEDIA\\0001","remaining_published_inf_count":1,"reported_packages":[{"published_inf":"oem42.inf","original_file_name":"synthetic-owned-package.inf"}],"service_key_present":true,"software_key_present":true,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0004","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:51:44.3825725Z PASS: Unknown partial-install ownership cannot be converted into cleanup PASS
+2026-12-03T19:51:44.4631434Z PASS: A kernel rejection before any installation needs no device removal
+2026-12-03T19:51:44.8384252Z PASS: Cleanup cannot borrow another run or pre-existing native device
+2026-12-03T19:51:45.2986441Z PASS: The actual extractor retains all 31 ordinary members and rejects path aliases
+2026-12-03T19:51:45.3370611Z PASS: Primary failure survives multiple real owned-resource close failures and every owner is released
+2026-12-03T19:51:45.8145061Z PASS: The parent retains real file locks beyond a deadline until exact settlement and still returns failure
+2026-12-03T19:51:45.9407489Z PASS: An exited bridge without its settlement witness cannot release the parent scope
+2026-12-03T19:51:46.0206213Z PASS: Pending native ownership blocks every later driver cleanup action
+2026-12-03T19:51:46.0208137Z PASS: 18 source-only VBCABLE producer contracts; driver trust/install/audio/NVDA NOT_RUN.
+2026-12-03T19:51:46.6621780Z PASS: Typed native speaker selection is independent of list order and labels
+2026-12-03T19:51:46.6936667Z PASS: Missing, unknown and untyped explicit policies fail closed
+2026-12-03T19:51:46.7010776Z PASS: Zero or multiple semantic matches never choose the first endpoint
+2026-12-03T19:51:46.7429141Z PASS: Wrong native variants, missing rows and foreign adapters are refused
+2026-12-03T19:51:46.7517588Z PASS: Both complete typed observations and opaque connector identity must remain stable
+2026-12-03T19:51:46.7589295Z PASS: The returned native selection must be the independently matched exact endpoint
+2026-12-03T19:51:46.7594006Z PASS: 6 source-only native speaker consumer contracts; native selection/audio/NVDA NOT_RUN.
+2026-12-03T19:51:46.8738951Z ##[group]Run pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-paired-results 2>&1 | Tee-Object nvda-paired-results/devcon-contracts.txt
+2026-12-03T19:51:46.8741241Z [36;1mpwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-paired-results 2>&1 | Tee-Object nvda-paired-results/devcon-contracts.txt[0m
+2026-12-03T19:51:46.8742633Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:46.8815580Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:46.8816163Z env:
+2026-12-03T19:51:46.8816442Z   PYTHONUTF8: 1
+2026-12-03T19:51:46.8816761Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:46.8817130Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:46.8817540Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:46.8817966Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:46.8818351Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:46.8818675Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:46.8819118Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:46.8819535Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:46.8819874Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:46.8820314Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:46.8821018Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:46.8821726Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:46.8822438Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:46.8823193Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:46.8823970Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:46.8824755Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:46.8825469Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:46.8826207Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:46.8826946Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:51:46.8827665Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:51:46.8828538Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:51:46.8829232Z ##[endgroup]
+2026-12-03T19:51:48.0952384Z DevCon prerequisite contract passed: 16 checks; no DevCon execution or driver installation.
+2026-12-03T19:51:48.2025397Z ##[group]Run $sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)
+2026-12-03T19:51:48.2026748Z [36;1m$sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)[0m
+2026-12-03T19:51:48.2027526Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:48.2028413Z [36;1m[IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-paired-results/source-inventory-before-prepare.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))[0m
+2026-12-03T19:51:48.2029464Z [36;1mif ($sourceInventory.Count -ne 0) {[0m
+2026-12-03T19:51:48.2029757Z [36;1m  $sourceInventory | Write-Output[0m
+2026-12-03T19:51:48.2030266Z [36;1m  throw 'Executable source must contain no tracked changes or untracked or ignored additions.'[0m
+2026-12-03T19:51:48.2030711Z [36;1m}[0m
+2026-12-03T19:51:48.2031715Z [36;1mpwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-paired-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object nvda-paired-results/preparation.txt[0m
+2026-12-03T19:51:48.2032889Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:51:48.2074240Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:51:48.2074575Z env:
+2026-12-03T19:51:48.2074738Z   PYTHONUTF8: 1
+2026-12-03T19:51:48.2074920Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:51:48.2075148Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:51:48.2075383Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:51:48.2075628Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:51:48.2075850Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:51:48.2076030Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:51:48.2076254Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:51:48.2076488Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:51:48.2076683Z   DO_NOT_TRACK: 1
+2026-12-03T19:51:48.2076929Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:51:48.2077315Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:51:48.2077700Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:51:48.2078079Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:51:48.2078477Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:48.2078900Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:51:48.2079329Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:48.2079708Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:48.2080086Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:51:48.2080467Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:51:48.2080838Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:51:48.2081279Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:51:48.2081674Z ##[endgroup]
+2026-12-03T19:51:55.4347702Z VBCABLE_KERNEL_RESULT {"file":"vbaudio_cable64_win10.cat","catalog":null,"os_policy":null,"arguments":["verify","/kp","/v","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat"],"file_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","bytes":12993,"sha256":"5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"},"catalog_evidence":null,"result":{"exit_code":0,"stdout":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-0.log","bytes":2697,"sha256":"cd91df67658c6a8c8c1bc79ea38e21842a52c045ecded5e236fd7ea90182766b"},"stderr":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-0.log.stderr","bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"owner":{"source_commit":"4a58ab651fa4231cac755df37c0d716364789f51","script_sha256":"d1caeb1cf381451ce91f0d2dfd783f3748946775e5ec58ba6015d812229715cf","source_files":[{"path":"src/carr_library/__init__.py","bytes":181,"sha256":"dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"},{"path":"src/carr_library/offline_policy.py","bytes":1534,"sha256":"0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"},{"path":"src/carr_library/audio/__init__.py","bytes":83,"sha256":"1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"},{"path":"src/carr_library/audio/capture_types.py","bytes":3069,"sha256":"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"},{"path":"src/carr_library/audio/cleanup.py","bytes":4261,"sha256":"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"},{"path":"src/carr_library/audio/windows_job.py","bytes":22256,"sha256":"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"},{"path":"src/carr_library/audio/capture_process.py","bytes":19714,"sha256":"4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"}],"request":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-0.log.request.json","bytes":515,"sha256":"64d072d9969484e01492e3f8f067c9412c04d1beb036487a1b90441d910ce6d1"},"receipt":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-0.log.process.json","bytes":2035,"sha256":"455f1b9f09ce9c6657c89236b5c187fd6a369a4e636b9eac66ca56dad12ff20d"},"owned_family_cleanup":"SETTLED"}}}
+2026-12-03T19:51:55.6796617Z VBCABLE_KERNEL_RESULT {"file":"vbMmeCable64_win10.inf","catalog":"vbaudio_cable64_win10.cat","os_policy":null,"arguments":["verify","/kp","/v","/c","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbMmeCable64_win10.inf"],"file_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbMmeCable64_win10.inf","bytes":11361,"sha256":"cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"},"catalog_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","bytes":12993,"sha256":"5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"},"result":{"exit_code":0,"stdout":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-1.log","bytes":2733,"sha256":"aa5c10c75592b22530756ea80bdb391b358225d4cd0d0db41a4e18055dada7ea"},"stderr":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-1.log.stderr","bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"owner":{"source_commit":"4a58ab651fa4231cac755df37c0d716364789f51","script_sha256":"d1caeb1cf381451ce91f0d2dfd783f3748946775e5ec58ba6015d812229715cf","source_files":[{"path":"src/carr_library/__init__.py","bytes":181,"sha256":"dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"},{"path":"src/carr_library/offline_policy.py","bytes":1534,"sha256":"0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"},{"path":"src/carr_library/audio/__init__.py","bytes":83,"sha256":"1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"},{"path":"src/carr_library/audio/capture_types.py","bytes":3069,"sha256":"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"},{"path":"src/carr_library/audio/cleanup.py","bytes":4261,"sha256":"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"},{"path":"src/carr_library/audio/windows_job.py","bytes":22256,"sha256":"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"},{"path":"src/carr_library/audio/capture_process.py","bytes":19714,"sha256":"4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"}],"request":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-1.log.request.json","bytes":620,"sha256":"0e22f9f228b7adce46e6af65196969055ceaa2badd679577adf49b032fe4756b"},"receipt":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-1.log.process.json","bytes":2036,"sha256":"8047d541f0ece702b384882b30203de2f407ba4e83d45e90d493aa1a87a24789"},"owned_family_cleanup":"SETTLED"}}}
+2026-12-03T19:51:55.9299467Z VBCABLE_KERNEL_RESULT {"file":"vbaudio_cable64_win10.sys","catalog":"vbaudio_cable64_win10.cat","os_policy":null,"arguments":["verify","/kp","/v","/c","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.sys"],"file_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.sys","bytes":144632,"sha256":"7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef"},"catalog_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","bytes":12993,"sha256":"5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"},"result":{"exit_code":0,"stdout":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-2.log","bytes":2739,"sha256":"5d6dc47c2ef575935054cc81539ed1c19511f4740413c98ef9ffc3da231f1461"},"stderr":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-2.log.stderr","bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"owner":{"source_commit":"4a58ab651fa4231cac755df37c0d716364789f51","script_sha256":"d1caeb1cf381451ce91f0d2dfd783f3748946775e5ec58ba6015d812229715cf","source_files":[{"path":"src/carr_library/__init__.py","bytes":181,"sha256":"dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"},{"path":"src/carr_library/offline_policy.py","bytes":1534,"sha256":"0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"},{"path":"src/carr_library/audio/__init__.py","bytes":83,"sha256":"1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"},{"path":"src/carr_library/audio/capture_types.py","bytes":3069,"sha256":"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"},{"path":"src/carr_library/audio/cleanup.py","bytes":4261,"sha256":"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"},{"path":"src/carr_library/audio/windows_job.py","bytes":22256,"sha256":"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"},{"path":"src/carr_library/audio/capture_process.py","bytes":19714,"sha256":"4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"}],"request":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-2.log.request.json","bytes":623,"sha256":"c646c9edc85353e1596c3ac6b40fa8582c4df6b14202de94b3fa8ad9bb8c7e9b"},"receipt":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-2.log.process.json","bytes":2036,"sha256":"f97aedacfb8df5396d48ab6ce164f9de769820638baad4a78e28ffe979c70c7b"},"owned_family_cleanup":"SETTLED"}}}
+2026-12-03T19:51:56.1797407Z VBCABLE_KERNEL_RESULT {"file":"vbaudio_cable64arm_win10.sys","catalog":"vbaudio_cable64_win10.cat","os_policy":null,"arguments":["verify","/kp","/v","/c","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64arm_win10.sys"],"file_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64arm_win10.sys","bytes":152824,"sha256":"85c217af826c2e1d478b52afc7c2248889c8478030d44e8134bd4c23b8915216"},"catalog_evidence":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\audio\\package\\vbaudio_cable64_win10.cat","bytes":12993,"sha256":"5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f"},"result":{"exit_code":0,"stdout":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-3.log","bytes":2745,"sha256":"751337fd0caaf7e71987dcab2166c41bee5d753b6aba17b404d545a0cf025823"},"stderr":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-3.log.stderr","bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},"owner":{"source_commit":"4a58ab651fa4231cac755df37c0d716364789f51","script_sha256":"d1caeb1cf381451ce91f0d2dfd783f3748946775e5ec58ba6015d812229715cf","source_files":[{"path":"src/carr_library/__init__.py","bytes":181,"sha256":"dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"},{"path":"src/carr_library/offline_policy.py","bytes":1534,"sha256":"0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"},{"path":"src/carr_library/audio/__init__.py","bytes":83,"sha256":"1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"},{"path":"src/carr_library/audio/capture_types.py","bytes":3069,"sha256":"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"},{"path":"src/carr_library/audio/cleanup.py","bytes":4261,"sha256":"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"},{"path":"src/carr_library/audio/windows_job.py","bytes":22256,"sha256":"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"},{"path":"src/carr_library/audio/capture_process.py","bytes":19714,"sha256":"4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"}],"request":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-3.log.request.json","bytes":626,"sha256":"d72265d3e64f4123d2c30ca0eabc66c1aa186e6f8f59ede340f2322c238e2461"},"receipt":{"path":"D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\vbcable-kernel-3.log.process.json","bytes":2036,"sha256":"e8a9d3c8b2f1060e752df943e108f2cbc1b1e23ab4d03435b8c463668731934d"},"owned_family_cleanup":"SETTLED"}}}
+2026-12-03T19:52:05.0213910Z {"status": "PASS", "schema": 1, "kind": "carr-render-endpoint-inventory", "actual_native": "MMDEVICE_TOPOLOGY_OBSERVED", "observed_at_utc": "2026-12-03T19:52:04.910756+00:00", "pid": 5940, "caller_thread_id": 4812, "source_script_sha256": "750d1cc914262030ec4d7f438c7ede105933273638c9f639da6f0d4750038624", "default_routing_changed": false, "driver_operations": "NOT_RUN", "audio_capture": "NOT_RUN", "nvda": "NOT_RUN", "requested_adapter_instance_id": "ROOT\\MEDIA\\0000", "endpoints": [{"endpoint_id": "{0.0.0.00000000}.{38696dec-adf6-46f2-9625-d2b0ceeb2a31}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, {"endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}], "selection_policy": "owned-speakers-v1", "observation_passes": 2, "selected_endpoint": {"endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, "selection_observations": [[{"endpoint": {"endpoint_id": "{0.0.0.00000000}.{38696dec-adf6-46f2-9625-d2b0ceeb2a31}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, "form_factor": {"vartype": 19, "value": 2}, "jack_subtype": {"vartype": 31, "value": "{DFF21FE3-F70F-11D0-B917-00A0C9223196}"}, "connected_connector_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001/00010002"}, {"endpoint": {"endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, "form_factor": {"vartype": 19, "value": 1}, "jack_subtype": {"vartype": 31, "value": "{DFF21CE1-F70F-11D0-B917-00A0C9223196}"}, "connected_connector_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001/00010001"}], [{"endpoint": {"endpoint_id": "{0.0.0.00000000}.{38696dec-adf6-46f2-9625-d2b0ceeb2a31}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, "form_factor": {"vartype": 19, "value": 2}, "jack_subtype": {"vartype": 31, "value": "{DFF21FE3-F70F-11D0-B917-00A0C9223196}"}, "connected_connector_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001/00010002"}, {"endpoint": {"endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001", "adapter_instance_id": "ROOT\\MEDIA\\0000", "state": 1, "data_flow": "eRender", "connector_count": 1}, "form_factor": {"vartype": 19, "value": 1}, "jack_subtype": {"vartype": 31, "value": "{DFF21CE1-F70F-11D0-B917-00A0C9223196}"}, "connected_connector_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_out1_topo_e51a78a01fb100001/00010001"}]], "endpoint_count": 2}
+2026-12-03T19:52:31.0327670Z ##[group]Run & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_paired_audio.py --nvda-receipt nvda-paired-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --report nvda-paired-results/paired/report.json --observe-render-after-capture-denial 2>&1 | Tee-Object nvda-paired-results/paired-probe.txt
+2026-12-03T19:52:31.0330063Z [36;1m& $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_paired_audio.py --nvda-receipt nvda-paired-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --report nvda-paired-results/paired/report.json --observe-render-after-capture-denial 2>&1 | Tee-Object nvda-paired-results/paired-probe.txt[0m
+2026-12-03T19:52:31.0331333Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:52:31.0370241Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:52:31.0370586Z env:
+2026-12-03T19:52:31.0370766Z   PYTHONUTF8: 1
+2026-12-03T19:52:31.0370957Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:52:31.0371199Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:52:31.0371452Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:52:31.0371707Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:52:31.0371946Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:52:31.0372142Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:52:31.0372374Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:52:31.0372604Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:52:31.0372805Z   DO_NOT_TRACK: 1
+2026-12-03T19:52:31.0373050Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:52:31.0373433Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:52:31.0373821Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:52:31.0374224Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:52:31.0374633Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:31.0375067Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:52:31.0375499Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:31.0375885Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:31.0376284Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:31.0376665Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:52:31.0377048Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:52:31.0377493Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:52:31.0377876Z ##[endgroup]
+2026-12-03T19:52:53.7601569Z {"status": "FAIL", "source_commit": "4a58ab651fa4231cac755df37c0d716364789f51", "diagnostic": "SIMULTANEOUS_OWNED_RENDER_AND_CAPTURE", "product_nvda_acceptance": "NOT_RUN", "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC", "owned_nvda_pid": 5076, "queued_speech": {"sequence": 4, "kind": "speech", "monotonic_ns": 630754363700, "nvda_pid": 5076, "target_pid": 3668, "focus": {"process_id": 3668, "hwnd": 197004, "name": "Paired audio diagnostic source", "value": "Paired audio diagnostic iris lake amber willow birch garden fern iris.", "text_info": "Paired audio diagnostic iris lake amber willow birch garden fern iris.", "role": "EDITABLETEXT", "states": ["FOCUSABLE", "FOCUSED", "MULTILINE", "READONLY"]}, "text": ["Paired audio diagnostic source  ", "edit  ", "read only  ", "multi line  ", "Paired audio diagnostic iris lake amber willow birch garden fern iris.  "], "command_types": ["LangChangeCommand", "FocusLossCancellableSpeechCommand"]}, "nvda_shutdown": {"status": "PASS", "owned_pid": 5076, "forced_termination": false, "window_handle": 393406, "request": "WM_QUIT to owned PID window", "exit_code": 0}, "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 624, in _capture_session\n    with backend:\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 408, in __enter__\n    self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 193, in _call\n    require(code in allowed, operation + \" failed: HRESULT 0x%08X\" % code)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 44, in require\n    raise CaptureError(message)\n_resonance_paired_windows_wasapi_capture.CaptureError: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 644, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 611, in run\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 569, in run\n    streams.finish(report[\"streams\"])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 362, in finish\n    raise errors[0]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 556, in run\n    streams.start()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 229, in start\n    raise ended[0][\"error\"]\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_paired_audio.py\", line 180, in _run\n    row[\"core\"] = capture._capture_session(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_wasapi_capture.py\", line 743, in _capture_session\n    raise CaptureError(\"WASAPI capture did not qualify: \" + str(exc), evidence) from exc\n_resonance_paired_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\nStream completion evidence also refused: The real stream or its native/file cleanup did not complete.\nfinal paired topology: AssertionError: The complete owned paired topology/properties changed during the observation.\noriginal transcript/profile: AssertionError: The private NVDA profile changed during the observation.\n", "render_followup_requested": true, "render_followup": {"status": "RENDER_READY_FOR_OBSERVATION", "paired_capture": "FAIL_ACCESS_DENIED", "capture_retries": 0, "native_capture_closed": true, "original_error": "WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005", "render_endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "render_ready_at": 629.453, "privacy_changes": "NONE", "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC", "interval": {"status": "OBSERVED_RENDER_INTERVAL", "signal_observation": "ZERO_SAMPLES", "strict_capture_status": "FAIL", "paired_audio_acceptance": "FAIL", "audio_acceptance": "NOT_QUALIFIED_BY_DIAGNOSTIC"}}, "profile_before": {"file": "profile-before.ini", "bytes": 510, "sha256": "6ef1dffb0833d17a66221ea10c3067a58c960196ec85716000aa62026d7d19bb"}, "profile_after": {"file": "profile-after.ini", "bytes": 597, "sha256": "ff8af1d21e25ebe24998b81e9b5d348b9ac29f32ebfe0c39308e21bc0d1b2d4b"}, "streams": {"render_loopback": {"observation": "COMPLETE", "signal_observation": "ZERO_SAMPLES", "strict_capture_status": "FAIL", "endpoint_id": "{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}", "wav": {"bytes": 1651280, "sha256": "977f774f6f2ce3a251d8e9a844b344e0dc323a55eb4edc11e45397b51e06a45c"}}, "paired_capture": {"observation": null, "signal_observation": null, "strict_capture_status": null, "endpoint_id": "{0.0.1.00000000}.{6218b5d4-141d-4f54-9717-18b1f66f5834}", "wav": null}}, "report": {"bytes": 1825024, "sha256": "a3f47b608b88844c1feafd82a0ba1038812dfe458abc432dcd2050caae950bd4"}}
+2026-12-03T19:52:53.8089844Z ##[error]Process completed with exit code 1.
+2026-12-03T19:52:53.8280073Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:52:53.8280733Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:52:53.8281324Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-12-03T19:52:53.8281878Z [36;1m$code = 1[0m
+2026-12-03T19:52:53.8282175Z [36;1mtry {[0m
+2026-12-03T19:52:53.8283570Z [36;1m  pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-paired-results -CleanupAudio 2>&1 | Tee-Object nvda-paired-results/cleanup.txt[0m
+2026-12-03T19:52:53.8285094Z [36;1m  $code = $LASTEXITCODE[0m
+2026-12-03T19:52:53.8285466Z [36;1m} finally {[0m
+2026-12-03T19:52:53.8286296Z [36;1m  foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {[0m
+2026-12-03T19:52:53.8287324Z [36;1m    $path = Join-Path $env:NVDA_SOURCE_WORK $leaf[0m
+2026-12-03T19:52:53.8288146Z [36;1m    if (Test-Path -LiteralPath $path -PathType Leaf) {[0m
+2026-12-03T19:52:53.8289003Z [36;1m      Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-paired-results' $leaf)[0m
+2026-12-03T19:52:53.8289743Z [36;1m    }[0m
+2026-12-03T19:52:53.8290011Z [36;1m  }[0m
+2026-12-03T19:52:53.8290507Z [36;1m  $retained = Join-Path 'nvda-paired-results' 'vbcable-prerequisites'[0m
+2026-12-03T19:52:53.8291321Z [36;1m  New-Item -ItemType Directory -Force -Path $retained | Out-Null[0m
+2026-12-03T19:52:53.8292266Z [36;1m  $commands = @('vbcable-kernel-0', 'vbcable-kernel-1', 'vbcable-kernel-2', 'vbcable-kernel-3',[0m
+2026-12-03T19:52:53.8293513Z [36;1m                'vbcable-install', 'vbcable-remove-device', 'vbcable-delete-package')[0m
+2026-12-03T19:52:53.8294242Z [36;1m  foreach ($command in $commands) {[0m
+2026-12-03T19:52:53.8294963Z [36;1m    foreach ($suffix in @('.log', '.log.stderr', '.log.request.json', '.log.process.json')) {[0m
+2026-12-03T19:52:53.8295694Z [36;1m      $leaf = $command + $suffix[0m
+2026-12-03T19:52:53.8296203Z [36;1m      $path = Join-Path $env:NVDA_SOURCE_WORK $leaf[0m
+2026-12-03T19:52:53.8296818Z [36;1m      if (Test-Path -LiteralPath $path -PathType Leaf) {[0m
+2026-12-03T19:52:53.8297582Z [36;1m        Copy-Item -LiteralPath $path -Destination (Join-Path $retained $leaf)[0m
+2026-12-03T19:52:53.8298237Z [36;1m      }[0m
+2026-12-03T19:52:53.8298522Z [36;1m    }[0m
+2026-12-03T19:52:53.8298793Z [36;1m  }[0m
+2026-12-03T19:52:53.8299318Z [36;1m  $original = Join-Path $env:NVDA_SOURCE_WORK 'audio/VBCABLE_Driver_Pack46.zip'[0m
+2026-12-03T19:52:53.8300135Z [36;1m  if (Test-Path -LiteralPath $original -PathType Leaf) {[0m
+2026-12-03T19:52:53.8301094Z [36;1m    Copy-Item -LiteralPath $original -Destination (Join-Path $retained 'VBCABLE_Driver_Pack46.zip')[0m
+2026-12-03T19:52:53.8301911Z [36;1m  }[0m
+2026-12-03T19:52:53.8302434Z [36;1m  $pending = Join-Path $env:NVDA_SOURCE_WORK 'vbcable-cleanup-pending.json'[0m
+2026-12-03T19:52:53.8303239Z [36;1m  if (Test-Path -LiteralPath $pending -PathType Leaf) {[0m
+2026-12-03T19:52:53.8305394Z [36;1m    Copy-Item -LiteralPath $pending -Destination (Join-Path $retained 'vbcable-cleanup-pending.json')[0m
+2026-12-03T19:52:53.8306249Z [36;1m  }[0m
+2026-12-03T19:52:53.8306515Z [36;1m}[0m
+2026-12-03T19:52:53.8306810Z [36;1mif ($code -ne 0) { exit $code }[0m
+2026-12-03T19:52:53.8362847Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:52:53.8363397Z env:
+2026-12-03T19:52:53.8363665Z   PYTHONUTF8: 1
+2026-12-03T19:52:53.8363964Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:52:53.8364602Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:52:53.8365002Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:52:53.8365415Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:52:53.8365793Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:52:53.8366104Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:52:53.8366474Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:52:53.8366860Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:52:53.8369110Z   DO_NOT_TRACK: 1
+2026-12-03T19:52:53.8369593Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:52:53.8370531Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:52:53.8371219Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:52:53.8371900Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:52:53.8372598Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:53.8373343Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:52:53.8374091Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:53.8374764Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:53.8375565Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:52:53.8376332Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:52:53.8377004Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:52:53.8377799Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:52:53.8378486Z ##[endgroup]
+2026-12-03T19:53:16.3660397Z VBCABLE_CLEANUP_OBSERVATION {"schema":1,"status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","service_key_details":{"schema":1,"path":"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\VBAudioVACMME","status":"OBSERVED_AFTER_ORIGINAL_REFUSAL","access":"READ_ONLY","recursive":false,"maximum_values":32,"maximum_subkeys":16,"maximum_name_utf16_units":256,"maximum_value_utf16_units":1024,"maximum_multi_strings":8,"value_count":7,"subkey_count":2,"values":[{"name":"Type","kind":"DWord","value_status":"OBSERVED","value":1},{"name":"Start","kind":"DWord","value_status":"OBSERVED","value":4},{"name":"ErrorControl","kind":"DWord","value_status":"OBSERVED","value":1},{"name":"ImagePath","kind":"ExpandString","value_status":"OBSERVED","value":"\\SystemRoot\\System32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64_win10.sys"},{"name":"DisplayName","kind":"String","value_status":"OBSERVED","value":"VB-Audio Virtual Cable (WDM)"},{"name":"DriverDelete","kind":"DWord","value_status":"NOT_READ_NOT_ALLOWLISTED"},{"name":"DeleteFlag","kind":"DWord","value_status":"OBSERVED","value":1}],"subkeys":["Parameters","Enum"],"value_inventory":"OBSERVED_BOUNDED_NAMES_AND_KINDS","subkey_inventory":"OBSERVED_IMMEDIATE_NAMES_ONLY"},"delete_driver_exit_code":0,"expected_published_inf":"oem13.inf","expected_device_id":"ROOT\\MEDIA\\0000","remaining_published_inf_count":0,"reported_packages":[],"service_key_present":true,"software_key_present":false,"expected_software_key":"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e96c-e325-11ce-bfc1-08002be10318}\\0000","native_driver_row_count":0,"reported_native_driver_rows":[],"omitted_package_rows":0,"omitted_native_rows":0,"additional_removal":"NOT_RUN","cleanup_permission":"REFUSED"}
+2026-12-03T19:53:16.5607956Z [31;1m[31;1mParentContainsErrorRecordException: [0mD:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\vbcable_audio.ps1:970[0m[0m
+2026-12-03T19:53:16.5623675Z [31;1m[31;1m[0m[36;1mLine |[0m[0m
+2026-12-03T19:53:16.5631566Z [31;1m[31;1m[0m[36;1m[36;1m 970 | [0m                 [36;1mthrow (New-VbCableCleanupMismatch $deleted $owned)[0m[0m
+2026-12-03T19:53:16.5639248Z [31;1m[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[0m
+2026-12-03T19:53:16.5647137Z [31;1m[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mThe exact owned service, software key or package remains; no cleanup PASS is claimed.[0m[0m
+2026-12-03T19:53:16.6509425Z ##[error]Process completed with exit code 1.
+2026-12-03T19:53:16.6632491Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T19:53:16.6633280Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T19:53:16.6633689Z [36;1mNew-Item -ItemType Directory -Force nvda-paired-results | Out-Null[0m
+2026-12-03T19:53:16.6634104Z [36;1m$outcomes = [ordered]@{[0m
+2026-12-03T19:53:16.6634375Z [36;1m  source_commit = $env:EXPECTED_SOURCE[0m
+2026-12-03T19:53:16.6634712Z [36;1m  product_basis_commit = $env:PRODUCT_SOURCE_COMMIT[0m
+2026-12-03T19:53:16.6635100Z [36;1m  application_source_tree = $env:PRODUCT_SOURCE_TREE[0m
+2026-12-03T19:53:16.6635459Z [36;1m  bootstrap_tree = $env:PRODUCT_BOOTSTRAP_TREE[0m
+2026-12-03T19:53:16.6635783Z [36;1m  source_identity = $env:IDENTITY_OUTCOME[0m
+2026-12-03T19:53:16.6636108Z [36;1m  dependency_runtime = $env:DEPENDENCIES_OUTCOME[0m
+2026-12-03T19:53:16.6636439Z [36;1m  source_contracts = $env:CONTRACTS_OUTCOME[0m
+2026-12-03T19:53:16.6636792Z [36;1m  driver_contracts = $env:DRIVER_CONTRACTS_OUTCOME[0m
+2026-12-03T19:53:16.6637161Z [36;1m  native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME[0m
+2026-12-03T19:53:16.6637534Z [36;1m  signed_prerequisites = $env:PREPARATION_OUTCOME[0m
+2026-12-03T19:53:16.6637868Z [36;1m  paired_observation = $env:PAIRED_OUTCOME[0m
+2026-12-03T19:53:16.6638187Z [36;1m  owned_audio_cleanup = $env:CLEANUP_OUTCOME[0m
+2026-12-03T19:53:16.6638475Z [36;1m  application_build = 'NOT_RUN'[0m
+2026-12-03T19:53:16.6638743Z [36;1m  application_install = 'NOT_RUN'[0m
+2026-12-03T19:53:16.6639029Z [36;1m  product_nvda_acceptance = 'NOT_RUN'[0m
+2026-12-03T19:53:16.6639352Z [36;1m  audio_acceptance = 'NOT_QUALIFIED_BY_DIAGNOSTIC'[0m
+2026-12-03T19:53:16.6639666Z [36;1m  physical_hearing = 'NOT_RUN'[0m
+2026-12-03T19:53:16.6639896Z [36;1m}[0m
+2026-12-03T19:53:16.6640297Z [36;1m$outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-paired-results/outcomes.json[0m
+2026-12-03T19:53:16.6641242Z [36;1m$sourceInventory = @(git -c core.quotepath=false status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml)[0m
+2026-12-03T19:53:16.6641998Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:53:16.6642838Z [36;1m[IO.File]::WriteAllText((Join-Path (Get-Location).Path 'nvda-paired-results/source-inventory-final.txt'), ($sourceInventory -join [Environment]::NewLine), [Text.UTF8Encoding]::new($false))[0m
+2026-12-03T19:53:16.6643864Z [36;1mif ($sourceInventory.Count -ne 0) { throw 'Executable source inventory changed during the diagnostic.' }[0m
+2026-12-03T19:53:16.6644509Z [36;1mgit diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml[0m
+2026-12-03T19:53:16.6644959Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:53:16.6645881Z [36;1mforeach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:DRIVER_CONTRACTS_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:PAIRED_OUTCOME, $env:CLEANUP_OUTCOME)) {[0m
+2026-12-03T19:53:16.6646968Z [36;1m  if ($gate -cne 'success') { throw 'A required diagnostic or owned cleanup step did not complete.' }[0m
+2026-12-03T19:53:16.6647402Z [36;1m}[0m
+2026-12-03T19:53:16.6647555Z [36;1m@'[0m
+2026-12-03T19:53:16.6647916Z [36;1mfrom hashlib import sha256[0m
+2026-12-03T19:53:16.6648188Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T19:53:16.6648462Z [36;1mimport importlib.util[0m
+2026-12-03T19:53:16.6648677Z [36;1mimport json[0m
+2026-12-03T19:53:16.6648859Z [36;1mimport os[0m
+2026-12-03T19:53:16.6649050Z [36;1mfrom pathlib import Path[0m
+2026-12-03T19:53:16.6649272Z [36;1mimport sys[0m
+2026-12-03T19:53:16.6649445Z [36;1m[0m
+2026-12-03T19:53:16.6649629Z [36;1mroot = Path(".").resolve(strict=True)[0m
+2026-12-03T19:53:16.6649918Z [36;1mresults = root / "nvda-paired-results"[0m
+2026-12-03T19:53:16.6650216Z [36;1mexpected = os.environ["EXPECTED_SOURCE"][0m
+2026-12-03T19:53:16.6652353Z [36;1massert not list(metadata.distributions(name="universal-research-library"))[0m
+2026-12-03T19:53:16.6653300Z [36;1mspec = importlib.util.spec_from_file_location("final_paired_observer", root / "scripts/windows_nvda_paired_audio.py")[0m
+2026-12-03T19:53:16.6653912Z [36;1mprobe = importlib.util.module_from_spec(spec)[0m
+2026-12-03T19:53:16.6654242Z [36;1msys.modules[spec.name] = probe[0m
+2026-12-03T19:53:16.6654512Z [36;1mspec.loader.exec_module(probe)[0m
+2026-12-03T19:53:16.6654847Z [36;1madmission = probe.load_source("windows_nvda_reader_smoke")[0m
+2026-12-03T19:53:16.6655272Z [36;1mendpoints = probe.load_source("windows_render_endpoints")[0m
+2026-12-03T19:53:16.6655661Z [36;1mbinding = probe.load_source("nvda_render_capture")[0m
+2026-12-03T19:53:16.6656134Z [36;1mprepared = json.loads((results / "nvda-runtime.json").read_text(encoding="utf-8-sig"))[0m
+2026-12-03T19:53:16.6656609Z [36;1madmission.validate_runtime_receipt(prepared)[0m
+2026-12-03T19:53:16.6656986Z [36;1massert prepared["run_id"] == os.environ["GITHUB_RUN_ID"][0m
+2026-12-03T19:53:16.6657421Z [36;1massert prepared["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"][0m
+2026-12-03T19:53:16.6657829Z [36;1mcable = admission.vbcable_support()[0m
+2026-12-03T19:53:16.6658228Z [36;1moriginal = results / "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip"[0m
+2026-12-03T19:53:16.6658682Z [36;1massert original.stat().st_size == cable.ARCHIVE_BYTES[0m
+2026-12-03T19:53:16.6659121Z [36;1massert sha256(original.read_bytes()).hexdigest() == cable.ARCHIVE_SHA256[0m
+2026-12-03T19:53:16.6659648Z [36;1maudio = json.loads((results / "nvda-audio.json").read_text(encoding="utf-8-sig"))[0m
+2026-12-03T19:53:16.6660100Z [36;1massert audio["source_commit"] == expected[0m
+2026-12-03T19:53:16.6660572Z [36;1massert audio["run_id"] == prepared["run_id"] and audio["run_attempt"] == prepared["run_attempt"][0m
+2026-12-03T19:53:16.6661170Z [36;1massert audio["status"] == audio["cleanup"] == audio["kernel_policy_status"] == "PASS"[0m
+2026-12-03T19:53:16.6661717Z [36;1massert audio["preparation"] == "ordinary_signed_vbcable_pack46_x64_driver"[0m
+2026-12-03T19:53:16.6662177Z [36;1massert audio["capture_backend"] == "wasapi-loopback"[0m
+2026-12-03T19:53:16.6662654Z [36;1massert audio["trust_store_changes"] == audio["default_audio_route_changes"] == "NOT_RUN"[0m
+2026-12-03T19:53:16.6663126Z [36;1massert len(audio["kernel_verifications"]) == 4[0m
+2026-12-03T19:53:16.6663583Z [36;1mfor command in [row["result"] for row in audio["kernel_verifications"]] + [[0m
+2026-12-03T19:53:16.6664104Z [36;1m        audio["installation"], audio["device_removal"], audio["package_removal"]]:[0m
+2026-12-03T19:53:16.6664668Z [36;1m    assert command["exit_code"] == 0 and command["owner"]["owned_family_cleanup"] == "SETTLED"[0m
+2026-12-03T19:53:16.6665157Z [36;1m    assert command["owner"]["source_commit"] == expected[0m
+2026-12-03T19:53:16.6665698Z [36;1m    for file in (command["stdout"], command["stderr"], command["owner"]["request"], command["owner"]["receipt"]):[0m
+2026-12-03T19:53:16.6666306Z [36;1m        retained = results / "vbcable-prerequisites" / Path(file["path"]).name[0m
+2026-12-03T19:53:16.6666743Z [36;1m        assert retained.stat().st_size == file["bytes"][0m
+2026-12-03T19:53:16.6667302Z [36;1m        assert sha256(retained.read_bytes()).hexdigest() == file["sha256"][0m
+2026-12-03T19:53:16.6667851Z [36;1mcontracts = json.loads((results / "source-contracts.json").read_text(encoding="utf-8"))[0m
+2026-12-03T19:53:16.6668457Z [36;1mexpected_modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",[0m
+2026-12-03T19:53:16.6668985Z [36;1m                    "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",[0m
+2026-12-03T19:53:16.6669481Z [36;1m                    "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",[0m
+2026-12-03T19:53:16.6670012Z [36;1m                    "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",[0m
+2026-12-03T19:53:16.6670934Z [36;1m                    "test_nvda_paired_audio.py")[0m
+2026-12-03T19:53:16.6671394Z [36;1massert contracts["modules"] == list(expected_modules) and contracts["tests"] == 190[0m
+2026-12-03T19:53:16.6671843Z [36;1massert all(contracts[key] == 0 for key in ([0m
+2026-12-03T19:53:16.6672267Z [36;1m    "failures", "errors", "skipped", "expected_failures", "unexpected_successes"))[0m
+2026-12-03T19:53:16.6672681Z [36;1mdirectory = results / "paired"[0m
+2026-12-03T19:53:16.6673064Z [36;1mreport = json.loads((directory / "report.json").read_text(encoding="utf-8"))[0m
+2026-12-03T19:53:16.6673632Z [36;1massert report["status"] == "DIAGNOSTIC_COMPLETED" and report["source_commit"] == expected[0m
+2026-12-03T19:53:16.6674108Z [36;1massert report["runtime_receipt"] == prepared[0m
+2026-12-03T19:53:16.6674603Z [36;1massert report["application_installed"] is False and report["source_uninstalled_required"] is True[0m
+2026-12-03T19:53:16.6675134Z [36;1massert report["product_nvda_acceptance"] == "NOT_RUN"[0m
+2026-12-03T19:53:16.6675558Z [36;1massert report["audio_acceptance"] == "NOT_QUALIFIED_BY_DIAGNOSTIC"[0m
+2026-12-03T19:53:16.6675964Z [36;1massert report["physical_hearing"] == "NOT_RUN"[0m
+2026-12-03T19:53:16.6676442Z [36;1massert report["default_route_changes"] == "NONE" and report["application_build"] == "NOT_RUN"[0m
+2026-12-03T19:53:16.6676936Z [36;1mendpoint = binding.receipt_endpoint(prepared)[0m
+2026-12-03T19:53:16.6677404Z [36;1massert binding.receipt_selection_policy(prepared) == endpoints.OWNED_SPEAKERS_POLICY[0m
+2026-12-03T19:53:16.6677907Z [36;1massert report["pair_before"] == report["pair_after"][0m
+2026-12-03T19:53:16.6678237Z [36;1mpair = report["pair_before"][0m
+2026-12-03T19:53:16.6678575Z [36;1massert endpoints._capture_pair(dict(rows=pair["endpoints"],[0m
+2026-12-03T19:53:16.6679054Z [36;1m    property_observations=pair["property_observations"]), endpoint) == pair[0m
+2026-12-03T19:53:16.6679470Z [36;1mprobe.validate_overlap(report)[0m
+2026-12-03T19:53:16.6679838Z [36;1massert report["capture_cleanup_wait"] == dict(deadline_seconds=12.0,[0m
+2026-12-03T19:53:16.6680274Z [36;1m    deadline_exceeded=False, all_workers_settled=True)[0m
+2026-12-03T19:53:16.6680686Z [36;1mfor name, flow, key in (("render_loopback", 0, "render_endpoint"),[0m
+2026-12-03T19:53:16.6681099Z [36;1m                        ("paired_capture", 1, "capture_endpoint")):[0m
+2026-12-03T19:53:16.6681431Z [36;1m    row = report["streams"][name][0m
+2026-12-03T19:53:16.6681743Z [36;1m    result = probe.stream_observation(row["capture"],[0m
+2026-12-03T19:53:16.6682241Z [36;1m        endpoint_id=pair[key]["endpoint_id"], data_flow=flow, path=directory / (name + ".wav"))[0m
+2026-12-03T19:53:16.6682779Z [36;1m    assert all(row[field] == value for field, value in result.items())[0m
+2026-12-03T19:53:16.6683154Z [36;1mshutdown = report["nvda_shutdown"][0m
+2026-12-03T19:53:16.6683572Z [36;1massert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False[0m
+2026-12-03T19:53:16.6684138Z [36;1massert shutdown["owned_pid"] == report["owned_nvda_pid"] and shutdown["exit_code"] == 0[0m
+2026-12-03T19:53:16.6684706Z [36;1mrows = admission.read_events(directory / "nvda-events.ndjson", complete=True)[0m
+2026-12-03T19:53:16.6685220Z [36;1massert rows[-1]["kind"] == "stopped"[0m
+2026-12-03T19:53:16.6685599Z [36;1massert rows[-1]["configured_output_device"] == endpoint["endpoint_id"][0m
+2026-12-03T19:53:16.6686125Z [36;1massert report["nvda_startup"]["configured_output_device"] == endpoint["endpoint_id"][0m
+2026-12-03T19:53:16.6686642Z [36;1massert report["nvda_startup"]["nvda_pid"] == shutdown["owned_pid"][0m
+2026-12-03T19:53:16.6687067Z [36;1massert report["nvda_startup"]["synthesizer"] == "espeak"[0m
+2026-12-03T19:53:16.6687438Z [36;1massert report["transcript_records"] == len(rows)[0m
+2026-12-03T19:53:16.6688068Z [36;1massert report["transcript"] == probe.file_record(directory / "nvda-events.ndjson", admission.MAX_TRANSCRIPT_BYTES)[0m
+2026-12-03T19:53:16.6688639Z [36;1massert report["queued_speech"] in rows[0m
+2026-12-03T19:53:16.6689088Z [36;1massert report["source_sha256"] == sha256(report["source_text"].encode("utf-8")).hexdigest()[0m
+2026-12-03T19:53:16.6689668Z [36;1massert report["spoken_marker"] == admission.spoken_source_marker(report["nonce"])[0m
+2026-12-03T19:53:16.6690111Z [36;1moriginal_speech = report["queued_speech"][0m
+2026-12-03T19:53:16.6690551Z [36;1massert probe.queued_nonce(admission, rows, after=original_speech["sequence"] - 1,[0m
+2026-12-03T19:53:16.6691099Z [36;1m    pid=original_speech["target_pid"], hwnd=original_speech["focus"]["hwnd"],[0m
+2026-12-03T19:53:16.6691628Z [36;1m    marker=report["spoken_marker"], source=report["source_text"]) == original_speech[0m
+2026-12-03T19:53:16.6692230Z [36;1massert report["helper_origins_before"] == report["helper_origins_after"] == probe.helper_hashes()[0m
+2026-12-03T19:53:16.6692881Z [36;1massert report["module_origins_before"] == report["module_origins_after"][0m
+2026-12-03T19:53:16.6693499Z [36;1massert set(report["module_origins_before"]) == {"bootstrap", "carr_library", "carr_library.offline_policy"}[0m
+2026-12-03T19:53:16.6694069Z [36;1mfor name, digest in report["module_origins_before"].items():[0m
+2026-12-03T19:53:16.6694466Z [36;1m    relative = {"bootstrap": "bootstrap/__init__.py",[0m
+2026-12-03T19:53:16.6694823Z [36;1m                "carr_library": "src/carr_library/__init__.py",[0m
+2026-12-03T19:53:16.6695282Z [36;1m                "carr_library.offline_policy": "src/carr_library/offline_policy.py"}[name][0m
+2026-12-03T19:53:16.6695695Z [36;1m    path = root / relative[0m
+2026-12-03T19:53:16.6696000Z [36;1m    assert sha256(path.read_bytes()).hexdigest() == digest[0m
+2026-12-03T19:53:16.6696385Z [36;1mprint(json.dumps(dict(status="DIAGNOSTIC_COMPLETED",[0m
+2026-12-03T19:53:16.6696875Z [36;1m    streams={name: value["signal_observation"] for name, value in report["streams"].items()},[0m
+2026-12-03T19:53:16.6697485Z [36;1m    audio_acceptance="NOT_QUALIFIED_BY_DIAGNOSTIC", product_nvda_acceptance="NOT_RUN")))[0m
+2026-12-03T19:53:16.6697956Z [36;1m'@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -[0m
+2026-12-03T19:53:16.6698289Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T19:53:16.6738071Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:53:16.6738437Z env:
+2026-12-03T19:53:16.6738604Z   PYTHONUTF8: 1
+2026-12-03T19:53:16.6738792Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:53:16.6738998Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:53:16.6739233Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:53:16.6739476Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:53:16.6739694Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:53:16.6739877Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:53:16.6740101Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:53:16.6740329Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:53:16.6740520Z   DO_NOT_TRACK: 1
+2026-12-03T19:53:16.6740776Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:53:16.6741166Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:53:16.6741554Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:53:16.6741935Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:53:16.6742444Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:16.6742871Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:53:16.6743304Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:16.6743685Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:16.6744071Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:16.6744451Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:53:16.6744824Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:53:16.6745338Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:53:16.6745735Z   IDENTITY_OUTCOME: success
+2026-12-03T19:53:16.6745962Z   DEPENDENCIES_OUTCOME: success
+2026-12-03T19:53:16.6746185Z   CONTRACTS_OUTCOME: success
+2026-12-03T19:53:16.6746405Z   DRIVER_CONTRACTS_OUTCOME: success
+2026-12-03T19:53:16.6746638Z   NATIVE_CONTRACTS_OUTCOME: success
+2026-12-03T19:53:16.6746869Z   PREPARATION_OUTCOME: success
+2026-12-03T19:53:16.6747087Z   PAIRED_OUTCOME: failure
+2026-12-03T19:53:16.6747288Z   CLEANUP_OUTCOME: failure
+2026-12-03T19:53:16.6747481Z ##[endgroup]
+2026-12-03T19:53:17.2440321Z [31;1mException: [0mD:\a\_temp\27c3689f-54bc-4fbb-b3f8-13696de24273.ps1:31[0m
+2026-12-03T19:53:17.2441167Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T19:53:17.2442038Z [31;1m[0m[36;1m[36;1m  31 | [0m … success') { [36;1mthrow 'A required diagnostic or owned cleanup step did no[0m …[0m
+2026-12-03T19:53:17.2442976Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T19:53:17.2443728Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mA required diagnostic or owned cleanup step did not complete.[0m
+2026-12-03T19:53:17.2895474Z ##[error]Process completed with exit code 1.
+2026-12-03T19:53:17.3022785Z ##[group]Run foreach ($relative in @('paired/nvda-events.ndjson', 'paired/nvda.log', 'paired-probe.txt')) {
+2026-12-03T19:53:17.3023601Z [36;1mforeach ($relative in @('paired/nvda-events.ndjson', 'paired/nvda.log', 'paired-probe.txt')) {[0m
+2026-12-03T19:53:17.3024147Z [36;1m  $path = Join-Path 'nvda-paired-results' $relative[0m
+2026-12-03T19:53:17.3024540Z [36;1m  if (Test-Path -LiteralPath $path -PathType Leaf) {[0m
+2026-12-03T19:53:17.3025225Z [36;1m    [ordered]@{ original = $relative; tail = @(Get-Content -LiteralPath $path -Tail 60) } | ConvertTo-Json -Depth 4 -EscapeHandling EscapeNonAscii[0m
+2026-12-03T19:53:17.3025818Z [36;1m  }[0m
+2026-12-03T19:53:17.3025984Z [36;1m}[0m
+2026-12-03T19:53:17.3066394Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T19:53:17.3066730Z env:
+2026-12-03T19:53:17.3066902Z   PYTHONUTF8: 1
+2026-12-03T19:53:17.3067091Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:53:17.3067329Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:53:17.3067590Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:53:17.3067835Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:53:17.3068053Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:53:17.3068238Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:53:17.3068454Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:53:17.3068676Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:53:17.3068868Z   DO_NOT_TRACK: 1
+2026-12-03T19:53:17.3069109Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:53:17.3069496Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:53:17.3069889Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:53:17.3070274Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:53:17.3070672Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.3071095Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:53:17.3071703Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.3072090Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.3072477Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.3072856Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:53:17.3073240Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:53:17.3073683Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:53:17.3074059Z ##[endgroup]
+2026-12-03T19:53:17.6128735Z {
+2026-12-03T19:53:17.6129275Z   "original": "paired/nvda-events.ndjson",
+2026-12-03T19:53:17.6129900Z   "tail": [
+2026-12-03T19:53:17.6133156Z     "{\"sequence\": 1, \"kind\": \"ready\", \"monotonic_ns\": 629375477900, \"nvda_pid\": 5076, \"target_pid\": 3668, \"version\": \"2026.3.2\", \"synthesizer\": \"espeak\", \"config_path\": \"D:\\\\a\\\\_temp\\\\nvda-paired-audio-l8e_ku5v\\\\nvda-profile\", \"configured_output_device\": \"{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}\", \"observer_path\": \"D:\\\\a\\\\_temp\\\\nvda-paired-audio-l8e_ku5v\\\\nvda-profile\\\\scratchpad\\\\globalPlugins\\\\resonanceAcceptanceObserver.py\"}",
+2026-12-03T19:53:17.6139219Z     "{\"sequence\": 2, \"kind\": \"speech\", \"monotonic_ns\": 630481520600, \"nvda_pid\": 5076, \"target_pid\": 3668, \"focus\": {\"process_id\": 3668, \"hwnd\": 197004, \"name\": \"Paired audio diagnostic source\", \"value\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"text_info\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"role\": \"EDITABLETEXT\", \"states\": [\"FOCUSABLE\", \"FOCUSED\", \"MULTILINE\", \"READONLY\"]}, \"text\": [\"Owned paired audio diagnostic  \"], \"command_types\": [\"LangChangeCommand\", \"FocusLossCancellableSpeechCommand\"]}",
+2026-12-03T19:53:17.6147929Z     "{\"sequence\": 3, \"kind\": \"focus\", \"monotonic_ns\": 630503022700, \"nvda_pid\": 5076, \"target_pid\": 3668, \"focus\": {\"process_id\": 3668, \"hwnd\": 197004, \"name\": \"Paired audio diagnostic source\", \"value\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"text_info\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"role\": \"EDITABLETEXT\", \"states\": [\"FOCUSABLE\", \"FOCUSED\", \"MULTILINE\", \"READONLY\"]}}",
+2026-12-03T19:53:17.6154660Z     "{\"sequence\": 4, \"kind\": \"speech\", \"monotonic_ns\": 630754363700, \"nvda_pid\": 5076, \"target_pid\": 3668, \"focus\": {\"process_id\": 3668, \"hwnd\": 197004, \"name\": \"Paired audio diagnostic source\", \"value\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"text_info\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"role\": \"EDITABLETEXT\", \"states\": [\"FOCUSABLE\", \"FOCUSED\", \"MULTILINE\", \"READONLY\"]}, \"text\": [\"Paired audio diagnostic source  \", \"edit  \", \"read only  \", \"multi line  \", \"Paired audio diagnostic iris lake amber willow birch garden fern iris.  \"], \"command_types\": [\"LangChangeCommand\", \"FocusLossCancellableSpeechCommand\"]}",
+2026-12-03T19:53:17.6159378Z     "{\"sequence\": 5, \"kind\": \"stopped\", \"monotonic_ns\": 633925116800, \"nvda_pid\": 5076, \"target_pid\": 3668, \"configured_output_device\": \"{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}\"}"
+2026-12-03T19:53:17.6160536Z   ]
+2026-12-03T19:53:17.6160773Z }
+2026-12-03T19:53:17.6161040Z {
+2026-12-03T19:53:17.6161229Z   "original": "paired/nvda.log",
+2026-12-03T19:53:17.6161464Z   "tail": [
+2026-12-03T19:53:17.6161704Z     "INFO - __main__ (19:52:41.617) - MainThread (1084):",
+2026-12-03T19:53:17.6162011Z     "Starting NVDA version 2026.3.2 AMD64",
+2026-12-03T19:53:17.6162329Z     "INFO - core.main (19:52:41.639) - MainThread (1084):",
+2026-12-03T19:53:17.6162721Z     "Config dir: D:\\a\\_temp\\nvda-paired-audio-l8e_ku5v\\nvda-profile",
+2026-12-03T19:53:17.6163454Z     "INFO - config.ConfigManager._loadConfig (19:52:41.644) - MainThread (1084):",
+2026-12-03T19:53:17.6163976Z     "Loading config: D:\\a\\_temp\\nvda-paired-audio-l8e_ku5v\\nvda-profile\\nvda.ini",
+2026-12-03T19:53:17.6164410Z     "INFO - core.main (19:52:41.653) - MainThread (1084):",
+2026-12-03T19:53:17.6164721Z     "Developer Scratchpad mode enabled",
+2026-12-03T19:53:17.6165009Z     "INFO - core.main (19:52:43.005) - MainThread (1084):",
+2026-12-03T19:53:17.6165368Z     "Windows version: Windows 10 21H2 (10.0.20348.5870) server AMD64",
+2026-12-03T19:53:17.6165738Z     "INFO - core.main (19:52:43.006) - MainThread (1084):",
+2026-12-03T19:53:17.6166204Z     "Using Python version 3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+2026-12-03T19:53:17.6166671Z     "INFO - core.main (19:52:43.006) - MainThread (1084):",
+2026-12-03T19:53:17.6166956Z     "Using comtypes version 1.4.16",
+2026-12-03T19:53:17.6167229Z     "INFO - core.main (19:52:43.009) - MainThread (1084):",
+2026-12-03T19:53:17.6167571Z     "Using configobj version 5.1.0 with validate version 1.0.1",
+2026-12-03T19:53:17.6167991Z     "INFO - _asyncioEventLoop.initialize (19:52:43.050) - MainThread (1084):",
+2026-12-03T19:53:17.6168364Z     "Initializing asyncio event loop",
+2026-12-03T19:53:17.6168761Z     "INFO - synthDrivers.espeak.SynthDriver.__init__ (19:52:43.244) - MainThread (1084):",
+2026-12-03T19:53:17.6169194Z     "Using eSpeak NG version 1.52.0",
+2026-12-03T19:53:17.6169695Z     "INFO - speechDictHandler.dictFormatUpgrade._doSynthVoiceDictBackupAndMove (19:52:43.269) - MainThread (1084):",
+2026-12-03T19:53:17.6170241Z     "Upgrading voice dictionaries for espeak",
+2026-12-03T19:53:17.6170728Z     "WARNING - synthDriverHandler.SynthDriver.loadSettings (19:52:43.282) - MainThread (1084):",
+2026-12-03T19:53:17.6171171Z     "Invalid voice: None",
+2026-12-03T19:53:17.6171484Z     "INFO - synthDriverHandler.setSynth (19:52:43.283) - MainThread (1084):",
+2026-12-03T19:53:17.6172497Z     "Loaded synthDriver espeak",
+2026-12-03T19:53:17.6172925Z     "INFO - mathPres.MathCAT.MathCAT.MathCAT.__init__ (19:52:43.297) - MainThread (1084):",
+2026-12-03T19:53:17.6173666Z     "MathCAT 0.7.2 installed. Using rules dir: D:\\a\\_temp\\res02-nvda-paired-47189461469-1\\portable\\include\\nvda-mathcat\\assets\\Rules",
+2026-12-03T19:53:17.6174301Z     "INFO - core._setUpWxApp (19:52:43.304) - MainThread (1084):",
+2026-12-03T19:53:17.6174667Z     "Using wx version 4.2.4 msw (phoenix) wxWidgets 3.2.8",
+2026-12-03T19:53:17.6175058Z     "INFO - braille.input.initialize (19:52:43.307) - MainThread (1084):",
+2026-12-03T19:53:17.6175415Z     "Braille input initialized",
+2026-12-03T19:53:17.6175713Z     "INFO - braille.initialize (19:52:43.307) - MainThread (1084):",
+2026-12-03T19:53:17.6176037Z     "Using liblouis version 3.39.0",
+2026-12-03T19:53:17.6176332Z     "INFO - braille.initialize (19:52:43.307) - MainThread (1084):",
+2026-12-03T19:53:17.6176664Z     "Using pySerial version 3.5",
+2026-12-03T19:53:17.6177088Z     "INFO - braille.brailleHandler.BrailleHandler._setDisplay (19:52:43.311) - MainThread (1084):",
+2026-12-03T19:53:17.6177649Z     "Loaded braille display driver 'noBraille', current display has 0 cells.",
+2026-12-03T19:53:17.6178054Z     "INFO - core.main (19:52:43.575) - MainThread (1084):",
+2026-12-03T19:53:17.6178361Z     "Java Access Bridge support initialized",
+2026-12-03T19:53:17.6178839Z     "INFO - UIAHandler.UIAHandler.MTAThreadFunc (19:52:43.667) - UIAHandler.UIAHandler.MTAThread (3820):",
+2026-12-03T19:53:17.6179318Z     "UIAutomation: IUIAutomation6",
+2026-12-03T19:53:17.6179605Z     "INFO - core.main (19:52:43.720) - MainThread (1084):",
+2026-12-03T19:53:17.6179905Z     "NVDA initialized",
+2026-12-03T19:53:17.6180150Z     "INFO - core.main (19:52:48.280) - MainThread (1084):",
+2026-12-03T19:53:17.6180417Z     "Exiting",
+2026-12-03T19:53:17.6180708Z     "INFO - _asyncioEventLoop.terminate (19:52:53.074) - MainThread (1084):",
+2026-12-03T19:53:17.6181184Z     "Terminating asyncio event loop",
+2026-12-03T19:53:17.6181465Z     "INFO - __main__ (19:52:53.519) - MainThread (1084):",
+2026-12-03T19:53:17.6181732Z     "NVDA exit"
+2026-12-03T19:53:17.6181891Z   ]
+2026-12-03T19:53:17.6182032Z }
+2026-12-03T19:53:17.6201367Z {
+2026-12-03T19:53:17.6201685Z   "original": "paired-probe.txt",
+2026-12-03T19:53:17.6202070Z   "tail": [
+2026-12-03T19:53:17.6231230Z     "{\"status\": \"FAIL\", \"source_commit\": \"4a58ab651fa4231cac755df37c0d716364789f51\", \"diagnostic\": \"SIMULTANEOUS_OWNED_RENDER_AND_CAPTURE\", \"product_nvda_acceptance\": \"NOT_RUN\", \"audio_acceptance\": \"NOT_QUALIFIED_BY_DIAGNOSTIC\", \"owned_nvda_pid\": 5076, \"queued_speech\": {\"sequence\": 4, \"kind\": \"speech\", \"monotonic_ns\": 630754363700, \"nvda_pid\": 5076, \"target_pid\": 3668, \"focus\": {\"process_id\": 3668, \"hwnd\": 197004, \"name\": \"Paired audio diagnostic source\", \"value\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"text_info\": \"Paired audio diagnostic iris lake amber willow birch garden fern iris.\", \"role\": \"EDITABLETEXT\", \"states\": [\"FOCUSABLE\", \"FOCUSED\", \"MULTILINE\", \"READONLY\"]}, \"text\": [\"Paired audio diagnostic source  \", \"edit  \", \"read only  \", \"multi line  \", \"Paired audio diagnostic iris lake amber willow birch garden fern iris.  \"], \"command_types\": [\"LangChangeCommand\", \"FocusLossCancellableSpeechCommand\"]}, \"nvda_shutdown\": {\"status\": \"PASS\", \"owned_pid\": 5076, \"forced_termination\": false, \"window_handle\": 393406, \"request\": \"WM_QUIT to owned PID window\", \"exit_code\": 0}, \"error\": \"Traceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_wasapi_capture.py\\\", line 624, in _capture_session\\n    with backend:\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_wasapi_capture.py\\\", line 408, in __enter__\\n    self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_wasapi_capture.py\\\", line 193, in _call\\n    require(code in allowed, operation + \\\" failed: HRESULT 0x%08X\\\" % code)\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_wasapi_capture.py\\\", line 44, in require\\n    raise CaptureError(message)\\n_resonance_paired_windows_wasapi_capture.CaptureError: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\\n\\nThe above exception was the direct cause of the following exception:\\n\\nTraceback (most recent call last):\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 644, in main\\n    run(args, report)\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 611, in run\\n    raise errors[0]\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 569, in run\\n    streams.finish(report[\\\"streams\\\"])\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 362, in finish\\n    raise errors[0]\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 556, in run\\n    streams.start()\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 229, in start\\n    raise ended[0][\\\"error\\\"]\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_nvda_paired_audio.py\\\", line 180, in _run\\n    row[\\\"core\\\"] = capture._capture_session(\\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\scripts\\\\windows_wasapi_capture.py\\\", line 743, in _capture_session\\n    raise CaptureError(\\\"WASAPI capture did not qualify: \\\" + str(exc), evidence) from exc\\n_resonance_paired_windows_wasapi_capture.CaptureError: WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\\nStream completion evidence also refused: The real stream or its native/file cleanup did not complete.\\nfinal paired topology: AssertionError: The complete owned paired topology/properties changed during the observation.\\noriginal transcript/profile: AssertionError: The private NVDA profile changed during the observation.\\n\", \"render_followup_requested\": true, \"render_followup\": {\"status\": \"RENDER_READY_FOR_OBSERVATION\", \"paired_capture\": \"FAIL_ACCESS_DENIED\", \"capture_retries\": 0, \"native_capture_closed\": true, \"original_error\": \"WASAPI capture did not qualify: IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005\", \"render_endpoint_id\": \"{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}\", \"render_ready_at\": 629.453, \"privacy_changes\": \"NONE\", \"audio_acceptance\": \"NOT_QUALIFIED_BY_DIAGNOSTIC\", \"interval\": {\"status\": \"OBSERVED_RENDER_INTERVAL\", \"signal_observation\": \"ZERO_SAMPLES\", \"strict_capture_status\": \"FAIL\", \"paired_audio_acceptance\": \"FAIL\", \"audio_acceptance\": \"NOT_QUALIFIED_BY_DIAGNOSTIC\"}}, \"profile_before\": {\"file\": \"profile-before.ini\", \"bytes\": 510, \"sha256\": \"6ef1dffb0833d17a66221ea10c3067a58c960196ec85716000aa62026d7d19bb\"}, \"profile_after\": {\"file\": \"profile-after.ini\", \"bytes\": 597, \"sha256\": \"ff8af1d21e25ebe24998b81e9b5d348b9ac29f32ebfe0c39308e21bc0d1b2d4b\"}, \"streams\": {\"render_loopback\": {\"observation\": \"COMPLETE\", \"signal_observation\": \"ZERO_SAMPLES\", \"strict_capture_status\": \"FAIL\", \"endpoint_id\": \"{0.0.0.00000000}.{bcb1e5ae-6dbd-44f8-9d3c-f110cb1884aa}\", \"wav\": {\"bytes\": 1651280, \"sha256\": \"977f774f6f2ce3a251d8e9a844b344e0dc323a55eb4edc11e45397b51e06a45c\"}}, \"paired_capture\": {\"observation\": null, \"signal_observation\": null, \"strict_capture_status\": null, \"endpoint_id\": \"{0.0.1.00000000}.{6218b5d4-141d-4f54-9717-18b1f66f5834}\", \"wav\": null}}, \"report\": {\"bytes\": 1825024, \"sha256\": \"a3f47b608b88844c1feafd82a0ba1038812dfe458abc432dcd2050caae950bd4\"}}"
+2026-12-03T19:53:17.6250194Z   ]
+2026-12-03T19:53:17.6250353Z }
+2026-12-03T19:53:17.6763149Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T19:53:17.6763613Z with:
+2026-12-03T19:53:17.6763956Z   name: res02-nvda-render-observation-4a58ab651fa4231cac755df37c0d716364789f51-1
+2026-12-03T19:53:17.6764397Z   path: carr-library/nvda-paired-results/
+2026-12-03T19:53:17.6764666Z   if-no-files-found: error
+2026-12-03T19:53:17.6764878Z   retention-days: 7
+2026-12-03T19:53:17.6765071Z   compression-level: 6
+2026-12-03T19:53:17.6765262Z   overwrite: false
+2026-12-03T19:53:17.6765457Z   include-hidden-files: false
+2026-12-03T19:53:17.6765685Z   archive: true
+2026-12-03T19:53:17.6765853Z env:
+2026-12-03T19:53:17.6766005Z   PYTHONUTF8: 1
+2026-12-03T19:53:17.6766193Z   PYTHONUNBUFFERED: 1
+2026-12-03T19:53:17.6766403Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:53:17.6766633Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:53:17.6766878Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T19:53:17.6767100Z   HF_HUB_OFFLINE: 1
+2026-12-03T19:53:17.6767313Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T19:53:17.6767532Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-03T19:53:17.6767755Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T19:53:17.6767945Z   DO_NOT_TRACK: 1
+2026-12-03T19:53:17.6768186Z   EXPECTED_SOURCE: 4a58ab651fa4231cac755df37c0d716364789f51
+2026-12-03T19:53:17.6768570Z   PRODUCT_SOURCE_COMMIT: 7ad3227cb131ff15440d8d95d865aaefac8d9da4
+2026-12-03T19:53:17.6768956Z   PRODUCT_SOURCE_TREE: 9207fb96499aad93f979c244e86d41a4e3c56dd0
+2026-12-03T19:53:17.6769356Z   PRODUCT_BOOTSTRAP_TREE: f0122ae5349f55ccf39137ca85961e230bfc2212
+2026-12-03T19:53:17.6769935Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.6770365Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T19:53:17.6770795Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.6771176Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.6771561Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T19:53:17.6771942Z   NVDA_SOURCE_WORK: D:\a\_temp\res02-nvda-paired-47189461469-1
+2026-12-03T19:53:17.6772331Z   NVDA_SOURCE_VENV: D:\a\_temp\res02-paired-python-47189461469-1
+2026-12-03T19:53:17.6772778Z   NVDA_SOURCE_PYTHON: D:\a\_temp\res02-paired-python-47189461469-1\Scripts\python.exe
+2026-12-03T19:53:17.6773155Z ##[endgroup]
+2026-12-03T19:53:17.8622526Z With the provided path, there will be 57 files uploaded
+2026-12-03T19:53:17.8627886Z Artifact name is valid!
+2026-12-03T19:53:17.8629521Z Root directory input is valid!
+2026-12-03T19:53:18.2487233Z Uploading artifact: res02-nvda-render-observation-4a58ab651fa4231cac755df37c0d716364789f51-1.zip
+2026-12-03T19:53:18.2527016Z Beginning upload of artifact content to blob storage
+2026-12-03T19:53:19.2477230Z Uploaded bytes 1491603
+2026-12-03T19:53:19.3190809Z Finished uploading artifact content to blob storage!
+2026-12-03T19:53:19.3192449Z SHA256 digest of uploaded artifact is 5cba838e0f7e11013590eafe6c476c02b7ba8990b3946a6a23446b18cf49f39b
+2026-12-03T19:53:19.3193523Z Finalizing artifact upload
+2026-12-03T19:53:19.8866886Z Artifact res02-nvda-render-observation-4a58ab651fa4231cac755df37c0d716364789f51-1 successfully finalized. Artifact ID 15766782387
+2026-12-03T19:53:19.8868457Z Artifact res02-nvda-render-observation-4a58ab651fa4231cac755df37c0d716364789f51-1 has been successfully uploaded! Final size is 1491603 bytes. Artifact ID is 15766782387
+2026-12-03T19:53:19.8872766Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47189461469/artifacts/15766782387
+2026-12-03T19:53:19.9170291Z Post job cleanup.
+2026-12-03T19:53:20.1067152Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T19:53:20.1334993Z git version 2.56.1.windows.1
+2026-12-03T19:53:20.1388249Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\1936d0c5-05cc-4f29-9622-d6ff8a4dec88\.gitconfig'
+2026-12-03T19:53:20.1411541Z Temporarily overriding HOME='D:\a\_temp\1936d0c5-05cc-4f29-9622-d6ff8a4dec88' before making global git config changes
+2026-12-03T19:53:20.1412966Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:53:20.1427592Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T19:53:20.1724910Z Removing SSH command configuration
+2026-12-03T19:53:20.1735068Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:53:20.2026566Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T19:53:20.6833948Z Removing HTTP extra header
+2026-12-03T19:53:20.6844128Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:53:20.7137170Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T19:53:21.1826181Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:53:21.1837406Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:53:21.2118213Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T19:53:21.7017639Z Cleaning up orphan processes
