@@ -108,8 +108,21 @@ def validate_devcon_receipt(devcon, work):
             'Installed, copied and used DevCon bytes or signature identity differ.')
 
 
+def vbcable_support():
+    path = CHECKOUT / 'scripts/nvda_vbcable_receipt.py'
+    spec = importlib.util.spec_from_file_location('owned_nvda_vbcable_receipt', path)
+    require(spec is not None and spec.loader is not None, 'The guarded VBCABLE receiver is absent.')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def validate_audio_receipt(audio, receipt):
     require(type(audio) is dict, 'A complete native audio prerequisite receipt is required.')
+    if audio.get('preparation') == 'ordinary_signed_vbcable_pack46_x64_driver':
+        vbcable_support().validate_receipt(audio, receipt)
+        validate_devcon_receipt(audio.get('devcon'), _local_windows_path(audio.get('work_directory')))
+        return
     expected = dict(schema=1, status='PASS', preparation='ordinary_signed_scream_4.0_driver',
                     official_source=f'https://github.com/duncanthrax/scream/tree/{SCREAM_COMMIT}',
                     source_commit=SCREAM_COMMIT, license='MS-PL', initial_state='ABSENT',
@@ -686,6 +699,14 @@ def admit_owned_runtime(nvda_receipt, source_commit):
             and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
             'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
     validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
+    audio = receipt['audio_endpoint']
+    if audio.get('preparation') == 'ordinary_signed_vbcable_pack46_x64_driver':
+        require(audio['source_commit'] == source_commit,
+                'The VBCABLE prerequisite was prepared from another source commit.')
+        windows = sys.getwindowsversion()
+        vbcable_support().validate_files(
+            audio, runner_temp, Path(os.environ['SystemRoot']).resolve(strict=True),
+            os.environ['ProgramFiles(x86)'], f'2:{windows.major}.{windows.minor}.{windows.build}')
     return receipt, runner_temp, executable
 
 

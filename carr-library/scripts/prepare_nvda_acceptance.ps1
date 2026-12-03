@@ -2,11 +2,13 @@ param(
     [Parameter(Mandatory = $true)][string]$WorkDirectory,
     [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
     [string]$PythonExecutable = $env:NVDA_SOURCE_PYTHON,
+    [ValidateSet('scream-4.0', 'vbcable-pack46-x64')][string]$AudioDriver = 'scream-4.0',
     [switch]$CleanupAudio
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'wdk_devcon.ps1')
+. (Join-Path $PSScriptRoot 'vbcable_audio.ps1')
 
 # The official executable replaces an existing NVDA instance on normal launch.
 # This preparer therefore runs only on a fresh hosted CI VM and fails before
@@ -66,6 +68,13 @@ function Remove-OwnedAudioEndpoint {
     if ($receipt.run_id -cne $env:GITHUB_RUN_ID -or $receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
         $receipt.work_directory -cne $work -or $receipt.initial_state -cne 'ABSENT') {
         throw 'Refusing to remove an audio device not owned by this exact runner attempt.'
+    }
+    if ($receipt.preparation -ceq 'ordinary_signed_vbcable_pack46_x64_driver') {
+        Remove-OwnedVbCableEndpoint $receipt
+        return
+    }
+    if ($receipt.preparation -cne 'ordinary_signed_scream_4.0_driver') {
+        throw 'The audio cleanup receipt names an unknown preparation contract.'
     }
     foreach ($instance in @($receipt.device_ids)) {
         $device = Get-PnpDevice -InstanceId $instance -ErrorAction SilentlyContinue
@@ -277,7 +286,8 @@ $size = 70215952
 $digest = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
 $null = New-Item -ItemType Directory -Path $work
 $null = New-Item -ItemType Directory -Force -Path $EvidenceDirectory
-Initialize-OwnedAudioEndpoint
+if ($AudioDriver -ceq 'vbcable-pack46-x64') { Initialize-OwnedVbCableEndpoint }
+else { Initialize-OwnedAudioEndpoint }
 $renderCapture = Get-OwnedRenderCapture $PythonExecutable
 Assert-NoNvdaProcess
 $archive = Join-Path $work 'nvda_2026.3.2.exe'

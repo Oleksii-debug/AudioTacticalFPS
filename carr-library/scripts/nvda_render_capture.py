@@ -29,8 +29,12 @@ def _identifier(value):
 
 
 def receipt_endpoint(receipt):
-    """Only absence of the optional field retains the historical UDP capture."""
+    """Only an old Scream receipt without selection retains historical UDP."""
     if "render_capture" not in receipt:
+        audio = receipt.get("audio_endpoint")
+        require(not (type(audio) is dict and audio.get("preparation") ==
+                     "ordinary_signed_vbcable_pack46_x64_driver"),
+                "VBCABLE requires an explicit owned WASAPI render selection; UDP is unavailable.")
         return None
     selected = receipt["render_capture"]
     require(type(selected) is dict and set(selected) == {"schema", "backend", "endpoint"}

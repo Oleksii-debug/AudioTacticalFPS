@@ -1,0 +1,583 @@
+# Owned VBCABLE Pack46 alternative for disposable hosted Windows acceptance.
+# Dot-sourcing defines functions only. It never downloads, installs or changes trust.
+# The unchanged Scream preparer remains the default. Every VBCABLE installation
+# repeats ordinary kernel-policy catalog/member checks in the current run.
+function Get-VbCablePins {
+    [ordered]@{
+        'vbMmeCable64_win10.inf' = @(11361, 'cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee')
+        'vbaudio_cable64_win10.cat' = @(12993, '5d24c17858b49ad83bb856c66c24c5c2aecdb89cbaae2f8179c15d351124fa9f')
+        'vbaudio_cable64_win10.sys' = @(144632, '7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef')
+        'vbaudio_cable64arm_win10.sys' = @(152824, '85c217af826c2e1d478b52afc7c2248889c8478030d44e8134bd4c23b8915216')
+        'readme.txt' = @(3846, 'f865f3e78e37006d48e56c93f51eff4ca79acda9969854400d79bfa3db38a8d5')
+    }
+}
+function Get-VbCableFile([string]$Path) {
+    $item = Get-Item -LiteralPath $Path -Force
+    if (-not ($item -is [IO.FileInfo]) -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'VBCABLE evidence must name an ordinary file.'
+    }
+    $parent = $item.Directory
+    while ($null -ne $parent) {
+        if ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'VBCABLE evidence cannot traverse a reparse directory.'
+        }
+        $parent = $parent.Parent
+    }
+    [ordered]@{ path = $item.FullName; bytes = $item.Length
+        sha256 = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
+}
+function Assert-VbCableFile($File, [long]$Bytes, [string]$Sha256) {
+    if ($File.bytes -ne $Bytes -or $File.sha256 -cne $Sha256) {
+        throw 'Pinned VBCABLE package bytes changed.'
+    }
+}
+function Receive-VbCableArchive([string]$Destination) {
+    $url = 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip'
+    $handler = [Net.Http.HttpClientHandler]::new()
+    $handler.AllowAutoRedirect = $false
+    $client = [Net.Http.HttpClient]::new($handler)
+    $client.Timeout = [TimeSpan]::FromSeconds(60)
+    $deadline = [Threading.CancellationTokenSource]::new([TimeSpan]::FromSeconds(90))
+    $response = $null; $inputStream = $null; $outputStream = $null
+    try {
+        $response = $client.GetAsync($url, [Net.Http.HttpCompletionOption]::ResponseHeadersRead, $deadline.Token).GetAwaiter().GetResult()
+        if ([int]$response.StatusCode -ne 200 -or
+            ($null -ne $response.Content.Headers.ContentLength -and $response.Content.Headers.ContentLength -ne 1324680)) {
+            throw 'The pinned VBCABLE archive download status or size changed.'
+        }
+        $inputStream = $response.Content.ReadAsStreamAsync($deadline.Token).GetAwaiter().GetResult()
+        $outputStream = [IO.FileStream]::new($Destination, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        $buffer = [byte[]]::new(65536); [long]$total = 0
+        while (($count = $inputStream.ReadAsync($buffer, 0, $buffer.Length, $deadline.Token).GetAwaiter().GetResult()) -ne 0) {
+            $total += $count
+            if ($total -gt 1324680) { throw 'VBCABLE archive exceeds its exact pinned size.' }
+            $outputStream.Write($buffer, 0, $count)
+        }
+        $outputStream.Flush($true)
+        $outputStream.Dispose(); $outputStream = $null
+        $file = Get-VbCableFile $Destination
+        Assert-VbCableFile $file 1324680 'bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90'
+        [ordered]@{ source = $url; file = $file }
+    } finally {
+        if ($null -ne $outputStream) { $outputStream.Dispose() }
+        if ($null -ne $inputStream) { $inputStream.Dispose() }
+        if ($null -ne $response) { $response.Dispose() }
+        $client.Dispose(); $handler.Dispose(); $deadline.Dispose()
+    }
+}
+function Expand-VbCableArchive([string]$Archive, [string]$Destination) {
+    if (Test-Path -LiteralPath $Destination) { throw 'The owned VBCABLE package directory must be absent.' }
+    $null = New-Item -ItemType Directory -Path $Destination
+    $root = [IO.Path]::GetFullPath($Destination).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+    $zip = [IO.Compression.ZipFile]::OpenRead($Archive)
+    try {
+        if ($zip.Entries.Count -lt 1 -or $zip.Entries.Count -gt 64) { throw 'Unexpected VBCABLE package entry count.' }
+        [long]$expanded = 0; [long]$actualExpanded = 0
+        $names = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($entry in $zip.Entries) {
+            $relative = $entry.FullName.Replace('\', '/')
+            $parts = $relative.TrimEnd('/').Split('/')
+            if (-not $relative -or $relative.StartsWith('/') -or $relative.Contains(':') -or
+                @($parts | Where-Object { $_ -in @('', '.', '..') -or
+                    $_ -match '[<>:"|?*\x00-\x1f]' -or $_ -match '[. ]$' -or
+                    $_ -match '^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)' }).Count -ne 0 -or
+                -not $names.Add($relative) -or (($entry.ExternalAttributes -shr 16) -band 61440) -eq 40960) {
+                throw 'An archive member has an unsafe or ambiguous path.'
+            }
+            $expanded += $entry.Length
+            if ($entry.Length -gt 16777216 -or $expanded -gt 33554432) { throw 'Expanded package exceeds its bound.' }
+            $path = [IO.Path]::GetFullPath((Join-Path $Destination $relative))
+            if (-not $path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { throw 'An archive member escapes the owned directory.' }
+            if ($relative.EndsWith('/')) {
+                if ($entry.Length -ne 0) { throw 'An archive directory cannot contain bytes.' }
+                $null = New-Item -ItemType Directory -Force -Path $path
+            } else {
+                $null = New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($path))
+                $inputStream = $null; $outputStream = $null
+                try {
+                    $inputStream = $entry.Open()
+                    $outputStream = [IO.FileStream]::new($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+                    $buffer = [byte[]]::new(65536); [long]$actualMember = 0
+                    while (($count = $inputStream.Read($buffer, 0, $buffer.Length)) -ne 0) {
+                        $actualMember += $count; $actualExpanded += $count
+                        if ($actualMember -gt $entry.Length -or $actualMember -gt 16777216 -or $actualExpanded -gt 33554432) {
+                            throw 'Actual expanded bytes exceed declared or absolute bounds.'
+                        }
+                        $outputStream.Write($buffer, 0, $count)
+                    }
+                    if ($actualMember -ne $entry.Length) { throw 'Actual archive member size differs from its declaration.' }
+                    $outputStream.Flush($true)
+                } finally {
+                    if ($null -ne $outputStream) { $outputStream.Dispose() }
+                    if ($null -ne $inputStream) { $inputStream.Dispose() }
+                }
+            }
+        }
+    } finally { $zip.Dispose() }
+    $files = @(Get-ChildItem -LiteralPath $Destination -File -Recurse | Sort-Object FullName)
+    if ($files.Count -ne 31) { throw 'The pinned full VBCABLE package inventory changed.' }
+    @($files | ForEach-Object {
+        $file = Get-VbCableFile $_.FullName
+        [ordered]@{ name = [IO.Path]::GetRelativePath($Destination, $_.FullName)
+            bytes = $file.bytes; sha256 = $file.sha256 }
+    })
+}
+function Get-VbCableVerificationPlan([string]$InfText) {
+    # Check the real pinned INF declaration, including ARM64 SourceDisksFiles
+    # retained beside x64. No stale inspection receipt can authorize installation.
+    $section = ''; $members = @()
+    foreach ($raw in ($InfText -split '\r?\n')) {
+        $line = ($raw -split ';', 2)[0].Trim()
+        if ($line -match '^\[([^\]]+)\]$') { $section = $Matches[1]; continue }
+        if ($section -ceq 'SourceDisksFiles' -and $line) {
+            if ($line -notmatch '^([A-Za-z0-9_]+\.sys)\s*=\s*222$') { throw 'Unexpected INF source declaration.' }
+            $members += $Matches[1]
+        }
+    }
+    $expected = @('vbaudio_cable64_win10.sys', 'vbaudio_cable64arm_win10.sys')
+    if ($members.Count -ne 2 -or ($members -join '|') -cne ($expected -join '|')) {
+        throw 'The VBCABLE INF source closure changed or is incomplete.'
+    }
+    @(
+        [ordered]@{ file = 'vbaudio_cable64_win10.cat'; catalog = $null }
+        [ordered]@{ file = 'vbMmeCable64_win10.inf'; catalog = 'vbaudio_cable64_win10.cat' }
+        foreach ($member in $members) {
+            [ordered]@{ file = $member; catalog = 'vbaudio_cable64_win10.cat' }
+        }
+    )
+}
+function Invoke-VbCableProcess([string]$Executable, [string[]]$Arguments, [string]$LogPath, [int]$Seconds = 30) {
+    if ($Seconds -lt 1 -or $Seconds -gt 60) { throw 'Unexpected owned command deadline.' }
+    $start = [Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = $Executable; $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    $child = [Diagnostics.Process]::new(); $child.StartInfo = $start
+    $started = $false; $primary = $null
+    try {
+        if (-not $child.Start()) { throw 'The owned prerequisite process did not start.' }
+        $started = $true
+        $stdoutTask = $child.StandardOutput.ReadToEndAsync()
+        $stderrTask = $child.StandardError.ReadToEndAsync()
+        if (-not $child.WaitForExit($Seconds * 1000)) { throw 'The owned prerequisite process exceeded its deadline.' }
+        $stdout = $stdoutTask.GetAwaiter().GetResult(); $stderr = $stderrTask.GetAwaiter().GetResult()
+        if ([Text.Encoding]::UTF8.GetByteCount($stdout) -gt 1048576 -or [Text.Encoding]::UTF8.GetByteCount($stderr) -gt 1048576) {
+            throw 'The owned prerequisite command output exceeded its bound.'
+        }
+        [IO.File]::WriteAllText($LogPath, $stdout, [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($LogPath + '.stderr', $stderr, [Text.UTF8Encoding]::new($false))
+        [ordered]@{ exit_code = $child.ExitCode; stdout = (Get-VbCableFile $LogPath)
+            stderr = (Get-VbCableFile ($LogPath + '.stderr')) }
+    } catch { $primary = $_; throw }
+    finally {
+        try {
+            if ($started -and -not $child.HasExited) {
+                $child.Kill($true)
+                if (-not $child.WaitForExit(5000)) { throw 'The owned prerequisite child remains alive after its deadline.' }
+            }
+        } catch {
+            if ($null -eq $primary) { throw }
+            Write-Warning ('Owned process cleanup also failed: ' + $_.Exception.Message)
+        } finally { $child.Dispose() }
+    }
+}
+function Open-VbCableSignTool {
+    $root = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Windows Kits\10\bin'
+    $versions = @(Get-ChildItem -LiteralPath $root -Directory |
+        Where-Object { $_.Name -cmatch '^10\.0\.\d+\.\d+$' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } |
+        Sort-Object { [version]$_.Name } -Descending)
+    if ($versions.Count -gt 64) { throw 'Unexpected installed Windows SDK inventory.' }
+    $path = $null
+    foreach ($version in $versions) {
+        $candidate = Join-Path $version.FullName 'x64\signtool.exe'
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { $path = $candidate; break }
+    }
+    if ($null -eq $path) { throw 'An installed x64 Microsoft SDK SignTool is required.' }
+    $stream = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        $file = Get-VbCableFile $path
+        if ($file.bytes -lt 64 -or $file.bytes -gt 16777216) { throw 'Unexpected SignTool executable size.' }
+        $reader = [IO.BinaryReader]::new($stream, [Text.Encoding]::UTF8, $true)
+        try {
+            if ($reader.ReadUInt16() -ne 0x5a4d) { throw 'SignTool is not a PE executable.' }
+            $stream.Position = 0x3c; $offset = $reader.ReadInt32()
+            if ($offset -lt 64 -or $offset -gt $stream.Length - 6) { throw 'Invalid SignTool PE header.' }
+            $stream.Position = $offset
+            if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne 0x8664) { throw 'SignTool must be x64.' }
+        } finally { $reader.Dispose() }
+        $signature = Get-AuthenticodeSignature -LiteralPath $path
+        if ($signature.Status -ne [System.Management.Automation.SignatureStatus]::Valid -or $null -eq $signature.SignerCertificate) {
+            throw 'Ordinary Windows signature validation rejected installed SignTool.'
+        }
+        $certificate = $signature.SignerCertificate
+        $organization = Get-DevConSignerOrganization $certificate.SubjectName
+        $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($path)
+        if ($version.OriginalFilename -ine 'signtool.exe' -or
+            [string]::IsNullOrWhiteSpace($version.FileVersion) -or [string]::IsNullOrWhiteSpace($version.ProductVersion)) {
+            throw 'The installed signed executable does not identify itself as versioned SignTool.'
+        }
+        $observation = [ordered]@{
+            path = $file.path; bytes = $file.bytes; sha256 = $file.sha256
+            machine = 'x64'; original_filename = $version.OriginalFilename
+            file_version = $version.FileVersion; product_version = $version.ProductVersion
+            signature = [ordered]@{ status = [string]$signature.Status
+                signature_type = [string]$signature.SignatureType; organization = $organization
+                subject = $certificate.Subject; issuer = $certificate.Issuer; thumbprint = $certificate.Thumbprint }
+        }
+        [pscustomobject]@{ Stream = $stream; Observation = $observation }
+    } catch { $stream.Dispose(); throw }
+}
+function Get-VbCableInventory {
+    $devices = @(Get-CimInstance Win32_PnPEntity)
+    $packages = @(Get-WindowsDriver -Online)
+    if ($devices.Count -gt 4096 -or $packages.Count -gt 4096) { throw 'Unexpected native driver inventory size.' }
+    $matchingDevices = @($devices | Where-Object {
+        $_.Service -ceq 'VBAudioVACMME' -or @($_.HardwareID | Where-Object { $_ -ceq 'VBAudioVACWDM' }).Count -ne 0
+    })
+    $matchingPackages = @($packages | Where-Object {
+        [IO.Path]::GetFileName($_.OriginalFileName) -ieq 'vbMmeCable64_win10.inf'
+    })
+    [ordered]@{
+        devices = $matchingDevices; packages = $matchingPackages
+        all_device_ids = @($devices | ForEach-Object { [string]$_.PNPDeviceID } | Sort-Object)
+        service_present = (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME')
+    }
+}
+function Assert-VbCableAbsent($Inventory) {
+    if ($Inventory.service_present -or @($Inventory.devices).Count -ne 0 -or @($Inventory.packages).Count -ne 0) {
+        throw 'A VBCABLE device, service or package already exists; no existing installation will be changed.'
+    }
+}
+function Get-VbCableDeviceProperty([string]$DeviceId, [string]$Key) {
+    $properties = @(Get-PnpDeviceProperty -InstanceId $DeviceId -KeyName $Key)
+    if ($properties.Count -ne 1 -or $properties[0].InstanceId -cne $DeviceId -or $properties[0].KeyName -cne $Key) {
+        throw 'The native device property is missing or ambiguous.'
+    }
+    $properties[0].Data
+}
+function Resolve-VbCableImage([string]$RawPath, [string]$SystemRoot) {
+    if ([string]::IsNullOrWhiteSpace($RawPath) -or $RawPath.IndexOf([char]0) -ge 0) { throw 'The kernel service image path is absent.' }
+    $path = $RawPath
+    if ($path.StartsWith('"') -and $path.EndsWith('"')) { $path = $path.Substring(1, $path.Length - 2) }
+    if ($path.Contains('"')) { throw 'The kernel service image path has unexpected arguments.' }
+    if ($path.StartsWith('\??\', [StringComparison]::Ordinal)) { $path = $path.Substring(4) }
+    if ($path.StartsWith('\SystemRoot\', [StringComparison]::OrdinalIgnoreCase)) {
+        $path = Join-Path $SystemRoot $path.Substring(12)
+    } elseif ($path.StartsWith('%SystemRoot%\', [StringComparison]::OrdinalIgnoreCase)) {
+        $path = Join-Path $SystemRoot $path.Substring(13)
+    } elseif ($path.StartsWith('System32\', [StringComparison]::OrdinalIgnoreCase)) {
+        $path = Join-Path $SystemRoot $path
+    }
+    if ($path -notmatch '^[A-Za-z]:\\' -or $path -match '(^|\\)\.\.?($|\\)') { throw 'The kernel image must be a local absolute path.' }
+    $full = [IO.Path]::GetFullPath($path)
+    $driverRoot = [IO.Path]::GetFullPath((Join-Path $SystemRoot 'System32\DriverStore\FileRepository')).TrimEnd('\') + '\'
+    if (-not $full.StartsWith($driverRoot, [StringComparison]::OrdinalIgnoreCase) -or
+        [IO.Path]::GetFileName($full) -ine 'vbaudio_cable64_win10.sys' -or
+        [IO.Path]::GetFileName([IO.Path]::GetDirectoryName($full)) -notmatch '^vbmmecable64_win10\.inf_amd64_[0-9a-f]{16}$' -or
+        [IO.Path]::GetDirectoryName([IO.Path]::GetDirectoryName($full)).TrimEnd('\') -ine $driverRoot.TrimEnd('\')) {
+        throw 'The kernel image is not the exact x64 DIRID13 package image.'
+    }
+    $full
+}
+function Get-VbCablePackageEvidence([string]$PublishedInf) {
+    if ($PublishedInf -cnotmatch '^oem[0-9]{1,4}\.inf$') { throw 'An exact published OEM INF is required.' }
+    $packages = @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $PublishedInf })
+    if ($packages.Count -ne 1 -or $packages[0].ProviderName -cne 'VB-Audio Software' -or
+        $packages[0].ClassName -ine 'MEDIA' -or [string]$packages[0].Version -cne '3.5.2.0' -or $packages[0].Inbox) {
+        throw 'The observed driver store package differs from the pinned VBCABLE identity.'
+    }
+    $original = [IO.Path]::GetFullPath($packages[0].OriginalFileName)
+    $directory = [IO.Path]::GetDirectoryName($original)
+    if ([IO.Path]::GetFileName($original) -ine 'vbMmeCable64_win10.inf') { throw 'Unexpected driver store INF.' }
+    $null = Resolve-VbCableImage (Join-Path $directory 'vbaudio_cable64_win10.sys') $env:SystemRoot
+    $pins = Get-VbCablePins
+    $files = @()
+    foreach ($name in @('vbMmeCable64_win10.inf', 'vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys', 'vbaudio_cable64arm_win10.sys')) {
+        $entry = Get-VbCableFile (Join-Path $directory $name)
+        Assert-VbCableFile $entry $pins[$name][0] $pins[$name][1]
+        $files += [ordered]@{ name = $name; file = $entry }
+    }
+    $published = Get-VbCableFile (Join-Path $env:SystemRoot ('INF\' + $PublishedInf))
+    Assert-VbCableFile $published $pins['vbMmeCable64_win10.inf'][0] $pins['vbMmeCable64_win10.inf'][1]
+    [ordered]@{ published_inf = $PublishedInf; provider = [string]$packages[0].ProviderName
+        version = [string]$packages[0].Version; original_inf = $original
+        published_file = $published; files = $files }
+}
+function Get-VbCableOwnership([string]$DeviceId, [switch]$AllowUnhealthy) {
+    if ($DeviceId -cnotmatch '^ROOT\\[A-Z0-9_-]{1,128}\\[A-Z0-9_-]{1,128}$') {
+        throw 'An exact native root-enumerated device identity is required.'
+    }
+    $native = @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -ceq $DeviceId })
+    if ($native.Count -ne 1 -or $native[0].Service -cne 'VBAudioVACMME') { throw 'The native adapter identity changed.' }
+    $hardware = @(Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_HardwareIds')
+    $service = Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_Service'
+    $class = [string](Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_ClassGuid')
+    $driver = [string](Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_Driver')
+    $inf = [string](Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_DriverInfPath')
+    $version = [string](Get-VbCableDeviceProperty $DeviceId 'DEVPKEY_Device_DriverVersion')
+    if ($hardware.Count -ne 1 -or $hardware[0] -cne 'VBAudioVACWDM' -or $service -cne 'VBAudioVACMME' -or
+        $class.Trim('{}') -ine '4d36e96c-e325-11ce-bfc1-08002be10318' -or
+        $driver -notmatch '^\{4d36e96c-e325-11ce-bfc1-08002be10318\}\\[0-9]{4}$' -or $version -cne '3.5.2.0') {
+        throw 'The native hardware/service/class/software-key/version identity changed.'
+    }
+    $software = Get-ItemProperty -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $driver)
+    if ($software.InfPath -cne $inf -or $software.DriverVersion -cne $version -or
+        $software.Driver -cne 'vbaudio_cable64_win10.sys') { throw 'The actual device software key differs.' }
+    $serviceKey = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
+    if ($serviceKey.Type -ne 1 -or $serviceKey.Start -ne 3 -or $serviceKey.ErrorControl -ne 1) {
+        throw 'The native kernel service configuration changed.'
+    }
+    $image = Resolve-VbCableImage ([string]$serviceKey.ImagePath) $env:SystemRoot
+    $package = Get-VbCablePackageEvidence $inf
+    if ([IO.Path]::GetDirectoryName($image) -cne [IO.Path]::GetDirectoryName($package.original_inf)) {
+        throw 'The service image and INF do not belong to the same actual DriverStore directory.'
+    }
+    $systemDriver = @(Get-CimInstance Win32_SystemDriver -Filter "Name = 'VBAudioVACMME'")
+    if ($systemDriver.Count -ne 1 -or
+        (Resolve-VbCableImage ([string]$systemDriver[0].PathName) $env:SystemRoot) -cne $image) {
+        throw 'The actual system-driver image differs from its owned service.'
+    }
+    if ($null -eq $native[0].ConfigManagerErrorCode) { throw 'The native device health code is missing.' }
+    $errorCode = [int]$native[0].ConfigManagerErrorCode
+    if (-not $AllowUnhealthy -and ($errorCode -ne 0 -or $systemDriver[0].State -cne 'Running')) {
+        throw 'The actual VBCABLE adapter or kernel driver is not healthy and running.'
+    }
+    [ordered]@{
+        schema = 1; device_id = $DeviceId; hardware_ids = $hardware
+        service = $service; class_guid = ([Guid]$class).ToString('B')
+        driver_key = $driver; driver_version = $version
+        service_image_raw = [string]$serviceKey.ImagePath; service_image = $image
+        service_type = [int]$serviceKey.Type; service_start = [int]$serviceKey.Start
+        service_error_control = [int]$serviceKey.ErrorControl
+        package = $package
+        device_status = [ordered]@{ PNPDeviceID = $DeviceId; ConfigManagerErrorCode = $errorCode }
+        driver_state = [string]$systemDriver[0].State
+    }
+}
+function Assert-VbCableOwnershipEqual($Expected, $Observed) {
+    # Status may change while shutting down; removal authority is the complete
+    # literal device, service, software-key, package and resolved-image identity.
+    foreach ($key in @('schema', 'device_id', 'service', 'class_guid', 'driver_key', 'driver_version',
+                       'service_image_raw', 'service_image', 'service_type', 'service_start', 'service_error_control')) {
+        if ($Expected.$key -cne $Observed.$key) { throw "Owned VBCABLE identity changed: $key" }
+    }
+    if (($Expected.hardware_ids -join '|') -cne ($Observed.hardware_ids -join '|') -or
+        (ConvertTo-Json -InputObject $Expected.package -Depth 8 -Compress) -cne
+        (ConvertTo-Json -InputObject $Observed.package -Depth 8 -Compress)) {
+        throw 'Owned VBCABLE hardware or actual package file identity changed.'
+    }
+}
+function Assert-VbCableExclusivePackage([string]$Inf, [string]$DeviceId) {
+    $users = @(Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.InfName -ceq $Inf })
+    if (@($users | Where-Object { $_.DeviceID -cne $DeviceId }).Count -ne 0) {
+        throw 'Another native device uses the owned OEM driver package; retaining it.'
+    }
+    $matching = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'VBAudioVACMME'")
+    if (@($matching | Where-Object { $_.PNPDeviceID -cne $DeviceId }).Count -ne 0) {
+        throw 'Another native device uses the owned kernel service; retaining it.'
+    }
+}
+function Initialize-OwnedVbCableEndpoint {
+    $baseline = Get-VbCableInventory
+    Assert-VbCableAbsent $baseline
+    $audioDirectory = Join-Path $work 'audio'
+    $null = New-Item -ItemType Directory -Path $audioDirectory
+    $packageDirectory = Join-Path $audioDirectory 'package'
+    $audio = [ordered]@{
+        schema = 1; status = 'FAIL'; preparation = 'ordinary_signed_vbcable_pack46_x64_driver'
+        official_source = 'https://vb-audio.com/Cable/'
+        license_source = 'https://vb-audio.com/Services/licensing.htm'
+        source_commit = $env:GITHUB_SHA; work_directory = $work; windows_directory = $env:SystemRoot; initial_state = 'ABSENT'
+        capture_backend = 'wasapi-loopback'; signing_policy = 'UNCHANGED'
+        trust_store_changes = 'NOT_RUN'; default_audio_route_changes = 'NOT_RUN'
+        physical_hearing = 'NOT_RUN'; run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT
+        initial_device_ids = $baseline.all_device_ids
+        archive = $null; package_inventory = @(); files = @(); signatures = @()
+        kernel_verifications = @(); kernel_policy_status = 'NOT_RUN'; signtool = $null; devcon = $null
+        install_started = $false; installation = $null; device_ids = @(); device_status = @()
+        ownership = $null; error = $null
+    }
+    Save-AudioReceipt $audio
+    $locks = [Collections.Generic.List[object]]::new()
+    $tool = $null; $devcon = $null; $primary = $null
+    try {
+        $archive = Join-Path $audioDirectory 'VBCABLE_Driver_Pack46.zip'
+        $audio.archive = Receive-VbCableArchive $archive
+        $locks.Add([IO.File]::Open($archive, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
+        $audio.package_inventory = @(Expand-VbCableArchive $archive $packageDirectory)
+        $pins = Get-VbCablePins
+        foreach ($name in $pins.Keys) {
+            $path = Join-Path $packageDirectory $name
+            $locks.Add([IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
+            $file = Get-VbCableFile $path
+            Assert-VbCableFile $file $pins[$name][0] $pins[$name][1]
+            $audio.files += [ordered]@{ name = $name; file = $file }
+        }
+        $plan = @(Get-VbCableVerificationPlan ([IO.File]::ReadAllText((Join-Path $packageDirectory 'vbMmeCable64_win10.inf'))))
+        foreach ($name in @('vbaudio_cable64_win10.cat', 'vbaudio_cable64_win10.sys', 'vbaudio_cable64arm_win10.sys')) {
+            $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $packageDirectory $name)
+            $audio.signatures += [ordered]@{ file = $name; status = [string]$signature.Status
+                signature_type = [string]$signature.SignatureType
+                subject = if ($null -eq $signature.SignerCertificate) { $null } else { $signature.SignerCertificate.Subject }
+                thumbprint = if ($null -eq $signature.SignerCertificate) { $null } else { $signature.SignerCertificate.Thumbprint } }
+            Save-AudioReceipt $audio
+            if ($signature.Status -ne [System.Management.Automation.SignatureStatus]::Valid -or $null -eq $signature.SignerCertificate) {
+                throw "Ordinary Windows signature validation rejected VBCABLE $name."
+            }
+        }
+        $tool = Open-VbCableSignTool
+        $audio.signtool = $tool.Observation
+        $os = [Environment]::OSVersion.Version
+        $target = '2:' + $os.Major + '.' + $os.Minor + '.' + $os.Build
+        foreach ($check in $plan) {
+            $arguments = @('verify', '/kp', '/v', '/o', $target)
+            $catalogEvidence = $null
+            if ($null -ne $check.catalog) {
+                $catalogPath = Join-Path $packageDirectory $check.catalog
+                $arguments += @('/c', $catalogPath)
+                $catalogEvidence = Get-VbCableFile $catalogPath
+            }
+            $memberPath = Join-Path $packageDirectory $check.file
+            $arguments += $memberPath
+            $result = Invoke-VbCableProcess $tool.Observation.path $arguments (Join-Path $work ('vbcable-kernel-' + $audio.kernel_verifications.Count + '.log')) 30
+            $verdict = [ordered]@{
+                file = $check.file; catalog = $check.catalog; os_policy = $target; arguments = $arguments
+                file_evidence = (Get-VbCableFile $memberPath); catalog_evidence = $catalogEvidence
+                result = $result
+            }
+            $audio.kernel_verifications += $verdict
+            Save-AudioReceipt $audio
+            Write-Output ('VBCABLE_KERNEL_RESULT ' + (ConvertTo-Json -InputObject $verdict -Depth 8 -Compress))
+            if ($result.exit_code -ne 0) { throw 'Current-run ordinary Windows kernel-policy verification rejected the VBCABLE package.' }
+        }
+        if ($audio.kernel_verifications.Count -ne 4) { throw 'The complete current-run catalog/member verification is missing.' }
+        $audio.kernel_policy_status = 'PASS'
+        $devconPath = Join-Path $audioDirectory 'devcon-x64.exe'
+        $audio.devcon = Copy-InstalledWdkDevCon $devconPath
+        $devcon = Open-QualifiedDevCon $devconPath
+        Assert-DevConCopyIdentity $audio.devcon.copied $devcon.Observation
+        $audio.devcon.used = $devcon.Observation
+        # This second native absence check runs immediately before installation.
+        # Neither an old inspector receipt nor another run can authorize this path.
+        Assert-VbCableAbsent (Get-VbCableInventory)
+        foreach ($entry in $audio.files) {
+            $actual = Get-VbCableFile $entry.file.path
+            Assert-VbCableFile $actual $entry.file.bytes $entry.file.sha256
+        }
+        Start-Service AudioEndpointBuilder
+        Start-Service Audiosrv
+        $audio.install_started = $true
+        Save-AudioReceipt $audio
+        $audio.installation = Invoke-VbCableProcess $devconPath @('install', (Join-Path $packageDirectory 'vbMmeCable64_win10.inf'), 'VBAudioVACWDM') (Join-Path $work 'vbcable-install.log') 60
+        Save-AudioReceipt $audio
+        if ($audio.installation.exit_code -ne 0) { throw 'The ordinary VBCABLE installation failed or requested a reboot.' }
+        $deadline = [Diagnostics.Stopwatch]::StartNew()
+        $devices = @()
+        do {
+            $devices = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'VBAudioVACMME'")
+            if ($devices.Count -eq 1 -and $devices[0].ConfigManagerErrorCode -eq 0) { break }
+            Start-Sleep -Milliseconds 250
+        } while ($deadline.Elapsed.TotalSeconds -lt 20)
+        if ($devices.Count -ne 1 -or $devices[0].ConfigManagerErrorCode -ne 0 -or
+            $baseline.all_device_ids -ccontains [string]$devices[0].PNPDeviceID) {
+            throw 'Exactly one new healthy native VBCABLE adapter is required.'
+        }
+        $audio.ownership = Get-VbCableOwnership ([string]$devices[0].PNPDeviceID)
+        $audio.device_ids = @($audio.ownership.device_id)
+        $audio.device_status = @($audio.ownership.device_status)
+        Assert-VbCableExclusivePackage $audio.ownership.package.published_inf $audio.ownership.device_id
+        $audio.status = 'PASS'
+    } catch { $primary = $_; $audio.error = $_.Exception.ToString(); throw }
+    finally {
+        # A partial installation never earns PASS. Capture complete ownership if
+        # available so cleanup can remove only the exact newly created device.
+        if ($audio.install_started -and $null -eq $audio.ownership) {
+            try {
+                $partial = @(Get-CimInstance Win32_PnPEntity -Filter "Service = 'VBAudioVACMME'")
+                if ($partial.Count -eq 1 -and $baseline.all_device_ids -cnotcontains [string]$partial[0].PNPDeviceID) {
+                    $audio.ownership = Get-VbCableOwnership ([string]$partial[0].PNPDeviceID) -AllowUnhealthy
+                    $audio.device_ids = @($audio.ownership.device_id)
+                    $audio.device_status = @($audio.ownership.device_status)
+                }
+            } catch { Write-Warning ('Partial device ownership could not be proved; cleanup must retain it: ' + $_.Exception.Message) }
+        }
+        $releaseErrors = @()
+        foreach ($owner in @($devcon, $tool)) {
+            if ($null -ne $owner) {
+                try { $owner.Stream.Dispose() } catch { $releaseErrors += $_.Exception.Message }
+            }
+        }
+        foreach ($stream in $locks) {
+            try { $stream.Dispose() } catch { $releaseErrors += $_.Exception.Message }
+        }
+        if ($releaseErrors.Count -ne 0) {
+            $audio.status = 'FAIL'
+            if ($null -eq $primary) { $audio.error = 'Owned prerequisite file cleanup failed: ' + ($releaseErrors -join '; ') }
+            else { Write-Warning ('Owned prerequisite file cleanup also failed: ' + ($releaseErrors -join '; ')) }
+        }
+        try { Save-AudioReceipt $audio }
+        catch {
+            if ($null -eq $primary) { throw }
+            Write-Warning ('Saving audio failure evidence also failed: ' + $_.Exception.Message)
+        }
+        if ($releaseErrors.Count -ne 0 -and $null -eq $primary) { throw $audio.error }
+    }
+}
+function Remove-OwnedVbCableEndpoint($Receipt) {
+    if ($Receipt.preparation -cne 'ordinary_signed_vbcable_pack46_x64_driver' -or
+        $Receipt.run_id -cne $env:GITHUB_RUN_ID -or $Receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
+        $Receipt.work_directory -cne $work -or $Receipt.initial_state -cne 'ABSENT' -or
+        -not ($Receipt.install_started -is [bool])) {
+        throw 'Refusing VBCABLE cleanup without exact current-run ownership.'
+    }
+    $primary = $null
+    try {
+        if (-not $Receipt.install_started) {
+            Assert-VbCableAbsent (Get-VbCableInventory)
+            $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS_NO_INSTALL' -Force
+            return
+        }
+        if ($null -eq $Receipt.ownership -or @($Receipt.device_ids).Count -ne 1 -or
+            $Receipt.device_ids[0] -cne $Receipt.ownership.device_id -or
+            @($Receipt.initial_device_ids) -ccontains $Receipt.ownership.device_id) {
+            throw 'The partial installation has no complete new-device ownership; retaining it.'
+        }
+        $owned = $Receipt.ownership
+        $actual = Get-VbCableOwnership $owned.device_id -AllowUnhealthy
+        Assert-VbCableOwnershipEqual $owned $actual
+        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
+        $pnputil = Join-Path $env:SystemRoot 'System32\pnputil.exe'
+        $removed = Invoke-VbCableProcess $pnputil @('/remove-device', $owned.device_id) (Join-Path $work 'vbcable-remove-device.log') 30
+        $Receipt | Add-Member -NotePropertyName device_removal -NotePropertyValue $removed -Force
+        if ($removed.exit_code -ne 0 -or
+            @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -ceq $owned.device_id }).Count -ne 0) {
+            throw 'The exact owned VBCABLE device was not removed normally.'
+        }
+        # Recheck package bytes after device removal, then ask Windows to delete
+        # this one published INF without /force, /uninstall, wildcard or reboot.
+        $package = Get-VbCablePackageEvidence $owned.package.published_inf
+        if ((ConvertTo-Json -InputObject $package -Depth 8 -Compress) -cne
+            (ConvertTo-Json -InputObject $owned.package -Depth 8 -Compress)) { throw 'The owned package changed during cleanup.' }
+        Assert-VbCableExclusivePackage $owned.package.published_inf $owned.device_id
+        $deleted = Invoke-VbCableProcess $pnputil @('/delete-driver', $owned.package.published_inf) (Join-Path $work 'vbcable-delete-package.log') 30
+        $Receipt | Add-Member -NotePropertyName package_removal -NotePropertyValue $deleted -Force
+        if ($deleted.exit_code -ne 0 -or
+            @(Get-WindowsDriver -Online | Where-Object { $_.Driver -ceq $owned.package.published_inf }).Count -ne 0 -or
+            (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME') -or
+            (Test-Path -LiteralPath ('HKLM:\SYSTEM\CurrentControlSet\Control\Class\' + $owned.driver_key))) {
+            throw 'The exact owned service, software key or package remains; no cleanup PASS is claimed.'
+        }
+        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
+    } catch {
+        $primary = $_
+        $Receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
+        $Receipt | Add-Member -NotePropertyName cleanup_error -NotePropertyValue $_.Exception.ToString() -Force
+        throw
+    } finally {
+        try { Save-AudioReceipt $Receipt }
+        catch {
+            if ($null -eq $primary) { throw }
+            Write-Warning ('Saving owned cleanup failure also failed: ' + $_.Exception.Message)
+        }
+    }
+}
