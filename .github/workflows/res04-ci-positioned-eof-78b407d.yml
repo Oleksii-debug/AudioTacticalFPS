@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e1531f3b24f26ff15cd9693b130ed20b2dd809f6
+          ref: 132e74ffc8fb178cccdfa7ede716c8e86e7bcb8c
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne 'e1531f3b24f26ff15cd9693b130ed20b2dd809f6') { throw 'Wrong source SHA' }
+          if ($head -ne '132e74ffc8fb178cccdfa7ede716c8e86e7bcb8c') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -96,6 +96,24 @@ jobs:
           '@
           python -c $driver --jobs 1 tests/audio/test_res04_role_render_replay.py 2>&1 | Tee-Object res04-ci-results/role-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual native keyboard recording and FFmpeg synthetic input (source only)
+        if: always() && steps.prepare.outcome == 'success'
+        timeout-minutes: 3
+        run: |
+          $env:RES13_UI_LOCALE = 'en'
+          $digest = (Get-FileHash -LiteralPath $env:CARR_FFMPEG -Algorithm SHA256).Hash.ToLowerInvariant()
+          python scripts/windows_recording_smoke.py --source --ffmpeg $env:CARR_FFMPEG --expected-ffmpeg-sha256 $digest 2>&1 | Tee-Object res04-ci-results/native-recording.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log = Get-Content -Raw res04-ci-results/native-recording.txt
+          $start = $log.IndexOf("{")
+          if ($start -lt 0) { throw 'No recording receipt' }
+          $record = $log.Substring($start) | ConvertFrom-Json
+          if ($record.status -ne 'PASS' -or $record.implementation -ne 'source' -or -not $record.actual_native_keys -or -not $record.actual_ffmpeg_synthetic_capture -or -not $record.actual_pause_resume -or $record.checks.Count -lt 30 -or $record.physical_microphone -ne 'NOT_RUN' -or $record.nvda -ne 'NOT_RUN') { throw 'Incomplete or overstated native recording evidence' }
+      - name: Source recording, ownership and device regressions
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          python scripts/ci_check.py --jobs 1 tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_capture_ownership.py tests/storage/test_recording_backup.py tests/ui/test_recording_dialog.py tests/audio/test_playback_devices.py tests/audio/test_res03_role_effect_boundaries.py tests/ui/test_res13_studio_progress_titles.py 2>&1 | Tee-Object res04-ci-results/recording-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Native Windows clip and effect controls (source only)
         if: always() && steps.prepare.outcome == 'success'
         run: |
@@ -121,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-convergence-e1531f3-windows
+          name: res04-convergence-132e74f-windows
           path: carr-library/res04-ci-results/
   posix-source:
     if: github.event.pull_request.head.ref == 'resonance/res04-ci-positioned-eof-78b407d'
@@ -143,7 +161,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e1531f3b24f26ff15cd9693b130ed20b2dd809f6
+          ref: 132e74ffc8fb178cccdfa7ede716c8e86e7bcb8c
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -152,7 +170,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "e1531f3b24f26ff15cd9693b130ed20b2dd809f6"
+          test "$(git rev-parse HEAD)" = "132e74ffc8fb178cccdfa7ede716c8e86e7bcb8c"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
@@ -169,5 +187,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-convergence-e1531f3-posix
+          name: res04-convergence-132e74f-posix
           path: carr-library/res04-ci-results/
