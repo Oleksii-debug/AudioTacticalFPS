@@ -9,6 +9,7 @@ on:
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/tests/assistant/test_res09_inventory_case_boundaries.py'
       - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'
+      - 'carr-library/tests/assistant/test_res09_autolink_literals.py'
       - 'carr-library/tests/assistant/test_res09_local_detection_receipts.py'
 permissions:
   contents: read
@@ -76,6 +77,7 @@ jobs:
             tests/assistant/test_res09_literal_reconciliation.py \
             tests/assistant/test_res09_local_detection_receipts.py \
             tests/assistant/test_res09_inline_literals.py \
+            tests/assistant/test_res09_autolink_literals.py \
             tests/assistant/test_translation_markdown_boundaries.py \
             tests/assistant/test_res09_section_receipts.py \
             tests/assistant/test_translation_local_wire.py \
