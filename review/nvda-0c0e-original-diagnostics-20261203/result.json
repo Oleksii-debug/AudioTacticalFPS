@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "COLLECTED",
+  "collector": {
+    "commit": "7260ff5e8ab672ff580c28b7d7a53adef4d6b74b",
+    "run": 47103119340,
+    "job": 144241736293,
+    "conclusion": "SUCCESS"
+  },
+  "original": {
+    "commit": "0c0e5ebf2a70faf0254b756aa561231cb4d89f09",
+    "run": 47095624146,
+    "artifact": 15715524282,
+    "overall": "FAIL",
+    "zip_bytes": 1362201,
+    "zip_sha256": "e973cf7f2b635d1c1ee7874b64fbf529fba652b4517d79087e2fe75e3e962dcc",
+    "downloaded_and_hashed": true,
+    "selected_members": 9,
+    "selected_crc_verified": true,
+    "cat_exit": 0,
+    "inf_exit": 1
+  },
+  "inf_diagnostic": {
+    "name": "vbcable-kernel-1.log.stderr",
+    "archive_path": "vbcable-prerequisites/vbcable-kernel-1.log.stderr",
+    "bytes": 69,
+    "sha256": "28969f1298272f62afac01f1f1d371f626eb533b82d2238b6cd01d3786fa552e",
+    "crc_verified": true,
+    "decoding": "utf-8-sig",
+    "text": "SignTool Error: The /o option is incompatible with the /pa option.\r\r\n"
+  },
+  "interpretation": "The exact original INF failure is a SignTool option-compatibility diagnostic. It does not establish a failed certificate chain, member admission, driver load, or audio availability.",
+  "original_installation": "NOT_RUN",
+  "original_nvda": "NOT_RUN",
+  "collector_signature_verification": "NOT_REPEATED",
+  "collector_driver_installation": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "raw_diagnostic_preservation": "All four printed diagnostic texts are ASCII with decoded character count exactly equal to reported original bytes; UTF-8 writing is reversible, preserving every original CR CR LF. The original collector separately verified their SHA256 and CRC against the authenticated ZIP.",
+  "collector_log_characters": 49136
+}

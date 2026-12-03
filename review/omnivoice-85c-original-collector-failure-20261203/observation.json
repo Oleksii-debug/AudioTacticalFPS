@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "control_commit": "85c75226852a6e5576deab05d92023c6bcea218c",
+  "run_id": 47100790661,
+  "job_id": 144233679207,
+  "source_run": 47080579252,
+  "source_job": 144210505616,
+  "original_archive": "downloaded; exact pinned byte count and SHA256 verified before selection",
+  "failure": "ValueError: Original selected diagnostic is oversized.",
+  "bounded_cause": "Full source qualification JSON exceeded the selected-member512KiB cap; original stderr has not been emitted.",
+  "original_log": {
+    "bytes": 21614,
+    "sha256": "98520169fcfd9d32acb0009aed1f4ca91fa40c673c4bdd6dfbc2063cbb11f584"
+  },
+  "diagnostic_verdict": "NOT_OBTAINED",
+  "producer_repeated": false,
+  "correction_commit": "7ba12ae8e182a36f7d2615b5822d0c0af2dd0cd2",
+  "correction_scope": "Only the full qualification JSON uses the already-existing16MiB per-entry bound; the three actual diagnostics remain512KiB, and whole-archive32MiB/size/hash/CRC gates remain."
+}

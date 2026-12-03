@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Actual immutable composed-product Linux source qualification",
+  "observed_utc": "2026-12-03T11:52:05.741Z",
+  "control_commit": "f065eb545fc4c0079140a085171e44a20c94a104",
+  "product": {
+    "commit": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb",
+    "tree": "020665cae2ad16eac53f18b3e01b6735379e23ce",
+    "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
+  },
+  "run": 47086960964,
+  "attempt": 1,
+  "job": 144185505354,
+  "platform": "ubuntu-24.04",
+  "totals": {
+    "modules": 155,
+    "offline_modules": 152,
+    "loopback_modules": 3,
+    "passed": 5610,
+    "failed": 0,
+    "skipped": 0
+  },
+  "inventory": {
+    "source_manifest_blob": "a1ce1ff10bdaa54943b26a44605a1893f1772cbc",
+    "exact_declared_module_set": true,
+    "unique_actual_module_rows": 155,
+    "every_actual_pytest_exit": 0
+  },
+  "log": {
+    "path": "original-job.log",
+    "kind": "Complete original decoded GitHub job-log text; retained without truncation or newline normalization",
+    "characters": 1406935
+  },
+  "artifact": {
+    "id": 15714755507,
+    "metadata_only": true,
+    "zip_download": "NOT_RUN",
+    "zip_digest_verification": "NOT_RUN",
+    "zip_crc_validation": "NOT_RUN"
+  },
+  "platform_exclusions": {
+    "linux_only": {
+      "module": "tests/storage/test_res12_descriptor_close.py",
+      "reason": "Complete module contains POSIX directory-fsync cases; it is not scheduled on Windows. Windows owner behavior remains covered by its other complete modules."
+    },
+    "windows_only": {
+      "modules": [
+        "tests/ui/test_keyboard_labels.py",
+        "tests/ui/test_native_acquisition.py"
+      ],
+      "reason": "Complete native wx/keyboard modules require the actual Windows controls; not scheduled on Linux."
+    },
+    "windows_media": {
+      "modules": [
+        "scripts/qualification/res07/test_score_batch_observations.py",
+        "scripts/qualification/res07/test_verify_subtitle_exports.py",
+        "scripts/qualification/res07/test_score_video_observation.py",
+        "tests/audio/test_publication.py",
+        "tests/audio/test_production_integrity.py"
+      ],
+      "reason": "Run against the product's reviewed pinned Windows FFmpeg runtime. This receiver has no reviewed Linux FFmpeg archive pin; these complete media modules are explicitly NOT_SCHEDULED on Linux."
+    }
+  },
+  "windows": "IN_PROGRESS_SEPARATE_JOB_NOT_TRANSFERRED",
+  "native_models": "NOT_RUN_BY_THIS_SOURCE_GATE",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "manual_listening": "NOT_RUN"
+}

@@ -1,0 +1,9 @@
+# Actual composed source qualification: Linux
+
+The exact controller f065eb545fc4c0079140a085171e44a20c94a104 qualified the immutable product d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb in [run 47086960964, Linux job 144185505354](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47086960964/job/144185505354).
+
+The actual final receipt is PASS: 155 complete modules, 5,610 passed cases, zero failed and zero skipped. This consists of 151 common modules (5,503 cases), one declared Linux module (10 cases), and three separately admitted numeric-loopback modules (97 cases). Each of the 155 original strict-runner verdicts has pytest exit 0; their unique module set exactly equals the pinned manifest's Linux selection. Their original order is preserved in module-verdicts.json.
+
+original-job.log is the complete original decoded job-log text returned by GitHub, 1,406,935 characters, without truncation or newline normalization. phase-receipts.json extracts only the six original concise phase JSON records. source-cases.json is the exact committed manifest blob a1ce1ff10bdaa54943b26a44605a1893f1772cbc. The job and artifact metadata are retained separately; the artifact ZIP was not downloaded, independently hashed or CRC-validated during this executor outage. Its API digest remains metadata, not a claimed local verification.
+
+The Windows native-control and five Windows media modules are explicitly not scheduled on Linux; these omissions are documented in the manifest and are not pytest skips counted as successful tests. The native-media preparation step is correspondingly skipped on Linux. The Windows matrix job was still executing when this evidence was frozen and has its own outcome. This source result does not establish model inference, application packaging or installation, NVDA speech, physical playback or human listening. It applies only to the exact product and controller above, not to subsequent source changes.

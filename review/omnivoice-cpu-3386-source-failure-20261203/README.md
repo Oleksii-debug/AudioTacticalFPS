@@ -1,0 +1,9 @@
+# Original CPU inference source-gate failure
+
+[Run 47100076396 / job 144231203734](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47100076396/job/144231203734) at exact controller 3386aeb77ed6a4f0004f265a14e93565a89af1f6 is **FAIL**. The actual CPython 3.11.18 environment and source identities were admitted before all five complete modules ran. The original unittest result is 141 tests in 13.396 seconds: 140 passed, one failed, zero errors or skips. All 140 unique original successful method rows and the precise failed subtest are retained.
+
+The sole failure is the existing unsafe ZIP-name method, backslash variant at index 2: it expected ValueError but none was raised. Primary CPython 3.11.18 source confirms that ZipInfo preserves the supplied name as orig_filename, then normalizes the host separator and truncates NUL for filename. The fixture's string-based writestr call consequently wrote a safe normalized name on Windows. The receiver also checked the normalized property, so a genuine raw hostile member must be preserved in the fixture and rejected before using its normalized identity.
+
+[Exact primary stdlib source](https://github.com/python/cpython/blob/v3.11.18/Lib/zipfile.py), blob f06dd2e3a4065cb27a1f49fa900fbdd2709917df, was read independently. The proposed follow-up retains the same 141-test inventory and strict rejection expectation; its execution is NOT_RUN in this original evidence.
+
+original-job.log is the full original decoded GitHub log (95,245 characters), without truncation or newline normalization. Artifact 15717031755 metadata is preserved; its ZIP was not independently downloaded or checked here. No producer artifact, public model or native inference was acquired or executed on this source-contract branch. The original native producer and its unrelated configure failure remain unchanged.

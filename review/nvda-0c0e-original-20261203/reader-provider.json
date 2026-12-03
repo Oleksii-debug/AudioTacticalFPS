@@ -1,0 +1,719 @@
+{
+  "status": "PASS",
+  "source_commit": "0c0e5ebf2a70faf0254b756aa561231cb4d89f09",
+  "checks": [
+    "first full source value remains literal",
+    "existing reader shortcuts remain configured",
+    "location has its visible native label immediately before it",
+    "location retains read-only multiline style",
+    "text has its visible native label immediately before it",
+    "text retains read-only multiline style",
+    "status has its visible native label immediately before it",
+    "status retains read-only multiline style",
+    "initial-source reader remains alive after provider event pumping",
+    "initial-source location response identifies the actual requested HWND",
+    "initial-source location UIA name, edit role and focus are exact",
+    "initial-source location MSAA name, edit role, readonly state and focus are exact",
+    "initial-source location UIA preserves every attempted value API",
+    "initial-source location uia exposes the complete literal value",
+    "initial-source location msaa exposes the complete literal value",
+    "initial-source text response identifies the actual requested HWND",
+    "initial-source text UIA name, edit role and focus are exact",
+    "initial-source text MSAA name, edit role, readonly state and focus are exact",
+    "initial-source text UIA preserves every attempted value API",
+    "initial-source text uia exposes the complete literal value",
+    "initial-source text msaa exposes the complete literal value",
+    "initial-source status response identifies the actual requested HWND",
+    "initial-source status UIA name, edit role and focus are exact",
+    "initial-source status MSAA name, edit role, readonly state and focus are exact",
+    "initial-source status UIA preserves every attempted value API",
+    "initial-source status uia exposes the complete literal value",
+    "initial-source status msaa exposes the complete literal value",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "actual Tab and Shift+Tab skip the static labels",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "actual next shortcut displays the exact second source",
+    "actual next shortcut persists the correct source position",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "where-second-source reader remains alive after provider event pumping",
+    "where-second-source location response identifies the actual requested HWND",
+    "where-second-source location UIA name, edit role and focus are exact",
+    "where-second-source location MSAA name, edit role, readonly state and focus are exact",
+    "where-second-source location UIA preserves every attempted value API",
+    "where-second-source location uia exposes the complete literal value",
+    "where-second-source location msaa exposes the complete literal value",
+    "where-second-source text response identifies the actual requested HWND",
+    "where-second-source text UIA name, edit role and focus are exact",
+    "where-second-source text MSAA name, edit role, readonly state and focus are exact",
+    "where-second-source text UIA preserves every attempted value API",
+    "where-second-source text uia exposes the complete literal value",
+    "where-second-source text msaa exposes the complete literal value",
+    "where-second-source status response identifies the actual requested HWND",
+    "where-second-source status UIA name, edit role and focus are exact",
+    "where-second-source status MSAA name, edit role, readonly state and focus are exact",
+    "where-second-source status UIA preserves every attempted value API",
+    "where-second-source status uia exposes the complete literal value",
+    "where-second-source status msaa exposes the complete literal value",
+    "source metadata retains ampersands and literal braces",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "boundary navigation reports the existing literal error",
+    "navigation-boundary-status reader remains alive after provider event pumping",
+    "navigation-boundary-status location response identifies the actual requested HWND",
+    "navigation-boundary-status location UIA name, edit role and focus are exact",
+    "navigation-boundary-status location MSAA name, edit role, readonly state and focus are exact",
+    "navigation-boundary-status location UIA preserves every attempted value API",
+    "navigation-boundary-status location uia exposes the complete literal value",
+    "navigation-boundary-status location msaa exposes the complete literal value",
+    "navigation-boundary-status text response identifies the actual requested HWND",
+    "navigation-boundary-status text UIA name, edit role and focus are exact",
+    "navigation-boundary-status text MSAA name, edit role, readonly state and focus are exact",
+    "navigation-boundary-status text UIA preserves every attempted value API",
+    "navigation-boundary-status text uia exposes the complete literal value",
+    "navigation-boundary-status text msaa exposes the complete literal value",
+    "navigation-boundary-status status response identifies the actual requested HWND",
+    "navigation-boundary-status status UIA name, edit role and focus are exact",
+    "navigation-boundary-status status MSAA name, edit role, readonly state and focus are exact",
+    "navigation-boundary-status status UIA preserves every attempted value API",
+    "navigation-boundary-status status uia exposes the complete literal value",
+    "navigation-boundary-status status msaa exposes the complete literal value",
+    "key input is restricted to the live owned foreground reader",
+    "native key injection accepted",
+    "actual status Tab skips the label and disabled cancel control",
+    "host unsaved note is unchanged",
+    "original source bytes are unchanged",
+    "reading creates no quotation selection evidence",
+    "failed navigation preserves the last accepted resume position",
+    "reader closes its keyboard adapter and worker ownership"
+  ],
+  "provider_stages": [
+    {
+      "phase": "initial-source",
+      "status": "PASS",
+      "targets": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 1 of 2. Segment 1 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "First source {literal} & AT&T.\nУкраїнський абзац 🚂.\n",
+          "expected_focus": true,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        }
+      ],
+      "rows": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 1 of 2. Segment 1 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+                  "complete": true,
+                  "utf16_units": 273,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "First source {literal} & AT&T.\nУкраїнський абзац 🚂.\n",
+          "expected_focus": true,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+              "complete": true,
+              "utf16_units": 55,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+                  "complete": true,
+                  "utf16_units": 55,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 42,
+            "state": 1048644,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+              "complete": true,
+              "utf16_units": 55,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.",
+              "complete": true,
+              "utf16_units": 77,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.",
+                  "complete": true,
+                  "utf16_units": 77,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.",
+              "complete": true,
+              "utf16_units": 77,
+              "limit": 16384
+            }
+          }
+        }
+      ]
+    },
+    {
+      "phase": "where-second-source",
+      "status": "PASS",
+      "targets": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 2 of 2. Segment 2 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": true,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "Second source <tag> & Slovenská citácia.\nKeep braces {raw}.",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Current source location checked.",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        }
+      ],
+      "rows": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 2 of 2. Segment 2 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": true,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 2 of 2. Segment 2 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 2 of 2. Segment 2 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+                  "complete": true,
+                  "utf16_units": 273,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 42,
+            "state": 1048644,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 2 of 2. Segment 2 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "Second source <tag> & Slovenská citácia.\nKeep braces {raw}.",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Second source <tag> & Slovenská citácia.\r\nKeep braces {raw}.",
+              "complete": true,
+              "utf16_units": 60,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Second source <tag> & Slovenská citácia.\r\nKeep braces {raw}.",
+                  "complete": true,
+                  "utf16_units": 60,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Second source <tag> & Slovenská citácia.\r\nKeep braces {raw}.",
+              "complete": true,
+              "utf16_units": 60,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Current source location checked.",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Current source location checked.",
+              "complete": true,
+              "utf16_units": 32,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Current source location checked.",
+                  "complete": true,
+                  "utf16_units": 32,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Current source location checked.",
+              "complete": true,
+              "utf16_units": 32,
+              "limit": 16384
+            }
+          }
+        }
+      ]
+    },
+    {
+      "phase": "navigation-boundary-status",
+      "status": "PASS",
+      "targets": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 1 of 2. Segment 1 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "First source {literal} & AT&T.\nУкраїнський абзац 🚂.\n",
+          "expected_focus": false,
+          "value_pattern": "multiline"
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Enter a reading position from 1 to 2.",
+          "expected_focus": true,
+          "value_pattern": "multiline"
+        }
+      ],
+      "rows": [
+        {
+          "control": "location",
+          "hwnd": 197050,
+          "expected_name": "Current source location and verification status",
+          "expected_value": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 1 of 2. Segment 1 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+                  "complete": true,
+                  "utf16_units": 273,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Current source location and verification status",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Reader {literal} & AT&T — Джерело; author Author & literal.\r\nReading position 1 of 2. Segment 1 (unpaginated).\r\nSource text verified. Reading does not create or change a quotation.\r\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+              "complete": true,
+              "utf16_units": 273,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "text",
+          "hwnd": 852138,
+          "expected_name": "Full source page or text segment",
+          "expected_value": "First source {literal} & AT&T.\nУкраїнський абзац 🚂.\n",
+          "expected_focus": false,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+              "complete": true,
+              "utf16_units": 55,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+                  "complete": true,
+                  "utf16_units": 55,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Full source page or text segment",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "First source {literal} & AT&T.\r\nУкраїнський абзац 🚂.\r\n",
+              "complete": true,
+              "utf16_units": 55,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "status",
+          "hwnd": 131518,
+          "expected_name": "Reading operation status",
+          "expected_value": "Enter a reading position from 1 to 2.",
+          "expected_focus": true,
+          "value_pattern": "multiline",
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Enter a reading position from 1 to 2.",
+              "complete": true,
+              "utf16_units": 37,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Enter a reading position from 1 to 2.",
+                  "complete": true,
+                  "utf16_units": 37,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Reading operation status",
+            "role": 42,
+            "state": 1048644,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Enter a reading position from 1 to 2.",
+              "complete": true,
+              "utf16_units": 37,
+              "limit": 16384
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "native_keyboard": "wx.UIActionSimulator",
+  "physical_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "speech": "NOT_RUN",
+  "installed_package": "NOT_RUN",
+  "value_normalization": "CRLF to LF only; no trimming",
+  "location_expectation": "Production location formatter parity; source and status literals are independent",
+  "probe_sha256": "830dc81546ba3ff1efcac818aae2195342127a6b603e0e1498497ae522cfd4ed",
+  "source_admission": {
+    "isolated": true,
+    "bytecode_disabled": true,
+    "installed_distribution": false
+  },
+  "provider_helpers_sha256": {
+    "probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd",
+    "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"
+  },
+  "origins": {
+    "carr_library.application": {
+      "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\application.py",
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+    },
+    "carr_library.reader.reading_desk": {
+      "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\reading_desk.py",
+      "sha256": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f"
+    },
+    "carr_library.reader.reading_state": {
+      "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\reading_state.py",
+      "sha256": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b"
+    },
+    "carr_library.ui.reading_desk": {
+      "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reading_desk.py",
+      "sha256": "b0611c51b93463573677dd06da512b070002bb01c2bd440eeadc0973d4bf24b1"
+    }
+  },
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+  "last_reader_state": {
+    "closed": true,
+    "busy": false,
+    "ordinal": 1,
+    "values": {
+      "location": "Reader {literal} & AT&T — Джерело; author Author & literal.\nReading position 1 of 2. Segment 1 (unpaginated).\nSource text verified. Reading does not create or change a quotation.\nResume and bookmarks retain this source page or text segment, not the screen reader cursor.",
+      "text": "First source {literal} & AT&T.\nУкраїнський абзац 🚂.\n",
+      "status": "Enter a reading position from 1 to 2."
+    }
+  }
+}
