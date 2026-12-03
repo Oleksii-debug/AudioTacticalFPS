@@ -1,0 +1,1540 @@
+﻿2026-12-03T05:30:06.4192803Z Current runner version: '2.338.2'
+2026-12-03T05:30:06.4224067Z ##[group]Runner Image Provisioner
+2026-12-03T05:30:06.4224989Z Hosted Compute Agent
+2026-12-03T05:30:06.4225530Z Version: 20261111.635
+2026-12-03T05:30:06.4226146Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T05:30:06.4226846Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T05:30:06.4227495Z Worker ID: {b9a973bf-d81a-4b9a-99f6-f47c39c27f04}
+2026-12-03T05:30:06.4228162Z Region: eastus2
+2026-12-03T05:30:06.4228659Z Cloud: Azure
+2026-12-03T05:30:06.4229130Z ##[endgroup]
+2026-12-03T05:30:06.4230360Z ##[group]Operating System
+2026-12-03T05:30:06.4230976Z Microsoft Windows Server 2022
+2026-12-03T05:30:06.4231566Z 10.0.20348
+2026-12-03T05:30:06.4232080Z Datacenter
+2026-12-03T05:30:06.4232556Z ##[endgroup]
+2026-12-03T05:30:06.4233112Z ##[group]Runner Image
+2026-12-03T05:30:06.4233652Z Image: windows-2022
+2026-12-03T05:30:06.4234153Z Version: 20261123.376.1
+2026-12-03T05:30:06.4235869Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T05:30:06.4237452Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T05:30:06.4238456Z ##[endgroup]
+2026-12-03T05:30:06.4239505Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T05:30:06.4241440Z Contents: read
+2026-12-03T05:30:06.4241972Z Metadata: read
+2026-12-03T05:30:06.4242484Z ##[endgroup]
+2026-12-03T05:30:06.4244457Z Secret source: Actions
+2026-12-03T05:30:06.4245296Z Cache mode: write
+2026-12-03T05:30:06.4245943Z Prepare workflow directory
+2026-12-03T05:30:06.4663974Z Prepare all required actions
+2026-12-03T05:30:06.4736302Z Getting action download info
+2026-12-03T05:30:06.9729295Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T05:30:07.0667491Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T05:30:07.1835126Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T05:30:07.4157916Z Complete job name: Windows x64 / native commands and draft recovery
+2026-12-03T05:30:07.5928379Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T05:30:07.5930341Z with:
+2026-12-03T05:30:07.5930951Z   ref: 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58
+2026-12-03T05:30:07.5931724Z   persist-credentials: false
+2026-12-03T05:30:07.5932434Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T05:30:07.5937227Z   token: ***
+2026-12-03T05:30:07.5937775Z   ssh-strict: true
+2026-12-03T05:30:07.5938306Z   ssh-user: git
+2026-12-03T05:30:07.5938818Z   clean: true
+2026-12-03T05:30:07.5939426Z   sparse-checkout-cone-mode: true
+2026-12-03T05:30:07.5940063Z   fetch-depth: 1
+2026-12-03T05:30:07.5940625Z   fetch-tags: false
+2026-12-03T05:30:07.5941179Z   show-progress: true
+2026-12-03T05:30:07.5941842Z   lfs: false
+2026-12-03T05:30:07.5942407Z   submodules: false
+2026-12-03T05:30:07.5942966Z   set-safe-directory: true
+2026-12-03T05:30:07.5943597Z   allow-unsafe-pr-checkout: false
+2026-12-03T05:30:07.5944478Z env:
+2026-12-03T05:30:07.5945083Z   PYTHONUTF8: 1
+2026-12-03T05:30:07.5945677Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:07.5946573Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:07.5947271Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:07.5947821Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:07.5948407Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:07.5948933Z ##[endgroup]
+2026-12-03T05:30:07.7446758Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T05:30:07.7449084Z ##[group]Getting Git version info
+2026-12-03T05:30:07.7449954Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T05:30:07.8237661Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T05:30:08.1782752Z git version 2.56.1.windows.1
+2026-12-03T05:30:08.1824491Z ##[endgroup]
+2026-12-03T05:30:08.1838761Z Temporarily overriding HOME='D:\a\_temp\846efa32-83bf-4ed4-a073-96fcb25325c9' before making global git config changes
+2026-12-03T05:30:08.1841690Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:30:08.1849058Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T05:30:08.2461713Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T05:30:08.2465755Z ##[group]Determining repository object format
+2026-12-03T05:30:08.2467928Z ##[endgroup]
+2026-12-03T05:30:08.2469991Z ##[group]Initializing the repository
+2026-12-03T05:30:08.2477901Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T05:30:08.3122209Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T05:30:08.3162117Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T05:30:08.3774863Z ##[endgroup]
+2026-12-03T05:30:08.3776993Z ##[group]Disabling automatic garbage collection
+2026-12-03T05:30:08.3785099Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T05:30:08.4098516Z ##[endgroup]
+2026-12-03T05:30:08.4100473Z ##[group]Setting up auth
+2026-12-03T05:30:08.4101901Z Removing SSH command configuration
+2026-12-03T05:30:08.4110102Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:30:08.4415614Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T05:30:09.7742447Z Removing HTTP extra header
+2026-12-03T05:30:09.7752198Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:30:09.8057886Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T05:30:10.2759100Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:30:10.2772034Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:30:10.3082303Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T05:30:10.7929608Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T05:30:10.8298606Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:10.8611618Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:10.8991036Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:10.9305479Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:10.9623470Z ##[endgroup]
+2026-12-03T05:30:10.9624440Z ##[group]Fetching the repository
+2026-12-03T05:30:10.9636783Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58
+2026-12-03T05:30:13.4113266Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T05:30:13.4115080Z  * branch            5ec490b4bfec6f12d60c503eb69a3d36a85cbe58 -> FETCH_HEAD
+2026-12-03T05:30:13.4160393Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58^{object}
+2026-12-03T05:30:13.4499075Z 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58
+2026-12-03T05:30:13.4533434Z ##[endgroup]
+2026-12-03T05:30:13.4534294Z ##[group]Determining the checkout info
+2026-12-03T05:30:13.4535181Z ##[endgroup]
+2026-12-03T05:30:13.4541891Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T05:30:13.4896027Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T05:30:13.5200468Z ##[group]Checking out the ref
+2026-12-03T05:30:13.5209309Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58
+2026-12-03T05:30:14.1145697Z Note: switching to '5ec490b4bfec6f12d60c503eb69a3d36a85cbe58'.
+2026-12-03T05:30:14.1146273Z 
+2026-12-03T05:30:14.1146586Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T05:30:14.1147615Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T05:30:14.1148813Z state without impacting any branches by switching back to a branch.
+2026-12-03T05:30:14.1149278Z 
+2026-12-03T05:30:14.1149540Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T05:30:14.1150304Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T05:30:14.1150751Z 
+2026-12-03T05:30:14.1150974Z   git switch -c <new-branch-name>
+2026-12-03T05:30:14.1151298Z 
+2026-12-03T05:30:14.1151543Z Or undo this operation with:
+2026-12-03T05:30:14.1151781Z 
+2026-12-03T05:30:14.1151965Z   git switch -
+2026-12-03T05:30:14.1152187Z 
+2026-12-03T05:30:14.1152617Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T05:30:14.1153163Z 
+2026-12-03T05:30:14.1153588Z HEAD is now at 5ec490b Qualify frozen Resonance production through complete desktop gates
+2026-12-03T05:30:14.1265554Z ##[endgroup]
+2026-12-03T05:30:14.1702671Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T05:30:14.1984583Z 5ec490b4bfec6f12d60c503eb69a3d36a85cbe58
+2026-12-03T05:30:14.2021722Z ##[group]Removing auth
+2026-12-03T05:30:14.2022151Z Removing SSH command configuration
+2026-12-03T05:30:14.2030602Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:30:14.2333118Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T05:30:14.7223654Z Removing HTTP extra header
+2026-12-03T05:30:14.7233694Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:30:14.7556920Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T05:30:15.2548790Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:30:15.2549512Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:30:15.2820091Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T05:30:15.2821053Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T05:30:15.2821799Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T05:30:15.2822404Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T05:30:15.2860836Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T05:30:15.3136950Z D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:15.3176256Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-2c66a4d5\-b294\-449f\-a09a\-0388e2289ae9\.config
+2026-12-03T05:30:15.3491123Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T05:30:15.3759591Z D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:15.3799511Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-2c66a4d5\-b294\-449f\-a09a\-0388e2289ae9\.config
+2026-12-03T05:30:15.4107398Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T05:30:15.4374712Z /github/runner_temp/git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:15.4409797Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2c66a4d5\-b294\-449f\-a09a\-0388e2289ae9\.config
+2026-12-03T05:30:15.4713672Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T05:30:15.4981693Z /github/runner_temp/git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config
+2026-12-03T05:30:15.5019140Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2c66a4d5\-b294\-449f\-a09a\-0388e2289ae9\.config
+2026-12-03T05:30:15.5328437Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T05:30:16.0203947Z Removing credentials config 'D:\a\_temp\git-credentials-2c66a4d5-b294-449f-a09a-0388e2289ae9.config'
+2026-12-03T05:30:16.0216721Z ##[endgroup]
+2026-12-03T05:30:16.0634202Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T05:30:16.0634720Z with:
+2026-12-03T05:30:16.0635004Z   python-version: 3.11
+2026-12-03T05:30:16.0635319Z   architecture: x64
+2026-12-03T05:30:16.0635590Z   check-latest: false
+2026-12-03T05:30:16.0638233Z   token: ***
+2026-12-03T05:30:16.0638622Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T05:30:16.0639078Z   update-environment: true
+2026-12-03T05:30:16.0639410Z   allow-prereleases: false
+2026-12-03T05:30:16.0639722Z   freethreaded: false
+2026-12-03T05:30:16.0640045Z env:
+2026-12-03T05:30:16.0640304Z   PYTHONUTF8: 1
+2026-12-03T05:30:16.0640600Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:16.0640912Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:16.0641237Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:16.0641522Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:16.0641828Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:16.0642078Z ##[endgroup]
+2026-12-03T05:30:16.2040380Z ##[group]Installed versions
+2026-12-03T05:30:16.2162789Z Successfully set up CPython (3.11.9)
+2026-12-03T05:30:16.2164127Z ##[endgroup]
+2026-12-03T05:30:16.2415426Z ##[group]Run $environment = Join-Path $env:RUNNER_TEMP 'carr-keyboard-python'
+2026-12-03T05:30:16.2416375Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'carr-keyboard-python'[0m
+2026-12-03T05:30:16.2416886Z [36;1mpython -m venv $environment[0m
+2026-12-03T05:30:16.2417313Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2417831Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-03T05:30:16.2418384Z [36;1m"CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T05:30:16.2419258Z [36;1mNew-Item -ItemType Directory -Force 'keyboard-results' | Out-Null[0m
+2026-12-03T05:30:16.2419857Z [36;1mgit rev-parse HEAD | Set-Content 'keyboard-results/tested-commit.txt'[0m
+2026-12-03T05:30:16.2420388Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2421099Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T05:30:16.2421716Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2422263Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9[0m
+2026-12-03T05:30:16.2422876Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2423400Z [36;1m& $python -m pip install --no-deps .[0m
+2026-12-03T05:30:16.2423957Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2425024Z [36;1m& $python -m pip check[0m
+2026-12-03T05:30:16.2425698Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:16.2594416Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:30:16.2594920Z env:
+2026-12-03T05:30:16.2595242Z   PYTHONUTF8: 1
+2026-12-03T05:30:16.2595568Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:16.2595916Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:16.2596269Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:16.2596589Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:16.2597006Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:16.2597389Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:16.2597950Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:30:16.2598489Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:16.2598958Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:16.2599473Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:16.2599898Z ##[endgroup]
+2026-12-03T05:30:24.1935002Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T05:30:24.3943720Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T05:30:24.4976961Z      -------------------------------------- 325.6/325.6 kB 3.4 MB/s eta 0:00:00
+2026-12-03T05:30:24.5340260Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T05:30:24.5491809Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T05:30:24.6708622Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T05:30:24.6911065Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T05:30:25.0702745Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T05:30:25.0861175Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T05:30:25.3553023Z      ---------------------------------------- 4.0/4.0 MB 16.1 MB/s eta 0:00:00
+2026-12-03T05:30:25.6581673Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T05:30:25.6749791Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T05:30:26.0513615Z      --------------------------------------- 12.6/12.6 MB 32.7 MB/s eta 0:00:00
+2026-12-03T05:30:26.3145181Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T05:30:26.3313682Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T05:30:26.4852941Z      ---------------------------------------- 7.3/7.3 MB 46.6 MB/s eta 0:00:00
+2026-12-03T05:30:26.5437297Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T05:30:26.5580019Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T05:30:26.6213736Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T05:30:26.6359332Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T05:30:26.6578810Z      ------------------------------------- 421.0/421.0 kB 27.4 MB/s eta 0:00:00
+2026-12-03T05:30:26.8247395Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T05:30:26.8424003Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T05:30:26.9223918Z      ---------------------------------------- 3.9/3.9 MB 62.5 MB/s eta 0:00:00
+2026-12-03T05:30:26.9624750Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T05:30:26.9772940Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T05:30:26.9953509Z      -------------------------------------- 253.0/253.0 kB 7.8 MB/s eta 0:00:00
+2026-12-03T05:30:27.0361566Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T05:30:27.0504362Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T05:30:27.0665344Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-03T05:30:27.1190308Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T05:30:27.1344283Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T05:30:27.4030968Z      --------------------------------------- 16.5/16.5 MB 46.9 MB/s eta 0:00:00
+2026-12-03T05:30:27.4787908Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T05:30:27.4937879Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T05:30:27.5135570Z      ---------------------------------------- 50.1/50.1 kB 2.5 MB/s eta 0:00:00
+2026-12-03T05:30:27.5479800Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T05:30:27.5630974Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T05:30:27.5816610Z      -------------------------------------- 137.5/137.5 kB 8.5 MB/s eta 0:00:00
+2026-12-03T05:30:27.6267346Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T05:30:27.6443092Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T05:30:27.6672259Z      ------------------------------------- 401.4/401.4 kB 24.4 MB/s eta 0:00:00
+2026-12-03T05:30:27.9151594Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T05:30:27.9310700Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T05:30:27.9993040Z      ---------------------------------------- 3.8/3.8 MB 61.5 MB/s eta 0:00:00
+2026-12-03T05:30:28.1445234Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T05:30:28.1594404Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T05:30:28.1770825Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T05:30:28.2114277Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T05:30:28.2257163Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T05:30:28.2420194Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-03T05:30:28.4517457Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T05:30:34.4492856Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T05:30:35.9112294Z Collecting pytest==9.0.2
+2026-12-03T05:30:36.1486208Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T05:30:36.3280528Z Collecting reportlab==4.4.9
+2026-12-03T05:30:36.3445582Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T05:30:36.3986935Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T05:30:36.4149738Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T05:30:36.4751220Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T05:30:36.4914557Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T05:30:36.5439390Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T05:30:36.5599732Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T05:30:36.6049592Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T05:30:36.6208947Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T05:30:36.6713958Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T05:30:36.6881798Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T05:30:36.7098612Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\carr-keyboard-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-03T05:30:36.8872284Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T05:30:36.9037945Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-03T05:30:36.9354596Z      ---------------------------------------- 44.2/44.2 kB 1.1 MB/s eta 0:00:00
+2026-12-03T05:30:36.9908020Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T05:30:37.0353324Z    ---------------------------------------- 374.8/374.8 kB 7.8 MB/s eta 0:00:00
+2026-12-03T05:30:37.0527947Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T05:30:37.1136619Z    ---------------------------------------- 2.0/2.0 MB 31.4 MB/s eta 0:00:00
+2026-12-03T05:30:37.1326401Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T05:30:37.1629587Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T05:30:37.2029145Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T05:30:37.2214806Z    ---------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-03T05:30:37.2374083Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T05:30:37.2657879Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T05:30:37.2986002Z    ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-03T05:30:37.3145724Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-03T05:30:37.3338277Z    --------------------------------------- 212.9/212.9 kB 12.7 MB/s eta 0:00:00
+2026-12-03T05:30:37.4854706Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, charset-normalizer, reportlab, pytest
+2026-12-03T05:30:39.4684509Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9
+2026-12-03T05:30:40.5236425Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-03T05:30:40.5274213Z   Installing build dependencies: started
+2026-12-03T05:30:44.1835856Z   Installing build dependencies: finished with status 'done'
+2026-12-03T05:30:44.1851715Z   Getting requirements to build wheel: started
+2026-12-03T05:30:44.9502551Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-03T05:30:44.9527800Z   Preparing metadata (pyproject.toml): started
+2026-12-03T05:30:45.7906189Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T05:30:45.7964616Z Building wheels for collected packages: universal-research-library
+2026-12-03T05:30:45.7989507Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T05:30:47.4478713Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T05:30:47.4527634Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2579862 sha256=6b705266626d0956df1b0f339df872614d2acdf65d0c2805f7b0f94382f5efde
+2026-12-03T05:30:47.4529588Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T05:30:47.4630153Z Successfully built universal-research-library
+2026-12-03T05:30:47.4632417Z Installing collected packages: universal-research-library
+2026-12-03T05:30:49.1375272Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T05:30:49.7757061Z No broken requirements found.
+2026-12-03T05:30:49.8728754Z ##[group]Run & $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-import-center.txt'
+2026-12-03T05:30:49.8729787Z [36;1m& $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-import-center.txt'[0m
+2026-12-03T05:30:49.8730458Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:49.8767411Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:30:49.8767904Z env:
+2026-12-03T05:30:49.8768197Z   PYTHONUTF8: 1
+2026-12-03T05:30:49.8768543Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:49.8768887Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:49.8769216Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:49.8769556Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:49.8769883Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:49.8770305Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:49.8770961Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:30:49.8771502Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:49.8772013Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:49.8772495Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:49.8773027Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:30:49.8773452Z ##[endgroup]
+2026-12-03T05:30:52.0737372Z Import Center geometry: {"phase": "initial layout", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}
+2026-12-03T05:30:52.0775540Z Import Center geometry: {"phase": "resized to existing minimum", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 0]}
+2026-12-03T05:30:52.7829090Z Import Center geometry: {"phase": "lower action reached by native Tab after resize", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 31]}
+2026-12-03T05:30:53.7849909Z Import Center geometry: {"phase": "saved batch focused after reopening", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}
+2026-12-03T05:30:53.7930790Z {"status": "PASS", "native_controls": "PASS", "planned_import_search_reopen": "PASS", "native_tab_scroll_after_resize": "PASS", "saved_batch_focus_visible_on_reopen": "PASS", "fixed_status_cancel_close": "PASS", "geometry": [{"phase": "initial layout", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}, {"phase": "resized to existing minimum", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 0]}, {"phase": "lower action reached by native Tab after resize", "dialog": [88, 0, 800, 650], "client": [96, 31, 784, 611], "minimum": [210, 284], "body": [96, 31, 767, 527], "virtual": [767, 900], "scroll": [0, 31]}, {"phase": "saved batch focused after reopening", "dialog": [88, 0, 920, 760], "client": [96, 31, 904, 721], "minimum": [210, 284], "body": [96, 31, 887, 637], "virtual": [887, 900], "scroll": [0, 0]}], "nvda": "NOT_RUN"}
+2026-12-03T05:30:53.9385820Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'
+2026-12-03T05:30:53.9386980Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'[0m
+2026-12-03T05:30:53.9387719Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:53.9421913Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:30:53.9422363Z env:
+2026-12-03T05:30:53.9422632Z   PYTHONUTF8: 1
+2026-12-03T05:30:53.9422937Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:53.9423297Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:53.9423687Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:53.9423996Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:53.9424335Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:53.9424728Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:53.9425423Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:30:53.9425957Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:53.9426465Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:53.9426949Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:53.9427463Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:30:53.9427920Z   CARR_UI_SOURCE_OVERRIDE: 1
+2026-12-03T05:30:53.9428235Z ##[endgroup]
+2026-12-03T05:30:54.6777116Z PASS: productivity and editor load from the explicit source checkout
+2026-12-03T05:30:54.6779570Z PASS: real Windows wx runtime
+2026-12-03T05:30:55.3967114Z PASS: File is the first Alt menu
+2026-12-03T05:30:55.3969980Z PASS: Options and Reading remain accessible
+2026-12-03T05:30:55.3974704Z PASS: native academic, search, reader and save menus compose
+2026-12-03T05:30:55.3977306Z PASS: complete native command inventory has unique shortcuts
+2026-12-03T05:30:55.4002792Z {"menu_inventory": {"Academic/Academic library": "Ctrl+Shift+B", "Academic/Add selected book to academic library": "", "Academic/Check catalog quality": "", "Academic/Compare sources in active topic": "Ctrl+Alt+M", "Academic/DOI lookup and open-access sources": "", "Academic/Export research outline with subtopics": "", "Academic/Import bibliographic metadata from RIS": "", "Audio/Languages and capability evidence": "", "Audio/Open Audio Studio": "Ctrl+Alt+A", "Audio/Prepare selected book for narration": "", "Audio/Record microphone and manage saved inputs": "", "Audio/Review multiple books for audio": "", "Bibliography/Export library or collection bibliography": "", "Bibliography/Review reference metadata for selected book": "", "File/Import text as a reading copy": "", "File/New reading copy": "", "File/Open saved reading copy": "", "File/Save all changes": "Ctrl+Shift+S", "File/Save current changes": "Ctrl+S", "Help/Check this installation": "", "Help/Current operation progress": "Ctrl+Alt+P", "Help/Document formats": "", "Help/Keyboard guide": "F1", "Help/License and signed updates": "", "Help/Progress feedback settings": "", "Library/Add original text": "Ctrl+Shift+N", "Library/Archive library": "", "Library/Back up all libraries": "", "Library/Edit selected book metadata": "Ctrl+Shift+M", "Library/Exit": "Alt+F4", "Library/Import Center: files, folders and queues": "", "Library/Import books": "Ctrl+I", "Library/Incremental backup repository": "", "Library/Library tools": "Ctrl+Shift+L", "Library/New library": "Ctrl+N", "Library/OCR language models: Fast and Best": "", "Library/Open existing library folder": "", "Library/Portable snapshots and transfer�": "", "Library/Read EPUB book": "Ctrl+Shift+R", "Library/Read electronic book contents": "Ctrl+Shift+O", "Library/Read synchronized EPUB or DAISY": "", "Library/Rename or describe library": "", "Library/Restore archived library": "", "Library/Restore backup to a new folder": "", "Library/Resume interrupted import": "Ctrl+Shift+I", "Library/Review pending imported page": "", "Options/Find a command": "Ctrl+Shift+P", "Options/Interface language": "", "Options/Keyboard shortcuts": "Ctrl+Alt+K", "Reading/Export reading positions and bookmarks": "", "Reading/Import reading positions and bookmarks": "", "Reading/New editable reading copy": "", "Reading/Open saved reading copy": "", "Reading/Read selected book": "Ctrl+R", "Research/Build advanced query": "Ctrl+Alt+Q", "Research/Edit tags for selected evidence": "Ctrl+Shift+T", "Research/Export active topic": "Ctrl+E", "Research/Export source comparison matrix": "", "Research/Export topic and subtopics": "Ctrl+Shift+E", "Research/Find evidence by tag": "Ctrl+Alt+T", "Research/Library overview": "", "Research/Manage saved topic searches�": "", "Research/Refresh libraries and topics": "F5", "Research/Research Search Center": "Ctrl+Alt+F", "Research/Run a saved topic search": "", "Research/Save a topic search": "", "Research/Search saved research": "Ctrl+Shift+F", "Research/Source metadata and indexing checklist": "", "Research/View tags for selected evidence": "", "Settings/AI and API connections": "", "Source/Review selected PDF page": "", "Source/Revoke selected PDF page review": "", "Tools/Audio and video conversion": "", "Tools/Convert documents to reading text": "", "Tools/Export UTF-8 text to Braille": "", "Tools/Import earlier reading-copy history": "", "Tools/Local assistant": "Ctrl+Alt+J", "Tools/Local engine profiles": "", "Tools/Local speech transcription": "", "Tools/Open retained reading-copy history": "", "Tools/Reading conversion formats and limits": "", "Tools/Tasks and resources": "", "Tools/Translate selected text": ""}}
+2026-12-03T05:30:55.4014929Z PASS: main Save exposes Ctrl+S
+2026-12-03T05:30:55.4738698Z PASS: native File Save dispatches
+2026-12-03T05:30:55.5741151Z PASS: File Save commits the selected evidence note
+2026-12-03T05:30:55.5874280Z PASS: shortcut change updates native menu
+2026-12-03T05:30:55.5885102Z PASS: shortcut persists after reopening preferences
+2026-12-03T05:30:55.5888102Z PASS: conflicting key leaves native menu unchanged
+2026-12-03T05:30:55.6806326Z PASS: original text is a native read-only multiline control
+2026-12-03T05:30:55.6807107Z PASS: editor permits Tab navigation
+2026-12-03T05:30:55.6808903Z PASS: provenance distinguishes a reading copy from quotation evidence
+2026-12-03T05:30:55.6904064Z PASS: native button event: &Save project (Ctrl+S)
+2026-12-03T05:30:55.6985540Z PASS: native Save persists edits but retains exact original
+2026-12-03T05:30:57.5087145Z PASS: native timer publishes a recoverable draft
+2026-12-03T05:30:57.5175420Z PASS: autosave does not silently replace saved version
+2026-12-03T05:30:57.5553724Z PASS: native button event: &Save project (Ctrl+S)
+2026-12-03T05:30:57.5584331Z PASS: native button event: C&lose
+2026-12-03T05:30:57.5839682Z PASS: reading copy survives closing and reopening the store
+2026-12-03T05:30:57.5990705Z PASS: source bytes and authenticated citation remain unchanged
+2026-12-03T05:30:58.3882592Z PASS: complete backup restores saved reading-copy revisions
+2026-12-03T05:30:58.3892535Z PASS: complete backup restores page resume and bookmark
+2026-12-03T05:30:58.3917066Z PASS: complete backup restores keyboard preferences
+2026-12-03T05:30:58.4287243Z {"status": "PASS", "checks": ["productivity and editor load from the explicit source checkout", "real Windows wx runtime", "File is the first Alt menu", "Options and Reading remain accessible", "native academic, search, reader and save menus compose", "complete native command inventory has unique shortcuts", "main Save exposes Ctrl+S", "native File Save dispatches", "File Save commits the selected evidence note", "shortcut change updates native menu", "shortcut persists after reopening preferences", "conflicting key leaves native menu unchanged", "original text is a native read-only multiline control", "editor permits Tab navigation", "provenance distinguishes a reading copy from quotation evidence", "native button event: &Save project (Ctrl+S)", "native Save persists edits but retains exact original", "native timer publishes a recoverable draft", "autosave does not silently replace saved version", "native button event: &Save project (Ctrl+S)", "native button event: C&lose", "reading copy survives closing and reopening the store", "source bytes and authenticated citation remain unchanged", "complete backup restores saved reading-copy revisions", "complete backup restores page resume and bookmark", "complete backup restores keyboard preferences"], "count": 26, "package_mode": "source", "origins": {"carr_library.ui.productivity": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\productivity.py", "carr_library.ui.narration_editor": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\narration_editor.py", "carr_library.ui.keyboard_settings": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\keyboard_settings.py", "carr_library.application": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\application.py", "carr_library.keyboard_preferences": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\keyboard_preferences.py"}, "nvda": "NOT_RUN"}
+2026-12-03T05:30:58.5654054Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_document_formats_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-document-formats.txt'
+2026-12-03T05:30:58.5655904Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_document_formats_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-document-formats.txt'[0m
+2026-12-03T05:30:58.5657117Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:30:58.5709142Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:30:58.5709772Z env:
+2026-12-03T05:30:58.5710134Z   PYTHONUTF8: 1
+2026-12-03T05:30:58.5710563Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:30:58.5711037Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:30:58.5711532Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:30:58.5712004Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:30:58.5712455Z   DO_NOT_TRACK: 1
+2026-12-03T05:30:58.5712986Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:58.5713943Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:30:58.5714729Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:58.5715458Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:58.5716220Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:30:58.5716963Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:30:58.5717603Z ##[endgroup]
+2026-12-03T05:30:59.3087482Z PASS: native document modules are loaded from the installed distribution
+2026-12-03T05:30:59.5108103Z PASS: native file selector includes all additional formats
+2026-12-03T05:30:59.5111487Z PASS: document support help is reachable from the native menu
+2026-12-03T05:30:59.5321632Z PASS: format help has a named read-only multiline text control
+2026-12-03T05:30:59.5324889Z PASS: format help describes unverified text and unsupported conversions
+2026-12-03T05:30:59.5486143Z PASS: format help can receive native keyboard focus
+2026-12-03T05:30:59.5570925Z PASS: native document help menu event is handled
+2026-12-03T05:30:59.6024791Z PASS: native import controls expose their spoken names
+2026-12-03T05:30:59.6334732Z PASS: document preflight runs asynchronously with cancellation enabled
+2026-12-03T05:30:59.7095245Z PASS: native queue recognizes HTML and Markdown as two documents
+2026-12-03T05:30:59.7340467Z PASS: native Start queued files button event launches work
+2026-12-03T05:31:00.9910321Z PASS: native queue completes both actual document imports
+2026-12-03T05:31:00.9912998Z PASS: queue does not approve additional format text
+2026-12-03T05:31:00.9916290Z PASS: native selected-file event is handled
+2026-12-03T05:31:00.9918078Z PASS: selected file details explain unverified logical segments
+2026-12-03T05:31:00.9960370Z PASS: actual result details control can receive keyboard focus
+2026-12-03T05:31:01.0001964Z PASS: native document import workflow completed
+2026-12-03T05:31:01.0045756Z PASS: native import retains source bytes and digest exactly
+2026-12-03T05:31:01.0081255Z PASS: script text is not searchable after real HTML parsing
+2026-12-03T05:31:01.0866353Z PASS: native document reader loads asynchronously
+2026-12-03T05:31:01.0867268Z PASS: native reader shows actual imported Unicode text
+2026-12-03T05:31:01.0869700Z PASS: native reader exposes named read-only source text
+2026-12-03T05:31:01.0871996Z PASS: native reader exposes the unverified logical source location
+2026-12-03T05:31:01.0874046Z PASS: native imported text receives keyboard focus
+2026-12-03T05:31:01.0898365Z PASS: native next-document-segment button event is handled
+2026-12-03T05:31:01.1383344Z PASS: native next-segment reads second source paragraph
+2026-12-03T05:31:01.1384621Z PASS: reading never converts imported text into approved quotation
+2026-12-03T05:31:01.1782975Z {"checks": 27, "input_selection": "synthetic paths supplied to actual Import Center", "native_file_picker_operation": "NOT_RUN", "nvda": "NOT_RUN", "origins": {"carr_library.extract.document_formats": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\extract\\document_formats.py", "carr_library.ui.desktop_app": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "carr_library.ui.import_center": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\import_center.py"}, "platform": "Windows", "source_override": null, "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:01.3159082Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'keyboard-results/native-academic-comparison.txt'
+2026-12-03T05:31:01.3160318Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'keyboard-results/native-academic-comparison.txt'[0m
+2026-12-03T05:31:01.3161124Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:01.3194654Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:01.3195069Z env:
+2026-12-03T05:31:01.3195329Z   PYTHONUTF8: 1
+2026-12-03T05:31:01.3195631Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:01.3195940Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:01.3196260Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:01.3196568Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:01.3196973Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:01.3197456Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:01.3197978Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:01.3198531Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:01.3199008Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:01.3199467Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:01.3199972Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:01.3200370Z ##[endgroup]
+2026-12-03T05:31:02.2951765Z PASS: actual TXT import completed: edition-first
+2026-12-03T05:31:02.4049425Z PASS: actual TXT import completed: edition-revised
+2026-12-03T05:31:02.8179980Z PASS: main window shortcuts have no conflicting actions
+2026-12-03T05:31:02.8183388Z PASS: main menu access keys are distinct
+2026-12-03T05:31:02.8186715Z PASS: Academic menu contains all four integrated actions
+2026-12-03T05:31:02.8189953Z PASS: native button enabled: Open selected scope
+2026-12-03T05:31:03.0827445Z PASS: academic menu is available for Compare sources in active topic
+2026-12-03T05:31:03.0828872Z PASS: native Academic menu exists
+2026-12-03T05:31:03.0832467Z PASS: native menu item exists: Compare sources in active topic
+2026-12-03T05:31:03.1021277Z PASS: native menu event handled: Compare sources in active topic
+2026-12-03T05:31:03.1607171Z PASS: comparison uses actual native source and evidence lists
+2026-12-03T05:31:03.1609434Z PASS: comparison names its keyboard controls
+2026-12-03T05:31:03.1616513Z PASS: root and descendant source versions both appear
+2026-12-03T05:31:03.1626238Z PASS: native tag filter selects only descendant evidence
+2026-12-03T05:31:03.1640236Z PASS: native descendant checkbox removes out-of-scope evidence
+2026-12-03T05:31:03.1660134Z PASS: root-only native filter keeps root evidence
+2026-12-03T05:31:03.1674742Z PASS: native descendant checkbox restores both versions
+2026-12-03T05:31:03.1689106Z PASS: comparison separates exact quotation from research note
+2026-12-03T05:31:03.1689950Z PASS: native button enabled: Open selected evidence and notes
+2026-12-03T05:31:03.2567755Z PASS: comparison selects the existing native evidence notebook page
+2026-12-03T05:31:03.2569874Z PASS: comparison opens the exact evidence identity and source quotation
+2026-12-03T05:31:03.2570692Z PASS: actual keyboard focus reaches the saved evidence list
+2026-12-03T05:31:03.2736893Z PASS: academic menu is available for Compare sources in active topic
+2026-12-03T05:31:03.2737707Z PASS: native Academic menu exists
+2026-12-03T05:31:03.2739652Z PASS: native menu item exists: Compare sources in active topic
+2026-12-03T05:31:03.2921491Z PASS: native menu event handled: Compare sources in active topic
+2026-12-03T05:31:03.3546279Z PASS: comparison uses actual native source and evidence lists
+2026-12-03T05:31:03.3547270Z PASS: comparison names its keyboard controls
+2026-12-03T05:31:03.3562747Z PASS: comparison separates exact quotation from research note
+2026-12-03T05:31:03.3565766Z PASS: native button enabled: Open selected evidence and notes
+2026-12-03T05:31:03.3790658Z PASS: comparison drill-down preserves an unsaved note
+2026-12-03T05:31:03.3792801Z PASS: draft preservation returns actual keyboard focus to note
+2026-12-03T05:31:03.3860382Z PASS: opening comparison did not publish the draft
+2026-12-03T05:31:03.3861554Z PASS: native button enabled: Save note
+2026-12-03T05:31:03.4706058Z PASS: academic menu is available for Check catalog quality
+2026-12-03T05:31:03.4706740Z PASS: native Academic menu exists
+2026-12-03T05:31:03.4709050Z PASS: native menu item exists: Check catalog quality
+2026-12-03T05:31:03.4898567Z PASS: native menu event handled: Check catalog quality
+2026-12-03T05:31:03.5497521Z PASS: catalog quality displays scoped summary on a native text control
+2026-12-03T05:31:03.5518255Z PASS: tentative metadata filter retains both different editions
+2026-12-03T05:31:03.5526798Z PASS: repeated titles remain distinguishable by edition IDs and labels
+2026-12-03T05:31:03.5538574Z PASS: empty native quality filter disables metadata editing
+2026-12-03T05:31:03.5567094Z PASS: native button enabled: Edit selected edition metadata
+2026-12-03T05:31:03.6592501Z PASS: quality action opens the existing metadata editor for the exact edition
+2026-12-03T05:31:03.6596471Z PASS: native button enabled: Save metadata
+2026-12-03T05:31:04.2498978Z PASS: quality metadata callback updates only the chosen edition language
+2026-12-03T05:31:04.2604301Z PASS: quality metadata update preserves historical saved research
+2026-12-03T05:31:04.3178982Z PASS: RIS review uses actual native confirmation checkboxes
+2026-12-03T05:31:04.3181724Z PASS: all RIS import checkboxes start unchecked
+2026-12-03T05:31:04.3182678Z PASS: native button enabled: Apply selected fields
+2026-12-03T05:31:04.3196957Z PASS: unchecked RIS apply stays open and reports explicit selection requirement
+2026-12-03T05:31:04.3220350Z PASS: changing native RIS target resets every confirmation
+2026-12-03T05:31:04.3251545Z PASS: changing native RIS record resets every confirmation
+2026-12-03T05:31:04.3252686Z PASS: missing RIS edition and volume cannot overwrite metadata
+2026-12-03T05:31:04.3253822Z PASS: RIS native review labels identifiers and unsupported attachments unverified
+2026-12-03T05:31:04.3254580Z PASS: native button enabled: Apply selected fields
+2026-12-03T05:31:04.3287182Z PASS: native RIS confirmation returned a reviewed selection
+2026-12-03T05:31:04.3290162Z PASS: RIS native selection carries exact edition and only checked fields
+2026-12-03T05:31:04.6244817Z PASS: confirmed RIS title and ordered authors are published to the chosen work
+2026-12-03T05:31:04.6247033Z PASS: unchecked RIS fields and the other edition remain unchanged
+2026-12-03T05:31:04.6404882Z PASS: RIS metadata preserves exact historical quotations, citations and notes
+2026-12-03T05:31:04.6406595Z PASS: academic workflows preserve every retained original byte
+2026-12-03T05:31:04.6408340Z PASS: academic worker restores scope controls and menus
+2026-12-03T05:31:04.6934042Z {"check_count": 63, "checks": ["actual TXT import completed: edition-first", "actual TXT import completed: edition-revised", "main window shortcuts have no conflicting actions", "main menu access keys are distinct", "Academic menu contains all four integrated actions", "native button enabled: Open selected scope", "academic menu is available for Compare sources in active topic", "native Academic menu exists", "native menu item exists: Compare sources in active topic", "native menu event handled: Compare sources in active topic", "comparison uses actual native source and evidence lists", "comparison names its keyboard controls", "root and descendant source versions both appear", "native tag filter selects only descendant evidence", "native descendant checkbox removes out-of-scope evidence", "root-only native filter keeps root evidence", "native descendant checkbox restores both versions", "comparison separates exact quotation from research note", "native button enabled: Open selected evidence and notes", "comparison selects the existing native evidence notebook page", "comparison opens the exact evidence identity and source quotation", "actual keyboard focus reaches the saved evidence list", "academic menu is available for Compare sources in active topic", "native Academic menu exists", "native menu item exists: Compare sources in active topic", "native menu event handled: Compare sources in active topic", "comparison uses actual native source and evidence lists", "comparison names its keyboard controls", "comparison separates exact quotation from research note", "native button enabled: Open selected evidence and notes", "comparison drill-down preserves an unsaved note", "draft preservation returns actual keyboard focus to note", "opening comparison did not publish the draft", "native button enabled: Save note", "academic menu is available for Check catalog quality", "native Academic menu exists", "native menu item exists: Check catalog quality", "native menu event handled: Check catalog quality", "catalog quality displays scoped summary on a native text control", "tentative metadata filter retains both different editions", "repeated titles remain distinguishable by edition IDs and labels", "empty native quality filter disables metadata editing", "native button enabled: Edit selected edition metadata", "quality action opens the existing metadata editor for the exact edition", "native button enabled: Save metadata", "quality metadata callback updates only the chosen edition language", "quality metadata update preserves historical saved research", "RIS review uses actual native confirmation checkboxes", "all RIS import checkboxes start unchecked", "native button enabled: Apply selected fields", "unchecked RIS apply stays open and reports explicit selection requirement", "changing native RIS target resets every confirmation", "changing native RIS record resets every confirmation", "missing RIS edition and volume cannot overwrite metadata", "RIS native review labels identifiers and unsupported attachments unverified", "native button enabled: Apply selected fields", "native RIS confirmation returned a reviewed selection", "RIS native selection carries exact edition and only checked fields", "confirmed RIS title and ordered authors are published to the chosen work", "unchecked RIS fields and the other edition remain unchanged", "RIS metadata preserves exact historical quotations, citations and notes", "academic workflows preserve every retained original byte", "academic worker restores scope controls and menus"], "errors": [], "isolated_imports": true, "module_sha256": {"carr_library.ui.academic_tools": "be81814141d18320e2e316654e771085c0a72ddfb42efad9c84364c2ad36c7c3", "carr_library.ui.bibliography_import": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b", "carr_library.ui.catalog_quality": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7", "carr_library.ui.literature_matrix": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5"}, "nvda": "NOT_RUN", "os_file_picker": "NOT_EXERCISED", "platform": "Windows", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "status": "PASS", "user_corpus": "NOT_USED", "windows_native": "PASS", "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:04.8261110Z ##[group]Run & $env:CARR_PYTHON scripts/ci_check.py tests/ui/test_command_registry.py tests/storage/test_keyboard_preferences.py tests/ui/test_keyboard_manager.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_desktop_evidence_jobs.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reader_keymap_context.py tests/storage/test_evidence_drafts.py tests/ui/test_evidence_draft_recovery.py 2>&1 | Tee-Object 'keyboard-results/source-regressions.txt'
+2026-12-03T05:31:04.8264480Z [36;1m& $env:CARR_PYTHON scripts/ci_check.py tests/ui/test_command_registry.py tests/storage/test_keyboard_preferences.py tests/ui/test_keyboard_manager.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_desktop_evidence_jobs.py tests/ui/test_reader_command_dispatch.py tests/ui/test_reader_keymap_context.py tests/storage/test_evidence_drafts.py tests/ui/test_evidence_draft_recovery.py 2>&1 | Tee-Object 'keyboard-results/source-regressions.txt'[0m
+2026-12-03T05:31:04.8266187Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:04.8302127Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:04.8302588Z env:
+2026-12-03T05:31:04.8302881Z   PYTHONUTF8: 1
+2026-12-03T05:31:04.8303208Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:04.8303541Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:04.8303851Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:04.8304190Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:04.8304511Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:04.8304882Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:04.8305480Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:04.8305992Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:04.8306517Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:04.8306999Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:04.8307494Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:04.8307949Z ##[endgroup]
+2026-12-03T05:31:05.2050422Z RUN: required suite: tests/ui/test_command_registry.py
+2026-12-03T05:31:07.1648123Z ============================= test session starts =============================
+2026-12-03T05:31:07.1649610Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:07.1651977Z cachedir: .pytest_cache
+2026-12-03T05:31:07.1659561Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:07.1664060Z configfile: pyproject.toml
+2026-12-03T05:31:07.1666220Z collecting ... collected 110 items
+2026-12-03T05:31:07.1668503Z 
+2026-12-03T05:31:07.1670843Z tests/ui/test_command_registry.py::test_normalization[-] PASSED          [  0%]
+2026-12-03T05:31:07.1672623Z tests/ui/test_command_registry.py::test_normalization[   -] PASSED       [  1%]
+2026-12-03T05:31:07.1674972Z tests/ui/test_command_registry.py::test_normalization[control + shift + k-Ctrl+Shift+K] PASSED [  2%]
+2026-12-03T05:31:07.1818239Z tests/ui/test_command_registry.py::test_normalization[shift+alt+control+4-Ctrl+Alt+Shift+4] PASSED [  3%]
+2026-12-03T05:31:07.1819706Z tests/ui/test_command_registry.py::test_normalization[ctrl+pgup-Ctrl+PageUp] PASSED [  4%]
+2026-12-03T05:31:07.1822636Z tests/ui/test_command_registry.py::test_normalization[Ctrl+PgDn-Ctrl+PageDown] PASSED [  5%]
+2026-12-03T05:31:07.1827892Z tests/ui/test_command_registry.py::test_normalization[ctrl+PGDOWN-Ctrl+PageDown] PASSED [  6%]
+2026-12-03T05:31:07.1829226Z tests/ui/test_command_registry.py::test_normalization[alt+left-Alt+Left] PASSED [  7%]
+2026-12-03T05:31:07.1831961Z tests/ui/test_command_registry.py::test_normalization[Alt+Right-Alt+Right] PASSED [  8%]
+2026-12-03T05:31:07.1835468Z tests/ui/test_command_registry.py::test_normalization[f1-F1] PASSED      [  9%]
+2026-12-03T05:31:07.1839923Z tests/ui/test_command_registry.py::test_normalization[F5-F5] PASSED      [ 10%]
+2026-12-03T05:31:07.1840958Z tests/ui/test_command_registry.py::test_normalization[F12-F12] PASSED    [ 10%]
+2026-12-03T05:31:07.1842484Z tests/ui/test_command_registry.py::test_normalization[Shift+F6-Shift+F6] PASSED [ 11%]
+2026-12-03T05:31:07.1843657Z tests/ui/test_command_registry.py::test_normalization[F13-F13] PASSED    [ 12%]
+2026-12-03T05:31:07.1844565Z tests/ui/test_command_registry.py::test_normalization[F24-F24] PASSED    [ 13%]
+2026-12-03T05:31:07.1846291Z tests/ui/test_command_registry.py::test_normalization[ctrl+f23-Ctrl+F23] PASSED [ 14%]
+2026-12-03T05:31:07.1851525Z tests/ui/test_command_registry.py::test_normalization[Ctrl+S-Ctrl+S] PASSED [ 15%]
+2026-12-03T05:31:07.1853930Z tests/ui/test_command_registry.py::test_normalization[Ctrl+Shift+S-Ctrl+Shift+S] PASSED [ 16%]
+2026-12-03T05:31:07.1857237Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[A] PASSED [ 17%]
+2026-12-03T05:31:07.1858849Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[1] PASSED [ 18%]
+2026-12-03T05:31:07.1860943Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+A] PASSED [ 19%]
+2026-12-03T05:31:07.1864566Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+1] PASSED [ 20%]
+2026-12-03T05:31:07.1867698Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Space] PASSED [ 20%]
+2026-12-03T05:31:07.1870723Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Backspace] PASSED [ 21%]
+2026-12-03T05:31:07.1875019Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Delete] PASSED [ 22%]
+2026-12-03T05:31:07.1876817Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+A] PASSED [ 23%]
+2026-12-03T05:31:07.1880546Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+C] PASSED [ 24%]
+2026-12-03T05:31:07.1881998Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+X] PASSED [ 25%]
+2026-12-03T05:31:07.1883370Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+V] PASSED [ 26%]
+2026-12-03T05:31:07.1885812Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Z] PASSED [ 27%]
+2026-12-03T05:31:07.1887668Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Y] PASSED [ 28%]
+2026-12-03T05:31:07.1889254Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+A] PASSED [ 29%]
+2026-12-03T05:31:07.1892359Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+C] PASSED [ 30%]
+2026-12-03T05:31:07.1894138Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+V] PASSED [ 30%]
+2026-12-03T05:31:07.1895766Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+Z] PASSED [ 31%]
+2026-12-03T05:31:07.1897243Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Tab] PASSED [ 32%]
+2026-12-03T05:31:07.1899783Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+Tab] PASSED [ 33%]
+2026-12-03T05:31:07.1902904Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Tab] PASSED [ 34%]
+2026-12-03T05:31:07.1904475Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+Tab] PASSED [ 35%]
+2026-12-03T05:31:07.1906018Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Escape] PASSED [ 36%]
+2026-12-03T05:31:07.1907361Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Escape] PASSED [ 37%]
+2026-12-03T05:31:07.1909695Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Escape] PASSED [ 38%]
+2026-12-03T05:31:07.1911411Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+Esc] PASSED [ 39%]
+2026-12-03T05:31:07.1915136Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Enter] PASSED [ 40%]
+2026-12-03T05:31:07.1916712Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Enter] PASSED [ 40%]
+2026-12-03T05:31:07.1918137Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Enter] PASSED [ 41%]
+2026-12-03T05:31:07.1919493Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Insert] PASSED [ 42%]
+2026-12-03T05:31:07.1920831Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Insert] PASSED [ 43%]
+2026-12-03T05:31:07.1922157Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+Insert] PASSED [ 44%]
+2026-12-03T05:31:07.1924840Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[CapsLock] PASSED [ 45%]
+2026-12-03T05:31:07.1927680Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+CapsLock] PASSED [ 46%]
+2026-12-03T05:31:07.1929308Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+F4] PASSED [ 47%]
+2026-12-03T05:31:07.1935456Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Alt+F4] PASSED [ 48%]
+2026-12-03T05:31:07.1939593Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Space] PASSED [ 49%]
+2026-12-03T05:31:07.1941133Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Alt+Delete] PASSED [ 50%]
+2026-12-03T05:31:07.1942586Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[F10] PASSED [ 50%]
+2026-12-03T05:31:07.1944007Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+F10] PASSED [ 51%]
+2026-12-03T05:31:07.1946324Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+L] PASSED [ 52%]
+2026-12-03T05:31:07.1947507Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Shift+L] PASSED [ 53%]
+2026-12-03T05:31:07.1948945Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Left] PASSED [ 54%]
+2026-12-03T05:31:07.1951337Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Up] PASSED [ 55%]
+2026-12-03T05:31:07.1954000Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Home] PASSED [ 56%]
+2026-12-03T05:31:07.1955471Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[PageUp] PASSED [ 57%]
+2026-12-03T05:31:07.1958464Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+Left] PASSED [ 58%]
+2026-12-03T05:31:07.1960001Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+Home] PASSED [ 59%]
+2026-12-03T05:31:07.1961449Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+PageDown] PASSED [ 60%]
+2026-12-03T05:31:07.1962945Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Left] PASSED [ 60%]
+2026-12-03T05:31:07.1964389Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+Left] PASSED [ 61%]
+2026-12-03T05:31:07.1968127Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Home] PASSED [ 62%]
+2026-12-03T05:31:07.1969955Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Shift+End] PASSED [ 63%]
+2026-12-03T05:31:07.1971852Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Backspace] PASSED [ 64%]
+2026-12-03T05:31:07.1973494Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Ctrl+Delete] PASSED [ 65%]
+2026-12-03T05:31:07.1975105Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Shift+Delete] PASSED [ 66%]
+2026-12-03T05:31:07.1976590Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Up] PASSED [ 67%]
+2026-12-03T05:31:07.1978403Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Down] PASSED [ 68%]
+2026-12-03T05:31:07.1979859Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Backspace] PASSED [ 69%]
+2026-12-03T05:31:07.1982078Z tests/ui/test_command_registry.py::test_native_editing_navigation_screenreader_and_os_combinations_are_reserved[Alt+Shift+Backspace] PASSED [ 70%]
+2026-12-03T05:31:07.1983360Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[None] PASSED [ 70%]
+2026-12-03T05:31:07.1985087Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[True] PASSED [ 71%]
+2026-12-03T05:31:07.1986617Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[7] PASSED [ 72%]
+2026-12-03T05:31:07.1987948Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[raw3] PASSED [ 73%]
+2026-12-03T05:31:07.1989221Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[raw4] PASSED [ 74%]
+2026-12-03T05:31:07.1990736Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl++K] PASSED [ 75%]
+2026-12-03T05:31:07.1992035Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[+K] PASSED [ 76%]
+2026-12-03T05:31:07.1993305Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+] PASSED [ 77%]
+2026-12-03T05:31:07.1995206Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Control+Ctrl+K] PASSED [ 78%]
+2026-12-03T05:31:07.1996662Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+Alt+Shift+Shift+K] PASSED [ 79%]
+2026-12-03T05:31:07.1998328Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Win+K] PASSED [ 80%]
+2026-12-03T05:31:07.1999649Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[NVDA+K] PASSED [ 80%]
+2026-12-03T05:31:07.2001636Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Meta+K] PASSED [ 81%]
+2026-12-03T05:31:07.2002962Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+;] PASSED [ 82%]
+2026-12-03T05:31:07.2004431Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+\u0416] PASSED [ 83%]
+2026-12-03T05:31:07.2005885Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[F25] PASSED [ 84%]
+2026-12-03T05:31:07.2008200Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+F99] PASSED [ 85%]
+2026-12-03T05:31:07.2011896Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+K\n] PASSED [ 86%]
+2026-12-03T05:31:07.2013299Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+\tK] PASSED [ 87%]
+2026-12-03T05:31:07.2016169Z tests/ui/test_command_registry.py::test_malformed_unsupported_or_oversized_shortcuts_are_rejected[Ctrl+K                                                                ] PASSED [ 88%]
+2026-12-03T05:31:07.2017440Z tests/ui/test_command_registry.py::test_same_key_is_valid_in_distinct_contexts PASSED [ 89%]
+2026-12-03T05:31:07.2019410Z tests/ui/test_command_registry.py::test_conflicts_consider_overrides_and_unmodified_defaults PASSED [ 90%]
+2026-12-03T05:31:07.2021958Z tests/ui/test_command_registry.py::test_clear_old_assignment_and_move_binding_are_validated_together PASSED [ 90%]
+2026-12-03T05:31:07.2023828Z tests/ui/test_command_registry.py::test_swapping_two_bindings_is_atomic PASSED [ 91%]
+2026-12-03T05:31:07.2026668Z tests/ui/test_command_registry.py::test_unknown_commands_and_bad_maps_fail_without_registry_mutation PASSED [ 92%]
+2026-12-03T05:31:07.2028743Z tests/ui/test_command_registry.py::test_conflicting_registration_and_repeated_ids_leave_registry_intact PASSED [ 93%]
+2026-12-03T05:31:07.2031109Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[123-Label-main] PASSED [ 94%]
+2026-12-03T05:31:07.2032441Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[Translated Command-Label-main] PASSED [ 95%]
+2026-12-03T05:31:07.2035923Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[reader..next-Label-reader] PASSED [ 96%]
+2026-12-03T05:31:07.2037232Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[reader.next--reader] PASSED [ 97%]
+2026-12-03T05:31:07.2038653Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[reader.next-Label\tCtrl+K-reader] PASSED [ 98%]
+2026-12-03T05:31:07.2039972Z tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[reader.next-Label-Reader Context] PASSED [ 99%]
+2026-12-03T05:31:07.2041561Z tests/ui/test_command_registry.py::test_command_collection_is_bounded_and_read_only PASSED [100%]
+2026-12-03T05:31:07.2048083Z 
+2026-12-03T05:31:07.2051913Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-snll8rj3\junit.xml -
+2026-12-03T05:31:07.2053895Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:07.2056032Z 0.01s call     tests/ui/test_command_registry.py::test_command_collection_is_bounded_and_read_only
+2026-12-03T05:31:07.2057614Z 0.00s setup    tests/ui/test_command_registry.py::test_normalization[-]
+2026-12-03T05:31:07.2061206Z 0.00s setup    tests/ui/test_command_registry.py::test_normalization[alt+left-Alt+Left]
+2026-12-03T05:31:07.2063476Z 0.00s setup    tests/ui/test_command_registry.py::test_normalization[control + shift + k-Ctrl+Shift+K]
+2026-12-03T05:31:07.2065783Z 0.00s setup    tests/ui/test_command_registry.py::test_command_identity_and_labels_are_validated[123-Label-main]
+2026-12-03T05:31:07.2066650Z ============================= 110 passed in 0.36s =============================
+2026-12-03T05:31:07.2067764Z PASS: tests/ui/test_command_registry.py: junit_passed=110, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.97
+2026-12-03T05:31:07.2069321Z RUN: required suite: tests/storage/test_keyboard_preferences.py
+2026-12-03T05:31:08.8357277Z ============================= test session starts =============================
+2026-12-03T05:31:08.8359155Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:08.8360117Z cachedir: .pytest_cache
+2026-12-03T05:31:08.8362454Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:08.8364232Z configfile: pyproject.toml
+2026-12-03T05:31:08.8366363Z collecting ... collected 32 items
+2026-12-03T05:31:08.8367108Z 
+2026-12-03T05:31:08.8371509Z tests/storage/test_keyboard_preferences.py::test_first_run_is_read_only_and_save_roundtrips PASSED [  3%]
+2026-12-03T05:31:08.8373864Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[truncated] PASSED [  6%]
+2026-12-03T05:31:08.8375641Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[non-utf8] PASSED [  9%]
+2026-12-03T05:31:08.8377193Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[array] PASSED [ 12%]
+2026-12-03T05:31:08.8378884Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[null] PASSED [ 15%]
+2026-12-03T05:31:08.8380402Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[bool-version] PASSED [ 18%]
+2026-12-03T05:31:08.8381703Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[float-version] PASSED [ 21%]
+2026-12-03T05:31:08.8383358Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[future-version] PASSED [ 25%]
+2026-12-03T05:31:08.8385839Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[unknown-field] PASSED [ 28%]
+2026-12-03T05:31:08.8387752Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[missing-bindings] PASSED [ 31%]
+2026-12-03T05:31:08.8392354Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[duplicate-root] PASSED [ 34%]
+2026-12-03T05:31:08.8395041Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[duplicate-command] PASSED [ 37%]
+2026-12-03T05:31:08.8397141Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[array-bindings] PASSED [ 40%]
+2026-12-03T05:31:08.8398878Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[invalid-id] PASSED [ 43%]
+2026-12-03T05:31:08.8400432Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[bool-shortcut] PASSED [ 46%]
+2026-12-03T05:31:08.8401891Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[protected-key] PASSED [ 50%]
+2026-12-03T05:31:08.8404189Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[huge-number] PASSED [ 53%]
+2026-12-03T05:31:08.8405721Z tests/storage/test_keyboard_preferences.py::test_corrupt_settings_are_never_overwritten_by_load[oversized] PASSED [ 56%]
+2026-12-03T05:31:08.8406952Z tests/storage/test_keyboard_preferences.py::test_oversized_binding_population_is_rejected PASSED [ 59%]
+2026-12-03T05:31:08.8409133Z tests/storage/test_keyboard_preferences.py::test_invalid_save_never_changes_disk_or_caller_mapping PASSED [ 62%]
+2026-12-03T05:31:08.8411969Z tests/storage/test_keyboard_preferences.py::test_io_failure_before_commit_preserves_previous_file_and_removes_temporary[replace] PASSED [ 65%]
+2026-12-03T05:31:08.8414122Z tests/storage/test_keyboard_preferences.py::test_io_failure_before_commit_preserves_previous_file_and_removes_temporary[fsync] PASSED [ 68%]
+2026-12-03T05:31:08.8416603Z tests/storage/test_keyboard_preferences.py::test_other_window_edit_is_reported_without_losing_newer_settings PASSED [ 71%]
+2026-12-03T05:31:08.8418588Z tests/storage/test_keyboard_preferences.py::test_external_deletion_is_not_silently_recreated PASSED [ 75%]
+2026-12-03T05:31:08.8419825Z tests/storage/test_keyboard_preferences.py::test_directory_and_symlink_targets_are_refused PASSED [ 78%]
+2026-12-03T05:31:08.8421464Z tests/storage/test_keyboard_preferences.py::test_known_version_file_still_requires_registry_validation PASSED [ 81%]
+2026-12-03T05:31:08.8423983Z tests/storage/test_keyboard_preferences.py::test_corrupt_load_still_detects_external_change_before_explicit_repair PASSED [ 84%]
+2026-12-03T05:31:08.8425593Z tests/storage/test_keyboard_preferences.py::test_explicit_repair_of_unchanged_corrupt_file_is_possible PASSED [ 87%]
+2026-12-03T05:31:08.8427447Z tests/storage/test_keyboard_preferences.py::test_hard_link_settings_and_lock_are_rejected_without_touching_original PASSED [ 90%]
+2026-12-03T05:31:08.8429496Z tests/storage/test_keyboard_preferences.py::test_windows_reparse_attribute_is_rejected_even_without_posix_symlink PASSED [ 93%]
+2026-12-03T05:31:08.8431548Z tests/storage/test_keyboard_preferences.py::test_backup_validator_preserves_inert_future_commands_but_requires_bounded_strict_bytes PASSED [ 96%]
+2026-12-03T05:31:08.8434221Z tests/storage/test_keyboard_preferences.py::test_external_edit_during_temporary_write_is_preserved PASSED [100%]
+2026-12-03T05:31:08.8434866Z 
+2026-12-03T05:31:08.8435454Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ccc4q2pw\junit.xml -
+2026-12-03T05:31:08.8437166Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:08.8439643Z 0.24s call     tests/storage/test_keyboard_preferences.py::test_external_deletion_is_not_silently_recreated
+2026-12-03T05:31:08.8441934Z 0.13s call     tests/storage/test_keyboard_preferences.py::test_io_failure_before_commit_preserves_previous_file_and_removes_temporary[replace]
+2026-12-03T05:31:08.8444875Z 0.12s call     tests/storage/test_keyboard_preferences.py::test_other_window_edit_is_reported_without_losing_newer_settings
+2026-12-03T05:31:08.8446279Z 0.09s call     tests/storage/test_keyboard_preferences.py::test_first_run_is_read_only_and_save_roundtrips
+2026-12-03T05:31:08.8447771Z 0.09s call     tests/storage/test_keyboard_preferences.py::test_explicit_repair_of_unchanged_corrupt_file_is_possible
+2026-12-03T05:31:08.8449221Z ============================= 32 passed in 1.32s ==============================
+2026-12-03T05:31:08.8474113Z PASS: tests/storage/test_keyboard_preferences.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.67
+2026-12-03T05:31:08.8478317Z RUN: required suite: tests/ui/test_keyboard_manager.py
+2026-12-03T05:31:10.3342521Z ============================= test session starts =============================
+2026-12-03T05:31:10.3344969Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:10.3355799Z cachedir: .pytest_cache
+2026-12-03T05:31:10.3357167Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:10.3358198Z configfile: pyproject.toml
+2026-12-03T05:31:10.3358938Z collecting ... collected 44 items
+2026-12-03T05:31:10.3359619Z 
+2026-12-03T05:31:10.3360377Z tests/ui/test_keyboard_manager.py::test_keymap_export_keeps_file_changed_during_validation[new] PASSED [  2%]
+2026-12-03T05:31:10.3362198Z tests/ui/test_keyboard_manager.py::test_keymap_export_keeps_file_changed_during_validation[confirmed-existing] PASSED [  4%]
+2026-12-03T05:31:10.3364703Z tests/ui/test_keyboard_manager.py::test_apply_and_reopen_preserve_semantic_bindings_and_menu_display PASSED [  6%]
+2026-12-03T05:31:10.3366793Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid0] PASSED [  9%]
+2026-12-03T05:31:10.3368502Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid1] PASSED [ 11%]
+2026-12-03T05:31:10.3370257Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid2] PASSED [ 13%]
+2026-12-03T05:31:10.3372129Z tests/ui/test_keyboard_manager.py::test_rejected_maps_leave_active_persisted_and_native_menu_state_unchanged[invalid3] PASSED [ 15%]
+2026-12-03T05:31:10.3374348Z tests/ui/test_keyboard_manager.py::test_native_parser_failure_happens_before_any_change PASSED [ 18%]
+2026-12-03T05:31:10.3375978Z tests/ui/test_keyboard_manager.py::test_storage_failure_does_not_change_live_or_saved_bindings PASSED [ 20%]
+2026-12-03T05:31:10.3377843Z tests/ui/test_keyboard_manager.py::test_native_apply_failure_on_first_save_does_not_create_a_settings_file PASSED [ 22%]
+2026-12-03T05:31:10.3379558Z tests/ui/test_keyboard_manager.py::test_native_apply_failure_cannot_commit_then_require_a_second_disk_write PASSED [ 25%]
+2026-12-03T05:31:10.3381435Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[wrong-context] PASSED [ 27%]
+2026-12-03T05:31:10.3383610Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[detached-menu] PASSED [ 29%]
+2026-12-03T05:31:10.3385694Z tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[live-conflict] PASSED [ 31%]
+2026-12-03T05:31:10.3387552Z tests/ui/test_keyboard_manager.py::test_explicit_late_command_registration_is_discoverable_and_rebindable PASSED [ 34%]
+2026-12-03T05:31:10.3391075Z tests/ui/test_keyboard_manager.py::test_startup_saved_binding_conflicting_with_new_unmanaged_menu_uses_safe_defaults PASSED [ 36%]
+2026-12-03T05:31:10.3394139Z tests/ui/test_keyboard_manager.py::test_startup_default_collision_is_unassigned_with_notice_and_no_disk_write PASSED [ 38%]
+2026-12-03T05:31:10.3395911Z tests/ui/test_keyboard_manager.py::test_unknown_menu_shortcut_is_a_real_conflict PASSED [ 40%]
+2026-12-03T05:31:10.3397732Z tests/ui/test_keyboard_manager.py::test_disabled_native_item_or_parent_is_unavailable PASSED [ 43%]
+2026-12-03T05:31:10.3399238Z tests/ui/test_keyboard_manager.py::test_root_change_loads_the_new_folders_map_without_overwriting_either PASSED [ 45%]
+2026-12-03T05:31:10.3401159Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{broken] PASSED [ 47%]
+2026-12-03T05:31:10.3403324Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"unknown.command":"Ctrl+J"}}] PASSED [ 50%]
+2026-12-03T05:31:10.3406103Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"library.import":"Ctrl+N"}}] PASSED [ 52%]
+2026-12-03T05:31:10.3408613Z tests/ui/test_keyboard_manager.py::test_invalid_import_keeps_draft_live_map_and_persisted_settings[{"version":1,"bindings":{"library.import":"Ctrl+C"}}] PASSED [ 54%]
+2026-12-03T05:31:10.3410573Z tests/ui/test_keyboard_manager.py::test_valid_import_is_only_a_draft_until_save PASSED [ 56%]
+2026-12-03T05:31:10.3411967Z tests/ui/test_keyboard_manager.py::test_settings_open_before_root_change_cannot_save_into_new_library PASSED [ 59%]
+2026-12-03T05:31:10.3413965Z tests/ui/test_keyboard_manager.py::test_pending_saved_module_map_activates_only_after_all_command_ids_are_known PASSED [ 61%]
+2026-12-03T05:31:10.3415785Z tests/ui/test_keyboard_manager.py::test_native_registration_failure_rolls_back_registry_bindings_and_active_profile PASSED [ 63%]
+2026-12-03T05:31:10.3417777Z tests/ui/test_keyboard_manager.py::test_failed_registration_cannot_partly_activate_a_pending_saved_map PASSED [ 65%]
+2026-12-03T05:31:10.3419664Z tests/ui/test_keyboard_manager.py::test_inserted_top_level_menu_does_not_change_enablement_of_registered_command PASSED [ 68%]
+2026-12-03T05:31:10.3421992Z tests/ui/test_keyboard_manager.py::test_registration_queued_before_installation_preserves_saved_module_profile PASSED [ 70%]
+2026-12-03T05:31:10.3425395Z tests/ui/test_keyboard_manager.py::test_legacy_menu_map_migrates_once_without_changing_original PASSED [ 72%]
+2026-12-03T05:31:10.3427410Z tests/ui/test_keyboard_manager.py::test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Removed/Command-Ctrl+K] PASSED [ 75%]
+2026-12-03T05:31:10.3429693Z tests/ui/test_keyboard_manager.py::test_incompatible_legacy_map_preserves_bytes_and_current_defaults[Library/Import books-Ctrl+N] PASSED [ 77%]
+2026-12-03T05:31:10.3431759Z tests/ui/test_keyboard_manager.py::test_canonical_menu_preferences_migrate_by_current_path_and_original_default PASSED [ 79%]
+2026-12-03T05:31:10.3433737Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides0-originals0] PASSED [ 81%]
+2026-12-03T05:31:10.3435652Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides1-originals1] PASSED [ 84%]
+2026-12-03T05:31:10.3437694Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides2-originals2] PASSED [ 86%]
+2026-12-03T05:31:10.3439809Z tests/ui/test_keyboard_manager.py::test_incompatible_canonical_shortcuts_preserve_defaults_and_source[overrides3-originals3] PASSED [ 88%]
+2026-12-03T05:31:10.3441750Z tests/ui/test_keyboard_manager.py::test_migration_rechecks_canonical_source_under_its_native_lock PASSED [ 90%]
+2026-12-03T05:31:10.3443557Z tests/ui/test_keyboard_manager.py::test_canonical_migration_does_not_overwrite_late_current_settings PASSED [ 93%]
+2026-12-03T05:31:10.3445327Z tests/ui/test_keyboard_manager.py::test_two_older_formats_require_review_instead_of_guessing_which_to_keep PASSED [ 95%]
+2026-12-03T05:31:10.3447131Z tests/ui/test_keyboard_manager.py::test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity PASSED [ 97%]
+2026-12-03T05:31:10.3448842Z tests/ui/test_keyboard_manager.py::test_change_library_migrates_canonical_map_and_keeps_original PASSED [100%]
+2026-12-03T05:31:10.3449735Z 
+2026-12-03T05:31:10.3450521Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ys9e0mgu\junit.xml -
+2026-12-03T05:31:10.3451898Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:10.3453539Z 0.04s call     tests/ui/test_keyboard_manager.py::test_rejected_extension_registration_does_not_leave_partial_command_or_binding[detached-menu]
+2026-12-03T05:31:10.3455539Z 0.04s call     tests/ui/test_keyboard_manager.py::test_root_change_loads_the_new_folders_map_without_overwriting_either
+2026-12-03T05:31:10.3457618Z 0.04s call     tests/ui/test_keyboard_manager.py::test_apply_and_reopen_preserve_semantic_bindings_and_menu_display
+2026-12-03T05:31:10.3459325Z 0.03s call     tests/ui/test_keyboard_manager.py::test_native_apply_failure_cannot_commit_then_require_a_second_disk_write
+2026-12-03T05:31:10.3461461Z 0.03s call     tests/ui/test_keyboard_manager.py::test_change_library_migrates_canonical_map_and_keeps_original
+2026-12-03T05:31:10.3462836Z ============================= 44 passed in 1.15s ==============================
+2026-12-03T05:31:10.3665454Z PASS: tests/ui/test_keyboard_manager.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.53
+2026-12-03T05:31:10.3668762Z RUN: required suite: tests/ui/test_save_all.py
+2026-12-03T05:31:10.8926435Z ============================= test session starts =============================
+2026-12-03T05:31:10.8927968Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:10.8928914Z cachedir: .pytest_cache
+2026-12-03T05:31:10.8930707Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:10.8931423Z configfile: pyproject.toml
+2026-12-03T05:31:10.8932336Z collecting ... collected 33 items
+2026-12-03T05:31:10.8932776Z 
+2026-12-03T05:31:10.8933460Z tests/ui/test_save_all.py::test_coordinator_follows_native_parent_links_and_rejects_a_cycle PASSED [  3%]
+2026-12-03T05:31:10.8934642Z tests/ui/test_save_all.py::test_many_clean_documents_do_not_exhaust_the_ui_stack PASSED [  6%]
+2026-12-03T05:31:10.8936405Z tests/ui/test_save_all.py::test_many_synchronous_durable_saves_finish_once_without_recursion PASSED [  9%]
+2026-12-03T05:31:10.8937678Z tests/ui/test_save_all.py::test_cancel_check_failure_releases_busy_and_retains_drafts PASSED [ 12%]
+2026-12-03T05:31:10.8939044Z tests/ui/test_save_all.py::test_async_completion_waits_for_durable_result_and_preserves_newer_edit PASSED [ 15%]
+2026-12-03T05:31:10.8940900Z tests/ui/test_save_all.py::test_failure_does_not_skip_other_drafts_or_claim_all_saved PASSED [ 18%]
+2026-12-03T05:31:10.8942440Z tests/ui/test_save_all.py::test_newly_opened_dirty_document_prevents_false_complete PASSED [ 21%]
+2026-12-03T05:31:10.8944591Z tests/ui/test_save_all.py::test_cancellation_after_one_completed_draft_reports_remaining PASSED [ 24%]
+2026-12-03T05:31:10.8945848Z tests/ui/test_save_all.py::test_unregister_is_lease_scoped_and_replacement_is_not_lost PASSED [ 27%]
+2026-12-03T05:31:10.8946921Z tests/ui/test_save_all.py::test_truthy_return_is_not_a_completed_save PASSED [ 30%]
+2026-12-03T05:31:10.8948060Z tests/ui/test_save_all.py::test_close_waits_for_successful_completion_and_rechecks_at_dispatch PASSED [ 33%]
+2026-12-03T05:31:10.8949615Z tests/ui/test_save_all.py::test_failed_save_cancels_pending_close_and_preserves_dirty_state PASSED [ 36%]
+2026-12-03T05:31:10.8951515Z tests/ui/test_save_all.py::test_edit_between_save_confirmation_and_close_dispatch_keeps_window_open PASSED [ 39%]
+2026-12-03T05:31:10.8952815Z tests/ui/test_save_all.py::test_late_save_completion_never_touches_a_destroyed_window PASSED [ 42%]
+2026-12-03T05:31:10.8953921Z tests/ui/test_save_all.py::test_late_close_dispatch_never_touches_a_destroyed_window PASSED [ 45%]
+2026-12-03T05:31:10.8955213Z tests/ui/test_save_all.py::test_close_validation_failure_is_visible_and_cannot_destroy_the_window PASSED [ 48%]
+2026-12-03T05:31:10.8956314Z tests/ui/test_save_all.py::test_forced_shutdown_is_not_falsely_claimed_to_be_delayed PASSED [ 51%]
+2026-12-03T05:31:10.8957374Z tests/ui/test_save_all.py::test_late_cancel_after_final_durable_save_is_complete PASSED [ 54%]
+2026-12-03T05:31:10.8958468Z tests/ui/test_save_all.py::test_late_cancel_with_clean_tail_is_complete PASSED [ 57%]
+2026-12-03T05:31:10.8959530Z tests/ui/test_save_all.py::test_cancel_before_saving_clean_drafts_does_not_invent_unsaved_changes PASSED [ 60%]
+2026-12-03T05:31:10.8960737Z tests/ui/test_save_all.py::test_cancel_with_newer_edits_still_reports_unsaved_changes PASSED [ 63%]
+2026-12-03T05:31:10.8961818Z tests/ui/test_save_all.py::test_cancel_after_failed_save_not_misreported_as_complete PASSED [ 66%]
+2026-12-03T05:31:10.8962847Z tests/ui/test_save_all.py::test_failed_old_save_does_not_hide_replacement_draft PASSED [ 69%]
+2026-12-03T05:31:10.8964118Z tests/ui/test_save_all.py::test_failed_old_save_does_not_focus_clean_replacement PASSED [ 72%]
+2026-12-03T05:31:10.8965349Z tests/ui/test_save_all.py::test_queued_replacement_is_reported_separately_and_never_saved_under_old_registration PASSED [ 75%]
+2026-12-03T05:31:10.8966614Z tests/ui/test_save_all.py::test_focus_rechecks_registration_after_completion_notification PASSED [ 78%]
+2026-12-03T05:31:10.8967685Z tests/ui/test_save_all.py::test_live_failed_registration_retains_its_own_focus PASSED [ 81%]
+2026-12-03T05:31:10.8968778Z tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[none-expected0] PASSED [ 84%]
+2026-12-03T05:31:10.8969960Z tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[raises-expected1] PASSED [ 87%]
+2026-12-03T05:31:10.8971276Z tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[works-expected2] PASSED [ 90%]
+2026-12-03T05:31:10.8972514Z tests/ui/test_save_all.py::test_focus_skips_replaced_registration_and_unavailable_target PASSED [ 93%]
+2026-12-03T05:31:10.8973910Z tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close PASSED [ 96%]
+2026-12-03T05:31:10.8975101Z tests/ui/test_save_all.py::test_completion_observer_registration_change_precedes_failed_focus PASSED [100%]
+2026-12-03T05:31:10.8975785Z 
+2026-12-03T05:31:10.8976184Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-kfvfymik\junit.xml -
+2026-12-03T05:31:10.8976985Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:10.8977926Z 0.01s call     tests/ui/test_save_all.py::test_many_synchronous_durable_saves_finish_once_without_recursion
+2026-12-03T05:31:10.8979008Z 0.00s call     tests/ui/test_save_all.py::test_many_clean_documents_do_not_exhaust_the_ui_stack
+2026-12-03T05:31:10.8980059Z 0.00s setup    tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close
+2026-12-03T05:31:10.8981177Z 0.00s setup    tests/ui/test_save_all.py::test_close_waits_for_successful_completion_and_rechecks_at_dispatch
+2026-12-03T05:31:10.8982252Z 0.00s call     tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close
+2026-12-03T05:31:10.8983154Z ============================= 33 passed in 0.21s ==============================
+2026-12-03T05:31:10.8984040Z PASS: tests/ui/test_save_all.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+2026-12-03T05:31:10.8985017Z RUN: required suite: tests/ui/test_save_all_current_drafts.py
+2026-12-03T05:31:11.6416351Z ============================= test session starts =============================
+2026-12-03T05:31:11.6417867Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:11.6419558Z cachedir: .pytest_cache
+2026-12-03T05:31:11.6420213Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:11.6420831Z configfile: pyproject.toml
+2026-12-03T05:31:11.6421424Z collecting ... collected 3 items
+2026-12-03T05:31:11.6422163Z 
+2026-12-03T05:31:11.6423004Z tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits PASSED [ 33%]
+2026-12-03T05:31:11.6424553Z tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts PASSED [ 66%]
+2026-12-03T05:31:11.6425961Z tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save PASSED [100%]
+2026-12-03T05:31:11.6426688Z 
+2026-12-03T05:31:11.6428155Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-j2n9sbq0\junit.xml -
+2026-12-03T05:31:11.6429064Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:11.6430051Z 0.10s call     tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+2026-12-03T05:31:11.6431697Z 0.05s call     tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts
+2026-12-03T05:31:11.6432562Z 0.05s call     tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save
+2026-12-03T05:31:11.6433393Z 0.00s setup    tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts
+2026-12-03T05:31:11.6434299Z 0.00s setup    tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+2026-12-03T05:31:11.6434989Z ============================== 3 passed in 0.43s ==============================
+2026-12-03T05:31:11.6462341Z PASS: tests/ui/test_save_all_current_drafts.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75
+2026-12-03T05:31:11.6466869Z RUN: required suite: tests/ui/test_desktop_evidence_jobs.py
+2026-12-03T05:31:25.4986253Z ============================= test session starts =============================
+2026-12-03T05:31:25.4987579Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:25.4988461Z cachedir: .pytest_cache
+2026-12-03T05:31:25.4989095Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:25.4989800Z configfile: pyproject.toml
+2026-12-03T05:31:25.4990330Z collecting ... collected 20 items
+2026-12-03T05:31:25.4990658Z 
+2026-12-03T05:31:25.4991297Z tests/ui/test_desktop_evidence_jobs.py::test_refresh_and_selection_resolve_sources_outside_the_ui_thread PASSED [  5%]
+2026-12-03T05:31:25.4992683Z tests/ui/test_desktop_evidence_jobs.py::test_queued_initial_load_does_not_touch_a_closed_frame PASSED [ 10%]
+2026-12-03T05:31:25.4994476Z tests/ui/test_desktop_evidence_jobs.py::test_note_commits_in_worker_and_updates_ui_only_after_commit PASSED [ 15%]
+2026-12-03T05:31:25.4995939Z tests/ui/test_desktop_evidence_jobs.py::test_commit_failure_preserves_draft_and_allows_retry PASSED [ 20%]
+2026-12-03T05:31:25.4997586Z tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[scope] PASSED [ 25%]
+2026-12-03T05:31:25.4998971Z tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[epoch] PASSED [ 30%]
+2026-12-03T05:31:25.5000990Z tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[closed] PASSED [ 35%]
+2026-12-03T05:31:25.5003406Z tests/ui/test_desktop_evidence_jobs.py::test_cancelled_refresh_keeps_the_existing_draft PASSED [ 40%]
+2026-12-03T05:31:25.5005440Z tests/ui/test_desktop_evidence_jobs.py::test_cancelled_selection_restores_draft_row_for_immediate_save_retry PASSED [ 45%]
+2026-12-03T05:31:25.5006458Z tests/ui/test_desktop_evidence_jobs.py::test_newer_draft_is_not_replaced_by_an_earlier_refresh PASSED [ 50%]
+2026-12-03T05:31:25.5007279Z tests/ui/test_desktop_evidence_jobs.py::test_save_completion_is_acknowledged_only_after_the_real_transaction PASSED [ 55%]
+2026-12-03T05:31:25.5008132Z tests/ui/test_desktop_evidence_jobs.py::test_save_all_keeps_real_newer_note_edits_and_reports_the_remaining_draft PASSED [ 60%]
+2026-12-03T05:31:25.5009023Z tests/ui/test_desktop_evidence_jobs.py::test_save_completion_failure_keeps_the_actual_transaction_rolled_back PASSED [ 65%]
+2026-12-03T05:31:25.5009887Z tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[scope] PASSED [ 70%]
+2026-12-03T05:31:25.5010762Z tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[epoch] PASSED [ 75%]
+2026-12-03T05:31:25.5011653Z tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[closed] PASSED [ 80%]
+2026-12-03T05:31:25.5012453Z tests/ui/test_desktop_evidence_jobs.py::test_save_requested_after_closing_never_starts_a_worker PASSED [ 85%]
+2026-12-03T05:31:25.5013466Z tests/ui/test_desktop_evidence_jobs.py::test_synchronous_note_submission_failure_settles_once_and_retains_draft[start-rejected] PASSED [ 90%]
+2026-12-03T05:31:25.5014473Z tests/ui/test_desktop_evidence_jobs.py::test_synchronous_note_submission_failure_settles_once_and_retains_draft[already-reported] PASSED [ 95%]
+2026-12-03T05:31:25.5015594Z tests/ui/test_desktop_evidence_jobs.py::test_invalid_note_completion_is_rejected_before_recovery_or_submission PASSED [100%]
+2026-12-03T05:31:25.5016040Z 
+2026-12-03T05:31:25.5016479Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-hvx9hdxe\junit.xml -
+2026-12-03T05:31:25.5017049Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:25.5017769Z 3.14s setup    tests/ui/test_desktop_evidence_jobs.py::test_queued_initial_load_does_not_touch_a_closed_frame
+2026-12-03T05:31:25.5018553Z 2.44s setup    tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[epoch]
+2026-12-03T05:31:25.5019441Z 1.28s setup    tests/ui/test_desktop_evidence_jobs.py::test_commit_failure_preserves_draft_and_allows_retry
+2026-12-03T05:31:25.5020192Z 0.67s setup    tests/ui/test_desktop_evidence_jobs.py::test_refresh_and_selection_resolve_sources_outside_the_ui_thread
+2026-12-03T05:31:25.5020973Z 0.48s setup    tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[scope]
+2026-12-03T05:31:25.5021554Z ============================= 20 passed in 13.53s =============================
+2026-12-03T05:31:25.5136570Z PASS: tests/ui/test_desktop_evidence_jobs.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.86
+2026-12-03T05:31:25.5140123Z RUN: required suite: tests/ui/test_reader_command_dispatch.py
+2026-12-03T05:31:30.7432552Z ============================= test session starts =============================
+2026-12-03T05:31:30.7433859Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:30.7434905Z cachedir: .pytest_cache
+2026-12-03T05:31:30.7435682Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:30.7436372Z configfile: pyproject.toml
+2026-12-03T05:31:30.7436893Z collecting ... collected 17 items
+2026-12-03T05:31:30.7437244Z 
+2026-12-03T05:31:30.7438077Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[next] PASSED [  5%]
+2026-12-03T05:31:30.7439539Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[first] PASSED [ 11%]
+2026-12-03T05:31:30.7441037Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[back] PASSED [ 17%]
+2026-12-03T05:31:30.7442560Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[go-to] PASSED [ 23%]
+2026-12-03T05:31:30.7444000Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[where] PASSED [ 29%]
+2026-12-03T05:31:30.7445527Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[add-bookmark] PASSED [ 35%]
+2026-12-03T05:31:30.7447094Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[manage-bookmarks] PASSED [ 41%]
+2026-12-03T05:31:30.7448665Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[help] PASSED [ 47%]
+2026-12-03T05:31:30.7450115Z tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[read-aloud] PASSED [ 52%]
+2026-12-03T05:31:30.7451707Z tests/ui/test_reader_command_dispatch.py::test_worker_completion_alone_never_advances_display_resume_or_history PASSED [ 58%]
+2026-12-03T05:31:30.7453272Z tests/ui/test_reader_command_dispatch.py::test_cancel_after_worker_completion_rejects_queued_page_without_persisting_it PASSED [ 64%]
+2026-12-03T05:31:30.7455082Z tests/ui/test_reader_command_dispatch.py::test_changed_scope_after_worker_completion_rejects_queued_page PASSED [ 70%]
+2026-12-03T05:31:30.7456528Z tests/ui/test_reader_command_dispatch.py::test_close_after_worker_completion_never_touches_destroyed_native_controls PASSED [ 76%]
+2026-12-03T05:31:30.7457890Z tests/ui/test_reader_command_dispatch.py::test_closed_reader_cannot_submit_another_navigation PASSED [ 82%]
+2026-12-03T05:31:30.7459209Z tests/ui/test_reader_command_dispatch.py::test_close_cancels_unstarted_work_without_late_ui_delivery PASSED [ 88%]
+2026-12-03T05:31:30.7460572Z tests/ui/test_reader_command_dispatch.py::test_submission_failure_restores_controls_without_false_navigation PASSED [ 94%]
+2026-12-03T05:31:30.7462265Z tests/ui/test_reader_command_dispatch.py::test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source PASSED [100%]
+2026-12-03T05:31:30.7463207Z 
+2026-12-03T05:31:30.7463654Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pe0202a0\junit.xml -
+2026-12-03T05:31:30.7464534Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:30.7465590Z 0.38s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[help]
+2026-12-03T05:31:30.7467195Z 0.34s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[read-aloud]
+2026-12-03T05:31:30.7468765Z 0.33s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[manage-bookmarks]
+2026-12-03T05:31:30.7470340Z 0.29s setup    tests/ui/test_reader_command_dispatch.py::test_busy_command_cannot_overlap_work_or_undo_pending_cancellation[next]
+2026-12-03T05:31:30.7471824Z 0.28s setup    tests/ui/test_reader_command_dispatch.py::test_worker_completion_alone_never_advances_display_resume_or_history
+2026-12-03T05:31:30.7472852Z ============================= 17 passed in 4.91s ==============================
+2026-12-03T05:31:30.7595711Z PASS: tests/ui/test_reader_command_dispatch.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.25
+2026-12-03T05:31:30.7599663Z RUN: required suite: tests/ui/test_reader_keymap_context.py
+2026-12-03T05:31:31.3419016Z ============================= test session starts =============================
+2026-12-03T05:31:31.3420867Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:31.3422001Z cachedir: .pytest_cache
+2026-12-03T05:31:31.3423679Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:31.3424472Z configfile: pyproject.toml
+2026-12-03T05:31:31.3424998Z collecting ... collected 11 items
+2026-12-03T05:31:31.3425326Z 
+2026-12-03T05:31:31.3426204Z tests/ui/test_reader_keymap_context.py::test_context_reuse_dispatches_only_to_the_active_reader PASSED [  9%]
+2026-12-03T05:31:31.3427772Z tests/ui/test_reader_keymap_context.py::test_remap_refreshes_all_open_readers_without_changing_other_context_defaults PASSED [ 18%]
+2026-12-03T05:31:31.3429081Z tests/ui/test_reader_keymap_context.py::test_reset_and_unassign_remove_old_accelerators_in_every_open_reader PASSED [ 27%]
+2026-12-03T05:31:31.3430428Z tests/ui/test_reader_keymap_context.py::test_conflicting_remap_preserves_persisted_keymap_and_all_active_native_tables PASSED [ 36%]
+2026-12-03T05:31:31.3431778Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[busy] PASSED [ 45%]
+2026-12-03T05:31:31.3433129Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[disabled] PASSED [ 54%]
+2026-12-03T05:31:31.3434332Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[closed] PASSED [ 63%]
+2026-12-03T05:31:31.3435916Z tests/ui/test_reader_keymap_context.py::test_accelerator_callback_cannot_bypass_command_availability[destroyed] PASSED [ 72%]
+2026-12-03T05:31:31.3437303Z tests/ui/test_reader_keymap_context.py::test_disposed_reader_drops_bound_and_queued_callbacks_and_is_not_refreshed PASSED [ 81%]
+2026-12-03T05:31:31.3438668Z tests/ui/test_reader_keymap_context.py::test_reader_launcher_and_settings_do_not_open_from_an_unavailable_context[busy] PASSED [ 90%]
+2026-12-03T05:31:31.3440198Z tests/ui/test_reader_keymap_context.py::test_reader_launcher_and_settings_do_not_open_from_an_unavailable_context[closed] PASSED [100%]
+2026-12-03T05:31:31.3440970Z 
+2026-12-03T05:31:31.3441429Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-7sz1op5b\junit.xml -
+2026-12-03T05:31:31.3442240Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:31.3443461Z 0.02s call     tests/ui/test_reader_keymap_context.py::test_reset_and_unassign_remove_old_accelerators_in_every_open_reader
+2026-12-03T05:31:31.3444815Z 0.02s call     tests/ui/test_reader_keymap_context.py::test_remap_refreshes_all_open_readers_without_changing_other_context_defaults
+2026-12-03T05:31:31.3446164Z 0.02s call     tests/ui/test_reader_keymap_context.py::test_conflicting_remap_preserves_persisted_keymap_and_all_active_native_tables
+2026-12-03T05:31:31.3447637Z 0.01s call     tests/ui/test_reader_keymap_context.py::test_disposed_reader_drops_bound_and_queued_callbacks_and_is_not_refreshed
+2026-12-03T05:31:31.3448997Z 0.00s setup    tests/ui/test_reader_keymap_context.py::test_remap_refreshes_all_open_readers_without_changing_other_context_defaults
+2026-12-03T05:31:31.3450049Z ============================= 11 passed in 0.28s ==============================
+2026-12-03T05:31:31.3463346Z PASS: tests/ui/test_reader_keymap_context.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+2026-12-03T05:31:31.3467399Z RUN: required suite: tests/storage/test_evidence_drafts.py
+2026-12-03T05:31:37.7887527Z ============================= test session starts =============================
+2026-12-03T05:31:37.7888697Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:37.7890169Z cachedir: .pytest_cache
+2026-12-03T05:31:37.7890877Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:37.7892321Z configfile: pyproject.toml
+2026-12-03T05:31:37.7892936Z collecting ... collected 19 items
+2026-12-03T05:31:37.7893342Z 
+2026-12-03T05:31:37.7894141Z tests/storage/test_evidence_drafts.py::test_unicode_and_empty_note_drafts_survive_restart_without_committing PASSED [  5%]
+2026-12-03T05:31:37.7895323Z tests/storage/test_evidence_drafts.py::test_stale_editor_cannot_replace_or_remove_newer_draft PASSED [ 10%]
+2026-12-03T05:31:37.7896886Z tests/storage/test_evidence_drafts.py::test_saved_note_and_source_changes_are_distinguished_from_recovery PASSED [ 15%]
+2026-12-03T05:31:37.7898121Z tests/storage/test_evidence_drafts.py::test_distinct_scopes_merge_without_eviction PASSED [ 21%]
+2026-12-03T05:31:37.7900121Z tests/storage/test_evidence_drafts.py::test_invalid_saved_note_can_still_have_a_bounded_recovery_copy PASSED [ 26%]
+2026-12-03T05:31:37.7902990Z tests/storage/test_evidence_drafts.py::test_disk_failure_preserves_previous_checkpoint_and_cleans_temp PASSED [ 31%]
+2026-12-03T05:31:37.7904768Z tests/storage/test_evidence_drafts.py::test_directory_fsync_failure_returns_committed_revision_and_warning PASSED [ 36%]
+2026-12-03T05:31:37.7905879Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[] PASSED [ 42%]
+2026-12-03T05:31:37.7906913Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[not JSON] PASSED [ 47%]
+2026-12-03T05:31:37.7908014Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"version":1,"version":1}] PASSED [ 52%]
+2026-12-03T05:31:37.7909017Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"kind":"carr-evidence-drafts","version":true,"drafts":[]}] PASSED [ 57%]
+2026-12-03T05:31:37.7910304Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"kind":"carr-evidence-drafts","version":2,"drafts":[]}] PASSED [ 63%]
+2026-12-03T05:31:37.7911446Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"kind":"carr-evidence-drafts","version":1,"drafts":[],"secret":1}] PASSED [ 68%]
+2026-12-03T05:31:37.7912542Z tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"kind":"carr-evidence-drafts","version":1,"drafts":[NaN]}] PASSED [ 73%]
+2026-12-03T05:31:37.7913901Z tests/storage/test_evidence_drafts.py::test_duplicate_scoped_draft_is_rejected PASSED [ 78%]
+2026-12-03T05:31:37.7914920Z tests/storage/test_evidence_drafts.py::test_existing_directory_and_hardlink_are_not_followed PASSED [ 84%]
+2026-12-03T05:31:37.7915695Z tests/storage/test_evidence_drafts.py::test_busy_library_writer_does_not_destroy_existing_draft PASSED [ 89%]
+2026-12-03T05:31:37.7916490Z tests/storage/test_evidence_drafts.py::test_limits_reject_new_entries_without_evicting_old_notes PASSED [ 94%]
+2026-12-03T05:31:37.7917255Z tests/storage/test_evidence_drafts.py::test_checkpoint_survives_process_exit_without_destructors PASSED [100%]
+2026-12-03T05:31:37.7917706Z 
+2026-12-03T05:31:37.7918050Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-1rghcm_l\junit.xml -
+2026-12-03T05:31:37.7918617Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:37.7919223Z 0.36s setup    tests/storage/test_evidence_drafts.py::test_stale_editor_cannot_replace_or_remove_newer_draft
+2026-12-03T05:31:37.7920009Z 0.36s setup    tests/storage/test_evidence_drafts.py::test_saved_note_and_source_changes_are_distinguished_from_recovery
+2026-12-03T05:31:37.7920815Z 0.33s setup    tests/storage/test_evidence_drafts.py::test_unicode_and_empty_note_drafts_survive_restart_without_committing
+2026-12-03T05:31:37.7921774Z 0.32s setup    tests/storage/test_evidence_drafts.py::test_invalid_existing_storage_is_not_silently_reset[{"kind":"carr-evidence-drafts","version":true,"drafts":[]}]
+2026-12-03T05:31:37.7922735Z 0.32s setup    tests/storage/test_evidence_drafts.py::test_disk_failure_preserves_previous_checkpoint_and_cleans_temp
+2026-12-03T05:31:37.7923347Z ============================= 19 passed in 6.14s ==============================
+2026-12-03T05:31:37.8048915Z PASS: tests/storage/test_evidence_drafts.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.45
+2026-12-03T05:31:37.8052202Z RUN: required suite: tests/ui/test_evidence_draft_recovery.py
+2026-12-03T05:31:42.5356747Z ============================= test session starts =============================
+2026-12-03T05:31:42.5358441Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:42.5359561Z cachedir: .pytest_cache
+2026-12-03T05:31:42.5360229Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T05:31:42.5360899Z configfile: pyproject.toml
+2026-12-03T05:31:42.5362218Z collecting ... collected 13 items
+2026-12-03T05:31:42.5362602Z 
+2026-12-03T05:31:42.5363196Z tests/ui/test_evidence_draft_recovery.py::test_explicit_recover_restores_editor_only_after_authorization PASSED [  7%]
+2026-12-03T05:31:42.5364480Z tests/ui/test_evidence_draft_recovery.py::test_discard_and_keep_choices_do_not_replace_saved_note[1] PASSED [ 15%]
+2026-12-03T05:31:42.5366691Z tests/ui/test_evidence_draft_recovery.py::test_discard_and_keep_choices_do_not_replace_saved_note[2] PASSED [ 23%]
+2026-12-03T05:31:42.5368882Z tests/ui/test_evidence_draft_recovery.py::test_revocation_during_native_confirmation_never_reveals_draft PASSED [ 30%]
+2026-12-03T05:31:42.5370568Z tests/ui/test_evidence_draft_recovery.py::test_changed_note_baseline_can_only_be_reviewed_without_replacing_editor PASSED [ 38%]
+2026-12-03T05:31:42.5372436Z tests/ui/test_evidence_draft_recovery.py::test_stale_confirmation_never_overwrites_newer_recovery_revision PASSED [ 46%]
+2026-12-03T05:31:42.5373745Z tests/ui/test_evidence_draft_recovery.py::test_successful_save_removes_only_saved_checkpoint PASSED [ 53%]
+2026-12-03T05:31:42.5376063Z tests/ui/test_evidence_draft_recovery.py::test_newer_edit_during_save_is_checkpointed_against_new_saved_baseline PASSED [ 61%]
+2026-12-03T05:31:42.5377580Z tests/ui/test_evidence_draft_recovery.py::test_failed_note_commit_preserves_exact_recovery_revision PASSED [ 69%]
+2026-12-03T05:31:42.5379054Z tests/ui/test_evidence_draft_recovery.py::test_panel_destruction_flushes_cached_pending_text_without_reading_controls PASSED [ 76%]
+2026-12-03T05:31:42.5380817Z tests/ui/test_evidence_draft_recovery.py::test_explicit_discard_does_not_recreate_draft_during_destruction PASSED [ 84%]
+2026-12-03T05:31:42.5382232Z tests/ui/test_evidence_draft_recovery.py::test_corrupt_recovery_storage_reports_error_and_keeps_editor PASSED [ 92%]
+2026-12-03T05:31:42.5383682Z tests/ui/test_evidence_draft_recovery.py::test_declined_or_failed_discard_keeps_scope_open PASSED [100%]
+2026-12-03T05:31:42.5384349Z 
+2026-12-03T05:31:42.5384849Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-nqn8msuv\junit.xml -
+2026-12-03T05:31:42.5385754Z ============================= slowest 5 durations =============================
+2026-12-03T05:31:42.5386870Z 0.33s setup    tests/ui/test_evidence_draft_recovery.py::test_explicit_recover_restores_editor_only_after_authorization
+2026-12-03T05:31:42.5388193Z 0.32s setup    tests/ui/test_evidence_draft_recovery.py::test_discard_and_keep_choices_do_not_replace_saved_note[2]
+2026-12-03T05:31:42.5389523Z 0.31s setup    tests/ui/test_evidence_draft_recovery.py::test_successful_save_removes_only_saved_checkpoint
+2026-12-03T05:31:42.5390863Z 0.31s setup    tests/ui/test_evidence_draft_recovery.py::test_revocation_during_native_confirmation_never_reveals_draft
+2026-12-03T05:31:42.5392306Z 0.31s setup    tests/ui/test_evidence_draft_recovery.py::test_corrupt_recovery_storage_reports_error_and_keeps_editor
+2026-12-03T05:31:42.5393334Z ============================= 13 passed in 4.42s ==============================
+2026-12-03T05:31:42.5480752Z PASS: tests/ui/test_evidence_draft_recovery.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.75
+2026-12-03T05:31:42.5482106Z Required suites complete: 10; passed=10; failed=0
+2026-12-03T05:31:42.6180294Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_keyboard_settings_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-keyboard-settings.txt'
+2026-12-03T05:31:42.6181453Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_keyboard_settings_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-keyboard-settings.txt'[0m
+2026-12-03T05:31:42.6182194Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:42.6218442Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:42.6218935Z env:
+2026-12-03T05:31:42.6219205Z   PYTHONUTF8: 1
+2026-12-03T05:31:42.6219484Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:42.6219820Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:42.6220167Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:42.6220536Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:42.6220857Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:42.6221208Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:42.6221837Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:42.6222334Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:42.6222868Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:42.6223329Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:42.6223795Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:42.6224202Z ##[endgroup]
+2026-12-03T05:31:44.0475604Z PASS: production DesktopFrame opens the synthetic evidence topic
+2026-12-03T05:31:44.0687052Z PASS: probe starts with a real unsaved research note
+2026-12-03T05:31:44.0688102Z PASS: application and keyboard modules load from the installed distribution
+2026-12-03T05:31:44.0722865Z PASS: extension command uses the production stable-ID registry
+2026-12-03T05:31:44.3208041Z PASS: actual default shortcut dispatches the current native menu handler
+2026-12-03T05:31:44.3564811Z PASS: settings use named native controls in a real modal dialog
+2026-12-03T05:31:44.6182586Z PASS: native Assign edits a draft before persistence
+2026-12-03T05:31:44.8694583Z PASS: native Save closes the settings dialog successfully
+2026-12-03T05:31:44.8708912Z PASS: saved native settings persist a semantic command ID and update the menu
+2026-12-03T05:31:44.8784825Z PASS: saving keyboard settings preserves the complete unsaved research note
+2026-12-03T05:31:45.1365540Z PASS: old native menu accelerator stops after remapping
+2026-12-03T05:31:45.3860927Z PASS: new native menu accelerator dispatches exactly once
+2026-12-03T05:31:45.6355732Z PASS: actual shortcut cannot dispatch a disabled native menu item
+2026-12-03T05:31:45.6357285Z PASS: cancel probe chooses an available integrated shortcut
+2026-12-03T05:31:45.6652734Z PASS: settings use named native controls in a real modal dialog
+2026-12-03T05:31:45.9179339Z PASS: cancel probe has an unapplied native settings draft
+2026-12-03T05:31:46.1676353Z PASS: actual Escape cancels the native settings dialog
+2026-12-03T05:31:46.1677677Z PASS: Cancel preserves the saved keymap bytes and active binding
+2026-12-03T05:31:46.1756313Z PASS: Cancel preserves the complete unsaved evidence note
+2026-12-03T05:31:46.2089826Z PASS: settings use named native controls in a real modal dialog
+2026-12-03T05:31:46.4649291Z PASS: conflicting shortcut remains in the open native settings dialog
+2026-12-03T05:31:46.4725816Z PASS: failed native Save preserves the previous file, binding, source, and note
+2026-12-03T05:31:46.7155455Z PASS: rejected settings can be cancelled without publication
+2026-12-03T05:31:46.7431228Z PASS: settings use named native controls in a real modal dialog
+2026-12-03T05:31:46.9971339Z PASS: native settings support explicit unassignment
+2026-12-03T05:31:47.2473149Z PASS: unassigned native accelerator no longer dispatches
+2026-12-03T05:31:47.2894694Z PASS: native launcher finds an available command with no assigned shortcut
+2026-12-03T05:31:47.5295278Z PASS: native launcher invokes the original current menu handler
+2026-12-03T05:31:47.5798045Z PASS: settings use named native controls in a real modal dialog
+2026-12-03T05:31:47.8104258Z PASS: native reset selects the original command shortcut
+2026-12-03T05:31:48.0601375Z PASS: native settings save the reset shortcut
+2026-12-03T05:31:48.2948547Z PASS: reset removes the previously custom native accelerator
+2026-12-03T05:31:48.5464200Z PASS: reset restores the original native accelerator
+2026-12-03T05:31:48.7966590Z PASS: native Ctrl+A still selects editable note text
+2026-12-03T05:31:48.8040746Z PASS: all keyboard workflows preserve the original data root, source, saved note, and unsaved draft
+2026-12-03T05:31:48.8128278Z {"checks": 35, "native_key_backend": "wx.UIActionSimulator", "nvda": "NOT_RUN", "origins": {"carr_library.application": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\application.py", "carr_library.keyboard_preferences": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\keyboard_preferences.py", "carr_library.ui.desktop_app": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "carr_library.ui.keyboard_settings": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\keyboard_settings.py"}, "platform": "Windows", "settings_controls": "native; command filter and shortcut text supplied by probe", "source_override": null, "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:49.0056959Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_reader_keymap_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reader-keymap.txt'
+2026-12-03T05:31:49.0058007Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_reader_keymap_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reader-keymap.txt'[0m
+2026-12-03T05:31:49.0058643Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:49.0093467Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:49.0093817Z env:
+2026-12-03T05:31:49.0094007Z   PYTHONUTF8: 1
+2026-12-03T05:31:49.0094222Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:49.0094463Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:49.0094718Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:49.0094925Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:49.0095154Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:49.0095496Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:49.0096011Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:49.0096456Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:49.0096853Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:49.0097238Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:49.0097636Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:49.0097973Z ##[endgroup]
+2026-12-03T05:31:49.8536551Z PASS: modal reader opens the first exact source
+2026-12-03T05:31:49.8539532Z PASS: reader is tested in a real native modal context
+2026-12-03T05:31:49.8542298Z PASS: reader exposes the shared configurable command adapter
+2026-12-03T05:31:49.8544349Z PASS: reader and keyboard modules load from the installed distribution
+2026-12-03T05:31:50.0941975Z PASS: actual Ctrl+PageDown opens the next source
+2026-12-03T05:31:50.3446414Z PASS: actual Ctrl+PageUp opens the previous source
+2026-12-03T05:31:50.5947531Z PASS: actual Where am I shortcut focuses the named native location control
+2026-12-03T05:31:50.8457404Z PASS: actual bookmark shortcut persists the current source location
+2026-12-03T05:31:51.0957584Z PASS: shared chord dispatches to Reader bookmarks in the modal context
+2026-12-03T05:31:51.3466550Z PASS: old next shortcut is inactive after remapping
+2026-12-03T05:31:51.5959614Z PASS: new next shortcut dispatches the real source navigation
+2026-12-03T05:31:51.8467334Z PASS: unmodified previous shortcut still works after remapping
+2026-12-03T05:31:52.0964026Z PASS: native keyboard guide reports the current remapped shortcut
+2026-12-03T05:31:52.3464479Z PASS: shortcut cannot bypass an explicitly disabled native command
+2026-12-03T05:31:52.3497965Z PASS: reader operation is held while its native commands are disabled
+2026-12-03T05:31:53.3474806Z PASS: busy native shortcuts neither open prompts nor clear pending cancellation
+2026-12-03T05:31:53.3669985Z PASS: cancelled work leaves the displayed and persisted source unchanged
+2026-12-03T05:31:53.6133393Z PASS: reset removes the custom native shortcut
+2026-12-03T05:31:53.8638825Z PASS: reset restores the default native shortcut
+2026-12-03T05:31:53.8641348Z PASS: keyboard reading preserves the unsaved host note and citation state
+2026-12-03T05:31:54.1138184Z PASS: actual Escape closes the modal Reader
+2026-12-03T05:31:54.1139152Z PASS: host accepts native keyboard focus after Reader closes
+2026-12-03T05:31:54.3637473Z PASS: same chord invokes the host context only after Reader closes
+2026-12-03T05:31:54.3725353Z {"checks": 23, "native_key_backend": "wx.UIActionSimulator", "nvda": "NOT_RUN", "origins": {"carr_library.reader.reading_desk": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\reader\\reading_desk.py", "carr_library.reader.reading_state": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\reader\\reading_state.py", "carr_library.ui.reading_desk": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\reading_desk.py", "carr_library.ui.reading_shortcuts": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\reading_shortcuts.py"}, "platform": "Windows", "source_override": null, "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:54.5014136Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_evidence_drafts_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-evidence-drafts.txt'
+2026-12-03T05:31:54.5015227Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_evidence_drafts_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-evidence-drafts.txt'[0m
+2026-12-03T05:31:54.5015886Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:54.5050987Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:54.5051357Z env:
+2026-12-03T05:31:54.5051568Z   PYTHONUTF8: 1
+2026-12-03T05:31:54.5051798Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:54.5052051Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:54.5052335Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:54.5052566Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:54.5052813Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:54.5053107Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:54.5053627Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:54.5054074Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:54.5054490Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:54.5054901Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:54.5055324Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:54.5055735Z ##[endgroup]
+2026-12-03T05:31:54.9529155Z PASS: recovery code is loaded from the installed package
+2026-12-03T05:31:55.3251327Z PASS: native evidence asynchronously loads its authorized source
+2026-12-03T05:31:55.3252411Z PASS: note is a named native editable text control
+2026-12-03T05:31:55.3254671Z PASS: recovery is available as a named native button
+2026-12-03T05:31:55.3947605Z PASS: native text event publishes its first recovery checkpoint
+2026-12-03T05:31:55.4104911Z PASS: destroy flushes pending native edit to the actual sidecar
+2026-12-03T05:31:55.4152936Z PASS: recovery checkpoint does not commit research note
+2026-12-03T05:31:55.5720363Z PASS: keyboard recovery restores exact text into reopened native editor
+2026-12-03T05:31:55.5721794Z PASS: recovery returns keyboard focus to the note
+2026-12-03T05:31:55.5767006Z PASS: restored draft remains unsaved until explicit Save
+2026-12-03T05:31:55.5803352Z PASS: Save note receives actual keyboard focus
+2026-12-03T05:31:55.5805013Z PASS: native Space key activates Save note
+2026-12-03T05:31:55.6306189Z PASS: native save commits note and removes its recovery copy
+2026-12-03T05:31:55.6308344Z PASS: no native background or keyboard error occurred
+2026-12-03T05:31:55.6382269Z {"checks": 14, "nvda": "NOT_RUN", "origins": {"carr_library.evidence_drafts": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\evidence_drafts.py", "carr_library.ui.desktop_evidence_panel": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_evidence_panel.py"}, "platform": "Windows", "source_override": null, "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:55.7800044Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-save-all.txt'
+2026-12-03T05:31:55.7800961Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-save-all.txt'[0m
+2026-12-03T05:31:55.7801534Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:55.7836449Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:55.7836797Z env:
+2026-12-03T05:31:55.7836995Z   PYTHONUTF8: 1
+2026-12-03T05:31:55.7837357Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:55.7837601Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:55.7837852Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:55.7838060Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:55.7838277Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:55.7838546Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:55.7839040Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:55.7839463Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:55.7839861Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:55.7840245Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:55.7840650Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:55.7840984Z ##[endgroup]
+2026-12-03T05:31:56.4992337Z PASS: real Windows native controls
+2026-12-03T05:31:56.4995392Z PASS: save implementation loaded from installed package
+2026-12-03T05:31:57.2172700Z PASS: reading editor shares the main Save All coordinator
+2026-12-03T05:31:57.2356147Z PASS: native button handler: Save all open drafts
+2026-12-03T05:31:57.2625226Z PASS: Save All waits for the real note transaction
+2026-12-03T05:31:57.2675022Z PASS: note is uncommitted while the worker is held
+2026-12-03T05:31:57.2695106Z PASS: native button handler: C&lose
+2026-12-03T05:31:57.2702829Z PASS: native Close keeps the editor open during save
+2026-12-03T05:31:57.3355212Z PASS: reading draft survives the complete native event flow
+2026-12-03T05:31:57.3399116Z PASS: successful pending close follows both durable writes
+2026-12-03T05:31:57.3401442Z PASS: closed reading editor unregisters its save participant
+2026-12-03T05:31:57.3902408Z PASS: reading editor shares the main Save All coordinator
+2026-12-03T05:31:57.4138286Z PASS: native button handler: Save all open drafts
+2026-12-03T05:31:57.4355952Z PASS: Save All waits for the real note transaction
+2026-12-03T05:31:57.4403188Z PASS: note is uncommitted while the worker is held
+2026-12-03T05:31:57.4418794Z PASS: native button handler: C&lose
+2026-12-03T05:31:57.4423010Z PASS: native Close keeps the editor open during save
+2026-12-03T05:31:57.4912139Z PASS: failed note commit cancels the pending close
+2026-12-03T05:31:57.4960145Z PASS: failed note remains editable and baseline is preserved
+2026-12-03T05:31:57.5050285Z PASS: another valid reading draft still saves after the failure
+2026-12-03T05:31:57.5191596Z PASS: reading draft survives the complete native event flow
+2026-12-03T05:31:57.5192267Z PASS: closed reading editor unregisters its save participant
+2026-12-03T05:31:57.5407383Z PASS: existing File Save All command reaches the native handler
+2026-12-03T05:31:57.5408842Z PASS: native main close is deferred during the write
+2026-12-03T05:31:57.6341505Z PASS: main close occurs after the note is committed
+2026-12-03T05:31:57.6363849Z PASS: all save operations preserve immutable retained source bytes
+2026-12-03T05:31:57.6365008Z PASS: no native callback failed
+2026-12-03T05:31:57.6366631Z {"checks": 27, "deferred_close": "PASS", "durable_stores": "PASS", "native_events": "PASS", "nvda": "NOT_RUN", "status": "PASS", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-03T05:31:57.7699781Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-progress.txt'
+2026-12-03T05:31:57.7700808Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-progress.txt'[0m
+2026-12-03T05:31:57.7701412Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:57.7736255Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:57.7736616Z env:
+2026-12-03T05:31:57.7736827Z   PYTHONUTF8: 1
+2026-12-03T05:31:57.7737055Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:57.7737305Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:57.7737572Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:57.7737939Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:57.7738180Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:57.7738475Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:57.7738988Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:57.7739436Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:57.7739846Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:57.7740248Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:57.7740655Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:57.7740997Z ##[endgroup]
+2026-12-03T05:31:58.4812029Z PASS: installed exact source: carr_library.ui.operation_progress
+2026-12-03T05:31:58.4815786Z PASS: installed exact source: carr_library.ui.desktop_app
+2026-12-03T05:31:58.7062646Z PASS: canonical desktop opens
+2026-12-03T05:31:58.7065068Z PASS: named native gauge with bounded range
+2026-12-03T05:31:58.7070134Z PASS: progress label has an accessible name
+2026-12-03T05:31:58.7071942Z PASS: notification defaults to Off
+2026-12-03T05:31:58.7380926Z PASS: actual worker reports zero of four
+2026-12-03T05:31:58.7395476Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:58.8600185Z PASS: measured 1 of four displays 25 percent
+2026-12-03T05:31:58.8601753Z PASS: automatic update 1 preserves focus
+2026-12-03T05:31:58.8603686Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:59.1091913Z PASS: measured 2 of four displays 50 percent
+2026-12-03T05:31:59.1093618Z PASS: automatic update 2 preserves focus
+2026-12-03T05:31:59.1097339Z PASS: OS injects current-progress shortcut
+2026-12-03T05:31:59.1151628Z PASS: real busy-time query dispatch
+2026-12-03T05:31:59.1171759Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:59.3435448Z PASS: measured 3 of four displays 75 percent
+2026-12-03T05:31:59.3436215Z PASS: automatic update 3 preserves focus
+2026-12-03T05:31:59.3436779Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:59.5936438Z PASS: measured 4 of four displays 99 percent
+2026-12-03T05:31:59.5937781Z PASS: automatic update 4 preserves focus
+2026-12-03T05:31:59.6270657Z PASS: 100 follows the service verified publication
+2026-12-03T05:31:59.6271975Z PASS: completion callback sees durable output
+2026-12-03T05:31:59.6273103Z PASS: verified operation reaches 100 after callback
+2026-12-03T05:31:59.6512262Z PASS: indeterminate worker starts
+2026-12-03T05:31:59.6513397Z PASS: stale worker cannot mutate current operation
+2026-12-03T05:31:59.6526358Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:59.6527027Z PASS: OS injects cancel button Space
+2026-12-03T05:31:59.6791286Z PASS: actual cancellation is distinct from success
+2026-12-03T05:31:59.7188165Z PASS: actual output commits before cancellation request
+2026-12-03T05:31:59.7206931Z PASS: native focus reaches Cancel current operation
+2026-12-03T05:31:59.7208276Z PASS: OS injects late cancellation request
+2026-12-03T05:31:59.7233115Z PASS: late cancellation request arrives
+2026-12-03T05:31:59.7676573Z PASS: committed success remains success after late request
+2026-12-03T05:31:59.7679907Z PASS: durable output survives late request
+2026-12-03T05:31:59.7939875Z {
+2026-12-03T05:31:59.7942976Z   "status": "PASS",
+2026-12-03T05:31:59.7943947Z   "checks": [
+2026-12-03T05:31:59.7946016Z     "installed exact source: carr_library.ui.operation_progress",
+2026-12-03T05:31:59.7949377Z     "installed exact source: carr_library.ui.desktop_app",
+2026-12-03T05:31:59.7951402Z     "canonical desktop opens",
+2026-12-03T05:31:59.7954009Z     "named native gauge with bounded range",
+2026-12-03T05:31:59.7956588Z     "progress label has an accessible name",
+2026-12-03T05:31:59.7958570Z     "notification defaults to Off",
+2026-12-03T05:31:59.7970052Z     "actual worker reports zero of four",
+2026-12-03T05:31:59.7972966Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7974578Z     "measured 1 of four displays 25 percent",
+2026-12-03T05:31:59.7975374Z     "automatic update 1 preserves focus",
+2026-12-03T05:31:59.7977062Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7978297Z     "measured 2 of four displays 50 percent",
+2026-12-03T05:31:59.7979007Z     "automatic update 2 preserves focus",
+2026-12-03T05:31:59.7980515Z     "OS injects current-progress shortcut",
+2026-12-03T05:31:59.7981467Z     "real busy-time query dispatch",
+2026-12-03T05:31:59.7982687Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7985404Z     "measured 3 of four displays 75 percent",
+2026-12-03T05:31:59.7985950Z     "automatic update 3 preserves focus",
+2026-12-03T05:31:59.7987320Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7988067Z     "measured 4 of four displays 99 percent",
+2026-12-03T05:31:59.7988956Z     "automatic update 4 preserves focus",
+2026-12-03T05:31:59.7989475Z     "100 follows the service verified publication",
+2026-12-03T05:31:59.7990202Z     "completion callback sees durable output",
+2026-12-03T05:31:59.7991324Z     "verified operation reaches 100 after callback",
+2026-12-03T05:31:59.7992237Z     "indeterminate worker starts",
+2026-12-03T05:31:59.7994237Z     "stale worker cannot mutate current operation",
+2026-12-03T05:31:59.7995835Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7996911Z     "OS injects cancel button Space",
+2026-12-03T05:31:59.7997538Z     "actual cancellation is distinct from success",
+2026-12-03T05:31:59.7998248Z     "actual output commits before cancellation request",
+2026-12-03T05:31:59.7998907Z     "native focus reaches Cancel current operation",
+2026-12-03T05:31:59.7999352Z     "OS injects late cancellation request",
+2026-12-03T05:31:59.7999776Z     "late cancellation request arrives",
+2026-12-03T05:31:59.8000390Z     "committed success remains success after late request",
+2026-12-03T05:31:59.8000971Z     "durable output survives late request"
+2026-12-03T05:31:59.8002121Z   ],
+2026-12-03T05:31:59.8002539Z   "actual_native_keys": true,
+2026-12-03T05:31:59.8003034Z   "nvda": "NOT_RUN",
+2026-12-03T05:31:59.8003515Z   "audio_listening": "NOT_RUN",
+2026-12-03T05:31:59.8004310Z   "voice_synthesis": "NOT_RUN"
+2026-12-03T05:31:59.8004841Z }
+2026-12-03T05:31:59.9245809Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_legacy_reading_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reading-history.txt'
+2026-12-03T05:31:59.9246837Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_legacy_reading_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reading-history.txt'[0m
+2026-12-03T05:31:59.9247484Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:31:59.9280679Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:31:59.9281037Z env:
+2026-12-03T05:31:59.9281248Z   PYTHONUTF8: 1
+2026-12-03T05:31:59.9281481Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:31:59.9281741Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:31:59.9282007Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:31:59.9282233Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:31:59.9282477Z   DO_NOT_TRACK: 1
+2026-12-03T05:31:59.9282771Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:59.9283291Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:31:59.9283746Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:59.9284159Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:59.9284564Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:31:59.9284979Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:31:59.9285338Z ##[endgroup]
+2026-12-03T05:32:00.3566705Z PASS: actual Windows wx controls
+2026-12-03T05:32:00.3569181Z PASS: reading import loaded from installed package
+2026-12-03T05:32:00.3931421Z PASS: one owned reading modal
+2026-12-03T05:32:00.3932020Z PASS: actual historical revision selector
+2026-12-03T05:32:00.3932592Z PASS: complete Unicode undo and redo inventory
+2026-12-03T05:32:00.3933714Z PASS: actual list selects retained redo revision
+2026-12-03T05:32:00.3938388Z PASS: actual enabled native dialog button
+2026-12-03T05:32:00.3959265Z PASS: native button event dispatched
+2026-12-03T05:32:00.3969472Z PASS: historical reading modal settled
+2026-12-03T05:32:00.3970582Z PASS: accepted selector returns exact retained revision
+2026-12-03T05:32:00.4215707Z PASS: one owned reading modal
+2026-12-03T05:32:00.4218169Z PASS: all native reading-preview controls named
+2026-12-03T05:32:00.4226261Z PASS: full Unicode historical text remains read-only
+2026-12-03T05:32:00.4240041Z PASS: compact provenance remains read-only
+2026-12-03T05:32:00.4243830Z PASS: new explicit title is editable
+2026-12-03T05:32:00.4246729Z PASS: actual enabled native dialog button
+2026-12-03T05:32:00.4253168Z PASS: native button event dispatched
+2026-12-03T05:32:00.4254817Z PASS: historical reading modal settled
+2026-12-03T05:32:00.4255876Z PASS: native review returns explicit Unicode title
+2026-12-03T05:32:00.4504742Z PASS: one owned reading modal
+2026-12-03T05:32:00.4505658Z PASS: all native reading-preview controls named
+2026-12-03T05:32:00.4506962Z PASS: full Unicode historical text remains read-only
+2026-12-03T05:32:00.4508853Z PASS: compact provenance remains read-only
+2026-12-03T05:32:00.4510675Z PASS: new explicit title is editable
+2026-12-03T05:32:00.4511736Z PASS: actual enabled native dialog button
+2026-12-03T05:32:00.4550299Z PASS: native button event dispatched
+2026-12-03T05:32:00.4553054Z PASS: historical reading modal settled
+2026-12-03T05:32:00.4554400Z PASS: native Cancel creates no project
+2026-12-03T05:32:00.4557766Z {"checks": 28, "historical_revision": "PASS", "native_controls": "PASS", "nvda": "NOT_RUN", "status": "PASS", "unicode": "PASS"}
+2026-12-03T05:32:00.5680806Z ##[group]Run & $env:CARR_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-operations.txt'
+2026-12-03T05:32:00.5682331Z [36;1m& $env:CARR_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-operations.txt'[0m
+2026-12-03T05:32:00.5683273Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:32:00.5718363Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:32:00.5718733Z env:
+2026-12-03T05:32:00.5718951Z   PYTHONUTF8: 1
+2026-12-03T05:32:00.5719182Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:32:00.5719439Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:32:00.5719707Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:32:00.5719939Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:32:00.5720188Z   DO_NOT_TRACK: 1
+2026-12-03T05:32:00.5720488Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:00.5721016Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:32:00.5721484Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:00.5721897Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:00.5722300Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:00.5723348Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:32:00.5723726Z ##[endgroup]
+2026-12-03T05:32:02.1463783Z {"status": "PASS", "host_executor_initialization": "PASS", "native_close_during_initialization": "PASS", "named_controls_and_policy_save": "PASS", "native_destruction": "PASS", "manual_nvda": "NOT_RUN", "measured_hardware_capacity": "NOT_RUN"}
+2026-12-03T05:32:02.2744098Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'
+2026-12-03T05:32:02.2745561Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'[0m
+2026-12-03T05:32:02.2746541Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:32:02.2747432Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_legacy_transcription_smoke.py --native --output keyboard-results/native-legacy-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-legacy-transcription.txt'[0m
+2026-12-03T05:32:02.2748312Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:32:02.2781845Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:32:02.2782216Z env:
+2026-12-03T05:32:02.2782493Z   PYTHONUTF8: 1
+2026-12-03T05:32:02.2782723Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:32:02.2782974Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:32:02.2783235Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:32:02.2783456Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:32:02.2783696Z   DO_NOT_TRACK: 1
+2026-12-03T05:32:02.2783987Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:02.2784430Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:32:02.2784897Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:02.2785314Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:02.2785718Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:02.2786129Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:32:02.2786473Z ##[endgroup]
+2026-12-03T05:32:02.7081822Z PASS: actual Windows wx controls
+2026-12-03T05:32:02.7086100Z PASS: transcription UI loaded from installed package
+2026-12-03T05:32:02.8832495Z PASS: owned native transcription modal
+2026-12-03T05:32:02.8833692Z PASS: native transcription action mnemonics are distinct
+2026-12-03T05:32:02.8834824Z PASS: all seventeen native settings have unique accessible names
+2026-12-03T05:32:02.8835462Z PASS: native choices, numeric spins and booleans remain typed
+2026-12-03T05:32:02.8839092Z PASS: saved synthetic job retains its exact Unicode title
+2026-12-03T05:32:02.8840566Z PASS: enabled named native transcription button: load
+2026-12-03T05:32:02.8870033Z PASS: native transcription button dispatch: load
+2026-12-03T05:32:02.8871210Z PASS: fixture review uses immutable definition without running an engine
+2026-12-03T05:32:02.9094571Z PASS: reviewed synthetic job settings are frozen
+2026-12-03T05:32:02.9097935Z PASS: review preserves Ukrainian title and retained source name
+2026-12-03T05:32:02.9104608Z PASS: enabled named native transcription button: start
+2026-12-03T05:32:02.9122146Z PASS: native transcription button dispatch: start
+2026-12-03T05:32:02.9402284Z PASS: native progress status is a named read-only text control
+2026-12-03T05:32:02.9408779Z PASS: native progress presents exact measured file counts and phase
+2026-12-03T05:32:02.9412416Z PASS: stale progress cannot replace the active native status
+2026-12-03T05:32:02.9413151Z PASS: enabled named native transcription button: pause
+2026-12-03T05:32:02.9416353Z PASS: native transcription button dispatch: pause
+2026-12-03T05:32:02.9418054Z PASS: native pause sends one request and enables Resume
+2026-12-03T05:32:02.9419712Z PASS: enabled named native transcription button: resume
+2026-12-03T05:32:02.9426738Z PASS: native transcription button dispatch: resume
+2026-12-03T05:32:02.9427988Z PASS: native resume sends one request and re-enables Pause
+2026-12-03T05:32:02.9763659Z PASS: native file count at total does not publish an unverified success
+2026-12-03T05:32:03.0033733Z PASS: worker error is exposed in the named native status control
+2026-12-03T05:32:03.0034719Z PASS: failed worker leaves native outputs empty and permits explicit retry
+2026-12-03T05:32:03.0041444Z PASS: late progress cannot erase the settled error
+2026-12-03T05:32:03.0044942Z PASS: enabled named native transcription button: new
+2026-12-03T05:32:03.0071389Z PASS: native transcription button dispatch: new
+2026-12-03T05:32:03.0074621Z PASS: New job re-enables typed settings without starting a worker
+2026-12-03T05:32:03.0077167Z PASS: native request values preserve explicit English translation and Ukrainian source
+2026-12-03T05:32:03.0079100Z PASS: enabled named native transcription button: refresh
+2026-12-03T05:32:03.0111819Z PASS: native transcription button dispatch: refresh
+2026-12-03T05:32:03.0113603Z PASS: the public UI fixture operation is active before closing
+2026-12-03T05:32:03.0115689Z PASS: enabled named native transcription button: close
+2026-12-03T05:32:03.0120344Z PASS: native transcription button dispatch: close
+2026-12-03T05:32:03.0122343Z PASS: close requests stop and keeps native controls alive until settlement
+2026-12-03T05:32:03.0164438Z PASS: native close completed after the synthetic operation acknowledged cancellation
+2026-12-03T05:32:03.0189216Z {"status": "PASS", "checks": ["actual Windows wx controls", "transcription UI loaded from installed package", "owned native transcription modal", "native transcription action mnemonics are distinct", "all seventeen native settings have unique accessible names", "native choices, numeric spins and booleans remain typed", "saved synthetic job retains its exact Unicode title", "enabled named native transcription button: load", "native transcription button dispatch: load", "fixture review uses immutable definition without running an engine", "reviewed synthetic job settings are frozen", "review preserves Ukrainian title and retained source name", "enabled named native transcription button: start", "native transcription button dispatch: start", "native progress status is a named read-only text control", "native progress presents exact measured file counts and phase", "stale progress cannot replace the active native status", "enabled named native transcription button: pause", "native transcription button dispatch: pause", "native pause sends one request and enables Resume", "enabled named native transcription button: resume", "native transcription button dispatch: resume", "native resume sends one request and re-enables Pause", "native file count at total does not publish an unverified success", "worker error is exposed in the named native status control", "failed worker leaves native outputs empty and permits explicit retry", "late progress cannot erase the settled error", "enabled named native transcription button: new", "native transcription button dispatch: new", "New job re-enables typed settings without starting a worker", "native request values preserve explicit English translation and Ukrainian source", "enabled named native transcription button: refresh", "native transcription button dispatch: refresh", "the public UI fixture operation is active before closing", "enabled named native transcription button: close", "native transcription button dispatch: close", "close requests stop and keeps native controls alive until settlement", "native close completed after the synthetic operation acknowledged cancellation"], "inference": "NOT_RUN", "nvda": "NOT_RUN", "mode": "installed", "scope": "Actual Windows controls and lifecycle with a public synthetic presentation fixture."}
+2026-12-03T05:32:03.2640290Z PASS: actual Windows controls
+2026-12-03T05:32:03.2640846Z PASS: installed current recovery module
+2026-12-03T05:32:04.3944378Z PASS: native button enabled and visible
+2026-12-03T05:32:04.4408600Z PASS: one owned recovery modal
+2026-12-03T05:32:04.4409207Z PASS: exact native recovery step
+2026-12-03T05:32:04.4411587Z PASS: one actual native choice list
+2026-12-03T05:32:04.4876634Z PASS: one owned recovery modal
+2026-12-03T05:32:04.4878047Z PASS: exact native recovery step
+2026-12-03T05:32:04.4883076Z PASS: dialog-scoped native action
+2026-12-03T05:32:04.4883571Z PASS: native button enabled and visible
+2026-12-03T05:32:04.4893141Z PASS: native button event handled
+2026-12-03T05:32:04.4970567Z PASS: native button event handled
+2026-12-03T05:32:04.5343436Z PASS: one owned recovery modal
+2026-12-03T05:32:04.5345590Z PASS: exact native recovery step
+2026-12-03T05:32:04.5348378Z PASS: one actual native choice list
+2026-12-03T05:32:04.5813283Z PASS: one owned recovery modal
+2026-12-03T05:32:04.5816562Z PASS: exact native recovery step
+2026-12-03T05:32:04.5819278Z PASS: dialog-scoped native action
+2026-12-03T05:32:04.5822489Z PASS: native button enabled and visible
+2026-12-03T05:32:04.5833529Z PASS: native button event handled
+2026-12-03T05:32:04.6279849Z PASS: one owned recovery modal
+2026-12-03T05:32:04.6281258Z PASS: exact native recovery step
+2026-12-03T05:32:04.6283822Z PASS: one actual native choice list
+2026-12-03T05:32:04.6754570Z PASS: one owned recovery modal
+2026-12-03T05:32:04.6755164Z PASS: exact native recovery step
+2026-12-03T05:32:04.6756895Z PASS: dialog-scoped native action
+2026-12-03T05:32:04.6759177Z PASS: native button enabled and visible
+2026-12-03T05:32:04.6770445Z PASS: native button event handled
+2026-12-03T05:32:04.7221047Z PASS: one owned recovery modal
+2026-12-03T05:32:04.7222383Z PASS: exact native recovery step
+2026-12-03T05:32:04.7223900Z PASS: one actual native choice list
+2026-12-03T05:32:04.7693606Z PASS: one owned recovery modal
+2026-12-03T05:32:04.7694451Z PASS: exact native recovery step
+2026-12-03T05:32:04.7696783Z PASS: dialog-scoped native action
+2026-12-03T05:32:04.7697879Z PASS: native button enabled and visible
+2026-12-03T05:32:04.7707504Z PASS: native button event handled
+2026-12-03T05:32:05.2390978Z PASS: current immutable definition was prepared
+2026-12-03T05:32:05.2583278Z PASS: old source bytes retained independently
+2026-12-03T05:32:05.2583999Z PASS: preparation does not start or complete inference
+2026-12-03T05:32:05.2584573Z PASS: current settings are frozen and Start stays separate
+2026-12-03T05:32:05.3014013Z PASS: native button enabled and visible
+2026-12-03T05:32:05.3480853Z PASS: one owned recovery modal
+2026-12-03T05:32:05.3481644Z PASS: exact native recovery step
+2026-12-03T05:32:05.3946603Z PASS: one owned recovery modal
+2026-12-03T05:32:05.3947200Z PASS: exact native recovery step
+2026-12-03T05:32:05.3949193Z PASS: dialog-scoped native action
+2026-12-03T05:32:05.3950442Z PASS: native button enabled and visible
+2026-12-03T05:32:05.3957826Z PASS: native button event handled
+2026-12-03T05:32:05.3992645Z PASS: native button event handled
+2026-12-03T05:32:05.4418640Z PASS: native Cancel preserved the prepared job
+2026-12-03T05:32:05.4421018Z PASS: native button enabled and visible
+2026-12-03T05:32:05.4493269Z PASS: native button event handled
+2026-12-03T05:32:05.4496942Z PASS: all native recovery steps acknowledged
+2026-12-03T05:32:05.4616541Z {"status": "PASS", "checks": ["actual Windows controls", "installed current recovery module", "native button enabled and visible", "one owned recovery modal", "exact native recovery step", "one actual native choice list", "one owned recovery modal", "exact native recovery step", "dialog-scoped native action", "native button enabled and visible", "native button event handled", "native button event handled", "one owned recovery modal", "exact native recovery step", "one actual native choice list", "one owned recovery modal", "exact native recovery step", "dialog-scoped native action", "native button enabled and visible", "native button event handled", "one owned recovery modal", "exact native recovery step", "one actual native choice list", "one owned recovery modal", "exact native recovery step", "dialog-scoped native action", "native button enabled and visible", "native button event handled", "one owned recovery modal", "exact native recovery step", "one actual native choice list", "one owned recovery modal", "exact native recovery step", "dialog-scoped native action", "native button enabled and visible", "native button event handled", "current immutable definition was prepared", "old source bytes retained independently", "preparation does not start or complete inference", "current settings are frozen and Start stays separate", "native button enabled and visible", "one owned recovery modal", "exact native recovery step", "one owned recovery modal", "exact native recovery step", "dialog-scoped native action", "native button enabled and visible", "native button event handled", "native button event handled", "native Cancel preserved the prepared job", "native button enabled and visible", "native button event handled", "all native recovery steps acknowledged"], "inference": "NOT_RUN", "nvda": "NOT_RUN", "scope": "Actual Windows recovery controls and current preparation over public synthetic data."}
+2026-12-03T05:32:05.5733921Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_translation_v3_smoke.py --output keyboard-results/native-translation-v3.json 2>&1 | Tee-Object 'keyboard-results/native-translation-v3.txt'
+2026-12-03T05:32:05.5735273Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_translation_v3_smoke.py --output keyboard-results/native-translation-v3.json 2>&1 | Tee-Object 'keyboard-results/native-translation-v3.txt'[0m
+2026-12-03T05:32:05.5736053Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T05:32:05.5769206Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T05:32:05.5769569Z env:
+2026-12-03T05:32:05.5769774Z   PYTHONUTF8: 1
+2026-12-03T05:32:05.5769997Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:32:05.5770229Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:32:05.5770474Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:32:05.5770689Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:32:05.5770918Z   DO_NOT_TRACK: 1
+2026-12-03T05:32:05.5771247Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:05.5771691Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:32:05.5772125Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:05.5772524Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:05.5772911Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:05.5773324Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:32:05.5773659Z ##[endgroup]
+2026-12-03T05:32:06.2031168Z Native translation phase: 0
+2026-12-03T05:32:06.2564115Z Native translation phase: 0.5
+2026-12-03T05:32:06.3184844Z Native translation phase: 1
+2026-12-03T05:32:06.4433394Z Native translation phase: 2
+2026-12-03T05:32:06.5062973Z Native translation phase: 3
+2026-12-03T05:32:06.7724982Z Native translation phase: 4
+2026-12-03T05:32:06.8847082Z Native translation modal returned; phase: 5
+2026-12-03T05:32:06.8946233Z {"schema": "carr-native-translation-v3-smoke/1", "status": "PASS", "installed_module": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\providers.py", "native_controls": true, "synthetic_provider_requests": 2, "exact_reviewed_pair": "en->uk", "source_immutable": true, "quotation_authority": false, "derivative_hashes": {"bilingual.txt": "09efa672e7712ea19ea58eaf538d836d047c0ec339c0e5eac6925bf6ef708d3d", "original.txt": "b44b2e3d845324b0316d94bb43e1d968c00f63f1971106211e012cebecab7bf1", "translated.txt": "117baa0a361e452b5ecd7f0324c3747038b202ca53f07111c43d84c851eb2af2", "translation.narration.json": "57d2239b23a1947401b14fec3ad9b7bc84aefc51f18c880994bb52d915f709b0"}, "approval_and_folder_picker": "injected explicit synthetic decisions", "actual_google_api": "NOT_RUN", "actual_credential_vault": "PASS", "explicit_advanced_model": true, "glossary_verified": true, "directional_languages": true, "nvda": "NOT_RUN"}
+2026-12-03T05:32:07.0236527Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T05:32:07.0237011Z with:
+2026-12-03T05:32:07.0237339Z   name: carr-keyboard-5ec490b4bfec6f12d60c503eb69a3d36a85cbe58-1
+2026-12-03T05:32:07.0237727Z   path: carr-library/keyboard-results/
+2026-12-03T05:32:07.0238027Z   if-no-files-found: warn
+2026-12-03T05:32:07.0238274Z   retention-days: 7
+2026-12-03T05:32:07.0238502Z   compression-level: 6
+2026-12-03T05:32:07.0238734Z   overwrite: false
+2026-12-03T05:32:07.0238960Z   include-hidden-files: false
+2026-12-03T05:32:07.0239404Z   archive: true
+2026-12-03T05:32:07.0239617Z env:
+2026-12-03T05:32:07.0239794Z   PYTHONUTF8: 1
+2026-12-03T05:32:07.0239994Z   PYTHONUNBUFFERED: 1
+2026-12-03T05:32:07.0240250Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T05:32:07.0240513Z   HF_HUB_OFFLINE: 1
+2026-12-03T05:32:07.0240730Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T05:32:07.0240973Z   DO_NOT_TRACK: 1
+2026-12-03T05:32:07.0241319Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:07.0241776Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T05:32:07.0242220Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:07.0242623Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:07.0243028Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T05:32:07.0243444Z   CARR_PYTHON: D:\a\_temp\carr-keyboard-python\Scripts\python.exe
+2026-12-03T05:32:07.0243789Z ##[endgroup]
+2026-12-03T05:32:07.2174597Z With the provided path, there will be 19 files uploaded
+2026-12-03T05:32:07.2179785Z Artifact name is valid!
+2026-12-03T05:32:07.2181250Z Root directory input is valid!
+2026-12-03T05:32:07.5732420Z Uploading artifact: carr-keyboard-5ec490b4bfec6f12d60c503eb69a3d36a85cbe58-1.zip
+2026-12-03T05:32:07.5767530Z Beginning upload of artifact content to blob storage
+2026-12-03T05:32:07.6998618Z Uploaded bytes 23342
+2026-12-03T05:32:07.7112491Z Finished uploading artifact content to blob storage!
+2026-12-03T05:32:07.7113881Z SHA256 digest of uploaded artifact is 7a5306ae7075301b89c227b3ece3310cd069118fd296b25e8ca7f34f251d03fb
+2026-12-03T05:32:07.7114607Z Finalizing artifact upload
+2026-12-03T05:32:08.1192235Z Artifact carr-keyboard-5ec490b4bfec6f12d60c503eb69a3d36a85cbe58-1 successfully finalized. Artifact ID 15688839028
+2026-12-03T05:32:08.1193231Z Artifact carr-keyboard-5ec490b4bfec6f12d60c503eb69a3d36a85cbe58-1 has been successfully uploaded! Final size is 23342 bytes. Artifact ID is 15688839028
+2026-12-03T05:32:08.1198724Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47025765748/artifacts/15688839028
+2026-12-03T05:32:08.1503193Z Post job cleanup.
+2026-12-03T05:32:08.3216124Z Post job cleanup.
+2026-12-03T05:32:08.4999385Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T05:32:08.5287118Z git version 2.56.1.windows.1
+2026-12-03T05:32:08.5347868Z Temporarily overriding HOME='D:\a\_temp\ccbabd00-1b84-42c4-b5fd-597c34086a1b' before making global git config changes
+2026-12-03T05:32:08.5348731Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T05:32:08.5359284Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T05:32:08.5665998Z Removing SSH command configuration
+2026-12-03T05:32:08.5676401Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T05:32:08.5996700Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T05:32:09.0843481Z Removing HTTP extra header
+2026-12-03T05:32:09.0853936Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T05:32:09.1202783Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T05:32:09.5968289Z Removing includeIf entries pointing to credentials config files
+2026-12-03T05:32:09.5979446Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T05:32:09.6278426Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T05:32:10.1339794Z Cleaning up orphan processes
