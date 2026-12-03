@@ -217,7 +217,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         caption = (self._caption('Search words or phrase in selected edition: {title}',
                                  title=selected.title or self._caption('Not specified'))
                    if selected is not None else self._caption('Search words or phrase'))
-        self.field_labels['Search words or phrase'].SetLabel(caption)
+        self.field_labels['Search words or phrase'].SetLabelText(caption)
         self.query.SetName(caption)
 
     def set_selected_edition(self, edition):

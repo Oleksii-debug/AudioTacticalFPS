@@ -71,7 +71,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     assert search_selected_edition(panel.frame)
     expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
         title=scoped.selected.title)
-    label.SetLabel.assert_called_once_with(expected)
+    label.SetLabelText.assert_called_once_with(expected)
     panel.query.SetName.assert_called_once_with(expected)
     assert panel._selected_edition == scoped.selected
     panel.query.SetFocus.reset_mock()
@@ -85,11 +85,26 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
 
     expected = search_caption('Search words or phrase', language)
     assert panel.field_labels['Search words or phrase'] is label
-    label.SetLabel.assert_called_with(expected)
+    label.SetLabelText.assert_called_with(expected)
     panel.query.SetName.assert_called_with(expected)
     assert panel._selected_edition is None
     panel.query.ChangeValue.assert_not_called()
     assert panel.query.GetValue() == query
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language):
+    panel = scoped.panel
+    panel.frame.ui_language = language
+    row = replace(scoped.selected, title='AT&T & Джерело {title}')
+    panel.set_selected_edition(row)
+    expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
+        title=row.title)
+    label = panel.field_labels['Search words or phrase']
+    label.SetLabelText.assert_called_once_with(expected)
+    label.SetLabel.assert_not_called()
+    panel.query.SetName.assert_called_once_with(expected)
+    assert panel._selected_edition == row
 
 
 def test_selected_edition_remains_exact_across_next_previous_and_research_scope(scoped):
