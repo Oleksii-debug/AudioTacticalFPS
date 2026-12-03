@@ -9,7 +9,7 @@ quotations remain separate.
 
 1. Select the destination library. A selected local book is optional.
 2. Enter a DOI, `doi:` identifier, or a `https://doi.org/…` resolver URL.
-3. Select Crossref, Europe PMC, and/or Unpaywall. Crossref is the default.
+3. Select Crossref, Europe PMC, Unpaywall, and/or OpenAlex. Crossref is the default.
    Unpaywall requires your own contact email, held only for this dialog/request.
 4. Explicitly allow this online lookup and choose **Look up DOI**. Only the DOI
    and the optional provider contact email are sent. Source text, notes, saved
@@ -64,6 +64,7 @@ ISBN match keeps the same exact-DOI deduplication and source-review boundaries.
 | Crossref | Exact DOI `/works/{doi}` or explicit ISBN `/works?filter=isbn:ISBN&rows=10` | Deposited DOI metadata, including records for books and chapters; its links alone are not proof of open access. |
 | Unpaywall | Exact DOI `/v2/{doi}` with user contact email | Reported OA locations, version and license; only a reported OA PDF can be downloaded. |
 | Europe PMC | Exact DOI index search, core JSON response | Exact matching record and reported full-text locations; partial/ambiguous responses are rejected. |
+| OpenAlex | Keyless exact DOI singleton `/works/https://doi.org/{doi}` | Bounded metadata and copy-specific locations; a merged work with a different main DOI is refused. |
 
 The selected provider must return the same normalized DOI. DOI comparison folds
 ASCII A–Z only and preserves other Unicode distinctions. No best-guess title
@@ -72,8 +73,8 @@ as data, and rendered as text. An OA flag or URL is not a new license grant.
 An accepted manuscript can differ from the publisher's version and pagination.
 Publication page extent is never treated as a verified quotation pinpoint.
 
-This workflow does not add OpenAlex, publisher-specific login, paywall/DRM bypass,
-browser cookies, or automatic library-wide enrichment. These are not implied by a
+This workflow does not add publisher-specific login, paywall/DRM bypass, browser
+cookies, or automatic library-wide enrichment. These are not implied by a
 successful DOI or ISBN lookup. No model weights or commercial API
 calls are needed.
 
@@ -128,8 +129,8 @@ one DOI in exactly one library:
 research-library --data-dir LIBRARY --workspace ID --lookup-doi 10.5555/example --allow-online-doi
 ```
 
-Repeat `--doi-provider crossref`, `--doi-provider europe_pmc`, or
-`--doi-provider unpaywall` to select providers. For Unpaywall, set your own contact
+Repeat `--doi-provider crossref`, `--doi-provider europe_pmc`,
+`--doi-provider unpaywall`, or `--doi-provider openalex` to select providers. For Unpaywall, set your own contact
 email in an environment variable and name it with `--unpaywall-email-env VARIABLE`.
 No email is written to the preview, provenance receipt or application settings.
 `--save-doi-reference` saves the reviewed bibliographic proposal. JSON output
@@ -182,6 +183,20 @@ The exact Crossref ISBN filter and public access contract were checked again on
 2026-12-03 against the linked primary documentation. This lookup sends no API key,
 contact email, library content or follow-up DOI request. It retains the same
 bounded transport, raw-response provenance and reviewed reference authority.
+
+OpenAlex singleton and authentication contracts were checked on 2026-12-03:
+
+- [OpenAlex single-entity requests](https://help.openalex.org/api/get-single-entities/)
+- [OpenAlex authentication and public request limits](https://help.openalex.org/api/authentication/)
+- [OpenAlex work data](https://help.openalex.org/data-reference/works/)
+
+This optional adapter makes only the selected keyless DOI request. It never reads
+an API key, creates an account, starts cursor searches or accesses the separate
+cached-content service. A requested DOI appearing only as an alias does not pass
+the exact main-DOI check. Authors and reconstructed abstracts retain their supplied
+order; malformed, incomplete or oversized responses are refused. Each location
+keeps its own version, license and access statement. Metadata language and page
+extent do not verify the downloaded source language or a quotation pinpoint.
 
 External API availability and deposited metadata quality may change. Automated
 fixtures establish our request/response contracts and failure handling, not live

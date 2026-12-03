@@ -42,6 +42,8 @@ MAIN_COMMANDS = (
     ('research.comparison', 'Research', 'Export source comparison matrix', ''),
     ('research.search_center', 'Research', 'Research Search Center', 'Ctrl+Alt+F'),
     ('academic.open', 'Academic', 'Academic library', 'Ctrl+Shift+B'),
+    # Preserve the historical fallback ID when the visible lookup caption grows.
+    ('menu.b87f2bacb014ce4bf6b70f0a', 'Academic', 'DOI/ISBN lookup and open-access sources', ''),
     ('academic.link_book', 'Academic', 'Add selected book to academic library', ''),
     ('bibliography.review_metadata', 'Bibliography', 'Review reference metadata for selected book', ''),
     ('bibliography.export', 'Bibliography', 'Export library or collection bibliography', ''),
