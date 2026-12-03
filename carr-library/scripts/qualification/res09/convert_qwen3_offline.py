@@ -1,0 +1,330 @@
+"""Run exact stock b6000 Qwen3 Q8 conversion inside a native offline namespace.
+
+The same child first proves the Torch2.2.1/NumPy1.26 ABI on small in-memory
+tensors. Conversion uses only the thirteen pinned official local data files,
+stock safetensors loading, stock Qwen3Model, and stock GGUF quantization/writing.
+"""
+from __future__ import annotations
+
+import argparse
+import errno
+import hashlib
+import importlib.util
+import inspect
+import json
+import logging
+import os
+from pathlib import Path
+import resource
+import runpy
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import time
+
+UPSTREAM = "4762ad7316dcdec20016ab5985fb46a27902204d"
+CONVERTER_BLOB = "2c51b6c42d4c595f779ad22140abd73526af7956"
+INPUT_HELPER_BLOB = "2a6929f83ab29cb2c705c1b93ac4ed92d1b764c7"
+METADATA_SHA256 = "3d4b41b8f96529b40ca2a0abe077ac2353d10be76c18681d33ba5f548cfed1f7"
+ALIAS = "qwen3-4b-instruct-2507-q8_0"
+MAX_PART = 1900000000
+SPLIT_TENSORS_BYTES = 1600000000
+
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def git_blob(raw):
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+
+def load_input_helper():
+    path = Path(__file__).with_name("prepare_qwen3_conversion.py")
+    require(path.is_file() and not path.is_symlink() and git_blob(path.read_bytes()) == INPUT_HELPER_BLOB,
+            "The strict stdlib input auditor changed.")
+    spec = importlib.util.spec_from_file_location("_qwen3_conversion_inputs", path)
+    value = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = value
+    spec.loader.exec_module(value)
+    return value
+
+
+def git(root, *args):
+    return subprocess.check_output(["/usr/bin/git", "--no-replace-objects", "-C", str(root), *args], timeout=30)
+
+
+def source_identity(root, data):
+    root = root.resolve(strict=True)
+    require(git(root, "rev-parse", "HEAD").decode().strip() == UPSTREAM, "Wrong stock converter revision.")
+    require(not git(root, "status", "--porcelain", "--untracked-files=all"), "Changed or unlisted converter source.")
+    rows = git(root, "ls-tree", "-rz", "--full-tree", UPSTREAM).split(b"\0")
+    result = []
+    for row in rows:
+        if not row:
+            continue
+        head, raw_path = row.split(b"\t", 1)
+        mode, kind, oid = head.decode("ascii").split()
+        relative = raw_path.decode("utf-8")
+        path = Path(relative)
+        require(kind == "blob" and mode in ("100644", "100755") and not path.is_absolute()
+                and ".." not in path.parts, "Unexpected upstream source member.")
+        target = root / path
+        data.regular(target)
+        raw = target.read_bytes()
+        require(git_blob(raw) == oid, "A complete stock source member changed.")
+        result.append({"path": relative, "mode": mode, "git_blob": oid,
+                       "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+    require(len(result) == 1358 and len({row["path"] for row in result}) == 1358,
+            "Incomplete stock b6000 source inventory.")
+    require(next(row["git_blob"] for row in result if row["path"] == "convert_hf_to_gguf.py") == CONVERTER_BLOB,
+            "Wrong stock converter program.")
+    return {"commit": UPSTREAM, "files": result}
+
+
+def offline(host_netns):
+    require(sys.platform == "linux" and sys.version_info[:3] == (3, 12, 16)
+            and sys.flags.isolated and sys.dont_write_bytecode, "Use exact isolated Linux CPython3.12.16.")
+    own = os.readlink("/proc/self/ns/net")
+    require(own != host_netns and socket.if_nameindex() == [(1, "lo")],
+            "Conversion must run in a distinct native namespace with loopback only.")
+    result = []
+    for family, address in ((socket.AF_INET, ("198.51.100.1", 9)),
+                            (socket.AF_INET6, ("2001:db8::1", 9, 0, 0))):
+        with socket.socket(family, socket.SOCK_STREAM) as stream:
+            stream.settimeout(1)
+            try:
+                stream.connect(address)
+            except OSError as error:
+                require(error.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH, errno.EADDRNOTAVAIL),
+                        "Native egress denial did not prove the private namespace.")
+                result.append({"family": family.name, "errno": error.errno, "blocked": True})
+            else:
+                raise RuntimeError("Native external network unexpectedly connected.")
+    require(os.environ.get("HF_HUB_OFFLINE") == "1" and os.environ.get("TRANSFORMERS_OFFLINE") == "1"
+            and "NO_LOCAL_GGUF" not in os.environ, "Wrong offline/in-tree framework environment.")
+    return {"host_netns": host_netns, "own_netns": own, "interfaces": socket.if_nameindex(),
+            "native_external_connects": result}
+
+
+def origins(upstream, data):
+    expected = {"torch", "numpy", "transformers", "safetensors", "tokenizers", "sentencepiece",
+                "huggingface_hub", "jinja2", "yaml", "tqdm", "packaging", "regex", "fsspec",
+                "sympy", "networkx", "requests", "certifi", "urllib3", "charset_normalizer", "idna", "filelock"}
+    prefix, gguf_root = Path(sys.prefix).resolve(strict=True), upstream / "gguf-py"
+    result = {}
+    for name, module in sorted(sys.modules.items()):
+        top = name.split(".")[0]
+        if top not in expected and top != "gguf" and not name.startswith("google.protobuf"):
+            continue
+        allowed_root = gguf_root if top == "gguf" else prefix
+        path = getattr(module, "__file__", None)
+        if path:
+            location = Path(path).resolve(strict=True)
+            require(location.is_relative_to(allowed_root), "Source-shadowed conversion import: " + name)
+            result[name] = {"path": str(location), "sha256": data.digest(location)}
+        else:
+            paths = [Path(item).resolve(strict=True) for item in getattr(module, "__path__", ())]
+            require(paths and all(item.is_relative_to(allowed_root) for item in paths),
+                    "Source-shadowed conversion namespace: " + name)
+            result[name] = {"namespace_paths": [str(item) for item in paths]}
+    return result
+
+
+def frameworks(upstream):
+    import numpy as np
+    import torch
+    import transformers
+    require(np.__version__ == "1.26.4" and torch.__version__ == "2.2.1+cpu"
+            and transformers.__version__ == "4.57.6" and torch.version.cuda is None,
+            "Wrong converter framework versions or backend.")
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
+    namespace = runpy.run_path(str(upstream / "convert_hf_to_gguf.py"), run_name="_stock_qwen3_converter")
+    gguf = namespace["gguf"]
+    require(namespace["ModelBase"].from_model_architecture("Qwen3ForCausalLM") is namespace["Qwen3Model"],
+            "The stock converter did not select its Qwen3 implementation.")
+    sample = np.array([[1.25, -2.5], [0.0, 4.0]], dtype=np.float32)
+    actual = torch.from_numpy(sample).to(dtype=torch.bfloat16).to(dtype=torch.float32).numpy()
+    require(np.array_equal(actual, sample), "Torch/NumPy BF16-to-F32 host ABI round-trip failed.")
+    values = np.linspace(-1, 1, 64, dtype=np.float32).reshape(2, 32)
+    packed = gguf.quants.quantize(torch.from_numpy(values).numpy(), gguf.GGMLQuantizationType.Q8_0)
+    unpacked = gguf.quants.dequantize(packed, gguf.GGMLQuantizationType.Q8_0)
+    require(np.allclose(unpacked, values, atol=.01, rtol=0), "Stock Q8 NumPy conversion round-trip failed.")
+    return namespace, {"torch": torch.__version__, "numpy": np.__version__,
+                       "transformers": transformers.__version__, "torch_cuda": torch.version.cuda,
+                       "threads": torch.get_num_threads(), "interop_threads": torch.get_num_interop_threads(),
+                       "tensor_numpy_from_numpy_bf16_float32": "PASS", "stock_q8_round_trip": "PASS"}
+
+
+def model_config(root, metadata, data):
+    config = data.decode((root / "config.json").read_bytes())
+    require(config == metadata["model"]["config"], "Official config bytes/values changed.")
+    require(config["architectures"] == ["Qwen3ForCausalLM"] and config["model_type"] == "qwen3"
+            and not config.get("auto_map"), "Only the fixed stock Qwen3 architecture is admitted.")
+    index = data.decode((root / "model.safetensors.index.json").read_bytes())
+    require(len(index["weight_map"]) == metadata["model"]["safetensors_tensor_count"] == 398
+            and set(index["weight_map"].values()) == set(data.WEIGHTS),
+            "The complete official safetensors map changed.")
+    return config
+
+
+def converted_outputs(output, namespace, metadata, data):
+    import re
+    gguf = namespace["gguf"]
+    paths = sorted(output.iterdir())
+    require(3 <= len(paths) <= 8 and all(path.is_file() for path in paths), "Unexpected Q8 output set.")
+    pattern = re.compile(re.escape(ALIAS) + r"-([0-9]{5})-of-([0-9]{5})\.gguf")
+    all_tensors, rows, total = set(), [], 0
+    for ordinal, path in enumerate(paths, 1):
+        match = pattern.fullmatch(path.name)
+        info = data.regular(path)
+        require(match and int(match[1]) == ordinal and int(match[2]) == len(paths)
+                and 0 < info.st_size <= MAX_PART, "Unsafe or oversized native GGUF shard.")
+        reader = gguf.GGUFReader(path)
+        def field(name):
+            value = reader.get_field(name)
+            require(value is not None, "Missing converted GGUF field: " + name)
+            return value.contents()
+        if ordinal == 1:
+            require(field("general.architecture") == "qwen3"
+                    and field("general.file_type") == int(gguf.LlamaFileType.MOSTLY_Q8_0)
+                    and field("qwen3.block_count") == 36
+                    and field("qwen3.embedding_length") == 2560
+                    and field("qwen3.attention.head_count") == 32
+                    and field("qwen3.attention.head_count_kv") == 8
+                    and field("tokenizer.ggml.model") == "gpt2"
+                    and field("tokenizer.ggml.eos_token_id") == 151645
+                    and field("tokenizer.ggml.add_bos_token") is False
+                    and field("tokenizer.chat_template") == metadata["model"]["tokenizer_config"]["chat_template"],
+                    "Converted native architecture/tokenizer/template differs from official inputs.")
+            vocab = field("tokenizer.ggml.tokens")
+            require(len(vocab) == 151936 and vocab[151644] == "<|im_start|>" and vocab[151645] == "<|im_end|>",
+                    "Converted tokenizer control IDs differ.")
+        else:
+            require(set(reader.fields) == {"GGUF.version", "GGUF.tensor_count", "GGUF.kv_count",
+                    "split.no", "split.count", "split.tensors.count"},
+                    "A later stock split contains unexpected metadata.")
+        require(field("split.no") == ordinal - 1 and field("split.count") == len(paths),
+                "Converted native split identity differs.")
+        tensor_rows = []
+        for tensor in reader.tensors:
+            require(tensor.name not in all_tensors, "Duplicate converted tensor across shards.")
+            all_tensors.add(tensor.name)
+            require(tensor.tensor_type in (gguf.GGMLQuantizationType.Q8_0, gguf.GGMLQuantizationType.F32),
+                    "The direct stock Q8 conversion introduced another tensor type.")
+            tensor_rows.append({"name": tensor.name, "type": tensor.tensor_type.name,
+                                "shape": [int(value) for value in tensor.shape], "bytes": int(tensor.n_bytes)})
+        rows.append({"file": path.name, "bytes": info.st_size, "sha256": data.digest(path),
+                     "split_index": ordinal - 1, "split_count": len(paths),
+                     "declared_total_tensors": field("split.tensors.count"), "tensors": tensor_rows})
+        total += info.st_size
+        del reader
+    require(4_000_000_000 < total < 6 * 1024**3
+            and all(row["declared_total_tensors"] == len(all_tensors) for row in rows),
+            "Incomplete converted tensor count or unreasonable Q8 geometry.")
+    return {"files": rows, "bytes": total, "tensor_count": len(all_tensors),
+            "model_entry": rows[0]["file"], "upstream_input_tensor_count": 398,
+            "native_load": "NOT_RUN", "quality": "NOT_REVIEWED"}
+
+
+def convert(args, namespace, metadata, assets, data):
+    import torch
+    from transformers import AutoTokenizer
+    require(args.inputs and args.output and not args.output.exists(), "Conversion needs fixed inputs and a NEW output.")
+    args.inputs = args.inputs.resolve(strict=True)
+    before = data.verify_model(args.inputs, assets)
+    config = model_config(args.inputs, metadata, data)
+    require(shutil.disk_usage(args.output.parent).free >= 7 * 1024**3,
+            "Insufficient measured free space for bounded Q8 output and reserve.")
+    args.output.mkdir()
+    original_tokenizer = AutoTokenizer.__dict__["from_pretrained"]
+    delegate = AutoTokenizer.from_pretrained
+    original_load = torch.load
+    calls = []
+    def tokenizer(cls, path, *positional, **kwargs):
+        require(not positional and Path(path).resolve(strict=True) == args.inputs
+                and not kwargs.get("trust_remote_code"), "Unexpected stock tokenizer request.")
+        kwargs["trust_remote_code"] = False
+        kwargs["local_files_only"] = True
+        calls.append({"path": str(args.inputs), "trust_remote_code": False, "local_files_only": True})
+        return delegate(path, **kwargs)
+    def no_pickle(*_args, **_kwargs):
+        raise RuntimeError("Pickled weights are forbidden on this official safetensors route.")
+    try:
+        AutoTokenizer.from_pretrained = classmethod(tokenizer)
+        torch.load = no_pickle
+        with torch.inference_mode():
+            model = namespace["Qwen3Model"](
+                args.inputs, namespace["gguf"].LlamaFileType.MOSTLY_Q8_0, args.output / (ALIAS + ".gguf"),
+                eager=False, use_temp_file=False, hparams=config, model_name="Qwen3-4B-Instruct-2507",
+                split_max_size=SPLIT_TENSORS_BYTES, remote_hf_model_id=None)
+            require(model.is_safetensors and model.lazy and model.remote_hf_model_id is None
+                    and set(model.part_names) == set(data.WEIGHTS), "Stock converter left the local safetensors route.")
+            model.write()
+    finally:
+        AutoTokenizer.from_pretrained = original_tokenizer
+        torch.load = original_load
+    require(AutoTokenizer.__dict__["from_pretrained"] is original_tokenizer and torch.load is original_load,
+            "Conversion hooks were not restored.")
+    require(len(calls) == 1, "Unexpected stock tokenizer call count.")
+    result = converted_outputs(args.output, namespace, metadata, data)
+    after = data.verify_model(args.inputs, assets)
+    require(after == before, "Official source data changed during conversion.")
+    result.update(official_inputs_before=before, official_inputs_after=after, tokenizer_calls=calls,
+                  hook_restoration=True, stock_method="Qwen3Model.write", lazy=True,
+                  output_type="Q8_0", pickle_loads="FORBIDDEN", split_tensor_bytes=SPLIT_TENSORS_BYTES)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("preflight", "convert"))
+    parser.add_argument("--upstream", type=Path, required=True)
+    parser.add_argument("--metadata", type=Path, required=True)
+    parser.add_argument("--wheels", type=Path, required=True)
+    parser.add_argument("--host-netns", required=True)
+    parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    require(not args.receipt.exists(), "Conversion receipt must be new.")
+    data = load_input_helper()
+    report = {"schema": "resonance-qwen3-stock-conversion/1", "status": "FAIL", "mode": args.mode,
+              "model": ALIAS, "metadata_sha256": METADATA_SHA256, "native": "NOT_RUN",
+              "quality": "NOT_REVIEWED", "owner_delivery": "NOT_RUN"}
+    started = time.monotonic()
+    try:
+        report["network"] = offline(args.host_netns)
+        args.upstream = args.upstream.resolve(strict=True)
+        report["source_before"] = source_identity(args.upstream, data)
+        metadata, assets, wheels, _ = data.records(args.metadata, METADATA_SHA256)
+        args.metadata_sha256 = METADATA_SHA256
+        report["installed_before"] = data.audit(args, wheels)
+        namespace, report["framework_preflight"] = frameworks(args.upstream)
+        report["loaded_origins_before"] = origins(args.upstream, data)
+        if args.mode == "convert":
+            report["conversion"] = convert(args, namespace, metadata, assets, data)
+        else:
+            require(args.inputs is None and args.output is None, "Preflight never acquires or opens model weights.")
+        report["loaded_origins_after"] = origins(args.upstream, data)
+        report["installed_after"] = data.audit(args, wheels)
+        report["source_after"] = source_identity(args.upstream, data)
+        require(report["installed_before"] == report["installed_after"]
+                and report["source_before"] == report["source_after"], "Conversion source/runtime changed.")
+        report["status"] = "PASS_STOCK_CONVERSION" if args.mode == "convert" else "PASS_ABI_AND_OFFLINE_SOURCE_PREFLIGHT"
+    except BaseException as error:
+        report["error"] = type(error).__name__ + ": " + str(error)
+        raise
+    finally:
+        report["elapsed_seconds"] = time.monotonic() - started
+        report["peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        data.write_json(args.receipt, report)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    main()
