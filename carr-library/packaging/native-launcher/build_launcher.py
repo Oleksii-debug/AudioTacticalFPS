@@ -1,10 +1,13 @@
-"""Build a private unsigned x64 launch entry using a hash-pinned Zig archive.
+"""Build a private x64 launch entry using a hash-pinned Zig archive.
 
-No download, signing, bundle mutation or artifact publication occurs here.
+Signing is optional and requires an explicit existing publisher profile on
+Windows. It finishes before bundle sealing. No download, bundle mutation or
+artifact publication occurs here.
 The output directory must be outside all Git worktrees.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -54,17 +57,77 @@ def verified_compiler(executable, archive, source):
             "archive_bytes": expected["bytes"], "binary_sha256": expected_binary, "primary_url": expected["url"]}
 
 
+def signing_support():
+    path = Path(__file__).resolve().parent.parent / "windows_installer/authenticode.py"
+    spec = importlib.util.spec_from_file_location("resonance_launcher_authenticode", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def publish_evidence(output, report, signing_profile=None):
+    """Write only a receipt for the final independently verified launcher bytes."""
+    output = Path(output)
+    path = output / "build-evidence.json"
+    if signing_profile is None:
+        path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        return report
+    support = signing_support()
+    profile = support.load_profile(signing_profile)
+    executable = output / "ResearchLibrary.exe"
+    unsigned = inspect_pe(executable)
+    if (type(report) is not dict or set(report) !=
+            {"schema", "toolchain", "source_sha256", "target", "pe", "release_status"}
+            or type(report["schema"]) is not int or report["schema"] != 1
+            or report["release_status"] != "unsigned-private-candidate"
+            or report["pe"] != unsigned
+            or type(report["source_sha256"]) is not dict
+            or type(report["toolchain"]) is not dict
+            or report["target"] not in ("x86_64-windows-gnu", "Windows x64 / MSVC")):
+        raise ValueError("Signing requires this exact fresh unsigned launcher build receipt")
+    signature = support.sign_file(executable, profile, expected_sha256=unsigned["sha256"])
+    with support.verified_signature(executable, profile) as actual:
+        pe = inspect_pe(executable, allow_certificate_table=True)
+        if (actual != signature or not pe["certificate_table_present"]
+                or actual["sha256"] != pe["sha256"] or actual["bytes"] != pe["bytes"]):
+            raise ValueError("The signed launcher changed after native verification")
+        result = dict(report, schema=2, release_status="authenticode-verified-candidate",
+            unsigned_pe=unsigned, pe=pe, authenticode=dict(schema=1,
+                profile=support.public_profile(profile), launcher=actual))
+        path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zig", type=Path, required=True)
-    parser.add_argument("--toolchain-archive", type=Path, required=True)
+    parser.add_argument("--zig", type=Path)
+    parser.add_argument("--toolchain-archive", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--build-probe", action="store_true", help="Build the synthetic Windows child only for private CI testing")
+    parser.add_argument("--signing-profile", type=Path,
+                        help="Explicit existing Windows publisher profile; sign before sealing")
+    parser.add_argument("--finalize-signing", action="store_true",
+                        help="Sign the fresh unsigned MSVC receipt emitted by build_msvc.ps1")
     args = parser.parse_args()
+    if args.signing_profile is not None and os.name != "nt":
+        raise RuntimeError("Publisher signing requires native Windows")
+    if args.finalize_signing:
+        if args.signing_profile is None or args.zig is not None or args.toolchain_archive is not None or args.build_probe:
+            parser.error("MSVC signing needs only its fresh output directory and explicit signing profile.")
+    elif args.zig is None or args.toolchain_archive is None:
+        parser.error("Supply the pinned Zig executable and archive for a new build.")
     source = Path(__file__).resolve().parent
     output = args.output_dir.resolve()
     if any((parent / ".git").exists() for parent in (output, *output.parents)):
         raise ValueError("Private native binaries must be built outside Git worktrees")
+    if args.finalize_signing:
+        support = signing_support()
+        raw = support.maintenance.read(output / "build-evidence.json", 1024 * 1024)
+        report = json.loads(raw, object_pairs_hook=support.maintenance.unique)
+        if type(report) is not dict or report.get("target") != "Windows x64 / MSVC":
+            raise ValueError("MSVC finalization requires its fresh original build receipt")
+        print(json.dumps(publish_evidence(output, report, args.signing_profile), indent=2))
+        return
     output.mkdir(parents=True, exist_ok=True)
     executable = output / "ResearchLibrary.exe"
     if executable.exists():
@@ -86,13 +149,14 @@ def main():
                     "-o", str(executable)], cwd=source, env=env, check=True, timeout=300)
     report = {"schema": 1, "toolchain": toolchain,
               "source_sha256": {name: digest(source / name) for name in
-                                ("launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest", "toolchain.lock.json")},
+                                ("launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest", "toolchain.lock.json",
+                                 "build_launcher.py", "probe_pe.py")},
               "target": "x86_64-windows-gnu", "pe": inspect_pe(executable),
               "release_status": "unsigned-private-candidate"}
     if args.build_probe:
         subprocess.run([str(zig), *flags, "-Wno-unused-function", "windows_child_probe.c", "-lkernel32", "-lshell32", "-o",
                         str(output / "windows_child_probe.exe")], cwd=source, env=env, check=True, timeout=300)
-    (output / "build-evidence.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report = publish_evidence(output, report, args.signing_profile)
     print(json.dumps(report, indent=2))
 
 
