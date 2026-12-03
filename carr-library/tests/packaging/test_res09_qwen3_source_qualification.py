@@ -185,7 +185,7 @@ class Qwen3ControllerContracts(unittest.TestCase):
         process = SimpleNamespace(pid=123, poll=lambda: None)
         with TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            marker = b'HTTP server is listening, hostname: 127.0.0.1, port: 18091,'
+            marker = b'HTTP server is listening, hostname: 127.0.0.1, port: 18093,'
             (root / 'server.stdout.log').write_bytes(b'')
             (root / 'server.stderr.log').write_bytes(marker[:-3])
             self.assertFalse(subject.owns_bound_log(root))
@@ -214,7 +214,7 @@ class Qwen3ControllerContracts(unittest.TestCase):
         self.assertEqual(argv[argv.index('--model') + 1],
                          str(Path('/public-inputs') / 'models' / models.MODEL_NAME))
         self.assertEqual(argv[argv.index('--alias') + 1], models.FAMILY)
-        self.assertEqual(argv[argv.index('--port') + 1], '18091')
+        self.assertEqual(argv[argv.index('--port') + 1], '18093')
         self.assertEqual(argv[argv.index('--override-tensor') + 1], '.*=CPU')
         self.assertEqual(argv[argv.index('--n-gpu-layers') + 1], '0')
         child = subject.command(subject.source_client_python(), PRODUCT, 'res09_qwen3_runtime_probe.py')

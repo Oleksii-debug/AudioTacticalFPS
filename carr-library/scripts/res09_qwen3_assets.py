@@ -16,8 +16,8 @@ import shutil
 import stat
 
 FAMILY = 'qwen3-8b-q6_k-nonthinking'
-ORIGIN = 'http://127.0.0.1:18091'
-HOST, PORT = '127.0.0.1', 18091
+ORIGIN = 'http://127.0.0.1:18093'
+HOST, PORT = '127.0.0.1', 18093
 LOCK_SHA256 = 'cbb717f46fa09ce297753e9c60edfd8dd3fa2be025d077a84b7ab59760256f3a'
 MODEL_NAME = 'Qwen3-8B-Q6_K.gguf'
 MAX_SMALL = 128 * 1024
