@@ -1,0 +1,122 @@
+{
+  "schema": "resonance-dordiai-closed-windows-spelling-review/1",
+  "status": "SOURCE_RECONSTRUCTION_REVIEW_ONLY",
+  "base": {
+    "commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+    "tree": "2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "original_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+      "candidate_blob": "c8476256ff6b2ab038ef53a4cff200acafc7f614",
+      "unique_forward_and_inverse_matches": 6,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "original_blob": "be1d91cfd7cd897403d6f431d2009e96cfd87b3e",
+      "candidate_blob": "a553ed74f3b29c1e485f0a3e6f42b90d306931f4",
+      "unique_forward_and_inverse_matches": 4,
+      "append_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "donor": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "5448c53f614e914f9fdc823474e485779d8d7713",
+    "path": "carr-library/src/carr_library/audio/dordiai_process.py",
+    "blob": "e496f90cb1d52c138e9516a633245a82de7faba1",
+    "statement_identity": true,
+    "normalization": "Only function-name change and comments/blank lines excluded; all executable statements identical."
+  },
+  "scope": [
+    "Only normal already admitted local DOS paths and those exact paths prefixed with \\\\?\\ are equivalent on Windows.",
+    "Each native argument remains an element of the finite eight-command allowlist; only the exact normal/extended admitted cwd is allowed.",
+    "Forced native executable, existing file hashes, explicit manifest requirement, environment, pipes, flags, one-child limit and owned process cleanup remain unchanged.",
+    "POSIX retains exactly one original command/cwd spelling.",
+    "No output content or previously successful route changes; adapter/cache identifier unchanged.",
+    "No owner implementation, draft metadata, payload, voice catalogue, model or private diagnostic content is included."
+  ],
+  "qualification": {
+    "original_complete_native_child_cases": 36,
+    "additional_cases": 13,
+    "expected_complete_module_cases": 49,
+    "case_scopes": {
+      "portable_actual_launch_guard_simulation_positive": 4,
+      "portable_binding_negative": 8,
+      "actual_platform_process": 1
+    },
+    "positive_windows_shapes": [
+      "All normal",
+      "All extended",
+      "Only executable extended",
+      "Config/profiles/cwd extended"
+    ],
+    "negative_shapes": [
+      "Arbitrary device path",
+      "Extended UNC",
+      "Drive-relative extended path",
+      "Different executable",
+      "Different config",
+      "Parent-traversal config",
+      "Different profile directory",
+      "Different cwd"
+    ],
+    "native_windows": "NOT_RUN",
+    "compilation": "NOT_RUN",
+    "pytest": "NOT_RUN; executor unavailable",
+    "actual_engine": "NOT_RUN"
+  },
+  "boundaries": [
+    "Earlier separate native renderer-route failure remains preserved and cause unknown.",
+    "This corrects compatibility with a separately reviewed newer worker; it does not replace or relabel any supplied older input.",
+    "The Windows-shaped audit-call regression is a portable policy test, not a Windows process result.",
+    "The extended-path owned-process regression uses actual process launch on Windows and requires refusal on other platforms."
+  ],
+  "source_transformations": [
+    {
+      "before": "\ndef run(worker, document, arguments):\n",
+      "after": "\ndef _spellings(path):\n    value = str(path)\n    # The reviewed Windows worker uses extended local DOS paths. Admit only\n    # this exact alternate spelling of a path already checked by _decode().\n    # Never normalize arbitrary device, UNC, relative or parent-traversal paths.\n    if os.name == 'nt' and re.fullmatch(r'[A-Za-z]:\\\\.*', value):\n        return (value, '\\\\\\\\?\\\\' + value)\n    return (value,)\n\n\ndef run(worker, document, arguments):\n"
+    },
+    {
+      "before": "    expected_cwd = document['cwd']\n    original_popen = subprocess.Popen\n",
+      "after": "    expected_cwd = document['cwd']\n    commands = [[binary, 'serve-pipe', '--config', config, '--profiles', profiles]\n                for binary in _spellings(expected[0])\n                for config in _spellings(expected[3])\n                for profiles in _spellings(expected[5])]\n    working_directories = _spellings(expected_cwd)\n    original_popen = subprocess.Popen\n"
+    },
+    {
+      "before": "                and ((type(argv) is str and argv == subprocess.list2cmdline(expected))\n",
+      "after": "                and ((type(argv) is str and any(argv == subprocess.list2cmdline(command)\n                                               for command in commands))\n"
+    },
+    {
+      "before": "                and cwd is not None and os.fspath(cwd) == expected_cwd\n",
+      "after": "                and cwd is not None and os.fspath(cwd) in working_directories\n"
+    },
+    {
+      "before": "                or type(argv) is not list or argv != expected\n",
+      "after": "                or type(argv) is not list or argv not in commands\n"
+    },
+    {
+      "before": "                or options['cwd'] is None or os.fspath(options['cwd']) != expected_cwd\n",
+      "after": "                or options['cwd'] is None or os.fspath(options['cwd']) not in working_directories\n"
+    }
+  ],
+  "test_transformations": [
+    {
+      "before": "bridge, subprocess and owned-family cleanup all run without process mocks.\n",
+      "after": "bridge, subprocess and owned-family cleanup all run without process mocks.\nThe Windows spelling cases also exercise the actual launch gate with a public\nsimulated Windows audit call; they do not claim a native Windows process run.\n"
+    },
+    {
+      "before": "import shutil\nimport sys\n",
+      "after": "import shutil\nimport subprocess\nimport sys\n"
+    },
+    {
+      "before": "import time\n\nimport pytest\n",
+      "after": "import time\nfrom types import SimpleNamespace\n\nimport pytest\n"
+    },
+    {
+      "before": "    if attempt=='wrong-executable':argv[0]=sys.executable\n",
+      "after": "    if attempt=='extended-paths':\n        argv=[('\\\\\\\\?\\\\'+value) if index in {0,3,5} else value\n              for index,value in enumerate(argv)]\n        options['cwd']='\\\\\\\\?\\\\'+str(model)\n    elif attempt=='wrong-executable':argv[0]=sys.executable\n"
+    }
+  ],
+  "test_append": "\n\ndef test_extended_native_paths_keep_exact_identity_and_owned_cleanup(\n        installed, tmp_path, monkeypatch):\n    provider, record, denial, _ = native_installation(\n        installed, tmp_path, monkeypatch, attempt='extended-paths')\n    target = tmp_path / 'extended.wav'\n    if os.name == 'nt':\n        assert provider.synthesize('Public synthetic text.', target, voice=VOICE,\n                                   language='ru') == target\n        assert target.is_file() and not denial.exists()\n        no_live_child(record)\n    else:\n        # Extended Windows spelling is not an alias on another operating system.\n        with pytest.raises(EngineUnavailable):\n            provider.synthesize('Public synthetic text.', target, voice=VOICE, language='ru')\n        assert json.loads(denial.read_text(encoding='utf-8'))['type'] == 'PermissionError'\n        assert not record.exists() and not target.exists()\n\n\ndef _windows_native_call(monkeypatch, tmp_path, *, slots=(), extended_cwd=False, change=None):\n    from carr_library.audio import dordiai_worker as native\n\n    root = r'C:\\Public fixture\\моделі'\n    executable = root + r'\\native-demo\\voice-child.exe'\n    config = root + r'\\native-demo\\settings.json'\n    profiles = root + r'\\voices\\fixture-profiles'\n    cwd = root + r'\\native-demo'\n    document = {\n        'protocol': PROTOCOL,\n        'executable': {'path': executable, 'sha256': 'a' * 64, 'bytes': 17},\n        'config': {'path': config, 'sha256': 'b' * 64, 'bytes': 23},\n        'profiles': profiles, 'cwd': cwd,\n    }\n    command = [executable, 'serve-pipe', '--config', config, '--profiles', profiles]\n    for slot in slots:\n        command[slot] = '\\\\\\\\?\\\\' + command[slot]\n    selected_cwd = '\\\\\\\\?\\\\' + cwd if extended_cwd else cwd\n    if change is not None:\n        field, value = change\n        if field == 'cwd':\n            selected_cwd = value\n        else:\n            command[{'executable': 0, 'config': 3, 'profiles': 5}[field]] = value\n    environment = {'PUBLIC_NATIVE_FIXTURE': '1'}\n    hooks, entered, checked = [], [], []\n    returned_process = object()\n\n    def original_popen(argv, **options):\n        # CPython's real Windows subprocess audit receives a quoted command\n        # string and the explicitly forced executable. Exercise both guards.\n        for hook in hooks:\n            hook('subprocess.Popen', (options['executable'], subprocess.list2cmdline(argv),\n                                      options['cwd'], options['env']))\n        entered.append((list(argv), dict(options)))\n        return returned_process\n\n    process_api = SimpleNamespace(\n        Popen=original_popen, PIPE=subprocess.PIPE, DEVNULL=subprocess.DEVNULL,\n        CREATE_NO_WINDOW=0x08000000, BELOW_NORMAL_PRIORITY_CLASS=0x00004000,\n        list2cmdline=subprocess.list2cmdline)\n    monkeypatch.setattr(native, 'os', SimpleNamespace(\n        name='nt', environ=environment, fspath=os.fspath))\n    monkeypatch.setattr(native, 'sys', SimpleNamespace(\n        addaudithook=hooks.append, path=[], argv=[]))\n    monkeypatch.setattr(native, 'subprocess', process_api)\n    monkeypatch.setattr(native, '_verified', lambda record: checked.append(('verified', record)))\n    monkeypatch.setattr(native, '_path', lambda value, *, directory=False:\n                        checked.append(('path', value, directory)))\n    worker = tmp_path / 'public-worker.py'\n\n    def entry(path, *, run_name):\n        assert path == str(worker) and run_name == '__main__'\n        process = native.subprocess.Popen(\n            command, cwd=selected_cwd, stdin=process_api.PIPE, stdout=process_api.PIPE,\n            stderr=process_api.DEVNULL,\n            creationflags=process_api.CREATE_NO_WINDOW | process_api.BELOW_NORMAL_PRIORITY_CLASS)\n        assert process is returned_process\n\n    monkeypatch.setattr(native, 'runpy', SimpleNamespace(run_path=entry))\n    return (lambda: native.run(worker, document, ['public-argument']),\n            entered, checked, document, environment)\n\n\n@pytest.mark.parametrize('slots,extended_cwd', [\n    ((), False), ((0, 3, 5), True), ((0,), False), ((3, 5), True),\n])\ndef test_windows_native_gate_accepts_only_the_same_admitted_path_spellings(\n        monkeypatch, tmp_path, slots, extended_cwd):\n    invoke, entered, checked, document, environment = _windows_native_call(\n        monkeypatch, tmp_path, slots=slots, extended_cwd=extended_cwd)\n    invoke()\n    assert len(entered) == 1\n    _, options = entered[0]\n    assert options['executable'] == document['executable']['path']\n    assert options['env'] == environment and options['env'] is not environment\n    assert checked == [\n        ('verified', document['executable']), ('verified', document['config']),\n        ('path', document['profiles'], True), ('path', document['cwd'], True)]\n\n\n@pytest.mark.parametrize('field,value', [\n    ('executable', r'\\\\.\\C:\\Public fixture\\моделі\\native-demo\\voice-child.exe'),\n    ('executable', r'\\\\?\\UNC\\server\\share\\voice-child.exe'),\n    ('executable', r'\\\\?\\C:relative\\voice-child.exe'),\n    ('executable', r'\\\\?\\C:\\Public fixture\\моделі\\native-demo\\changed.exe'),\n    ('config', r'\\\\?\\C:\\Public fixture\\моделі\\native-demo\\changed.json'),\n    ('config', r'\\\\?\\C:\\Public fixture\\моделі\\native-demo\\child\\..\\settings.json'),\n    ('profiles', r'\\\\?\\C:\\Public fixture\\моделі\\voices\\changed-profiles'),\n    ('cwd', r'\\\\?\\C:\\Public fixture\\моделі\\changed-directory'),\n])\ndef test_windows_native_alias_cannot_change_an_admitted_child_binding(\n        monkeypatch, tmp_path, field, value):\n    invoke, entered, checked, _, _ = _windows_native_call(\n        monkeypatch, tmp_path, slots=(0, 3, 5), extended_cwd=True, change=(field, value))\n    with pytest.raises(PermissionError, match='undeclared native child'):\n        invoke()\n    assert not entered and not checked\n"
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "resonance-owned-native-current-observer-independent-review-v1",
+  "reviewer": "release_state",
+  "packet_blob": "fc905e61e5fbf164527d45cdb44a69f445d714f7",
+  "application_commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+  "application_tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705",
+  "source_reconstruction": {
+    "helper": {
+      "base_blob": "b2397145db63d88d090a46b78aef9432f6033928",
+      "reported_candidate_git_identity": "93009067a11fbc3aeea023cd96f5ba3c49ef4a29",
+      "independent_sha256": "f613dbcb14b4078f183a72c027797a784e5dd1fcb02a63836318f5ba2fa4a273",
+      "utf8_bytes": 36566,
+      "unique_transforms": 10,
+      "inverse_exact": true
+    },
+    "tests": {
+      "base_blob": "f8725c14fc3290ef1716879c4be32792f1d999a2",
+      "reported_candidate_git_identity": "f7b16d1c257c1e1801d1f21b99c4bfb81fc23050",
+      "independent_sha256": "5d55d6445ab32f4909943a8293331c16423e8f90a5465f73a940a6cd9ca012ab",
+      "utf8_bytes": 21712,
+      "unique_transforms": 1,
+      "inverse_exact": true
+    },
+    "workflow": {
+      "base_blob": "7275f6ba35c6a8ec441f5f04652d80b0c4128a4a",
+      "reported_candidate_git_identity": "9432a79176a14c4bb728f38caf41838787b9d55a",
+      "independent_sha256": "88752b337c7960986892e536b5d84a27205165a775e53493635c2b0dd901f636",
+      "utf8_bytes": 10305,
+      "unique_transforms": 2,
+      "inverse_exact": true
+    }
+  },
+  "verdict": "No concrete source/API or lifecycle blocker found in this bounded adaptation.",
+  "findings": [
+    "The exact79a7 production _stream has one audio.writeframesraw(pcm) checkpoint after route validation, strict base64 decoding, nonempty/even-byte validation and cumulative PCM-budget enforcement.",
+    "The trace selects the installed function's code object and exact line, asserts the same calling thread and active trace, and reads the already validated row/request/bytes without replacing the write or altering PCM.",
+    "The observer is installed only after installed-source identity admission. Successful cases still require a new observed chunk and real output geometry; foreign-thread or other-code execution cannot satisfy the counter.",
+    "The independent renderer/profile/speaker predicate retains the conditions of the old public _dordiai_renderer; its RuntimeError classification retains refusal rather than accepting a different route.",
+    "The start wrapper is recorded before trace installation. If installation fails, cleanup still restores it. Trace restoration is nested in finally so it cannot bypass restoring the start wrapper and stopping all tracked owned families.",
+    "A failure in finally propagates to a nonzero native step; the unchanged summary requires a successful native-step exit, so an earlier saved PASS cannot become a final successful result after cleanup failure.",
+    "Only two workflow source literals change. Original owner input admission, firewall, workloads, process budgets and disclosure/cleanup remain outside the altered regions."
+  ],
+  "boundaries": {
+    "compile": "NOT_RUN",
+    "complete_27_stdlib_contracts": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "private_asset_acquisition": "NONE",
+    "owner_repository_mutation": "NONE",
+    "dispatch": "NONE",
+    "model_or_audio_publication": "NONE"
+  }
+}

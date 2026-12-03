@@ -1,0 +1,141 @@
+{
+  "schema": "resonance-owned-native-current-caller-adaptation/1",
+  "status": "REVIEW_CANDIDATE_NOT_PUBLISHED_NOT_RUN",
+  "scope": "Only qualification source/workflow transformations; no owner payload or private input metadata.",
+  "base_repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+  "base_commit": "0134a532d5d78ccb16a9012ca8abfef966f6a5b7",
+  "application": {
+    "commit": "79a7a49197f9400184aceb567b2a54c003c2b473",
+    "tree": "3a1c10c95125a78848c3ceaa72d5bf8d8bc95705"
+  },
+  "files": [
+    {
+      "path": "dordiai-voices/tools/research/resonance_adapter_qualification.py",
+      "before_blob": "b2397145db63d88d090a46b78aef9432f6033928",
+      "after_git_identity": {
+        "sha": "93009067a11fbc3aeea023cd96f5ba3c49ef4a29",
+        "bytes": 36566
+      },
+      "transformations": [
+        {
+          "before": "import importlib.util\n",
+          "after": "import importlib.util\nimport inspect\n"
+        },
+        {
+          "before": "import tempfile\n",
+          "after": "import tempfile\nimport threading\n"
+        },
+        {
+          "before": "SOURCE = \"5448c53f614e914f9fdc823474e485779d8d7713\"",
+          "after": "SOURCE = \"79a7a49197f9400184aceb567b2a54c003c2b473\""
+        },
+        {
+          "before": "    \"dordiai-voices changed the selected renderer or fell back to another route.\": \"RENDERER_ROUTE\",\n",
+          "after": "    \"dordiai-voices changed the selected renderer or fell back to another route.\": \"RENDERER_ROUTE\",\n    \"The selected native voice route did not produce this audio; fallback output was not accepted.\": \"RENDERER_ROUTE\",\n"
+        },
+        {
+          "before": "                manual_nvda=\"NOT_RUN\", physical_audio=\"NOT_RUN\", pronunciation=\"NOT_RUN\",\n",
+          "after": "                pcm_observer=\"verified-installed-prewrite-trace/1\",\n                manual_nvda=\"NOT_RUN\", physical_audio=\"NOT_RUN\", pronunciation=\"NOT_RUN\",\n"
+        },
+        {
+          "before": "        for name in (\"kx47Runtime/python/python.exe\", \"kx47Runtime/nvda_worker.py\",\n                     \"kx47Runtime/models/voices/catalog.json\"):\n            require(name in files)\n",
+          "after": "        for name in (\"kx47Runtime/python/python.exe\", \"kx47Runtime/nvda_worker.py\",\n                     \"kx47Runtime/models/voices/catalog.json\",\n                     \"kx47Runtime/models/PocketTTS/ru/pocket-ru.exe\",\n                     \"kx47Runtime/models/PocketTTS/ru/config.yaml\"):\n            require(name in files)\n"
+        },
+        {
+          "before": "                catalog=\"kx47Runtime/models/voices/catalog.json\"))\n",
+          "after": "                catalog=\"kx47Runtime/models/voices/catalog.json\",\n                native_russian_process=dict(protocol=\"pockettts-serve-pipe/1\",\n                    executable=\"kx47Runtime/models/PocketTTS/ru/pocket-ru.exe\",\n                    config=\"kx47Runtime/models/PocketTTS/ru/config.yaml\",\n                    profiles=\"kx47Runtime/models/voices/native_profiles\")))\n"
+        },
+        {
+          "before": "\ndef qualify(owner, product, work):\n",
+          "after": "\ndef selected_renderer(row, request):\n    \"\"\"Retain the original qualification's independent route/profile predicate.\"\"\"\n    if request.get(\"mode\") != \"reference\":\n        return\n    profile, language = request[\"profile\"], request[\"language\"]\n    if row.get(\"profile\") != profile:\n        raise RuntimeError(\"dordiai-voices returned an unbound or different voice profile.\")\n    if request.get(\"wideLocale\"):\n        expected = {\"wide:\" + language}\n    elif request.get(\"nativeLocale\"):\n        expected = {\"native-locale:\" + language, \"classmate-locale:\" + language}\n    elif request.get(\"nativeProfile\"):\n        expected = {\"profile\"}\n    else:\n        expected = {\"baseline\"}\n    renderer = row.get(\"engine\")\n    if type(renderer) is not str or renderer not in expected:\n        raise RuntimeError(\"dordiai-voices changed the selected renderer or fell back to another route.\")\n    if (request.get(\"wideLocale\") or request.get(\"nativeLocale\")) and row.get(\"speaker\") != profile:\n        raise RuntimeError(\"dordiai-voices returned a different or unbound speaker profile.\")\n\n\ndef install_pcm_observer(stream, observe):\n    \"\"\"Observe one verified installed code object at its validated pre-write line.\"\"\"\n    previous = sys.gettrace()\n    require(previous is None, \"The qualification requires its own calling-thread observer.\")\n    owner_thread = threading.get_ident()\n    lines, first = inspect.getsourcelines(stream)\n    checkpoints = [first + offset for offset, line in enumerate(lines)\n                   if line.strip() == \"audio.writeframesraw(pcm)\"]\n    require(len(checkpoints) == 1, \"The installed validated PCM checkpoint changed.\")\n    code, checkpoint = stream.__code__, checkpoints[0]\n\n    def trace(frame, event, argument):\n        if frame.f_code is not code:\n            return None\n        if event == \"line\" and frame.f_lineno == checkpoint:\n            require(threading.get_ident() == owner_thread and sys.gettrace() is trace,\n                    \"The installed PCM observer left its calling thread.\")\n            local = frame.f_locals\n            observe(local[\"row\"], local[\"request\"], local[\"pcm\"])\n        return trace\n\n    def restore():\n        require(threading.get_ident() == owner_thread, \"Restore the original calling-thread observer.\")\n        sys.settrace(previous)\n\n    try:\n        sys.settrace(trace)\n        require(sys.gettrace() is trace and threading.get_ident() == owner_thread,\n                \"The calling-thread PCM observer was not installed.\")\n    except BaseException:\n        sys.settrace(previous)\n        raise\n    return restore\n\n\ndef qualify(owner, product, work):\n"
+        },
+        {
+          "before": "        original_start, original_renderer = engines.start_owned_process, engines._dordiai_renderer\n        observed = dict(cancel=False, cancel_at=None, chunks=0)\n        def start(*args, **kwargs):\n            process = original_start(*args, **kwargs)\n            processes.append(process)\n            return process\n        def renderer(row, request):\n            original_renderer(row, request)\n            raw = base64.b64decode(row.get(\"chunk\", row.get(\"pcm\")), validate=True)\n            require(bool(raw) and len(raw) % 2 == 0)\n            observed[\"chunks\"] += 1\n            result[\"observed_chunks\"] += 1\n            if observed[\"cancel\"]:\n                observed[\"cancel_at\"] = time.monotonic()\n                observed[\"cancel\"] = False\n        engines.start_owned_process, engines._dordiai_renderer = start, renderer\n        hooks = engines, original_start, original_renderer\n",
+          "after": "        original_start = engines.start_owned_process\n        observed = dict(cancel=False, cancel_at=None, chunks=0)\n        def start(*args, **kwargs):\n            process = original_start(*args, **kwargs)\n            processes.append(process)\n            return process\n        def renderer(row, request, raw):\n            selected_renderer(row, request)\n            require(type(raw) is bytes and bool(raw) and len(raw) % 2 == 0)\n            observed[\"chunks\"] += 1\n            result[\"observed_chunks\"] += 1\n            if observed[\"cancel\"]:\n                observed[\"cancel_at\"] = time.monotonic()\n                observed[\"cancel\"] = False\n        engines.start_owned_process = start\n        hooks = engines, original_start, None\n        restore_trace = install_pcm_observer(engines.DordiaiVoicesEngine._stream, renderer)\n        hooks = engines, original_start, restore_trace\n"
+        },
+        {
+          "before": "        if hooks is not None:\n            module, original_start, original_renderer = hooks\n            module.start_owned_process, module._dordiai_renderer = original_start, original_renderer\n            try:\n                for process in processes:\n                    stop_owned_process(process)\n            except BaseException as error:\n                result.update(status=\"FAIL\", owned_processes_settled=False, error=classify(error),\n                              locations=public_locations(error))\n                save_result(work, result)\n                raise\n",
+          "after": "        if hooks is not None:\n            module, original_start, restore_trace = hooks\n            try:\n                if restore_trace is not None:\n                    restore_trace()\n            finally:\n                module.start_owned_process = original_start\n                try:\n                    for process in processes:\n                        stop_owned_process(process)\n                except BaseException as error:\n                    result.update(status=\"FAIL\", owned_processes_settled=False, error=classify(error),\n                                  locations=public_locations(error))\n                    save_result(work, result)\n                    raise\n"
+        }
+      ]
+    },
+    {
+      "path": "dordiai-voices/tools/research/test_resonance_adapter_qualification.py",
+      "before_blob": "f8725c14fc3290ef1716879c4be32792f1d999a2",
+      "after_git_identity": {
+        "sha": "f7b16d1c257c1e1801d1f21b99c4bfb81fc23050",
+        "bytes": 21712
+      },
+      "transformations": [
+        {
+          "before": "\nif __name__ == \"__main__\":\n    unittest.main()\n",
+          "after": "\n\nclass _AudioCapture(io.BytesIO):\n    writeframesraw = io.BytesIO.write\n\n\ndef _public_pcm_stream(row, request, audio):\n    pcm = q.base64.b64decode(row[\"pcm\"], validate=True)\n    if not pcm or len(pcm) % 2:\n        raise ValueError(\"Invalid public PCM\")\n    if len(pcm) > 16:\n        raise ValueError(\"Public PCM budget exceeded\")\n    audio.writeframesraw(pcm)\n    return len(pcm)\n\n\ndef _different_public_stream(row, request, audio):\n    pcm = q.base64.b64decode(row[\"pcm\"], validate=True)\n    audio.writeframesraw(pcm)\n\n\ndef _without_pcm_checkpoint():\n    return None\n\n\ndef _duplicate_pcm_checkpoints(row, request, audio):\n    pcm = q.base64.b64decode(row[\"pcm\"], validate=True)\n    audio.writeframesraw(pcm)\n    audio.writeframesraw(pcm)\n\n\nclass PCMObservationContracts(unittest.TestCase):\n    def test_counts_only_validated_pcm_before_the_unchanged_write(self):\n        audio, observed = _AudioCapture(), []\n        row = {\"pcm\": \"AQACAA==\", \"engine\": \"profile\", \"profile\": \"public-profile\"}\n        request = {\"mode\": \"reference\", \"profile\": \"public-profile\", \"language\": \"ru\",\n                   \"nativeProfile\": True}\n        def observe(actual_row, actual_request, pcm):\n            q.selected_renderer(actual_row, actual_request)\n            self.assertEqual(audio.getvalue(), b\"\")\n            self.assertIsNotNone(sys.gettrace())\n            observed.append((actual_row, actual_request, pcm))\n        previous = sys.gettrace()\n        restore = q.install_pcm_observer(_public_pcm_stream, observe)\n        try:\n            self.assertEqual(_public_pcm_stream(row, request, audio), 4)\n        finally:\n            restore()\n        self.assertIs(sys.gettrace(), previous)\n        self.assertEqual(observed, [(row, request, b\"\\x01\\x00\\x02\\x00\")])\n        self.assertEqual(audio.getvalue(), b\"\\x01\\x00\\x02\\x00\")\n\n    def test_invalid_pcm_never_counts_as_an_observed_chunk(self):\n        observed = []\n        previous = sys.gettrace()\n        restore = q.install_pcm_observer(_public_pcm_stream, lambda *args: observed.append(args))\n        try:\n            for raw in (b\"\", b\"\\x01\", b\"\\x01\\x00\" * 9):\n                with self.subTest(bytes=len(raw)), self.assertRaises(ValueError):\n                    _public_pcm_stream({\"pcm\": q.base64.b64encode(raw).decode(\"ascii\")},\n                                       {}, _AudioCapture())\n        finally:\n            restore()\n        self.assertFalse(observed)\n        self.assertIs(sys.gettrace(), previous)\n\n    def test_same_source_line_in_another_code_object_is_not_claimed(self):\n        observed = []\n        restore = q.install_pcm_observer(_public_pcm_stream, lambda *args: observed.append(args))\n        try:\n            audio = _AudioCapture()\n            _different_public_stream({\"pcm\": \"AQA=\"}, {}, audio)\n            self.assertEqual(audio.getvalue(), b\"\\x01\\x00\")\n        finally:\n            restore()\n        self.assertFalse(observed)\n\n    def test_an_unobserved_foreign_thread_is_not_claimed(self):\n        observed, written, errors = [], [], []\n        restore = q.install_pcm_observer(_public_pcm_stream, lambda *args: observed.append(args))\n        def run():\n            try:\n                audio = _AudioCapture()\n                _public_pcm_stream({\"pcm\": \"AQA=\"}, {}, audio)\n                written.append(audio.getvalue())\n            except BaseException as error:\n                errors.append(error)\n        thread = q.threading.Thread(target=run)\n        try:\n            thread.start()\n            thread.join(timeout=5)\n            self.assertFalse(thread.is_alive())\n        finally:\n            restore()\n        self.assertFalse(errors)\n        self.assertEqual(written, [b\"\\x01\\x00\"])\n        self.assertFalse(observed)\n\n    def test_missing_or_ambiguous_prewrite_checkpoint_is_refused(self):\n        previous = sys.gettrace()\n        for stream in (_without_pcm_checkpoint, _duplicate_pcm_checkpoints):\n            with self.subTest(stream=stream.__name__), self.assertRaisesRegex(ValueError, \"checkpoint\"):\n                q.install_pcm_observer(stream, lambda *args: None)\n            self.assertIs(sys.gettrace(), previous)\n\n    def test_existing_thread_observer_is_not_overwritten(self):\n        sentinel = object()\n        with patch.object(q.sys, \"gettrace\", return_value=sentinel), \\\n                patch.object(q.sys, \"settrace\") as settrace:\n            with self.assertRaisesRegex(ValueError, \"own calling-thread observer\"):\n                q.install_pcm_observer(_public_pcm_stream, lambda *args: None)\n            settrace.assert_not_called()\n\n    def test_observer_failure_still_restores_the_original_trace(self):\n        previous = sys.gettrace()\n        def fail(*args):\n            raise RuntimeError(\"Public observer refusal\")\n        restore = q.install_pcm_observer(_public_pcm_stream, fail)\n        try:\n            with self.assertRaisesRegex(RuntimeError, \"Public observer refusal\"):\n                _public_pcm_stream({\"pcm\": \"AQA=\"}, {}, _AudioCapture())\n        finally:\n            restore()\n        self.assertIs(sys.gettrace(), previous)\n\n    def test_original_renderer_profile_and_route_predicate_is_retained(self):\n        for language, engine in ((\"uk\", \"baseline\"), (\"en\", \"profile\"), (\"ru\", \"profile\")):\n            request = dict(mode=\"reference\", profile=\"public-profile\", language=language,\n                           nativeProfile=language in {\"en\", \"ru\"})\n            with self.subTest(language=language):\n                q.selected_renderer(dict(profile=\"public-profile\", engine=engine), request)\n                with self.assertRaisesRegex(RuntimeError, \"different voice profile\"):\n                    q.selected_renderer(dict(profile=\"other-profile\", engine=engine), request)\n                wrong = \"profile\" if engine == \"baseline\" else \"baseline\"\n                with self.assertRaisesRegex(RuntimeError, \"another route\"):\n                    q.selected_renderer(dict(profile=\"public-profile\", engine=wrong), request)\n        native_failure = RuntimeError(\n            \"The selected native voice route did not produce this audio; fallback output was not accepted.\")\n        self.assertEqual(q.classify(native_failure), \"RENDERER_ROUTE\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/resonance-owned-voices-adapter.yml",
+      "before_blob": "7275f6ba35c6a8ec441f5f04652d80b0c4128a4a",
+      "after_git_identity": {
+        "sha": "9432a79176a14c4bb728f38caf41838787b9d55a",
+        "bytes": 10305
+      },
+      "transformations": [
+        {
+          "before": "      PRODUCT_COMMIT: 5448c53f614e914f9fdc823474e485779d8d7713\n",
+          "after": "      PRODUCT_COMMIT: 79a7a49197f9400184aceb567b2a54c003c2b473\n"
+        },
+        {
+          "before": "          ref: 5448c53f614e914f9fdc823474e485779d8d7713\n",
+          "after": "          ref: 79a7a49197f9400184aceb567b2a54c003c2b473\n"
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "unique_forward_and_inverse_matches": {
+      "helper": 10,
+      "tests": 1,
+      "workflow": 2
+    },
+    "inverse_byte_identity": true,
+    "original_git_blob_identity_independently_recomputed": true,
+    "private_original_input_and_extractor_pin_declarations_unchanged": true,
+    "unchanged_module_before_cases": 19,
+    "complete_module_after_cases": 27,
+    "source_app_payload_mutations": 0,
+    "original_native_request_and_workload_unchanged": true,
+    "original_profile_selection_cancel_recovery_geometry_assertions_unchanged": true,
+    "original_owned_family_and_firewall_sequence_unchanged": true
+  },
+  "observer": {
+    "code_object": "installed DordiaiVoicesEngine._stream",
+    "checkpoint": "audio.writeframesraw(pcm)",
+    "semantics": "The line event fires before the unchanged original write, after route, nonempty/even-byte and total PCM budget checks. The observer validates selected renderer/profile independently and then records/cancels at that boundary.",
+    "thread": "Require no previous calling-thread trace; assert the same thread and active trace at every observed chunk; restore in finally.",
+    "mutation": "Only qualification observer/start-owned tracking; no product bytes, worker source, subprocess arguments, limits, model settings or PCM bytes changed.",
+    "callback_failure": "Original trace restoration and owned process cleanup remain in finally."
+  },
+  "disclosure": {
+    "unchanged": "Only strict allowlisted aggregate fields are printed. Existing payload, catalogue, audio, raw diagnostics and local manifest cleanup remains unchanged.",
+    "added_public_field": {
+      "pcm_observer": "verified-installed-prewrite-trace/1"
+    },
+    "new_source_tests": "Eight public synthetic stdlib contracts only.",
+    "not_in_packet": [
+      "Private input release and asset IDs/digests",
+      "Private owner implementation",
+      "Voice catalogue, models or audio",
+      "Private raw failure logs"
+    ],
+    "input_scope": "Reuse the existing separately authorized qualification input unchanged; it does not replace or relabel another supplied archive."
+  },
+  "execution": {
+    "compilation": "NOT_RUN",
+    "stdlib_contracts": "NOT_RUN; executor unavailable",
+    "windows_native": "NOT_RUN",
+    "owner_repository_mutation": "NONE",
+    "release_publication": "NONE",
+    "dispatch_or_rerun": "NONE"
+  }
+}

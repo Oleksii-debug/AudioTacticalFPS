@@ -1,0 +1,55 @@
+{
+  "baseline_blob": "d6c482b18576baf26df6a320f9ae0f97f24bbfda",
+  "baseline_sha256": "21433006f4dc4e040b09c9a07b9ec9738c3e3542692ee48b69645eb12a6bbfe3",
+  "candidate_sha256": "cbfa27af1ee014be4de2998b87c84114e883622125f7c87111d3d89350c43862",
+  "changes": [
+    {
+      "label": "declare second diagnostic model family",
+      "before": "\"\"\"Experimental MADLAD CPU service for the existing RES-09 loopback probe only.\n",
+      "after": "\"\"\"Experimental MADLAD/M2M CPU service for the existing RES-09 loopback probe only.\n"
+    },
+    {
+      "label": "stock M2M tokenizer adapter",
+      "before": "def encoded_source(sp, q, target):\n",
+      "after": "class M2M100Codec:\n    \"\"\"Only the official M2M language-prefix convention; no text rewriting.\"\"\"\n\n    def __init__(self, tokenizer):\n        self.tokenizer = tokenizer\n        self.language_tokens = frozenset(tokenizer.lang_code_to_token.values())\n        if tokenizer.eos_token != EOS:\n            raise ValueError('unexpected M2M EOS convention')\n        for language in ('en', 'uk'):\n            if tokenizer.get_lang_token(language) != '__' + language + '__':\n                raise ValueError('unexpected M2M language convention')\n\n    def source(self, q, source, target):\n        if (source, target) not in PAIRS:\n            raise ValueError('unsupported explicit M2M direction')\n        self.tokenizer.src_lang = source\n        ids = self.tokenizer.encode(q, add_special_tokens=True, truncation=False)\n        tokens = self.tokenizer.convert_ids_to_tokens(ids)\n        marker = self.tokenizer.get_lang_token(source)\n        if (len(tokens) < 3 or tokens[0] != marker or tokens[-1] != EOS\n                or any(token == EOS or token in self.language_tokens\n                       for token in tokens[1:-1])):\n            raise ValueError('unexpected or ambiguous M2M source boundary')\n        if not 1 < len(tokens) <= MAX_INPUT_TOKENS:\n            raise ValueError('token allowance exceeded; do not truncate')\n        return tokens\n\n    def target_prefix(self, target):\n        if target not in ('en', 'uk'):\n            raise ValueError('explicit M2M target required')\n        return self.tokenizer.get_lang_token(target)\n\n    def decode(self, tokens):\n        if any(token == EOS or token in self.language_tokens for token in tokens):\n            raise RuntimeError('unexpected M2M output control token')\n        ids = self.tokenizer.convert_tokens_to_ids(tokens)\n        return self.tokenizer.decode(ids, skip_special_tokens=False,\n                                     clean_up_tokenization_spaces=False)\n\n\ndef encoded_source(sp, q, target, *, source=None):\n    if isinstance(sp, M2M100Codec):\n        return sp.source(q, source, target)\n"
+    },
+    {
+      "label": "explicit target prefix through existing inference call",
+      "before": "def infer_segment(sp, translator, tokens):\n    limit = min(MAX_SEGMENT_OUTPUT_TOKENS, max(64, 3 * len(tokens)))\n    hypotheses = translator.translate_batch([tokens], beam_size=2,\n        max_input_length=0, max_decoding_length=limit, return_end_token=True)[0].hypotheses\n",
+      "after": "def infer_segment(sp, translator, tokens, *, target=None):\n    limit = min(MAX_SEGMENT_OUTPUT_TOKENS, max(64, 3 * len(tokens)))\n    options = {}\n    if isinstance(sp, M2M100Codec):\n        options['target_prefix'] = [[sp.target_prefix(target)]]\n    hypotheses = translator.translate_batch([tokens], beam_size=2,\n        max_input_length=0, max_decoding_length=limit, return_end_token=True,\n        **options)[0].hypotheses\n"
+    },
+    {
+      "label": "remove only required decoder prefix",
+      "before": "    output = sp.decode(hypotheses[0][:-1])\n",
+      "after": "    translated_tokens = hypotheses[0][:-1]\n    if isinstance(sp, M2M100Codec):\n        if len(translated_tokens) < 2 or translated_tokens[0] != sp.target_prefix(target):\n            raise RuntimeError('M2M translation did not retain its required target prefix')\n        translated_tokens = translated_tokens[1:]\n    output = sp.decode(translated_tokens)\n"
+    },
+    {
+      "label": "whole request preserves explicit source",
+      "before": "    encoded_source(sp, q, target)\n",
+      "after": "    encoded_source(sp, q, target, source=source)\n"
+    },
+    {
+      "label": "every original segment preserves explicit source",
+      "before": "        tokens = None if literal else encoded_source(sp, fragment, target)\n",
+      "after": "        tokens = None if literal else encoded_source(sp, fragment, target, source=source)\n"
+    },
+    {
+      "label": "every original inference unit preserves explicit target",
+      "before": "        translated, count = infer_segment(sp, translator, tokens)\n",
+      "after": "        translated, count = infer_segment(sp, translator, tokens, target=target)\n"
+    },
+    {
+      "label": "explicit family and local tokenizer CLI",
+      "before": "    parser.add_argument('--model', type=Path, required=True)\n",
+      "after": "    parser.add_argument('--model', type=Path, required=True)\n    parser.add_argument('--model-family', choices=('madlad', 'm2m100'), default='madlad')\n    parser.add_argument('--tokenizer', type=Path)\n"
+    },
+    {
+      "label": "stock local tokenizer selection",
+      "before": "    import ctranslate2\n    import sentencepiece\n    sp = sentencepiece.SentencePieceProcessor(model_file=str(args.model / 'spiece.model'))\n",
+      "after": "    import ctranslate2\n    if args.model_family == 'm2m100':\n        if args.tokenizer is None:\n            parser.error('--tokenizer is required for the explicit M2M100 route')\n        import os\n        os.environ['HF_HUB_OFFLINE'] = '1'\n        os.environ['TRANSFORMERS_OFFLINE'] = '1'\n        os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'\n        os.environ['USE_TORCH'] = '1'\n        os.environ['USE_TF'] = '0'\n        os.environ['USE_FLAX'] = '0'\n        from transformers import M2M100Tokenizer\n        tokenizer = M2M100Tokenizer.from_pretrained(\n            str(args.tokenizer), local_files_only=True, trust_remote_code=False)\n        sp = M2M100Codec(tokenizer)\n    else:\n        if args.tokenizer is not None:\n            parser.error('--tokenizer is only used by the explicit M2M100 route')\n        import sentencepiece\n        sp = sentencepiece.SentencePieceProcessor(model_file=str(args.model / 'spiece.model'))\n"
+    }
+  ],
+  "inverse_exact": true,
+  "unchanged": "HTTP parsing/framing, source segmentation, source/output budgets, cancellation, CPU int8 threads, beam2, frozen sample text and all corpus files",
+  "status": "SOURCE_ONLY_NOT_EXECUTED"
+}

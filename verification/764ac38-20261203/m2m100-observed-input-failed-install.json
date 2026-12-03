@@ -1,0 +1,152 @@
+{
+  "schema": "resonance-official-m2m-observed-preparation-checkpoint/1",
+  "status": "INPUT_ACQUISITION_PASS_CONVERSION_NOT_RUN",
+  "receipt_kind": "Faithful summary of completed tool observations; not a replacement for original raw scratch receipts",
+  "official_repository": "facebook/m2m100_418M",
+  "official_revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+  "official_files": [
+    {
+      "path": "pytorch_model.bin",
+      "bytes": 1935796948,
+      "sha256": "d907ea45e4e4b9db163382a6674f6218b3c59566fe06d77f4055c208b4e87ed1",
+      "git_lfs_pointer_blob": "797860cda83940c2341be4a4986ff0c9684c4037"
+    },
+    {
+      "path": "sentencepiece.bpe.model",
+      "bytes": 2423393,
+      "sha256": "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a",
+      "git_lfs_pointer_blob": "742688c85a5bef9e7b79b4861bf5f9e41a86dea3"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4603,
+      "git_blob": "98b99edb1de68441bb0c87a9645c8f2e35ea34d0"
+    },
+    {
+      "path": "config.json",
+      "bytes": 908,
+      "git_blob": "93359f73052bad5dc918b1d53c1c75e89fd6a257"
+    },
+    {
+      "path": "generation_config.json",
+      "bytes": 233,
+      "git_blob": "ba941101cd3e90b113db16712f4a20372268e767"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "bytes": 1140,
+      "git_blob": "c6c3195f9bb7856df9a3fdd0252bcf99ff209f5d"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "bytes": 298,
+      "git_blob": "c0acb40bd22d2a992d273bb6a2b1c99c37613e4f"
+    },
+    {
+      "path": "vocab.json",
+      "bytes": 3708092,
+      "git_blob": "380e263bf4efc45fa72251fb19336a9593307bc4"
+    }
+  ],
+  "conversion_distribution_versions": {
+    "certifi": "2026.11.20",
+    "charset-normalizer": "3.5.3",
+    "ctranslate2": "4.9.1",
+    "filelock": "4.3.2",
+    "fsspec": "2026.9.0",
+    "hf-xet": "1.8.0",
+    "huggingface-hub": "0.36.2",
+    "idna": "3.20",
+    "jinja2": "3.1.6",
+    "markupsafe": "3.0.4",
+    "mpmath": "1.3.0",
+    "networkx": "3.7",
+    "numpy": "1.26.4",
+    "packaging": "26.4",
+    "pyyaml": "6.0.4",
+    "regex": "2026.12.2",
+    "requests": "2.34.2",
+    "safetensors": "0.8.0",
+    "sentencepiece": "0.2.3",
+    "setuptools": "84.2.1",
+    "sympy": "1.14.0",
+    "tokenizers": "0.22.2",
+    "torch": "2.9.1+cpu",
+    "tqdm": "4.70.1",
+    "transformers": "4.57.6",
+    "typing-extensions": "4.16.0",
+    "urllib3": "2.8.0"
+  },
+  "wheel_lock": {
+    "sha256": "962b8a2135d2a31c0d9047efede46365a5f009e213eda993d7c0903df86f69fc",
+    "count": 27,
+    "archive_bytes": 266054507,
+    "expanded_bytes": 969242128,
+    "archive_members": 18045,
+    "source_builds": 0,
+    "torch_wheel": {
+      "bytes": 184378187,
+      "sha256": "7417d8c565f219d3455654cb431c6d892a3eb40246055e14d645422de13b9ea1",
+      "source": "https://download.pytorch.org/whl/cpu/torch/index.html"
+    },
+    "transformers_wheel": {
+      "bytes": 11993498,
+      "sha256": "4c9e9de11333ddfe5114bc872c9f370509198acf0b87a832a0ab9458e2bd0550"
+    },
+    "full_lock_text": "Present in original scratch source before outage; must recover or recreate and match recorded hash before installation. Not falsely represented as retained in this summary."
+  },
+  "observed_acquisition": {
+    "status": "ALL_UPSTREAM_INPUT_BINDINGS_MATCH",
+    "count": 35,
+    "bytes": 2207990122,
+    "original_root": "/dev/shm/resonance-m2m-official-764ac38-xdtimqng",
+    "verification": "Streamed exact byte counts and upstream SHA256 for wheel/LFS payloads; exact upstream Git blob hash for ordinary metadata files."
+  },
+  "observed_first_install": {
+    "status": "FAIL",
+    "returncode": -9,
+    "command_seconds": 5.015,
+    "total_preparation_seconds": 9.211,
+    "owned_cleanup_settled": true,
+    "log_sha256": "80962c60d104daf7f420b3ba0920e1014e33d27b2e7a52986da56cf141d39abc",
+    "error": "install-27 failed: -9",
+    "raw_root": "/resonance-m2m-conversion-764ac38-sk8gi8pv/preparation",
+    "partial_prefix": "/resonance-m2m-conversion-764ac38-sk8gi8pv/venv",
+    "model_import": "NOT_RUN"
+  },
+  "observed_resources_after_failure": {
+    "root_free_bytes": 1177919488,
+    "shm_free_bytes": 1806327808,
+    "mem_total_kib": 10206448,
+    "mem_available_kib": 1288584,
+    "shared_memory_kib": 8154360,
+    "swap_total_kib": 0,
+    "global_oom_kill_counter": 61,
+    "cpu_and_memory_rlimits": "unlimited",
+    "kernel_log": "permission denied",
+    "cause": "SIGKILL observed; memory pressure observed; precise kill attribution not established"
+  },
+  "source_review": {
+    "converter_version": "4.9.1",
+    "converter_sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14",
+    "transformers_modeling_utils_sha256": "bf1c6b2a43cf7c36fb79f37c981424dd6ae78eb863fcaa5d2a37e76c9828611d",
+    "transformers_m2m_tokenizer_sha256": "65601569d344a09f580820d27bb944cc622fa7db5d042f517c210b4c6475c078",
+    "required_load_guards": [
+      "weights_only=True",
+      "local_files_only=True",
+      "trust_remote_code=False",
+      "TORCH_FORCE_WEIGHTS_ONLY_LOAD=1",
+      "isolated user/network namespace"
+    ],
+    "model_source_tokens": "[__source__, SentencePiece tokens, </s>]",
+    "target_prefix": "[__target__]"
+  },
+  "recovery": {
+    "executor": "unavailable",
+    "cleanup": "NOT_STARTED",
+    "conversion": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "model_quality": "NOT_RUN",
+    "prior_argos_madlad_hplt_outputs": "unchanged"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "resonance-m2m100-safe-conversion-gateway-source-review-v1",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidates": {
+    "converter": {
+      "path": "carr-library/scripts/qualification/res09/convert_m2m100.py",
+      "blob": "bb2c6f0fe3267f059201c1c60f4a7c5242319df2",
+      "sha256": "776349c7482ac65dc8ec54ae9e41ab6ff38ead5f16c1d4f0ca3db79860bd770b"
+    },
+    "gateway": {
+      "path": "carr-library/scripts/res09_madlad_diagnostic.py",
+      "blob": "ff798a33f2e6dbe1196d97e7385ffcc05cecd30f",
+      "baseline_blob": "d6c482b18576baf26df6a320f9ae0f97f24bbfda",
+      "transform_packet_blob": "8b650288091776975ac50ca38ac190e553827ac6"
+    }
+  },
+  "gateway_inverse": {
+    "baseline_sha256": "21433006f4dc4e040b09c9a07b9ec9738c3e3542692ee48b69645eb12a6bbfe3",
+    "candidate_sha256": "cbfa27af1ee014be4de2998b87c84114e883622125f7c87111d3d89350c43862",
+    "forward_exact": true,
+    "inverse_exact": true,
+    "changes": [
+      {
+        "label": "declare second diagnostic model family",
+        "matches": 1
+      },
+      {
+        "label": "stock M2M tokenizer adapter",
+        "matches": 1
+      },
+      {
+        "label": "explicit target prefix through existing inference call",
+        "matches": 1
+      },
+      {
+        "label": "remove only required decoder prefix",
+        "matches": 1
+      },
+      {
+        "label": "whole request preserves explicit source",
+        "matches": 1
+      },
+      {
+        "label": "every original segment preserves explicit source",
+        "matches": 1
+      },
+      {
+        "label": "every original inference unit preserves explicit target",
+        "matches": 1
+      },
+      {
+        "label": "explicit family and local tokenizer CLI",
+        "matches": 1
+      },
+      {
+        "label": "stock local tokenizer selection",
+        "matches": 1
+      }
+    ]
+  },
+  "reviewed_primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/ctranslate2/converters/transformers.py",
+      "sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/huggingface/transformers/v4.57.6/src/transformers/models/m2m_100/tokenization_m2m_100.py",
+      "sha256": "65601569d344a09f580820d27bb944cc622fa7db5d042f517c210b4c6475c078"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/huggingface/transformers/v4.57.6/src/transformers/modeling_utils.py",
+      "sha256": "bf1c6b2a43cf7c36fb79f37c981424dd6ae78eb863fcaa5d2a37e76c9828611d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/python/ctranslate2/converters/converter.py",
+      "sha256": "c44dc260f0ef37352778157f36e3c9e7d4b178d29151cc819d2fccb31383dc83"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.9.1/docs/guides/transformers.md",
+      "sha256": "0532409fded4857dcac8d30e1d8251099267be7e7d1d39b7afd98a222ef43593"
+    }
+  ],
+  "findings": [
+    "No concrete source/API blocker found in the two reviewed candidates.",
+    "The stock CT2 M2M100 loader chooses M2M100ForConditionalGeneration, calls the public model hook before the tokenizer hook, and uses the supported dtype keyword. The safe overrides preserve stock loading while requiring weights_only, local_files_only, trust_remote_code=False and the exact source path.",
+    "Converter.convert returns its output path and force=False refuses preexisting output. Source and output are separate; source asset inventory and file identity/hash checks run before and after conversion.",
+    "The actual pinned tokenizer implementation adds the source language marker as a prefix and EOS as a suffix. The gateway checks those exact boundaries, retains original segmentation and rejects control-token ambiguity without truncating or rewriting source text.",
+    "Official CT2 M2M100 example passes the target language token as target_prefix and removes hypotheses[0][0] before decoding. The candidate follows that convention, additionally requires EOS, and strips only the validated prefix/EOS.",
+    "All nine gateway transformations independently match once, produce the exact candidate and reverse byte-for-byte to the original. Default MADLAD behavior, HTTP parsing/framing, cancellation, CPU settings, beam2 and existing source/output budgets remain unchanged."
+  ],
+  "limitations": {
+    "compile": "NOT_RUN",
+    "conversion": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "model_payload_acquisition_or_hashing": "NOT_PERFORMED_BY_REVIEWER",
+    "outer_27_wheel_controller_namespace_deadline": "NOT_YET_REVIEWED",
+    "quality": "NO_QUALITY_CLAIM"
+  }
+}

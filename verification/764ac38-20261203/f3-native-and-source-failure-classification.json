@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-current-source-ci-failure-review/1",
+  "observed_utc": "2026-12-03 10:33:11 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47062762442,
+  "source_commit": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+  "current_application_commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+  "jobs": [
+    {
+      "job": 144102069911,
+      "os": "Linux",
+      "status": "FAIL",
+      "modules": {
+        "required": 210,
+        "passed": 207,
+        "failed": 3
+      },
+      "raw_log_blob": "f363fe2de0f44054363e615af384c8392a8c2bc0",
+      "failures": [
+        "tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired",
+        "tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority",
+        "tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device"
+      ],
+      "current_disposition": "These source issues were corrected in cd179, preceding current application. Independent actual cd179 installed210-module/5481-case gate is separately bound evidence; this old failed run is not relabeled."
+    },
+    {
+      "job": 144102070543,
+      "os": "Windows",
+      "status": "FAIL",
+      "modules": {
+        "required": 114,
+        "passed": 112,
+        "failed": 2
+      },
+      "raw_log_blob": "bbd21021f32b72e10ca309e3239076fcb178981a",
+      "failures": [
+        "tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority",
+        "tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device"
+      ],
+      "current_disposition": "Previously corrected cd179 fixtures; actual current Windows full acceptance remains pending."
+    },
+    {
+      "job": 144102070555,
+      "os": "Windows",
+      "status": "FAIL",
+      "raw_log_blob": "50b2b2200405bf31e018c84766b1e4f62d23bf1c",
+      "failure": "Installed transcription accessibility provider returned an interpreter PID different from the owned venv redirector PID.",
+      "launch_pid": 588,
+      "observing_python_pid": 3268,
+      "observed_exact_target_rows": 5,
+      "recorded_native_tab_targets": 5,
+      "client_exit": 0,
+      "current_disposition": "Helper-only direct-base CPython launch with explicit installed interpreter checks published in f16; candidate33-case portable attempt NOT_COMPLETED after executor disconnect and actual native qualification NOT_RUN.",
+      "candidate_proof_blob": "61d176dbf341bd86627260c7dc3e9d7796149162",
+      "screen_reader_acceptance": "NOT_RUN"
+    },
+    {
+      "job": 144102070550,
+      "os": "Windows",
+      "status": "SUCCESS",
+      "scope": "Existing local native core preparation job only; no full integrated package or NVDA claim."
+    }
+  ],
+  "current_runs": {
+    "main": 47086225970,
+    "isolated_native": 47087034429,
+    "status": "QUEUED"
+  },
+  "new_native_acceptance": "NOT_RUN"
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "Stock converter public-hook argument forwarding and order; source review only",
+  "repository": "OpenNMT/CTranslate2",
+  "revision": "v4.9.1",
+  "path": "python/ctranslate2/converters/transformers.py",
+  "git_blob": "1a0f5a88c952df5da72ed9fcd0b00e972bbeec63",
+  "sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14",
+  "kwarg_construction": "            kwargs = {\n                \"dtype\": (\n                    torch.float16\n                    if self._load_as_float16\n                    else getattr(config, \"dtype\", None)\n                    or getattr(config, \"torch_dtype\", None)\n                )\n            }\n\n            if self._revision:\n                kwargs[\"revision\"] = self._revision\n            if self._low_cpu_mem_usage:\n                kwargs[\"low_cpu_mem_usage\"] = self._low_cpu_mem_usage\n            if self._trust_remote_code:\n                kwargs[\"trust_remote_code\"] = self._trust_remote_code\n\n            model = self.load_model(\n                model_class, self._model_name_or_path, **kwargs, **extra_kwargs\n            )\n\n            tokenizer_kwargs = {}\n            if self._trust_remote_code:\n                tokenizer_kwargs[\"trust_remote_code\"] = self._trust_remote_code\n\n            tokenizer = self.load_tokenizer(\n                tokenizer_class, self._model_name_or_path, **tokenizer_kwargs\n            )\n\n            spec = loader(model, tokenizer)",
+  "public_hooks": "    def load_model(self, model_class, model_name_or_path, **kwargs):\n        return model_class.from_pretrained(model_name_or_path, **kwargs)\n\n    def load_tokenizer(self, tokenizer_class, model_name_or_path, **kwargs):\n        return tokenizer_class.from_pretrained(model_name_or_path, **kwargs)\n\n",
+  "conclusion": "_load forwards dtype once. The reviewed override replaces this dictionary value with stock torch.float32 before the unchanged public hook forwards the exact kwargs. No separate torch_dtype is passed or reintroduced. The completed model hook precedes the tokenizer hook.",
+  "execution": "NOT_RUN"
+}

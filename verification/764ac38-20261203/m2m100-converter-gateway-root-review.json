@@ -1,0 +1,17 @@
+{
+  "status": "SOURCE_REVIEW_PASS",
+  "converter_blob": "bb2c6f0fe3267f059201c1c60f4a7c5242319df2",
+  "gateway_blob": "ff798a33f2e6dbe1196d97e7385ffcc05cecd30f",
+  "gateway_baseline": "d6c482b18576baf26df6a320f9ae0f97f24bbfda",
+  "exact_inverse_transforms": 9,
+  "independent_findings": [
+    "All gateway changes reconstruct exactly from the retained baseline; HTTP framing, segmentation, frozen inputs, CPU/thread/budget/cancel/beam2 behavior remain unchanged.",
+    "M2M source encoding uses the stock source-language prefix and EOS; the target decoder prefix and EOS alone are removed before stock decode. Unexpected control tokens are rejected.",
+    "Conversion restricts official asset names/hashes, framework versions/source origins, CPU Torch and explicit weights_only/local_files_only/trust_remote_code=False. Converted output remains separate; full input inventory is rechecked afterward.",
+    "Exact CT2 hook order and dtype passthrough were separately confirmed in primary-source packet042470ac43ccc4cce471213c5cf97c931270b928; no conflicting torch_dtype assignment exists."
+  ],
+  "conversion": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "production_provider": "Not claimed; this is the existing diagnostic gateway with an explicit additional model family.",
+  "next": "Recover exact27-wheel lock, qualify pinned installed-current controller and kernel loopback-only boundary, then execute unchanged frozen corpus without adapting expected outputs."
+}

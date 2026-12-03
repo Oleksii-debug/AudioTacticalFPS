@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-dordiai-closed-path-independent-review-v1",
+  "reviewer": "release_state",
+  "application_base": "f16b7772f0e573c315e709bb9557de4efbf745be",
+  "production_blob": "c8476256ff6b2ab038ef53a4cff200acafc7f614",
+  "tests_blob": "a553ed74f3b29c1e485f0a3e6f42b90d306931f4",
+  "author_packet_blob": "8bf91f98c27b89ecd217e06a3fc887d6e66a9628",
+  "transform": {
+    "production": {
+      "original_sha256": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13",
+      "candidate_sha256": "01bb319ca559508acff0e8013053b1eb839c8fc3c8bc15da02a4f1b63a5877e5",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "transforms": 6
+    },
+    "tests": {
+      "original_sha256": "d8729b15301256ccbc379d32a44477631f377dae9c393004d5613a049395b51a",
+      "candidate_sha256": "9a8aacd129cfa866d5377620f4e04f1c7069bb45344d187d9fa0325c14c29d0c",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "transforms": 4,
+      "append_exact": true
+    },
+    "donor": {
+      "blob": "e496f90cb1d52c138e9516a633245a82de7faba1",
+      "identical_executable_statements": true,
+      "normalized_function": "def spellings(path):\n    value = str(path)\n    if os.name == 'nt' and re.fullmatch(r'[A-Za-z]:\\\\.*', value):\n        return (value, '\\\\\\\\?\\\\' + value)\n    return (value,)"
+    }
+  },
+  "verdict": "No concrete source blocker found.",
+  "findings": [
+    "The normal and exact extended local DOS spellings are a finite allowlist derived from already admitted manifest paths. No arbitrary worker-supplied path is normalized.",
+    "The audited executable remains the exact original normal path, independently forced through Popen(executable=...). Only the quoted argument spelling and exact cwd may use the derived extended form.",
+    "Executable/config hash and file identity checks, model/profiles containment, no-reparse checks, inherited environment snapshot, pipe types, flags, one-launch limit and the parent's owned process family remain unchanged.",
+    "On POSIX each spelling set contains only the original value. Device, UNC, drive-relative, parent-traversal and changed asset/cwd forms cannot equal the derived command/cwd inventory.",
+    "The thirteen added cases comprise four simulated Windows audit-call positives, eight binding negatives, and one actual platform process case. The simulations are explicitly identified and do not claim native Windows execution."
+  ],
+  "qualification": {
+    "compile": "NOT_RUN",
+    "complete_49_case_module": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "actual_private_engine": "NOT_RUN"
+  },
+  "boundaries": [
+    "The separate historical Russian renderer failure remains cause-unknown.",
+    "No owner private implementation or model assets are included or reclassified.",
+    "This review proves source preservation and admission semantics, not native runtime acceptance."
+  ]
+}

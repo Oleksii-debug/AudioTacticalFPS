@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-musicgen-windows-metadata-publication-v1",
+  "observed_utc": "2026-12-03T10:56:31Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/musicgen-windows-f16-20261203-764ac38",
+  "commit": "1faded59fbdd1d43db48dbc30d3b1a2f9897aa9f",
+  "tree": "32deae0f84d0948db6e39bb90dfa77d618b9c3a7",
+  "parent": "0535674ff4c82150907ea85058972683ab4cf7ba",
+  "exact_tree_verification": {
+    "base": "6a06aa1c7332673e36e3a61008c1d4079b9305bf",
+    "candidate": "32deae0f84d0948db6e39bb90dfa77d618b9c3a7",
+    "leaves": 3117,
+    "changes": [
+      [
+        ".github/workflows/resonance-musicgen-windows.yml",
+        "d7b8d4def9b0f00a06e09cd3bd12864f0acec67a"
+      ],
+      [
+        "carr-library/packaging/musicgen-windows-metadata-inputs.json",
+        "c890cf602dbe7a40a407559c393bfd7a0727db9f"
+      ],
+      [
+        "carr-library/scripts/qualification/res05/resolve_windows_musicgen_lock.py",
+        "63dbce108a8805e59a26e67ff07d46d607484a92"
+      ]
+    ],
+    "status": "EXACT_THREE_FILE_UNION"
+  },
+  "application_source": {
+    "commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+    "tree": "2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a"
+  },
+  "workflow": {
+    "run_id": 47090530854,
+    "job_id": 144197966201,
+    "status": "queued"
+  },
+  "source_review": {
+    "reviewer": "runtime_route",
+    "result": "No concrete source blocker found in the exact three-file metadata-only stage.",
+    "scope": "144 versions, 142 runtime artifact inputs, eight exact source-build identities, three exact official CPU Torch HEAD/hash checks and eighteen controller pins. Exact application source and qualification HEAD are verified. Only metadata resolver and candidate/receipt upload are enabled."
+  },
+  "execution": {
+    "metadata_resolution": "NOT_RUN",
+    "compile": "NOT_RUN",
+    "native_build": "NOT_ENABLED",
+    "runtime_install": "NOT_ENABLED",
+    "model_acquisition": "NOT_ENABLED",
+    "inference": "NOT_ENABLED"
+  },
+  "next_gate": "Recover complete lock, verify metadata/dependency semantics, and retain actual independent PyAV native validation as a prerequisite before publishing an executable MusicGen job.",
+  "restrictions": "No main application dependencies changed; no wheel, SDK, model, private runtime or generated music is uploaded by this stage."
+}
