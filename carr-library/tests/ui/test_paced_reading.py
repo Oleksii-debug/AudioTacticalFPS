@@ -8,7 +8,8 @@ from carr_library.ui import paced_reading as ui
 
 
 @pytest.fixture
-def paced(view, monkeypatch):
+def paced(view, monkeypatch, request):
+    view.owner.ui_language = getattr(request, 'param', 'en')
     clock, focus = [0.0], [None]
     class FocusButton(Widget):
         def SetFocus(self):
@@ -225,3 +226,73 @@ def test_preview_focus_is_not_stolen_on_pause_or_tick(paced):
     dialog.on_tick()
     dialog.on_pause()
     assert paced.focus[0] is dialog.preview
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_preserves_canonical_choice_and_names(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    assert dialog.range.choices == (['Виділений текст', 'Від початкової позиції курсора',
+        'Увесь поточний розділ тексту'] if uk else ['Selected text', 'From the initial cursor',
+        'Whole current text section'])
+    assert dialog.range.GetSelection() == 0
+    assert dialog.range.GetName() == ('Діапазон джерела' if uk else 'Source range')
+    assert dialog.rate.GetName() == ('Слів за хвилину' if uk else 'Words per minute')
+    assert dialog.group.GetName() == ('Слів у групі' if uk else 'Words per group')
+    assert dialog.buttons['start'].GetName() == ('Почати / продовжити' if uk else 'Start / resume')
+    assert dialog.buttons['close'].GetName() == ('Закрити' if uk else 'Close')
+    assert dialog.escape == paced.view.wx.ID_CANCEL
+    assert paced.focus[0] is dialog.buttons['start']
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_status_preserves_exact_unicode_and_focus(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.range.SetSelection(2)
+    dialog.group.SetValue(2)
+    dialog.on_start()
+    assert dialog.preview.GetValue() == '😀 first'
+    assert dialog.model.state == 'playing'
+    assert dialog.status.GetValue() == ('Група 1 з 3; символи джерела 1–7. Відтворення.' if uk
+        else 'Group 1 of 3; source characters 1–7. Playing.')
+    assert paced.focus[0] is dialog.buttons['pause']
+    dialog.on_pause()
+    assert dialog.status.GetValue() == ('Призупинено на поточній точній групі джерела. Команда «Почати» продовжить звідси.' if uk
+        else 'Paused at the current exact source group. Start resumes here.')
+    assert paced.focus[0] is dialog.buttons['start']
+    dialog.on_stop()
+    assert dialog.preview.GetValue() == ('Натисніть «Почати» або «Далі».' if uk else 'Press Start or Next.')
+    assert paced.view.control.selection == paced.initial
+    assert paced.current == [paced.source]
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_error_and_retry_keep_focus(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.timer.start_allowed = False
+    dialog.on_start()
+    assert dialog.status.GetValue() == ('Не вдалося запустити таймер. Натисніть «Почати», щоб повторити.' if uk
+        else 'The pacing timer could not start. Press Start to retry.')
+    assert paced.focus[0] is dialog.buttons['start']
+    assert dialog.preview.GetValue() == 'first'
+    dialog.report('RAW: user filename {original}.txt')
+    assert dialog.status.GetValue() == 'RAW: user filename {original}.txt'
+
+
+@pytest.mark.parametrize('paced', ['en', 'uk'], indirect=True)
+def test_res13_paced_locale_stale_source_never_restores_unrelated_selection(paced):
+    uk = paced.view.owner.ui_language == 'uk'
+    dialog = paced.dialog
+    dialog.on_start()
+    paced.current[0] = 'Different source.'
+    paced.clock[0] = 100
+    dialog.on_tick()
+    assert dialog.preview.GetValue() == ('Відкрийте темпове читання заново для поточного джерела.' if uk
+        else 'Reopen paced reading for the current source.')
+    assert dialog.status.GetValue() == ('Текст джерела змінився. Відкрийте темпове читання заново.' if uk
+        else 'The source text changed. Reopen paced reading.')
+    assert dialog.invalid and not dialog.timer.running
+    assert paced.focus[0] is dialog.buttons['close']
+    assert not paced.restored
