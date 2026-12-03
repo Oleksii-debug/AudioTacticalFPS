@@ -1,0 +1,158 @@
+name: Read the exact original Windows audio signing evidence
+
+on:
+  push:
+    branches: ['review/nvda-signature-readback-20261203']
+    paths: ['.github/workflows/res02-audio-signature-readback.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: nvda-audio-signature-artifact-readback
+  cancel-in-progress: true
+
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify and read only the exact existing public evidence
+        timeout-minutes: 3
+        shell: bash
+        env:
+          ARTIFACT_READ_TOKEN: ${{ github.token }}
+          READBACK_SOURCE_SHA: ${{ github.sha }}
+          PYTHONUNBUFFERED: '1'
+          PYTHONUTF8: '1'
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import json, os, re, stat
+          from pathlib import PurePosixPath
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit
+          from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
+          from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
+          
+          ARTIFACT = 15705446775
+          RUN = 47059074299
+          SOURCE = '0978e998d002980ad8a0d956439d98dca7dbb8a2'
+          PRODUCT = 'baf8bb11a7844a1afe1276236477e238492513e2'
+          EXPECTED_BYTES = 49549
+          EXPECTED_SHA256 = 'b924c8da2f9ad90a8cf080fbc631a7a0864e1945836abdaac8a4541b40e76f0e'
+          API = 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/' + str(ARTIFACT)
+          TEXT_NAMES = {'package-signatures.json', 'driver-inf.ndjson', 'kernel-signature-0.txt',
+                        'kernel-signature-1.txt', 'kernel-signature-19.txt', 'kernel-signature-20.txt',
+                        'kernel-signature-14.txt', 'kernel-signature-15.txt',
+                        'kernel-signature-129.txt', 'kernel-signature-138.txt'}
+          MAX_FILES, MAX_FILE, MAX_TOTAL, MAX_OUTPUT = 192, 1048576, 8388608, 262144
+          
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+          
+          opener = build_opener(ProxyHandler({}), NoRedirect())
+          headers = {'Accept': 'application/vnd.github+json',
+                     'Authorization': 'Bearer ' + os.environ['ARTIFACT_READ_TOKEN'],
+                     'X-GitHub-Api-Version': '2022-11-28',
+                     'User-Agent': 'Resonance-owned-public-artifact-readback'}
+          
+          with opener.open(Request(API, headers=headers), timeout=30) as response:
+              require(response.status == 200, 'Artifact metadata was not returned.')
+              metadata_raw = response.read(65537)
+          require(len(metadata_raw) <= 65536, 'Artifact metadata exceeds its bound.')
+          metadata = json.loads(metadata_raw)
+          require(metadata['id'] == ARTIFACT and metadata['name'] == 'res02-audio-signatures-0978e998d002980ad8a0d956439d98dca7dbb8a2-1'
+                  and metadata['size_in_bytes'] == EXPECTED_BYTES and metadata['expired'] is False
+                  and metadata['digest'] == 'sha256:' + EXPECTED_SHA256
+                  and metadata['workflow_run']['id'] == RUN
+                  and metadata['workflow_run']['head_sha'] == SOURCE,
+                  'Artifact identity differs from the reviewed original signing inspection.')
+          
+          try:
+              opener.open(Request(API + '/zip', headers=headers), timeout=30)
+          except HTTPError as redirect:
+              require(redirect.code == 302, 'Artifact endpoint did not return its documented redirect.')
+              location = redirect.headers.get('Location', '')
+              redirect.close()
+          else:
+              raise RuntimeError('Artifact download must use the documented redirect response.')
+          
+          # The repository token is never attached to an object-storage request.
+          raw = None
+          for hop in range(3):
+              url = urlsplit(location)
+              host = (url.hostname or '').lower()
+              require(url.scheme == 'https' and not url.username and not url.password
+                      and url.port in (None, 443) and not url.fragment
+                      and (host.endswith('.blob.core.windows.net')
+                           or host.endswith('.actions.githubusercontent.com')),
+                      'Artifact redirect is outside the fixed GitHub artifact-storage hosts.')
+              try:
+                  with opener.open(Request(location, headers={'User-Agent': headers['User-Agent'],
+                                                               'Accept-Encoding': 'identity'}), timeout=30) as response:
+                      require(response.status == 200, 'Artifact storage did not return its bytes.')
+                      length = response.headers.get('Content-Length')
+                      require(length is None or length == str(EXPECTED_BYTES), 'Archive length header differs.')
+                      require(response.headers.get('Content-Encoding', 'identity') == 'identity',
+                              'Archive storage used an unexpected content encoding.')
+                      raw = response.read(EXPECTED_BYTES + 1)
+                  break
+              except HTTPError as redirect:
+                  require(redirect.code in (301, 302, 303, 307, 308),
+                          'Artifact storage download failed.')
+                  location = redirect.headers.get('Location', '')
+                  redirect.close()
+          require(raw is not None and len(raw) == EXPECTED_BYTES and sha256(raw).hexdigest() == EXPECTED_SHA256,
+                  'Downloaded archive differs from its exact expected size or digest.')
+          print('ARTIFACT_VERIFIED ' + json.dumps(dict(
+              schema='res02-audio-trust-artifact-readback/1', readback_source=os.environ['READBACK_SOURCE_SHA'],
+              original_run=RUN, original_head=SOURCE, consumer_source=PRODUCT, artifact=ARTIFACT,
+              bytes=len(raw), sha256=EXPECTED_SHA256, original_result='INSPECTED_ALL_157_KERNEL_CHECKS_FAILED',
+              new_driver_execution='NOT_RUN', native_audio_acceptance='NOT_RUN'), sort_keys=True), flush=True)
+          
+          with ZipFile(BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              require(0 < len(entries) <= MAX_FILES, 'Archive member count exceeds its bound.')
+              require(sum(item.file_size for item in entries) <= MAX_TOTAL, 'Archive expands beyond its total bound.')
+              names, selected, selected_bytes = set(), [], 0
+              for info in entries:
+                  name = info.filename
+                  path = PurePosixPath(name)
+                  require(len(name) <= 192 and not path.is_absolute() and len(path.parts) <= 6
+                          and all(part not in ('.', '..') and re.fullmatch(r'[A-Za-z0-9_.-]{1,96}', part)
+                                  for part in path.parts)
+                          and '\\' not in name and ':' not in name and name.casefold() not in names,
+                          'Archive contains a duplicate or unsafe member path.')
+                  names.add(name.casefold())
+                  mode = info.external_attr >> 16
+                  require(not stat.S_ISLNK(mode) and stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and not info.flag_bits & 1 and info.compress_type in (ZIP_STORED, ZIP_DEFLATED)
+                          and 0 <= info.file_size <= MAX_FILE, 'Unsupported archive member.')
+                  wanted = not info.is_dir() and name in TEXT_NAMES
+                  print('ARTIFACT_MEMBER ' + json.dumps(dict(path=name, bytes=info.file_size,
+                                                            selected=bool(wanted)), sort_keys=True), flush=True)
+                  if wanted:
+                      selected_bytes += info.file_size
+                      require(selected_bytes <= MAX_OUTPUT, 'Selected text exceeds its output bound.')
+                      payload = archive.read(info)
+                      require(len(payload) == info.file_size, 'Member length changed.')
+                      text = payload.decode('utf-8', errors='strict')
+                      selected.append((name, payload, text))
+              require(TEXT_NAMES == {name for name, _, _ in selected},
+                      'An exact original signature report or verifier log is missing.')
+              for name, payload, text in selected:
+                  # JSON escaping prevents original verifier output becoming
+                  # workflow commands; no source file is imported or executed.
+                  print('ARTIFACT_TEXT ' + json.dumps(dict(path=name, bytes=len(payload),
+                      sha256=sha256(payload).hexdigest(), text=text), ensure_ascii=True,
+                      sort_keys=True), flush=True)
+          print('READBACK_COMPLETE original_verdicts=preserved driver_installation=NOT_RUN', flush=True)
+          PY
