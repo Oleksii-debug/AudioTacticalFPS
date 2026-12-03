@@ -57,6 +57,7 @@ from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
 from .trust_status import install_trust_actions
+from .about_dialog import install_about_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
@@ -804,6 +805,7 @@ class DesktopFrame(WorkspaceFrame):
         install_operations_actions(self)
         install_reading_import_actions(self)
         install_trust_actions(self)
+        install_about_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
 
@@ -1188,9 +1190,10 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        tr = self._shell_text
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
@@ -1200,12 +1203,13 @@ class DesktopFrame(WorkspaceFrame):
                 self.report(str(exc))
 
     def rename_library(self, event):
+        tr = self._shell_text
         try:
             workspace = self._workspace()
             current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
             if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
+                description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
                                           current.description, multiline=True)
                 if description is None:
                     return

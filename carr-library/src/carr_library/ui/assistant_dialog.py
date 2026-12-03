@@ -552,7 +552,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 try:
                     result = done.result()
                     offer_studio_results(result)
-                    report(f'{result.status}: {result.completed} of {result.total} verified operations.\n' +
+                    report(f'{result.status}: {result.completed} of {result.total} completed steps.\n' +
                            json.dumps(result.results, ensure_ascii=False, indent=2) + '\n' + result.message)
                 except Exception as exc:
                     report(str(exc))

@@ -14,7 +14,7 @@ from time import monotonic
 import traceback
 
 
-def run_native():
+def run_native(ui_language='en'):
     source_override = os.environ.get('CARR_UI_SOURCE_OVERRIDE', '')
     if source_override not in ('', '1'):
         raise ValueError('CARR_UI_SOURCE_OVERRIDE must be absent or exactly 1.')
@@ -29,7 +29,7 @@ def run_native():
     from carr_library.application import LibraryApp
     from carr_library.reader import speech_normalization
     from carr_library.reader.narration import NarrationStore, encode_project, new_project
-    from carr_library.ui import speech_preparation
+    from carr_library.ui import narration_editor, speech_preparation
     from carr_library.ui.narration_editor import open_narration_editor
     from carr_library.ui.live_reading import native_offset, selected_source_offsets
 
@@ -54,7 +54,7 @@ def run_native():
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='native-speech-preparation')
     try:
         check('actual Windows wx controls', wx.Platform == '__WXMSW__')
-        for module in (speech_normalization, speech_preparation):
+        for module in (speech_normalization, speech_preparation, narration_editor):
             if source_root is not None:
                 check('exact source module ' + module.__name__,
                       Path(module.__file__).resolve() == (source_root / 'src' /
@@ -80,6 +80,7 @@ def run_native():
             frame = wx.Frame(None, title=('Source' if source_root is not None else 'Installed')
                              + ' speech-preparation acceptance')
             frame.library = library
+            frame.ui_language = ui_language
             frame.working = frame._closing = False
             frame.cancel_event = Event()
 
@@ -156,6 +157,12 @@ def run_native():
                             schedule()
                             return
                         controls = state['controls']
+                        check('reader title follows selected interface locale', state['reader'].GetTitle() ==
+                              ('Копія для читання — ' if ui_language == 'uk' else 'Reading copy — ') + project.title)
+                        check('native preparation entry follows selected interface locale', controls['speech_preparation'].GetName() ==
+                              ('Підготувати текст для мовлення...' if ui_language == 'uk' else 'Prepare speech text...'))
+                        check('native read-copy entry follows selected interface locale', controls['live_reading'].GetName() ==
+                              ('Читати поточну копію вголос...' if ui_language == 'uk' else 'Read current copy aloud...'))
                         check('existing actions retained', all(key in controls for key in
                               ('normalize', 'spelling', 'appearance', 'paced_reading', 'live_reading', 'speech_preparation')))
                         controls['editor'].SetSelection(native_offset(controls['editor'], source, first),
@@ -169,6 +176,15 @@ def run_native():
                             schedule()
                             return
                         check('actual owned preparation modal', view.GetParent() is state['reader'])
+                        check('preparation modal inherits selected interface locale', view.GetTitle() ==
+                              ('Підготовка копії для мовлення' if ui_language == 'uk' else 'Prepare reading copy for speech'))
+                        check('native mode choices keep localized order', list(view.mode.GetStrings()) ==
+                              (['Дослівно — точний текст', 'Явні правила мовлення'] if ui_language == 'uk'
+                               else ['Verbatim — exact source', 'Explicit speech rules']))
+                        check('native proposed text control is named in selected locale', view.after.GetName() ==
+                              ('Запропонований текст для читання' if ui_language == 'uk' else 'Proposed reading text'))
+                        check('native apply control is named in selected locale', view.buttons['apply'].GetName() ==
+                              ('Застосувати перевірений текст' if ui_language == 'uk' else 'Apply reviewed text'))
                         check('verbatim default with explicit selected scope', view.mode.GetSelection() == 0 and view.scope.GetSelection() == 1)
                         check('language is not silently selected', view.locale.GetSelection() == 0)
                         state['phase'] = 'verbatim'
@@ -294,23 +310,24 @@ def run_native():
         if runtime is not None:
             runtime.close()
         finished.set()
-    return dict(status='PASS', checks=len(checks), native_profile='uk-UA',
+    return dict(status='PASS', checks=len(checks), native_profile='uk-UA', ui_language=ui_language,
                 package_mode='source' if source_root is not None else 'installed',
                 module_origins={module.__name__: str(Path(module.__file__).resolve())
-                                for module in (speech_normalization, speech_preparation)},
+                                for module in (speech_normalization, speech_preparation, narration_editor)},
                 speech_or_voice='NOT_RUN', physical_keys='NOT_RUN', nvda='NOT_RUN')
 
 
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en')
     parser.add_argument('--output')
     args = parser.parse_args()
     if not args.native or os.name != 'nt':
         print(json.dumps(dict(status='NOT_RUN', reason='Actual Windows required.')))
         return 77
     try:
-        result = run_native()
+        result = run_native(args.ui_language)
         if args.output:
             Path(args.output).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         print(json.dumps(result, ensure_ascii=False))

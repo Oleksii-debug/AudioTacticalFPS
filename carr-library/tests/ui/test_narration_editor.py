@@ -279,9 +279,10 @@ def test_studio_handoff_requires_successful_save_and_current_scope(controller):
     factory.assert_not_called()
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('save_all', [False, True])
 @pytest.mark.parametrize('edited', [False, True])
-def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp_path, monkeypatch, edited, save_all):
+def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp_path, monkeypatch, edited, save_all, language):
     """Drive actual editor callbacks with a control that displays CRLF as LF."""
     import itertools
     import sys
@@ -295,6 +296,8 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
     class Window:
         def __init__(self, *args, value='', style=0, **kwargs):
             self.value, self.style = value.replace('\r\n', '\n'), style
+            self.parent = args[0] if args else None
+            self.label, self.title, self.name = kwargs.get('label', ''), kwargs.get('title', ''), ''
             self.handlers, self.identity = {}, next(identifiers)
             self.enabled = True
         def Bind(self, event, callback, *args, **kwargs):
@@ -305,6 +308,12 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
             return self.enabled
         def GetId(self):
             return self.identity
+        def GetParent(self):
+            return self.parent
+        def SetName(self, value):
+            self.name = value
+        def SetTitle(self, value):
+            self.title = value
         def GetValue(self):
             return self.value
         def ChangeValue(self, value):
@@ -361,6 +370,17 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         return SimpleNamespace(show=lambda: studio.edit_script('Audio-only edit'))
 
     def ready(dialog, controller, controls):
+        expected_title = 'Копія для читання — ' if language == 'uk' else 'Reading copy — '
+        assert dialog.title == expected_title + project.title
+        assert controls['speech_preparation'].name == (
+            'Підготувати текст для мовлення...' if language == 'uk' else 'Prepare speech text...')
+        assert controls['live_reading'].name == (
+            'Читати поточну копію вголос...' if language == 'uk' else 'Read current copy aloud...')
+        assert controls['editor'].name == (
+            'Редагована копія для читання (не підтвердження цитати)' if language == 'uk'
+            else 'Editable reading copy (not quotation evidence)')
+        assert 'Ctrl+S' in controls['status'].GetValue()
+        assert ('Редагуйте копію' if language == 'uk' else 'Edit the reading copy') in controls['status'].GetValue()
         assert controls['editor'].GetValue() == displayed
         assert controls['editor'].IsEnabled() and controls['save'].IsEnabled()
         assert controls['live_reading'].IsEnabled() and controls['close'].IsEnabled()
@@ -369,6 +389,13 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         dialog.handlers['timer'](None)
         assert store.load(project.id, draft=True)[0].current_text == original
         controls['save_all' if save_all else 'save'].handlers['button']()
+        if save_all:
+            assert controls['status'].GetValue() == (
+                'Усі відкриті чернетки збережено: 1.' if language == 'uk' else 'All 1 open drafts saved.')
+        else:
+            assert controls['status'].GetValue() == (
+                'Проєкт читання збережено. Оригінальне джерело не змінено.' if language == 'uk'
+                else 'Reading project saved. Original source unchanged.')
         assert store.load(project.id)[0].current_text == original
         assert len(controller.project.revisions) == 1
         if edited:
@@ -377,10 +404,83 @@ def test_native_multiline_normalization_only_enters_saved_text_after_an_edit(tmp
         assert len(captured) == 1
         controls['close'].handlers['button']()
 
-    result = open_narration_editor(None, store, project, dialogs=Dialogs([]),
+    frame = SimpleNamespace(ui_language=language)
+    parent = SimpleNamespace(GetParent=lambda: frame)
+    result = open_narration_editor(parent, store, project, dialogs=Dialogs([]),
                                    on_ready=ready, studio_factory=studio_factory)
     expected = displayed + 'Explicit editor change.' if edited else original
     assert result.original_text == original and result.current_text == expected
     assert store.load(project.id)[0] == result
     assert captured[0].draft.source_text == original
     assert captured[0].source_reference['reading_sha256'] == sha256(expected.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('kind', ['independent', 'imported', 'source'])
+def test_localized_provenance_keeps_original_and_opaque_values(tmp_path, kind):
+    from carr_library.reader.narration import encode_project, text_digest
+    from carr_library.reader.reading_state import ReadingLocation
+    from carr_library.ui.reading_desk_labels import reading_copy_provenance
+
+    source = 'Original {source} & text 😀.\r\n'
+    options = {}
+    if kind == 'imported':
+        path = tmp_path / 'Оригінал {opaque} & name.txt'
+        path.write_text(source, encoding='utf-8', newline='')
+        options['original_path'] = str(path)
+    elif kind == 'source':
+        options['source_location'] = ReadingLocation(
+            'library', 'edition', 'revision', 'logical_segment', 7, text_digest(source), '0' * 64)
+    project = new_project(source, title='Title {opaque} & name', **options)
+    before = encode_project(project)
+    english = reading_copy_provenance(SimpleNamespace(ui_language='en'), project)
+    ukrainian = reading_copy_provenance(SimpleNamespace(ui_language='uk'), project)
+    assert english == project.provenance and ukrainian != english
+    assert encode_project(project) == before and project.original_text == source
+    if kind == 'imported':
+        assert str(path) in english and str(path) in ukrainian
+        assert path.read_bytes() == source.encode('utf-8')
+    elif kind == 'source':
+        assert all(value in ukrainian for value in ('edition', 'revision', '7'))
+        assert 'логічний фрагмент' in ukrainian
+    else:
+        assert 'підтверджене джерело бібліотеки не приєднано' in ukrainian
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_recovery_picker_translates_controls_without_changing_selected_project(controller, monkeypatch, language):
+    import carr_library.ui.narration_editor as ui
+    controller.save_as('Title {opaque} & name')
+    controller.set_text('Draft {opaque} & words')
+    controller.autosave()
+    captured, dialogs = [], Dialogs([0, 0])
+    monkeypatch.setattr(ui, 'open_narration_editor',
+                        lambda parent, store, project, **kwargs: captured.append(project))
+    parent = SimpleNamespace(ui_language=language)
+    show_narration_projects(parent, controller.store, dialogs=dialogs)
+    assert len(captured) == 1 and captured[0].current_text == controller.pending_text
+    assert captured[0].title == 'Title {opaque} & name'
+    assert 'Title {opaque} & name' in dialogs.messages[0][-1][0]
+    assert dialogs.messages[0][1] == ('Відкриття копії для читання' if language == 'uk' else 'Open reading copy')
+    assert dialogs.messages[1][-1][0] == ('Відновити збережену чернетку' if language == 'uk' else 'Recover saved draft')
+    assert controller.store.load(controller.project.id, draft=True)[0] == captured[0]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_known_status_translation_preserves_raw_failure_details(language):
+    from carr_library.ui.reading_desk_labels import reading_error
+    parent = SimpleNamespace(ui_language=language)
+    raw = 'Engine {unknown} & <path> reported unexpected bytes.'
+    assert reading_error(parent, raw) == raw
+    message = 'The change remains in this open reading copy; recovery saving failed: ' + raw
+    result = reading_error(parent, message)
+    assert result.endswith(raw)
+    assert (result == message if language == 'en' else result.startswith('Зміна залишається'))
+    saved = 'Reading project saved. Original source unchanged. The recovery draft was retained: ' + raw
+    result = reading_error(parent, saved)
+    assert result.endswith(raw)
+    assert (result == saved if language == 'en' else result.startswith('Проєкт читання збережено.'))
+
+    summary = '2 drafts saved. Save All cancelled. Unsaved changes remain: Title {opaque}: ' + raw
+    result = reading_error(parent, summary)
+    assert result.endswith('Title {opaque}: ' + raw)
+    assert (result == summary if language == 'en' else result.startswith('Збережено чернеток: 2. '))

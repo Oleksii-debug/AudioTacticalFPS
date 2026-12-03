@@ -122,3 +122,48 @@ def test_cancel_does_not_call_persistent_preference_writer(monkeypatch):
     owner.remember_ui_language = lambda value: pytest.fail('A cancelled choice must not be saved.')
     desktop_app.DesktopFrame.choose_interface_language(owner)
     assert log == ['show', 'destroy']
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_new_library_localizes_prompts_and_preserves_literal_user_values(monkeypatch, tmp_path, language):
+    from carr_library.application import LibraryApp
+
+    library = LibraryApp(tmp_path / 'library')
+    owner = NS(ui_language=language, library=library)
+    owner._shell_text = lambda message, **values: desktop_app.WorkspaceFrame._shell_text(owner, message, **values)
+    opened, prompts = [], []
+    owner._open_workspace = opened.append
+    owner.report = lambda message: pytest.fail(message)
+    original_name = 'Моя бібліотека {name} & 東京'
+    original_description = 'Опис {description}\r\nOriginal & source.'
+    answers = iter((original_name, original_description))
+
+    def answer(parent, title, label, value='', *, multiline=False):
+        assert parent is owner and value == ''
+        prompts.append((title, label, multiline))
+        return next(answers)
+
+    monkeypatch.setattr(desktop_app, 'text_dialog', answer)
+    desktop_app.DesktopFrame.new_library(owner, None)
+    row, = library.workspaces()
+    assert (row.name, row.description) == (original_name, original_description)
+    assert opened == [row.id]
+    title, name, description = (
+        ('Нова бібліотека', 'Назва бібліотеки', 'Опис бібліотеки (необов’язково)')
+        if language == 'uk' else ('New library', 'Library name', 'Library description (optional)'))
+    assert prompts == [(title, name, False), (title, description, True)]
+
+
+@pytest.mark.parametrize('cancel_at', [0, 1])
+def test_cancelled_ukrainian_library_creation_does_not_mutate_catalog(monkeypatch, tmp_path, cancel_at):
+    from carr_library.application import LibraryApp
+
+    library = LibraryApp(tmp_path / 'library')
+    owner = NS(ui_language='uk', library=library)
+    owner._shell_text = lambda message, **values: desktop_app.WorkspaceFrame._shell_text(owner, message, **values)
+    owner._open_workspace = lambda identity: pytest.fail('Cancelled library was opened.')
+    owner.report = lambda message: pytest.fail(message)
+    answers = iter((None,) if cancel_at == 0 else ('Назва без створення', None))
+    monkeypatch.setattr(desktop_app, 'text_dialog', lambda *args, **kwargs: next(answers))
+    desktop_app.DesktopFrame.new_library(owner, None)
+    assert library.workspaces() == ()

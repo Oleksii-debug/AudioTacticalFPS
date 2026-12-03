@@ -2,6 +2,9 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .reading_desk_labels import READING_UK, reading_error, reading_text
+from .studio_dialog_language import accessible_caption, dialog_translator
+
 from ..reader.narration import NarrationProject
 from ..reader.speech_normalization import (
     SpeechOptions, SpeechPreview, prepare_speech, prepare_ukrainian_stress, validate_preview,
@@ -57,7 +60,8 @@ def prepare_selection(snapshot, bounds, options, *, cancelled=lambda: False, tim
 
 
 def choose_kx47_installation(parent, wx):
-    picker = wx.DirDialog(parent, 'Choose the existing local KX-47 installation', style=wx.DD_DIR_MUST_EXIST)
+    picker = wx.DirDialog(parent, reading_text(parent, 'Choose the existing local KX-47 installation'),
+                          style=wx.DD_DIR_MUST_EXIST)
     try:
         return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
     finally:
@@ -109,10 +113,11 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
+    t = dialog_translator(parent, READING_UK)
 
     class SpeechPreparationDialog(wx.Dialog):
         def __init__(self):
-            super().__init__(parent, title='Prepare reading copy for speech', size=(980, 850),
+            super().__init__(parent, title=t('Prepare reading copy for speech'), size=(980, 850),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self._native_id, self._destroy_requested = self.GetId(), False
             self.alive, self.busy, self.close_requested = True, False, False
@@ -124,18 +129,21 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
                 panel.SetScrollRate(0, 12)
                 box = wx.BoxSizer(wx.VERTICAL)
-                notice = wx.StaticText(panel, label=
+                notice = wx.StaticText(panel, label=t(
                     'Prepare only this separate reading copy. Verbatim preserves exact text. '
                     'Choose Ukrainian or English explicitly for finite speech rules; unknown or ambiguous forms '
                     'stay literal. Read the proposed text before Apply. Foreign names use the existing '
-                    'reviewed pronunciation dictionary. No voice or recording is started.')
+                    'reviewed pronunciation dictionary. No voice or recording is started.'))
                 notice.Wrap(900)
                 box.Add(notice, 0, wx.ALL | wx.EXPAND, 5)
 
                 def field(label, factory=wx.Choice, **kwargs):
+                    label = t(label)
+                    if 'choices' in kwargs:
+                        kwargs['choices'] = [t(value) for value in kwargs['choices']]
                     box.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 3)
                     control = factory(panel, **kwargs)
-                    control.SetName(label.replace('&', ''))
+                    control.SetName(accessible_caption(label))
                     box.Add(control, 0, wx.ALL | wx.EXPAND, 3)
                     return control
 
@@ -155,8 +163,9 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 for key, label in (('numbers', 'Expand numbers'), ('dates', 'Expand dates'),
                         ('units', 'Expand listed units'), ('abbreviations', 'Expand listed abbreviations'),
                         ('math', 'Read numeric arithmetic operators'), ('symbols', 'Read listed symbols')):
+                    label = t(label)
                     control = wx.CheckBox(panel, label=label)
-                    control.SetName(label)
+                    control.SetName(accessible_caption(label))
                     self.expansions[key] = control
                     box.Add(control, 0, wx.ALL, 3)
                 self.structures = {}
@@ -180,8 +189,9 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         ('stress', 'Suggest Ukrainian stress...', self.on_stress),
                         ('apply', '&Apply reviewed text', self.on_apply), ('undo', '&Undo last preparation', self.on_undo),
                         ('cancel', 'Cancel preview', self.on_cancel), ('close', 'Close', self.on_close)):
+                    label = t(label)
                     control = wx.Button(self, label=label)
-                    control.SetName(label.replace('&', ''))
+                    control.SetName(accessible_caption(label))
                     control.Bind(wx.EVT_BUTTON, callback)
                     self.buttons[key] = control
                     row.Add(control, 0, wx.ALL, 4)
@@ -215,7 +225,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
 
         def report(self, value):
             if self.alive:
-                self.status.ChangeValue(str(value))
+                self.status.ChangeValue(reading_error(parent, value))
 
         def controls(self):
             if not self.alive:
@@ -328,10 +338,13 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         raise ValueError('The reading copy, selection or choices changed. Preview again.')
                     self.proposal, self.reviewed_form = proposal, form
                     self.after.ChangeValue(proposal.result.text)
-                    self.report((str(len(proposal.result.edits)) + ' source-bound changes. '
-                        'Apply changes only the reading copy; the original remains exact. '
-                        if proposal.result.changed else 'The proposed passage is unchanged. ') +
-                        '\n'.join(proposal.result.notices))
+                    # Localize presentation only. Canonical notices remain part
+                    # of the exact proposal validated again before Apply.
+                    self.report((t('{count} source-bound changes. '
+                        'Apply changes only the reading copy; the original remains exact. ',
+                        count=len(proposal.result.edits))
+                        if proposal.result.changed else t('The proposed passage is unchanged. ')) +
+                        '\n'.join(t(notice) for notice in proposal.result.notices))
                 self.begin(work, accepted)
             except Exception as exc:
                 self.report(exc)
@@ -352,7 +365,8 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                     raise ValueError('The proposed passage is unchanged.')
                 self.applied, warning = apply(proposal)
                 self.invalidate()
-                self.report('Reviewed speech text applied to this reading copy. Undo remains available. ' + warning)
+                self.report(t('Reviewed speech text applied to this reading copy. Undo remains available. ') +
+                            reading_error(parent, warning))
             except Exception as exc:
                 self.report(exc)
             self.controls()
@@ -365,7 +379,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 warning = undo(self.applied)
                 self.applied = None
                 self.invalidate()
-                self.report('Earlier reading text restored. ' + warning)
+                self.report(t('Earlier reading text restored. ') + reading_error(parent, warning))
             except Exception as exc:
                 self.report(exc)
             self.controls()
@@ -438,7 +452,8 @@ def show_speech_preparation(parent, *, frame, library_root, capture, apply, undo
         def completed(result):
             success, value = result
             done(value) if success else on_failed(value)
-        return holder['session'].submit('Prepare reading speech', perform, completed, kind='speech-preparation')
+        return holder['session'].submit(reading_text(parent, 'Prepare reading speech'),
+                                        perform, completed, kind='speech-preparation')
 
     def stopping():
         return 'session' in holder and holder['session'].stopped()

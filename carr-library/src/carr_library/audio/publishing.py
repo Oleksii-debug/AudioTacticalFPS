@@ -1060,6 +1060,7 @@ class PublicationService:
                 lease = resources.enter_context(self.broker.reserve(request,
                     operation_id=self.operation_id or 'publication:' + identity,
                     cancelled=external_stop, timeout=min(60, self.timeout), run_timeout=self.timeout))
+                resources.enter_context(audio.ffmpeg_thread_budget(lease.request.cpu_slots))
             scope()
             with TemporaryDirectory(prefix='.publication-', dir=parent) as temporary:
                 stage = live_stage = checked_directory(temporary)

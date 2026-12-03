@@ -18,7 +18,10 @@ def digest(raw):
 def replace_bytes(path, raw):
     stage = path.with_name(path.name + '.swap')
     stage.write_bytes(raw)
-    os.replace(stage, path)
+    try:
+        os.replace(stage, path)
+    finally:
+        stage.unlink(missing_ok=True)
 
 
 def changed_bytes(path):
@@ -51,41 +54,79 @@ def fixture_cache(tmp_path, *, companions=True):
 
 @pytest.mark.parametrize('point', ['audio_hash', 'audio_format', 'receipt', 'first_companion', 'last_companion', 'removed_companion'])
 def test_changed_component_is_not_admitted(tmp_path, monkeypatch, point):
-    cache, _, paths, _ = fixture_cache(tmp_path)
+    cache, _, paths, info = fixture_cache(tmp_path)
     audio, meta, midi, music = paths
     old_hash, old_wav, old_json = jobs.sha256_file, ffmpeg.wav_info, jobs.read_json
+    target = {'audio_hash': audio, 'audio_format': audio, 'receipt': meta,
+              'first_companion': midi, 'last_companion': music,
+              'removed_companion': midi}[point]
+    before = {path: (path.stat().st_ino, path.stat().st_mtime_ns, path.read_bytes())
+              for path in paths}
+    attempts = []
+
+    def mutate():
+        if point == 'removed_companion':
+            midi.unlink()
+        elif point == 'receipt':
+            replace_bytes(meta, meta.read_bytes() + b' ')
+        else:
+            replace_bytes(target, changed_bytes(target))
+
+    def attempt_mutation():
+        try:
+            mutate()
+        except PermissionError as exc:
+            if os.name != 'nt' or getattr(exc, 'winerror', None) not in (5, 32):
+                raise
+            attempts.append(exc.winerror)
+        else:
+            attempts.append(None)
 
     def hashing(path, **kwargs):
         result = old_hash(path, **kwargs)
-        if point == 'audio_hash' and path == audio:
-            replace_bytes(audio, changed_bytes(audio))
-        if point == 'first_companion' and path == music:
-            replace_bytes(midi, changed_bytes(midi))
-        if point == 'last_companion' and path == music:
-            replace_bytes(music, changed_bytes(music))
-        if point == 'removed_companion' and path == music:
-            midi.unlink()
+        if ((point == 'audio_hash' and path == audio)
+                or (point in ('first_companion', 'last_companion', 'removed_companion')
+                    and path == music)):
+            attempt_mutation()
         return result
 
     def format_check(path, **kwargs):
         result = old_wav(path, **kwargs)
         if point == 'audio_format':
-            replace_bytes(audio, changed_bytes(audio))
+            attempt_mutation()
         return result
 
     def receipt(path, **kwargs):
         result = old_json(path, **kwargs)
         if point == 'receipt':
-            replace_bytes(meta, meta.read_bytes() + b' ')
+            attempt_mutation()
         return result
 
-    monkeypatch.setattr(jobs, 'sha256_file', hashing)
-    monkeypatch.setattr(ffmpeg, 'wav_info', format_check)
-    monkeypatch.setattr(jobs, 'read_json', receipt)
-    with pytest.raises(RuntimeError, match='changed'):
-        cache.get(KEY)
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'sha256_file', hashing)
+        patch.setattr(ffmpeg, 'wav_info', format_check)
+        patch.setattr(jobs, 'read_json', receipt)
+        if os.name == 'nt':
+            assert cache.get(KEY) == (audio, info)
+            assert len(attempts) == 1 and attempts[0] in (5, 32)
+            assert {path: (path.stat().st_ino, path.stat().st_mtime_ns, path.read_bytes())
+                    for path in paths} == before
+        else:
+            with pytest.raises(RuntimeError, match='changed'):
+                cache.get(KEY)
+            assert attempts == [None]
     assert meta.exists() and audio.exists()
     assert not (cache.root / 'quarantine').exists()
+    if os.name == 'nt':
+        # The same operation must succeed after every admitted reader closes.
+        mutate()
+    if point == 'removed_companion':
+        assert not target.exists()
+    else:
+        assert target.read_bytes() != before[target][2]
+    for path in paths:
+        path.write_bytes(before[path][2])
+    assert cache.get(KEY) == (audio, info)
 
 
 def test_stop_after_format_preserves_accepted_bytes(tmp_path, monkeypatch):
