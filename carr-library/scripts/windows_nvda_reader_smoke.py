@@ -95,7 +95,9 @@ def validate_ready(row, *, pid, target_pid, profile, observer):
     require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
             and row.get('target_pid') == target_pid and row.get('version') == VERSION
             and row.get('synthesizer') == 'espeak',
-            'The actual owned pinned NVDA with its genuine eSpeak driver did not become ready.')
+            'The actual owned pinned NVDA with its genuine eSpeak driver did not become ready: '
+            + json.dumps({key: row.get(key) for key in ('kind', 'nvda_pid', 'target_pid',
+                                                       'version', 'synthesizer')}, sort_keys=True))
     require(Path(row.get('config_path', '')).resolve() == profile.resolve()
             and Path(row.get('observer_path', '')).resolve() == observer.resolve(),
             'NVDA did not use this run\'s isolated configuration and passive observer.')
@@ -409,6 +411,7 @@ def run(args, report):
                     break
                 sleep(.05)
             require(ready is not None, 'The actual isolated NVDA did not report startup; inspect nvda.log.')
+            report['nvda_startup'] = ready
             validate_ready(ready, pid=nvda.pid, target_pid=os.getpid(), profile=profile, observer=observer)
             report.update(nvda_pid=nvda.pid, product_pid=os.getpid(),
                           nvda_profile_sha256=profile_digest,
