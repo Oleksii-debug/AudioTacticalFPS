@@ -46,6 +46,26 @@ def read_events(path):
     return [json.loads(line) for line in raw.split(b"\n")[:-1] if line]
 
 
+def observed_check_states(rows, *, event_kind, process_id, window_handle, checked):
+    """Select actual owned NVDA event states, never an application fallback."""
+    if type(checked) is not bool or event_kind not in {"synth_speech", "generated_speech"}:
+        raise ValueError("An explicit observed checkbox state and speech path are required.")
+    matches = []
+    for row in rows:
+        focus = row.get("focus", {})
+        states = focus.get("states")
+        if (row.get("kind") == event_kind
+                and focus.get("process_id") == process_id
+                and focus.get("window_handle") == window_handle
+                and focus.get("name") == "NVDA synthetic library"
+                and focus.get("role") == "CHECKBOX"
+                and type(states) is list
+                and "FOCUSED" in states
+                and ("CHECKED" in states) is checked):
+            matches.append(row)
+    return matches
+
+
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                output_device=None):
     executable = root / "nvda.exe"
@@ -345,6 +365,18 @@ def main():
                 "actual_text": [r["text"] for r in rows],
             })
 
+        def checked_state(mark_name, libraries, expected):
+            rows = observed_check_states(
+                speech_since(mark_name), event_kind=event_kind,
+                process_id=os.getpid(), window_handle=int(libraries.GetHandle()),
+                checked=expected)
+            check("actual NVDA checkbox role and " + ("checked" if expected else "unchecked") + " state",
+                  bool(rows))
+            report.setdefault("native_checkbox_observations", []).append({
+                "phase": mark_name, "expected_checked": expected,
+                "actual_nvda_events": rows,
+            })
+
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
             library = LibraryApp(root / "library")
@@ -392,14 +424,17 @@ def main():
                 press(wx.WXK_HOME)
                 yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
                 check("the current library alone starts checked", list(libraries.GetCheckedItems()) == [0])
+                checked_state("libraries", libraries, True)
                 mark("unchecked")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: not libraries.IsChecked(0), "Space unchecks source")
                 yield from speech("unchecked", ["not checked"], "unchecked source state")
+                checked_state("unchecked", libraries, False)
                 mark("checked")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: libraries.IsChecked(0), "Space checks source")
                 yield from speech("checked", ["checked"], "checked source state")
+                checked_state("checked", libraries, True)
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")

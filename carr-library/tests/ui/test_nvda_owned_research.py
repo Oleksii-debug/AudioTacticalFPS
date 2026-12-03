@@ -299,5 +299,34 @@ class FailureLoopTests(unittest.TestCase):
                     self.assertEqual(calls, [("exit-loop",)])
                     self.assertEqual(queued, [])
 
+class CheckStateEventTests(unittest.TestCase):
+    def test_actual_queued_checkbox_state_requires_exact_native_role_owner_and_state(self):
+        original = {
+            "kind": "synth_speech", "sequence": 17, "text": "not checked",
+            "focus": {"process_id": 71, "window_handle": 81,
+                      "name": "NVDA synthetic library", "role": "CHECKBOX",
+                      "states": ["FOCUSED", "SELECTED"]},
+        }
+        def observed(row, checked=False):
+            return research.observed_check_states(
+                [row], event_kind="synth_speech", process_id=71,
+                window_handle=81, checked=checked)
+        self.assertEqual(observed(original), [original])
+        positive = {**original, "text": "checked",
+                    "focus": {**original["focus"], "states": ["FOCUSED", "CHECKED"]}}
+        self.assertEqual(observed(positive, True), [positive])
+        self.assertEqual(observed(positive, False), [])
+        self.assertEqual(observed(original, True), [])
+        for field, replacement in (
+                ("role", "LISTITEM"), ("process_id", 72), ("window_handle", 82),
+                ("name", "Different library"), ("states", ["CHECKED"]),
+                ("states", ["SELECTED"]), ("states", None)):
+            with self.subTest(field=field, replacement=replacement):
+                self.assertEqual(observed({**original, "focus": {
+                    **original["focus"], field: replacement}}), [])
+        self.assertEqual(observed({**original, "kind": "generated_speech"}), [])
+        self.assertEqual(observed({**original, "focus": {}}), [])
+
+
 if __name__ == "__main__":
     unittest.main()

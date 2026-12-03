@@ -10,6 +10,7 @@ from ..search.federated import FEDERATED_MODES, FederatedSearch
 from .research_actions import NativeDialogs
 from .scope_bindings import scope_labels
 from .search_labels import search_caption, search_accessible_name
+from .accessible_check_list import install_check_list_accessibility, notify_check_list_change
 
 
 MODES = FEDERATED_MODES
@@ -524,6 +525,7 @@ class NativeSearchCenter:
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
+        install_check_list_accessibility(self.libraries_control)
         self.query = field('Search query (Enter starts search)',
                            lambda: wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
         self.retrieval = field('Retrieval method', lambda: wx.Choice(self.window, choices=[
@@ -609,7 +611,7 @@ class NativeSearchCenter:
         self.save_button.Bind(wx.EVT_BUTTON, lambda event: controller.save())
         self.results.Bind(wx.EVT_LISTBOX, lambda event: controller.selection_changed())
         self.results.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: controller.context())
-        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
+        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
         for control in (self.retrieval, self.presentation, self.limit):
@@ -618,6 +620,10 @@ class NativeSearchCenter:
         self.window.Bind(wx.EVT_CLOSE, self._close)
         self.window.Bind(wx.EVT_CHAR_HOOK, self._key)
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _libraries_changed(self, event):
+        notify_check_list_change(self.libraries_control, event.GetInt())
+        self.controller.options_changed()
 
     def _destroyed(self, event):
         if event.GetEventObject() is self.window:

@@ -33,8 +33,8 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
       EXPECTED_SOURCE: ${{ github.sha }}
-      PRODUCT_SOURCE_COMMIT: 'ab63415b2c9f9f0500ee587a9a22502c44a39ba3'
-      PRODUCT_SOURCE_TREE: 'f997593d37636f2b621d76745b0939150aa4d188'
+      PRODUCT_SOURCE_COMMIT: 'afc10870a5670e314ed38be45912c71225f1a03f'
+      PRODUCT_SOURCE_TREE: 'ddab7c24f81d3fe0d7a0bde36ebdf72d784bbec1'
       PRODUCT_BOOTSTRAP_TREE: 'f0122ae5349f55ccf39137ca85961e230bfc2212'
     steps:
       - name: Preserve source line endings
@@ -151,7 +151,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 157 and result.wasSuccessful()
+          assert result.testsRun == 158 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -169,7 +169,7 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_check_list.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual reader UIA and MSAA labels values and native keys
         id: reader_providers
