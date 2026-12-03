@@ -452,14 +452,25 @@ jobs:
           New-Item -ItemType Directory $env:LOCALAPPDATA, $env:TEMP | Out-Null
           $preserve = @'
           import json, os, pathlib
-          library = pathlib.Path(os.environ['LOCALAPPDATA']) / 'Universal Research Library'
+          from platformdirs import user_config_path, user_data_path
+          library = user_data_path('Universal Research Library', appauthor=False, roaming=False)
+          settings = user_config_path('Universal Research Library', appauthor=False, roaming=False) / 'settings.json'
           registry = library / 'state/audio/engines.json'
+          assert library.is_absolute()
+          if os.path.lexists(settings) or os.path.lexists(registry):
+              raise AssertionError('The pre-install preservation fixture requires an untouched default library and saved selection.')
           registry.parent.mkdir(parents=True)
           row = dict(id='1'*32, name='Synthetic pre-existing disabled choice', engine='piper',
                      manifest_path=str(library.parent/'inert-existing-runtime'/'manifest.json'),
                      manifest_sha256='2'*64, enabled=False)
-          registry.write_bytes((json.dumps(dict(schema=2, library_root=str(library), profiles=[row]))+'\n').encode())
+          with registry.open('xb') as stream:
+              stream.write((json.dumps(dict(schema=2, library_root=str(library), profiles=[row]))+'\n').encode())
           pathlib.Path('bootstrap-results/prior-profile.json').write_bytes((json.dumps(row)+'\n').encode())
+          info = library.stat()
+          fixture = dict(library=str(library), preferences=str(settings), profile_id=row['id'],
+                         saved_selection='ABSENT', library_identity=[info.st_dev, info.st_ino])
+          pathlib.Path('bootstrap-results/prior-profile-location.json').write_bytes((json.dumps(fixture)+'\n').encode())
+          print(json.dumps(fixture))
           '@
           python -B -c $preserve
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -557,9 +568,14 @@ jobs:
           from carr_library.application import LibraryApp
           from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
           library = pathlib.Path(voice_receipt['library'])
+          fixture = json.loads(pathlib.Path('bootstrap-results/prior-profile-location.json').read_bytes())
+          assert fixture['saved_selection'] == 'ABSENT' and library.samefile(fixture['library'])
+          info = library.stat()
+          assert [info.st_dev, info.st_ino] == fixture['library_identity']
           application = LibraryApp(library)
           store = EngineProfileStore(application.root)
           prior = json.loads(pathlib.Path('bootstrap-results/prior-profile.json').read_bytes())
+          assert prior['id'] == fixture['profile_id']
           assert asdict(store.snapshot().profile(prior['id'])) == prior
           profile = store.snapshot().profile(voice_receipt['profile_id'])
           assert profile.manifest_sha256 == voice_receipt['manifest_sha256'] and profile.enabled
