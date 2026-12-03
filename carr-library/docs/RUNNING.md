@@ -27,8 +27,8 @@ included Python, explains the two small pinned downloads and asks for **YES**.
 It prepares a complete local copy in a new folder and prints that folder's
 **Install.cmd** path. Continue installation from the new copy. The extracted
 source package and existing research data remain unchanged. The setup command
-also accepts exact previously downloaded inputs; see
-[local native setup](LOCAL_NATIVE_SETUP.md).
+also accepts exact previously downloaded inputs; open `LOCAL_NATIVE_SETUP.txt`
+beside `Install.cmd` in the extracted package for those steps.
 
 After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
@@ -75,10 +75,15 @@ The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd
 to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
 external destination. Only explicit confirmation starts preparation. This flow
 keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+models. After successful verification, the command saves the external runtime
+selection for future launches. Reopen Audio Studio or restart the application
+to use it. Retain the whole runtime directory with its notices.
+
+If the command reports that the selection could not be saved, the verified
+runtime remains available. Choose its reported executable through
+**Audio Studio → Production → Choose FFmpeg executable**. The same action can
+select an existing local runtime. Open `LOCAL_AUDIO_SETUP.txt` beside
+`Install.cmd` for the setup, existing-archive and recovery instructions.
 
 ## Installation from a source checkout
 
