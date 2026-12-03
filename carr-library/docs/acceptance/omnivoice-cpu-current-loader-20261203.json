@@ -1,0 +1,205 @@
+{
+  "schema": "resonance.omnivoice-cpu-current-loader-root-review.v1",
+  "reviewer": "root",
+  "source": {
+    "commit": "adb427fd70738b9d322c136404da09d5fc8e8a9e",
+    "tree": "d2f45c18e84890ec478cafb9162d4b7790a8620c"
+  },
+  "actual_native": {
+    "workflow": "882c959686cc54a3a8bb4e987b312e891c17fde5",
+    "run": 47142862429,
+    "job": 144382821647,
+    "status": "PASS",
+    "scope": "actual_current_loader_and_unchanged_production_worker",
+    "source_cases": 15,
+    "actual_inferences": 2,
+    "abi": {
+      "pid": 2332,
+      "python": [
+        3,
+        11,
+        18
+      ],
+      "executable": "D:\\a\\_temp\\resonance-omnivoice-current-loader-47142862429-1\\toolkit\\runtime\\python.exe",
+      "prefix": "D:\\a\\_temp\\resonance-omnivoice-current-loader-47142862429-1\\toolkit\\runtime",
+      "base_prefix": "D:\\a\\_temp\\resonance-omnivoice-current-loader-47142862429-1\\toolkit\\runtime",
+      "version": "a5bd24f (2026-11-13)",
+      "init_abi": 4,
+      "request_abi": 4,
+      "default_flash_attention": true,
+      "no_model_initialization": true,
+      "unchanged_loader_sha256": "cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc"
+    },
+    "minimum_cpu": {
+      "AVX": true,
+      "AVX2": true,
+      "FMA3": true
+    },
+    "results": [
+      {
+        "language": "en",
+        "text": "The local voice speaks clearly in both languages.",
+        "owner": {
+          "pid": 2136,
+          "returncode": 0,
+          "elapsed_seconds": 96.76599999999996,
+          "stdin_sha256": "47609d99c2df19c766a200d0507bb44a8d1ff7c851aebfc1a0009af2bbb81cdc",
+          "limits": {
+            "active_process_limit": 1,
+            "job_memory_bytes": 6442450944,
+            "cpu_affinity": 3
+          },
+          "family_quiescent": true,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "bytes": 2598,
+            "sha256": "551560cc6dc57780fa962c3dd5fad009c9ea8e675e50074e795af3a07cadbb45"
+          }
+        },
+        "pcm": {
+          "bytes": 144044,
+          "sha256": "a784725292e12886863cda2219b2d839292af80a34a12ac78acec11627fe0d1b",
+          "frames": 72000,
+          "sample_rate": 24000,
+          "channels": 1,
+          "sample_width": 2,
+          "seconds": 3,
+          "peak": 0.5,
+          "rms": 0.0539910779209265,
+          "format": "PCM16_FROM_UNCHANGED_PRODUCTION_WORKER",
+          "human_listening": "NOT_RUN"
+        },
+        "unchanged_worker_sha256": "b6facc64fd26726b63fa58a361673738702cb545eca4fd4aa94da0b5a2f287c4",
+        "same_reference_sha256": "0fc0d084008397074ebf841e664e72e2b035f6c33593f11e461222f009aeb637"
+      },
+      {
+        "language": "uk",
+        "text": "Локальний голос чітко говорить обома мовами.",
+        "owner": {
+          "pid": 1384,
+          "returncode": 0,
+          "elapsed_seconds": 100.625,
+          "stdin_sha256": "dd5eae0acd646b8366b2fd181c8613add1a81b77546f11ca0bec535bd2916d1a",
+          "limits": {
+            "active_process_limit": 1,
+            "job_memory_bytes": 6442450944,
+            "cpu_affinity": 3
+          },
+          "family_quiescent": true,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "bytes": 2597,
+            "sha256": "3f80d969cea165b690c52173f23892bc438dadba7fc894941e80635828db29b3"
+          }
+        },
+        "pcm": {
+          "bytes": 132524,
+          "sha256": "79fa5b5ed9df4b0ca5f46cfcb1dc7a4c5ed3a6dcca49f6ab9128f5b52d9849b2",
+          "frames": 66240,
+          "sample_rate": 24000,
+          "channels": 1,
+          "sample_width": 2,
+          "seconds": 2.76,
+          "peak": 0.5,
+          "rms": 0.049613257326054025,
+          "format": "PCM16_FROM_UNCHANGED_PRODUCTION_WORKER",
+          "human_listening": "NOT_RUN"
+        },
+        "unchanged_worker_sha256": "b6facc64fd26726b63fa58a361673738702cb545eca4fd4aa94da0b5a2f287c4",
+        "same_reference_sha256": "0fc0d084008397074ebf841e664e72e2b035f6c33593f11e461222f009aeb637"
+      }
+    ]
+  },
+  "original_log": {
+    "repository": "Oleksii-debug/kx-47",
+    "blob": "432ffef68d6479837a1c3fcd22c46ce62f3a6ff6",
+    "bytes": 62074,
+    "sha256": "b6e945297cc840a72b32f37734cc3eef671ee3e3e1e85cac3945262b4b988162"
+  },
+  "independent_readback": {
+    "run": 47147333479,
+    "job": 144398872832,
+    "original_log_blob": "9915560dfbbfeb8d30fb13c099bdbac8a739863b",
+    "original_log_bytes": 755252,
+    "original_log_sha256": "81d74fdbc912c9f6c01383541131a83ca461587beaa2779284d81164a7b16eb1",
+    "status": "COLLECTED_VERIFIED",
+    "evidence_archive": {
+      "asset_id": 827879876,
+      "bytes": 3445027,
+      "sha256": "4530f5a17ca5dacaea835745aa3463fc1bcbb835d84b9f399e8352f44baea812"
+    },
+    "archive_members": 22,
+    "runtime_files": 5002,
+    "runtime_inventory": {
+      "bytes": 732462,
+      "sha256": "7b88c50b761f9c60ebed86a62c08971ebe32e01a46d389b12bc1708713e8ef09"
+    },
+    "public_manifest_blob": "e1362df8ba374b35b1bcdf967b7102419c3132c2",
+    "public_manifest_bytes": 732557,
+    "public_manifest_sha256": "6a7f4fc0d635ed75fef4a6ee21eab19fa12fa1928636712c5ae42ac7c942510b",
+    "all5002_public_rows_equal_original": true,
+    "source_runtime_reference_unchanged": true,
+    "ordinary_offline_cleanup_verified": true,
+    "original_pcm_recomputed": {
+      "en": {
+        "bytes": 144044,
+        "channels": 1,
+        "frames": 72000,
+        "original_bytes_remeasured": true,
+        "peak": 0.5,
+        "rms": 0.0539910779209265,
+        "sample_rate": 24000,
+        "sample_width": 2,
+        "seconds": 3,
+        "sha256": "a784725292e12886863cda2219b2d839292af80a34a12ac78acec11627fe0d1b"
+      },
+      "uk": {
+        "bytes": 132524,
+        "channels": 1,
+        "frames": 66240,
+        "original_bytes_remeasured": true,
+        "peak": 0.5,
+        "rms": 0.049613257326054025,
+        "sample_rate": 24000,
+        "sample_width": 2,
+        "seconds": 2.76,
+        "sha256": "79fa5b5ed9df4b0ca5f46cfcb1dc7a4c5ed3a6dcca49f6ab9128f5b52d9849b2"
+      }
+    }
+  },
+  "private_storage": {
+    "id": 467981740,
+    "draft": true,
+    "tag": "private-artifacts-evidence-47142862429-1",
+    "assets": [
+      {
+        "id": 827879975,
+        "name": "Resonance-OmniVoice-CPU-AVX2-current-loader-candidate.zip",
+        "bytes": 796551199,
+        "sha256": "0745ab29d579b518b8327e8d76373bc20c3d325b8dcaf861ced22af872df421a"
+      },
+      {
+        "id": 827879876,
+        "name": "Resonance-OmniVoice-current-loader-private-evidence.zip",
+        "bytes": 3445027,
+        "sha256": "4530f5a17ca5dacaea835745aa3463fc1bcbb835d84b9f399e8352f44baea812"
+      }
+    ],
+    "metadata_readback": "PASS",
+    "full_evidence_readback": "PASS_SEPARATE_BOUNDED_READBACK"
+  },
+  "boundaries": {
+    "current_loader_and_unchanged_worker": "PASS",
+    "original_evidence_readback": "PASS",
+    "ordinary_product_profile_and_service": "NOT_RUN",
+    "final_installed_product": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "owner_voice_similarity": "NOT_RUN"
+  }
+}

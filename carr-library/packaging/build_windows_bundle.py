@@ -853,7 +853,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
                      "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
-                     "SetupLocalModel.cmd", "StartLocalModel.cmd"):
+                     "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                     "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -899,6 +900,25 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # Explicit Hy-MT3 controller only; original model/runtime are acquired
+        # into a new external directory after the user's separate consent.
+        translator_setup = staged / "tools" / "hymt3-setup"
+        translator_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_translation.py"),
+                        translator_setup / "setup_local_translation.py")
+        for name in ("source-lock.json", "resonance_hymt3_protocol.py",
+                     "resonance_hymt3_bridge.py", "NOTICES.txt"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # The CPU runtime is a separate fixed local package. Only its verifier,
+        # immutable inventory and first-use guide ship in the transferable core.
+        cpu_voice_setup = staged / "tools" / "omnivoice-cpu-setup"
+        cpu_voice_setup.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_omnivoice_cpu.py"),
+                        cpu_voice_setup / "setup_omnivoice_cpu.py")
+        for name in ("omnivoice-cpu-runtime.json", "README_UK.txt"):
+            shutil.copyfile(regular(HERE / "omnivoice-cpu-setup" / name), cpu_voice_setup / name)
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

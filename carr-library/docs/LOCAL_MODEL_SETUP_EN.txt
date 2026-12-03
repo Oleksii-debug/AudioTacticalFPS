@@ -1,9 +1,10 @@
-RESONANCE — LOCAL QWEN TRANSLATION
+RESONANCE — LOCAL QWEN MODEL FOR THE ASSISTANT
 
 This optional setup prepares Qwen2.5-7B-Instruct Q4_K_M and llama.cpp
 b6000 CPU for Windows x64. Normal application startup does not download
-or start a model. Machine translation remains a derivative that needs
-review; the original text stays separate.
+or start a model. Model preparation and assistant profile selection are
+separate steps. For English/Ukrainian translation, use the separate
+“Set up local translator” and “Start local translator” commands.
 
 1. PREPARE THE MODEL
 
@@ -37,34 +38,36 @@ http://127.0.0.1:18089
 The model identifier is:
 qwen2.5-7b-instruct-q4_k_m
 
-Keep that console window open while translating. Ctrl+C or closing the
-window stops its owned server. Saved translation results remain in the
-library; start the model again before resuming work.
+Keep that console window open while using the model. Ctrl+C or closing
+the window stops its owned server. Saved task results remain in the
+library; start the model again before requesting another proposal.
 
 A second launch refuses an occupied port. It does not adopt or stop
 another process. Close your earlier server in its own window first.
 If asset verification fails, prepare a fresh complete model directory;
 do not edit expected checksums to accept changed files.
 
-3. REVIEW AND SAVE A TRANSLATION PROFILE
+3. SAVE A LOCAL ASSISTANT PROFILE
 
-Open Tools → AI and API connections… and add a profile. Select the
-“Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)”
-provider (qwen-local-translation). Choose a friendly profile name.
-Endpoint: http://127.0.0.1:18089 — without a /v1 suffix.
-This adapter sets qwen2.5-7b-instruct-q4_k_m and local mode itself.
-It does not ask for an API key. Review and save the profile.
+Open Tools → AI and API connections… and add a profile. Select
+“Local or remote OpenAI-compatible text model”.
+Choose a friendly name, such as “My local assistant”.
+Endpoint: http://127.0.0.1:18089/v1
+Model: qwen2.5-7b-instruct-q4_k_m
+Network location: User-installed loopback service.
+Leave the API key empty. Review and save the profile.
 
-In translation, choose that profile and select English → Ukrainian or
-Ukrainian → English explicitly. Automatic language detection is not used
-for this profile. Language refresh and sending source text have their
-own confirmations. Requests use the selected local server. A successful
-request or installation does not certify linguistic quality.
+Open Tools → Local assistant… or press Ctrl+Alt+J. Select the current
+library, allowed folders and this local model profile. Describe the
+requested work: find material, prepare an editable script or plan an
+audio production. For a particular voice, select an installed voice
+and provide its name or exact identifier.
 
-Compare results with the original, especially names, numbers, negation,
-technical terms and quotations. Incomplete responses and changed exact
-identifiers are refused; that does not replace linguistic review.
-Pause and reopening retain already accepted segments.
+Review the proposed steps and inputs, then run the plan. Open the
+editable scene in Audio Studio to revise it and render with selected
+installed voices. If a file, voice or search scope is missing, supply
+that information before continuing. Saved tasks and results remain
+available after reopening the application.
 
 Exact origins and hashes: tools\qwen-setup\source-lock.json. Original
 notices and the base model card are retained with the prepared model.

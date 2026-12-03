@@ -92,7 +92,19 @@
     "tests/security/test_res14_envelope_bytes.py",
     "tests/security/test_res14_policy_snapshot.py",
     "tests/security/test_res14_refresh_clock.py",
-    "tests/security/test_res14_update_admission.py"
+    "tests/security/test_res14_update_admission.py",
+    "tests/test_res12_resource_boundaries.py",
+    "tests/test_res12_retained_legacy_leases.py",
+    "tests/security/test_res12_retained_lease_maintenance.py",
+    "tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory",
+    "tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse",
+    "tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot",
+    "tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted",
+    "tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
+    "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
+    "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
+    "tests/audio/test_omnivoice_cpu_runtime.py",
+    "tests/packaging/test_omnivoice_cpu_setup.py"
   ],
   "installed": [
     "tests/audio/test_res03_marker_receipt.py",
@@ -162,7 +174,19 @@
     "tests/security/test_res14_envelope_bytes.py",
     "tests/security/test_res14_policy_snapshot.py",
     "tests/security/test_res14_refresh_clock.py",
-    "tests/security/test_res14_update_admission.py"
+    "tests/security/test_res14_update_admission.py",
+    "tests/test_res12_resource_boundaries.py",
+    "tests/test_res12_retained_legacy_leases.py",
+    "tests/security/test_res12_retained_lease_maintenance.py",
+    "tests/operations/test_resources.py",
+    "tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory",
+    "tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse",
+    "tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot",
+    "tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted",
+    "tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
+    "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
+    "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
+    "tests/audio/test_omnivoice_cpu_runtime.py"
   ],
   "installed_media": [
     "tests/audio/test_res04_loudness_measurement.py",
@@ -203,6 +227,34 @@
     {
       "selector": "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup",
       "expected_cases": 3
+    },
+    {
+      "selector": "tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
+      "expected_cases": 1
+    },
+    {
+      "selector": "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
+      "expected_cases": 1
     }
   ],
   "source_only": [
@@ -212,7 +264,8 @@
     "tests/search/test_res11_diagnostic_execution_identity.py",
     "tests/search/test_res11_projection_admission.py",
     "tests/search/test_res11_receipt_metric_bounds.py",
-    "scripts/qualification/res07/test_verify_subtitle_exports.py"
+    "scripts/qualification/res07/test_verify_subtitle_exports.py",
+    "tests/packaging/test_omnivoice_cpu_setup.py"
   ],
   "retained_elsewhere": {
     "source": [
@@ -224,7 +277,8 @@
       "tests/ui/test_api_connections_locale.py",
       "tests/audio/test_playback_devices.py",
       "tests/audio/test_player.py",
-      "tests/ui/test_playback_controls.py"
+      "tests/ui/test_playback_controls.py",
+      "tests/operations/test_resources.py"
     ],
     "installed": [
       "tests/audio/test_clips.py",
@@ -273,7 +327,7 @@
     "tests/audio/test_sapi_native_worker_admission.py": "db93270bd3a9f5e22458aaeb54476b28a543cd81",
     "tests/e2e/test_res14_approval_types.py": "7cf682ce6a8f66b55a1c187d81aad437b656b2c0",
     "tests/packaging/test_ci_check.py": "8e081a57270cab22d03048160f4c653dbc4b54a8",
-    "tests/packaging/test_res14_staged_wheel_runtime.py": "d1ef1195b13ec9deff7a8fa75b9ad4d46d7af293",
+    "tests/packaging/test_res14_staged_wheel_runtime.py": "b07f27cff37d36ccb1121afbf6a070cce0768498",
     "tests/reader/test_res02_language_ranking.py": "ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8",
     "tests/reader/test_speech_normalization.py": "910c52e387985af483db1be9c6aeb587d75b06a1",
     "tests/search/test_res11_diagnostic_execution_identity.py": "fb295266f57349e6531629b66f744e8949614412",
@@ -296,8 +350,8 @@
     "tests/ui/test_reader_appearance.py": "6ecffa456cc3cc85ae429932d029627d83e589be",
     "tests/ui/test_res02_bookmark_modal.py": "e5838b64bf6e9f022cb716962209b34b3c09eedb",
     "tests/ui/test_res11_exact_edition_search.py": "8e4636ae28acd0dec050525808cfe3cba5972546",
-    "tests/packaging/test_local_translation_setup.py": "ec441fc4342f4c8fab8c8d629db9e5e772f9e539",
-    "tests/ui/test_api_connections_locale.py": "8ddd3105bc19007e7eafccaeac529d4d75080552",
+    "tests/packaging/test_local_translation_setup.py": "5d55cb2a95d6a93616325afdde9b21eaf814da4a",
+    "tests/ui/test_api_connections_locale.py": "42e2cf63ef58bd4e419ba3bf34f83593b9a6db19",
     "tests/assistant/test_res09_identifier_punctuation_boundary.py": "ddaded6b6abd9baa50825bcc9411cd76caecbdf3",
     "tests/assistant/test_res09_literal_cancellation.py": "ed8d1d536e9f5d85fe5393280eee10b3878ea630",
     "tests/assistant/test_res09_qwen_control_preflight.py": "3b7f08cdf41ca189926fbb87691f64775dacb562",
@@ -334,7 +388,15 @@
     "tests/security/test_res14_envelope_bytes.py": "dd7f8eda57394443c246a377465b417f66ca5536",
     "tests/security/test_res14_policy_snapshot.py": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a",
     "tests/security/test_res14_refresh_clock.py": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2",
-    "tests/security/test_res14_update_admission.py": "754185baab4df08d4d61b9b5982e204992ee488a"
+    "tests/security/test_res14_update_admission.py": "754185baab4df08d4d61b9b5982e204992ee488a",
+    "tests/test_res12_resource_boundaries.py": "a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b",
+    "tests/test_res12_retained_legacy_leases.py": "4ae2abbda907ae2b82993a8f1a1e9178995d79dc",
+    "tests/security/test_res12_retained_lease_maintenance.py": "50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2",
+    "tests/operations/test_resources.py": "a4fc9f4b84c97a8b74b05eb6402da27611856e19",
+    "tests/test_res12_per_lease_release_race.py": "1806157bec613b6c1656f606d8fd29aebf0a404b",
+    "tests/test_res12_retained_lease_slots.py": "e149eaeb0b3396e7da8949d92f3439f76f976c26",
+    "tests/audio/test_omnivoice_cpu_runtime.py": "fcf690f0f0e394afce496e37c7fa6385d5ba1c1d",
+    "tests/packaging/test_omnivoice_cpu_setup.py": "31ab554d7b2e73fa2cb822c274887766a5e1e1ef"
   },
   "preconditions": {
     "source_media": "Existing pinned FFmpeg preparation; PATH discovery must equal CARR_CI_AUDIO_DIR/ffmpeg.exe and ffprobe.exe.",
@@ -342,7 +404,9 @@
     "installed_final": "Actual transferred installation; no extra native runtime is introduced.",
     "numpy": "Use the selected interpreter's existing installed NumPy; no synthetic model package or weights.",
     "ci_check": "All 51 original and 7 new test methods remain in the earlier full integrated source selection.",
-    "hplt_loopback": "The complete 26-case setup module runs in the existing explicit source and installed numeric-loopback groups; it is not an offline selection. New helper source/native/model execution is not implied by this plan."
+    "local_translation_loopback": "The complete 32-case Hy-MT3 setup module runs in the existing explicit source and installed numeric-loopback groups; it is not an offline selection. New helper source/native/model execution is not implied by this plan.",
+    "cpu_voice_setup": "The 16-case package setup module is a source-only filesystem/archive test; only the separate 33-case runtime/adapter module enters the installed population. Neither runs the private native runtime or models.",
+    "retained_resource_leases": "The complete source resources module remains in the original full source group. The installed final population adds it explicitly; retained slots, finite legacy accounting, late-close byte preservation and current maintenance are tested without claiming arbitrary pre-V2 old-binary rollback compatibility."
   },
   "linux_counterpart_inventory": [
     {
@@ -382,6 +446,20 @@
       "full_module": false,
       "expected_cases": 11,
       "scope": "Five actual POSIX descriptor cases and six shared Windows-dispatch descriptor cases; three actual Windows CreateFileW cases are separately selected above."
+    },
+    {
+      "module": "tests/test_res12_per_lease_release_race.py",
+      "nodes": null,
+      "full_module": true,
+      "expected_cases": 4,
+      "scope": "Full Linux donor inventory, actually passed in source941522/run47149531711; the shared bounded-inventory function runs on Windows above. Portable late-close V1/V2 replacements also run in test_res12_retained_legacy_leases.py."
+    },
+    {
+      "module": "tests/test_res12_retained_lease_slots.py",
+      "nodes": null,
+      "full_module": true,
+      "expected_cases": 8,
+      "scope": "Full Linux donor inventory, actually passed in source941522/run47149531711; all six portable functions run on Windows above. Two held-path rename cases remain explicitly POSIX-only."
     }
   ],
   "windows_exclusions": [
@@ -411,6 +489,20 @@
         "test_posix_descriptor_transfer"
       ],
       "expected_posix_cases": 5
+    },
+    {
+      "module": "tests/test_res12_per_lease_release_race.py",
+      "functions": [
+        "test_late_per_lease_replacement_preserves_foreign_leaf"
+      ],
+      "expected_posix_cases": 3
+    },
+    {
+      "module": "tests/test_res12_retained_lease_slots.py",
+      "functions": [
+        "test_live_generation_cannot_be_reaped_after_slot_path_replacement"
+      ],
+      "expected_posix_cases": 2
     }
   ]
 }

@@ -179,15 +179,15 @@ def show_api_connections(frame):
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
                 'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
-                'Local English/Ukrainian translator (HPLT)'])
+                'Local English/Ukrainian translator (Hy-MT3)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
                         LOCAL_TRANSLATION_PROVIDER)[provider_index]
-            hplt = provider_index == 2 + len(TRANSLATION_PROVIDERS)
+            hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             fields = {}
             prompts = [('name', 'Friendly account name',
-                        t('Local English/Ukrainian translator (HPLT)') if hplt else '')]
+                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
             if provider == 'google-translation-v2':
                 # This adapter never accepts an arbitrary host, model or API key URL.
                 fields.update(endpoint=GOOGLE_TRANSLATION_ENDPOINT, model='nmt')
@@ -211,8 +211,8 @@ def show_api_connections(frame):
                 prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
                                 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
-                if hplt:
-                    fields['model'] = 'hplt-v2-opus-en-uk-ct2-float32-1'
+                if hymt3:
+                    fields['model'] = 'hy-mt3-7b-q8_0-llama-cpu-1'
                     prompts.append(('endpoint', 'Address shown by your local translator',
                                     'http://127.0.0.1:18090'))
                 else:

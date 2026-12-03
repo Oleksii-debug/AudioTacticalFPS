@@ -8,9 +8,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = Path(__file__).with_name("final_core_windows_selectors.json")
-PLAN_BYTES = 24390
-PLAN_SHA256 = "f2dcdde52a04bfa2f4b6fe2f458607c1728820aa73b539e37c764d199a9370c5"
-COUNTS = {"source": 91, "installed": 68, "installed_media": 17}
+PLAN_BYTES = 30075
+PLAN_SHA256 = "4c40a4fa469b0fccb35a81911ec1762bc6d3814e937ae2f24c5f17930853731c"
+COUNTS = {"source": 103, "installed": 80, "installed_media": 17}
 SELECTOR = re.compile(r"(tests/[a-z0-9_/]+|scripts/qualification/res07/[a-z0-9_]+)\.py(?:::test_[A-Za-z_][A-Za-z0-9_]*)?")
 ROW = re.compile(r"^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$")
 LOG_LIMIT = 64 * 1024 * 1024
@@ -47,8 +47,8 @@ def read_plan():
         if actual != expected:
             raise ValueError("A selected or retained module differs from the committed plan: " + relative)
     nodes = plan["windows_counterparts"]
-    if ([node["expected_cases"] for node in nodes] != [1, 7, 1, 6, 3]
-            or len({node["selector"] for node in nodes}) != 5
+    if ([node["expected_cases"] for node in nodes] != [1, 7, 1, 6, 3, 1, 1, 1, 1, 1, 1, 1]
+            or len({node["selector"] for node in nodes}) != 12
             or any(node["selector"] not in plan["source"] or node["selector"] not in plan["installed"] for node in nodes)):
         raise ValueError("The exact Windows counterpart selections are required.")
     return plan

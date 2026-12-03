@@ -354,3 +354,176 @@ def test_audio_open_failure_is_not_reported_as_started(audio_installed):
         setup.open_local_audio_setup(opened)
     assert str(error.value) == setup.AUDIO_NOT_OPENED
     opened.assert_called_once_with(str(audio_installed / 'SetupLocalAudio.cmd'))
+
+
+TRANSLATOR_FILES = (
+    'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
+    'tools/hymt3-setup/setup_local_translation.py', 'tools/hymt3-setup/source-lock.json',
+    'tools/hymt3-setup/resonance_hymt3_protocol.py',
+    'tools/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/NOTICES.txt',
+)
+
+
+@pytest.fixture
+def translator_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in TRANSLATOR_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted translator setup asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+@pytest.mark.parametrize('action, launcher', [
+    (setup.open_local_translator_setup, 'SetupLocalTranslator.cmd'),
+    (setup.open_local_translator_start, 'StartLocalTranslator.cmd'),
+], ids=['prepare', 'start'])
+def test_translator_fixed_handoff_holds_the_real_installation_lease(translator_installed, action, launcher):
+    managed(translator_installed)
+    before = {path: path.read_bytes() for path in translator_installed.rglob('*') if path.is_file()}
+    calls = []
+
+    def open_native(path):
+        assert path == str(translator_installed / launcher)
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(translator_installed.parent, exclusive=True):
+                pytest.fail('A maintenance writer overlapped the translator handoff.')
+        calls.append(path)
+        return True
+
+    assert action(open_native) == translator_installed / launcher
+    assert calls == [str(translator_installed / launcher)]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(translator_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', TRANSLATOR_FILES, ids=['support-' + str(n) for n in range(len(TRANSLATOR_FILES))])
+def test_translator_requires_all_fixed_launchers_and_support(translator_installed, missing):
+    manifest_path = translator_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (translator_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    for action in (setup.open_local_translator_setup, setup.open_local_translator_start):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            action(opened)
+        assert str(error.value) == setup.TRANSLATOR_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', ['lock', 'unlisted', 'linked'])
+def test_translator_rejects_changed_or_extra_executable_graph(translator_installed, tmp_path, changed):
+    target = translator_installed / 'tools/hymt3-setup/source-lock.json'
+    if changed == 'lock':
+        target.write_bytes(b'Edited acquisition profile')
+    elif changed == 'unlisted':
+        target.with_name('unlisted.py').write_bytes(b'Unlisted code; never execute.')
+    else:
+        (tmp_path / 'linked-translator-lock').hardlink_to(target)
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_local_translator_start(opened)
+    assert str(error.value) == setup.TRANSLATOR_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_translator_start_refuses_active_maintenance(translator_installed):
+    managed(translator_installed)
+    opened = Mock(return_value=True)
+    with installation_lease(translator_installed.parent, exclusive=True):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            setup.open_local_translator_start(opened)
+    assert str(error.value) == setup.TRANSLATOR_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+CPU_VOICE_FILES = (
+    'SetupCpuVoice.cmd', 'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py',
+    'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json',
+    'tools/omnivoice-cpu-setup/README_UK.txt',
+)
+
+
+@pytest.fixture
+def cpu_voice_installed(installed):
+    manifest_path = installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    for name in CPU_VOICE_FILES:
+        path = installed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = ('Synthetic unexecuted CPU setup asset: ' + name).encode('utf-8')
+        path.write_bytes(raw)
+        manifest['files'][name] = sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    return installed
+
+
+def test_cpu_voice_fixed_handoff_holds_the_real_installation_lease(cpu_voice_installed):
+    managed(cpu_voice_installed)
+    before = {path: path.read_bytes() for path in cpu_voice_installed.rglob('*') if path.is_file()}
+    calls = []
+
+    def open_native(path):
+        assert path == str(cpu_voice_installed / 'SetupCpuVoice.cmd')
+        with pytest.raises(RuntimeError, match='Close Resonance'):
+            with installation_lease(cpu_voice_installed.parent, exclusive=True):
+                pytest.fail('A maintenance writer overlapped CPU voice setup.')
+        calls.append(path)
+        return True
+
+    assert setup.open_cpu_voice_setup(open_native) == cpu_voice_installed / 'SetupCpuVoice.cmd'
+    assert calls == [str(cpu_voice_installed / 'SetupCpuVoice.cmd')]
+    assert {path: path.read_bytes() for path in before} == before
+    with installation_lease(cpu_voice_installed.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize('missing', CPU_VOICE_FILES)
+def test_cpu_voice_handoff_requires_fixed_complete_support(cpu_voice_installed, missing):
+    manifest_path = cpu_voice_installed / 'bundle-manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    del manifest['files'][missing]
+    (cpu_voice_installed / missing).unlink()
+    manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_cpu_voice_setup(opened)
+    assert str(error.value) == setup.CPU_VOICE_NOT_INSTALLED
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize('changed', ['manifest', 'unlisted', 'linked'])
+def test_cpu_voice_handoff_rejects_changed_or_extra_graph(cpu_voice_installed, tmp_path, changed):
+    target = cpu_voice_installed / 'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json'
+    if changed == 'manifest':
+        target.write_bytes(b'An edited runtime is not a setup authority.')
+    elif changed == 'unlisted':
+        target.with_name('unlisted.py').write_bytes(b'Unlisted code; never execute.')
+    else:
+        (tmp_path / 'linked-cpu-manifest').hardlink_to(target)
+    opened = Mock(return_value=True)
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_cpu_voice_setup(opened)
+    assert str(error.value) == setup.CPU_VOICE_NOT_VERIFIED
+    opened.assert_not_called()
+
+
+def test_cpu_voice_handoff_refuses_maintenance_and_native_open_failure(cpu_voice_installed):
+    managed(cpu_voice_installed)
+    opened = Mock(return_value=True)
+    with installation_lease(cpu_voice_installed.parent, exclusive=True):
+        with pytest.raises(setup.SetupUnavailable) as error:
+            setup.open_cpu_voice_setup(opened)
+    assert str(error.value) == setup.CPU_VOICE_NOT_VERIFIED
+    opened.assert_not_called()
+    opened.return_value = False
+    with pytest.raises(setup.SetupUnavailable) as error:
+        setup.open_cpu_voice_setup(opened)
+    assert str(error.value) == setup.CPU_VOICE_NOT_OPENED
+    opened.assert_called_once_with(str(cpu_voice_installed / 'SetupCpuVoice.cmd'))

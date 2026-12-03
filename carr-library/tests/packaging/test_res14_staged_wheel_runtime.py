@@ -19,7 +19,8 @@ def layout(tmp_path, monkeypatch):
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
     for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
-                   here / 'native-runtime', here / 'qwen-setup', docs):
+                   here / 'native-runtime', here / 'qwen-setup', here / 'hymt3-setup',
+                   here / 'omnivoice-cpu-setup', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
@@ -27,16 +28,23 @@ def layout(tmp_path, monkeypatch):
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'Setup.cmd', 'SetupUkrainianVoices.cmd', 'SetupLocalModel.cmd', 'StartLocalModel.cmd',
                  'setup_local_native.py', 'setup_local_piper.py', 'prepare_native_runtime.py',
-                 'setup_local_model.py'):
+                 'setup_local_model.py', 'SetupLocalTranslator.cmd', 'StartLocalTranslator.cmd',
+                 'setup_local_translation.py', 'SetupCpuVoice.cmd', 'setup_omnivoice_cpu.py'):
         (here / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'LLAMA_LICENSE.txt', 'LLVM_LICENSE.txt',
                  'QWEN_LICENSE.txt', 'QWEN_MODEL_CARD.md'):
         (here / 'qwen-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('source-lock.json', 'resonance_hymt3_protocol.py',
+                 'resonance_hymt3_bridge.py', 'NOTICES.txt'):
+        (here / 'hymt3-setup' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
+        (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
                  'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt',
-                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md'):
+                 'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md',
+                 'LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
@@ -254,6 +262,19 @@ _SETUP_FILES = (
     ('docs/LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_UK.txt'),
     ('docs/LOCAL_MODEL_SETUP_EN.txt', 'LOCAL_MODEL_SETUP_EN.txt'),
     ('docs/START_MUSICGEN_UK.md', 'START_MUSICGEN_UK.txt'),
+    ('packaging/SetupLocalTranslator.cmd', 'SetupLocalTranslator.cmd'),
+    ('packaging/StartLocalTranslator.cmd', 'StartLocalTranslator.cmd'),
+    ('packaging/setup_local_translation.py', 'tools/hymt3-setup/setup_local_translation.py'),
+    ('packaging/hymt3-setup/source-lock.json', 'tools/hymt3-setup/source-lock.json'),
+    ('packaging/hymt3-setup/resonance_hymt3_protocol.py', 'tools/hymt3-setup/resonance_hymt3_protocol.py'),
+    ('packaging/hymt3-setup/resonance_hymt3_bridge.py', 'tools/hymt3-setup/resonance_hymt3_bridge.py'),
+    ('packaging/hymt3-setup/NOTICES.txt', 'tools/hymt3-setup/NOTICES.txt'),
+    ('docs/LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_UK.txt'),
+    ('docs/LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt'),
+    ('packaging/SetupCpuVoice.cmd', 'SetupCpuVoice.cmd'),
+    ('packaging/setup_omnivoice_cpu.py', 'tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py'),
+    ('packaging/omnivoice-cpu-setup/omnivoice-cpu-runtime.json', 'tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json'),
+    ('packaging/omnivoice-cpu-setup/README_UK.txt', 'tools/omnivoice-cpu-setup/README_UK.txt'),
 )
 
 

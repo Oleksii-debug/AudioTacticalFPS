@@ -583,7 +583,8 @@ def test_local_only():
                      'tests/loopback/test_local_planning.py',
                      'tests/loopback/test_translation_local_adapter.py',
                      'tests/loopback/test_translation_qwen_adapter.py',
-                     'tests/packaging/test_local_model_setup.py'):
+                     'tests/packaging/test_local_model_setup.py',
+                     'tests/packaging/test_local_translation_setup.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

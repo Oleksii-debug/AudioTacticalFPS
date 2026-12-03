@@ -124,7 +124,7 @@ MODULE_PINS = {
     },
     "carr_library.operations.broker": {
         "relative": "carr_library/operations/broker.py",
-        "git_blob": "09a0116fa6150329110113c7c9afc7e73ad6c7ba"
+        "git_blob": "a821ff068a60d153bff45fc91f211ec45d449e72"
     },
     "carr_library.operations.models": {
         "relative": "carr_library/operations/models.py",

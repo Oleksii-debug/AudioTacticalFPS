@@ -51,8 +51,8 @@ UK = {
         "Локальний LibreTranslate: явно вибрана адреса цього комп’ютера, без облікових даних",
     "Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)":
         "Локальний переклад Qwen 2.5: англійська й українська; перевірений рушій",
-    "Local English/Ukrainian translator (HPLT)":
-        "Локальний перекладач англійської та української (HPLT)",
+    "Local English/Ukrainian translator (Hy-MT3)":
+        "Локальний перекладач англійської та української (Hy-MT3)",
     "Address shown by your local translator":
         "Адреса у вікні локального перекладача",
     "Friendly account name":
