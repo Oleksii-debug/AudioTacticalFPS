@@ -38,6 +38,8 @@ _UK = {
     "Register an OpenVoice profile as a local speaking voice": "Зареєструвати профіль OpenVoice як локальний голос синтезу",
     "Create and register a local speaking voice from WAV recordings": "Створити й зареєструвати локальний голос синтезу із записів WAV",
     "Register a multilingual OmniVoice GGUF voice from a WAV and transcript": "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту",
+    "Create a multilingual CPU voice from a WAV and transcript": "Створити багатомовний голос на CPU із WAV і точного тексту",
+    "Checking and registering the local OmniVoice GGUF profile": "Перевірка й реєстрація локального голосового профілю OmniVoice GGUF",
     "Select the authorized mono 24 kHz PCM16 voice WAV": "Виберіть дозволений запис голосу WAV, моно, 24 кГц, PCM16",
     "Select the authorized local OpenVoice profile": "Виберіть дозволений локальний профіль OpenVoice",
     "Select WAV references of one authorized speaker": "Виберіть WAV-референси одного мовця з дозволом",

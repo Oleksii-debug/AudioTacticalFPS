@@ -46,7 +46,13 @@ jobs:
       - name: Set up the pinned qualification Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: '3.11.9'
+      - name: Require the exact Windows x64 control interpreter
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -c "import json,struct,sys; assert sys.platform == 'win32' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; print(json.dumps({'control_python':sys.version, 'platform':sys.platform, 'bits':struct.calcsize('P')*8, 'companion_python':'original pinned f317 archive; unchanged'}))"
+          if ($LASTEXITCODE -ne 0) { throw 'The explicit Windows x64 control interpreter is unavailable.' }
       - name: Record source identity and reserve bounded owned paths
         shell: pwsh
         env:

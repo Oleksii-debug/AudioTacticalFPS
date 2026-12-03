@@ -249,7 +249,8 @@ def view_fixture(tmp_path):
     view.fields = fields()
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
-    view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
+    view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings',
+        'package_install', 'package_select', 'new',
         'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
         'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
@@ -477,3 +478,171 @@ def test_saved_runtime_picker_shows_only_enabled_transcription_profiles(tmp_path
     assert view.fields['model'].value == 'tiny'
     assert view.manifest_path == str(reviewed.manifest.path)
     picker.Destroy.assert_called_once()
+
+
+def package_action_fixture(tmp_path, monkeypatch, *, consent=True):
+    from carr_library import local_transcription_setup as setup
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    view.sources = (str(tmp_path / 'Original Україна 🧪.wav'),)
+    archive = tmp_path / 'Supplied recognition 🧪.zip'
+    parent = tmp_path / 'Selected parent'
+    installed = parent / 'Новий пакет 🧪'
+    file_picker = SimpleNamespace(ShowModal=lambda: 1, GetPath=lambda: str(archive), Destroy=Mock())
+    directory_picker = SimpleNamespace(ShowModal=lambda: 1, GetPath=lambda: str(parent), Destroy=Mock())
+    view.wx.ID_OK, view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 1, 2, 4
+    view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 8, 16
+    view.wx.FileDialog = Mock(return_value=file_picker)
+    view.wx.DirDialog = Mock(return_value=directory_picker)
+    names = Mock(return_value='Новий пакет 🧪')
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(text=names))
+    view._package_consent = Mock(return_value=consent)
+    profile = SimpleNamespace(id='c' * 32, manifest_sha256='d' * 64,
+        manifest_path=str(installed / 'runtime-manifest.json'), name='Моє розпізнавання')
+    result = dict(status='VERIFIED', outcome='INSTALLED', root=str(installed),
+        manifest_sha256='d' * 64, profile=profile,
+        settings=dict(DEFAULT_SETTINGS, model='small'), recognition_started=False)
+    install, select = Mock(return_value=result), Mock(return_value=dict(result, outcome='SELECTED'))
+    monkeypatch.setattr(setup, 'install_package', install)
+    monkeypatch.setattr(setup, 'select_installed', select)
+    return SimpleNamespace(view=view, finish=finish, archive=archive, parent=parent,
+        installed=installed, file_picker=file_picker, directory_picker=directory_picker,
+        names=names, install=install, select=select, result=result)
+
+
+@pytest.mark.parametrize('operation', ['install', 'select'])
+def test_recognition_package_action_waits_for_consent_and_does_not_start_a_job(tmp_path, monkeypatch, operation):
+    case = package_action_fixture(tmp_path, monkeypatch)
+    view = case.view
+    previous_sources = view.sources
+    callback = view.install_recognition_package if operation == 'install' else view.select_recognition_package
+    callback()
+    case.install.assert_not_called()
+    case.select.assert_not_called()
+    assert view.session.busy and view.buttons['stop'].enabled
+    assert not view.buttons['package_install'].enabled and not view.buttons['package_select'].enabled
+    assert view.service.calls == [] and view.current_job is None and not view.manifest_path
+    assert view._package_consent.call_count == 1
+    case.finish()
+    called = case.install if operation == 'install' else case.select
+    untouched = case.select if operation == 'install' else case.install
+    called.assert_called_once()
+    untouched.assert_not_called()
+    expected = ((case.archive, case.installed, tmp_path) if operation == 'install'
+                else (case.parent, tmp_path))
+    assert called.call_args.args == expected
+    assert called.call_args.kwargs['approved'] is True
+    assert called.call_args.kwargs['cancelled'] == view.session.stopped
+    assert called.call_args.kwargs['progress'] == view._package_progress
+    assert view.runtime_profile == ('c' * 32, 'd' * 64)
+    assert view.manifest_path == case.result['profile'].manifest_path
+    assert ui.settings_from_controls(view.fields) == case.result['settings']
+    assert view.runtime_identity.value == 'd' * 64
+    assert view.sources == previous_sources and view.current_job is None
+    assert view.service.calls == [] and view.buttons['prepare'].enabled
+    assert not view.buttons['start'].enabled
+    case.directory_picker.Destroy.assert_called_once()
+    if operation == 'install':
+        case.file_picker.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('operation', ['install', 'select'])
+def test_declining_recognition_package_keeps_existing_selection_and_submits_nothing(tmp_path, monkeypatch, operation):
+    case = package_action_fixture(tmp_path, monkeypatch, consent=False)
+    view = case.view
+    view.manifest_path, view.runtime_profile = 'retained.json', ('e' * 32, 'f' * 64)
+    original = ui.settings_from_controls(view.fields)
+    (view.install_recognition_package if operation == 'install' else view.select_recognition_package)()
+    assert not view.frame.calls and not view.session.busy
+    assert view.manifest_path == 'retained.json' and view.runtime_profile == ('e' * 32, 'f' * 64)
+    assert ui.settings_from_controls(view.fields) == original
+    assert view.service.calls == []
+    case.install.assert_not_called()
+    case.select.assert_not_called()
+
+
+@pytest.mark.parametrize('answer,approved', [(0, False), (8, True)])
+def test_native_recognition_consent_uses_the_real_button_helper_and_defaults_to_no(tmp_path, answer, approved):
+    view, _ = view_fixture(tmp_path)
+    view.dialog = object()
+    view.wx.YES_NO, view.wx.NO_DEFAULT, view.wx.ICON_QUESTION, view.wx.ID_YES = 1, 2, 4, 8
+    view.wx.ID_OK, view.wx.ID_CANCEL = 10, 11
+    # The actual helper is imported and called; only wx's native boundary is inert.
+    find = Mock(return_value=None)
+    prompt = SimpleNamespace(ShowModal=lambda: answer, FindWindow=find, Destroy=Mock())
+    view.wx.MessageDialog = Mock(return_value=prompt)
+    assert view._package_consent('Local recognition package') is approved
+    assert view.wx.MessageDialog.call_args.kwargs['style'] == 7
+    assert [call.args for call in find.call_args_list] == [(10,), (11,)]
+    prompt.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('operation', ['install', 'select'])
+def test_stop_before_recognition_package_worker_entry_never_calls_the_importer(tmp_path, monkeypatch, operation):
+    case = package_action_fixture(tmp_path, monkeypatch)
+    view = case.view
+    (view.install_recognition_package if operation == 'install' else view.select_recognition_package)()
+    view.session.stop()
+    case.finish()
+    case.install.assert_not_called()
+    case.select.assert_not_called()
+    assert not view.session.busy and view.current_job is None
+    assert view.runtime_profile is None and not view.manifest_path
+    assert view.service.calls == []
+
+
+def test_selecting_a_package_does_not_rewrite_a_prepared_jobs_frozen_inputs_or_settings(tmp_path, monkeypatch):
+    case = package_action_fixture(tmp_path, monkeypatch)
+    view = case.view
+    view.manifest_path = str(tmp_path / 'earlier.json')
+    view.fields['beam_size'].SetValue(3)
+    view.prepare()
+    case.finish()
+    original = dict(view.definition['settings'])
+    identity, inputs = view.current_job, view.sources
+    calls = tuple(view.service.calls)
+    view.select_recognition_package()
+    case.finish()
+    assert view.current_job == identity and view.sources == inputs
+    assert view.definition['settings'] == original
+    assert ui.settings_from_controls(view.fields) == original
+    assert view.runtime_identity.value == 'b' * 64
+    assert tuple(view.service.calls) == calls
+    assert view.runtime_profile == ('c' * 32, 'd' * 64)
+    assert view.manifest_path == case.result['profile'].manifest_path
+
+
+def test_failed_package_verification_keeps_selection_and_does_not_prepare_inputs(tmp_path, monkeypatch):
+    case = package_action_fixture(tmp_path, monkeypatch)
+    case.select.side_effect = ValueError('The recognition inventory changed.')
+    view = case.view
+    view.manifest_path, view.runtime_profile = 'retained.json', ('e' * 32, 'f' * 64)
+    view.select_recognition_package()
+    case.finish()
+    assert view.manifest_path == 'retained.json' and view.runtime_profile == ('e' * 32, 'f' * 64)
+    assert 'inventory changed' in view.status.value
+    assert not view.session.busy and view.service.calls == []
+
+
+def test_package_progress_cannot_overwrite_a_newer_or_completed_operation(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    view.status.value = 'Current result'
+    view.session.busy, view.session.generation = True, 4
+    view._package_progress_display(3, 'stale archive bytes')
+    assert view.status.value == 'Current result'
+    view._package_progress_display(4, 'Checked 123 bytes')
+    assert view.status.value == 'Checked 123 bytes'
+    view.session.busy = False
+    view._package_progress_display(4, 'late completion')
+    assert view.status.value == 'Checked 123 bytes'
+
+
+def test_delayed_package_presentation_error_does_not_escape_the_native_event_callback(tmp_path):
+    view, _ = view_fixture(tmp_path)
+    view.session.busy, view.session.generation = True, 4
+    view.report = Mock(side_effect=RuntimeError('The native widget was already destroyed.'))
+    view._package_progress_display(4, 'Checked bytes')
+    view.report.assert_called_once_with('Checked bytes')
+    assert view.session.busy and view.session.generation == 4
+    assert view.service.calls == [] and not view.session.cancel.is_set()

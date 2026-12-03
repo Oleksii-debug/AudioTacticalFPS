@@ -60,16 +60,21 @@ def installation(tmp_path, monkeypatch):
 def companion(tmp_path, installation, kind):
     root = tmp_path / (kind + "-companion")
     runtime = dict(installation.original)
-    if kind == "translation":
+    if kind in ("translation", "voice-cpu"):
         runtime = {n: b for n, b in runtime.items() if not n.startswith(("Lib/site-packages/", "Scripts/"))}
-        runtime.update({"Lib/site-packages/ctranslate2/__init__.py": b"qualified CT2",
-                        "Lib/site-packages/numpy/__init__.py": b"qualified numpy",
-                        "Lib/site-packages/sentencepiece/__init__.py": b"qualified sentencepiece",
-                        "Lib/site-packages/yaml/__init__.py": b"qualified yaml",
-                        "Scripts/ct2-transformers-converter.exe": b"qualified script"})
+        if kind == "translation":
+            runtime.update({"Lib/site-packages/ctranslate2/__init__.py": b"qualified CT2",
+                            "Lib/site-packages/numpy/__init__.py": b"qualified numpy",
+                            "Lib/site-packages/sentencepiece/__init__.py": b"qualified sentencepiece",
+                            "Lib/site-packages/yaml/__init__.py": b"qualified yaml",
+                            "Scripts/ct2-transformers-converter.exe": b"qualified script"})
+        else:
+            runtime.update({"Lib/site-packages/numpy/__init__.py": b"qualified numpy"})
     runtime.update(installation.extra)
     files = {f"runtime/{name}": put(root, f"runtime/{name}", raw) for name, raw in runtime.items()}
-    for name in (host.CONTROLLERS[kind], "windows_companion_process.py"):
+    bootstrap = (host.DIRECT_BOOTSTRAPS[kind] if kind in host.DIRECT_BOOTSTRAPS
+                 else (host.CONTROLLERS[kind], "windows_companion_process.py"))
+    for name in bootstrap:
         files[name] = put(root, name, b"raise AssertionError('must remain inert')")
     manifest = {"schema": host.SCHEMAS[kind], "files": files}
     checksum = seal(root / "companion-manifest.json", manifest)
@@ -116,7 +121,7 @@ def test_existing_maintenance_prevents_any_companion_admission(tmp_path, install
 
 
 @pytest.mark.parametrize("kind", [None, True, [], "audio", "Planner"])
-def test_only_two_explicit_owner_kinds_are_admitted(tmp_path, installation, kind):
+def test_only_explicit_owner_kinds_are_admitted(tmp_path, installation, kind):
     value = companion(tmp_path, installation, "planner")
     with pytest.raises(ValueError, match="reviewed"):
         verify(value, kind)
@@ -275,3 +280,42 @@ def test_missing_fixed_controller_is_not_admitted_as_another_python_script(tmp_p
     value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
     with pytest.raises(ValueError, match="bootstrap"):
         verify(value, "translation")
+
+
+def test_voice_cpu_holds_the_direct_binding_without_inventing_a_server_controller(tmp_path, installation):
+    value = companion(tmp_path, installation, "voice-cpu")
+    before = (value.root / "binding/unified_model.py").read_bytes()
+    with host.admitted_companion_host("voice-cpu", value.root,
+            expected_manifest_sha256=value.checksum) as report:
+        assert report["binding"] == value.root / "binding/unified_model.py"
+        assert report["bootstrap_paths"] == (report["binding"],)
+        assert report["bootstrap_files"] == 1
+        assert "controller" not in report and "process_helper" not in report
+        assert report["runtime_files"] == len(value.runtime)
+        assert (value.root / "runtime/Lib/site-packages/numpy/__init__.py").is_file()
+        with pytest.raises(RuntimeError, match="Close Resonance"):
+            with installation_lease(installation.root.parent, exclusive=True):
+                pytest.fail("Maintenance overlapped the voice CPU binding.")
+    assert (value.root / "binding/unified_model.py").read_bytes() == before
+
+
+@pytest.mark.parametrize("change", ["missing", "bytes"])
+def test_voice_cpu_fixed_binding_is_required_and_inert(tmp_path, installation, change):
+    value = companion(tmp_path, installation, "voice-cpu")
+    name = "binding/unified_model.py"
+    if change == "missing":
+        del value.manifest["files"][name]
+        value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
+    else:
+        (value.root / name).write_bytes(b"raise AssertionError('changed, must not execute')")
+    with pytest.raises(ValueError, match="bootstrap|differs"):
+        verify(value, "voice-cpu")
+
+
+@pytest.mark.parametrize("name", ["runtime/python.exe", "runtime/Lib/os.py"])
+def test_voice_cpu_package_exception_never_extends_to_the_interpreter_or_stdlib(tmp_path, installation, name):
+    value = companion(tmp_path, installation, "voice-cpu")
+    value.manifest["files"][name] = put(value.root, name, b"rehashed different host")
+    value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
+    with pytest.raises(ValueError, match="standard library"):
+        verify(value, "voice-cpu")

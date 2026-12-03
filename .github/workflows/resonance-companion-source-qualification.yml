@@ -78,7 +78,7 @@ jobs:
       - name: Install source-test dependencies
         run: |
           set -euo pipefail
-          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0 numpy==2.3.5
           python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['test'],*p['project']['optional-dependencies']['trusted-client']])"
           python -m pip check
           python -m pip freeze --all > ci-results/companion/dependencies.txt
@@ -126,6 +126,26 @@ jobs:
             tests/assistant/test_local_assistant.py \
             tests/assistant/test_local_llm.py \
             tests/assistant/test_res06_local_envelope_budget.py \
+            tests/test_local_transcription_setup.py \
+            tests/ui/test_transcription_dialog.py \
+            tests/ui/test_transcription_dialog_language.py \
+            tests/audio/test_engine_profiles.py \
+            tests/audio/test_omnivoice_cpu_runtime.py \
+            tests/audio/test_omnivoice_cpu_profile.py \
+            tests/ui/test_omnivoice_cpu_dialog.py \
+            tests/packaging/test_omnivoice_cpu_companion.py \
+            tests/packaging/test_acestep_companion.py \
+            tests/ui/test_local_companion_native_contracts.py \
+            tests/audio/test_kx47_omnivoice.py \
+            tests/audio/test_omnivoice_output_signal.py \
+            tests/audio/test_omnivoice_pcm_admission.py \
+            tests/audio/test_omnivoice_profile_cancel.py \
+            tests/audio/test_omnivoice_runtime_inventory.py \
+            tests/audio/test_omnivoice_silence.py \
+            tests/audio/test_omnivoice_worker_admission.py \
+            tests/audio/test_res01_omnivoice_acceptance_probe.py \
+            tests/audio/test_res01_omnivoice_final_admission.py \
+            tests/audio/test_res01_omnivoice_reference_abi.py \
             | tee ci-results/companion/required-source.txt
       - name: Require the existing explicitly admitted local provider transports
         run: |
@@ -153,6 +173,9 @@ jobs:
             tests/audio/test_dordiai_discovery.py \
             tests/audio/test_dordiai_output_identity.py \
             tests/test_local_companion_install.py \
+            tests/audio/test_omnivoice_cpu_profile.py \
+            tests/test_local_transcription_setup.py \
+            tests/ui/test_omnivoice_cpu_dialog.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
       - name: Retain bounded first-party qualification text
