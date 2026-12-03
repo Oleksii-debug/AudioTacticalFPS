@@ -58,7 +58,8 @@ class EngineSettingsDialog:
             ('choose', 'Choose and &review manifest...'), ('register', '&Save reviewed registration'),
             ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),
             ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'),
-            ('references', 'Managed &voice references...'), ('close', '&Close')):
+            ('references', 'Managed &voice references...'), ('musicgen_setup', 'Install &MusicGen...'),
+            ('close', '&Close')):
             label = self._text(label)
             button = wx.Button(window, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
             button.SetName(accessible_caption(label).replace('...', ''))
@@ -71,7 +72,7 @@ class EngineSettingsDialog:
     def _bind(self):
         for key, handler in dict(choose=self.choose, register=self.register, review=self.review,
                                  toggle=self.toggle, remove=self.remove, refresh=self.refresh,
-                                 references=self.references, close=self.close).items():
+                                 references=self.references, musicgen_setup=self.musicgen_setup, close=self.close).items():
             self.buttons[key].Bind(self.wx.EVT_BUTTON, handler)
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
@@ -92,7 +93,7 @@ class EngineSettingsDialog:
         selected = 0 <= self.list.GetSelection() < len(self.profiles)
         self.list.Enable(idle)
         self.name.Enable(idle)
-        for key in ('choose', 'refresh', 'references'):
+        for key in ('choose', 'refresh', 'references', 'musicgen_setup'):
             self.buttons[key].Enable(idle)
         self.buttons['register'].Enable(idle and self.reviewed is not None)
         for key in ('review', 'toggle', 'remove'):
@@ -261,6 +262,25 @@ class EngineSettingsDialog:
 
         try:
             return show_voice_profiles(self.frame, parent=self.dialog)
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def musicgen_setup(self, event=None):
+        if not self._idle():
+            return
+        from .musicgen_setup import show_musicgen_setup
+
+        try:
+            profile = show_musicgen_setup(self.frame, parent=self.dialog)
+            if self._idle():
+                # A completed registration may survive a late close/cancel;
+                # reflect the actual registry even when the modal returns None.
+                self.refresh()
+                if profile is not None:
+                    index = next((index for index, row in enumerate(self.profiles) if row.id == profile.id), -1)
+                    if index >= 0 and self._idle():
+                        self.list.SetSelection(index)
+                        self.selected()
         except Exception as exc:
             self.report(_error_text(exc))
 

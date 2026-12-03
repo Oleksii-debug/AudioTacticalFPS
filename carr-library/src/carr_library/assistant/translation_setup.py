@@ -141,62 +141,85 @@ def _download(record, destination, *, cancelled, progress):
         os.fsync(output.fileno())
 
 
-def wheel_inventory(archive, *, cancelled=lambda: False, extract=None):
+def wheel_inventory(archive, *, cancelled=lambda: False, extract=None,
+                    expected_sha256=None, max_entries=MAX_WHEEL_ENTRIES,
+                    max_unpacked=MAX_UNPACKED, max_archive_bytes=None):
     """Verify bounded wheel members; .pth files are retained but never executed.
 
     Wheels are unpacked as importable packages, not installed with pip. These
     pinned packages need no .data relocation or generated command entrypoints.
     """
     result, seen, total = {}, set(), 0
-    with verified_reader(archive) as stream, zipfile.ZipFile(stream) as wheel:
-        members = wheel.infolist()
-        if len(members) > MAX_WHEEL_ENTRIES:
-            raise ValueError('The inference wheel exceeds its entry allowance.')
-        for item in members:
-            _stop(cancelled)
-            name = item.filename.rstrip('/') if item.is_dir() else item.filename
-            parts = PurePosixPath(name).parts
-            if (not parts or PurePosixPath(name).is_absolute() or '\\' in name or ':' in name
-                    or any(part in ('', '.', '..') for part in name.split('/'))
-                    or any(part.endswith('.data') for part in parts)):
-                raise ValueError('Unsupported inference wheel layout.')
-            for part in parts:
-                filename_component(part)
-            folded = name.casefold()
-            mode = item.external_attr >> 16
-            if (folded in seen or item.flag_bits & 1 or stat.S_ISLNK(mode)
-                    or stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
-                raise ValueError('Aliased or unsupported inference wheel member.')
-            seen.add(folded)
-            if item.is_dir():
-                continue
-            total += item.file_size
-            if item.file_size > 256 * 1024 ** 2 or total > MAX_UNPACKED:
-                raise ValueError('The inference wheel exceeds its unpacked allowance.')
-            target = Path(extract).joinpath(*parts) if extract is not None else None
-            checksum, count = hashlib.sha256(), 0
-            with ExitStack() as stack:
-                incoming = stack.enter_context(wheel.open(item))
-                if target is not None:
-                    checked_directory(target.parent, create=True)
-                    output = stack.enter_context(target.open('xb'))
-                while True:
-                    _stop(cancelled)
-                    block = incoming.read(1024 * 1024)
-                    if not block:
-                        break
-                    count += len(block)
-                    if count > item.file_size:
-                        raise ValueError('An inference wheel member exceeded its declared size.')
-                    checksum.update(block)
+    if (type(max_entries) is not int or not 0 < max_entries <= MAX_WHEEL_ENTRIES
+            or type(max_unpacked) is not int or not 0 < max_unpacked <= MAX_UNPACKED
+            or (max_archive_bytes is not None and
+                (type(max_archive_bytes) is not int or max_archive_bytes <= 0))):
+        raise ValueError('Invalid bounded package inventory allowance.')
+    if expected_sha256 is not None and (type(expected_sha256) is not str
+            or len(expected_sha256) != 64
+            or any(char not in '0123456789abcdef' for char in expected_sha256)):
+        raise ValueError('An exact upstream archive SHA-256 is required.')
+    with verified_reader(archive) as stream:
+        if expected_sha256 is not None or max_archive_bytes is not None:
+            checksum, size = hashlib.sha256(), 0
+            while block := stream.read(1024 * 1024):
+                _stop(cancelled)
+                size += len(block)
+                if max_archive_bytes is not None and size > max_archive_bytes:
+                    raise ValueError('The component archive exceeds its download allowance.')
+                checksum.update(block)
+            if expected_sha256 is not None and checksum.hexdigest() != expected_sha256:
+                raise ValueError('The component archive differs from its fixed upstream SHA-256.')
+            stream.seek(0)
+        with zipfile.ZipFile(stream) as wheel:
+            members = wheel.infolist()
+            if len(members) > max_entries:
+                raise ValueError('The inference wheel exceeds its entry allowance.')
+            for item in members:
+                _stop(cancelled)
+                name = item.filename.rstrip('/') if item.is_dir() else item.filename
+                parts = PurePosixPath(name).parts
+                if (not parts or PurePosixPath(name).is_absolute() or '\\' in name or ':' in name
+                        or any(part in ('', '.', '..') for part in name.split('/'))
+                        or any(part.endswith('.data') for part in parts)):
+                    raise ValueError('Unsupported inference wheel layout.')
+                for part in parts:
+                    filename_component(part)
+                folded = name.casefold()
+                mode = item.external_attr >> 16
+                if (folded in seen or item.flag_bits & 1 or stat.S_ISLNK(mode)
+                        or stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
+                    raise ValueError('Aliased or unsupported inference wheel member.')
+                seen.add(folded)
+                if item.is_dir():
+                    continue
+                total += item.file_size
+                if item.file_size > 256 * 1024 ** 2 or total > max_unpacked:
+                    raise ValueError('The inference wheel exceeds its unpacked allowance.')
+                target = Path(extract).joinpath(*parts) if extract is not None else None
+                checksum, count = hashlib.sha256(), 0
+                with ExitStack() as stack:
+                    incoming = stack.enter_context(wheel.open(item))
                     if target is not None:
-                        output.write(block)
-                if count != item.file_size:
-                    raise ValueError('An inference wheel member was incomplete.')
-                if target is not None:
-                    output.flush()
-                    os.fsync(output.fileno())
-            result['site/' + name] = checksum.hexdigest()
+                        checked_directory(target.parent, create=True)
+                        output = stack.enter_context(target.open('xb'))
+                    while True:
+                        _stop(cancelled)
+                        block = incoming.read(1024 * 1024)
+                        if not block:
+                            break
+                        count += len(block)
+                        if count > item.file_size:
+                            raise ValueError('An inference wheel member exceeded its declared size.')
+                        checksum.update(block)
+                        if target is not None:
+                            output.write(block)
+                    if count != item.file_size:
+                        raise ValueError('An inference wheel member was incomplete.')
+                    if target is not None:
+                        output.flush()
+                        os.fsync(output.fileno())
+                result['site/' + name] = checksum.hexdigest()
     return result
 
 

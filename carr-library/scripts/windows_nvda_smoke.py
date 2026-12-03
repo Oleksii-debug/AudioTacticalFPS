@@ -546,6 +546,29 @@ def run(args):
                     observed_speech=[row["text"] for row in accepted if row["kind"] == "speech_queued"]))
                 current = None
             elif time.monotonic() > deadline:
+                # Preserve the independent reasons for a failed native step.
+                # This records real observer data only and does not change any
+                # predicate, speech requirement, TextInfo guard or deadline.
+                try:
+                    failed_rows = all_rows()[recorder_start:]
+                    report["failed_phase"] = dict(
+                        name=current["label"], focus=focus_name(),
+                        focus_predicate=bool(current["predicate"]()),
+                        native_text_required=native_expected is not None,
+                        native_text_observed=native_observed,
+                        speech_observed=speech_since(recorder_start, current["expected"]),
+                        expected_speech=list(current["expected"]),
+                        expected_native_text=None if native_expected is None else dict(
+                            name=native_expected[0],
+                            text=(native_expected[1]() if callable(native_expected[1])
+                                  else native_expected[1])),
+                        first_sequence=recorder_start + 1,
+                        last_sequence=recorder_start + len(failed_rows),
+                        omitted_older_rows=max(0, len(failed_rows) - 64),
+                        observations=failed_rows[-64:])
+                except Exception as diagnostic_error:
+                    report["failed_phase_diagnostic_error"] = dict(
+                        type=type(diagnostic_error).__name__, message=str(diagnostic_error)[:2000])
                 raise TimeoutError(f"{current['label']}: focus={focus_name()!r}; required speech={current['expected']!r}")
             timers.append(wx.CallLater(150, tick))
         except StopIteration:

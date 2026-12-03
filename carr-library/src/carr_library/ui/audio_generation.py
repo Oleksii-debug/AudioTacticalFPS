@@ -8,6 +8,7 @@ from ..audio.music import MOODS, SOUND_CUES, render_music, render_sound_cue
 from ..audio.runtime import resolve_ffmpeg
 from ..operations.admission import generation_request
 from ..progress import report_progress
+from ..runtime_settings import EngineProfileStore
 from .research_actions import NativeDialogs
 from .studio_labels import studio_text, studio_number
 
@@ -40,6 +41,25 @@ def _choose_music_direction(parent, dialogs, *, language='en'):
         fade_out=studio_number(language, 'Fade out', values['fade_out'], float))
 
 
+def _choose_saved_musicgen_profile(parent, dialogs, text, profiles):
+    # Profile names are user data; translate only the owned interface captions.
+    return dialogs.choose(parent, text('Saved MusicGen profile'), text('Choose a saved MusicGen profile.'),
+                          tuple(row.name for row in profiles) + (text('Choose another reviewed manifest...'),))
+
+
+def _registered_music_manifest(store, selected, *, cancelled):
+    if cancelled():
+        raise InterruptedError("Music generation was cancelled.")
+    if store.snapshot().profile(selected.id) != selected:
+        raise ValueError("The selected MusicGen profile changed; choose it again.")
+    reviewed = store.admit(selected.id, engine="musicgen", cancelled=cancelled)
+    if (store.snapshot().profile(selected.id) != selected
+            or reviewed.manifest.manifest_sha256 != selected.manifest_sha256
+            or str(reviewed.manifest.path) != selected.manifest_path):
+        raise ValueError("The selected MusicGen profile changed; choose it again.")
+    return reviewed.manifest
+
+
 def show_generation(studio):
     if studio.busy or studio.closed or getattr(studio, '_generation_intent', None) is not None:
         return
@@ -47,6 +67,7 @@ def show_generation(studio):
     configured_ffmpeg = controller.ffmpeg
     job_token = getattr(studio, '_job_token', None)
     intent = studio._generation_intent = object()
+    selected_profile, selected_store = None, None
 
     def alive():
         if studio.closed or studio.dialog is not parent or studio.controller is not controller:
@@ -110,7 +131,18 @@ def show_generation(studio):
             if engine in ('musicgen', 'ace-step'):
                 fields += (('description', 'Description of the instrumental music', '', True),)
             manifest_path = None
-            if engine != 'procedural':
+            if engine == 'musicgen':
+                store = EngineProfileStore(controller.private_root)
+                profiles = tuple(row for row in store.snapshot().profiles
+                                 if row.engine == 'musicgen' and row.enabled)
+                if profiles:
+                    selected = _choose_saved_musicgen_profile(parent, dialogs, text, profiles)
+                    if not current() or selected is None:
+                        return
+                    if 0 <= selected < len(profiles):
+                        selected_store, selected_profile = store, profiles[selected]
+                        manifest_path = Path(selected_profile.manifest_path)
+            if engine != 'procedural' and selected_profile is None:
                 manifest_path = choose_file('Choose an already reviewed local music asset manifest',
                     'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 if not current() or manifest_path is None:
@@ -143,7 +175,9 @@ def show_generation(studio):
         stopped = studio.cancelled.is_set
 
         def work():
-            manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
+            manifest = (_registered_music_manifest(selected_store, selected_profile, cancelled=stopped)
+                        if selected_profile is not None else
+                        LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None)
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
             request = generation_request(duration, target.parent, broker.limits, music_device=device)

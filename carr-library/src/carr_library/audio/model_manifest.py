@@ -242,7 +242,7 @@ class LocalModelManifest:
             raise ModelManifestError('Unsupported model manifest fields.')
         actual_engine = _text(raw.get('engine'), 'engine')
         if actual_engine not in {'musicgen', 'piper', 'dordiai-voices', 'ace-step', 'fluidsynth',
-                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'madlad-local'}:
+                                 'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice', 'madlad-local', 'qwen-local'}:
             raise ModelManifestError('Unsupported local model engine.')
         if engine is not None and actual_engine != engine:
             raise ModelManifestError('The model manifest belongs to another engine.')
@@ -305,6 +305,8 @@ class LocalModelManifest:
             raise ModelManifestError('Review the supplied transcription worker, interpreter and exact local model before execution.')
         if self.engine == 'madlad-local' and not self.trusted_weights:
             raise ModelManifestError('Review the local translator runtime and exact model before execution.')
+        if self.engine == 'qwen-local' and not self.trusted_weights:
+            raise ModelManifestError('Review the local director runtime and exact model before execution.')
         if self.engine == 'musicgen':
             if self.license != 'CC-BY-NC-4.0' or not self.personal_noncommercial:
                 raise ModelManifestError('MusicGen weights require the personal noncommercial profile.')
