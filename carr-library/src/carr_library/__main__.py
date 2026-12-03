@@ -103,8 +103,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Resonance — offline libraries, reading and audio')
     parser.add_argument('--version', action='version', version=__version__)
     parser.add_argument('--data-dir', type=Path, help='Private persistent data directory')
-    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en',
-                        help='Language of the main desktop menus')
+    parser.add_argument('--ui-language', choices=('en', 'uk'),
+                        help='Desktop language for this launch; otherwise use the saved choice')
     parser.add_argument('--self-test', action='store_true', help='Check an isolated synthetic library and exit')
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
@@ -315,9 +315,20 @@ def main(argv=None):
         except ImportError as exc:
             raise RuntimeError('The desktop components are missing. Run the supplied installer or install the desktop extra.') from exc
         from .ui.desktop_app import DesktopFrame
-        from .preferences import remember_directory
+        from .preferences import (remember_directory, remember_interface_language,
+                                  selected_interface_language)
+        language = args.ui_language
+        if language is None:
+            try:
+                language = selected_interface_language() or 'en'
+            except (OSError, ValueError, RuntimeError) as exc:
+                language = 'en'
+                notice = ('Could not read the interface language: ' + str(exc)
+                          + '. Choose Tools, Interface language to save a new choice.')
+                app.semantic_notice = ' '.join(filter(None, (app.semantic_notice, notice)))
         desktop = wx.App(False)
-        frame = DesktopFrame(app, remember_data_dir=remember_directory, ui_language=args.ui_language)
+        frame = DesktopFrame(app, remember_data_dir=remember_directory,
+                             ui_language=language, remember_ui_language=remember_interface_language)
         frame.Show()
         desktop.MainLoop()
         return 0
