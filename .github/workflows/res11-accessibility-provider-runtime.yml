@@ -2,7 +2,7 @@ name: RES-11 actual UIA and MSAA source controls
 
 on:
   push:
-    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203']
+    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203', 'verification/res11-native-name-20261203']
     paths: ['carr-library/**', '.github/workflows/res11-accessibility-provider-runtime.yml']
   workflow_dispatch:
 
@@ -61,26 +61,30 @@ jobs:
           $sha | Set-Content res11-provider-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src | Set-Content res11-provider-results/source-tree.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $inventory = git status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml
+          $status = $LASTEXITCODE
+          @($inventory) | Set-Content -Encoding utf8 res11-provider-results/source-before.txt
+          if ($status -ne 0 -or $inventory) { throw 'Executable source inventory changed before provider preparation.' }
           $venv = Join-Path $env:RUNNER_TEMP 'res11-provider-venv'
-          python -B -m venv $venv
+          python -B -X utf8 -m venv $venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $venv 'Scripts/python.exe'
-          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          & $python -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          & $python -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -m pip check
+          & $python -B -X utf8 -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -c "import carr_library,bootstrap,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-provider-results/source-runtime.json
+          & $python -B -X utf8 -c "import carr_library,bootstrap,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-provider-results/source-runtime.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -m pip list --format=json | Set-Content res11-provider-results/dependencies.json
+          & $python -B -X utf8 -m pip list --format=json | Set-Content res11-provider-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require source label construction and receiver failure integrity
         id: source-contracts
         timeout-minutes: 12
         run: |
-          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
+          & $env:CARR_SOURCE_PYTHON -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
@@ -95,7 +99,7 @@ jobs:
               $code = 1
               $exception = $null
               try {
-                & $env:CARR_SOURCE_PYTHON -B "tests/ui/$probe.py" --language $language --timeout 90 2>&1 | Tee-Object $log
+                & $env:CARR_SOURCE_PYTHON -B -X utf8 "tests/ui/$probe.py" --language $language --timeout 90 2>&1 | Tee-Object $log
                 $code = $LASTEXITCODE
               } catch {
                 $exception = $_.Exception.ToString()
@@ -108,6 +112,22 @@ jobs:
           if ($outcomes.Count -ne 4 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
             throw 'At least one required native provider flow did not complete successfully; all independent outcomes are preserved.'
           }
+      - name: Require the same unchanged source after every native flow
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $inventory = git status --porcelain=v1 --untracked-files=all --ignored=matching -- src bootstrap scripts tests packaging pyproject.toml
+          $status = $LASTEXITCODE
+          @($inventory) | Set-Content -Encoding utf8 res11-provider-results/source-after.txt
+          if ($status -ne 0 -or $inventory) { throw 'Executable source inventory changed during provider qualification.' }
+          git diff --exit-code | Tee-Object res11-provider-results/source-diff-after.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Checkout changed during provider qualification.' }
+          git rev-parse HEAD:carr-library/src | Set-Content res11-provider-results/source-tree-after.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact-source provider observations
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
