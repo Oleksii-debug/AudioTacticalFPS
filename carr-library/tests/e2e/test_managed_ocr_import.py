@@ -14,6 +14,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import time
 
 from PIL import Image, ImageDraw, ImageFont
 import pytest
@@ -24,6 +25,7 @@ from carr_library.application import LibraryApp
 from carr_library.extract.model_catalog import REVISIONS
 from carr_library.extract.ocr_model_store import OcrModelStore
 from carr_library.extract.ocr_runtime import discover_ocr_runtime
+from carr_library.extract.ocr_process import run_ocr
 from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.worker import load_request
@@ -37,9 +39,16 @@ GROUND_TRUTH = 'Managed import evidence'
 def managed_import(tmp_path, monkeypatch):
     runtime = discover_ocr_runtime('eng')
     assert runtime is not None, 'Prepare the real OCR engine for managed import acceptance.'
-    listing = subprocess.run(runtime.command([runtime.executable, '--list-langs']),
-        check=True, capture_output=True, timeout=15, cwd=runtime.root,
-        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.decode('utf-8')
+    deadline = time.monotonic() + 15
+
+    def remaining():
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise subprocess.TimeoutExpired('tesseract --list-langs', 15)
+        return seconds
+
+    listing = run_ocr(runtime, [runtime.executable, '--list-langs'],
+                      remaining=remaining).stdout.decode('utf-8')
     match = re.search(r'^List of available languages in "([^"\r\n]+)"', listing, re.MULTILINE)
     assert match is not None, 'The prepared OCR engine must identify its model directory.'
     model_source = runtime.tessdata if runtime.tessdata is not None else Path(match[1])
