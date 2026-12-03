@@ -6,6 +6,57 @@ import threading
 from ..assistant.templates import combine_instructions
 from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+
+_UK = {
+    "Saved workflow templates": "Збережені шаблони робочих процесів",
+    "Select templates in the order shown to load one finite batch. Loading opens an unapproved draft. Choose current permissions, Preview, then Run. Templates can contain your literal paths and text; review an export before sharing it.": "Виберіть шаблони в порядку списку, щоб завантажити один скінченний пакет. Завантаження відкриває незатверджену чернетку. Виберіть поточні дозволи, перегляньте план, а потім запустіть його. Шаблони можуть містити ваші дослівні шляхи й текст; перегляньте експорт перед поширенням.",
+    "Saved workflow templates; selected rows form a batch in list order": "Збережені шаблони; вибрані рядки утворюють пакет у порядку списку",
+    "Reading saved workflow settings.": "Читання збережених налаштувань робочих процесів.",
+    "Workflow template status and review": "Стан і перегляд шаблонів робочих процесів",
+    "&Load selected as draft": "Завантажити вибране як чернетку (&L)",
+    "&Save plan as new": "Зберегти план як новий (&S)",
+    "&Update selected from plan": "Оновити вибране з плану (&U)",
+    "&Rename selected": "Перейменувати вибране (&R)",
+    "Remove selected": "Видалити вибране",
+    "&Import template": "Імпортувати шаблон (&I)",
+    "E&xport selected": "Експортувати вибране (&X)",
+    "Re&fresh": "Оновити список (&F)",
+    "&Close": "Закрити (&C)",
+    "Assistant workflow templates": "Шаблони робочих процесів асистента",
+    "The assistant or its library changed. Reopen the workflow templates.": "Асистент або його бібліотека змінилися. Відкрийте шаблони повторно.",
+    "Select exactly one saved workflow.": "Виберіть рівно один збережений робочий процес.",
+    "Select one or more saved workflows.": "Виберіть один або кілька збережених робочих процесів.",
+    "Workflow worker admission failed.": "Не вдалося запустити робочий процес.",
+    "Reading saved workflows.": "Читання збережених робочих процесів.",
+    "A selected workflow changed. Refresh and review it again.": "Вибраний робочий процес змінився. Оновіть список і перегляньте його повторно.",
+    "Preparing an unapproved batch from the selected workflow settings.": "Підготовка незатвердженого пакета з вибраних налаштувань.",
+    "Workflow name (1 to 120 characters)": "Назва робочого процесу (від 1 до 120 символів)",
+    "Preview or select a saved plan before saving it as a workflow.": "Перегляньте або виберіть збережений план, перш ніж зберігати його як робочий процес.",
+    "Save workflow template": "Зберегти шаблон робочого процесу",
+    "Saving the reviewed steps without their scope or execution approval.": "Збереження переглянутих кроків без області дозволів та дозволу на виконання.",
+    "Rename workflow template": "Перейменувати шаблон робочого процесу",
+    "Saving the workflow name.": "Збереження назви робочого процесу.",
+    "Remove workflow template": "Видалити шаблон робочого процесу",
+    "Removing the selected saved workflow.": "Видалення вибраного збереженого робочого процесу.",
+    "Import a workflow as a new template": "Імпортувати робочий процес як новий шаблон",
+    "Export workflow template": "Експортувати шаблон робочого процесу",
+    "Name imported workflow template": "Назвати імпортований шаблон",
+    "Saving the selected template under its new local identity.": "Збереження вибраного шаблону з новим локальним ідентифікатором.",
+    "Validating the selected template; no saved plan is executed.": "Перевірка вибраного шаблону; жоден збережений план не виконується.",
+    "Replace workflow template export": "Замінити експорт шаблону робочого процесу",
+    "Writing the reviewed template export.": "Запис переглянутого експорту шаблону.",
+    "{name}; revision {revision}; {count} steps": "{name}; ревізія {revision}; кроків: {count}",
+    "{count} saved workflows. Loading does not execute or approve a plan.": "Збережених робочих процесів: {count}. Завантаження не виконує й не затверджує план.",
+    "Saved {name}, revision {revision}.": "Збережено {name}, ревізія {revision}.",
+    "Renamed workflow to {name}.": "Робочий процес перейменовано на {name}.",
+    "Remove the saved workflow \"{name}\"? Existing jobs and their outputs remain.": "Видалити збережений робочий процес «{name}»? Наявні завдання та їхні результати залишаться.",
+    "Removed saved workflow {name}.": "Видалено збережений робочий процес {name}.",
+    "Imported {name} as a new, unapproved template.": "Імпортовано {name} як новий незатверджений шаблон.",
+    "Replace the existing workflow export?\n{target}": "Замінити наявний експорт робочого процесу?\n{target}",
+    "Exported {name}. Literal text and paths are included; scope and approval are excluded.": "Експортовано {name}. Дослівний текст і шляхи включено; область дозволів і затвердження не включено."
+}
 
 
 def create_templates_dialog(parent, service, *, executor, is_current,
@@ -13,23 +64,21 @@ def create_templates_dialog(parent, service, *, executor, is_current,
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
+    _ = dialog_translator(parent, _UK)
     store = service.workflow_templates()
     library, root = service.app, service.app.root
-    dialog = wx.Dialog(parent, title='Saved workflow templates', size=(850, 680),
+    dialog = wx.Dialog(parent, title=_('Saved workflow templates'), size=(850, 680),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
-    notice = wx.StaticText(dialog, label=(
-        'Select templates in the order shown to load one finite batch. '
-        'Loading opens an unapproved draft. Choose current permissions, Preview, then Run. '
-        'Templates can contain your literal paths and text; review an export before sharing it.'))
+    notice = wx.StaticText(dialog, label=_("Select templates in the order shown to load one finite batch. Loading opens an unapproved draft. Choose current permissions, Preview, then Run. Templates can contain your literal paths and text; review an export before sharing it."))
     notice.Wrap(800)
     layout.Add(notice, 0, wx.ALL | wx.EXPAND, 6)
     rows_control = wx.ListBox(dialog, style=wx.LB_EXTENDED)
-    rows_control.SetName('Saved workflow templates; selected rows form a batch in list order')
+    rows_control.SetName(_('Saved workflow templates; selected rows form a batch in list order'))
     layout.Add(rows_control, 1, wx.ALL | wx.EXPAND, 6)
-    status = wx.TextCtrl(dialog, value='Reading saved workflow settings.',
+    status = wx.TextCtrl(dialog, value=_('Reading saved workflow settings.'),
                         style=wx.TE_MULTILINE | wx.TE_READONLY)
-    status.SetName('Workflow template status and review')
+    status.SetName(_('Workflow template status and review'))
     layout.Add(status, 1, wx.ALL | wx.EXPAND, 6)
     buttons, rows = {}, ()
     alive, busy = True, False
@@ -42,12 +91,13 @@ def create_templates_dialog(parent, service, *, executor, is_current,
     for start in (0, 3, 6):
         line = wx.BoxSizer(wx.HORIZONTAL)
         for identity, label in labels[start:start + 3]:
+            label = _(label)
             button = wx.Button(dialog, label=label)
-            button.SetName(label.replace('&', ''))
+            button.SetName(accessible_caption(label))
             buttons[identity] = button
             line.Add(button, 0, wx.ALL, 4)
         layout.Add(line)
-    dialog.SetName('Assistant workflow templates')
+    dialog.SetName(_('Assistant workflow templates'))
     dialog.SetSizer(layout)
 
     def current():
@@ -63,7 +113,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
 
     def report(message):
         if current():
-            status.ChangeValue(str(message))
+            status.ChangeValue(_(str(message)) if isinstance(message, Exception) else str(message))
 
     def enabled():
         if not current():
@@ -136,12 +186,13 @@ def create_templates_dialog(parent, service, *, executor, is_current,
         def apply(values):
             nonlocal rows
             rows = tuple(values)
-            rows_control.Set([f'{value.name}; revision {value.revision}; '
-                              f'{len(value.steps)} steps' for value in rows])
+            rows_control.Set([_('{name}; revision {revision}; {count} steps',
+                                name=value.name, revision=value.revision, count=len(value.steps))
+                              for value in rows])
             report((message + '\n' if message else '') +
-                   f'{len(rows)} saved workflows. Loading does not execute or approve a plan.')
+                   _('{count} saved workflows. Loading does not execute or approve a plan.', count=len(rows)))
         start(lambda: store.list(cancelled=cancelled), apply,
-              (message + '\n' if message else '') + 'Reading saved workflows.')
+              (message + '\n' if message else '') + _('Reading saved workflows.'))
 
     def close(event=None, *, result=None):
         nonlocal alive
@@ -168,10 +219,10 @@ def create_templates_dialog(parent, service, *, executor, is_current,
                 values.append(value)
             return combine_instructions(values)
         start(work, lambda draft: close(result=draft),
-              'Preparing an unapproved batch from the selected workflow settings.')
+              _('Preparing an unapproved batch from the selected workflow settings.'))
 
     def name_dialog(value, title):
-        picker = wx.TextEntryDialog(dialog, 'Workflow name (1 to 120 characters)', title, value)
+        picker = wx.TextEntryDialog(dialog, _('Workflow name (1 to 120 characters)'), title, value)
         try:
             result = picker.ShowModal()
             name = picker.GetValue() if result == wx.ID_OK else None
@@ -185,7 +236,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
         if current_plan is None and current_job_id is None:
             raise ValueError('Preview or select a saved plan before saving it as a workflow.')
         previous = selected(single=True)[0] if updating else None
-        name = name_dialog(previous.name if previous else '', 'Save workflow template')
+        name = name_dialog(previous.name if previous else '', _('Save workflow template'))
         if name is None:
             return
         def work():
@@ -194,35 +245,35 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             guard()
             return store.save(name, draft, previous=previous, cancelled=cancelled)
         start(work,
-              lambda value: refresh(message=f'Saved {value.name}, revision {value.revision}.'),
-              'Saving the reviewed steps without their scope or execution approval.')
+              lambda value: refresh(message=_('Saved {name}, revision {revision}.', name=value.name, revision=value.revision)),
+              _('Saving the reviewed steps without their scope or execution approval.'))
 
     def rename(event=None):
         previous = selected(single=True)[0]
-        name = name_dialog(previous.name, 'Rename workflow template')
+        name = name_dialog(previous.name, _('Rename workflow template'))
         if name is None:
             return
         start(lambda: store.save(name, previous.draft, previous=previous, cancelled=cancelled),
-              lambda value: refresh(message=f'Renamed workflow to {value.name}.'),
-              'Saving the workflow name.')
+              lambda value: refresh(message=_('Renamed workflow to {name}.', name=value.name)),
+              _('Saving the workflow name.'))
 
     def remove(event=None):
         previous = selected(single=True)[0]
         accepted = wx.MessageBox(
-            f'Remove the saved workflow "{previous.name}"? Existing jobs and their outputs remain.',
-            'Remove workflow template', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, dialog)
+            _('Remove the saved workflow "{name}"? Existing jobs and their outputs remain.', name=previous.name),
+            _('Remove workflow template'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, dialog)
         guard()
         if accepted != wx.YES:
             return
         start(lambda: store.remove(previous, cancelled=cancelled),
-              lambda value: refresh(message=f'Removed saved workflow {previous.name}.'),
-              'Removing the selected saved workflow.')
+              lambda value: refresh(message=_('Removed saved workflow {name}.', name=previous.name)),
+              _('Removing the selected saved workflow.'))
 
     def exchange(event=None, *, importing=False):
         guard()
         previous = None if importing else selected(single=True)[0]
         picker = wx.FileDialog(dialog,
-            'Import a workflow as a new template' if importing else 'Export workflow template',
+            _('Import a workflow as a new template') if importing else _('Export workflow template'),
             defaultFile='workflow-template.json', wildcard='JSON (*.json)|*.json',
             style=(wx.FD_OPEN | wx.FD_FILE_MUST_EXIST) if importing else wx.FD_SAVE)
         try:
@@ -235,18 +286,18 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             return
         if importing:
             def choose_import_name(value):
-                name = name_dialog(value.name, 'Name imported workflow template')
+                name = name_dialog(value.name, _('Name imported workflow template'))
                 if name is None:
                     return
                 start(lambda: store.save(name, value.draft, cancelled=cancelled),
-                      lambda saved: refresh(message=f'Imported {saved.name} as a new, unapproved template.'),
-                      'Saving the selected template under its new local identity.')
+                      lambda saved: refresh(message=_('Imported {name} as a new, unapproved template.', name=saved.name)),
+                      _('Saving the selected template under its new local identity.'))
             start(lambda: store.read_import(path), choose_import_name,
-                  'Validating the selected template; no saved plan is executed.')
+                  _('Validating the selected template; no saved plan is executed.'))
             return
         def confirm(parent, target):
-            return wx.MessageBox(f'Replace the existing workflow export?\n{target}',
-                'Replace workflow template export', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            return wx.MessageBox(_('Replace the existing workflow export?\n{target}', target=target),
+                _('Replace workflow template export'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                 parent) == wx.YES
         approval = approve_export_destination(dialog, path, private_root=root, confirm=confirm)
         guard()
@@ -258,8 +309,8 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             return write_export(path, payload, private_root=root, approval=approval,
                                 cancelled=cancelled)
         start(work, lambda receipt: report(export_completion(
-            f'Exported {previous.name}. Literal text and paths are included; scope and approval are excluded.',
-            receipt)), 'Writing the reviewed template export.')
+            _('Exported {name}. Literal text and paths are included; scope and approval are excluded.', name=previous.name),
+            receipt)), _('Writing the reviewed template export.'))
 
     def action(callback):
         def invoke(event=None):

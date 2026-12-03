@@ -23,6 +23,9 @@ def search_selected_edition(frame):
     def caption(message):
         return search_caption(message, getattr(frame, 'ui_language', 'en'))
 
+    if getattr(frame, '_closing', False):
+        return False
+
     try:
         if frame.working or frame.busy:
             raise ValueError(caption('An operation is already running. Wait or choose Cancel current operation.'))
@@ -43,17 +46,33 @@ def search_selected_edition(frame):
             current = get_edition(service, identity)
             if current != catalog.rows[identity]:
                 raise ValueError(caption('The selected edition changed. Refresh Books and Collections and select it again.'))
-        if (frame.library is not library or frame.book is not book or frame.active != active
-                or catalog._selection() != selection):
-            raise ValueError(caption('The library or selected edition changed. Select it again.'))
+        def require_current():
+            if (getattr(frame, '_closing', False) or frame.working or frame.busy
+                    or frame.library is not library or frame.book is not book
+                    or frame.active != active or frame._workspace() != workspace
+                    or book.GetPageCount() < 2 or book.GetPage(1) is not catalog
+                    or catalog.workspace != workspace or not catalog.ready
+                    or catalog._selection() != selection or catalog.rows.get(identity) != current):
+                raise ValueError(caption('The library or selected edition changed. Select it again.'))
+
+        require_current()
         search = book.GetPage(0)
-        if (search.bound_library is not library or search.bound_workspace != workspace
-                or search.bound_topic != active[1]):
-            raise ValueError(caption('The library changed. Open its Search section again.'))
+
+        def require_search():
+            if (book.GetPage(0) is not search or search.bound_library is not library
+                    or search.bound_workspace != workspace or search.bound_topic != active[1]):
+                raise ValueError(caption('The library changed. Open its Search section again.'))
+
+        require_search()
         # ChangeSelection does not invoke scope teardown or a note-discard flow.
         book.ChangeSelection(0)
+        # Native selection can run application callbacks. Do not write to a
+        # detached panel or change the search scope of a newly active library.
+        require_current()
+        require_search()
         search.set_selected_edition(current)
         return True
     except Exception as error:
-        frame.report(caption('Edition search was not selected: {error}').format(error=error))
+        if not getattr(frame, '_closing', False):
+            frame.report(caption('Edition search was not selected: {error}').format(error=error))
         return False
