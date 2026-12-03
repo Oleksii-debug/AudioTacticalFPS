@@ -1,0 +1,87 @@
+name: RES-13 exact catalog quality provider and source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-quality-provider-5fcfafb.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  provider-observation:
+    if: github.head_ref == 'resonance/res13-quality-provider-ci-5fcfafb'
+    runs-on: windows-2022
+    timeout-minutes: 16
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 5fcfafb854f0b05e58c19c81dfe2ae11fcf2e12d
+      BASE_SHA: ce14bccab798dc094b9db83bb513c67b3ec87fc2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-quality-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $actual = git rev-parse HEAD:carr-library/src
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library/src"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product source differs' }
+          @($env:BASE_SHA,$env:TESTED_SHA,$actual) | Set-Content res13-quality-results/source-identity.txt
+      - name: Reproduce baseline source and restore candidate
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $file = 'src/carr_library/ui/catalog_quality.py'
+          git restore --source=$env:BASE_SHA --worktree -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          try {
+            python -B -m pytest -q -p no:cacheprovider tests/ui/test_catalog_quality.py --junitxml=res13-quality-results/baseline-source.xml 2>&1 | Tee-Object res13-quality-results/baseline-source.txt
+            if ($LASTEXITCODE -ne 1) { throw 'Baseline source did not reproduce expected failures' }
+            @'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res13-quality-results/baseline-source.xml').getroot()
+          suite = root if root.tag == 'testsuite' else root.find('testsuite')
+          failed = [case.get('name') for case in suite.findall('testcase') if case.find('failure') is not None]
+          assert (int(suite.get('tests')), int(suite.get('failures')), int(suite.get('errors')), int(suite.get('skipped'))) == (40, 12, 0, 0)
+          assert all(name.startswith('test_catalog_quality_native_label_precedes_its_control[') for name in failed), failed
+          '@ | python -B -
+            if ($LASTEXITCODE -ne 0) { throw 'Unexpected baseline source counts' }
+          } finally {
+            git restore --source=$env:TESTED_SHA --worktree -- $file
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate bytes differ' }
+      - name: Strict new regressions and existing catalog and metadata routes
+        if: always()
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_catalog_quality.py tests/ui/test_res13_catalog_locale.py tests/ui/test_res13_metadata_selection.py 2>&1 | Tee-Object res13-quality-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Observe actual Windows UIA and MSAA through independent process
+        if: always()
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          python -B tests/ui/probe_catalog_quality_providers.py --output res13-quality-results/providers.json 2>&1 | Tee-Object res13-quality-results/provider-log.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate provider observation failed' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-quality-provider-5fcfafb
+          path: carr-library/res13-quality-results/
+          if-no-files-found: warn
