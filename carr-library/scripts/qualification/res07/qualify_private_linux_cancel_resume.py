@@ -66,21 +66,50 @@ def process_identity(pid):
 
 
 def descendants(parent):
-    pending = [parent]
+    leader = process_identity(parent)
+    if leader is None:
+        return []
+    # Some Linux executors omit task/PID/children. The process stat PPID graph
+    # still exposes the actual canonical owned family, including thread children.
+    directories = []
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            if len(directories) >= 4096:
+                raise ValueError("The bounded process observation exceeds its global allowance.")
+            directories.append(entry)
+    children = {}
+    for directory in directories:
+        try:
+            with (directory / "stat").open() as stream:
+                raw = stream.read(65537)
+            if len(raw) > 65536:
+                raise ValueError("A process identity exceeds its bounded allowance.")
+            fields = raw[raw.rfind(")") + 2:].split()
+            children.setdefault(int(fields[1]), []).append((int(directory.name), fields))
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+    pending = [(parent, leader["start_ticks"], None)]
+    seen = set()
     result = []
     while pending:
-        pid = pending.pop()
+        pid, start_ticks, expected_parent = pending.pop()
+        if pid in seen:
+            raise ValueError("A cycle appeared in the observed process family.")
+        seen.add(pid)
         identity = process_identity(pid)
         if identity is None:
             continue
+        if (identity["start_ticks"] != start_ticks or (expected_parent is not None
+                and identity["ppid"] != expected_parent)):
+            raise ValueError("An observed process identity changed during family binding.")
         result.append(identity)
-        try:
-            children = (Path("/proc") / str(pid) / "task" / str(pid) / "children").read_text().split()
-        except FileNotFoundError:
-            continue
-        pending.extend(int(child) for child in children)
+        pending.extend((child, int(fields[19]), pid) for child, fields in children.get(pid, []))
         if len(result) + len(pending) > 32:
             raise ValueError("The observed owned process family exceeds its bounded allowance.")
+    current_leader = process_identity(parent)
+    stable = ("pid", "ppid", "pgrp", "session", "start_ticks", "executable", "argv")
+    if current_leader is None or any(current_leader[key] != leader[key] for key in stable):
+        raise ValueError("The original CLI identity changed during family binding.")
     return result
 
 
@@ -309,6 +338,8 @@ def run(args):
         family = descendants(active.pid)
         expected_argv = [str(manifest.asset(manifest.settings["interpreter"])), "-B", "-I",
                          str(manifest.asset(manifest.settings["worker"])), "--job-dir", str(job)]
+        write_json("observed-before-pause.json", dict(progress=active_status, family=family,
+            expected_worker_argv=expected_argv, discovery="Bounded proc stat PPID graph"))
         workers = [row for row in family if row["argv"] == expected_argv]
         if len(workers) != 1 or workers[0]["pgrp"] != workers[0]["pid"]:
             raise ValueError("The actually started original worker family could not be bound to this job.")
@@ -365,6 +396,8 @@ def run(args):
         resume_deadline = time.monotonic() + RESUME_SECONDS
         resumed_running = wait_state(job, lambda row: row["run_id"] != active_status["run_id"], MID_BATCH_SECONDS)
         resumed_family = descendants(active.pid)
+        write_json("observed-resumed-family.json", dict(progress=resumed_running, family=resumed_family,
+            expected_worker_argv=expected_argv, discovery="Bounded proc stat PPID graph"))
         resumed_workers = [row for row in resumed_family if row["argv"] == expected_argv]
         if len(resumed_workers) != 1 or resumed_workers[0]["pgrp"] != resumed_workers[0]["pid"]:
             raise ValueError("The actual resumed original worker family could not be bound.")
