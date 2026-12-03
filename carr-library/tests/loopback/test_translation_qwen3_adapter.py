@@ -14,7 +14,7 @@ from carr_library.assistant.translation import TranslationService, language_appr
 from carr_library.assistant.translation_state import job_parts, validate_translation_job
 from carr_library.assistant.translation_structure import capture_text
 from carr_library.providers import (BudgetLedger, ProfileStore, ProviderGateway, ProviderProfile,
-                                    ProviderError, translation_request)
+                                    ProviderError, DirectTransport, translation_request)
 
 
 def profile(**changes):
@@ -163,6 +163,14 @@ def test_protocol_and_prompt_bytes_are_part_of_fresh_approval(local, monkeypatch
 
 
 def test_detection_glossary_credentials_price_and_old_schema_are_not_reused(local):
+    direct = DirectTransport()
+    for route in ('/languages', '/translate'):
+        with pytest.raises(ProviderError, match='route'):
+            direct.get(local.profile, route, {})
+        with pytest.raises(ProviderError, match='route'):
+            direct.post(local.profile, route, b'{}', {})
+    with pytest.raises(ProviderError, match='credential'):
+        direct.get(local.profile, '/v1/models', {'Authorization': 'forbidden'})
     for source, target in [('auto', 'uk'), ('uk', 'uk'), ('de', 'en')]:
         with pytest.raises(ValueError):
             translation_request(local.profile, 'Text', source, target)

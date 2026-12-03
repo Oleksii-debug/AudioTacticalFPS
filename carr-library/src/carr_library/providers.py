@@ -1168,7 +1168,7 @@ class DirectTransport:
                 raise ProviderError('Invalid Google Basic v2 adapter route.')
         elif local_translation:
             expected = (('/completion' if method == 'POST' else '/v1/models')
-                        if profile.provider == QWEN_TRANSLATION_PROVIDER else
+                        if profile.provider in (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER) else
                         '/translate' if method == 'POST' else '/languages')
             if (method not in ('GET', 'POST') or route != expected
                     or (method == 'GET' and payload is not None) or headers):
