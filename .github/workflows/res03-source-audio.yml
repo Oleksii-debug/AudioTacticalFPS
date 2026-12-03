@@ -66,7 +66,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -167,7 +167,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/receipt-provenance.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 130
+          assert sum(int(x.get('tests', '0')) for x in suites) == 178
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Combined stem routing and completion receipt contracts
