@@ -602,12 +602,208 @@ def owned_command(arguments, *, output, label, watch, seconds, check, helpers=No
     return result, row
 
 
+def file_owned_command(arguments, *, output, label, watch, seconds, check, helpers=None):
+    """Retain actual native streams even when the bounded inference times out.
+
+    This uses the same explicit file handles and start/stop owners as the
+    reviewed producer Commands. The qualified product's stop_owned_process
+    settles its family before returning or propagating an interrupt; an
+    explicit pending owner is retained here until its real quiescent event.
+    Only this consumer's inference call selects file-backed diagnostics.
+    """
+    from carr_library.audio.capture_process import ProcessResult
+    from carr_library.audio.capture_types import AudioBudget, AudioCancelled, AudioError
+    if helpers is None:
+        from carr_library.audio.capture_process import (
+            start_owned_process, stop_owned_process, wait_for_cleanup)
+        from carr_library.audio.capture_types import AudioCleanupPending
+        helpers = start_owned_process, stop_owned_process, wait_for_cleanup, AudioCleanupPending
+    start, stop, settle, pending_type = helpers
+    require(type(seconds) is int and 1 <= seconds <= 600,
+            'Keep the native child deadline at most 600 seconds.')
+    require(type(label) is str and re.fullmatch('[a-z0-9-]+', label),
+            'Choose a fixed diagnostic command label.')
+    require(isinstance(arguments, (list, tuple)) and arguments
+            and all(type(item) is str and '\x00' not in item for item in arguments)
+            and Path(arguments[0]).is_absolute(), 'Use an absolute explicit native argument vector.')
+    output = producer.plain(output, directory=True)
+    budget = AudioBudget(timeout=seconds, max_output_bytes=16 * 1024**2,
+        max_log_bytes=MAX_LOG, reserve_disk_bytes=512 * 1024**2, threads=1)
+    watched = tuple(Path(path) for path in watch)
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() not in ('GH_READ_TOKEN', 'GITHUB_TOKEN', 'ACTIONS_RUNTIME_TOKEN')}
+    environment.update(PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
+                       OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+    paths = {key: output / (label + '.' + key + '.log') for key in ('stdout', 'stderr')}
+    streams, final_identity, observations, captured = {}, {}, {}, {}
+    process, first, code, elapsed = None, None, None, None
+    started = time.monotonic()
+    row = dict(argv=list(arguments), status='RUNNING', timeout_seconds=seconds,
+               owned_family_cleanup='NOT_STARTED', diagnostics='NOT_RETURNED',
+               log_owner='EXCLUSIVE_FILES_HELD_THROUGH_NATIVE_FAMILY_SCOPE')
+
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+    def settle_pending(error):
+        nonlocal first
+        first = retain(first, error.__cause__ or error, 'Native family initially required retained cleanup')
+        event = error.cleanup_owner.quiescent_event
+        while True:
+            try:
+                if event.is_set():
+                    break
+                settle(error)
+                if not event.is_set():
+                    event.wait(.25)
+            except BaseException as secondary:
+                first = retain(first, secondary, 'Owned child cleanup wait also reported')
+        row['owned_family_cleanup'] = 'SETTLED_AFTER_PENDING'
+        first = retain(first, error, 'Retained native cleanup completed')
+
+    def guard():
+        # Preserve the exact previous run_process cancellation, time, log,
+        # watched-output, staging-file and free-disk allowances.
+        if check():
+            raise AudioCancelled('Audio operation cancelled; incomplete output discarded.')
+        if any(os.fstat(stream.fileno()).st_size > budget.max_log_bytes
+               for stream in streams.values()):
+            raise AudioError('Audio worker exceeded its diagnostic output budget.')
+        if time.monotonic() - started > budget.timeout:
+            raise AudioError('Audio worker exceeded its time allowance; completed chunks remain reusable.')
+        total, count, pending = 0, 0, list(watched)
+        while pending:
+            path = pending.pop()
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                continue
+            if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+                raise AudioError('Audio worker output is not a regular file.')
+            if stat.S_ISDIR(info.st_mode):
+                with os.scandir(path) as entries:
+                    for entry in entries:
+                        count += 1
+                        if count > budget.max_staging_files:
+                            raise AudioError('Audio worker exceeded its staging file budget.')
+                        pending.append(Path(entry.path))
+                continue
+            if not stat.S_ISREG(info.st_mode):
+                raise AudioError('Audio worker output is not a regular file.')
+            total += info.st_size
+            if total > budget.max_output_bytes:
+                raise AudioError('Audio worker exceeded its output disk budget.')
+        if watched and shutil.disk_usage(watched[0].parent).free < budget.reserve_disk_bytes:
+            raise AudioError('Audio render stopped to preserve the configured free disk reserve.')
+
+    try:
+        guard()
+        for key, path in paths.items():
+            streams[key] = path.open('xb')
+        process = start(arguments, cwd=output, env=environment,
+                        stdout=streams['stdout'], stderr=streams['stderr'])
+        row.update(pid=process.pid, owned_family_cleanup='NOT_CONFIRMED')
+        while True:
+            code = process.poll()
+            guard()  # Also required when a fast child exits before the first poll.
+            if code is not None:
+                break
+            time.sleep(.05)
+        if code != 0:
+            raise RuntimeError(label + ' exited with status ' + str(code))
+    except pending_type as error:
+        settle_pending(error)
+    except BaseException as error:
+        first = retain(first, error, 'Native command also failed')
+    finally:
+        if process is not None:
+            try:
+                stop(process)
+                row['owned_family_cleanup'] = 'SETTLED'
+            except pending_type as error:
+                settle_pending(error)
+            except BaseException as error:
+                # The exact qualified stop wrapper settles before an interrupt
+                # escapes. Keep the error; never invent a successful command.
+                first = retain(first, error, 'Native family cleanup also reported')
+        # These are the original file handles supplied at native acquisition.
+        # No log observation or file release precedes the owner boundary above.
+        for key, stream in streams.items():
+            try:
+                stream.flush()
+                os.fsync(stream.fileno())
+                final_identity[key] = identity(os.fstat(stream.fileno()))
+            except BaseException as error:
+                first = retain(first, error, 'Native ' + key + ' durability also failed')
+        for key, stream in reversed(tuple(streams.items())):
+            try:
+                stream.close()
+            except BaseException as error:
+                first = retain(first, error, 'Native ' + key + ' close also failed')
+        try:
+            elapsed = time.monotonic() - started
+        except BaseException as error:
+            first = retain(first, error, 'Command clock also failed')
+
+    # Use the reviewed producer's stable original-file observer. It reports
+    # the complete hash/size and at most256 KiB literal UTF-8 or base64 per
+    # stream, retaining larger bounded originals in the existing artifact.
+    for key, path in paths.items():
+        if key not in streams:
+            observations[key] = dict(path=path.name, content_status='NOT_CREATED_BY_THIS_COMMAND')
+            continue
+        try:
+            require(key in final_identity and identity(path.stat()) == final_identity[key],
+                    'A native diagnostic pathname no longer identifies the acquired stream.')
+            observed = producer.command_log_observation(path)
+            require(observed['bytes'] <= budget.max_log_bytes,
+                    'Captured native diagnostics exceed their unchanged bound.')
+            observations[key] = observed
+            row[key] = {name: observed[name] for name in ('path', 'bytes', 'sha256')}
+            if first is None:
+                with producer.closing_primary(path.open('rb')) as stream:
+                    require(identity(os.fstat(stream.fileno())) == final_identity[key],
+                            'The admitted native diagnostic changed before result decoding.')
+                    raw = stream.read(budget.max_log_bytes + 1)
+                    require(len(raw) == observed['bytes'] and sha256(raw).hexdigest() == observed['sha256']
+                            and identity(os.fstat(stream.fileno())) == final_identity[key],
+                            'The actual native result differs from its retained diagnostic.')
+                require(identity(path.stat()) == final_identity[key],
+                        'The admitted native diagnostic pathname changed after decoding.')
+                captured[key] = raw
+        except BaseException as error:
+            observations[key] = dict(path=path.name, content_status='OBSERVATION_FAILED',
+                                     error=error_record(error))
+            first = retain(first, error, 'Native ' + key + ' evidence also failed')
+    if first is None:
+        require(row['owned_family_cleanup'] == 'SETTLED' and code == 0
+                and set(captured) == {'stdout', 'stderr'},
+                'The native command lacks its complete settled original result.')
+    row.update(exit_code=code, elapsed_seconds=elapsed, controller_elapsed_seconds=elapsed,
+               status='FAIL' if first else 'PASS',
+               diagnostics='ACTUAL_ORIGINAL_FILE_OBSERVATIONS', streams=observations)
+    if first is not None:
+        row['error'] = error_record(first)
+    try:
+        producer.write_json(output / (label + '-command.json'), row)
+    except BaseException as error:
+        first = retain(first, error, 'Native command receipt also failed')
+    try:
+        print('OMNI_NATIVE_COMMAND_DIAGNOSTIC ' +
+              json.dumps(row, ensure_ascii=True, sort_keys=True), flush=True)
+    except BaseException as error:
+        first = retain(first, error, 'Native primary diagnostic emission also failed')
+    if first is not None:
+        raise first
+    return ProcessResult(captured['stdout'], captured['stderr'], elapsed, code), row
+
+
 def observed_inference(arguments, *, output, target, check, observation):
     """Inspect durable worker phases only after the existing owner has settled."""
     first, result, command = None, None, None
     phase_log = output / 'omnivoice-phase.log'
     try:
-        result, command = owned_command(arguments, output=output,
+        result, command = file_owned_command(arguments, output=output,
             label='omnivoice-inference', watch=(target, phase_log), seconds=600, check=check)
     except BaseException as error:
         first = error
