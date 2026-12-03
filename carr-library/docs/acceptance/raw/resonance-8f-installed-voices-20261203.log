@@ -1,0 +1,660 @@
+﻿2026-12-03T09:44:41.9669148Z Current runner version: '2.338.2'
+2026-12-03T09:44:41.9697434Z ##[group]Runner Image Provisioner
+2026-12-03T09:44:41.9698235Z Hosted Compute Agent
+2026-12-03T09:44:41.9698803Z Version: 20261111.635
+2026-12-03T09:44:41.9699381Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:44:41.9700054Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:44:41.9700705Z Worker ID: {12588122-efd6-4a5b-861c-2a25f598edb9}
+2026-12-03T09:44:41.9701347Z Region: eastus3
+2026-12-03T09:44:41.9701846Z Cloud: Azure
+2026-12-03T09:44:41.9702335Z ##[endgroup]
+2026-12-03T09:44:41.9703493Z ##[group]Operating System
+2026-12-03T09:44:41.9704060Z Microsoft Windows Server 2022
+2026-12-03T09:44:41.9704620Z 10.0.20348
+2026-12-03T09:44:41.9705113Z Datacenter
+2026-12-03T09:44:41.9705580Z ##[endgroup]
+2026-12-03T09:44:41.9706065Z ##[group]Runner Image
+2026-12-03T09:44:41.9706583Z Image: windows-2022
+2026-12-03T09:44:41.9707099Z Version: 20261123.376.1
+2026-12-03T09:44:41.9708685Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T09:44:41.9710198Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T09:44:41.9711062Z ##[endgroup]
+2026-12-03T09:44:41.9712106Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:44:41.9714015Z Contents: read
+2026-12-03T09:44:41.9714521Z Metadata: read
+2026-12-03T09:44:41.9715009Z ##[endgroup]
+2026-12-03T09:44:41.9717047Z Secret source: Actions
+2026-12-03T09:44:41.9717909Z Cache mode: write
+2026-12-03T09:44:41.9718552Z Prepare workflow directory
+2026-12-03T09:44:42.0082306Z Prepare all required actions
+2026-12-03T09:44:42.0152961Z Getting action download info
+2026-12-03T09:44:42.3340789Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T09:44:42.4309736Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T09:44:42.5461463Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T09:44:42.7644718Z Complete job name: Windows installed setup, three actual Piper voices and reader cursor
+2026-12-03T09:44:42.9283261Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T09:44:42.9284893Z with:
+2026-12-03T09:44:42.9285523Z   ref: 8f1b3e10468d826575a47f0f221ad9b7c858109f
+2026-12-03T09:44:42.9286243Z   persist-credentials: false
+2026-12-03T09:44:42.9286873Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:44:42.9292197Z   token: ***
+2026-12-03T09:44:42.9292751Z   ssh-strict: true
+2026-12-03T09:44:42.9293308Z   ssh-user: git
+2026-12-03T09:44:42.9293814Z   clean: true
+2026-12-03T09:44:42.9294337Z   sparse-checkout-cone-mode: true
+2026-12-03T09:44:42.9294976Z   fetch-depth: 1
+2026-12-03T09:44:42.9295526Z   fetch-tags: false
+2026-12-03T09:44:42.9296110Z   show-progress: true
+2026-12-03T09:44:42.9296642Z   lfs: false
+2026-12-03T09:44:42.9297168Z   submodules: false
+2026-12-03T09:44:42.9297716Z   set-safe-directory: true
+2026-12-03T09:44:42.9298305Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:44:42.9299346Z env:
+2026-12-03T09:44:42.9299911Z   PYTHONUTF8: 1
+2026-12-03T09:44:42.9300456Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:44:42.9301010Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:44:42.9301614Z   PYTHONNOUSERSITE: 1
+2026-12-03T09:44:42.9302210Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:44:42.9302910Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:44:42.9303554Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:44:42.9304083Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:44:42.9304658Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:42.9305257Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:42.9305799Z   DO_NOT_TRACK: 1
+2026-12-03T09:44:42.9306323Z ##[endgroup]
+2026-12-03T09:44:43.0896525Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:44:43.0901758Z ##[group]Getting Git version info
+2026-12-03T09:44:43.0902645Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:44:43.1709882Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:44:43.4403779Z git version 2.56.1.windows.1
+2026-12-03T09:44:43.4445597Z ##[endgroup]
+2026-12-03T09:44:43.4460932Z Temporarily overriding HOME='D:\a\_temp\501f2044-492b-4792-9e2d-aa0386aa1470' before making global git config changes
+2026-12-03T09:44:43.4463609Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:44:43.4472334Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:44:43.5042598Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:44:43.5047831Z ##[group]Determining repository object format
+2026-12-03T09:44:43.5049980Z ##[endgroup]
+2026-12-03T09:44:43.5051619Z ##[group]Initializing the repository
+2026-12-03T09:44:43.5060065Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:44:43.5646465Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T09:44:43.5688747Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:44:43.6217456Z ##[endgroup]
+2026-12-03T09:44:43.6219256Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:44:43.6225983Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T09:44:43.6524762Z ##[endgroup]
+2026-12-03T09:44:43.6526526Z ##[group]Setting up auth
+2026-12-03T09:44:43.6527821Z Removing SSH command configuration
+2026-12-03T09:44:43.6534231Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:44:43.6832666Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:44:44.8797411Z Removing HTTP extra header
+2026-12-03T09:44:44.8816100Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:44:44.9112582Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:44:45.3755713Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:44:45.3769394Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:44:45.4087668Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:44:45.8844525Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T09:44:45.9236419Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:45.9580941Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:45.9933366Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:46.0248310Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:46.0572663Z ##[endgroup]
+2026-12-03T09:44:46.0573629Z ##[group]Fetching the repository
+2026-12-03T09:44:46.0586243Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8f1b3e10468d826575a47f0f221ad9b7c858109f
+2026-12-03T09:44:48.1834346Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:44:48.1835359Z  * branch            8f1b3e10468d826575a47f0f221ad9b7c858109f -> FETCH_HEAD
+2026-12-03T09:44:48.1877855Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 8f1b3e10468d826575a47f0f221ad9b7c858109f^{object}
+2026-12-03T09:44:48.2203965Z 8f1b3e10468d826575a47f0f221ad9b7c858109f
+2026-12-03T09:44:48.2236260Z ##[endgroup]
+2026-12-03T09:44:48.2236919Z ##[group]Determining the checkout info
+2026-12-03T09:44:48.2237753Z ##[endgroup]
+2026-12-03T09:44:48.2246402Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T09:44:48.2592001Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:44:48.2888425Z ##[group]Checking out the ref
+2026-12-03T09:44:48.2897587Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 8f1b3e10468d826575a47f0f221ad9b7c858109f
+2026-12-03T09:44:48.8501878Z Note: switching to '8f1b3e10468d826575a47f0f221ad9b7c858109f'.
+2026-12-03T09:44:48.8502908Z 
+2026-12-03T09:44:48.8503332Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T09:44:48.8504120Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T09:44:48.8505061Z state without impacting any branches by switching back to a branch.
+2026-12-03T09:44:48.8505542Z 
+2026-12-03T09:44:48.8505840Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T09:44:48.8506579Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T09:44:48.8507108Z 
+2026-12-03T09:44:48.8507322Z   git switch -c <new-branch-name>
+2026-12-03T09:44:48.8507595Z 
+2026-12-03T09:44:48.8507789Z Or undo this operation with:
+2026-12-03T09:44:48.8507999Z 
+2026-12-03T09:44:48.8508206Z   git switch -
+2026-12-03T09:44:48.8508441Z 
+2026-12-03T09:44:48.8509927Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T09:44:48.8510460Z 
+2026-12-03T09:44:48.8510897Z HEAD is now at 8f1b3e1 Fix native library checkbox accessibility and require 36 real NVDA scenarios
+2026-12-03T09:44:48.8641151Z ##[endgroup]
+2026-12-03T09:44:48.9153615Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T09:44:48.9460872Z 8f1b3e10468d826575a47f0f221ad9b7c858109f
+2026-12-03T09:44:48.9499215Z ##[group]Removing auth
+2026-12-03T09:44:48.9499860Z Removing SSH command configuration
+2026-12-03T09:44:48.9508727Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:44:48.9821645Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:44:49.4736516Z Removing HTTP extra header
+2026-12-03T09:44:49.4746508Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:44:49.5043160Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:44:49.9715621Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:44:49.9723665Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:44:49.9986671Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:44:49.9988240Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:44:49.9989053Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:44:49.9989771Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:44:50.0028464Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:44:50.0302324Z D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:50.0340085Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-c128111b\-8642\-4a51\-9240\-cc56cc0e65da\.config
+2026-12-03T09:44:50.0649591Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:44:50.0909202Z D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:50.0946676Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-c128111b\-8642\-4a51\-9240\-cc56cc0e65da\.config
+2026-12-03T09:44:50.1247711Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:44:50.1502742Z /github/runner_temp/git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:50.1538539Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c128111b\-8642\-4a51\-9240\-cc56cc0e65da\.config
+2026-12-03T09:44:50.1839883Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:44:50.2094231Z /github/runner_temp/git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config
+2026-12-03T09:44:50.2129373Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c128111b\-8642\-4a51\-9240\-cc56cc0e65da\.config
+2026-12-03T09:44:50.2423358Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:44:50.7238079Z Removing credentials config 'D:\a\_temp\git-credentials-c128111b-8642-4a51-9240-cc56cc0e65da.config'
+2026-12-03T09:44:50.7249315Z ##[endgroup]
+2026-12-03T09:44:50.7640441Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T09:44:50.7641037Z with:
+2026-12-03T09:44:50.7641317Z   python-version: 3.11
+2026-12-03T09:44:50.7641604Z   architecture: x64
+2026-12-03T09:44:50.7641931Z   check-latest: false
+2026-12-03T09:44:50.7644696Z   token: ***
+2026-12-03T09:44:50.7645212Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T09:44:50.7645730Z   update-environment: true
+2026-12-03T09:44:50.7646024Z   allow-prereleases: false
+2026-12-03T09:44:50.7646374Z   freethreaded: false
+2026-12-03T09:44:50.7646696Z env:
+2026-12-03T09:44:50.7646987Z   PYTHONUTF8: 1
+2026-12-03T09:44:50.7647269Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:44:50.7647573Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:44:50.7647909Z   PYTHONNOUSERSITE: 1
+2026-12-03T09:44:50.7648271Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:44:50.7648682Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:44:50.7649071Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:44:50.7649395Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:44:50.7649728Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:50.7650039Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:50.7650336Z   DO_NOT_TRACK: 1
+2026-12-03T09:44:50.7650602Z ##[endgroup]
+2026-12-03T09:44:50.9117075Z ##[group]Installed versions
+2026-12-03T09:44:50.9237874Z Successfully set up CPython (3.11.9)
+2026-12-03T09:44:50.9239066Z ##[endgroup]
+2026-12-03T09:44:50.9489965Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:44:50.9490613Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:44:50.9491154Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res02-uk-setup-evidence'[0m
+2026-12-03T09:44:50.9491693Z [36;1mNew-Item -ItemType Directory -Force $evidence | Out-Null[0m
+2026-12-03T09:44:50.9492251Z [36;1m"RES02_UK_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8[0m
+2026-12-03T09:44:50.9492835Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'res02-uk-setup-python'[0m
+2026-12-03T09:44:50.9493304Z [36;1mpython -m venv $environment[0m
+2026-12-03T09:44:50.9493720Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9494172Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-03T09:44:50.9494691Z [36;1m"RES02_UK_PYTHON=$python" | Out-File $env:GITHUB_ENV -Append -Encoding utf8[0m
+2026-12-03T09:44:50.9495410Z [36;1mgit rev-parse HEAD | Set-Content (Join-Path $evidence 'tested-commit.txt')[0m
+2026-12-03T09:44:50.9495913Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9496486Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T09:44:50.9497044Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9497619Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-03T09:44:50.9498144Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9498584Z [36;1m& $python -m pip install --no-deps --no-build-isolation .[0m
+2026-12-03T09:44:50.9499041Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9499426Z [36;1m& $python -m pip check[0m
+2026-12-03T09:44:50.9499803Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9500362Z [36;1m& $python -m pip list --format=json | Set-Content (Join-Path $evidence 'installed-packages.json')[0m
+2026-12-03T09:44:50.9500947Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:44:50.9659292Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:44:50.9659886Z env:
+2026-12-03T09:44:50.9660281Z   PYTHONUTF8: 1
+2026-12-03T09:44:50.9660659Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:44:50.9661095Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:44:50.9661456Z   PYTHONNOUSERSITE: 1
+2026-12-03T09:44:50.9661832Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:44:50.9662223Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:44:50.9662595Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:44:50.9662907Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:44:50.9663224Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:50.9663558Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T09:44:50.9663877Z   DO_NOT_TRACK: 1
+2026-12-03T09:44:50.9664274Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:44:50.9664841Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:44:50.9665348Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:44:50.9665834Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:44:50.9666297Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:44:50.9666687Z ##[endgroup]
+2026-12-03T09:44:58.3855649Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T09:44:58.5532284Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T09:44:58.6895591Z      -------------------------------------- 325.6/325.6 kB 2.3 MB/s eta 0:00:00
+2026-12-03T09:44:58.7146347Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T09:44:58.7197322Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T09:44:58.8122980Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T09:44:58.8171467Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T09:44:59.1135895Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T09:44:59.1193226Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T09:44:59.1701087Z      ---------------------------------------- 4.0/4.0 MB 85.6 MB/s eta 0:00:00
+2026-12-03T09:44:59.4399321Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T09:44:59.4468012Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T09:44:59.5659599Z      --------------------------------------- 12.6/12.6 MB 93.8 MB/s eta 0:00:00
+2026-12-03T09:44:59.7782254Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T09:44:59.7830204Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T09:44:59.8569010Z      ---------------------------------------- 7.3/7.3 MB 117.2 MB/s eta 0:00:00
+2026-12-03T09:44:59.9015177Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T09:44:59.9059899Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T09:44:59.9570068Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T09:44:59.9614369Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T09:44:59.9809946Z      ------------------------------------- 421.0/421.0 kB 27.4 MB/s eta 0:00:00
+2026-12-03T09:45:00.1310299Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T09:45:00.1358905Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T09:45:00.1836653Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-03T09:45:00.2118085Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T09:45:00.2162789Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T09:45:00.2334530Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-12-03T09:45:00.2622096Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T09:45:00.2669706Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T09:45:00.2818539Z      ---------------------------------------- 45.6/45.6 kB ? eta 0:00:00
+2026-12-03T09:45:00.3214034Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T09:45:00.3268490Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T09:45:00.4796096Z      --------------------------------------- 16.5/16.5 MB 81.8 MB/s eta 0:00:00
+2026-12-03T09:45:00.5276130Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T09:45:00.5322799Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T09:45:00.5476821Z      ---------------------------------------- 50.1/50.1 kB 2.5 MB/s eta 0:00:00
+2026-12-03T09:45:00.5713162Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T09:45:00.5756073Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T09:45:00.5911625Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-03T09:45:00.6413999Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T09:45:00.6462088Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T09:45:00.6714551Z      ------------------------------------- 401.4/401.4 kB 24.4 MB/s eta 0:00:00
+2026-12-03T09:45:00.9198142Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T09:45:00.9284372Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T09:45:00.9763151Z      ---------------------------------------- 3.8/3.8 MB 81.2 MB/s eta 0:00:00
+2026-12-03T09:45:01.1031522Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T09:45:01.1084096Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T09:45:01.1317396Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-03T09:45:01.1537447Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T09:45:01.1579622Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T09:45:01.1742427Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-03T09:45:01.3784925Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T09:45:07.1411353Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T09:45:08.5992191Z Collecting pytest==9.0.2
+2026-12-03T09:45:08.7587780Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T09:45:08.9255035Z Collecting setuptools==84.2.1
+2026-12-03T09:45:08.9307148Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T09:45:08.9752500Z Collecting wheel==0.48.0
+2026-12-03T09:45:08.9798109Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T09:45:09.0249052Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T09:45:09.0299996Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T09:45:09.0789404Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T09:45:09.0832404Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T09:45:09.1252023Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T09:45:09.1297910Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T09:45:09.1659423Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T09:45:09.1707884Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T09:45:09.2321933Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T09:45:09.2436622Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T09:45:09.3179353Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T09:45:09.3657878Z    ---------------------------------------- 374.8/374.8 kB 7.8 MB/s eta 0:00:00
+2026-12-03T09:45:09.3701333Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T09:45:09.3954550Z    --------------------------------------- 876.3/876.3 kB 27.9 MB/s eta 0:00:00
+2026-12-03T09:45:09.4036308Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T09:45:09.4273907Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T09:45:09.4476007Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T09:45:09.4683799Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T09:45:09.4846321Z    ---------------------------------------- 140.0/140.0 kB ? eta 0:00:00
+2026-12-03T09:45:09.4886854Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T09:45:09.5051797Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T09:45:09.5330169Z    ---------------------------------------- 1.3/1.3 MB 40.0 MB/s eta 0:00:00
+2026-12-03T09:45:09.6981805Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T09:45:09.6982682Z   Attempting uninstall: setuptools
+2026-12-03T09:45:09.7060330Z     Found existing installation: setuptools 65.5.0
+2026-12-03T09:45:09.7413176Z     Uninstalling setuptools-65.5.0:
+2026-12-03T09:45:09.7989691Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T09:45:11.6411855Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T09:45:12.6613070Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-03T09:45:12.6648008Z   Preparing metadata (pyproject.toml): started
+2026-12-03T09:45:13.4459230Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T09:45:13.4514532Z Building wheels for collected packages: universal-research-library
+2026-12-03T09:45:13.4534821Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T09:45:15.0126510Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T09:45:15.0178373Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2672020 sha256=c009d36c5b11edddce76f7e67cc2f137bdcd8b5d10e8730da0f4d9724cc6b138
+2026-12-03T09:45:15.0180725Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-03T09:45:15.0281567Z Successfully built universal-research-library
+2026-12-03T09:45:15.0283545Z Installing collected packages: universal-research-library
+2026-12-03T09:45:16.7524774Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-03T09:45:17.2994842Z No broken requirements found.
+2026-12-03T09:45:17.8615316Z ##[group]Run & $env:RES02_UK_PYTHON -B -m pytest -q tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/e2e/test_desktop_preferences.py --junitxml="$env:RES02_UK_EVIDENCE/setup-tests.xml"
+2026-12-03T09:45:17.8617078Z [36;1m& $env:RES02_UK_PYTHON -B -m pytest -q tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/e2e/test_desktop_preferences.py --junitxml="$env:RES02_UK_EVIDENCE/setup-tests.xml"[0m
+2026-12-03T09:45:17.8618069Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:45:17.8653998Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:45:17.8654432Z env:
+2026-12-03T09:45:17.8654698Z   PYTHONUTF8: 1
+2026-12-03T09:45:17.8654991Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:45:17.8655289Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:45:17.8655593Z   PYTHONNOUSERSITE: 1
+2026-12-03T09:45:17.8656009Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:45:17.8656668Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:45:17.8657024Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:45:17.8657312Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:45:17.8657602Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:45:17.8657925Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T09:45:17.8658243Z   DO_NOT_TRACK: 1
+2026-12-03T09:45:17.8658627Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:17.8659120Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:45:17.8659606Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:17.8660069Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:17.8660509Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:17.8660952Z   RES02_UK_EVIDENCE: D:\a\_temp\res02-uk-setup-evidence
+2026-12-03T09:45:17.8661441Z   RES02_UK_PYTHON: D:\a\_temp\res02-uk-setup-python\Scripts\python.exe
+2026-12-03T09:45:17.8661827Z ##[endgroup]
+2026-12-03T09:45:21.2002485Z ......................FFFFF............................................. [ 79%]
+2026-12-03T09:45:21.7267385Z ...................                                                      [100%]
+2026-12-03T09:45:21.7268305Z ================================== FAILURES ===================================
+2026-12-03T09:45:21.7269344Z _ test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140.dll] _
+2026-12-03T09:45:21.7269959Z 
+2026-12-03T09:45:21.7271625Z system_voice = namespace(mod=<module 'installer_prerequisites' from 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runnerad...repare_piper_voice' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\prepare_piper_voice.py'>)
+2026-12-03T09:45:21.7274692Z setup = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>
+2026-12-03T09:45:21.7276777Z library = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe0/selected-library')
+2026-12-03T09:45:21.7278887Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe0')
+2026-12-03T09:45:21.7280230Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000010E7F4D8C50>
+2026-12-03T09:45:21.7281116Z capsys = <_pytest.capture.CaptureFixture object at 0x0000010E7F4D96D0>
+2026-12-03T09:45:21.7281845Z missing = 'msvcp140.dll'
+2026-12-03T09:45:21.7282175Z 
+2026-12-03T09:45:21.7282713Z     @pytest.mark.parametrize('missing', ['msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'])
+2026-12-03T09:45:21.7283978Z     def test_missing_system_voice_dependency_refuses_before_consent_download_and_registration(
+2026-12-03T09:45:21.7286905Z             system_voice, setup, library, tmp_path, monkeypatch, capsys, missing):
+2026-12-03T09:45:21.7287759Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T09:45:21.7288420Z         state = system_voice
+2026-12-03T09:45:21.7288898Z         state.available.remove(missing)
+2026-12-03T09:45:21.7289433Z         destination = tmp_path / 'voices'
+2026-12-03T09:45:21.7289991Z >       before = EngineProfileStore(library).snapshot()
+2026-12-03T09:45:21.7290521Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7290865Z 
+2026-12-03T09:45:21.7291090Z tests\packaging\test_setup_ukrainian_voices.py:278: 
+2026-12-03T09:45:21.7291749Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7292443Z src\carr_library\runtime_settings.py:125: in __init__
+2026-12-03T09:45:21.7293070Z     self.library_root = checked_directory(library_root)
+2026-12-03T09:45:21.7293699Z                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7294303Z src\carr_library\audio\jobs.py:44: in checked_directory
+2026-12-03T09:45:21.7295060Z     if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+2026-12-03T09:45:21.7295725Z                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7296421Z src\carr_library\audio\jobs.py:31: in _windows_drive_type
+2026-12-03T09:45:21.7297285Z     drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+2026-12-03T09:45:21.7297999Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7298570Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7299005Z 
+2026-12-03T09:45:21.7299210Z name = 'kernel32', kwargs = {'use_last_error': True}
+2026-12-03T09:45:21.7299781Z @py_assert2 = 'kernel32.dll', @py_assert1 = False
+2026-12-03T09:45:21.7300541Z @py_format4 = "'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7301507Z @py_format6 = "assert 'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7302087Z 
+2026-12-03T09:45:21.7302293Z     def windll(name, **kwargs):
+2026-12-03T09:45:21.7302805Z         state.kernel_calls.append((name, kwargs))
+2026-12-03T09:45:21.7303359Z >       assert name == "kernel32.dll"
+2026-12-03T09:45:21.7303959Z E       AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7304498Z E         
+2026-12-03T09:45:21.7304849Z E         - kernel32.dll
+2026-12-03T09:45:21.7305266Z E         ?         ----
+2026-12-03T09:45:21.7305655Z E         + kernel32
+2026-12-03T09:45:21.7305871Z 
+2026-12-03T09:45:21.7306229Z tests\packaging\test_install_system_runtime.py:82: AssertionError
+2026-12-03T09:45:21.7308311Z _ test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140_1.dll] _
+2026-12-03T09:45:21.7308917Z 
+2026-12-03T09:45:21.7310155Z system_voice = namespace(mod=<module 'installer_prerequisites' from 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runnerad...repare_piper_voice' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\prepare_piper_voice.py'>)
+2026-12-03T09:45:21.7312171Z setup = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>
+2026-12-03T09:45:21.7313741Z library = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe1/selected-library')
+2026-12-03T09:45:21.7315206Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe1')
+2026-12-03T09:45:21.7316265Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000010E7F531050>
+2026-12-03T09:45:21.7317040Z capsys = <_pytest.capture.CaptureFixture object at 0x0000010E7F533090>
+2026-12-03T09:45:21.7317637Z missing = 'msvcp140_1.dll'
+2026-12-03T09:45:21.7317912Z 
+2026-12-03T09:45:21.7319129Z     @pytest.mark.parametrize('missing', ['msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'])
+2026-12-03T09:45:21.7320662Z     def test_missing_system_voice_dependency_refuses_before_consent_download_and_registration(
+2026-12-03T09:45:21.7322011Z             system_voice, setup, library, tmp_path, monkeypatch, capsys, missing):
+2026-12-03T09:45:21.7323046Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T09:45:21.7323864Z         state = system_voice
+2026-12-03T09:45:21.7324412Z         state.available.remove(missing)
+2026-12-03T09:45:21.7325085Z         destination = tmp_path / 'voices'
+2026-12-03T09:45:21.7325816Z >       before = EngineProfileStore(library).snapshot()
+2026-12-03T09:45:21.7326393Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7327041Z 
+2026-12-03T09:45:21.7327345Z tests\packaging\test_setup_ukrainian_voices.py:278: 
+2026-12-03T09:45:21.7328291Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7329489Z src\carr_library\runtime_settings.py:125: in __init__
+2026-12-03T09:45:21.7330383Z     self.library_root = checked_directory(library_root)
+2026-12-03T09:45:21.7331341Z                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7332315Z src\carr_library\audio\jobs.py:44: in checked_directory
+2026-12-03T09:45:21.7333303Z     if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+2026-12-03T09:45:21.7334475Z                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7335324Z src\carr_library\audio\jobs.py:31: in _windows_drive_type
+2026-12-03T09:45:21.7336309Z     drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+2026-12-03T09:45:21.7337261Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7337988Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7338517Z 
+2026-12-03T09:45:21.7338845Z name = 'kernel32', kwargs = {'use_last_error': True}
+2026-12-03T09:45:21.7339589Z @py_assert2 = 'kernel32.dll', @py_assert1 = False
+2026-12-03T09:45:21.7340567Z @py_format4 = "'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7341864Z @py_format6 = "assert 'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7342679Z 
+2026-12-03T09:45:21.7342879Z     def windll(name, **kwargs):
+2026-12-03T09:45:21.7343556Z         state.kernel_calls.append((name, kwargs))
+2026-12-03T09:45:21.7344251Z >       assert name == "kernel32.dll"
+2026-12-03T09:45:21.7345269Z E       AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7345984Z E         
+2026-12-03T09:45:21.7346652Z E         - kernel32.dll
+2026-12-03T09:45:21.7347176Z E         ?         ----
+2026-12-03T09:45:21.7347673Z E         + kernel32
+2026-12-03T09:45:21.7347975Z 
+2026-12-03T09:45:21.7348348Z tests\packaging\test_install_system_runtime.py:82: AssertionError
+2026-12-03T09:45:21.7349710Z _ test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140.dll] _
+2026-12-03T09:45:21.7350642Z 
+2026-12-03T09:45:21.7352133Z system_voice = namespace(mod=<module 'installer_prerequisites' from 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runnerad...repare_piper_voice' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\prepare_piper_voice.py'>)
+2026-12-03T09:45:21.7353975Z setup = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>
+2026-12-03T09:45:21.7355395Z library = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe2/selected-library')
+2026-12-03T09:45:21.7356697Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe2')
+2026-12-03T09:45:21.7358416Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000010E7DCC2950>
+2026-12-03T09:45:21.7359199Z capsys = <_pytest.capture.CaptureFixture object at 0x0000010E7C3AE490>
+2026-12-03T09:45:21.7359770Z missing = 'vcruntime140.dll'
+2026-12-03T09:45:21.7359999Z 
+2026-12-03T09:45:21.7360496Z     @pytest.mark.parametrize('missing', ['msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'])
+2026-12-03T09:45:21.7361453Z     def test_missing_system_voice_dependency_refuses_before_consent_download_and_registration(
+2026-12-03T09:45:21.7362299Z             system_voice, setup, library, tmp_path, monkeypatch, capsys, missing):
+2026-12-03T09:45:21.7362997Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T09:45:21.7363622Z         state = system_voice
+2026-12-03T09:45:21.7364035Z         state.available.remove(missing)
+2026-12-03T09:45:21.7364475Z         destination = tmp_path / 'voices'
+2026-12-03T09:45:21.7364989Z >       before = EngineProfileStore(library).snapshot()
+2026-12-03T09:45:21.7365464Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7365744Z 
+2026-12-03T09:45:21.7365960Z tests\packaging\test_setup_ukrainian_voices.py:278: 
+2026-12-03T09:45:21.7366540Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7367113Z src\carr_library\runtime_settings.py:125: in __init__
+2026-12-03T09:45:21.7368181Z     self.library_root = checked_directory(library_root)
+2026-12-03T09:45:21.7368787Z                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7369397Z src\carr_library\audio\jobs.py:44: in checked_directory
+2026-12-03T09:45:21.7370042Z     if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+2026-12-03T09:45:21.7370678Z                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7371208Z src\carr_library\audio\jobs.py:31: in _windows_drive_type
+2026-12-03T09:45:21.7371853Z     drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+2026-12-03T09:45:21.7372502Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7373040Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7373371Z 
+2026-12-03T09:45:21.7373601Z name = 'kernel32', kwargs = {'use_last_error': True}
+2026-12-03T09:45:21.7374121Z @py_assert2 = 'kernel32.dll', @py_assert1 = False
+2026-12-03T09:45:21.7374780Z @py_format4 = "'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7375636Z @py_format6 = "assert 'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7376213Z 
+2026-12-03T09:45:21.7376363Z     def windll(name, **kwargs):
+2026-12-03T09:45:21.7377065Z         state.kernel_calls.append((name, kwargs))
+2026-12-03T09:45:21.7377567Z >       assert name == "kernel32.dll"
+2026-12-03T09:45:21.7378066Z E       AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7378550Z E         
+2026-12-03T09:45:21.7378920Z E         - kernel32.dll
+2026-12-03T09:45:21.7379320Z E         ?         ----
+2026-12-03T09:45:21.7379663Z E         + kernel32
+2026-12-03T09:45:21.7379874Z 
+2026-12-03T09:45:21.7380111Z tests\packaging\test_install_system_runtime.py:82: AssertionError
+2026-12-03T09:45:21.7380943Z _ test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140_1.dll] _
+2026-12-03T09:45:21.7381468Z 
+2026-12-03T09:45:21.7382656Z system_voice = namespace(mod=<module 'installer_prerequisites' from 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runnerad...repare_piper_voice' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\prepare_piper_voice.py'>)
+2026-12-03T09:45:21.7384541Z setup = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>
+2026-12-03T09:45:21.7386145Z library = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe3/selected-library')
+2026-12-03T09:45:21.7387471Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_missing_system_voice_depe3')
+2026-12-03T09:45:21.7388520Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000010E7DC297D0>
+2026-12-03T09:45:21.7389276Z capsys = <_pytest.capture.CaptureFixture object at 0x0000010E7DCC2990>
+2026-12-03T09:45:21.7389846Z missing = 'vcruntime140_1.dll'
+2026-12-03T09:45:21.7390072Z 
+2026-12-03T09:45:21.7390587Z     @pytest.mark.parametrize('missing', ['msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'])
+2026-12-03T09:45:21.7391595Z     def test_missing_system_voice_dependency_refuses_before_consent_download_and_registration(
+2026-12-03T09:45:21.7392413Z             system_voice, setup, library, tmp_path, monkeypatch, capsys, missing):
+2026-12-03T09:45:21.7393143Z         from carr_library.runtime_settings import EngineProfileStore
+2026-12-03T09:45:21.7393834Z         state = system_voice
+2026-12-03T09:45:21.7394257Z         state.available.remove(missing)
+2026-12-03T09:45:21.7394717Z         destination = tmp_path / 'voices'
+2026-12-03T09:45:21.7395211Z >       before = EngineProfileStore(library).snapshot()
+2026-12-03T09:45:21.7395706Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7395994Z 
+2026-12-03T09:45:21.7396193Z tests\packaging\test_setup_ukrainian_voices.py:278: 
+2026-12-03T09:45:21.7396726Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7397360Z src\carr_library\runtime_settings.py:125: in __init__
+2026-12-03T09:45:21.7397926Z     self.library_root = checked_directory(library_root)
+2026-12-03T09:45:21.7398416Z                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7398944Z src\carr_library\audio\jobs.py:44: in checked_directory
+2026-12-03T09:45:21.7399513Z     if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+2026-12-03T09:45:21.7400135Z                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7400653Z src\carr_library\audio\jobs.py:31: in _windows_drive_type
+2026-12-03T09:45:21.7401317Z     drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+2026-12-03T09:45:21.7402018Z                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-03T09:45:21.7402562Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-03T09:45:21.7402917Z 
+2026-12-03T09:45:21.7403159Z name = 'kernel32', kwargs = {'use_last_error': True}
+2026-12-03T09:45:21.7403700Z @py_assert2 = 'kernel32.dll', @py_assert1 = False
+2026-12-03T09:45:21.7404385Z @py_format4 = "'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7405505Z @py_format6 = "assert 'kernel32' == 'kernel32.dll'\n~\n~- kernel32.dll\n~?         ----\n~+ kernel32"
+2026-12-03T09:45:21.7406040Z 
+2026-12-03T09:45:21.7406198Z     def windll(name, **kwargs):
+2026-12-03T09:45:21.7406712Z         state.kernel_calls.append((name, kwargs))
+2026-12-03T09:45:21.7407205Z >       assert name == "kernel32.dll"
+2026-12-03T09:45:21.7407717Z E       AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7408206Z E         
+2026-12-03T09:45:21.7408548Z E         - kernel32.dll
+2026-12-03T09:45:21.7408933Z E         ?         ----
+2026-12-03T09:45:21.7409280Z E         + kernel32
+2026-12-03T09:45:21.7409537Z 
+2026-12-03T09:45:21.7409792Z tests\packaging\test_install_system_runtime.py:82: AssertionError
+2026-12-03T09:45:21.7410574Z __ test_standard_voice_plan_keeps_explicit_consent_and_reports_system_route ___
+2026-12-03T09:45:21.7411020Z 
+2026-12-03T09:45:21.7412272Z system_voice = namespace(mod=<module 'installer_prerequisites' from 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runnerad...repare_piper_voice' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\prepare_piper_voice.py'>)
+2026-12-03T09:45:21.7414798Z setup = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>
+2026-12-03T09:45:21.7416258Z library = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_standard_voice_plan_keeps0/selected-library')
+2026-12-03T09:45:21.7417637Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_standard_voice_plan_keeps0')
+2026-12-03T09:45:21.7418780Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000010E7F32BDD0>
+2026-12-03T09:45:21.7419567Z capsys = <_pytest.capture.CaptureFixture object at 0x0000010E7C3ACE50>
+2026-12-03T09:45:21.7419978Z 
+2026-12-03T09:45:21.7420368Z     def test_standard_voice_plan_keeps_explicit_consent_and_reports_system_route(
+2026-12-03T09:45:21.7421077Z             system_voice, setup, library, tmp_path, monkeypatch, capsys):
+2026-12-03T09:45:21.7421622Z         destination = tmp_path / 'voices'
+2026-12-03T09:45:21.7422180Z         monkeypatch.setattr('builtins.input', lambda *_: 'NO')
+2026-12-03T09:45:21.7422989Z         monkeypatch.setattr(setup, 'install', lambda *a, **k: pytest.fail('unconfirmed standard voice setup'))
+2026-12-03T09:45:21.7424096Z >       assert setup.main.__wrapped__(['--interactive', '--library', str(library), '--output', str(destination)]) == 0
+2026-12-03T09:45:21.7424891Z E       AssertionError: assert 1 == 0
+2026-12-03T09:45:21.7426305Z E        +  where 1 = <function main at 0x0000010E7F442700>(['--interactive', '--library', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_st...:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_standard_voice_plan_keeps0\\voices'])
+2026-12-03T09:45:21.7428193Z E        +    where <function main at 0x0000010E7F442700> = <function main at 0x0000010E7F4428E0>.__wrapped__
+2026-12-03T09:45:21.7429585Z E        +      where <function main at 0x0000010E7F4428E0> = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>.main
+2026-12-03T09:45:21.7430581Z 
+2026-12-03T09:45:21.7430925Z tests\packaging\test_setup_ukrainian_voices.py:295: AssertionError
+2026-12-03T09:45:21.7431624Z ---------------------------- Captured stderr call -----------------------------
+2026-12-03T09:45:21.7433219Z Не вдалося встановити голоси / Voice setup failed: AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7434030Z   
+2026-12-03T09:45:21.7434351Z   - kernel32.dll
+2026-12-03T09:45:21.7434686Z   ?         ----
+2026-12-03T09:45:21.7435131Z   + kernel32
+2026-12-03T09:45:21.7435606Z Retain created files. Check Local engines before retrying registration.
+2026-12-03T09:45:21.7436498Z =========================== short test summary info ===========================
+2026-12-03T09:45:21.7437920Z FAILED tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140.dll] - AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7439124Z   
+2026-12-03T09:45:21.7439541Z   - kernel32.dll
+2026-12-03T09:45:21.7439911Z   ?         ----
+2026-12-03T09:45:21.7440299Z   + kernel32
+2026-12-03T09:45:21.7441563Z FAILED tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[msvcp140_1.dll] - AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7443180Z   
+2026-12-03T09:45:21.7443617Z   - kernel32.dll
+2026-12-03T09:45:21.7444085Z   ?         ----
+2026-12-03T09:45:21.7444516Z   + kernel32
+2026-12-03T09:45:21.7446250Z FAILED tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140.dll] - AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7448239Z   
+2026-12-03T09:45:21.7448714Z   - kernel32.dll
+2026-12-03T09:45:21.7449391Z   ?         ----
+2026-12-03T09:45:21.7449854Z   + kernel32
+2026-12-03T09:45:21.7451692Z FAILED tests/packaging/test_setup_ukrainian_voices.py::test_missing_system_voice_dependency_refuses_before_consent_download_and_registration[vcruntime140_1.dll] - AssertionError: assert 'kernel32' == 'kernel32.dll'
+2026-12-03T09:45:21.7453705Z   
+2026-12-03T09:45:21.7454098Z   - kernel32.dll
+2026-12-03T09:45:21.7454538Z   ?         ----
+2026-12-03T09:45:21.7454988Z   + kernel32
+2026-12-03T09:45:21.7456242Z FAILED tests/packaging/test_setup_ukrainian_voices.py::test_standard_voice_plan_keeps_explicit_consent_and_reports_system_route - AssertionError: assert 1 == 0
+2026-12-03T09:45:21.7459281Z  +  where 1 = <function main at 0x0000010E7F442700>(['--interactive', '--library', 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_st...:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_standard_voice_plan_keeps0\\voices'])
+2026-12-03T09:45:21.7462125Z  +    where <function main at 0x0000010E7F442700> = <function main at 0x0000010E7F4428E0>.__wrapped__
+2026-12-03T09:45:21.7464182Z  +      where <function main at 0x0000010E7F4428E0> = <module 'test_setup_ukrainian_voices' from 'D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\packaging\\setup_ukrainian_voices.py'>.main
+2026-12-03T09:45:21.7465919Z 5 failed, 86 passed in 3.34s
+2026-12-03T09:45:21.8736937Z ##[error]Process completed with exit code 1.
+2026-12-03T09:45:21.8931643Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T09:45:21.8932229Z with:
+2026-12-03T09:45:21.8932606Z   name: res02-installed-ukrainian-voices-47058679225
+2026-12-03T09:45:21.8933014Z   path: D:\a\_temp/res02-uk-setup-evidence/
+2026-12-03T09:45:21.8933390Z   if-no-files-found: warn
+2026-12-03T09:45:21.8933679Z   retention-days: 7
+2026-12-03T09:45:21.8933990Z   compression-level: 6
+2026-12-03T09:45:21.8934293Z   overwrite: false
+2026-12-03T09:45:21.8934565Z   include-hidden-files: false
+2026-12-03T09:45:21.8934886Z   archive: true
+2026-12-03T09:45:21.8935152Z env:
+2026-12-03T09:45:21.8935473Z   PYTHONUTF8: 1
+2026-12-03T09:45:21.8935766Z   PYTHONUNBUFFERED: 1
+2026-12-03T09:45:21.8936050Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:45:21.8936360Z   PYTHONNOUSERSITE: 1
+2026-12-03T09:45:21.8936657Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T09:45:21.8937014Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T09:45:21.8937436Z   HF_HUB_OFFLINE: 1
+2026-12-03T09:45:21.8937714Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T09:45:21.8938041Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T09:45:21.8938349Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T09:45:21.8938654Z   DO_NOT_TRACK: 1
+2026-12-03T09:45:21.8939176Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:21.8939783Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:45:21.8940303Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:21.8940766Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:21.8941251Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:45:21.8941695Z   RES02_UK_EVIDENCE: D:\a\_temp\res02-uk-setup-evidence
+2026-12-03T09:45:21.8942147Z   RES02_UK_PYTHON: D:\a\_temp\res02-uk-setup-python\Scripts\python.exe
+2026-12-03T09:45:21.8942572Z ##[endgroup]
+2026-12-03T09:45:22.0777734Z With the provided path, there will be 3 files uploaded
+2026-12-03T09:45:22.0782638Z Artifact name is valid!
+2026-12-03T09:45:22.0784386Z Root directory input is valid!
+2026-12-03T09:45:22.3615901Z Uploading artifact: res02-installed-ukrainian-voices-47058679225.zip
+2026-12-03T09:45:22.3655462Z Beginning upload of artifact content to blob storage
+2026-12-03T09:45:22.4784151Z Uploaded bytes 4559
+2026-12-03T09:45:22.4997520Z Finished uploading artifact content to blob storage!
+2026-12-03T09:45:22.4998517Z SHA256 digest of uploaded artifact is f39b211a54903529583ba899706978e1f194ae5f6ddba2e22f0ffe4c70c88f15
+2026-12-03T09:45:22.4999457Z Finalizing artifact upload
+2026-12-03T09:45:23.1335077Z Artifact res02-installed-ukrainian-voices-47058679225 successfully finalized. Artifact ID 15704972303
+2026-12-03T09:45:23.1336128Z Artifact res02-installed-ukrainian-voices-47058679225 has been successfully uploaded! Final size is 4559 bytes. Artifact ID is 15704972303
+2026-12-03T09:45:23.1342420Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47058679225/artifacts/15704972303
+2026-12-03T09:45:23.1670616Z Post job cleanup.
+2026-12-03T09:45:23.3636448Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:45:23.3948362Z git version 2.56.1.windows.1
+2026-12-03T09:45:23.4014160Z Temporarily overriding HOME='D:\a\_temp\8f4d5820-bda8-44b4-93df-d07e6dfde958' before making global git config changes
+2026-12-03T09:45:23.4015775Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:45:23.4026561Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:45:23.4344148Z Removing SSH command configuration
+2026-12-03T09:45:23.4356342Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:45:23.4713787Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:45:23.9516504Z Removing HTTP extra header
+2026-12-03T09:45:23.9527652Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:45:23.9827759Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:45:24.4506215Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:45:24.4517999Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:45:24.4815863Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:45:24.9769021Z Cleaning up orphan processes

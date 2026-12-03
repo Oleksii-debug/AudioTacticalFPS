@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-8f-terminal-acceptance/1",
+  "source_commit": "8f1b3e10468d826575a47f0f221ad9b7c858109f",
+  "source_tree": "15fc2596fc9cd5064419f635eb5a0eacce594269",
+  "observed_date": "2026-12-03",
+  "status": "NOT_READY",
+  "completion": "Only explicitly bounded successful tasks are DONE; the full product remains in progress.",
+  "tasks": [
+    {
+      "task": "Bibliographic editions native EN/UK on 8f",
+      "status": "DONE",
+      "run_id": 47058679285,
+      "job_id": 144088384310,
+      "conclusion": "success",
+      "source_tests": {
+        "whole_modules": 4,
+        "passed": 74
+      },
+      "native": {
+        "languages": [
+          "en",
+          "uk"
+        ],
+        "checks_per_language": 31,
+        "checks_total": 62,
+        "mode": "source"
+      },
+      "installed_product": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "raw_log_blob": "715566ee7a5983f2fe82e91f21ca30a43018bacd",
+      "artifact": {
+        "id": 15706501478,
+        "bytes": 6126,
+        "sha256": "b9a1967607ea80fc40cd0c2b46b4854110c9877690a5e791c6f9b52efd0b69eb"
+      }
+    },
+    {
+      "task": "Installed Ukrainian voices on 8f",
+      "status": "FAILED",
+      "run_id": 47058679225,
+      "job_id": 144088389448,
+      "conclusion": "failure",
+      "source_tests": {
+        "passed": 86,
+        "failed": 5
+      },
+      "observed_failure": "The global ctypes.WinDLL test double asserts kernel32.dll, intercepting an unrelated production GetDriveTypeW call using kernel32. All five failures share this fixture cause.",
+      "native_voice_inference": "NOT_REACHED",
+      "raw_log_blob": "e91039dcf22afa6d32d511fcd08c0d8f20904189",
+      "source_fix": {
+        "commit": "b619c6f9f9854fd757d9c0e6e15999e9228c2e9c",
+        "blob": "f6566d9cafaf06afbc76d044fdab51c2ad0f5cb9",
+        "scope": "Confine the ctypes import facade to the dynamically executed installer test module; retain all 41 assertions and unchanged production."
+      },
+      "corrected_execution": "PENDING",
+      "artifact": {
+        "id": 15704972303,
+        "bytes": 4559,
+        "sha256": "f39b211a54903529583ba899706978e1f194ae5f6ddba2e22f0ffe4c70c88f15"
+      }
+    },
+    {
+      "task": "Complete native installer delivery on 8f",
+      "status": "FAILED",
+      "run_id": 47058679440,
+      "job_id": 144088392178,
+      "conclusion": "failure",
+      "observed_failure": "pip/distlib writes a Windows launcher ZIP under SOURCE_DATE_EPOCH=0 and ZipInfo raises 'ZIP does not support timestamps before 1980'.",
+      "failed_step": 4,
+      "core_build": "NOT_REACHED",
+      "standard_exe": "NOT_BUILT",
+      "raw_log_blob": "18ca12f3fdc7ff01a89ffa6ad446ba347426b9dd",
+      "artifact_failure": "No files were found with the provided path: carr-library/ci-results/. This run does not establish a storage quota failure."
+    },
+    {
+      "task": "Integrated desktop on 8f",
+      "status": "FAILED",
+      "run_id": 47058679440,
+      "job_id": 144088392159,
+      "conclusion": "failure",
+      "compileall": "PASS: src, tests, scripts, packaging",
+      "observed_failure": "Environment creation fails because its ensurepip subprocess returns exit 1 while SOURCE_DATE_EPOCH=0. Child stderr was not printed; the full distlib stack is proven only in the separate native-delivery log.",
+      "installed_acceptance": "NOT_REACHED",
+      "raw_log_blob": "6b85df0a1b89a35702713bf35d0bf2635d2fa86b",
+      "artifact_failure": "No files found in ci-results; no storage quota error established."
+    }
+  ],
+  "source_epoch_fix": {
+    "commit": "b619c6f9f9854fd757d9c0e6e15999e9228c2e9c",
+    "workflow_blob": "235625f27cd8d58a40edd84b9e72a8cfacdb9ed7",
+    "old_value": 0,
+    "new_value": 315532800,
+    "meaning": "1980-01-01T00:00:00Z; preserve deterministic ZIP timestamps in the supported format range.",
+    "new_execution": "PENDING"
+  },
+  "other_actual_8f_records": {
+    "native_commands_and_linux": "0e2fe0d7bbc6e1baab45066323e19998ffd3a510",
+    "nvda": "0683e62acf42b960ce9ad5685d8b451e76352827"
+  },
+  "no_claims": [
+    "No standard EXE produced by 8f",
+    "No fixed future source accepted on evidence from 8f",
+    "No installed voices inference reached",
+    "No all-18 final product readiness",
+    "No Authenticode signing",
+    "No human listening or manual NVDA"
+  ]
+}
