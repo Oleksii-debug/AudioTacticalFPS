@@ -274,11 +274,26 @@ def run_probe(arguments, report, persist):
                             and native.user.GetForegroundWindow() == handle,
                             "the exact translation Close control holds native focus")
             native.require_foreground(handle)
-            if not simulator.KeyDown(wx.WXK_SPACE):
-                raise AssertionError("The real native translation Close key-down failed.")
-            native.require_foreground(handle)
-            if not simulator.KeyUp(wx.WXK_SPACE):
-                raise AssertionError("The real native translation Close key-up failed.")
+            key_error = None
+            try:
+                if not simulator.KeyDown(wx.WXK_SPACE):
+                    raise AssertionError("The real native translation Close key-down failed.")
+                native.require_foreground(handle)
+            except BaseException as error:
+                key_error = error
+            finally:
+                # Release only the Space introduced above, even if foreground
+                # changed. A cleanup failure must not replace the first error.
+                try:
+                    if not simulator.KeyUp(wx.WXK_SPACE):
+                        raise AssertionError("The real native translation Close key-up failed.")
+                except BaseException as error:
+                    if key_error is None:
+                        key_error = error
+                    else:
+                        key_error.add_note("Owned Space release failed: " + str(error))
+            if key_error is not None:
+                raise key_error
             state["translation_close_requested"] = True
             yield from wait(lambda: state["translation_returned"]
                             and not native.user.IsWindow(handle),

@@ -129,7 +129,8 @@ def owner_callbacks():
              "translation_close_requested": False, "translation_old_handles": {100, 200}}
     report = {"errors": [], "observations": [], "checks": [], "translation_owner_cycles": []}
     def require_foreground(handle):
-        assert observed["foreground"] == handle and observed["pid"][handle] == os.getpid()
+        if observed["foreground"] != handle or observed["pid"][handle] != os.getpid():
+            raise AssertionError("The expected native foreground changed.")
     native = SimpleNamespace(
         user=SimpleNamespace(
             GetForegroundWindow=lambda: observed["foreground"],
@@ -344,3 +345,22 @@ def test_failed_queued_opener_must_settle_before_owner_cleanup(owner_callbacks):
     env["show_translation"].assert_not_called()
     env["close_owned"]()
     value.panel.Close.assert_called_once_with()
+
+
+def test_foreground_failure_after_key_down_releases_space_and_preserves_the_first_error(owner_callbacks):
+    value = owner_callbacks
+    driver, dialog, _ = start_owner_cycle(value, "planner_dialog")
+    assert next(driver)[0]()
+    def move_foreground(key):
+        value.observed["foreground"] = 999
+        return True
+    value.env["simulator"].KeyDown.side_effect = move_foreground
+    value.env["simulator"].KeyUp.return_value = False
+    with pytest.raises(AssertionError, match="expected native foreground changed") as caught:
+        next(driver)
+    value.env["simulator"].KeyDown.assert_called_once_with(32)
+    value.env["simulator"].KeyUp.assert_called_once_with(32)
+    assert any("Owned Space release failed" in note for note in caught.value.__notes__)
+    assert value.env["report"]["translation_owner_cycles"][0]["status"] == "FAIL"
+    value.frame.SetFocus.assert_not_called()
+    value.panel.SetFocus.assert_not_called()
