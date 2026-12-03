@@ -1,4 +1,5 @@
 name: CARR Windows integrated desktop
+run-name: Windows installed acceptance / ${{ github.ref_name }} / ${{ github.sha }}
 
 on:
   pull_request:
@@ -35,6 +36,9 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       ORT_DISABLE_TELEMETRY: '1'
       HF_HUB_OFFLINE: '1'
@@ -81,6 +85,11 @@ jobs:
           & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require complete local native setup and unchanged transfer boundaries
+        run: |
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -147,6 +156,7 @@ jobs:
             'tests/ui/test_paced_reader_hooks.py',
             'tests/storage/test_incremental_backup.py',
             'tests/storage/test_incremental_backup_cli.py',
+            'tests/test_child_package_origin.py',
             'tests/ui/test_incremental_backup_dialog.py',
             'tests/sync/test_vault.py',
             'tests/sync/test_service_commit_boundaries.py',
@@ -867,7 +877,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --audio-dir $env:CARR_CI_AUDIO_DIR --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'ci-results/full-bundle-native-runtime.json'
+          # Exercise the shipped pre-install route with only the bundled Python.
+          # The exact setup-only decompressor is acquired into a disposable
+          # child workspace; it is never part of the application wheel lock.
+          $corePython = Join-Path $baseBundle 'runtime/python.exe'
+          $nativeSetup = Join-Path $baseBundle 'tools/native-setup/setup_local_native.py'
+          & $corePython -I -B -X utf8 $nativeSetup --output $bundle 2>&1 | Tee-Object 'ci-results/local-native-setup-plan.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $bundle) { throw 'The read-only native setup plan created an output.' }
+          & $corePython -I -B -X utf8 $nativeSetup --download --output $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-native-runtime.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $manifest = Join-Path $bundle 'bundle-manifest.json'
           # The selected spelling wheel extends the 55-pin source SBOM.
@@ -1265,6 +1283,7 @@ jobs:
                             'tests/ui/test_paced_reader_hooks.py',
                             'tests/storage/test_incremental_backup.py',
                             'tests/storage/test_incremental_backup_cli.py',
+                            'tests/test_child_package_origin.py',
                             'tests/ui/test_incremental_backup_dialog.py',
                             'tests/sync/test_vault.py',
                             'tests/sync/test_service_commit_boundaries.py',
@@ -1738,6 +1757,7 @@ jobs:
             tests/ui/test_paced_reader_hooks.py \
             tests/storage/test_incremental_backup.py \
             tests/storage/test_incremental_backup_cli.py \
+            tests/test_child_package_origin.py \
             tests/ui/test_incremental_backup_dialog.py \
             tests/sync/test_vault.py \
             tests/sync/test_service_commit_boundaries.py \
@@ -1878,5 +1898,267 @@ jobs:
         with:
           name: portable-shared-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/portable-shared-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  native-local-preinstall:
+    name: Windows x64 / local native preparation before first install
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Assemble the sealed transferable core and pinned OCR sources
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-results | Out-Null
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Join-Path $env:RUNNER_TEMP 'native-preinstall-acceptance'
+          $wheelhouse = Join-Path $work 'wheelhouse'
+          $firstParty = Join-Path $work 'application'
+          New-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected exactly one first-party wheel.' }
+          $pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $work 'python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }
+          # Build-only decompression uses the exact already reviewed setup wheel.
+          # It never enters the application's 18-pin dependency inventory.
+          $setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json
+          $buildLock = Join-Path $work 'ocr-build-decompressor.lock'
+          "zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii
+          python -m pip --isolated --disable-pip-version-check install --only-binary=:all: --no-deps --require-hashes -r $buildLock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $work 'ocr'
+          $ocrSource = Join-Path $work 'ocr-corresponding-source.tar'
+          python -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $core = Join-Path $work 'core'
+          $source = (git rev-parse HEAD).Trim()
+          $applicationWheel = $app[0].FullName
+          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare with the shipped bootstrap before any application environment exists
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $python = Join-Path $core 'runtime/python.exe'
+          $helper = Join-Path $core 'tools/native-setup/setup_local_native.py'
+          $sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
+          if (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }
+          & $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path $prepared) { throw 'Plan-only setup wrote an output.' }
+          & $python -I -B -X utf8 $helper --download --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-prepare.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $sourceManifest) { throw 'The source bundle changed.' }
+          if (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }
+          if (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }
+          if (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }
+      - name: Install prepared core offline and load actual native dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:CARR_NATIVE_SETUP_WORK 'prepared'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $expectedPrograms = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled firewall profiles.' }
+            foreach ($program in $expectedPrograms) {
+              $rule = 'resonance-native-preinstall-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'The offline runtime block is not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($expectedPrograms | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'The offline block does not match the bootstrap, installed interpreters and OCR executable.' }
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object ci-results/native-offline-install.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m pip check 2>&1 | Tee-Object ci-results/native-installed-dependencies.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object ci-results/native-installed-load.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m carr_library --self-test 2>&1 | Tee-Object ci-results/native-installed-self-test.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object ci-results/native-installed-launchers.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $commit = (git rev-parse HEAD).Trim()
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $commit --report ci-results/native-installed-desktop.json 2>&1 | Tee-Object ci-results/native-installed-desktop.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; desktop='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue
+            }
+          }
+      - name: Create the verified transferable core and OCR delivery
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $destination = Join-Path $work 'delivery'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $deliver = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd()
+          core, prepared, destination = map(pathlib.Path, sys.argv[1:4])
+          commit = sys.argv[4]
+          def load(name):
+              path = project / 'packaging' / (name + '.py')
+              spec = importlib.util.spec_from_file_location('core_delivery_' + name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          verifier, publisher = load('install_windows'), load('create_delivery')
+          raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          source_manifest = verifier._manifest(core, raw)
+          local_raw = verifier._read_metadata(prepared, prepared / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          local_manifest = verifier._manifest(prepared, local_raw)
+          require(source_manifest['source_commit'] == local_manifest['source_commit'] == commit,
+                  'Core, prepared installation and checkout must share one exact source commit.')
+          require(source_manifest['source_tree'] == local_manifest['source_tree'],
+                  'Prepared installation changed the source tree.')
+          require(source_manifest.get('bundled_python') is True and source_manifest.get('bundled_ocr') is True,
+                  'Transfer requires the tested Python/OCR core and its corresponding sources.')
+          require(all(source_manifest.get(name, False) is False for name in
+                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_model', 'bundled_launcher')),
+                  'This delivery profile excludes supplemental native/audio/model/launcher payloads.')
+          publisher._require_transferable_runtime_inventory(source_manifest)
+          verifier.verify(core, manifest_bytes=raw)
+          verifier.verify(prepared, manifest_bytes=local_raw)
+          original_files, local_files = source_manifest['files'], local_manifest['files']
+          require(local_manifest.get('bundled_native_runtime') is True and
+                  all(local_files.get(name) == digest for name, digest in original_files.items()),
+                  'The actual installed local copy must retain every transferred byte unchanged.')
+          extra = set(local_files) - set(original_files)
+          require(extra and all(name.startswith('native-runtime/') for name in extra),
+                  'The local installation may add only its separately acquired native supplement.')
+          core_digest = hashlib.sha256(raw).hexdigest()
+          prepared_digest = hashlib.sha256(local_raw).hexdigest()
+          qualification = json.loads((project / 'ci-results/native-preinstall-qualification.json').read_bytes())
+          desktop = json.loads((project / 'ci-results/native-installed-desktop.json').read_bytes())
+          require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
+                  all(qualification.get(name) == 'PASS' for name in
+                      ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
+                  'The actual pre-install, offline installation and native launch gates must pass first.')
+          require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
+                  desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
+                  'The actual Ukrainian desktop qualification must match this prepared manifest.')
+          require((prepared / '.venv/.installation-complete').is_file(),
+                  'The prepared installation is incomplete.')
+          require(not (core / '.venv').exists(), 'The transferred core must remain uninstalled.')
+          builder = load('build_windows_bundle')
+          pins = builder.read_lock(project / 'packaging/windows-cp311.lock')
+          require(len(pins) == 18, 'The transferable core requires its reviewed 18-pin inventory.')
+          require(original_files.get('runtime-sbom.cdx.json') ==
+                  hashlib.sha256((project / 'packaging/windows-sbom.cdx.json').read_bytes()).hexdigest(),
+                  'The core must retain the exact matching SBOM.')
+          apps = [name for name in original_files
+                  if name.startswith('wheelhouse/universal_research_library-') and name.endswith('-py3-none-any.whl')]
+          require(len(apps) == 1, 'Expected one exact source-qualified first-party wheel.')
+          proof = load('source_wheel').verify_application_wheel(core / apps[0], project.parent, commit)
+          require(proof['source_tree'] == source_manifest['source_tree'] and
+                  proof['wheel_sha256'] == original_files[apps[0]],
+                  'The transferred application differs from the exact tested source.')
+          # The unchanged publisher rejects native/FFmpeg payloads, requires the
+          # OCR source archive, and verifies every member of both delivery ZIPs.
+          result = publisher.create_delivery(core, commit, destination)
+          archives = result['archives']
+          verified = publisher.verify_archives(destination / archives['application']['path'],
+                                               destination / archives['sources']['path'], raw, commit)
+          for name, actual in verified.items():
+              require(all(actual[key] == archives[name][key]
+                          for key in ('sha256', 'bytes', 'entries', 'payload_bytes')),
+                      'Published archives differ from their exact delivery verification.')
+          receipt = dict(
+              schema=1, status='PASS', scope='Windows core and OCR with explicit local native preparation',
+              source_commit=commit, source_tree=source_manifest['source_tree'],
+              transferred_manifest_sha256=core_digest,
+              locally_prepared_manifest_sha256=prepared_digest,
+              first_party_wheel_sha256=proof['wheel_sha256'], third_party_dependencies=len(pins),
+              transferred_files=len(original_files), local_native_files=len(extra),
+              every_transferred_file_identical_in_tested_installation=True,
+              local_native_preparation='PASS', offline_installation='PASS',
+              native_dependencies='PASS', actual_ukrainian_desktop='PASS',
+              actual_ukrainian_desktop_checks=len(desktop['checks']),
+              launchers='PASS', archive_union_verification='PASS',
+              nvda='NOT_RUN', signed_release='NOT_RUN',
+              semantic_model='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
+              supplemental_native_payload='NOT_INCLUDED',
+              archives={name: {key: archives[name][key]
+                               for key in ('path', 'sha256', 'bytes', 'entries', 'payload_bytes')}
+                        for name in ('application', 'sources')})
+          publisher._write_verified_bytes(destination / 'core-installation-qualification.json',
+              (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8'),
+              lambda: False)
+          expected = {archives['application']['path'], archives['sources']['path'],
+                      'START_HERE_UK.txt', 'delivery-verification.json', 'core-installation-qualification.json'}
+          require({path.name for path in destination.iterdir()} == expected,
+                  'Delivery must contain only the two verified ZIPs, instructions and receipts.')
+          print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))
+          '@
+          $deliver | python -I -B -X utf8 - $core $prepared $destination $source 2>&1 | Tee-Object ci-results/transferable-core-delivery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Make the verified core and OCR package available to download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-core-ocr-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Application-*.zip
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Sources-*.zip
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/delivery-verification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/core-installation-qualification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Retain textual local setup qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-preinstall-qualification-${{ github.sha }}
+          path: carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7
