@@ -109,7 +109,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require controlled recording pause, cancel and retained take contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
