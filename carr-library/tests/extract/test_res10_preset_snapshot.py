@@ -1,8 +1,6 @@
 """OCR preset snapshot admission; use the existing bounded JSON reader."""
 import json
 import os
-from contextlib import contextmanager
-from pathlib import Path
 
 import pytest
 
@@ -78,6 +76,8 @@ def test_read_rejects_in_place_change(tmp_path, monkeypatch):
             self.stream = stream
         def fileno(self):
             return self.stream.fileno()
+        def close(self):
+            self.stream.close()
         def read(self, size):
             result = self.stream.read(size)
             path.write_bytes(changed)
@@ -85,10 +85,8 @@ def test_read_rejects_in_place_change(tmp_path, monkeypatch):
             os.utime(path, ns=(stamp, stamp + 1_000_000_000))
             return result
 
-    @contextmanager
     def mutate(name):
-        with original(name) as stream:
-            yield MutatingStream(stream)
+        return MutatingStream(original(name))
 
     monkeypatch.setattr(jobs, '_open_json_file', mutate)
     with pytest.raises(models.OcrLanguageError, match='read safely'):
@@ -110,15 +108,15 @@ def test_atomic_replace_keeps_one_complete_snapshot(tmp_path, monkeypatch):
             self.stream = stream
         def fileno(self):
             return self.stream.fileno()
+        def close(self):
+            self.stream.close()
         def read(self, size):
             result = self.stream.read(size)
             os.replace(staged, path)
             return result
 
-    @contextmanager
     def publish(name):
-        with original(name) as stream:
-            yield PublishingStream(stream)
+        return PublishingStream(original(name))
 
     with monkeypatch.context() as patch:
         patch.setattr(jobs, '_open_json_file', publish)
