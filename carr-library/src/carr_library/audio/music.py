@@ -392,13 +392,21 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not isinstance(python_path, str):
         raise ModelManifestError('Select the manifest-listed Python executable for local MusicGen.')
     executable = _binary(manifest.asset(python_path))
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before cache validation.')
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    # Build the inventory index once: rebuilding it for every cache file is quadratic.
+    listed = dict(manifest.files)
     for file in cache.rglob('*'):
-        if file.is_file() and file.relative_to(manifest.root).as_posix() not in dict(manifest.files):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled during cache validation.')
+        if file.is_file() and file.relative_to(manifest.root).as_posix() not in listed:
             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before worker preparation.')
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
@@ -796,6 +804,22 @@ _ACESTEP_WORKER = r'''
 import contextlib, json, os, pathlib, shutil, sys, wave
 job = json.loads(sys.stdin.buffer.read())
 stage = pathlib.Path(job['stage']).resolve()
+def stage_path(value, dir_fd=-1):
+    if not isinstance(value, (str, bytes)):
+        return False
+    target = pathlib.Path(os.fsdecode(value))
+    # On Linux, shutil.rmtree uses directory-relative mutations. Bind the
+    # descriptor to its real directory before allowing such operations.
+    if not target.is_absolute() and dir_fd not in (None, -1):
+        try:
+            base = (pathlib.Path('/proc/self/fd') / str(dir_fd)).resolve(strict=True)
+            if not base.is_dir() or not os.path.samestat(os.fstat(dir_fd), base.stat()):
+                return False
+            target = base / target
+        except (OSError, RuntimeError, ValueError):
+            return False
+    return target.resolve().is_relative_to(stage)
+
 def audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'}:
@@ -805,8 +829,25 @@ def audit(event, args):
         flags = args[2] if len(args) > 2 else 0
         writing = ((isinstance(mode, str) and any(c in mode for c in 'wax+')) or
                    (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)))
-        if writing and not pathlib.Path(os.fsdecode(args[0])).resolve().is_relative_to(stage):
+        if writing and not stage_path(args[0]):
             raise PermissionError('ACE-Step worker may only write its staging directory')
+    # Opening files is not the only way Python code can mutate a reviewed
+    # model installation. Guard ordinary path-based mutations as well.
+    # This is defense in depth, not a native-code or hostile-package sandbox.
+    if event in {'os.link', 'os.symlink'}:
+        raise PermissionError('ACE-Step worker denies filesystem links')
+    if event == 'os.rename':
+        allowed = stage_path(args[0], args[2]) and stage_path(args[1], args[3])
+    elif event in {'os.remove', 'os.rmdir', 'os.mkdir'}:
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.chmod', 'os.chown', 'os.utime'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.truncate', 'os.chflags', 'os.setxattr', 'os.removexattr'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0])
+    else:
+        allowed = True
+    if not allowed:
+        raise PermissionError('ACE-Step worker may only mutate its staging directory')
 sys.addaudithook(audit)
 # -S disabled startup .pth and sitecustomize execution. Only this completely
 # inventoried package directory is added; no user-site or project import path.
@@ -1406,8 +1447,12 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
+    if cancelled():
+        raise InterruptedError('Music generation cancelled.')
     target = _output(output)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
         _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
@@ -1508,6 +1553,8 @@ def _check_sound_cue_capacity(target, frames):
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Serialize WAV-last sound cue publication with the music renderer."""
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
     target = _output(output)
     frames = _sound_cue_frames(cue, duration, seed)
     if cancelled():
@@ -1516,6 +1563,8 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
     # The locked implementation repeats capacity/cancellation checks.
     _check_sound_cue_capacity(target, frames)
     with _audio_cue_lock(target):
+        if cancelled():
+            raise InterruptedError('Sound cue generation cancelled.')
         _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
                                        ffmpeg=ffmpeg, cancelled=cancelled)

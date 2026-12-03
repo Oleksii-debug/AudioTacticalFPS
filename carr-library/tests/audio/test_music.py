@@ -237,3 +237,54 @@ def test_cancel_during_checkpoint_digest_preserves_accepted_audio(tmp_path, ffmp
     resumed = render_music(target, **options)
     assert resumed['provenance']['reused_chunks'] == 1
     assert resumed['frames'] == 80000
+
+
+# Cancellation admission must precede target inspection and worker dispatch.
+from contextlib import contextmanager
+from threading import Event
+from carr_library.audio import music
+
+CASES = [('music', engine) for engine in ('procedural', 'fluidsynth', 'musicgen', 'ace-step')]
+CASES += [('sound', cue) for cue in ('door', 'click', 'chime', 'noise')]
+
+
+def invoke(kind, choice, target, stopped):
+    options = dict(duration=1, ffmpeg='not-resolved-by-cancelled-job', cancelled=stopped.is_set)
+    if kind == 'music':
+        return music.render_music(target, engine=choice, **options)
+    return music.render_sound_cue(target, cue=choice, seed=0, **options)
+
+
+def forbidden(*args, **kwargs):
+    pytest.fail('A cancelled operation reached a later admission or dispatch boundary.')
+
+
+@pytest.mark.parametrize('kind,choice', CASES)
+def test_pre_cancelled_generation_does_not_inspect_destination(tmp_path, monkeypatch, kind, choice):
+    stopped = Event()
+    stopped.set()
+    monkeypatch.setattr(music, '_output', forbidden)
+    monkeypatch.setattr(music, '_audio_cue_lock', forbidden)
+    with pytest.raises(InterruptedError, match='generation cancelled'):
+        invoke(kind, choice, tmp_path / 'Звук.wav', stopped)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('kind,choice', CASES)
+def test_cancelled_on_cue_lock_acquisition_never_dispatches(tmp_path, monkeypatch, kind, choice):
+    stopped = Event()
+    target = tmp_path / 'Звук.wav'
+
+    @contextmanager
+    def lock(path):
+        assert path == target
+        stopped.set()
+        yield
+
+    monkeypatch.setattr(music, '_audio_cue_lock', lock)
+    monkeypatch.setattr(music, '_reject_other_cue_family', forbidden)
+    monkeypatch.setattr(music, '_render_music', forbidden)
+    monkeypatch.setattr(music, '_render_sound_cue_bound', forbidden)
+    with pytest.raises(InterruptedError, match='generation cancelled'):
+        invoke(kind, choice, target, stopped)
+    assert list(tmp_path.iterdir()) == []
