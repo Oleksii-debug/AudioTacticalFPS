@@ -303,9 +303,15 @@ def complete(work, output, *, preparation_sha256, accept_reviewed_inputs):
     observed = capacity(work)
     print(json.dumps({"stage": "before_model_acquisition", **observed}, sort_keys=True), flush=True)
     admit_capacity(observed, sum(row["bytes"] for row in pin["model"]["files"]) + DISK_RESERVE)
+    expected_files = dict(prepared["files"])
     for row in pin["model"]["files"]:
-        download(row, _model_destination(stage, row))
-    (stage / "START_ACE_UK.txt").write_text(
+        destination = _model_destination(stage, row)
+        name = destination.relative_to(stage).as_posix()
+        if name in expected_files:
+            raise ValueError("A model input cannot replace a previously admitted runtime file.")
+        download(row, destination)
+        expected_files[name] = row["sha256"]
+    guide = (
         "ACE-Step: локальний CPU-комплект для Резонансу\n\n"
         "Зберігайте цю папку повністю. У налаштуваннях локальних рушіїв виберіть\n"
         "runtime-manifest.json, перевірте показані дані й збережіть реєстрацію.\n"
@@ -314,8 +320,14 @@ def complete(work, output, *, preparation_sha256, accept_reviewed_inputs):
         "звуку потрібен окремо перевірений локальний FFmpeg. Модель генерує щонайменше\n"
         "10 секунд за один запит; швидкість і обсяг пам'яті залежать від комп'ютера.\n"
         "Підготовка файлів не є доказом фактичного синтезу або слухової якості.\n"
-        "Ліцензії, оригінальні джерела й модельні картки збережено в notices і provenance.\n",
-        encoding="utf-8", newline="\n")
+        "Ліцензії, оригінальні джерела й модельні картки збережено в notices і provenance.\n"
+    ).encode("utf-8")
+    with (stage / "START_ACE_UK.txt").open("xb") as stream:
+        stream.write(guide)
+    expected_files["START_ACE_UK.txt"] = hashlib.sha256(guide).hexdigest()
+    # Long downloads must not grant new authority to changed runtime bytes or
+    # extra files. Carry the captured original hashes into the final seal.
+    _check_inventory(stage, expected_files)
     manifest = {
         "schema_version": 1, "engine": "ace-step", "model_id": pin["model"]["repository"] + "/acestep-v15-turbo",
         "revision": pin["model"]["revision"], "license": "MIT",
@@ -325,7 +337,7 @@ def complete(work, output, *, preparation_sha256, accept_reviewed_inputs):
                      "python": "runtime/python.exe", "package_dir": "runtime/Lib/site-packages",
                      "device": "cpu", "model_name": "acestep-v15-turbo", "chunk_seconds": 10,
                      "threads": 2, "inference_steps": 8, "timeout_seconds": 2400},
-        "files": _inventory(stage)}
+        "files": expected_files}
     COMMON._json(stage / MANIFEST, manifest)
     admitted = LocalModelManifest.load(stage / MANIFEST, engine="ace-step")
     verified = admitted.verify(require_complete=True, require_unlinked=True)

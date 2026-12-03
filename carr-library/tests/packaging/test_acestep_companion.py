@@ -245,6 +245,36 @@ def test_captured_runtime_change_refuses_before_any_model_download(builder, prep
     assert not prepared.output.exists()
 
 
+
+@pytest.mark.parametrize("damage", ["runtime", "unexpected", "model"])
+def test_change_during_model_download_cannot_be_resealed(builder, prepared, monkeypatch, damage):
+    changed = False
+    class ChangedDuringRead(Response):
+        def read(self, count=-1):
+            nonlocal changed
+            if len(prepared.calls) == 2 and not changed:
+                if damage == "runtime":
+                    (prepared.stage / "runtime/python.exe").write_bytes(b"substituted during download")
+                elif damage == "unexpected":
+                    (prepared.stage / "unadmitted-extra.py").write_bytes(b"unexpected executable source")
+                else:
+                    first = prepared.pins["model"]["files"][0]
+                    builder._model_destination(prepared.stage, first).write_bytes(b"changed downloaded model")
+                changed = True
+            return super().read(count)
+    def open_original(request, **kwargs):
+        prepared.calls.append(request.full_url)
+        return ChangedDuringRead(prepared.assets[request.full_url])
+    monkeypatch.setattr(builder.urllib.request, "urlopen", open_original)
+    with pytest.raises(ValueError, match="captured complete runtime changed"):
+        finish(builder, prepared)
+    assert changed
+    assert len(prepared.calls) == 18
+    assert not prepared.output.exists()
+    assert not (prepared.stage / builder.MANIFEST).exists()
+    assert prepared.stage.is_dir()
+    assert digest((prepared.work / "prepared-runtime.json").read_bytes()) == prepared.checksum
+
 def test_existing_final_destination_survives(builder, prepared):
     prepared.output.mkdir()
     retained = prepared.output / "owner.txt"
