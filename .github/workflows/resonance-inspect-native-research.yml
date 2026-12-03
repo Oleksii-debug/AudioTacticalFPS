@@ -1,7 +1,7 @@
-name: Inspect original native Studio voice-discovery evidence
+name: Inspect complete native52 EN and UK evidence
 on:
   push:
-    branches: [resonance/inspect-native85f2-20261203-764ac38]
+    branches: [resonance/inspect-native52-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Read the exact failed-run artifact without executing its contents
+      - name: Read the exact successful native artifact without executing its contents
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15753730655
-          EXPECTED_SIZE = 177793
-          EXPECTED_SHA = "71b16d620ba94cde85d4fc3ddc6cc41983f3b5e0798d55e207adcaa379e902ae"
-          SOURCE = "85f2a62df5650eefb9c9e021461dfc7fcecb00f2"
+          ARTIFACT_ID = 15755688450
+          EXPECTED_SIZE = 220942
+          EXPECTED_SHA = "3b96c2aaf5e2a978450e27d3d87eb93d4956df78cc8850b6fa6cb6de6fb5dd52"
+          SOURCE = "5b7d2e6ce80fadd5e2f6767d76ea1d83a7e12f9e"
           
           def require(value, message):
               if not value:
@@ -86,7 +86,7 @@ jobs:
           except (OSError, TimeoutError):
               raise RuntimeError("The original artifact download did not complete.") from None
           require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
-                  "The original artifact bytes differ from the original failed native run.")
+                  "The original artifact bytes differ from the original successful native run.")
           
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               entries = archive.infolist()
@@ -116,16 +116,17 @@ jobs:
                       retained[entry.filename] = value
               print("NATIVE_RESEARCH_ORIGINAL_INVENTORY " + json.dumps(files, sort_keys=True), flush=True)
               require("native-gate-nvda.json" in retained
-                      and "native-gate-nvda-research-en/result.json" in retained,
-                      "The original landing or failed research result is missing.")
+                      and "native-gate-nvda-research-en/result.json" in retained
+                      and "native-gate-nvda-research-uk/result.json" in retained,
+                      "An original landing or bilingual research result is missing.")
               require("native-gate-nvda-nvda.log" in retained
                       and "native-gate-nvda-application-process.log" in retained,
                       "The original NVDA or application child log is missing.")
               print("NATIVE_RESEARCH_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47158830934,
-                  "original_status": "FAIL", "new_native_execution": "NOT_RUN",
+                  "original_qualification_commit": SOURCE, "original_run": 47165551857,
+                  "original_status": "PASS", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
               print("NATIVE_RESEARCH_EVIDENCE_JSON_END", flush=True)
