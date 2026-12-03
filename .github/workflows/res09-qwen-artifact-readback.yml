@@ -145,9 +145,23 @@ jobs:
                       require(len(payload) == info.file_size, 'Member length changed.')
                       text = payload.decode('utf-8', errors='strict')
                       selected.append((name, payload, text))
-              required = {'controller-evidence.json', 'case-q023.log', 'runtime-evidence.json'}
+              required = {'controller-evidence.json', 'case-q023.log'}
               require(required <= {PurePosixPath(name).name for name, _, _ in selected},
-                      'The failed probe traceback or primary evidence is missing.')
+                      'The failed probe traceback or controller evidence is missing.')
+              controllers = [json.loads(text) for name, _, text in selected
+                             if PurePosixPath(name).name == 'controller-evidence.json']
+              require(len(controllers) == 1 and controllers[0].get('status') == 'FAIL'
+                      and controllers[0].get('source_commit') == PRODUCT
+                      and controllers[0].get('source_tree') == '7049282c98dd04875a03a2259e439d84f6b5769f',
+                      'Controller evidence does not bind the original failed product checkpoint.')
+              # The original child failed importing application/bootstrap before
+              # its report-creation block, so no runtime-evidence.json was written.
+              application_receipts = [name for name, _, _ in selected
+                                      if PurePosixPath(name).name == 'runtime-evidence.json']
+              print('READBACK_BOUNDARY ' + json.dumps(dict(
+                  application_receipt='PRESENT' if application_receipts else 'ABSENT',
+                  original_result='FAIL_PRESERVED', new_inference='NOT_RUN',
+                  linguistic_quality='NOT_REVIEWED'), sort_keys=True), flush=True)
               for name, payload, text in selected:
                   # JSON escaping prevents evidence newlines or model text becoming
                   # workflow commands; no source file is imported or executed.
