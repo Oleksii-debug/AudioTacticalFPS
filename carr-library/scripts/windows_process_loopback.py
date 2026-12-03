@@ -478,3 +478,187 @@ class _NativeProcessLoopback:
                 raise
             _keep(first, later, "Owned process-loopback cleanup also failed")
         return False
+
+
+def _capture(backend, output, seconds, max_bytes, stop, ready, clock=time.monotonic):
+    """Exact existing packet/WAV primitives with process, not endpoint, identity."""
+    evidence = dict(status="FAIL", capture_api="WASAPI process loopback",
+        mode="INCLUDE_TARGET_PROCESS_TREE", mode_value=0, device_interface=DEVICE,
+        endpoint_binding="NOT_APPLICABLE_PROCESS_FILTER", stream_flags=STREAM_FLAGS,
+        actual_native="NOT_ASSERTED_BY_PROTOCOL_CORE", nvda_utterance_identity="NOT_ESTABLISHED",
+        physical_hearing="NOT_RUN", output=str(output), maximum_seconds=seconds,
+        maximum_audio_bytes=max_bytes, packets=[], frames=0, audio_bytes=0,
+        nonzero_samples=0, signal_packets=0, silent_packets=0,
+        discontinuities=0, timestamp_errors=0, peak_normalized=0.0)
+    sink = None
+    try:
+        with backend:
+            fmt = backend.format
+            require(type(fmt) is pcm.MixFormat and fmt.raw == FORMAT,
+                    "The process format differs from the explicit Microsoft sample format.")
+            identity = backend.observe()
+            evidence["target"], evidence["format"] = identity, fmt.record()
+            with pcm._WaveSink(output, fmt) as sink:
+                backend.start()
+                started = clock()
+                deadline, next_identity = started + seconds, started
+                evidence["started_monotonic"] = started
+                evidence["clock_scope"] = dict(
+                    host_clock=time.get_clock_info("monotonic").implementation,
+                    packet_qpc_units="100 nanoseconds",
+                    host_and_packet_epochs_combined=False)
+                ready(dict(target=identity, format=fmt.record(), capture_started=True,
+                           started_monotonic=started))
+                while True:
+                    now = clock()
+                    if stop.is_set():
+                        evidence["ended_by"] = "caller_stop"
+                        break
+                    if now >= deadline:
+                        evidence["ended_by"] = "duration"
+                        break
+                    if now >= next_identity:
+                        require(backend.observe() == identity, "The owned process changed during capture.")
+                        next_identity = now + .25
+                    packet = backend.packet(max_bytes - sink.audio_bytes)
+                    if packet is None:
+                        backend.wait(min(.05, max(0.0, deadline - clock())))
+                        continue
+                    require(len(evidence["packets"]) < pcm.MAX_PACKETS, "The packet bound was exhausted.")
+                    require(type(packet) is pcm.Packet and type(packet.frames) is int and packet.frames > 0
+                            and len(packet.data) == packet.frames * fmt.block_align
+                            and type(packet.flags) is int and packet.flags & ~7 == 0,
+                            "The process-loopback packet is inconsistent.")
+                    require(type(packet.device_position) is int and 0 <= packet.device_position < 2**64
+                            and type(packet.qpc_100ns) is int and 0 <= packet.qpc_100ns < 2**64,
+                            "The original clock fields are not unsigned 64-bit integers.")
+                    require(len(packet.data) <= min(pcm.MAX_PACKET_BYTES, max_bytes - sink.audio_bytes),
+                            "The audio byte bound was exhausted; no packet was truncated.")
+                    if packet.flags & pcm.SILENT:
+                        require(packet.data == fmt.silence(packet.frames),
+                                "A SILENT packet was not represented as format-correct silence.")
+                        nonzero, peak = 0, 0.0
+                        evidence["silent_packets"] += 1
+                    else:
+                        nonzero, peak = fmt.signal(packet.data)
+                    sink.write(packet.data)
+                    evidence["frames"] += packet.frames
+                    evidence["audio_bytes"] = sink.audio_bytes
+                    evidence["nonzero_samples"] += nonzero
+                    evidence["signal_packets"] += peak >= pcm.SIGNAL_THRESHOLD
+                    evidence["peak_normalized"] = max(evidence["peak_normalized"], peak)
+                    evidence["discontinuities"] += bool(packet.flags & pcm.DISCONTINUITY)
+                    evidence["timestamp_errors"] += bool(packet.flags & pcm.TIMESTAMP_ERROR)
+                    evidence["packets"].append(dict(frames=packet.frames, flags=packet.flags,
+                        device_position=packet.device_position, qpc_100ns=packet.qpc_100ns,
+                        payload_sha256=hashlib.sha256(packet.data).hexdigest(),
+                        nonzero_samples=nonzero, peak_normalized=peak))
+                require(backend.observe() == identity, "The owned process changed at capture completion.")
+                evidence["finished_monotonic"] = clock()
+                evidence["capture_seconds"] = evidence["finished_monotonic"] - started
+                evidence["audio_sha256"] = sink.digest.hexdigest()
+                evidence["observation_completed"] = True
+                evidence["signal_requirement_met"] = bool(
+                    evidence["signal_packets"] and evidence["nonzero_samples"])
+                require(evidence["signal_requirement_met"],
+                        "Process loopback produced no non-silent sample evidence.")
+        evidence["status"] = "CAPTURED"
+    except BaseException as first:
+        evidence["error"] = type(first).__name__ + ": " + str(first)
+        evidence["error_notes"] = list(getattr(first, "__notes__", ()))
+        evidence["native_cleanup_complete"] = backend.cleanup_complete is True
+        evidence["wav_finalized_and_closed"] = bool(sink and sink.finalized and sink.closed)
+        if sink is not None and sink.finalized:
+            evidence["wav_bytes"], evidence["wav_sha256"] = sink.wav_bytes, sink.wav_sha256
+        if isinstance(first, (KeyboardInterrupt, SystemExit)):
+            first.evidence = evidence
+            raise
+        raise Error("Owned process-loopback capture did not qualify: " + str(first), evidence) from first
+    evidence["native_cleanup_complete"] = backend.cleanup_complete is True
+    evidence["wav_finalized_and_closed"] = sink.finalized and sink.closed
+    evidence["wav_bytes"], evidence["wav_sha256"] = sink.wav_bytes, sink.wav_sha256
+    return evidence
+
+
+def capture_owned_process(process, expected_executable, output, *, seconds=20.0,
+                          max_bytes=MAX_BYTES, on_ready=None):
+    """Capture only a supplied owned NVDA tree; run readiness action on caller.
+
+    The caller retains its verified NVDA image/profile and Popen until return.
+    No arbitrary-PID CLI is provided. Deadline/callback/interrupt failure requests
+    stop, then retains all scopes through the worker's own target-finally event.
+    The callback timing is not proof of any NVDA script or utterance execution.
+    """
+    require(type(seconds) in (int, float) and .25 <= seconds <= MAX_SECONDS and math.isfinite(seconds),
+            "Choose a finite process-loopback duration from 0.25 to 30 seconds.")
+    require(type(max_bytes) is int and 1 <= max_bytes <= MAX_BYTES,
+            "Choose a process-loopback byte bound from 1 to 16777216.")
+    require(on_ready is None or callable(on_ready), "The readiness action must be callable.")
+    require(type(process) is subprocess.Popen and sys.platform == "win32",
+            "Actual process loopback requires a retained Windows NVDA Popen.")
+    stop, started, done = threading.Event(), threading.Event(), threading.Event()
+    outcome, action = {}, dict(called=False, returned=False, nvda_script_execution="NOT_ESTABLISHED")
+    def ready(value):
+        outcome["ready"] = value
+        started.set()
+    def run():
+        try:
+            backend = _NativeProcessLoopback(process, expected_executable)
+            outcome["result"] = _capture(backend, output, seconds, max_bytes, stop, ready)
+        except BaseException as error:
+            outcome["error"] = error
+        finally:
+            done.set()
+    worker = threading.Thread(target=run, name="resonance-owned-process-loopback", daemon=False)
+    first = None
+    try:
+        worker.start()
+    except BaseException as error:
+        first = error
+        try:
+            if inventory._confirmed_thread_creation_failure(worker, first):
+                raise first
+        except BaseException as later:
+            if later is first:
+                raise
+            _keep(first, later, "Native thread-creation observation also failed")
+        # An uncertain handoff may already own COM; keep the original process,
+        # runtime/profile/file scopes until its own target-finally witness.
+    try:
+        deadline = time.monotonic() + ACTIVATION_SECONDS + seconds + 2.0
+        while first is None and not done.is_set():
+            if started.is_set() and not action["called"] and on_ready is not None:
+                action["called"] = True
+                action["started_monotonic"] = time.monotonic()
+                on_ready(dict(outcome["ready"]))
+                action["finished_monotonic"] = time.monotonic()
+                action["returned"] = True
+            if time.monotonic() >= deadline:
+                raise TimeoutError("The owned process-loopback observation exceeded its deadline.")
+            done.wait(.01)
+    except BaseException as error:
+        first = _keep(first, error, "Caller process-loopback observation")
+    if first is not None:
+        try:
+            stop.set()
+        except BaseException as error:
+            _keep(first, error, "Caller capture stop request")
+    try:
+        inventory._retain_observer_until_settled(worker, done, 2.0)
+    except BaseException as error:
+        first = _keep(first, error, "Retained process-loopback worker cleanup")
+    if "error" in outcome:
+        first = _keep(first, outcome["error"], "Settled native capture")
+    if first is not None:
+        if hasattr(first, "evidence") and type(first.evidence) is dict:
+            first.evidence["caller_action"] = action
+        raise first.with_traceback(first.__traceback__)
+    require("result" in outcome and "ready" in outcome, "The native worker supplied no complete observation.")
+    require(on_ready is None or action["returned"],
+            "Capture completed before the requested readiness action could run.")
+    result = outcome["result"]
+    require(result["native_cleanup_complete"] and result["wav_finalized_and_closed"],
+            "Native and WAV owners must close before process audio qualifies.")
+    result["caller_action"] = action
+    result["actual_native"], result["status"] = "EXECUTED", "PROCESS_AUDIO_CAPTURED"
+    return result
