@@ -978,6 +978,8 @@ class PublicationService:
 
     def _export(self, run_key, output, *, book_format, language, creator, publisher,
                 cancelled, progress, approval, measured=None):
+        if cancelled():
+            raise PublicationCancelled('Publication cancelled; existing completed books are retained.')
         if book_format == 'epub':
             label, suffix, notice, inspect = 'EPUB', '.epub', NOTICE, inspect_epub
             schema, audio_member = 'resonance-epub/2', 'EPUB/audio/master.mp3'
@@ -1003,6 +1005,8 @@ class PublicationService:
         language = language_tag(language)
         creator = _text(creator, 'Creator', maximum=512, empty=True)
         captured = capture_export_destination(output, private_root=self.private_root, cancelled=cancelled)
+        if cancelled():
+            raise PublicationCancelled('Publication cancelled; existing completed books are retained.')
         if approval is not None and (type(approval) is not ExportDestination or approval != captured):
             raise ValueError('The selected export destination changed. Choose it again.')
         approval = captured if approval is None else approval
@@ -1063,7 +1067,9 @@ class PublicationService:
                 source_guard()
                 check()
 
+        check()
         with _PublicationCompletion() as completion, project_lock(self.root), ExitStack() as resources:
+            check()
             plan, timeline, paths, source_proof, info = self._source(run_key, check, progress)
             production_proof = source_proof
             if book_format == 'pcm-parts':
