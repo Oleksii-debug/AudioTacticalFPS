@@ -4,7 +4,9 @@ Use the actual installed .venv/Scripts/python.exe -I -B -X utf8. The
 production DesktopFrame, planner window, PlannerPanelSession, executor,
 report method and completion dispatch are unchanged. A bounded harmless
 worker exercises the same background-job path without acquiring, admitting,
-loading or requesting a model. No native focus is repaired after submission.
+loading or requesting a model. The actual translation dialog is also opened
+from its default frame and explicit planner owner, then closed by a native
+button key. No native focus is repaired after job submission or modal close.
 """
 from __future__ import annotations
 
@@ -76,6 +78,8 @@ def run_probe(arguments, report, persist):
         from carr_library.local_companion_settings import selected_companion
         from carr_library.ui.desktop_app import DesktopFrame
         from carr_library.ui.local_planner import show_local_planner
+        from carr_library.ui.translation_dialog import show_translation, UK as TRANSLATION_UK
+        from carr_library.ui.studio_dialog_language import dialog_translator, accessible_caption
 
         if wx.Platform != "__WXMSW__" or not sys.flags.utf8_mode or not sys.dont_write_bytecode:
             raise RuntimeError("Use the real wxMSW desktop with explicit -I -B -X utf8.")
@@ -87,7 +91,11 @@ def run_probe(arguments, report, persist):
         release, entered, exited, done = (threading.Event() for _ in range(4))
         main_thread = threading.get_ident()
         state = {"panel": None, "finished": False, "failed": False,
-                 "closing": False, "pending": None, "deadline": None}
+                 "closing": False, "pending": None, "deadline": None,
+                 "translation": None, "translation_handle": None,
+                 "translation_pending": False, "translation_open": False,
+                 "translation_returned": True, "translation_close_requested": False,
+                 "translation_old_handles": set()}
         timers, received = [], []
         global_deadline = time.monotonic() + SECONDS
 
@@ -166,6 +174,126 @@ def run_probe(arguments, report, persist):
         def wait(predicate, label, seconds=10):
             yield predicate, label, seconds
 
+        translator = dialog_translator(frame, TRANSLATION_UK)
+        translation_title = translator("Translation — selected text derivatives")
+        translation_name = translator("Translation workspace")
+        simulator = wx.UIActionSimulator()
+
+        def find_translation():
+            matches = []
+            for window in wx.GetTopLevelWindows():
+                if (not isinstance(window, wx.Dialog) or not bool(window)
+                        or window.IsBeingDeleted()):
+                    continue
+                handle = int(window.GetHandle())
+                if (handle in state["translation_old_handles"]
+                        or window.GetTitle() != translation_title
+                        or window.GetName() != translation_name):
+                    continue
+                if native.process_id(handle) != os.getpid():
+                    raise AssertionError("The newly opened translation window has a foreign native PID.")
+                matches.append(window)
+            if len(matches) > 1:
+                raise AssertionError("The actual new translation dialog is ambiguous.")
+            if matches:
+                state["translation"] = matches[0]
+                state["translation_handle"] = int(matches[0].GetHandle())
+                return matches[0]
+            return None
+
+        def translation_ready():
+            dialog = find_translation()
+            if dialog is None:
+                return False
+            handle = int(dialog.GetHandle())
+            return bool(dialog.IsShown() and dialog.IsModal()
+                        and native.user.IsWindowVisible(handle)
+                        and native.user.IsWindowEnabled(handle)
+                        and native.user.GetForegroundWindow() == handle)
+
+        def open_translation(mode, owner):
+            state["translation_pending"] = False
+            if state["failed"] or state["finished"]:
+                return
+            state["translation_open"] = True
+            try:
+                if mode == "default_frame":
+                    show_translation(frame)
+                elif mode == "planner_dialog":
+                    show_translation(frame, dialog_parent=owner)
+                else:
+                    raise ValueError("Use only the two fixed native translation owner modes.")
+            except BaseException:
+                fail(traceback.format_exc())
+            finally:
+                state["translation_open"] = False
+                state["translation_returned"] = True
+
+        def translation_cycle(mode, owner):
+            owner_handle = int(owner.GetHandle())
+            yield from wait(lambda: native.user.GetForegroundWindow() == owner_handle
+                            and owner.IsActive(), "the initiating " + mode + " owns native foreground")
+            state.update(translation=None, translation_handle=None, translation_pending=True,
+                         translation_open=False, translation_returned=False,
+                         translation_close_requested=False,
+                         translation_old_handles={int(window.GetHandle()) for window
+                            in wx.GetTopLevelWindows() if bool(window) and not window.IsBeingDeleted()})
+            cycle = {"mode": mode, "status": "FAIL", "hwnd": None,
+                     "expected_owner_hwnd": owner_handle, "wx_parent_hwnd": None,
+                     "native_owner_hwnd": None, "modal_returned": False,
+                     "dialog_destroyed": False, "foreground_after": None,
+                     "owner_active_after": False, "close_key": "SPACE"}
+            report["translation_owner_cycles"].append(cycle)
+            persist()
+            wx.CallAfter(open_translation, mode, owner)
+            yield from wait(translation_ready, "the actual translation modal is ready for " + mode)
+            dialog = state["translation"]
+            handle = int(dialog.GetHandle())
+            parent = dialog.GetParent()
+            cycle.update(hwnd=handle, wx_parent_hwnd=int(parent.GetHandle()) if parent else None,
+                         native_owner_hwnd=int(native.user.GetWindow(handle, 4) or 0),
+                         dialog_pid=native.process_id(handle), owner_pid=native.process_id(owner_handle))
+            persist()
+            check("translation " + mode + " has its exact wx and native modal owner",
+                  parent is owner and cycle["wx_parent_hwnd"] == owner_handle
+                  and cycle["native_owner_hwnd"] == owner_handle
+                  and cycle["dialog_pid"] == cycle["owner_pid"] == os.getpid())
+            button = wx.Window.FindWindowById(wx.ID_CLOSE, dialog)
+            if (button is None or not button.IsShown() or not button.IsEnabled()
+                    or button.GetParent() is not dialog
+                    or button.GetName() != accessible_caption(translator("Cl&ose"))):
+                raise AssertionError("The actual translation Close control is not ready.")
+            close_handle = int(button.GetHandle())
+            if (native.process_id(close_handle) != os.getpid()
+                    or native.user.GetAncestor(close_handle, 2) != handle):
+                raise AssertionError("The actual Close key target escaped the translation dialog.")
+            cycle["close_button_hwnd"] = close_handle
+            # This is preparation for the real Close key, not focus repair after close.
+            button.SetFocus()
+            yield from wait(lambda: native.focus() == close_handle
+                            and native.user.GetForegroundWindow() == handle,
+                            "the exact translation Close control holds native focus")
+            native.require_foreground(handle)
+            if not simulator.KeyDown(wx.WXK_SPACE):
+                raise AssertionError("The real native translation Close key-down failed.")
+            native.require_foreground(handle)
+            if not simulator.KeyUp(wx.WXK_SPACE):
+                raise AssertionError("The real native translation Close key-up failed.")
+            state["translation_close_requested"] = True
+            yield from wait(lambda: state["translation_returned"]
+                            and not native.user.IsWindow(handle),
+                            "the actual translation modal returned and was destroyed for " + mode)
+            cycle.update(modal_returned=True, dialog_destroyed=True)
+            persist()
+            yield from wait(lambda: native.user.GetForegroundWindow() == owner_handle
+                            and owner.IsActive(), "the exact initiating " + mode + " regains native foreground")
+            cycle.update(foreground_after=int(native.user.GetForegroundWindow() or 0),
+                         owner_active_after=bool(owner.IsActive()), status="PASS")
+            check("translation " + mode + " closes and returns native foreground to its actual owner",
+                  cycle["modal_returned"] and cycle["dialog_destroyed"]
+                  and cycle["foreground_after"] == owner_handle and cycle["owner_active_after"])
+            persist()
+
         def sequence():
             yield from wait(lambda: native.user.GetForegroundWindow() == frame_handle,
                             "the real desktop is foreground")
@@ -180,6 +308,7 @@ def run_probe(arguments, report, persist):
             check("main-frame status reporting retains its existing focus behavior",
                   row["foreground_hwnd"] == frame_handle and row["frame_active"]
                   and frame.status.GetValue() == "Synthetic main-frame status — Перевірка Ω")
+            yield from translation_cycle("default_frame", frame)
 
             panel = state["panel"] = show_local_planner(frame)
             panel_handle = panel.GetHandle()
@@ -222,12 +351,34 @@ def run_probe(arguments, report, persist):
             check("the model-free regression never selects or starts a model",
                   selected_companion("planner") is None and not panel.session.has_owner()
                   and frame.library is library and frame.active == (workspace, None))
+            yield from translation_cycle("planner_dialog", panel)
+            check("both owner cycles finish without selecting a model or starting shared work",
+                  [row["mode"] for row in report["translation_owner_cycles"]] ==
+                      ["default_frame", "planner_dialog"]
+                  and all(row["status"] == "PASS" for row in report["translation_owner_cycles"])
+                  and selected_companion("planner") is None
+                  and selected_companion("translation") is None
+                  and not panel.session.has_owner() and not frame.working)
             state["finished"] = True
 
         script = iter(sequence())
 
         def close_owned():
             release.set()
+            if state["translation_pending"]:
+                return  # A failed late queued opener must observe failure before owner cleanup.
+            dialog = state["translation"]
+            if state["translation_open"] and (dialog is None or not bool(dialog)):
+                dialog = find_translation()
+            if state["translation_open"]:
+                if (dialog is not None and bool(dialog) and not dialog.IsBeingDeleted()
+                        and not state["translation_close_requested"]):
+                    state["translation_close_requested"] = True
+                    dialog.Close()
+                return  # The actual ShowModal caller must return before either owner closes.
+            handle = state["translation_handle"]
+            if handle and native.user.IsWindow(handle):
+                return  # Destroy may still be queued after the actual modal call returned.
             if frame.working:
                 return
             panel = state["panel"]
@@ -318,10 +469,11 @@ def main(argv=None):
     arguments.output.mkdir(parents=False, exist_ok=False)
     report = {"status": "FAIL", "source_commit": arguments.source_commit,
               "source_tree": arguments.source_tree, "language": arguments.language,
-              "scope": "ACTUAL_FULL_F317_MODELESS_JOB_FOCUS_ONLY",
+              "scope": "ACTUAL_FULL_F317_MODELESS_JOB_AND_TRANSLATION_OWNER_FOCUS_ONLY",
               "model_download": "NOT_RUN", "model_admission": "NOT_RUN",
               "model_inference": "NOT_RUN", "native_nvda": "NOT_RUN",
               "phase": "installed-origin", "checks": [], "errors": [], "observations": [],
+              "translation_owner_cycles": [],
               "owned_cleanup": "NOT_CONFIRMED"}
     writing = threading.RLock()
 
