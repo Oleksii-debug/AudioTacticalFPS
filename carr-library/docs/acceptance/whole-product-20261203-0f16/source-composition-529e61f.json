@@ -1,0 +1,358 @@
+{
+  "schema": "resonance-whole-product-composition/1",
+  "source_commit": "529e61f332099ec4ac52152be857ac38752dcad0",
+  "tree": "42db9c283320a07f20cc7ff8f9d9e9d4aa996026",
+  "parent": "c9b76d35560e9ca1154dc3a12f7c6235bf41497d",
+  "frozen_comparison": "036cb62f72270b47be1e95f7006fdc94ecbf603e",
+  "candidate_branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "recovery_branch": "resonance/product-composition-20261203-0f16",
+  "scope": "All requested platform areas remain in scope. This composition preserves the ordinary Windows EXE and current functionality; narrow 715 source/ZIPs are not a substitute for this full product candidate.",
+  "bounded_done": [
+    {
+      "status": "DONE",
+      "scope": "Reconcile accepted current runtime changes, managed translation and canonical MSAA labels into the ordinary installer source without dropping c9 features",
+      "evidence": [
+        "75e3fa7c52e2daf052f1dfb553f2501dead1cada",
+        "0c5186aeeb36952de536576c9c2769d7367663d5",
+        "78046cff09891efd97b21e8448e1545e0a05be4e",
+        "8813a9479d98af6bae99fd42ed20c7b2c958b3ca"
+      ],
+      "limitation": "Source integration only; not installed Windows or whole-platform qualification."
+    },
+    {
+      "status": "DONE",
+      "scope": "Add exact standard-installed EN/UK NVDA observation and receipt bindings; retain all prior native gates",
+      "evidence": [
+        "ab00a6313f345b1cd012bd1e0d1251117d964166",
+        "994f31eced3724e6bc444d97505fcd56d6e6b8e3",
+        "dbe005d0c2d5fcecb8c53deb971faecd0b7bebc7"
+      ],
+      "limitation": "125 source contract cases passed on the recorded source tuple. Actual NVDA and native installation remain pending on this source commit."
+    },
+    {
+      "status": "DONE",
+      "scope": "Preserve the initial failures and fix a real conflicting-plan receipt interaction before quarantine or rerender",
+      "evidence": [
+        "20381799e306827e50192a8359e2cbdb5516ba11",
+        "bf1dd30b317982dcb9cdd73c1dff3df30aca2602",
+        "e84889de3f3f88b216ee302a2420e59ca40b6520",
+        "8a6ccaa7268c0b3b7652d1a1b67f70e3d7bc563a"
+      ],
+      "limitation": "Unchanged conflicting-plan and legacy-upgrade assertions passed; complete pending-backup qualification timed out and stays open."
+    }
+  ],
+  "source_observations": [
+    {
+      "scope": "Managed translation composition",
+      "passed": 352,
+      "failed": 0,
+      "skipped": 0,
+      "identity": "Exact 18-path source tuple in translator map; not final-commit/native/model inference",
+      "evidence": "5ddb3847a7ce57206483f9865dddbf3342b1eeb9"
+    },
+    {
+      "scope": "Standard installer and NVDA contracts",
+      "passed": 125,
+      "failed": 0,
+      "skipped": 0,
+      "identity": "Exact 21-path source tuple in qualification receipt; not actual Windows/NVDA",
+      "evidence": "994f31eced3724e6bc444d97505fcd56d6e6b8e3"
+    },
+    {
+      "scope": "Corrected runtime offline cohort",
+      "passed": 405,
+      "complete_modules_passed": 13,
+      "complete_modules_requested": 14,
+      "exit_code": 1,
+      "failed_scope": "tests/storage/test_pending_backup.py",
+      "failed_status": "TIMEOUT after unchanged 600-second suite bound; some live-import cases failed before timeout",
+      "evidence": "8a6ccaa7268c0b3b7652d1a1b67f70e3d7bc563a",
+      "raw_evidence_limit": "Full corrected raw logs remained local at environment loss. The observation receipt is explicitly partial/transcribed."
+    },
+    {
+      "scope": "HTTPS update transport",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "identity": "Recorded runtime source tuple; numeric-loopback test only",
+      "evidence": "8a6ccaa7268c0b3b7652d1a1b67f70e3d7bc563a"
+    },
+    {
+      "scope": "Final workflow and UI source deltas",
+      "status": "APPROVED_SOURCE_ONLY",
+      "evidence": "dbe005d0c2d5fcecb8c53deb971faecd0b7bebc7"
+    }
+  ],
+  "count_policy": "Do not add counts across overlapping source tuples or transfer them to a final-commit/native PASS.",
+  "pending_backup_diagnosis": {
+    "status": "UNRESOLVED_EXECUTION",
+    "observation": "Resource-broker admission stack with repeated bounded 60-second waits",
+    "source_unchanged_from_base": true,
+    "source_supported_disk_floor_gib": 1.75,
+    "inference": "Workspace disk pressure is plausible; a pre-failure disk snapshot was not captured.",
+    "next": "Measure actual volume/free space and rerun the unchanged whole module in an adequately sized owned temporary directory, or qualify it in the source-bound full CI. Do not increase timeouts or weaken guards."
+  },
+  "release_gates": {
+    "full_carr_workflow": "PENDING",
+    "standard_installer": "NOT_RUN",
+    "standard_installed_nvda_en_uk": "NOT_RUN",
+    "external_nvda_en_uk": "PENDING",
+    "installed_ukrainian_voices": "PENDING",
+    "bibliographic_edition": "PENDING",
+    "original_private_asr": "PENDING existing private workflow; do not replace with public Small-only proof",
+    "professional_translation_quality": "KNOWN_FAIL",
+    "owner_cloning_runtime_quality": "NOT_CLAIMED",
+    "production_authenticode": "NOT_CONFIGURED",
+    "human_listening_physical_keyboard_braille": "NOT_RUN",
+    "whole_platform": "IN_PROGRESS"
+  },
+  "leaves": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19dbfe1bc7c9c076a3b6eec7ea5f7f1fc1c86ab5"
+    },
+    {
+      "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ed50855a502d7b65bdedb498b2804d12f392745"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_TRANSLATION_SETUP_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17c1ab3e003e2cd2e480839d524c7370c470b162"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04244a04b55daea3953e269b4a2e5863e20ce3ed"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c4d58eef51811b5b4ce63e24146d3f9d198a357"
+    },
+    {
+      "path": "carr-library/scripts/res09_madlad_diagnostic.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b2c84bcadb937b6bf02a0a40a8a0ab00204024a"
+    },
+    {
+      "path": "carr-library/scripts/test_madlad_diagnostic.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74118cbec60f9a66a063825874d243dea05e88c5"
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1fe2eac56a4f0ccdf3900bae1dca293dd399c7c"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/madlad_core.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7858ef53320287bd767b1f146a7f1ab4fd1ce036"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_assets.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_runtime.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11c366da446cceb6cdf41c69d3cdbb09d76778a1"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "359b848c15be15123e5f586f8b1c2539bf9f01dc"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87e354e48cddb4175afdcbabc270a6852160ff6a"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20c4bddb0ec84019665203ddb9ff4dbc9436b8bd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f837dcf54b2385e7042ea7602f13b78006ecbec"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eab98831cfabcb7b097cf30dfbd29cd3ddf31799"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "792a8898b1612cb5a10dca48d7b123d9e318aa67"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ee4691401a549c49a56b8684df659ee49ae235d"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4869818dd4df14f68452a5e2521270e09a05dd3"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/export_file.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc75d564bf92d97fd3001c7600414e8e2b94134d"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f64740ffcc4ecc11ec89d77360f81413de0c4b0"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_http_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "499f63d4386441cdc9fabfec52d3e373094b4c73"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_transport.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f18507117ed6597faafa157a2f85ccacffb2286a"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0086f1abf28be615d6d10ec4b170fc54e69e85d0"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17bc10e52dedaa74ad09b82058a75a5926d46f28"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e038ccd5a328068eac563b070fc899e8e314e62d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02452c892fcdbabbcb25e3d5b3e39723e72a70a2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e18757702e0f6acb691a8cf1ecef71581d1b5b7b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_setup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "145b1165b7d061b064eb381da06e3b17b9b70732"
+    },
+    {
+      "path": "carr-library/tests/audio/test_chunk_cache_budget.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27342e4843877001848fc3d7488d1274a0f4d45b"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "556770178c4f9928abb7afffcfd4b654846047ab"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_owner.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a250f86926715264934bbcb0e3644ab4b16c6a8c"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_primary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f7b99d555aa148ceda34f10f9c8abe1e244ae56"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_manifest_close.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a89631e8f5a4084a33f5b4f217916bb565d528f"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_uncertain_receipt.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a10876da8376ef0b6ed622e9a6d93ffe95f0d44"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19fd3654094b07d51c7ad1975751cd4aa32be926"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dc4099d855add5e4e84e8dec024aff5f28e374f"
+    },
+    {
+      "path": "carr-library/tests/research/test_res11_export_preflight.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "388ead7b6d39ad45894cacc97756f77c535fa080"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_https.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e95d3cd167725329d08dd860daa9e4ef65dda8f1"
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_backup_writer_close.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2d5bd9f24901dff233579b26ddb037c80e7174a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_setup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbf2897181822067f7a88b6ae3601776b7bb41bd"
+    }
+  ]
+}
