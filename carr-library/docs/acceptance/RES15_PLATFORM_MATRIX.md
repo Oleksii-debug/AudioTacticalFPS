@@ -1,5 +1,44 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 03.12.2026 — #1751 MERGED; точні голосові/DAISY регресії, реальний SAPI5 та OCR FAIL
+
+**DONE — source acceptance exact donor #1751** `332ad49ff1c764565276cc624f083eea8551fa25`, [run 47197376036](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47197376036). Незалежно прочитані два первинні журнали; checkout SHA підтверджено двічі в кожному. Усі 257 унікальних у межах job strict receipts (включно з двома scripts/qualification selectors), exit=0, failed=0, skipped=0. Не додавати повторювані сценарії між ОС.
+
+| Exact job | Strict suites | PASS | FAIL | SKIP |
+|---|---:|---:|---:|---:|
+| [Windows](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47197376036/job/144579145935) | 226 | 12045 | 0 | 0 |
+| [Linux](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47197376036/job/144579143644) | 31 | 956 | 0 | 0 |
+
+Чотири нові Windows модулі: OmniVoice final admission 31, preflight language evidence 18, KX47 OmniVoice 37, DAISY chapter metadata 508 PASS. Це source evidence, не реальна якість нейронного голосу. Mixed corpus 1 і local synthetic HTTP + real Flite/FFmpeg Studio 16 PASS. Команда `python -B scripts/ci_check.py --jobs 2 <selected suites>`; точні параметри в журналах.
+
+**DONE — #1751 MERGED** GitHub підтвердив `8c878ca130be71d056d85f5e889864573ff071c1`; compare exact donor → merge: ahead=1, behind=0, 0 changed files. База до merge `a4d38fef88a96c044e70220e6803fd7628a5c714`. Не переносити verdict на наступний SHA. #99 merged to canonical, #152/#173/#199–202 open; не змінено канонічні гілки.
+
+**DONE — незалежний перегляд реального SAPI5 та native Reader (окремий кандидат RES-02 #1748, не merged).** [Windows job 144575448132](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47196353237/job/144575448132) на `001a427184c92e927903846b97709294111a5173`: 59 distinct strict suites, 2431 PASS, 0 FAIL/SKIP, усі exit=0; окремо registry atomic 36 PASS (не додавати повторно). Реальний Microsoft David Desktop en-US SAPI5: 59988 frames / 24000 Hz, PCM SHA256 `2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52`; незалежний FFmpeg контроль 39992 frames. Native Reader 32 checks (перелік у JSON), exact source cursor, native focus, stop/release, immutable source; Ukrainian preparation 48 checks, preview/apply/Undo and original bytes. Physical playback/keyboard, NVDA, SAPI4, language quality NOT_RUN/NOT_CLAIMED. Артефакт 15771290204 не завантажувався повторно. Власник RES-02 продовжує інтеграцію #1748, не дублювати patch.
+
+**FAIL — реальний EasyOCR glyph gate.** [Job 144573688913](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47195873762/job/144573688913), #1747, `61f22904ea75084540bc2ab8190d53fb080fb72c`: 480 CPU cropped-line executions (160 identical inputs x 3 settings), same model/runtime and input hashes confirmed by comparison, execution PASS, quality gate FAIL for all three; process exit=1 on assertion "No decoder passes the glyph gate." CER (%) from primary comparison:
+
+| Corpus | greedy | beam 5 | beam 15 |
+|---|---:|---:|---:|
+| Positive glyph | 6.78 | 9.53 | 9.53 |
+| Negative control | 6.47 | 10.31 | 10.31 |
+| Ukrainian | 10.20 | 11.35 | 11.28 |
+| Mixed | 11.85 | 20.06 | 20.06 |
+
+All three settings miss 6/96 lowercase ґ and add 6 false uppercase Ґ in positive subset; mixed misses 3/32 lowercase and adds 3 false uppercase. No promotion or automatic correction; full page OCR, held-out accuracy and rights remain OPEN. #1742 large publication qualification still in progress (run 47195271079), not PASS. RES-10 owns OCR and scale fixes.
+
+**Патч integrated CI:** missing existing registry atomic admission, voice inventory and unavailable-engine suites; add all three once on both OS; Windows also add SAPI isolated worker admission (native COM test double; filesystem fixture may skip on unsupported OS, therefore not added to Linux strict gate). All previous 257 selectors preserved; 230 Windows / 34 Linux = 264. #1748 updates the first module in its own separate candidate; here only current source selectors and matrix changed, not its production patch. New exact CI NOT_RUN at publication.
+
+Актуальні дельти до canonical 18-row matrix below, base receiver `8c878ca130be71d056d85f5e889864573ff071c1`:
+- 1/18: 86 new voice admission/preflight/KX47 cases on donor; not actual neural inference, timbre, or per-language qualification.
+- 2/16: historical actual English SAPI5, native Reader and Ukrainian preparation evidence as above; no physical key/playback/NVDA claim.
+- 3: 508 chapter metadata PASS on donor, not actual listening or DAISY native reader.
+- 10/11/12/13/15: mixed corpus source route PASS; actual EasyOCR quality FAIL; full 5000-file publication pending.
+- 4/5/6/7/8/9/14/17: no new product gate; retain existing independent evidence and known quality/security limitations.
+- UI/TTS/clone/pronunciation/OCR/ASR/translation/search dimensions remain separate. Only historical English SAPI5 TTS execution and actual failed OCR diagnostic added here; no expansion of verified catalog coverage.
+
+All 18 final product gates OPEN. No final application build/install. Next: exact composed source, qualified voice/translation/OCR/ASR routes, actual Windows/NVDA/listening/signing/rollback.
+
+
 
 ## 03.12.2026 — #1733 MERGED; актуальна матриця, голоси, DAISY та діагностика ASR
 
