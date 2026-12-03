@@ -310,3 +310,105 @@ def test_default_load_does_not_read_font_files_or_mutate_native_text(view):
     view.binding.on_colours(SimpleNamespace(Skip=lambda: None))
     assert (view.control.value, view.control.selection, encode_project(view.document)) == before
     assert view.control.font is None
+
+
+@pytest.mark.parametrize('scenario,expected_focus,expected_reports', [
+    ('normal', 1, 0), ('escape', 1, 0),
+    ('load-error', 1, 1), ('create-error', 1, 1), ('modal-error', 1, 1),
+    ('stale-before', 0, 1), ('stale-modal', 0, 1),
+    ('stale-modal-error', 0, 1), ('stale-dispose', 0, 1),
+    ('root-replaced', 0, 1), ('root-missing', 0, 1),
+    ('additional-peer-destroyed', 0, 1), ('native-focus-error', 0, 1),
+    ('closed', 0, 0), ('window-destroyed', 0, 0), ('text-destroyed', 0, 0),
+    ('already-active', 0, 0),
+])
+def test_appearance_modal_focus_current_owner(tmp_path, monkeypatch, scenario,
+                                             expected_focus, expected_reports):
+    root = tmp_path / 'Бібліотека'
+    root.mkdir()
+    info = root.stat()
+    reports, focus, lifecycle = [], [], []
+    state = SimpleNamespace(current=True)
+
+    class Peer:
+        live = True
+        def __bool__(self):
+            return self.live
+        def SetFocus(self):
+            if scenario == 'native-focus-error':
+                raise RuntimeError('Native text focus failed.')
+            focus.append('text')
+
+    window, text, additional = Peer(), Peer(), Peer()
+    owner = SimpleNamespace(closed=False, active_dialog=None, root=root,
+        window=window, text=text, controls=(text, additional),
+        alive=lambda: not owner.closed, report=reports.append,
+        _root_identity=(info.st_dev, info.st_ino))
+
+    def guard():
+        if not state.current:
+            raise ValueError('The library changed. Reopen its reader appearance settings.')
+    owner.guard = guard
+    owner.check = lambda: ui.ReaderAppearance.check(owner)
+
+    class Dialog:
+        def ShowModal(self):
+            lifecycle.append('show')
+            if scenario in ('stale-modal', 'stale-modal-error'):
+                state.current = False
+            if scenario in ('modal-error', 'stale-modal-error'):
+                raise RuntimeError('Synthetic modal failure.')
+            if scenario in ('root-replaced', 'root-missing'):
+                root.rename(tmp_path / 'previous')
+                if scenario == 'root-replaced':
+                    root.mkdir()
+            if scenario == 'additional-peer-destroyed':
+                additional.live = False
+            if scenario == 'closed':
+                owner.closed = True
+            if scenario == 'window-destroyed':
+                window.live = False
+            if scenario == 'text-destroyed':
+                text.live = False
+            return 0 if scenario == 'escape' else 1
+        def dispose(self):
+            lifecycle.append('dispose')
+            if scenario == 'stale-dispose':
+                state.current = False
+        def Destroy(self):
+            lifecycle.append('destroy')
+
+    def load(path):
+        assert path == root
+        if scenario == 'load-error':
+            raise OSError('Synthetic load failure.')
+        return object()
+    def create(binding, snapshot):
+        assert binding is owner
+        if scenario == 'create-error':
+            raise RuntimeError('Synthetic construction failure.')
+        return Dialog()
+    monkeypatch.setattr(ui, 'load_appearance', load)
+    monkeypatch.setattr(ui, 'create_appearance_dialog', create)
+    monkeypatch.setattr(ui, 'dialog_translator', lambda *_: lambda message: message)
+    if scenario == 'stale-before':
+        state.current = False
+    existing = object()
+    if scenario == 'already-active':
+        owner.active_dialog = existing
+
+    ui.ReaderAppearance.show(owner)
+
+    assert len(focus) == expected_focus
+    assert len(reports) == expected_reports
+    assert all(isinstance(report, str) and report for report in reports)
+    if scenario == 'already-active':
+        assert owner.active_dialog is existing and not lifecycle
+    else:
+        assert owner.active_dialog is None
+        if scenario in ('stale-before', 'load-error', 'create-error'):
+            assert not lifecycle
+        else:
+            assert lifecycle == ['show', 'dispose', 'destroy']
+    if scenario in ('stale-before', 'stale-modal', 'stale-dispose', 'root-replaced'):
+        assert 'library changed' in reports[0]
