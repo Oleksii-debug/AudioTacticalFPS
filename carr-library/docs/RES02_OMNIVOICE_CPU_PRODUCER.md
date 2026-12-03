@@ -271,11 +271,13 @@ A bounded observer now prints the original already-written PE metadata if that g
 All eight recovered textual members, the collector's emitted result and full primary log are retained under `evidence/res02-omnivoice-cpu-source-20261203/fourth-pe-refusal/`. Original full producer logs remain durably retained on the collector source `ad445211`. The next corrected native build/ABI/two-output comparison is **NOT_RUN** until its own actual job completes.
 
 
-## Unpublished System32 delay-edge candidate
+## Observed System32 delay declaration and bounded correction
 
 The exact b5b producer's original native step failed in `dependency_closure` while explicitly resolving `ext-ms-win-security-chambers-l1-1-0.dll`. The permanent primary diagnostic retained all 1,609 original stderr bytes (SHA256 `d9edbcd78231d88d75550fbfa431147ffbfd5a30a95840da66258bdfcd6f8be5`). The old graph did not record the parent or declaration kind of that edge. Its two portable39 jobs passed, while native ABI and the two-build comparison did not complete.
 
-A separate static System32 probe is required to observe the missing relationship before this semantic candidate can be published. Its fresh runner must remain separately attributed; it cannot reconstruct the earlier process. This candidate is source-reviewed only and currently **NOT_RUN**.
+The separate static probe `4fb4fc3a10bc73ec0641e828692fc0da34ae3a08` completed [run47137191985](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47137191985), including all seven inert contracts. Its actual Windows10.0.20348 runner observes this exact name in the **delay-import table** of `C:\\Windows\\System32\\sechost.dll`, 711,968 bytes, SHA256 `6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978`. The parent metadata and all three visited files were rechecked; source before/after stayed exact. The candidate DLL was not present or loaded. No explicit request for the failed target was made; loader-internal transitive attempts remain unobserved.
+
+This fresh-runner observation supports the bounded delay-declaration correction, but it does not reconstruct the earlier failed process or qualify a new producer. The source correction's39 methods, actual DLL load/ABI and two independent outputs are **NOT_RUN** until their own exact producer gate.
 
 Microsoft's [delay-load contract](https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls) resolves such a declaration when its function is called. The [API-set loader contract](https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation) permits optional contracts to be unavailable on a device. The candidate therefore keeps every eager dependency and every package-owned delay dependency required, while recording System32 delay declarations without explicitly loading them. It does not convert a failed required edge to a deferred one, nor make any claim about loader-internal transitive attempts.
 
