@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
+import struct
 import sys
 import tempfile
 import zipfile
@@ -125,8 +126,66 @@ def _extract(raw, stage, plan):
                 os.fsync(output.fileno())
 
 
+def check_native_dependencies(bundle_root):
+    """Reuse the installed core's admitted private or System32 prerequisite route.
+
+    The fixed bootstrap is read as bounded, inventory-pinned bytes before any
+    code is executed. Its existing System32-only loader remains the authority;
+    this setup never searches PATH or downloads/copies system Microsoft DLLs.
+    """
+    from carr_library import native_runtime
+
+    root = local_path(bundle_root)
+    runtime, outer_digest = native_runtime._bundle_admission(root)
+    if outer_digest is None:
+        raise ValueError('An admitted application bundle is required for voice dependencies.')
+    native_runtime._check_host(root)
+    if runtime is not None:
+        return {'method': 'existing-verified-private-runtime'}
+    if sys.platform != 'win32' or struct.calcsize('P') != 8:
+        raise ValueError('System32 voice prerequisites require the installed Windows x64 application.')
+    outer, captured_digest = native_runtime._read_snapshot(root / 'bundle-manifest.json')
+    if captured_digest != outer_digest:
+        raise ValueError('The application inventory changed before checking voice dependencies.')
+    name = 'install_windows.py'
+    path = root / name
+    expected = outer['files'].get(name)
+    if type(expected) is not str or len(expected) != 64:
+        raise ValueError('The installed application has no inventoried system prerequisite verifier.')
+    raw = native_runtime._read_bytes(path, 128 * 1024)
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError('The installed prerequisite verifier changed. Repair Resonance before adding voices.')
+    namespace = {'__name__': 'carr_ukrainian_voice_system_prerequisites', '__file__': str(path)}
+    previous_bytecode = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        exec(compile(raw, str(path), 'exec'), namespace)
+    finally:
+        sys.dont_write_bytecode = previous_bytecode
+    probe = namespace.get('_system_runtime_errors')
+    if not callable(probe) or type(namespace.get('_VC_REDIST_X64')) is not str:
+        raise ValueError('Install the current application package with its system prerequisite verifier.')
+    names = sorted(set(native_runtime.DLLS) | set(native_runtime.HOST_DLLS))
+    failures = probe(names)
+    if failures:
+        raise RuntimeError(
+            'Для голосів потрібен Microsoft Visual C++ v14 (x64). Недоступні системні бібліотеки: '
+            + ', '.join(failures) + '. Установіть або відновіть компонент: '
+            + namespace['_VC_REDIST_X64'] +
+            ' Потім повторіть SetupUkrainianVoices.cmd. Реєстрацію голосів не змінено.\n'
+            'Ukrainian voices require the system Microsoft Visual C++ v14 (x64) runtime. '
+            'Install or repair it using the Microsoft link above, then retry SetupUkrainianVoices.cmd.')
+    if (native_runtime._bundle_admission(root) != (None, outer_digest)
+            or hashlib.sha256(native_runtime._read_bytes(path, 128 * 1024)).hexdigest() != expected):
+        raise ValueError('The installed prerequisite authority changed during the voice check.')
+    native_runtime._check_host(root)
+    return {'method': 'existing-system32-runtime', 'dlls': names,
+            'bootstrap_sha256': expected, 'bundle_manifest_sha256': outer_digest,
+            'copied_system_dlls': False}
+
+
 def _copy_native_dependencies(bundle_root, stage):
-    """Reuse only the already admitted private Microsoft/Python runtime bytes.
+    """Use verified private DLL copies or the admitted standard System32 route.
 
     AddDllDirectory applies to the host process, not to an external piper.exe.
     Local copies beside piper.exe let the Windows child resolve its reviewed
@@ -137,7 +196,7 @@ def _copy_native_dependencies(bundle_root, stage):
     root = local_path(bundle_root)
     runtime, outer_digest = native_runtime._bundle_admission(root)
     if runtime is None:
-        raise ValueError('Prepare the existing local native runtime before installing Ukrainian voices.')
+        return check_native_dependencies(root)
     native_runtime._check_host(root)
     native_report, native_files = native_runtime._verify_native_runtime(runtime)
     outer, captured_digest = native_runtime._read_snapshot(root / 'bundle-manifest.json')
@@ -251,7 +310,8 @@ def prepare(cache, output, *, accept_local_terms=False, native_bundle=None):
         'manifest_sha256': expected, 'files': checked['files'], 'bytes': checked['bytes'],
         'source_lock_sha256': LOCK_SHA256, 'native_execution': 'NOT_RUN',
         'public_redistribution_cleared': False,
-        'private_native_dependencies': native is not None,
+        'private_native_dependencies': native is not None and native['method'] == 'existing-verified-private-runtime',
+        'system_native_dependencies': native is not None and native['method'] == 'existing-system32-runtime',
     }
 
 
