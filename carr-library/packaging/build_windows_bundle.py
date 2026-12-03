@@ -852,7 +852,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "Setup.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -878,6 +878,13 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             native_setup / "native-runtime" / name)
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
+        # Keep the official system-prerequisite route separate from local bundle augmentation.
+        prerequisites = staged / "tools" / "prerequisites"
+        prerequisites.mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_windows_prerequisites.py"),
+                        prerequisites / "setup_windows_prerequisites.py")
+        shutil.copyfile(regular(HERE.parent / "docs" / "WINDOWS_PREREQUISITES_SETUP.md"),
+                        staged / "WINDOWS_PREREQUISITES_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
