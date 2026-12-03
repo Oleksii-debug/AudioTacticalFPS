@@ -1,0 +1,188 @@
+name: RES-01 exact Dordiai public source contracts
+
+on:
+  push:
+    branches: [qualification/dordiai-source-cc117-20261203]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-public-dordiai-source-cc117
+  cancel-in-progress: false
+
+jobs:
+  source-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PRODUCT_COMMIT: cc117db34ba23d0a64855fee85eb59e9a42890c4
+      BASELINE_COMMIT: c454bdf46282911cbec92b048d3b95dc69b95b13
+      REGRESSION_COMMIT: 0cfe33b1e50233a0724e08688709927c0c70777c
+    steps:
+      - name: Check out the exact public workflow authority
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+
+      - name: Check out the exact proposed public source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: cc117db34ba23d0a64855fee85eb59e9a42890c4
+          path: candidate
+          persist-credentials: false
+
+      - name: Check out the unchanged production baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: c454bdf46282911cbec92b048d3b95dc69b95b13
+          path: baseline
+          persist-credentials: false
+
+      - name: Check out the original regression overlay without new production imports
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 0cfe33b1e50233a0724e08688709927c0c70777c
+          path: baseline-regressions
+          sparse-checkout: carr-library/tests/audio/test_dordiai_discovery.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Set up the source-contract interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+
+      - name: Install the declared application dependencies and pytest
+        run: python -m pip install ./candidate/carr-library pytest==9.0.2
+
+      - name: Bind source identities and unchanged baseline production
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          base = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          evidence = base / 'source-results'
+          evidence.mkdir()
+          report = dict(scope='SOURCE_CONTRACTS_ONLY', workflow_commit=os.environ['GITHUB_SHA'],
+                        workflow_repository=os.environ['GITHUB_REPOSITORY'],
+                        run_id=int(os.environ['GITHUB_RUN_ID']), run_attempt=int(os.environ['GITHUB_RUN_ATTEMPT']),
+                        native_dordiai_models='NOT_RUN', Windows_execution='NOT_RUN', sources={})
+          for folder, variable in [('qualification','GITHUB_SHA'), ('candidate','PRODUCT_COMMIT'), ('baseline','BASELINE_COMMIT'), ('baseline-regressions','REGRESSION_COMMIT')]:
+              root = base / folder
+              head = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+              assert head == os.environ[variable]
+              assert not subprocess.check_output(['git','-C',str(root),'status','--porcelain','--untracked-files=no'])
+              report['sources'][folder] = dict(commit=head,
+                  tree=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD^{tree}'],text=True).strip())
+          test = 'carr-library/tests/audio/test_dordiai_discovery.py'
+          data = (base/'baseline-regressions'/test).read_bytes()
+          (base/'baseline'/test).write_bytes(data)
+          report['baseline_test_overlay'] = dict(path=test,source_commit=os.environ['REGRESSION_COMMIT'],sha256=hashlib.sha256(data).hexdigest(),
+              scope='Only the new test file is overlaid; baseline production bytes remain unchanged.')
+          (evidence/'source-identity.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+          PY
+
+      - name: Require all ten new regressions to fail on unchanged production
+        working-directory: baseline/carr-library
+        run: |
+          set +e
+          PYTHONPATH="$PWD/src" python -B -m pytest tests/audio/test_dordiai_discovery.py -q -k 'selected_native_voice_never or locale_renderer_cannot or runtime_changed_by_worker' --junitxml="$GITHUB_WORKSPACE/source-results/baseline.xml" > "$GITHUB_WORKSPACE/source-results/baseline.log" 2>&1
+          baseline_exit=$?
+          set -e
+          printf '%s\n' "$baseline_exit" > "$GITHUB_WORKSPACE/source-results/baseline-exit-code.txt"
+          python - "$baseline_exit" "$GITHUB_WORKSPACE/source-results/baseline.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          assert sys.argv[1] == '1', 'Expected a behavioural baseline failure, not a setup/collection error.'
+          cases = list(ET.parse(sys.argv[2]).iter('testcase'))
+          assert len(cases) == 10
+          assert all(case.find('failure') is not None and case.find('error') is None
+                     and case.find('skipped') is None for case in cases)
+          print('Observed all ten intended baseline failures.')
+          PY
+
+      - name: Require the complete dordiai source and actual synthetic-child contracts
+        working-directory: candidate/carr-library
+        run: |
+          PYTHONPATH="$PWD/src" python -B -m pytest tests/audio/test_dordiai_discovery.py tests/audio/test_dordiai_process.py tests/audio/test_engines.py -k dordiai -q --junitxml="$GITHUB_WORKSPACE/source-results/candidate.xml" > "$GITHUB_WORKSPACE/source-results/candidate.log" 2>&1
+          python - "$GITHUB_WORKSPACE/source-results/candidate.xml" "$GITHUB_WORKSPACE/source-results/summary.json" <<'PY'
+          import json, pathlib, platform, sys, xml.etree.ElementTree as ET
+          cases = list(ET.parse(sys.argv[1]).iter('testcase'))
+          assert len(cases) >= 40
+          assert all(case.find('failure') is None and case.find('error') is None
+                     and case.find('skipped') is None for case in cases)
+          report = dict(status='PASS',scope='SOURCE_AND_ACTUAL_SYNTHETIC_CHILD_CONTRACTS',
+                        tests=len(cases),failures=0,errors=0,skipped=0,python=sys.version,
+                        platform=platform.platform(),actual_private_models='NOT_RUN',
+                        Windows_execution='NOT_RUN',
+                        cases=[dict(classname=c.attrib['classname'],name=c.attrib['name']) for c in cases])
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps({k:v for k,v in report.items() if k!='cases'}))
+          PY
+
+      - name: Retain exact bounded public-source evidence in the completed job log
+        if: always()
+        env:
+          PRIMARY_JOB_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'source-results'
+          names = {'source-identity.json','baseline-exit-code.txt','baseline.xml','baseline.log',
+                   'candidate.xml','candidate.log','summary.json'}
+          index = dict(schema=1,scope='SOURCE_CONTRACTS_ONLY',
+                       source_commit=os.environ['PRODUCT_COMMIT'],
+                       workflow_commit=os.environ['GITHUB_SHA'],
+                       workflow_repository=os.environ['GITHUB_REPOSITORY'],
+                       run_id=int(os.environ['GITHUB_RUN_ID']),
+                       run_attempt=int(os.environ['GITHUB_RUN_ATTEMPT']),
+                       primary_job_status=os.environ['PRIMARY_JOB_STATUS'],
+                       actual_private_models='NOT_RUN',Windows_execution='NOT_RUN',files={})
+          payloads = {}
+          if root.exists():
+              assert root.is_dir() and not root.is_symlink()
+              assert {p.name for p in root.iterdir()} <= names
+              for path in sorted(root.iterdir()):
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and not path.is_symlink() and before.st_nlink == 1
+                  assert before.st_size <= 1024*1024, 'Source evidence exceeds the bounded public-log budget.'
+                  with path.open('rb') as stream:
+                      opened = os.fstat(stream.fileno())
+                      assert (opened.st_ino,opened.st_dev,opened.st_size) == (before.st_ino,before.st_dev,before.st_size)
+                      raw = stream.read(1024*1024+1)
+                      after = os.fstat(stream.fileno())
+                  assert len(raw) == before.st_size and b'\0' not in raw
+                  assert (after.st_ino,after.st_dev,after.st_size,after.st_mtime_ns,after.st_ctime_ns) == (
+                      before.st_ino,before.st_dev,before.st_size,before.st_mtime_ns,before.st_ctime_ns)
+                  text = raw.decode('utf-8')
+                  index['files'][path.name] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+                  payloads[path.name] = text
+          # Only public tests and synthetic fixture output are present. The job
+          # log preserves every bounded source receipt even if artifact quota
+          # is unavailable; there is no private checkout, input or upload.
+          print('DORDIAI_SOURCE_INDEX ' + json.dumps(index,sort_keys=True))
+          for name, text in payloads.items():
+              print('BEGIN_DORDIAI_PUBLIC_SOURCE_FILE ' + name)
+              for offset in range(0,len(text),12000):
+                  print('DORDIAI_SOURCE_TEXT ' + json.dumps(dict(name=name,offset=offset,text=text[offset:offset+12000]),
+                                                          ensure_ascii=False,sort_keys=True))
+              print('END_DORDIAI_PUBLIC_SOURCE_FILE ' + name)
+          summary = pathlib.Path(os.environ['GITHUB_STEP_SUMMARY'])
+          with summary.open('a',encoding='utf-8') as stream:
+              stream.write('## Exact Dordiai source qualification\n\n')
+              stream.write('Source: ' + os.environ['PRODUCT_COMMIT'] + '\n\n')
+              stream.write('Job result before retention: ' + os.environ['PRIMARY_JOB_STATUS'] + '\n\n')
+              stream.write('Only public source contracts and compiled synthetic child processes are exercised. '
+                           'Private voices, Windows runtime, physical listening and NVDA: NOT_RUN.\n')
+          PY
