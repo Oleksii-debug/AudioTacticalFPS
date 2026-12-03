@@ -143,6 +143,12 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/audio/test_ffmpeg_resources.py tests/packaging/test_install_system_runtime.py tests/assistant/test_dialog_lifecycle.py tests/test_res06_studio_result_callback.py tests/assistant/test_res06_saved_job_review.py tests/audio/test_publication.py tests/audio/test_clip_consolidation.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res15-source-results/finalize-product-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current Unicode CLI, installed child origins and worker-entry contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/test_child_package_origin.py tests/assistant/test_res09_local_header_budget.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/e2e/test_research_search_cli.py tests/packaging/test_full_bundle_evidence.py tests/test_translation_cli.py tests/ui/test_transcription_dialog.py 2>&1 | Tee-Object res15-source-results/finalize-received-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Academic source and citation
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12

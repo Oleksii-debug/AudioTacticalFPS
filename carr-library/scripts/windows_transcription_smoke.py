@@ -63,6 +63,7 @@ def run_native(*, source=False):
             self.calls = 0
             self.stopped = Event()
             self.release = Event()
+            self.refresh_entered = Event()
             self.advance_run = Event()
             self.fail_run = Event()
             self.commands = []
@@ -73,6 +74,7 @@ def run_native(*, source=False):
         def jobs(self, *, cancelled):
             self.calls += 1
             if self.calls > 1:
+                self.refresh_entered.set()
                 while not self.release.wait(.01):
                     if cancelled():
                         self.stopped.set()
@@ -204,6 +206,23 @@ def run_native(*, source=False):
                     service.fail_run.set()
                     schedule()
                     return
+                if state['phase'] == 5:
+                    # Busy acknowledges submission, not entry into the service.
+                    # Closing a queued operation is valid, but cannot produce
+                    # the in-flight acknowledgement this native probe requires.
+                    if not service.refresh_entered.is_set():
+                        if not view.session.busy:
+                            raise AssertionError('Submitted refresh settled before worker entry.')
+                        schedule()
+                        return
+                    check('the public UI fixture operation entered the service before closing',
+                          view.session.busy and not service.stopped.is_set())
+                    press(view, 'close')
+                    check('close requests stop and keeps native controls alive until settlement',
+                          view.session.close_requested and not view.session.closed and view.dialog.IsModal())
+                    service.release.set()
+                    state['complete'] = True
+                    return
                 if view.session.busy:
                     schedule()
                     return
@@ -270,13 +289,11 @@ def run_native(*, source=False):
                     check('native request values preserve explicit English translation and Ukrainian source',
                           chosen['task'] == 'translate' and chosen['language'] == 'uk'
                           and chosen['translation_target'] == 'en' and chosen['parallel_files'] == 2)
+                    service.refresh_entered.clear()
                     press(view, 'refresh')
                     check('the public UI fixture operation is active before closing', view.session.busy)
-                    press(view, 'close')
-                    check('close requests stop and keeps native controls alive until settlement',
-                          view.session.close_requested and not view.session.closed and view.dialog.IsModal())
-                    service.release.set()
-                    state['complete'] = True
+                    state['phase'] = 5
+                    schedule()
                     return
             except Exception:
                 errors.append(traceback.format_exc())

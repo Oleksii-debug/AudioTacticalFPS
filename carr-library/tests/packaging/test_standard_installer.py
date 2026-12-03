@@ -1180,3 +1180,166 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     native.snapshot = lambda selected: dict(values=values, shortcuts=shortcuts)
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
+
+
+
+@pytest.mark.parametrize('outcome', ['nonzero', 'timeout', 'success'])
+def test_bootstrap_diagnostic_reaches_error_output_only_after_job_cleanup(
+        tmp_path, monkeypatch, capsys, outcome):
+    events, streams = [], []
+    url = 'https://aka.ms/vc14/vc_redist.x64.exe'
+    message = 'Потрібен Microsoft Visual C++ (x64).\n' + url + '\nInstall or repair, then retry.'
+    timeout_error = subprocess.TimeoutExpired(['original bootstrap command'], 1800)
+    original_tail = service._bootstrap_error_tail
+
+    class Child:
+        def wait(self, *, timeout):
+            events.append('wait')
+            if outcome == 'timeout':
+                raise timeout_error
+            return 9 if outcome == 'nonzero' else 0
+
+        def close(self):
+            events.append('quiescent')
+            return True
+
+    def start(command, **kwargs):
+        output = kwargs['stdout']
+        streams.append(output)
+        assert output is kwargs['stderr']
+        output.write(b'EARLY INSTALLER OUTPUT MUST STAY PRIVATE\n'
+                     + b'x' * (2 * service.BOOTSTRAP_ERROR_BYTES)
+                     + b'\n\xff' + message.encode('utf-8') + b'\x00\x1b')
+        output.flush()
+        return Child()
+
+    def tail(output):
+        assert events[-1] == 'quiescent'
+        events.append('diagnostic')
+        return original_tail(output)
+
+    from carr_library.audio.capture_types import AudioCleanupPending
+    monkeypatch.setattr(service, 'os', SimpleNamespace(name='nt', environ={}))
+    monkeypatch.setattr(service, '_process_api',
+                        lambda: SimpleNamespace(JobProcess=start, AudioCleanupPending=AudioCleanupPending))
+    monkeypatch.setattr(service, '_bootstrap_error_tail', tail)
+    if outcome == 'success':
+        service._bootstrap(tmp_path / 'program')
+        assert events == ['wait', 'quiescent']
+        assert capsys.readouterr().err == ''
+    else:
+        expected = subprocess.TimeoutExpired if outcome == 'timeout' else subprocess.CalledProcessError
+        with pytest.raises(expected) as caught:
+            service._bootstrap(tmp_path / 'program')
+        error = caught.value
+        if outcome == 'timeout':
+            assert error is timeout_error
+            assert error.cmd == ['original bootstrap command'] and error.timeout == 1800
+        else:
+            assert error.returncode == 9
+            assert error.cmd[-1] == str(tmp_path / 'program/install_windows.py')
+        assert events == ['wait', 'quiescent', 'diagnostic']
+        assert message in error.stderr and '\ufffd' in error.stderr
+        assert '\x00' not in error.stderr and '\x1b' not in error.stderr
+        assert len(error.stderr) <= service.BOOTSTRAP_ERROR_BYTES
+        service._report_failure(error)
+        visible = capsys.readouterr().err
+        assert visible.startswith('Resonance setup: ')
+        assert message in visible
+        assert visible.index(url) > visible.index('Offline installer details:')
+        assert 'EARLY INSTALLER OUTPUT MUST STAY PRIVATE' not in visible
+        assert len(visible) <= service.BOOTSTRAP_ERROR_BYTES + 2200
+    assert streams and all(stream.closed for stream in streams)
+
+
+@pytest.mark.parametrize('failure', ['read', 'print'])
+def test_diagnostic_failure_keeps_original_bootstrap_failure(
+        tmp_path, monkeypatch, capsys, failure):
+    events = []
+    actual = service.tempfile.TemporaryFile(mode='w+b')
+
+    class Capture:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            actual.close()
+
+        def __getattr__(self, name):
+            return getattr(actual, name)
+
+        def read(self, size):
+            assert events == ['quiescent']
+            assert size == service.BOOTSTRAP_ERROR_BYTES
+            if failure == 'read':
+                raise OSError('synthetic diagnostic read failure')
+            return actual.read(size)
+
+    class Child:
+        def wait(self, *, timeout):
+            return 23
+
+        def close(self):
+            events.append('quiescent')
+            return True
+
+    def start(command, **kwargs):
+        kwargs['stdout'].write('Установіть Microsoft Visual C++.\n'.encode('utf-8'))
+        kwargs['stdout'].flush()
+        return Child()
+
+    from carr_library.audio.capture_types import AudioCleanupPending
+    monkeypatch.setattr(service, 'os', SimpleNamespace(name='nt', environ={}))
+    monkeypatch.setattr(service, 'tempfile', SimpleNamespace(TemporaryFile=lambda **kwargs: Capture()))
+    monkeypatch.setattr(service, '_process_api',
+                        lambda: SimpleNamespace(JobProcess=start, AudioCleanupPending=AudioCleanupPending))
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        service._bootstrap(tmp_path / 'program')
+    error = caught.value
+    assert error.returncode == 23 and error.cmd[-1].endswith('install_windows.py')
+    assert events == ['quiescent'] and actual.closed
+    if failure == 'read':
+        assert error.stderr is None
+        service._report_failure(error)
+        visible = capsys.readouterr().err
+        assert 'exit status 23' in visible
+        assert 'synthetic diagnostic read failure' not in visible
+        assert 'Offline installer details:' not in visible
+    else:
+        assert 'Microsoft Visual C++' in error.stderr
+
+        class BrokenStderr:
+            def write(self, text):
+                raise OSError('synthetic diagnostic print failure')
+
+        monkeypatch.setattr(service, 'sys', SimpleNamespace(stderr=BrokenStderr()))
+        service._report_failure(error)
+        assert error.returncode == 23
+        assert capsys.readouterr().err == ''
+
+
+def test_generated_setup_passes_bounded_diagnostics_to_visible_failure_paths(tmp_path, payload):
+    build.prepare(payload[0], tmp_path / 'diagnostic-setup', manifest_sha256=payload[1])
+    source = (tmp_path / 'diagnostic-setup/ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    helper = source.split('function RunHelper(', 1)[1].split('function CacheNeeded', 1)[0]
+    assert helper.index("HelperOutput := '';") < helper.index('ExecAndLogOutput')
+    assert helper.index('HelperOutputTruncated := False;') < helper.index('ExecAndLogOutput')
+    assert 'ExitCode, @CaptureHelperOutput) and (ExitCode = 0)' in helper
+    assert "if HelperOutput <> '' then Log(HelperOutput);" in helper
+    callback = source.split('procedure CaptureHelperOutput(', 1)[1].split('function WithHelperDetails', 1)[0]
+    assert 'MaxHelperOutput = 8192;' in source
+    assert 'Copy(Tail, Length(Tail) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
+    assert 'Copy(HelperOutput, Length(HelperOutput) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
+    prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
+    for operation in ('preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
+        start = "if not RunHelper('" + operation + "', "
+        failure = prepare.split(start, 1)[1].split('end;', 1)[0]
+        assert 'Result := WithHelperDetails(Result);' in failure
+        assert failure.index('WithHelperDetails') < failure.index('Exit;')
+    uninstall = source.split('function InitializeUninstall', 1)[1]
+    assert "RaiseException(WithHelperDetails('The owned-file manifest" in uninstall
+    assert "RaiseException(WithHelperDetails('Program files changed" in uninstall
+    assert 'SuppressibleMsgBox(GetExceptionMessage, mbError, MB_OK, IDOK)' in uninstall
+    entrypoint = (ROOT / 'packaging/windows_installer/maintenance.py').read_text(encoding='utf-8')
+    final = entrypoint.split("if __name__ == '__main__':", 1)[1]
+    assert '_report_failure(error)' in final and 'raise SystemExit(1)' in final

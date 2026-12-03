@@ -406,6 +406,35 @@ def preflight(root, expected, setup_hash):
     return root
 
 
+BOOTSTRAP_ERROR_BYTES = 8192
+
+
+def _bootstrap_error_tail(output):
+    """Read a small diagnostic only after the owned process tree has stopped."""
+    try:
+        output.seek(0, 2)
+        size = output.tell()
+        output.seek(max(0, size - BOOTSTRAP_ERROR_BYTES))
+        detail = output.read(BOOTSTRAP_ERROR_BYTES).decode('utf-8', errors='replace')
+        # NUL/terminal controls must not truncate or manipulate a native dialog.
+        return ''.join(char for char in detail.replace('\r\n', '\n')
+                       if char in '\n\t' or (ord(char) >= 32 and ord(char) != 127)).strip()
+    except (OSError, ValueError):
+        # Diagnostic failure must never replace the original installation error.
+        return ''
+
+
+def _report_failure(error):
+    try:
+        print('Resonance setup: ' + str(error)[:2048], file=sys.stderr)
+        detail = getattr(error, 'stderr', None)
+        if isinstance(detail, str) and detail:
+            # Print the actionable cause last for the setup wrapper's bounded tail.
+            print('Offline installer details:\n' + detail[-BOOTSTRAP_ERROR_BYTES:], file=sys.stderr)
+    except (OSError, ValueError):
+        pass
+
+
 def _bootstrap(program):
     if os.name != 'nt':
         raise RuntimeError('Actual offline installation requires Windows; source tests use an explicit synthetic runner.')
@@ -426,13 +455,19 @@ def _bootstrap(program):
             _wait_for_cleanup(error.cleanup_owner)
             raise
         try:
-            result = child.wait(timeout=1800)
-            if result:
-                raise subprocess.CalledProcessError(result, command)
-        finally:
-            # This can wait through native cleanup failures. No rollback,
-            # rename or exclusive lease release is safe before it finishes.
-            _close_owned_process(child, process_api)
+            try:
+                result = child.wait(timeout=1800)
+                if result:
+                    raise subprocess.CalledProcessError(result, command)
+            finally:
+                # This can wait through native cleanup failures. No rollback,
+                # rename or exclusive lease release is safe before it finishes.
+                _close_owned_process(child, process_api)
+        except subprocess.SubprocessError as error:
+            detail = _bootstrap_error_tail(output)
+            if detail:
+                error.stderr = detail
+            raise
 
 
 def check(root, expected, setup_hash, *, owner=None):
@@ -773,5 +808,5 @@ if __name__ == '__main__':
     try:
         raise SystemExit(main())
     except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
-        print('Resonance setup: ' + str(error), file=sys.stderr)
+        _report_failure(error)
         raise SystemExit(1)
