@@ -41,7 +41,7 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(found['parent_image'], self.rows['kernelbase.dll'])
         self.assertEqual(found['parent_sha256'], self.rows['kernelbase.dll']['sha256'])
         self.assertEqual(found['parent_bytes'], self.rows['kernelbase.dll']['bytes'])
-        self.assertFalse(found['target_load_attempted'])
+        self.assertFalse(found['explicit_target_load_attempted'])
         self.assertFalse(value['candidate_load_attempted'])
         self.assertTrue(value['traversal_stopped_at_first_matching_parent'])
         self.assertFalse(value['complete_product_dependency_admission'])
@@ -53,7 +53,7 @@ class GraphTests(unittest.TestCase):
         value = self.graph()
         self.assertEqual(value['matches'][0]['kind'], 'eager')
         self.assertEqual(len(self.resolve.call_args_list), 1)
-        self.assertFalse(value['target_load_attempted'])
+        self.assertFalse(value['explicit_target_load_attempted'])
 
     def test_other_unavailable_resolution_remains_explicit_and_not_admission(self):
         self.rows['kernel32.dll']['imports'] = ['missing.dll', 'kernelbase.dll']
@@ -86,6 +86,13 @@ class GraphTests(unittest.TestCase):
         with patch.object(probe, 'MAX_EDGES', 0):
             with self.assertRaisesRegex(ValueError, 'edge inventory'):
                 self.graph()
+        for field in ('imports', 'delayed_imports'):
+            self.rows['kernel32.dll']['imports'] = []
+            self.rows['kernel32.dll']['delayed_imports'] = []
+            self.rows['kernel32.dll'][field] = [probe.TARGET]
+            with self.subTest(target_table=field), patch.object(probe, 'MAX_EDGES', 0):
+                with self.assertRaisesRegex(ValueError, 'edge inventory'):
+                    self.graph()
         first = KeyboardInterrupt('stop original observation')
         with self.assertRaises(KeyboardInterrupt) as raised:
             probe.observe_graph(['kernel32.dll'], resolve_system=self.resolve,

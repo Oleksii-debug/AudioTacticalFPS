@@ -688,7 +688,7 @@
     "candidate_build": "NOT_RUN",
     "model_inference": "NOT_RUN",
     "product_import_install": "NOT_RUN",
-    "system_resolution": "Only normal fixed System32 import basenames, with actual System32 host-path admission; exact failed target is never loaded."
+    "system_resolution": "Only normal fixed System32 import basenames, with actual System32 host-path admission; exact failed target is never explicitly passed to the loader. Loader-internal transitive attempts are not observed."
   },
   "original": {
     "seed_run": 47125857571,
@@ -698,5 +698,10 @@
     "target": "ext-ms-win-security-chambers-l1-1-0.dll",
     "original_parent_and_kind": "NOT_RECORDED"
   },
-  "interpretation": "Fresh runner observation stops at the first parent declaring the target, records eager-versus-delay tables with actual parent hash, and rechecks every visited file. It is not reconstruction of the old process and grants no runtime qualification."
+  "interpretation": "Fresh runner observation stops at the first parent declaring the target, records eager-versus-delay tables with actual parent hash, and rechecks every visited file. It is not reconstruction of the old process and grants no runtime qualification.",
+  "peer_correction": {
+    "target_field": "explicit_target_load_attempted",
+    "internal_loader_attempts": "NOT_OBSERVED",
+    "target_edge_bound": "same MAX_EDGES before append; existing seven-method gate adds eager/delay zero-cap cases"
+  }
 }

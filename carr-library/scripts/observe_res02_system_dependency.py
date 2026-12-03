@@ -90,7 +90,9 @@ def observe_graph(imports, *, resolve_system, inspector=inspect_file, check=lamb
         check()
         name = import_name(name)
         if name == TARGET:
-            # In particular, there is no LoadLibrary attempt for the failed name.
+            require(len(edges) < MAX_EDGES, 'The bounded System32 edge inventory is full.')
+            # No explicit LoadLibrary call for this name. Normal System32
+            # loads may perform internal transitive resolution; it is unobserved.
             edges.append({'source': source, 'name': name, 'kind': kind,
                           'status': 'TARGET_DECLARED_NOT_LOADED'})
             return None
@@ -129,7 +131,7 @@ def observe_graph(imports, *, resolve_system, inspector=inspect_file, check=lamb
             for kind in kinds:
                 matches.append({'parent': str(path), 'kind': kind, 'name': TARGET,
                                 'parent_bytes': image['bytes'], 'parent_sha256': image['sha256'],
-                                'parent_image': image, 'target_load_attempted': False})
+                                'parent_image': image, 'explicit_target_load_attempted': False})
                 resolve(TARGET, str(path), kind)
             # This is an edge observation, not a complete dependency audit.
             # Stop once the exact parent tables answer the bounded question.
@@ -150,7 +152,7 @@ def observe_graph(imports, *, resolve_system, inspector=inspect_file, check=lamb
                 'An observed System32 parent changed before the report.')
     check()
     return {'files': list(files.values()), 'edges': edges, 'matches': matches,
-            'resolution_attempts': attempts, 'target_load_attempted': False,
+            'resolution_attempts': attempts, 'explicit_target_load_attempted': False,
             'candidate_load_attempted': False,
             'complete_product_dependency_admission': False,
             'traversal_stopped_at_first_matching_parent': bool(matches)}
@@ -249,7 +251,8 @@ def main(argv=None):
                    'system_directory': str(system), 'observed_utc': datetime.now(timezone.utc).isoformat()},
         'graph': graph, 'system_dll_resolution_invoked': True,
         'candidate_dll_loaded': False, 'candidate_built': False,
-        'original_failed_edge_reconstructed': False, 'product_abi_qualification': 'NOT_GRANTED',
+        'original_failed_edge_reconstructed': False, 'native_loader_transitive_attempts': 'NOT_OBSERVED',
+        'product_abi_qualification': 'NOT_GRANTED',
         'error': None if first is None else error_record(first)}
     raw = (json.dumps(value, ensure_ascii=True, sort_keys=True) + '\n').encode('utf-8')
     require(len(raw) <= MAX_REPORT, 'The static OS observation exceeds its retained report bound.')
