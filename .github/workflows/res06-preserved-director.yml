@@ -1,0 +1,26 @@
+name: Read preserved successful Windows Qwen evidence
+on:
+  push:
+    branches: [diagnostics/res06-preserved-director-20261203-0f16]
+    paths: ['carr-library/scripts/read_preserved_qwen_evidence.py', '.github/workflows/res06-preserved-director.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original-evidence:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Compile the read-only artifact verifier
+        run: python -I -B -X utf8 -m py_compile carr-library/scripts/read_preserved_qwen_evidence.py
+      - name: Read the exact original Qwen, native UI and source receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 carr-library/scripts/read_preserved_qwen_evidence.py
