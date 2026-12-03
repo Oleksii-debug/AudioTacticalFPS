@@ -1,7 +1,7 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs and a narrow uppercase underscore/number identifier form.
+runs and narrow uppercase underscore/number or short code/number identifiers.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -10,10 +10,11 @@ MAX_BACKTICK_RUNS = 20_000
 # Match Python str.splitlines(), including Unicode line and paragraph separators.
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
-# Reuse the narrow identifier contract from PR #934; do not capture
-# general hyphenated words, paths or filenames.
+# Retain #934's underscore form. The actual MADLAD run 47003707014
+# corrupted QX-17; protect short uppercase code/number labels as well.
+# Do not capture general hyphenated words, paths or filenames.
 _IDENTIFIER = re.compile(
-    r"(?<![^\s(\[{\"'«“‘])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+"
+    r"(?<![^\s(\[{\"'«“‘])(?:[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+|[A-Z]{2,6}-[0-9]{2,12})"
     r"(?=$|[\s)\]}\"'»”’!,;?]|\.(?!\w)|:(?!/))"
 )
 

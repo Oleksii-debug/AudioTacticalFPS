@@ -16,6 +16,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -24,6 +25,7 @@ from ..providers import (
     BudgetLedger, GoogleTranslationRequest, JobApproval, ProfileStore, ProviderError,
     ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT,
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
+    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
 from ..research.export_file import ExportDestination, _destination, _filename, write_export
@@ -32,14 +34,15 @@ ENDPOINT = GOOGLE_TRANSLATION_ENDPOINT
 
 
 def _local_structure(profile, value, structure):
-    if isinstance(profile, ProviderProfile) and profile.provider == LOCAL_TRANSLATION_PROVIDER and structure is None:
+    if isinstance(profile, ProviderProfile) and profile.provider in LOCAL_TRANSLATION_PROVIDERS and structure is None:
         from .translation_structure import capture_text
         return capture_text(value)
     return structure
 
 
 def _cache_schema(profile):
-    return (LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+    return (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+            LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
 
@@ -47,11 +50,11 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
         raise ValueError('Choose an installed translation adapter and explicit connection profile.')
-    local = profile.provider == LOCAL_TRANSLATION_PROVIDER
+    local = profile.provider in LOCAL_TRANSLATION_PROVIDERS
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
-    parts, mask = parts_and_mask(value, structure)
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
     hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
@@ -170,7 +173,7 @@ class TranslationService:
     def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
-        parts, mask = parts_and_mask(value, structure)
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
         first = next(part for part, remote in zip(parts, mask) if remote)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         translation_request(profile, first, source, target, glossary=glossary)
@@ -181,7 +184,7 @@ class TranslationService:
             raise ValueError('Explicitly fetch the supported language list before translating.')
         if target not in targets or (source != 'auto' and source not in sources):
             raise ValueError('This source/target pair is not declared supported by this account\'s NMT model.')
-        local = profile.provider == LOCAL_TRANSLATION_PROVIDER
+        local = profile.provider in LOCAL_TRANSLATION_PROVIDERS
         if local:
             from .translation_local import require_pair
             require_pair(list(rows), source, target)
@@ -220,9 +223,10 @@ class TranslationService:
         preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure)
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
-        parts, mask = parts_and_mask(value, structure)
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
         stamp = now()
-        schema = (LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+        schema = (QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+                  LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
                   ADVANCED_SCHEMA if profile.provider == 'google-translation-v3' else SCHEMA)
         job = {'schema': schema, 'id': approval.job_id, 'library_root': str(self.root),
@@ -232,7 +236,7 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA):
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -331,7 +335,7 @@ class TranslationService:
                 'completed': len(job['receipts']), 'total': len(job_parts(job)[0]),
                 'source': job['source_language'], 'target': job['target_language'],
                 'billed_cost': ('zero remote reservation; runtime operating costs not measured'
-                                if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS else
                                 'unknown; local amounts are reservations only')}
 
     def resume(self, identity, *, cancelled=lambda: False, progress=lambda *args: None,
@@ -359,7 +363,7 @@ class TranslationService:
                         or row['request_hash'] != expected.fingerprint(profile)
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
-            if profile.provider == LOCAL_TRANSLATION_PROVIDER:
+            if profile.provider in LOCAL_TRANSLATION_PROVIDERS:
                 try:
                     rows = self._local_catalog(job, profile)
                     self._check_local_receipt_directions(job, rows)
@@ -392,7 +396,7 @@ class TranslationService:
                         self._verify_structure_sources(job.get('structure'), cancelled=cancelled)
                         profile = self._binding(job)
                         local_pairs = None
-                        if profile.provider == LOCAL_TRANSLATION_PROVIDER:
+                        if profile.provider in LOCAL_TRANSLATION_PROVIDERS:
                             from .translation_local import require_pair
                             local_pairs = self._local_catalog(job, profile)
                         request = translation_request(profile, chunk, job['source_language'],
@@ -466,7 +470,7 @@ class TranslationService:
             raise ValueError('The original provider ledger is unavailable; saved receipts remain inspectable offline.')
         return {'job': self._summary(job), 'operations': self.gateway.ledger.report(job['id']),
                 'qualification': ('zero remote reservation; local runtime operating costs not measured'
-                                  if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                  if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS else
                                   'local reservations and response hashes, not independently verified provider bills')}
 
     def export(self, identity, output, *, cancelled=lambda: False):
@@ -491,7 +495,8 @@ class TranslationService:
             payloads = {'translation.narration.json': canonical(draft.to_dict()) + '\n',
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
-                payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled))
+                payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
+                    splitter=profile_splitter(job['profile']['provider'])))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():
@@ -511,10 +516,12 @@ class TranslationService:
             if job.get('structure') is not None:
                 report.update(schema='carr-translation-export/3', structure_sha256=structure_hash(job['structure']),
                     documents=len(job['structure']['documents']), structure_profile='exact-sections-and-heading-levels')
-            if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER:
+            if job['profile']['provider'] in LOCAL_TRANSLATION_PROVIDERS:
                 report.update(schema='carr-translation-export/4',
                     local_runtime_identity='not attested by the local API',
-                    local_protocol='LibreTranslate selected loopback origin; credentials forbidden',
+                    local_protocol=('Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
+                        if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
+                        'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
             # A provenance manifest is the final complete-export marker.
             payloads['translation-provenance.json'] = canonical(report) + '\n'

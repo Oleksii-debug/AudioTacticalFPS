@@ -217,6 +217,7 @@ def test_native_fields_have_preceding_visible_labels_and_explicit_names(tmp_path
             assert control.name == expected
         assert not window.buttons["stop"].enabled
         assert not window.buttons["assistant"].enabled
+        assert not window.buttons["translation"].enabled
         assert window.buttons["prepare"].enabled
         frame.run_job.assert_not_called()
         assert ui.show_local_planner(frame) is window
@@ -320,4 +321,121 @@ def test_selected_result_remains_visible_when_the_optional_refresh_observer_fail
         assert "/qualified/planner" in window.status.value
         assert "Progress reporting is unavailable." in window.status.value
     finally:
+        window.close()
+
+
+@pytest.mark.parametrize("language", ["en", "uk"])
+def test_translation_handoff_waits_for_frame_settlement_and_keeps_existing_owner(
+        tmp_path, monkeypatch, language):
+    from carr_library.ui import translation_dialog
+    native = _native_window(tmp_path, monkeypatch, language)
+    window, frame, jobs = native.window, native.frame, Jobs()
+    controller = object()
+    owner = SimpleNamespace(process=controller)
+    owner.running = lambda: owner.process is not None
+    owner.translation_profile = Mock(return_value=SimpleNamespace(id="owned-translation"))
+    owner.stop = Mock(side_effect=lambda **kwargs: setattr(owner, "process", None))
+    window.session.owner = owner
+    def submit(title, operation, done, failed):
+        frame.working = True
+        def complete(result):
+            frame.working = False
+            done(result)
+        def failure(error):
+            frame.working = False
+            failed(error)
+        return jobs.submit(title, operation, complete, failure)
+    frame.run_job.side_effect = submit
+    opened = []
+    def modal(selected_frame, *, initial_profile_id):
+        assert selected_frame is frame and not frame.working and not window.session.busy
+        assert window.session.owner is owner and owner.process is controller
+        opened.append(initial_profile_id)
+        # Returning from this unrelated modal has no planner stop authority.
+    monkeypatch.setattr(translation_dialog, "show_translation", modal)
+    try:
+        window.controls()
+        assert window.buttons["translation"].enabled
+        expected = ui.UK["Translate with this model..."] if language == "uk" else "Translate with this model..."
+        assert window.buttons["translation"].name == expected
+        window.translation()
+        assert frame.working and window.session.busy and not opened
+        owner.translation_profile.assert_not_called()
+        result = jobs.operations[0]()
+        assert result == {"status": "VERIFIED", "outcome": "PROFILE_READY",
+                          "profile_id": "owned-translation"}
+        jobs.futures[0].set_result(result)
+        jobs.pump()
+        assert opened == ["owned-translation"] and not window.session.busy and not frame.working
+        owner.translation_profile.assert_called_once()
+        owner.stop.assert_not_called()
+        assert window.session.owner is owner and owner.process is controller
+        assert not (tmp_path / "api-operations.sqlite").exists()
+        window.stop()
+        jobs.futures[1].set_result(jobs.operations[1]())
+        jobs.pump()
+        owner.stop.assert_called_once_with(force=False)
+        assert window.session.owner is None
+    finally:
+        window.session.owner = None
+        window.session.active = None
+        window.close()
+
+
+@pytest.mark.parametrize("blocked", ["another-job", "closing", "not-running", "no-owner"])
+def test_translation_action_cannot_bypass_the_current_owner_or_frame_guard(tmp_path, monkeypatch, blocked):
+    native = _native_window(tmp_path, monkeypatch, "en")
+    window, frame = native.window, native.frame
+    owner = SimpleNamespace(process=object(), running=lambda: blocked != "not-running",
+                            translation_profile=Mock())
+    if blocked != "no-owner":
+        window.session.owner = owner
+    frame.working = blocked == "another-job"
+    window.session.closing = blocked == "closing"
+    try:
+        window.controls()
+        assert not window.buttons["translation"].enabled
+        window.translation()
+        frame.run_job.assert_not_called()
+        owner.translation_profile.assert_not_called()
+    finally:
+        frame.working = False
+        window.session.closing = False
+        window.session.owner = None
+        window.close()
+
+
+def test_cancelled_translation_handoff_does_not_close_or_stop_the_existing_owner(tmp_path, monkeypatch):
+    from carr_library.ui import translation_dialog
+    native = _native_window(tmp_path, monkeypatch, "en")
+    window, frame, jobs = native.window, native.frame, Jobs()
+    owner = SimpleNamespace(process=object(), running=lambda: True, stop=Mock(),
+        translation_profile=Mock(side_effect=InterruptedError("cancelled handoff")))
+    window.session.owner = owner
+    def submit(title, operation, done, failed):
+        frame.working = True
+        def complete(result):
+            frame.working = False
+            done(result)
+        def failure(error):
+            frame.working = False
+            failed(error)
+        return jobs.submit(title, operation, complete, failure)
+    frame.run_job.side_effect = submit
+    opened = Mock()
+    monkeypatch.setattr(translation_dialog, "show_translation", opened)
+    try:
+        window.translation()
+        with pytest.raises(InterruptedError) as error:
+            jobs.operations[0]()
+        jobs.futures[0].set_exception(error.value)
+        jobs.pump()
+        assert not window.session.busy and not frame.working
+        assert not window.session.closing and window.session.owner is owner
+        assert owner.process is not None
+        owner.stop.assert_not_called()
+        opened.assert_not_called()
+    finally:
+        window.session.owner = None
+        window.session.active = None
         window.close()
