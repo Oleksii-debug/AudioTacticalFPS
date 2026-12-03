@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - resonance/res15-res11-res13-909-6a400ab
+      - resonance/res15-957-939-vault-ebae42e
 
 permissions:
   contents: read
@@ -105,6 +106,13 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py tests/reader/test_res02_inline_code_spans.py 2>&1 | Tee-Object res15-source-results/reader.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current vault admission and native Windows credential round trip
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/security/test_windows_vault.py --junitxml=res15-source-results/vault.xml 2>&1 | Tee-Object res15-source-results/vault.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pytest --noconftest -q tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-source-results/inventory.xml 2>&1 | Tee-Object res15-source-results/inventory.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -151,6 +159,10 @@ jobs:
         run: |
           set -o pipefail
           python -B scripts/ci_check.py tests/ingest/test_retained_assets_recovery.py tests/ingest/test_retained_assets_posix_permissions.py 2>&1 | tee res15-linux-results/retention.txt
+      - name: Current vault admission and inventory
+        run: |
+          set -o pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-linux-results/vault-inventory.xml 2>&1 | tee res15-linux-results/vault-inventory.txt
       - name: Preserve POSIX evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

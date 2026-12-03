@@ -1,8 +1,84 @@
 # RES-15 — єдина матриця приймання 18 напрямів
+Дата звірення: 2026-12-02.
+Робочий frozen HEAD: `ebae42e8af6c9396f32e48bf8732b662bfe62b8e`.
+Інтеграційні вхідні ревізії: #957 `50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91`; #939 `a6b9328966ca925d2840ffad3b0dcf5b567a185e`.
+Статус: **композиція джерел; новий exact-head CI NOT_RUN при підготовці; фінальні 18/18 напрямів OPEN.** Докази нижче залишаються прив'язаними до власних SHA.
+
+## 2026-12-02 — об'єднання #957, #939 та прийнятого #959
+
+- Concurrent head advance b4c75a1→50031cc reconciled: 18 changed paths, including new acceptance receipts, shared literal-index implementation and tests. Preserve every newer receiver path except the explicitly composed workflow; no stale overwrite. New candidate uses 50031cc as the frozen receiver. The 2244/542/46 receipt at d023ac4 was independently read from logged-qualification-result.json; not inherited by 50031cc.
+
+- #940 вже merged: `dffcd1afb21257466071ac42631ad54038417b82`; #959 merged у frozen HEAD. [#940 Windows run 46794508506](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46794508506) success: donor scope 1773 source PASS / 286 native wx checks, exact source 76eb8c7fd2f483347a336024bc3057f0af2e48f6; ручний NVDA не підтверджено. #99 merged у carr-library; #152/#173/#199–202 відкриті.
+- #939 exact source `a6b9328966ca925d2840ffad3b0dcf5b567a185e`: [run 46796068730](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46796068730), Windows job 143170360250: 28/28 full suites, 852 PASS, 0 FAIL/SKIP, all pytest exit 0. Academic 139, Translation/UI 211, Production/restore 144 (including neutral timing 67), Reader 358 (including inline code 15). Linux job 143170359837: 51+3 PASS, no fail/skip. Artifact IDs 15564164500 and 15564720171. 51 repeated cross-OS cases are not distinct cases. Rechecked actual job logs this run.
+- #957 [run 46799049061](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46799049061), job 143180456729 success: exact tested source d023ac447c58496088404b4a4f791eadbdd774e4 / tree 3ae78bca9771e7f8ce4a1909720a2526a9f73143; 41 suites / 2244 PASS, no fail/skip, 542 native wx checks, 46 native backup checks per donor receipt. No inheritance onto its later head or this composition. Native checks use synthetic local inputs; installed/NVDA NOT_RUN.
+- #959 [run 46801818195](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46801818195) exact tested source 357de82e20ba129a1c9a6beb99d9f552eb5d04cc: Linux job 143189887687 / Windows job 143189887465 each 31 vault + 4 inventory cases PASS (8 subtests); Windows additional 1 native Credential Manager roundtrip PASS. Same 35 cross-OS cases not summed. Source evidence, not signed delivery.
+- Initial #957 b4c75a1 full recursive nontruncated Git trees (path/type/mode/blob) compared: common dffcd1a 1737 leaves; frozen base 1739; #957 2486. Fresh-only 3 paths, same 2 (both SBOM graphs), 1 collision providers.py. #939 predecessor f38ad58 2275 and head 2278 leaves; receiver #957 vs that predecessor contains 6 donor-only paths, 1 identical test and 4 collisions. Receiver already contains exact neutral_timing_effect and its processing/completion key behavior; do not overwrite stronger resample/cancellation logic.
+- Vault collision: copy only exact _target/put/get method interval from fresh base, after equality of #957 interval with dffcd1a preimage. Preserve receiver's other provider/translation behavior. Test fixture: retain #957 real exceptional-path lease failure test; add donor #939 caught-denial/unchanged-output scenario as separate test. Reader fixture adds missing GetLastPosition without replacing other controls. The initial #939 inline-code and POSIX-only changes are present in the newer #957; preserve its stronger bounded/cancellable backtick index and expanded tests, plus all newer provider transport, playback, backup and evidence paths. Both SBOM blobs from #957 already equal frozen base. All exact runtime regressions on newly composed tree require new observation.
+- CI: reuse #939 branch-scoped source-only workflow, add exact vault admission/inventory and native Windows credential roundtrip with current source. #957 native 41-suite contract must be repeated separately on the new exact commit; no product build/installation.
+- Integrated academic path: donor native retained source search/context/copy PASS at d023ac4, source e2e at a6b9328 PASS; full current import→library→search→quote NOT_RUN. Integrated production path: a6b9328 32 production, 6 CLI, 9 integrity, 28 project backup, 2 audio backup, 67 neutral timing PASS; actual authorized neural profile→takes→scene→export→restore on new head NOT_RUN. Historical authorized/synthetic OmniVoice run remains bound to its own SHA. MP3 gapless full qualification, physical devices, keyboard, actual NVDA, language quality, rights, signed update and rollback remain OPEN.
+
+### Поточні ділянки доказів (18/18 фінальні OPEN)
+Усі рядки мають спільний frozen base `ebae42e8af6c9396f32e48bf8732b662bfe62b8e`; наведені докази є історичними exact-source observations, не результатом нового кандидата. Розгорнута матриця з модулями й критеріями нижче збережена.
+
+| № | Напрям / звичайний вхід | Доказ за власним SHA | Незакритий критерій |
+|---|---|---|---|
+| 1 | Voice profiles / Studio voice selector | #940 188 source + 86 native voice UI (підмножини donor counts) | Authorized multilingual inference, reference transfer, listening |
+| 2 | Reading desk / TTS | #939 reader 358 incl. 15 code spans + 2 Flite | Actual SAPI/Piper and NVDA, pronunciation |
+| 3 | Studio / narration batches | #939 production/CLI, synthetic PCM | Actual profile→takes→long scene→export→restore |
+| 4 | Studio / mixer | #939 neutral timing 67, native FFmpeg | All effects/devices, measured mix, listening |
+| 5 | Local music generation / Studio | Existing historical source contracts, no new music execution | Real ACE-Step/MusicGen, lawful assets, long quality |
+| 6 | Local audio director / assistant | Existing typed plan contracts, no new LLM run | Actual local model, approval and full execution |
+| 7 | Transcription dialog | #957 source dialog suite, no new inference | Whisper mixed-language, speakers and timestamps |
+| 8 | Player / converter | #939 source FFmpeg production tests only | Exact gapless/seek across formats, real device |
+| 9 | Translation dialog | #939 source UI/projection 211 (mixed group) | Local model translation, actual quality |
+| 10 | Import/OCR | #940 actual pinned Tesseract / source suite | Mixed sources, varied OCR quality and current integration |
+| 11 | Libraries / import center | #957 native local retained library; #939 source | Full user corpus and current restore |
+| 12 | Search / SearchPanel and Desktop | #957 native source context / literal search | Current held-out semantic quality |
+| 13 | Academic evidence / context / citation | #957 native copy; #939 academic 139 | Full integrated route, live Word/Zotero |
+| 14 | Provider profiles / credential settings | #959 31 vault, 1 actual Windows roundtrip | Current integrated vault/egress/consent/budget |
+| 15 | Save All / backup restore | #957 native 46; #939 Linux54 | Full crash/ENOSPC/media/job graph |
+| 16 | Menus and keyboard commands | #957 542 native wx, no physical NVDA | All menu paths, keyboard, actual NVDA |
+| 17 | Trust/updates / delivery | #959 4 inventory + 8 subtests | Rights, exact signed installer/update/rollback |
+| 18 | Language qualification matrix | Historical declarations and scoped tests | Each language/engine/capability independently qualified |
+
+### Мовні поля
+| Capability | Declared | Executed evidence (historical) | Current full gate |
+|---|---|---|---|
+| Interface | uk/en release | #940/#957 native wx EN/UK | OPEN physical keyboard/NVDA |
+| TTS | Installed voice languages | #939 Flite source cases | NOT_RUN full language qualification |
+| Cloning | Installed local engine declared targets; one authorized profile | Earlier synthetic OmniVoice UA/EN scene (own SHA) | NOT_RUN new acoustic and listening |
+| Pronunciation | Language-specific rules/dictionaries | #939 inline-code 15, source not listening | NOT_RUN spoken quality |
+| OCR | Pinned installed traineddata | #940 real Tesseract source | NOT_RUN full per-language quality |
+| ASR | Selected Whisper model | #957 dialog source only | NOT_RUN inference/DER |
+| Translation | Installed engine and provider declared pairs | #939 source UI | NOT_RUN real model quality |
+| Search | Literal independent of locale; installed semantic model declarations | #957 native literal, #898 historical MiniLM | NOT_RUN full current relevance |
+135 canonical catalog identities are a qualification target, not a restriction on local engine language coverage.
+
+### Історичний заголовок #939 (до цієї композиції)
 Дата звірення: 2026-12-02 local.
 Робочий HEAD: `6a400ab3c7742ca0dba66327ba36ed8be16e1172`.
 Інтеграційний кандидат source+test: `eeec2ba01e1b672c674fd07c0e1a72650055cb31`, Git tree `08375e735e6a5ded3c537ff1801085e7b29d525b`.
 Статус: **структурна композиція PASS; ізольована регресія 16 PASS; фінальні 18/18 напрямів OPEN.** Кожен історичний доказ нижче належить лише своєму SHA.
+
+
+
+## 2026-12-02 — виправлена інтеграційна перевірка та вузька композиція #912/#937
+
+- **PASS on exact predecessor `7a09d116551a2a1dfe52b2d3ce0d12117d3cd0c4`**, tree `2b2a35b023a4fe34c35ca6707b2d8d4691d74b89`: [run 46795276183](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46795276183), Windows job 143167734035, 26/26 files, 770 PASS / 0 FAIL / 0 SKIP; Academic 139, Translation/UI 211, Production/restore 77, Reader 343. Linux job 143167734343, 2/2 files, 51 portable retained-source cases + 3 POSIX permission cases, all PASS; 54 executions, no failure or skip. The 51 cross-OS executions are not distinct cases. All strict runner invocations returned 0. Real pinned FFmpeg and Flite within source tests; no installed GUI, physical keyboard, actual NVDA or full release qualification.
+- #937 donor `631bca631f14a858f7677f7766ea437a43beca22` exact Windows source [run 46794376621](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46794376621), job 143164685614: `python scripts/ci_check.py tests/audio/test_res04_neutral_timing.py` 67 PASS, no fail/skip, exit 0. Donor evidence, not merged-revision evidence.
+- Compose only #937 neutral tempo/pitch effects and role-dependent completion/processing keys, preserving this candidate's loudness, denoise and short-voice resampling cache identities. Copy exact donor regression blob `2786b4a0b2b70cf244fa6a693a84d9f34503f985`. #912 applies only the equal-delimiter regex hunk to candidate preimage `b20089694c61d64ba990d0cdfd42dead12c7f712`, yielding `b07e23c86d3e1355bcb6481a7b23a2fdb6139d43`; donor whole-file substitution rejected by compare (3 insertions, 30 deletions), preserving unrelated candidate normalization fixes. Exact regression blob `9902441a3df236c6b5d1d5a6d8f6d7c0a57e40c5`. No wholesale branch merge; both donor tests added to required source CI.
+- #940 exact head `76eb8c7fd2f483347a336024bc3057f0af2e48f6`: 31 paths vs handoff, 1 already identical, 24 clean, 6 overlapping conflicts: extract/ocr_regions.py, extract/ocr_runtime.py, extract/page_ocr.py, ui/voice_profiles.py, tests/extract/test_runtime_identity.py, tests/extract/test_res10_region_inventory.py. Preserve both sides; no blind overwrite. #941 CI-only not merged.
+- New composed tree after this predecessor: integrated test results NOT_RUN at authoring; only subsequent exact-SHA workflow evidence qualifies. 18 final requirements remain OPEN.
+
+## 2026-12-02 — незалежна звірка термінального Windows source CI #939
+
+- Свіжий handoff HEAD: `6a400ab3c7742ca0dba66327ba36ed8be16e1172`. Попередній точний інтеграційний кандидат `f38ad58693bcaeac17c513ff0ecd89fcbc5cb635`. [Windows run 46788648866](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46788648866), job 143145092411, terminal FAILURE; source checkout, dependency preparation, native FFmpeg pin validation and artifact upload succeeded.
+- 26 required whole files: 21 PASS, 5 nonpassing. JUnit totals 762 PASS, 4 errors/failures (including 1 collection error), 3 SKIP. No transfer of these counts to the corrected source.
+- Academic: 134 PASS, 1 collection error, 3 POSIX skips. Translation/UI: 210 PASS, 1 failure. Production/restore: 76 PASS, 1 failure. Reader: 342 PASS, 1 failure. Each group returned strict exit 1. Six academic literal/source cases, four additional academic cases, two actual Flite reader cases, 32 production, 28 project backup and 2 audio backup cases passed on this exact revision, not a full native application route. Translation lifecycle regression file independently 16/16 PASS in this full source CI.
+- Root-cause classification: (1) missing reportlab in source CI, affecting collection of research_workflows and one federated_search preview case; (2) three explicit POSIX-only permissions cases, wrongly admitted to mandatory Windows strict runner; (3) Windows native payload lease correctly refuses a conflicting write, while the production-integrity fixture expects POSIX mutation detection; (4) simulated reader control lacks GetLastPosition required by the existing native-offset validation. No product-defect claim is made from these four fixture/admission issues.
+- Candidate corrections: reuse reportlab==4.4.9 (existing canonical CI pin); separate all three actual POSIX permission cases into dedicated Linux source file and strict CI, keeping other 51 recovery cases on Windows; exercise Windows deny-write, exact output geometry and post-release writability in the existing production-integrity test while preserving POSIX mutation/nonpublication assertion; extend synthetic reader control with GetLastPosition. No production runtime module changed; no relaxation of the shared strict test runner. Corrected exact source replay NOT_RUN at authoring.
+- #940 already owns the bounded managed-voice/search/OCR reconciliation on the current handoff; avoid duplicating its 31 paths. #894 merged into a different integration branch (not handoff); #937 retains the independent identity timing patch; #941 is CI-only DO NOT MERGE. #912 remains narrow pending donor. #99 merged to canonical, #152/#173/#199–202 remain open. No broad replacement.
+- All 18 final gates remain OPEN. Actual complete application routes, physical keyboard/NVDA, voice inference/listening and signed rollback NOT_RUN for this integration candidate. No final application build or install requested or run by this lane.
 
 ## Цикл RES-15 — інтеграція прийнятих RES-11 / RES-13 із #909
 
