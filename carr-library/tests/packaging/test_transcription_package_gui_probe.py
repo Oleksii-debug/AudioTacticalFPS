@@ -448,3 +448,150 @@ def test_changed_modal_unwind_is_rejected_before_any_code_runs(probe, tmp_path, 
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/windows_transcription_package_gui_smoke.py"))
     with pytest.raises(ValueError, match="exact reviewed"):
         probe.modal_failure_utilities()
+
+
+class DirectoryObservation(ConsentObservation):
+    """Native IDOK observations only; this fixture never opens a real dialog."""
+    def __init__(self, probe):
+        super().__init__(probe)
+        self.items = {1: 21}
+        self.records[20].update(title="Choose the installed recognition folder", owner=10)
+        self.records[21].update(title="Select Folder")
+        self.records[22].update(class_name="Edit", title="")
+        self.records[10] = dict(self.records[20], class_name="wxWindowNR", owner=0)
+        windows, _ = probe.utilities()
+        self.require_foreground = lambda handle: windows.require_foreground(self, handle)
+        self.chooser = lambda owner, title: windows.chooser(self, owner, title)
+        self.address = lambda handle: windows.address(self, handle)
+        self.confirmation = lambda handle: windows.confirmation(self, handle)
+
+
+def test_owned_directory_confirmation_does_not_require_address_focus_to_move(probe):
+    native = DirectoryObservation(probe)
+    assert native.focus() == 22
+    assert probe.native_directory_confirmation(native, 20) == 21
+    assert native.item_reads == [1]
+    assert native.focus() == 22  # Readiness does not move focus or select anything.
+
+
+@pytest.mark.parametrize("damage", [
+    "dialog-hidden", "dialog-disabled", "dialog-class", "foreign-dialog",
+    "other-foreground", "missing-button", "hidden-button", "disabled-button",
+    "button-class", "foreign-button", "button-root", "empty-caption",
+])
+def test_directory_confirmation_requires_actual_owned_visible_enabled_idok(probe, damage):
+    native = DirectoryObservation(probe)
+    if damage == "dialog-hidden":
+        native.records[20]["visible"] = False
+    elif damage == "dialog-disabled":
+        native.records[20]["enabled"] = False
+    elif damage == "dialog-class":
+        native.records[20]["class_name"] = "Edit"
+    elif damage == "foreign-dialog":
+        native.records[20]["pid"] += 1
+    elif damage == "other-foreground":
+        native.foreground = 10
+    elif damage == "missing-button":
+        native.items.clear()
+    elif damage == "hidden-button":
+        native.records[21]["visible"] = False
+    elif damage == "disabled-button":
+        native.records[21]["enabled"] = False
+    elif damage == "button-class":
+        native.records[21]["class_name"] = "Edit"
+    elif damage == "foreign-button":
+        native.records[21]["pid"] += 1
+    elif damage == "button-root":
+        native.roots[21] = 10
+    else:
+        native.records[21]["title"] = ""
+    assert probe.native_directory_confirmation(native, 20) is None
+    assert native.focus() == 22
+    if damage in ("foreign-dialog", "other-foreground"):
+        assert native.item_reads == [] and native.read_titles == []
+    if damage == "foreign-button":
+        assert (21, True) not in native.read_titles and (21, False) not in native.read_titles
+
+
+def test_directory_confirmation_read_failure_is_not_native_readiness(probe):
+    native = DirectoryObservation(probe)
+    def failed(_handle, _identifier):
+        raise OSError("Actual IDOK observation failed")
+    native.user.GetDlgItem = failed
+    with pytest.raises(OSError, match="Actual IDOK observation failed"):
+        probe.native_directory_confirmation(native, 20)
+    assert native.focus() == 22
+
+
+@pytest.mark.parametrize("retained_address_focus", [True, False])
+def test_actual_directory_generator_waits_for_idok_and_preserves_exact_paste(
+        probe, retained_address_focus):
+    import ast
+    from types import SimpleNamespace
+    tree = ast.parse(Path(probe.__file__).read_text(encoding="utf-8"))
+    names = {"chooser", "choose_directory", "paste", "wait"}
+    nodes = [node for node in ast.walk(tree)
+             if isinstance(node, ast.FunctionDef) and node.name in names]
+    assert len(nodes) == 4 and {node.name for node in nodes} == names
+    native = DirectoryObservation(probe)
+    native.records[21]["enabled"] = False
+    inputs, pasted, observations = [], [], []
+    wx = SimpleNamespace(MOD_ALT=1, MOD_CONTROL=2, WXK_RETURN=13, WXK_SPACE=32)
+    def focus(target, owner):
+        native.require_foreground(owner)
+        assert target in (21, 22)
+        native.focused = target
+        return target
+    def key(code, owner, modifiers=0):
+        native.require_foreground(owner)
+        inputs.append((code, owner, modifiers))
+        if (code, modifiers) == (ord("D"), wx.MOD_ALT):
+            native.focused = 22
+        elif (code, modifiers) == (ord("V"), wx.MOD_CONTROL):
+            native.records[22]["title"] = pasted[-1]
+        elif code == wx.WXK_RETURN and not retained_address_focus:
+            native.focused = 20
+    namespace = dict(native=native,
+        native_directory_confirmation=probe.native_directory_confirmation,
+        state={"view": SimpleNamespace(dialog=SimpleNamespace(GetHandle=lambda: 10))},
+        translate=lambda value: value, observe_windows=observations.append,
+        focus=focus, key=key, clipboard=pasted.append, wx=wx)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(probe.__file__), "exec"), namespace)
+    destination = Path("Пакети розпізнавання 🧪") / "Готове розпізнавання 🧪"
+    sequence = namespace["choose_directory"]("Choose the installed recognition folder", destination)
+    for expected_label in (
+            "actual owned chooser: Choose the installed recognition folder",
+            "native directory address edit", "native text focus",
+            "exact common-dialog Unicode text"):
+        predicate, label, timeout = next(sequence)
+        assert label == expected_label and timeout == 20
+        assert predicate() is True
+    predicate, label, timeout = next(sequence)
+    assert label == "native directory confirmation available" and timeout == 20
+    assert pasted == [str(destination)] and native.text(22) == str(destination)
+    assert native.focus() == (22 if retained_address_focus else 20)
+    assert predicate() is False  # Enter alone cannot bypass the real disabled button.
+    assert not any(code == wx.WXK_SPACE for code, _, _ in inputs)
+    native.records[21]["enabled"] = True
+    native.records[30] = dict(native.records[20])
+    native.foreground = 30
+    assert predicate() is False  # Another otherwise valid owned chooser is not this chooser.
+    assert not any(code == wx.WXK_SPACE for code, _, _ in inputs)
+    native.foreground = 20
+    native.records[10]["pid"] += 1
+    with pytest.raises(AssertionError, match="owner escaped"):
+        predicate()
+    assert not any(code == wx.WXK_SPACE for code, _, _ in inputs)
+    native.records[10]["pid"] -= 1
+    assert predicate() is True
+    predicate, label, timeout = next(sequence)
+    assert label == "native directory confirmation focus" and timeout == 20
+    assert predicate() is True and native.focus() == 21
+    with pytest.raises(StopIteration):
+        next(sequence)
+    assert inputs == [
+        (ord("D"), 20, wx.MOD_ALT), (ord("A"), 20, wx.MOD_CONTROL),
+        (ord("V"), 20, wx.MOD_CONTROL), (wx.WXK_RETURN, 20, 0), (wx.WXK_SPACE, 20, 0)]
+    assert observations == [
+        "chooser: Choose the installed recognition folder",
+    ]

@@ -139,6 +139,25 @@ def native_consent_buttons(native, handle):
     return buttons
 
 
+def native_directory_confirmation(native, handle):
+    """Observe the real owned IDOK; address focus is not navigation evidence."""
+    if (not handle or native.user.GetForegroundWindow() != handle
+            or native.process_id(handle) != os.getpid()
+            or native.text(handle, class_name=True) != "#32770"
+            or not native.user.IsWindowVisible(handle)
+            or not native.user.IsWindowEnabled(handle)):
+        return None
+    button = native.user.GetDlgItem(handle, 1)  # The ordinary common-dialog IDOK.
+    if (not button or native.process_id(button) != os.getpid()
+            or native.text(button, class_name=True).casefold() != "button"
+            or native.user.GetAncestor(button, 2) != handle
+            or not native.user.IsWindowVisible(button)
+            or not native.user.IsWindowEnabled(button)
+            or not native.text(button)):
+        return None
+    return button
+
+
 def failure_worker_acknowledged(frame, view, parents):
     """A modal-loop exit cannot stand in for the real worker's stop/settlement."""
     if frame.working or any(parent == os.getpid() for parent in parents.values()):
@@ -579,9 +598,23 @@ def run_probe(args, report, persist):
             address = native.address(handle)
             yield from paste(address, handle, str(path))
             key(wx.WXK_RETURN, handle)
-            yield from wait(lambda: native.user.GetForegroundWindow() == handle
-                            and native.focus() != address, "native directory navigation finished")
+            ready = {}
+            def confirmation_ready():
+                current = native.chooser(state["view"].dialog.GetHandle(), translate(title))
+                if current != handle:
+                    return False
+                button = native_directory_confirmation(native, handle)
+                if button is None:
+                    return False
+                ready["button"] = button
+                return True
+            # Re-entering the current folder can legitimately retain address
+            # focus. Admit only the real confirmation control here; the selected
+            # destination and manifest are still verified after ordinary consent.
+            yield from wait(confirmation_ready, "native directory confirmation available")
             confirmation = native.confirmation(handle)
+            if confirmation != ready["button"]:
+                raise AssertionError("The native directory confirmation changed before input.")
             expected = focus(confirmation, handle)
             yield from wait(lambda: native.focus() == expected, "native directory confirmation focus")
             key(wx.WXK_SPACE, handle)
