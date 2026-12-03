@@ -55,7 +55,7 @@ def test_repeat_seek_preserves_end_and_pause(selected, position):
     player._ab = (.2, .7)
     mode['state'] = 'paused'
     player.seek(position)
-    assert calls == [('check',), ('start', player.path, {'start_seconds': position, 'end_seconds': .7}), ('pause',)]
+    assert calls == [('check',), ('start', player.path, {'start_seconds': position, 'end_seconds': .7, 'start_paused': True})]
 
 
 def test_restored_selection_does_not_inherit_borrowed_endpoint(selected):
