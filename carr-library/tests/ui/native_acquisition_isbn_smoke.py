@@ -9,7 +9,6 @@ import argparse
 import ctypes
 from hashlib import sha256
 import importlib.metadata
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -67,12 +66,9 @@ def run(args, report):
     from carr_library.acquisition import models, providers, service
     from carr_library.research.academic_library import AcademicLibrary
     from carr_library.ui import acquisition_dialog, desktop_app
-    from probe_literature_matrix_providers import observe, ROLES
-    from native_federated_provider_smoke import validate_rows
-    origin_path = CHECKOUT / 'scripts/windows_nvda_reader_smoke.py'
-    spec = importlib.util.spec_from_file_location('isbn_probe_source_origins', origin_path)
-    source_origins = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(source_origins)
+    from probe_literature_matrix_providers import observe, ROLES, validate_rows
+    import native_source_origins as source_origins
+    origin_path = Path(source_origins.__file__).resolve()
 
     gui = wx.App(False)
     loop = wx.GUIEventLoop()
@@ -350,7 +346,7 @@ def run(args, report):
         report['provider_helpers_sha256'] = {
             name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py',
-                         'native_federated_provider_smoke.py')}
+                         'native_source_origins.py')}
         require(len(report['native_providers']) == 3
                 and all(row['status'] == 'PASS' for row in report['native_providers']),
                 'Every actual provider observation must pass.')

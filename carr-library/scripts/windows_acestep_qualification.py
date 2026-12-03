@@ -46,6 +46,18 @@ def source_record(product):
     return result
 
 
+def require_native_origins(native, report, runtime, destination):
+    """Retain the real module observation when its strict origin gate refuses."""
+    try:
+        native["require_bundled_native_modules"](report, runtime, phase="ACE CPU imports")
+    except Exception as error:
+        report.update(status="FAIL", phase="imports", failed_boundary="bundled-native-modules",
+                      type=type(error).__name__, error=str(error)[:2048])
+        write(destination, report)
+        print(json.dumps(report, ensure_ascii=True, indent=2), flush=True)
+        raise
+
+
 def native_imports(args):
     if Path(sys.executable).resolve() != (args.root / "runtime/python.exe").resolve():
         raise ValueError("Use the actual prepared Windows interpreter.")
@@ -88,17 +100,18 @@ def native_imports(args):
     if tuple(actual.shape) != (1, 1, 4, 4) or not torch.isfinite(actual).all():
         raise ValueError("Actual native CPU attention failed.")
     native = runpy.run_path(str(args.product / "scripts/public_windows_asr_probe.py"))
-    report = {"status": "PASS", "scope": "actual native CPU imports and attention; no model inference",
+    report = {"status": "RUNNING", "scope": "actual native CPU imports and attention; no model inference",
               "product_sha": PRODUCT_SHA, "python": sys.version.split()[0], "versions": selected,
               "torch_cuda": torch.version.cuda, "soundfile": soundfile.__version__,
               "libsndfile": soundfile.__libsndfile_version__, "model_inference": "NOT_RUN"}
-    native["require_bundled_native_modules"](report, args.root / "runtime", phase="ACE CPU imports")
+    require_native_origins(native, report, args.root / "runtime", args.report)
     source_record(args.product)
     pcm = runpy.run_path(str(args.product / "scripts/acestep_pcm_qualification.py"))
     if pcm["main"](["--source", str(args.product / "src/carr_library/audio/music.py"),
                     "--result", str(args.report.parent / "pcm-files.json")]) != 0:
         raise ValueError("The existing actual-file PCM boundary qualification failed.")
     report["pcm_file_qualification"] = "PASS"
+    report["status"] = "PASS"
     write(args.report, report)
     return report
 

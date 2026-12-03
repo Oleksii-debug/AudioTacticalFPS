@@ -158,6 +158,7 @@ jobs:
               "carr-library/tests/audio/test_omnivoice_cpu_profile.py",
               "carr-library/tests/audio/test_omnivoice_cpu_qualification.py",
               "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+              "carr-library/tests/audio/test_omnivoice_output_signal.py",
               "carr-library/tests/audio/test_publication.py",
               "carr-library/tests/audio/test_res03_marker_receipt.py",
               "carr-library/tests/audio/test_res03_marker_receipt_integration.py",
@@ -184,6 +185,10 @@ jobs:
               "carr-library/tests/ui/native_academic_comparison_smoke.py",
               "carr-library/tests/ui/native_acquisition_isbn_smoke.py",
               "carr-library/tests/ui/native_nvda_research_smoke.py",
+              "carr-library/tests/ui/native_res11_exact_edition_smoke.py",
+              "carr-library/tests/ui/native_source_origins.py",
+              "carr-library/tests/ui/probe_catalog_quality_providers.py",
+              "carr-library/tests/ui/probe_literature_matrix_providers.py",
               "carr-library/tests/ui/test_academic_actions.py",
               "carr-library/tests/ui/test_academic_export_handler.py",
               "carr-library/tests/ui/test_academic_tools.py",
@@ -374,11 +379,299 @@ jobs:
             tests/reader/test_export_no_clobber.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
-      - name: Retain bounded first-party qualification text
+      - name: Retain bounded qualification receipts and exact file identities in the job log
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        env:
+          QUALIFICATION_STAGE_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / "ci-results" / "companion"
+          names = ["source.json","dependencies.txt","ffmpeg-version.txt","ffprobe-version.txt","required-source.txt","required-loopback.txt","installed-package-origin.txt","installed-wheel-sha256.txt","required-installed.txt"]
+          outcome = os.environ["QUALIFICATION_STAGE_STATUS"]
+          if outcome not in ("success", "failure", "cancelled", "skipped"):
+              raise SystemExit("Unknown qualification execution state.")
+          def regular(path):
+              relative = path.relative_to(root)
+              current = root
+              for part in relative.parts:
+                  current = current / part
+                  info = current.lstat()
+                  if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                      raise SystemExit("Qualification text may not traverse links or reparse points.")
+                  if current != path and not stat.S_ISDIR(info.st_mode):
+                      raise SystemExit("Qualification text parent is not a directory.")
+              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 16 * 1024**2:
+                  raise SystemExit("Qualification text is not a bounded single-link regular file.")
+              return info
+          records, missing, total, displayed = [], [], 0, 0
+          for name in names:
+              path = directory / name
+              if not path.exists() and not path.is_symlink():
+                  missing.append(name)
+                  continue
+              before = regular(path)
+              total += before.st_size
+              if total > 32 * 1024**2:
+                  raise SystemExit("Qualification text exceeds its total read limit.")
+              flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+              descriptor = os.open(path, flags)
+              with os.fdopen(descriptor, "rb") as stream:
+                  opened = os.fstat(stream.fileno())
+                  if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+                      raise SystemExit("Qualification text identity changed before reading.")
+                  raw = stream.read(before.st_size + 1)
+                  after = os.fstat(stream.fileno())
+              if len(raw) != before.st_size or (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                  raise SystemExit("Qualification text changed while reading.")
+              if name.endswith(".json"):
+                  if len(raw) > 256 * 1024:
+                      raise SystemExit("A required JSON receipt exceeds its complete-display limit.")
+                  json.loads(raw.decode("utf-8-sig"))
+                  retained = raw
+              else:
+                  retained = raw[-32768:]
+              record = dict(kind="qualification_text", source_commit=os.environ["GITHUB_SHA"],
+                  run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                  execution_status=outcome, path=path.relative_to(root).as_posix(),
+                  bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  retained_bytes=len(retained), truncated_for_display=len(retained) != len(raw),
+                  text=retained.decode("utf-8", errors="backslashreplace"))
+              line = json.dumps(record, ensure_ascii=True, sort_keys=True)
+              displayed += len(line.encode("utf-8")) + 1
+              if displayed > 2 * 1024**2:
+                  raise SystemExit("Qualification snapshots exceed their total display limit.")
+              records.append(line)
+          print(json.dumps(dict(kind="qualification_text_inventory", source_commit=os.environ["GITHUB_SHA"],
+              run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+              execution_status=outcome, scope="companion", expected=names, missing=missing,
+              files=len(records), bytes=total, retention="job log; no Actions artifact upload claimed"), sort_keys=True))
+          for line in records:
+              print(line, flush=True)
+          if outcome == "success" and missing:
+              raise SystemExit("Successful qualification is missing required retained text: " + ", ".join(missing))
+          PY
+
+  native-source-controls:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact committed source bytes on the disposable runner
+        working-directory: ${{ github.workspace }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to retain exact checkout bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          name: resonance-companion-source-${{ github.sha }}
-          path: carr-library/ci-results/companion/
-          if-no-files-found: error
-          retention-days: 14
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Install the pinned shipping desktop dependencies without installing the application
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-results/native-controls | Out-Null
+          python -B -X utf8 -m pip install --require-hashes --only-binary=:all: -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned desktop dependencies were not installed.' }
+          python -B -X utf8 -m pip install pytest==9.0.2 packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source-test dependencies were not installed.' }
+          python -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Native source-test dependency closure is inconsistent.' }
+          python -B -X utf8 -m pip freeze --all | Set-Content -Encoding utf8 ci-results/native-controls/dependencies.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency evidence could not be recorded.' }
+      - name: Bind the actual Windows source and every native probe dependency
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import ast, hashlib, importlib.metadata, json, os, pathlib, re, struct, subprocess, sys
+          import wx
+          import carr_library
+          root = pathlib.Path.cwd().resolve()
+          repo = root.parent
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args],
+                                             cwd=repo, text=True, timeout=10).strip()
+          assert sys.platform == "win32" and sys.version_info[:3] == (3, 11, 9)
+          assert struct.calcsize("P") == 8 and sys.flags.utf8_mode == 1
+          assert wx.Platform == "__WXMSW__" and importlib.metadata.version("wxPython") == "4.2.4"
+          assert git("rev-parse", "HEAD") == os.environ["GITHUB_SHA"]
+          assert not git("status", "--porcelain", "--untracked-files=no")
+          assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          assert pathlib.Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          pins = re.findall(r"^([A-Za-z0-9_.-]+)==([^\s]+)", (root / "packaging/windows-cp311.lock").read_text(), re.M)
+          assert len(pins) == 18 and len({name.lower() for name, version in pins}) == 18
+          assert all(importlib.metadata.version(name) == version for name, version in pins)
+          inputs = (
+              "scripts/ci_check.py",
+              "tests/ui/native_source_origins.py",
+              "tests/ui/probe_literature_matrix_providers.py",
+              "tests/ui/probe_catalog_quality_providers.py",
+              "tests/ui/native_acquisition_isbn_smoke.py",
+              "tests/ui/native_res11_exact_edition_smoke.py",
+              "src/carr_library/ui/literal_static_text.py",
+          )
+          inventory = {}
+          for name in inputs:
+              raw = (root / name).read_bytes()
+              committed = subprocess.check_output(["git", "--no-replace-objects", "show",
+                  os.environ["GITHUB_SHA"] + ":carr-library/" + name], cwd=repo, timeout=10)
+              assert raw == committed, name
+              ast.parse(raw, filename=name)
+              inventory[name] = hashlib.sha256(raw).hexdigest()
+          record = dict(source_commit=os.environ["GITHUB_SHA"], source_tree=git("rev-parse", "HEAD^{tree}"),
+                        python=sys.version, wx=wx.version(), inputs_sha256=inventory,
+                        scope="actual native source controls and UIA/MSAA; installed application and NVDA NOT_RUN")
+          pathlib.Path("ci-results/native-controls/identity.json").write_text(
+              json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(record, ensure_ascii=False))
+          '@ | python -B -X utf8 - | Tee-Object ci-results/native-controls/identity.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native source identity or dependency admission failed.' }
+      - name: Require the complete selected Windows contracts including both actual acquisition dialogs
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            'tests/ui/test_literal_static_text.py',
+            'tests/ui/test_res11_exact_edition_search.py',
+            'tests/ui/test_search_panel_accessibility.py',
+            'tests/ui/test_desktop_handlers.py',
+            'tests/ui/test_native_acquisition.py',
+            'tests/ui/test_res13_composed_menu_contract.py',
+            'tests/e2e/test_export_destination.py'
+          )
+          python -B -X utf8 scripts/ci_check.py --jobs 1 @required 2>&1 | Tee-Object ci-results/native-controls/required-source.txt
+          if ($LASTEXITCODE -ne 0) { throw 'A required Windows contract failed or skipped.' }
+      - name: Observe both locales through actual native keyboard and cross-process UIA and MSAA
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($language in @('en', 'uk')) {
+            python -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:GITHUB_SHA --report "ci-results/native-controls/isbn-$language.json" --timeout 90 2>&1 | Tee-Object "ci-results/native-controls/isbn-$language.txt"
+            if ($LASTEXITCODE -ne 0) { throw "Native ISBN controls failed: $language" }
+            python -B -X utf8 tests/ui/native_res11_exact_edition_smoke.py --language $language --timeout 90 2>&1 | Tee-Object "ci-results/native-controls/edition-$language.txt"
+            if ($LASTEXITCODE -ne 0) { throw "Native exact-edition controls failed: $language" }
+          }
+          @'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path.cwd()
+          output = root / "ci-results/native-controls"
+          for language in ("en", "uk"):
+              isbn = json.loads((output / f"isbn-{language}.json").read_text(encoding="utf-8-sig"))
+              assert isbn["status"] == "PASS" and isbn["language"] == language
+              assert isbn["source_commit"] == os.environ["GITHUB_SHA"]
+              assert len(isbn["native_providers"]) == 3 and all(
+                  row["status"] == "PASS" for row in isbn["native_providers"])
+              rows = (output / f"edition-{language}.txt").read_text(encoding="utf-8-sig").splitlines()
+              edition = json.loads(rows[-1])
+              assert edition["status"] == "PASS" and edition["language"] == language
+              assert edition["native_providers"]["status"] == "PASS"
+              assert len(edition["native_providers"]["targets"]) == 3
+              for name, digest in edition["source_sha256"].items():
+                  assert digest == hashlib.sha256((root / "src/carr_library/ui" / (name + ".py")).read_bytes()).hexdigest()
+              assert edition["probe_sha256"] == hashlib.sha256(
+                  (root / "tests/ui/native_res11_exact_edition_smoke.py").read_bytes()).hexdigest()
+              for report in (isbn, edition):
+                  for name, digest in report["provider_helpers_sha256"].items():
+                      assert digest == hashlib.sha256((root / "tests/ui" / name).read_bytes()).hexdigest()
+              (output / f"edition-{language}.json").write_text(
+                  json.dumps(edition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("PASS: exact source, both locales, native controls, keyboard and UIA/MSAA")
+          '@ | python -B -X utf8 - | Tee-Object ci-results/native-controls/native-summary.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native result or executed-source binding failed.' }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Native qualification changed tracked source.' }
+      - name: Retain native receipts and exact file identities in the job log
+        if: always()
+        env:
+          QUALIFICATION_STAGE_STATUS: ${{ job.status }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / "ci-results" / "native-controls"
+          names = ["dependencies.txt","identity.json","identity.txt","required-source.txt","isbn-en.json","isbn-en.txt","isbn-uk.json","isbn-uk.txt","edition-en.json","edition-en.txt","edition-uk.json","edition-uk.txt","native-summary.txt"]
+          outcome = os.environ["QUALIFICATION_STAGE_STATUS"]
+          if outcome not in ("success", "failure", "cancelled", "skipped"):
+              raise SystemExit("Unknown qualification execution state.")
+          def regular(path):
+              relative = path.relative_to(root)
+              current = root
+              for part in relative.parts:
+                  current = current / part
+                  info = current.lstat()
+                  if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                      raise SystemExit("Qualification text may not traverse links or reparse points.")
+                  if current != path and not stat.S_ISDIR(info.st_mode):
+                      raise SystemExit("Qualification text parent is not a directory.")
+              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 16 * 1024**2:
+                  raise SystemExit("Qualification text is not a bounded single-link regular file.")
+              return info
+          records, missing, total, displayed = [], [], 0, 0
+          for name in names:
+              path = directory / name
+              if not path.exists() and not path.is_symlink():
+                  missing.append(name)
+                  continue
+              before = regular(path)
+              total += before.st_size
+              if total > 32 * 1024**2:
+                  raise SystemExit("Qualification text exceeds its total read limit.")
+              flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+              descriptor = os.open(path, flags)
+              with os.fdopen(descriptor, "rb") as stream:
+                  opened = os.fstat(stream.fileno())
+                  if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+                      raise SystemExit("Qualification text identity changed before reading.")
+                  raw = stream.read(before.st_size + 1)
+                  after = os.fstat(stream.fileno())
+              if len(raw) != before.st_size or (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                  raise SystemExit("Qualification text changed while reading.")
+              if name.endswith(".json"):
+                  if len(raw) > 256 * 1024:
+                      raise SystemExit("A required JSON receipt exceeds its complete-display limit.")
+                  json.loads(raw.decode("utf-8-sig"))
+                  retained = raw
+              else:
+                  retained = raw[-32768:]
+              record = dict(kind="qualification_text", source_commit=os.environ["GITHUB_SHA"],
+                  run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                  execution_status=outcome, path=path.relative_to(root).as_posix(),
+                  bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  retained_bytes=len(retained), truncated_for_display=len(retained) != len(raw),
+                  text=retained.decode("utf-8", errors="backslashreplace"))
+              line = json.dumps(record, ensure_ascii=True, sort_keys=True)
+              displayed += len(line.encode("utf-8")) + 1
+              if displayed > 2 * 1024**2:
+                  raise SystemExit("Qualification snapshots exceed their total display limit.")
+              records.append(line)
+          print(json.dumps(dict(kind="qualification_text_inventory", source_commit=os.environ["GITHUB_SHA"],
+              run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+              execution_status=outcome, scope="native-controls", expected=names, missing=missing,
+              files=len(records), bytes=total, retention="job log; no Actions artifact upload claimed"), sort_keys=True))
+          for line in records:
+              print(line, flush=True)
+          if outcome == "success" and missing:
+              raise SystemExit("Successful qualification is missing required retained text: " + ", ".join(missing))
+          '@ | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Required native qualification text was not retained.' }

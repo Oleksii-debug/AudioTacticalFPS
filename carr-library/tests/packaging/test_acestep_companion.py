@@ -362,3 +362,41 @@ def test_cli_keeps_controller_and_bundled_native_interpreter_roles_distinct(
             probe.main(arguments)
         assert rejected.value.code == 2
         assert calls == [] and not report.exists()
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_native_origin_observations_survive_the_actual_guard_without_admitting_external_modules(
+        tmp_path, monkeypatch, capsys, external):
+    """Exercise the real origin classifier with synthetic observed module rows."""
+    probe = load("ace_native_observation_contract", "scripts/windows_acestep_qualification.py")
+    original = load("ace_original_native_guard_contract", "scripts/public_windows_asr_probe.py")
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    module = (tmp_path / "external" if external else runtime) / "VCOMP140.DLL"
+    rows = [{"name": "VCOMP140.DLL", "path": str(module), "vc_or_openmp": True,
+             "in_bundled_runtime": not external, "sha256": "a" * 64}]
+    def observed(actual):
+        assert actual == runtime
+        return rows
+    monkeypatch.setattr(original, "loaded_modules", observed)
+    report = {"status": "RUNNING", "model_inference": "NOT_RUN"}
+    destination = tmp_path / "native-imports.json"
+    native = {"require_bundled_native_modules": original.require_bundled_native_modules}
+    if external:
+        with pytest.raises(ValueError, match="outside the acquired runtime during ACE CPU imports: VCOMP140.DLL"):
+            probe.require_native_origins(native, report, runtime, destination)
+        saved = json.loads(destination.read_text(encoding="utf-8"))
+        assert saved == report == json.loads(capsys.readouterr().out)
+        assert saved["status"] == "FAIL" and saved["failed_boundary"] == "bundled-native-modules"
+        assert saved["type"] == "ValueError" and saved["phase"] == "imports"
+        assert saved["external_vc_or_openmp_modules"] == rows
+    else:
+        assert probe.require_native_origins(native, report, runtime, destination) is None
+        assert report["status"] == "RUNNING" and not destination.exists()
+        assert capsys.readouterr().out == ""
+        assert report["external_vc_or_openmp_modules"] == []
+    assert report["loaded_native_modules"] == rows
+    assert report["loaded_vc_or_openmp_all_bundled"] is (not external)
+    assert report["native_closure_observations"][0]["loaded_native_modules"] == rows
+    assert report["native_closure_observations"][0]["phase"] == "ACE CPU imports"
+    assert report["model_inference"] == "NOT_RUN"

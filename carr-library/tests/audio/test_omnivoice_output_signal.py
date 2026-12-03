@@ -98,16 +98,24 @@ def test_worker_keeps_existing_invalid_pcm_rejection(tmp_path, language, express
     assert not output.exists()
 
 
-def test_old_admission_cache_identity_is_not_reused(monkeypatch):
+def test_old_admission_cache_identity_is_not_reused(tmp_path, monkeypatch):
+    # A synthetic legacy admission seam; no native runtime is executed here.
+    root = tmp_path / 'synthetic-runtime'
+    script = root / omni._SCRIPT
+    script.parent.mkdir(parents=True)
+    script.write_text('# Synthetic cache-identity fixture.\n', encoding='utf-8')
+    python = Path(sys.executable).resolve()
+    python_sha = sha256(python.read_bytes()).hexdigest()
     # No manifest format change: only the adapter admission revision changes.
     profile = SimpleNamespace(id='synthetic', name='Synthetic')
     engine = omni.OmniVoiceEngine(None, profile)
-    manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64},
+    manifest = SimpleNamespace(settings={'toolkit_root':str(root), 'interpreter_sha256':python_sha},
                                revision='1'*64, manifest_sha256='2'*64)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('ja','pl')))
     @contextmanager
-    def runtime(*args, **kwargs):
-        yield None, None, None, {'ja','pl'}
+    def runtime(toolkit_root, cancelled, *, interpreter_sha):
+        assert Path(toolkit_root) == root and interpreter_sha == python_sha
+        yield root, python, python_sha, {'ja','pl'}
     monkeypatch.setattr(omni, '_runtime', runtime)
     identity = engine.cache_identity(engine.voice_id)
     assert identity['adapter'] == 'kx47-omnivoice-3'
