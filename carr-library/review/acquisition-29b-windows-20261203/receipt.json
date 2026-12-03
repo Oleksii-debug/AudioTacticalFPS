@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "source_commit": "29b593f25c11b95ec1e124ccafa6efb00b461def",
+  "run_id": 47039630529,
+  "job_id": 144024395203,
+  "job_conclusion": "failure",
+  "platform": "windows-2022",
+  "python": "3.11.9",
+  "complete_module_count": 11,
+  "complete_module_verdict": "FAIL",
+  "totals": {
+    "passed": 536,
+    "failed": 14,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "verdict": "PASS",
+      "module": "tests/acquisition/test_providers.py",
+      "passed": 155,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.94
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/acquisition/test_acquisition_security.py",
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.01
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/acquisition/test_acquisition_cli.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.66
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_res13_academic_native_label_order.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_res13_composed_menu_contract.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.67
+    },
+    {
+      "verdict": "FAIL",
+      "module": "tests/acquisition/test_acquisition_workflow.py",
+      "passed": 27,
+      "failed": 14,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 6.11
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_res13_main_menu_caption_coverage.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_keyboard_manager.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/storage/test_legacy_state_portability.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.41
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_keyboard_labels.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.84
+    },
+    {
+      "verdict": "PASS",
+      "module": "tests/ui/test_native_acquisition.py",
+      "passed": 112,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.47
+    }
+  ],
+  "strict_summary": [
+    "2026-12-03T07:20:50.7176550Z Required suites complete: 11; passed=10; failed=1"
+  ],
+  "failure_causes": [
+    {
+      "scope": "tests/acquisition/test_acquisition_workflow.py",
+      "failed_cases": 14,
+      "cause": "Actual PDF fixture import raised ModuleNotFoundError: No module named 'reportlab'; other 27 cases passed."
+    },
+    {
+      "scope": "native English and Ukrainian flows",
+      "cause": "UIActionSimulator.Text(ISBN_INPUT) rejected str at native_acquisition_isbn_smoke.py:205 before provider observation.",
+      "actual_completed_checks_per_locale": 2,
+      "actual_native_provider_rows_per_locale": 0
+    }
+  ],
+  "native_reports": [
+    {
+      "language": "en",
+      "status": "FAIL",
+      "provenance": "JSON emitted in the full original job log",
+      "path": "native-en-inline-report.json",
+      "checks": 2,
+      "provider_rows": 0
+    },
+    {
+      "language": "uk",
+      "status": "FAIL",
+      "provenance": "JSON emitted in the full original job log",
+      "path": "native-uk-inline-report.json",
+      "checks": 2,
+      "provider_rows": 0
+    }
+  ],
+  "nvda": "NOT_RUN",
+  "manual_keyboard": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "provider_network": "SYNTHETIC_HTTP_BOUNDARY",
+  "log": {
+    "path": "job-144024395203.log",
+    "provenance": "Exact decoded GitHub job-log response, CRLF retained",
+    "characters": 209286,
+    "lines": 1802
+  },
+  "artifact": {
+    "id": 15695063570,
+    "name": "res11-acquisition-source-windows-2022-29b593f25c11b95ec1e124ccafa6efb00b461def-1",
+    "size_in_bytes": 21431,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15695063570",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15695063570/zip",
+    "expired": false,
+    "created_at": "2026-12-03T07:20:55Z",
+    "expires_at": "2026-12-10T07:20:54Z",
+    "updated_at": "2026-12-03T07:20:55Z",
+    "digest": "sha256:8a52f52327c6ba02a3d20692eafd45c6770e95eb4be460fc7b7656504db521c2",
+    "workflow_run": {
+      "id": 47039630529,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res11-acquisition-source-20261203",
+      "head_sha": "29b593f25c11b95ec1e124ccafa6efb00b461def"
+    },
+    "verification": "Upload metadata only; original ZIP bytes and member JSON have not yet been independently downloaded or checked"
+  }
+}
