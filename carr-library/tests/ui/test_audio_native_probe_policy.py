@@ -308,3 +308,71 @@ def test_native_provider_contract_rejects_diagnostic_or_unbound_observation(faul
         row['uia']['name'] = row['msaa']['name'] = 'Forged caption'
     with pytest.raises(AssertionError):
         module.require_provider_observations(response, targets, child_pid)
+
+
+def test_provider_launch_uses_physical_python_with_the_existing_venv(monkeypatch, tmp_path):
+    import json
+    import os
+
+    module, targets, _, _ = _provider_observations()
+    base, wrapper = tmp_path / 'base-python.exe', tmp_path / 'venv-python.exe'
+    base.write_bytes(b'base fixture')
+    wrapper.write_bytes(b'redirector fixture')
+    monkeypatch.setattr(module, 'sys', SimpleNamespace(
+        executable=str(wrapper), _base_executable=str(base),
+        prefix=str(tmp_path / 'venv'), base_prefix=str(tmp_path)))
+    monkeypatch.setenv('PYTHONEXECUTABLE', str(tmp_path / 'unrelated-python.exe'))
+    original = dict(os.environ)
+    command, environment, expected = module._provider_client_command(targets)
+    assert command[:5] == [str(base), '-I', '-B', '-X', 'utf8']
+    assert command[5:7] == [str(Path(module.__file__).resolve()), '--client']
+    assert json.loads(command[7]) == targets
+    assert environment['__PYVENV_LAUNCHER__'] == str(wrapper)
+    assert 'PYTHONEXECUTABLE' not in environment and dict(os.environ) == original
+    assert expected == module._interpreter_identity()
+    assert expected['prefix'] == os.path.normcase(str(tmp_path / 'venv'))
+    base.unlink()
+    with pytest.raises(RuntimeError, match='unavailable'):
+        module._provider_client_command(targets)
+
+
+@pytest.mark.parametrize('field', ('executable', 'base_executable', 'prefix', 'base_prefix', 'missing'))
+def test_provider_rejects_another_or_unreported_installed_interpreter(field):
+    module, _, _, _ = _provider_observations()
+    expected = module._interpreter_identity()
+    response = {'interpreter': dict(expected)}
+    module._require_client_interpreter(response, expected)
+    if field == 'missing':
+        del response['interpreter']
+    else:
+        response['interpreter'][field] += '-another'
+    with pytest.raises(AssertionError, match='another installed interpreter'):
+        module._require_client_interpreter(response, expected)
+
+
+def test_actual_direct_provider_interpreter_preserves_environment_and_owned_pid():
+    import json
+    import os
+    from tempfile import TemporaryFile
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+
+    module, targets, _, _ = _provider_observations()
+    command, environment, expected = module._provider_client_command(targets)
+    # Exercise the exact interpreter/flags/venv handoff without requiring a
+    # Windows desktop or substituting a synthetic native provider result.
+    body = ("import json,os,runpy,sys; m=runpy.run_path(sys.argv[1]); "
+            "print(json.dumps({'client_pid':os.getpid(), "
+            "'interpreter':m['_interpreter_identity']()}))")
+    invocation = [*command[:5], '-c', body, str(Path(module.__file__).resolve())]
+    with TemporaryFile('w+b') as output, TemporaryFile('w+b') as errors:
+        process = start_owned_process(invocation, env=environment, stdout=output, stderr=errors)
+        try:
+            assert process.wait(timeout=8) == 0
+        finally:
+            stop_owned_process(process)
+        output.seek(0)
+        errors.seek(0)
+        assert errors.read() == b''
+        response = json.loads(output.read())
+    assert response['client_pid'] == process.pid and process.pid != os.getpid()
+    module._require_client_interpreter(response, expected)

@@ -25,6 +25,37 @@ def attempt(action):
         return {'result': 'ERROR', 'type': type(exc).__name__, 'error': str(exc)}
 
 
+def _interpreter_identity():
+    paths = {'executable': sys.executable,
+             'base_executable': getattr(sys, '_base_executable', None),
+             'prefix': sys.prefix, 'base_prefix': sys.base_prefix}
+    if any(not isinstance(value, str) or not os.path.isabs(value)
+           for value in paths.values()):
+        raise RuntimeError('The provider client requires exact absolute CPython paths.')
+    return {key: os.path.normcase(os.path.abspath(value)) for key, value in paths.items()}
+
+
+def _provider_client_command(targets):
+    identity = _interpreter_identity()
+    if not Path(sys._base_executable).is_file() or not Path(sys.executable).is_file():
+        raise RuntimeError('The provider client interpreter is unavailable.')
+    # CPython's Windows venv redirector starts another process. Use its exact
+    # physical interpreter and the same upstream venv handoff so the owned PID
+    # is the observing Python process without changing installed site-packages.
+    environment = dict(os.environ)
+    environment.pop('PYTHONEXECUTABLE', None)
+    environment['__PYVENV_LAUNCHER__'] = sys.executable
+    command = [sys._base_executable, '-I', '-B', '-X', 'utf8',
+               str(Path(__file__).resolve()), '--client',
+               json.dumps(targets, ensure_ascii=False)]
+    return command, environment, identity
+
+
+def _require_client_interpreter(response, expected):
+    if not isinstance(response, dict) or response.get('interpreter') != expected:
+        raise AssertionError('The accessibility client used another installed interpreter.')
+
+
 def client(targets):
     import comtypes
     import comtypes.client
@@ -80,7 +111,8 @@ def client(targets):
                    else {'result':'ERROR','error':errors['uia']},
             'msaa': attempt(lambda: msaa_read(hwnd)) if msaa is not None
                     else {'result':'ERROR','error':errors['msaa']}})
-    print(json.dumps({'client_pid': os.getpid(), 'rows': rows, 'initialization_errors': errors},
+    print(json.dumps({'client_pid': os.getpid(), 'interpreter': _interpreter_identity(),
+                     'rows': rows, 'initialization_errors': errors},
                      ensure_ascii=False), flush=True)
 
 
@@ -176,11 +208,11 @@ class NativeControlObservation:
 
     def _start_client(self):
         from tempfile import TemporaryFile
+        command, environment, identity = _provider_client_command(self.targets)
+        self.record['client_interpreter'] = identity
         self.output, self.errors = TemporaryFile('w+b'), TemporaryFile('w+b')
         self.process = self.owner.start_owned_process(
-            [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
-             '--client', json.dumps(self.targets, ensure_ascii=False)],
-            stdout=self.output, stderr=self.errors)
+            command, env=environment, stdout=self.output, stderr=self.errors)
         self.record['client_pid'] = self.process.pid
 
     def advance(self):
@@ -233,6 +265,7 @@ class NativeControlObservation:
                 raise AssertionError('The native accessibility client failed.')
             response = json.loads(self.record['client_stdout'])
             self.record['provider_response'] = response
+            _require_client_interpreter(response, self.record['client_interpreter'])
             require_provider_observations(response, self.targets, self.record['client_pid'])
             if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != self.record['provider_helper_sha256']:
                 raise AssertionError('The native provider helper changed during observation.')
