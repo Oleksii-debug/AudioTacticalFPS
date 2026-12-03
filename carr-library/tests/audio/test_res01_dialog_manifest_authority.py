@@ -45,6 +45,9 @@ def inputs(tmp_path, monkeypatch):
 class Modal:
     def __init__(self, result, path=None):
         self.result, self.path = result, path
+    def SetYesNoLabels(self, yes, no):
+        self.yes_no_labels = (yes, no)
+        return True
     def ShowModal(self):
         return self.result
     def GetPath(self):

@@ -1,0 +1,155 @@
+name: Complete voice dialog fixture source contracts
+on:
+  push:
+    branches: [resonance/voice-fixture-source-20261203-764ac38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    name: ${{ matrix.os }} / original voice authority suites
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact fixtures and unchanged application
+        timeout-minutes: 8
+        run: |
+          @'
+          import ast
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          
+          root = Path.cwd().parent
+          base = "f07e394bbcdb731d62d7df84d6f918a5e4bef162"
+          tree = "f00a52ed397723c3234d51fd11d5e1a6d393b731"
+          changed = {
+              "carr-library/tests/audio/test_res01_dialog_manifest_authority.py": "68b1484024d065532fbe4aae30b835062160b13a",
+              "carr-library/tests/audio/test_res01_named_manifest_authority.py": "104bf73d3e32b2ce14d282bd3f4c46b8639be070",
+          }
+          frozen = {
+              "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py": "95e9f1c0eb5044adfcf3343056231fbf7bc66580",
+              "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py": "4379d7786e022a61288b113b748ce5a791b4b433",
+              "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+              "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+              "carr-library/packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+          }
+          workflow = ".github/workflows/resonance-voice-fixture-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args],
+                                             timeout=30).decode("utf-8").strip()
+          head = git("rev-parse", "HEAD")
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", base + "^{tree}") == tree
+          assert set(git("diff", "--name-only", base, head, "--").splitlines()) == set(changed) | {workflow}
+          subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)
+          before = {}
+          for name, sha in {**changed, **frozen}.items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == sha == git("rev-parse", head + ":" + name), name
+              if name.endswith(".py"):
+                  value = raw.decode("utf-8")
+                  ast.parse(value, filename=name, feature_version=(3, 11))
+                  compile(value, name, "exec")
+              before[name] = hashlib.sha256(raw).hexdigest()
+          out = Path("voice-fixture-results")
+          out.mkdir()
+          (out / "source-before.json").write_text(json.dumps({
+              "base": base, "qualification_commit": head, "files": before}, indent=2) + "\n", encoding="utf-8")
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          requirements = list(project["dependencies"]) + ["pytest==9.0.2", "numpy==2.4.6"]
+          subprocess.run([sys.executable, "-m", "pip", "install", *requirements], check=True)
+          try:
+              metadata.distribution(project["name"])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit("This gate requires the exact source application.")
+          subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
+          with (out / "dependencies.json").open("w", encoding="utf-8") as stream:
+              subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"], stdout=stream, check=True)
+          print(json.dumps({"status": "SOURCE_ADMITTED", "qualification_commit": head,
+                            "python": sys.version, "model_or_native_execution": "NOT_RUN"}, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source admission failed.' }
+      - name: Require both complete authority modules without skips
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_named_manifest_authority.py 2>&1 | Tee-Object voice-fixture-results/contracts.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Complete voice authority contracts failed.' }
+      - name: Verify all132 cases and unchanged source
+        timeout-minutes: 2
+        run: |
+          @'
+          import hashlib
+          import json
+          import subprocess
+          from pathlib import Path
+          
+          root = Path.cwd().parent
+          out = Path("voice-fixture-results")
+          before = json.loads((out / "source-before.json").read_text(encoding="utf-8"))
+          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+                   for name in before["files"]}
+          assert before["files"] == after
+          subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == before["qualification_commit"]
+          required = {
+              "tests/audio/test_res01_dialog_manifest_authority.py": 68,
+              "tests/audio/test_res01_named_manifest_authority.py": 64,
+          }
+          log = (out / "contracts.txt").read_text(encoding="utf-8-sig")
+          for suite, count in required.items():
+              prefix = "PASS: " + suite + ": junit_passed=" + str(count) + ", failed=0, skipped=0, pytest_exit=0,"
+              assert sum(line.startswith(prefix) for line in log.splitlines()) == 1, suite
+          result = {"status": "PASS_COMPLETE_SOURCE_CONTRACTS", "source": before, "source_after": after,
+                    "complete_module_counts": required, "total_required": 132,
+                    "production_bytes_changed": False, "native_or_model_execution": "NOT_RUN"}
+          (out / "qualification.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(result, sort_keys=True))
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source result verification failed.' }
+      - name: Retain synthetic source results only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: voice-fixture-source-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/voice-fixture-results/
+          if-no-files-found: error
+          retention-days: 14
