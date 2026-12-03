@@ -53,11 +53,12 @@ class Transport:
         return request.nonce.encode()
 
 
-def make(root, monkeypatch, clock=NOW, jitter=.5, failure=False, review=False):
-    # Exercise exact worker methods with a synthetic store and durable schedule
-    # sink. Construction/provider admission and native locks have own suites.
+def make(root, monkeypatch, clock=NOW, jitter=.5, failure=False, review=False, persist=False):
+    # Exercise exact worker methods with a synthetic store/transport.
+    # Selected cases use the real schedule file and OS file locks.
     worker = object.__new__(RefreshWorker)
     worker.store = Store(root)
+    worker.path = root / 'refresh-schedule.json'
     worker.transport = Transport(failure)
     worker.clock, worker.jitter = source(clock), source(jitter)
     worker.profile_id = 'test'
@@ -75,7 +76,8 @@ def make(root, monkeypatch, clock=NOW, jitter=.5, failure=False, review=False):
     def save(value):
         saved.append(value.copy())
         worker._schedule = value.copy()
-    monkeypatch.setattr(worker, '_save', save)
+    if not persist:
+        monkeypatch.setattr(worker, '_save', save)
     monkeypatch.setattr(worker, '_check_provider', lambda provider: None)
     monkeypatch.setattr(worker, '_reload_schedule', lambda: None)
     return worker, saved
@@ -145,3 +147,39 @@ def test_valid_review_acknowledgement(tmp_path, monkeypatch):
     worker, saved = make(tmp_path, monkeypatch, review=True)
     worker.acknowledge_review()
     assert saved[-1] == dict(version=1, failures=0, next_attempt=NOW+60, review=False)
+
+
+@pytest.mark.parametrize('bad', [-1, MAX_UTC, broken])
+@pytest.mark.parametrize('failure', [False, True])
+def test_invalid_clock_reopens_real_review_schedule(tmp_path, monkeypatch, bad, failure):
+    worker, _ = make(tmp_path, monkeypatch, clock=bad, failure=failure, persist=True)
+    run(worker)
+    reopened, _ = make(tmp_path, monkeypatch, persist=True)
+    assert reopened._load() == dict(version=1, failures=0, next_attempt=0, review=True)
+    assert worker.store.commits == int(not failure)
+    assert SENTINEL.encode() not in worker.path.read_bytes()
+
+
+def test_invalid_jitter_reopens_real_review_schedule(tmp_path, monkeypatch):
+    worker, _ = make(tmp_path, monkeypatch, jitter=broken, failure=True, persist=True)
+    run(worker)
+    assert worker._load()['review']
+    assert SENTINEL.encode() not in worker.path.read_bytes()
+
+
+def test_invalid_review_ack_preserves_real_schedule_bytes(tmp_path, monkeypatch):
+    worker, _ = make(tmp_path, monkeypatch, clock=MAX_UTC, review=True, persist=True)
+    worker._save(worker._schedule)
+    before = worker.path.read_bytes()
+    with pytest.raises(TrustError):
+        worker.acknowledge_review()
+    assert worker.path.read_bytes() == before and worker._load()['review']
+    assert not worker._checking
+
+
+@pytest.mark.parametrize('failure', [False, True])
+def test_normal_schedule_reopens_from_real_file(tmp_path, monkeypatch, failure):
+    worker, _ = make(tmp_path, monkeypatch, failure=failure, persist=True)
+    run(worker)
+    reopened, _ = make(tmp_path, monkeypatch, persist=True)
+    assert reopened._load() == dict(version=1, failures=int(failure), next_attempt=NOW+60, review=False)
