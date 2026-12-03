@@ -391,9 +391,10 @@ def test_native_factory_names_keyboard_routes_and_label_creation_order(data, mon
     assert form.entries.name == 'OCR models; Space selects or clears a model'
     assert form.summary.name == 'Selected models and disk-size estimate'
     assert form.status.name == 'OCR model installation status and errors'
-    for control in (form.profile, form.search, form.entries):
+    for control in (form.profile, form.search, form.entries, form.summary,
+                    form.details, form.source, form.progress, form.status):
         position = form.children.index(control)
-        assert form.children[position - 1].label.startswith('&')
+        assert form.children[position - 1].label.replace('&', '') == control.name
     assert wx.EVT_CHECKLISTBOX in form.entries.bindings
     assert wx.EVT_LISTBOX in form.entries.bindings
     assert wx.EVT_BUTTON in form.cancel_button.bindings

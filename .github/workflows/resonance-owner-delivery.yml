@@ -81,7 +81,7 @@ jobs:
           if ((Get-Item $zstd).Length -ne 506183 -or (Get-FileHash $zstd -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2') { throw 'The build-only zstandard wheel differs from the reviewed bytes.' }
           python -m pip install --no-index --no-deps $zstd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_local_native_setup.py tests/packaging/test_local_audio_setup.py tests/audio/test_audio_runtime.py tests/packaging/test_ci_microsoft_runtime.py tests/packaging/test_windows_bundle.py tests/packaging/test_delivery_archive.py tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object (Join-Path $evidence 'packaging-contracts.txt')
+          python -B scripts/ci_check.py tests/packaging/test_local_native_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_ukrainian_voice_bundle.py tests/audio/test_engine_profiles.py tests/packaging/test_local_audio_setup.py tests/audio/test_audio_runtime.py tests/packaging/test_ci_microsoft_runtime.py tests/packaging/test_windows_bundle.py tests/packaging/test_delivery_archive.py tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object (Join-Path $evidence 'packaging-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare reviewed MiniLM and OCR with corresponding sources
@@ -259,6 +259,14 @@ jobs:
             foreach ($profile in $profiles) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
           }
 
+      - name: Run shipped Ukrainian voice setup and all registered speakers
+        timeout-minutes: 20
+        run: |
+          $target = Join-Path $env:DELIVERY_WORK 'Встановлення Resonance Україна'
+          $installed = Join-Path $target '.venv/Scripts/python.exe'
+          & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private (Join-Path $env:DELIVERY_WORK 'Українські голоси owner') --evidence (Join-Path $env:DELIVERY_EVIDENCE 'ukrainian-voices') --installed-program $target 2>&1 | Tee-Object (Join-Path $env:DELIVERY_EVIDENCE 'installed-ukrainian-voices.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Verify the transferable inventory and archive union
         timeout-minutes: 10
         run: |
@@ -329,6 +337,8 @@ jobs:
           path: |
             ${{ env.DELIVERY_EVIDENCE }}/*.json
             ${{ env.DELIVERY_EVIDENCE }}/*.txt
+            ${{ env.DELIVERY_EVIDENCE }}/ukrainian-voices/*.json
+            ${{ env.DELIVERY_EVIDENCE }}/ukrainian-voices/*.log
             ${{ env.DELIVERY_EVIDENCE }}/microsoft-prerequisite/*.json
             ${{ env.DELIVERY_EVIDENCE }}/microsoft-prerequisite/*.txt
           if-no-files-found: warn

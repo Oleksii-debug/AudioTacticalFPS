@@ -849,7 +849,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd", "Setup.cmd"):
+                     "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -869,6 +869,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         native_setup / "setup_local_native.py")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_NATIVE_SETUP.md"),
                         staged / "LOCAL_NATIVE_SETUP.txt")
+        # The Ukrainian starter reuses the installed Piper profile registry.
+        # Only first-party setup and fixed input identities are transferred;
+        # runtime/model acquisition follows explicit owner confirmation.
+        voice_setup = staged / "tools" / "ukrainian-voices"
+        voice_setup.mkdir(parents=True)
+        for name in ("setup_ukrainian_voices.py", "prepare_piper_voice.py", "piper-windows.lock.json"):
+            shutil.copyfile(regular(HERE / name), voice_setup / name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES.md"),
+                        staged / "UKRAINIAN_VOICES.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
