@@ -2,11 +2,11 @@ name: RES-09 MADLAD CPU candidate (diagnostic only)
 
 on:
   push:
-    branches: [res09/madlad-header-budget-13c49ff]
+    branches: [res09/final-product-cpu-segments-20261203]
 permissions:
   contents: read
 concurrency:
-  group: res09-madlad-header-budget-13c49ff
+  group: res09-madlad-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   runtime:
@@ -23,8 +23,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # Exact RES-09 local translation header-budget candidate; no verdict transfer.
-          ref: 13c49ff82b4761d8358da7b9eb755e2c78ee80dd
+          # Exact separately published final product candidate; no verdict transfer.
+          ref: f438b4cf279bf51559f62277db8a34255e5c9d15
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -42,7 +42,7 @@ jobs:
           git -C diagnostic rev-parse HEAD > "$evidence/diagnostic-commit.txt"
           git -C product rev-parse HEAD > "$evidence/product-commit.txt"
           git -C product rev-parse HEAD:carr-library > "$evidence/product-tree.txt"
-          test "$(cat "$evidence/product-commit.txt")" = 13c49ff82b4761d8358da7b9eb755e2c78ee80dd
+          test "$(cat "$evidence/product-commit.txt")" = f438b4cf279bf51559f62277db8a34255e5c9d15
           repo=Nextcloud-AI/madlad400-3b-mt-ct2-int8
           rev=aa32bbdeba7880eff2096ec044cb155a340a9400
           url="https://huggingface.co/$repo/resolve/$rev"
@@ -106,7 +106,22 @@ jobs:
           export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
           "$STAGE/server/bin/python" "$DIAGNOSTIC/carr-library/scripts/res09_madlad_diagnostic.py" --model "$STAGE/model" --evidence "$EVIDENCE/direct-smoke.json" > "$EVIDENCE/server.log" 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          cleanup() {
+            client_status=$?
+            trap - EXIT
+            printf 'client_exit_status=%s\n' "$client_status" > "$EVIDENCE/server-process-exit.txt"
+            ps -p "$server" -o pid=,etime=,time=,%cpu=,rss=,stat= > "$EVIDENCE/server-process-state.txt" || true
+            if kill -0 "$server" 2>/dev/null; then
+              printf 'alive_before_cleanup=true\n' >> "$EVIDENCE/server-process-exit.txt"
+              kill "$server" 2>/dev/null || true
+            else
+              printf 'alive_before_cleanup=false\n' >> "$EVIDENCE/server-process-exit.txt"
+            fi
+            if wait "$server"; then server_status=0; else server_status=$?; fi
+            printf 'server_wait_status=%s\n' "$server_status" >> "$EVIDENCE/server-process-exit.txt"
+            exit "$client_status"
+          }
+          trap cleanup EXIT
           for i in $(seq 1 300); do
             if curl --fail --silent --max-time 2 http://127.0.0.1:5000/languages > "$EVIDENCE/live-languages.json"; then break; fi
             kill -0 "$server"
@@ -115,7 +130,7 @@ jobs:
           test -s "$EVIDENCE/live-languages.json"
           test -s "$EVIDENCE/direct-smoke.json"
           cd "$PRODUCT/carr-library"
-          # Use the exact current product probe without diagnostic segmentation or source monkeypatches.
+          # Keep the product probe and HTTP chunking unchanged; only diagnostic native inference is segmented.
           "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label madlad400-3b-mt-ct2-int8-nextcloud-aa32bbd --output "$EVIDENCE/probe" --allow-loopback --quality-review
           SH
           sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" DIAGNOSTIC="$4" EVIDENCE="$5" HOST_NETNS="$6" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$GITHUB_WORKSPACE/diagnostic" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"

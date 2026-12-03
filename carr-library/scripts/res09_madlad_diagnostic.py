@@ -17,6 +17,10 @@ MAX_BODY = 65536
 MAX_SOURCE_CHARS = 4500
 MAX_INPUT_TOKENS = 4096
 MAX_OUTPUT_TOKENS = 4096
+MAX_SEGMENT_CHARS = 400
+MAX_SEGMENT_TOKENS = 128
+MAX_NATIVE_SEGMENTS = 128
+MAX_OUTPUT_CHARS = 200000
 EOS = '</s>'
 
 
@@ -51,35 +55,133 @@ def request(raw):
     return q, source, target
 
 
-def infer(sp, translator, q, source, target):
-    if (source, target) not in PAIRS:
-        raise ValueError('unsupported explicit direction')
-    # Encode the complete source including target marker, not a hand-built
-    # token list: this preserves the tokenizer's word boundary behavior.
-    marker = '<2' + target + '>'
-    if sp.piece_to_id(marker) == sp.unk_id():
-        raise ValueError('target marker missing from tokenizer')
-    tokens = sp.encode(marker + ' ' + q, out_type=str)
+def source_tokens(sp, text, marker):
+    # Encode each complete original span with its marker; never slice a token
+    # stream or decode tokens back into a replacement source.
+    tokens = sp.encode(marker + ' ' + text, out_type=str)
     markers = [token for token in tokens if re.fullmatch(r'<2[A-Za-z0-9_-]+>', token)]
     if marker not in tokens[:2] or markers != [marker]:
         raise ValueError('unexpected or ambiguous target marker')
     if EOS in tokens:
         raise ValueError('unexpected source EOS')
     tokens.append(EOS)
-    if not 1 < len(tokens) <= MAX_INPUT_TOKENS:
+    return tuple(tokens)
+
+
+def source_spans(sp, q, marker):
+    """Partition original characters, preferring sentence and word boundaries."""
+    sentences = tuple(match.end() for match in re.finditer(r'[.!?](?=\s|$)', q))
+    words = tuple(match.start() for match in re.finditer(r'\s+', q))
+    spans, cursor = [], 0
+    while cursor < len(q):
+        if q[cursor].isspace():
+            end = cursor + 1
+            while end < len(q) and q[end].isspace():
+                end += 1
+            spans.append((cursor, end, None))
+            cursor = end
+            continue
+
+        def boundary(before):
+            for choices in (sentences, words):
+                eligible = [end for end in choices if cursor < end <= before]
+                if eligible:
+                    return eligible[-1]
+            return before
+
+        end = min(len(q), cursor + MAX_SEGMENT_CHARS)
+        if end < len(q):
+            end = boundary(end)
+        while end > cursor:
+            while end > cursor and q[end - 1].isspace():
+                end -= 1
+            tokens = source_tokens(sp, q[cursor:end], marker)
+            if 1 < len(tokens) <= MAX_SEGMENT_TOKENS:
+                break
+            end = boundary(end - 1)
+        else:
+            raise ValueError('source cannot fit a native segment without truncation')
+        spans.append((cursor, end, tokens))
+        cursor = end
+    return tuple(spans)
+
+
+def validate_spans(sp, q, marker, spans):
+    cursor, native = 0, 0
+    for start, end, tokens in spans:
+        if start != cursor or not cursor < end <= len(q):
+            raise RuntimeError('native source spans do not cover the original in order')
+        text = q[start:end]
+        if tokens is None:
+            if not text.isspace():
+                raise RuntimeError('native source span omitted non-whitespace input')
+        else:
+            if (not text.strip() or text != text.strip() or len(text) > MAX_SEGMENT_CHARS
+                    or not 1 < len(tokens) <= MAX_SEGMENT_TOKENS
+                    or tokens != source_tokens(sp, text, marker)):
+                raise RuntimeError('native source tokens do not match the complete span')
+            native += 1
+        cursor = end
+    if cursor != len(q) or not 1 <= native <= MAX_NATIVE_SEGMENTS:
+        raise RuntimeError('native source coverage or segment count is invalid')
+    return native
+
+
+def telemetry(phase, **values):
+    print(json.dumps(dict(phase=phase, monotonic_seconds=round(monotonic(), 3), **values),
+                     sort_keys=True, allow_nan=False), flush=True)
+
+
+def infer(sp, translator, q, source, target):
+    if (source, target) not in PAIRS:
+        raise ValueError('unsupported explicit direction')
+    marker = '<2' + target + '>'
+    if sp.piece_to_id(marker) == sp.unk_id():
+        raise ValueError('target marker missing from tokenizer')
+    whole_tokens = source_tokens(sp, q, marker)
+    if not 1 < len(whole_tokens) <= MAX_INPUT_TOKENS:
         raise ValueError('token allowance exceeded; do not truncate')
-    limit = min(MAX_OUTPUT_TOKENS, max(64, 3 * len(tokens)))
-    hypotheses = translator.translate_batch([tokens], beam_size=2,
-        max_input_length=0, max_decoding_length=limit, return_end_token=True)[0].hypotheses
-    if len(hypotheses) != 1 or not hypotheses[0] or hypotheses[0][-1] != EOS:
-        raise RuntimeError('translation did not reach EOS')
-    if EOS in hypotheses[0][:-1] or len(hypotheses[0]) - 1 >= limit:
-        raise RuntimeError('invalid output boundary')
-    output = sp.decode(hypotheses[0][:-1])
-    if not output.strip() or len(output) > 200000 or '\x00' in output:
-        raise RuntimeError('invalid translated text')
-    output.encode('utf-8')
-    return output, len(tokens), len(hypotheses[0]) - 1
+    spans = source_spans(sp, q, marker)
+    native_count = validate_spans(sp, q, marker, spans)
+    telemetry('request_ready', source=source, target=target, source_characters=len(q),
+              input_tokens=len(whole_tokens), native_segments=native_count)
+    outputs, output_chars, output_tokens, native_index = [], 0, 0, 0
+    for start, end, tokens in spans:
+        if tokens is None:
+            output = q[start:end]
+        else:
+            native_index += 1
+            limit = min(MAX_OUTPUT_TOKENS, max(64, 3 * len(tokens)))
+            started = monotonic()
+            telemetry('segment_start', segment=native_index, native_segments=native_count,
+                      source_start=start, source_end=end, input_tokens=len(tokens),
+                      decoding_limit=limit)
+            batch = translator.translate_batch([list(tokens)], beam_size=2,
+                max_input_length=0, max_decoding_length=limit, return_end_token=True)
+            if len(batch) != 1:
+                raise RuntimeError('unexpected native result count')
+            hypotheses = batch[0].hypotheses
+            if len(hypotheses) != 1 or not hypotheses[0] or hypotheses[0][-1] != EOS:
+                raise RuntimeError('translation did not reach EOS')
+            if EOS in hypotheses[0][:-1] or len(hypotheses[0]) - 1 >= limit:
+                raise RuntimeError('invalid output boundary')
+            output = sp.decode(hypotheses[0][:-1])
+            if not output.strip() or '\x00' in output:
+                raise RuntimeError('invalid translated text')
+            output.encode('utf-8')
+            output_tokens += len(hypotheses[0]) - 1
+            telemetry('segment_complete', segment=native_index, native_segments=native_count,
+                      output_tokens=len(hypotheses[0]) - 1,
+                      elapsed_seconds=round(monotonic() - started, 3))
+        output_chars += len(output)
+        if output_chars > MAX_OUTPUT_CHARS:
+            raise RuntimeError('translated text exceeds the complete response allowance')
+        outputs.append(output)
+    # No partial translation escapes if any native segment fails its boundary.
+    output = ''.join(outputs)
+    telemetry('request_complete', source=source, target=target, native_segments=native_count,
+              output_tokens=output_tokens, output_characters=len(output))
+    return output, len(whole_tokens), output_tokens
 
 
 def serve(sp, translator, port):
