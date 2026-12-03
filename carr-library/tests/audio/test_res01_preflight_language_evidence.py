@@ -180,10 +180,13 @@ def test_preflight_rejects_reserved_components_before_access(preflight, field):
     args, _, admitted = preflight
     original = getattr(args, field)
     setattr(args, field, original.with_name('CON.txt'))
+    before = {path.name for path in original.parent.iterdir()}
     with pytest.raises(ValueError, match='Windows devices'):
         probe.run(args)
     assert not admitted
-    assert not args.output.exists()
+    # Windows may report CON.txt as an existing device even when no directory
+    # entry was created. Inspect the physical parent inventory instead.
+    assert {path.name for path in original.parent.iterdir()} == before
 
 
 def test_preflight_binds_raw_and_normalized_reference_identity(preflight):
