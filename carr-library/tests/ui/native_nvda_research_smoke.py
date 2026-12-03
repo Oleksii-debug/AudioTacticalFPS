@@ -11,10 +11,14 @@ label is substituted for speech. No real user material or external API is used.
 Automated speech output is distinct from human listening and physical devices.
 The explicit text mode observes NVDA-generated text with its bundled No speech
 output driver. It does not qualify audio synthesis or replace the eSpeak mode.
+The opt-in owned-source contract requires signed CI prerequisites, exact source
+origins, no installed application, genuine eSpeak, and actual loopback PCM.
 """
 from argparse import ArgumentParser
+from contextlib import ExitStack
 import ctypes
 from hashlib import sha256
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -108,12 +112,39 @@ def start_nvda(root, profile, log, requested_synth):
         raise
 
 
+
+def owned_source_options(args):
+    """An incomplete owned request cannot silently become legacy acceptance."""
+    owned = args.owned_source_receipt is not None
+    if not owned:
+        if args.source_commit is not None:
+            raise ValueError("An exact source commit requires the owned runtime receipt.")
+        return False
+    if args.source is None or args.source_commit is None:
+        raise ValueError("Owned source acceptance requires its checkout and exact commit.")
+    if args.speech_output != "espeak":
+        raise ValueError("Owned source acceptance requires genuine eSpeak output.")
+    return True
+
+
+def owned_source_support():
+    script = Path(__file__).resolve().parents[2] / "scripts/windows_nvda_reader_smoke.py"
+    spec = importlib.util.spec_from_file_location("research_owned_nvda_contract", script)
+    support = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(support)
+    return support
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ui-language", choices=("en", "uk"), default="en")
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--owned-source-receipt", type=Path,
+                        help="Require an exact uninstalled source on its owned signed CI runtime.")
+    parser.add_argument("--source-commit",
+                        help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
     args = parser.parse_args()
@@ -134,12 +165,36 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
+    support = native = capture = events_path = None
+    capture_started = False
+    resources = ExitStack()
     try:
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
+        owned = owned_source_options(args)
+        if owned:
+            support = owned_source_support()
+            receipt, runner_temp, executable = support.admit_owned_runtime(
+                args.owned_source_receipt, args.source_commit)
+            checkout = support.CHECKOUT.resolve(strict=True)
+            support.require(args.source.resolve(strict=True) == checkout,
+                            "The research probe must use the admitted exact checkout.")
+            support.require(args.nvda_root.resolve(strict=True) == executable.parent,
+                            "The research probe must use the admitted official portable NVDA.")
+            identity = support.application_identity("source", require_uninstalled=True)
+            private = Path(resources.enter_context(
+                TemporaryDirectory(prefix="resonance-nvda-research-", dir=runner_temp)))
+            resources.enter_context(support.isolated_product_locations(private))
+            native = support.native_functions()
+            support.require_no_nvda(native)
+            report.update(identity, mode="source", source_commit=args.source_commit,
+                          owned_source_runtime=receipt, application_build="NOT_RUN",
+                          application_install="NOT_RUN", owned_source_contract=True)
         if args.source is not None:
             args.source = args.source.resolve()
             sys.path[:0] = [str(args.source / "src"), str(args.source)]
+        if support is not None:
+            importlib.import_module("bootstrap")
         import wx
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
@@ -160,6 +215,10 @@ def main():
         report["nvda"] = identity
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
+        if support is not None:
+            capture = support.LoopbackPcmCapture(output / "synthetic-research-output.wav")
+            capture.__enter__()
+            capture_started = True
         failures = report["failures"]
         timers = []
         marks = {}
@@ -433,18 +492,65 @@ def main():
                 frame.Destroy()
                 frame = None
                 gui.Yield()
+            if support is not None:
+                report["product_module_sha256"] = support.module_origins(
+                    "source", required_modules=("bootstrap", "carr_library.application",
+                                                "carr_library.ui.desktop_app",
+                                                "carr_library.ui.federated_search"))
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
-        if process is not None:
+        if support is not None and frame is not None:
             try:
-                stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
-                                         timeout=15, check=False, capture_output=True)
-                process.wait(timeout=15)
-                if stopped.returncode != 0:
-                    raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+                frame.cancel_event.set()
+                frame.executor.shutdown(wait=True, cancel_futures=True)
+                frame.Destroy()
+                frame = None
+                if gui is not None:
+                    gui.Yield()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+        if capture is not None:
+            try:
+                if capture_started:
+                    capture.__exit__(None, None, None)
+                report["loopback_render_audio"] = capture.evidence()
+                support.require(capture_started and capture.error is None
+                                and capture.packet_count >= 10 and capture.nonzero_packets >= 10
+                                and capture.path.is_file(),
+                                "The actual research/NVDA flow did not produce non-silent loopback PCM.")
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        if process is not None:
+            try:
+                if support is not None:
+                    report["nvda_shutdown"] = {}
+                    support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
+                else:
+                    # Preserve the historical standalone CLI. The owned source
+                    # contract above always uses the verified process/window path.
+                    stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
+                                             timeout=15, check=False, capture_output=True)
+                    process.wait(timeout=15)
+                    if stopped.returncode != 0:
+                        raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        if support is not None and events_path is not None:
+            try:
+                captured = support.read_events(events_path, complete=True)
+                support.require(captured and captured[-1].get("kind") == "observer_stopped"
+                                and all(row.get("pid") == process.pid for row in captured),
+                                "The owned research observer did not close its exact transcript.")
+                report.update(transcript_sha256=sha256(events_path.read_bytes()).hexdigest(),
+                              transcript_records=len(captured))
+                support.application_identity("source", require_uninstalled=True)
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+        try:
+            resources.close()
+        except BaseException:
+            report["failures"].append(traceback.format_exc())
         if report["failures"]:
             report["status"] = "FAIL"
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",

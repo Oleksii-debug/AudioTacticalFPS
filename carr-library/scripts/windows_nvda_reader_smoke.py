@@ -8,6 +8,7 @@ Only the separate observer's passive NVDA extension points provide speech data.
 Physical listening, manual NVDA use and language quality remain NOT_RUN.
 """
 from argparse import ArgumentParser
+from contextlib import contextmanager
 import ctypes
 from hashlib import sha256
 import importlib.metadata
@@ -332,6 +333,47 @@ def window_pid(native, hwnd):
     return pid.value
 
 
+
+def shutdown_owned_nvda(process, native, observation):
+    """Close only this verified process window; never send global NVDA quit."""
+    observation.update(status='FAIL', owned_pid=process.pid, forced_termination=False)
+    try:
+        require(process.poll() is None, 'The owned NVDA stopped before controlled shutdown.')
+        hwnd = native.FindWindowW('wxWindowClassNR', 'NVDA')
+        require(hwnd and window_pid(native, hwnd) == process.pid,
+                'Refusing to send quit to an NVDA window not owned by this probe.')
+        observation['window_handle'] = int(hwnd)
+        require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
+        observation['request'] = 'WM_QUIT to owned PID window'
+        process.wait(timeout=15)
+        require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')
+        observation.update(status='PASS', exit_code=process.returncode)
+    finally:
+        if process.poll() is None:
+            observation['forced_termination'] = True
+            process.terminate()
+            process.wait(timeout=10)
+            observation['exit_code'] = process.returncode
+
+
+@contextmanager
+def isolated_product_locations(private):
+    """Keep this process and its child product/NVDA profiles in owned storage."""
+    old = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
+    try:
+        for key in old:
+            path = Path(private) / key.lower()
+            path.mkdir()
+            os.environ[key] = str(path)
+        yield
+    finally:
+        for key, value in old.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
 def require_no_nvda(native):
     require(not native.FindWindowW('wxWindowClassNR', 'NVDA'),
             'An NVDA instance already owns this desktop. No copy will be replaced.')
@@ -398,7 +440,7 @@ def application_identity(mode, *, checkout=CHECKOUT, require_uninstalled=False):
                 source_uninstalled_required=require_uninstalled)
 
 
-def module_origins(mode):
+def module_origins(mode, *, required_modules=None):
     require(mode in ('source', 'installed'), 'Unknown application qualification mode.')
     sources = {
         'carr_library': CHECKOUT / 'src/carr_library',
@@ -425,9 +467,11 @@ def module_origins(mode):
         require(digest == sha256((source / relative).read_bytes()).hexdigest(),
                 'Executed product bytes differ from the selected source: ' + name)
         hashes[name] = digest
-    for name in ('bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app',
-                 'carr_library.ui.reading_desk', 'carr_library.ui.reading_shortcuts',
-                 'carr_library.reader.reading_desk', 'carr_library.reader.reading_state'):
+    if required_modules is None:
+        required_modules = ('bootstrap', 'carr_library.application', 'carr_library.ui.desktop_app',
+                            'carr_library.ui.reading_desk', 'carr_library.ui.reading_shortcuts',
+                            'carr_library.reader.reading_desk', 'carr_library.reader.reading_state')
+    for name in required_modules:
         require(name in hashes, 'Required production module was not executed: ' + name)
     return hashes
 
@@ -597,17 +641,17 @@ def exercise_reader(private, events, nvda, native, report):
         del activation
 
 
-def run(args, report):
+def admit_owned_runtime(nvda_receipt, source_commit):
     require(sys.platform == 'win32' and os.environ.get('GITHUB_ACTIONS') == 'true'
             and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
             and os.environ.get('RUNNER_OS') == 'Windows',
             'Actual NVDA acceptance is restricted to disposable GitHub-hosted Windows runners.')
     require(sys.flags.isolated and sys.dont_write_bytecode, 'Run acceptance with Python -I -B.')
-    require(re.fullmatch(r'[0-9a-f]{40}', args.source_commit) is not None, 'Use an exact source commit.')
+    require(re.fullmatch(r'[0-9a-f]{40}', source_commit) is not None, 'Use an exact source commit.')
     actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
                                      cwd=CHECKOUT, text=True, timeout=10).strip()
-    require(actual == args.source_commit, 'The checkout differs from the admitted source commit.')
-    receipt = json.loads(args.nvda_receipt.read_text(encoding='utf-8-sig'))
+    require(actual == source_commit, 'The checkout differs from the admitted source commit.')
+    receipt = json.loads(nvda_receipt.read_text(encoding='utf-8-sig'))
     validate_runtime_receipt(receipt)
     require(receipt.get('run_id') == os.environ.get('GITHUB_RUN_ID')
             and receipt.get('run_attempt') == os.environ.get('GITHUB_RUN_ATTEMPT'),
@@ -618,6 +662,11 @@ def run(args, report):
             and sha256(executable.read_bytes()).hexdigest() == receipt['executable_sha256'],
             'The owned extracted NVDA executable changed or is outside RUNNER_TEMP.')
     validate_devcon_files(receipt, runner_temp, os.environ['ProgramFiles(x86)'])
+    return receipt, runner_temp, executable
+
+
+def run(args, report):
+    receipt, runner_temp, executable = admit_owned_runtime(args.nvda_receipt, args.source_commit)
     identity = application_identity(args.mode, require_uninstalled=args.require_uninstalled)
     if args.mode == 'source':
         sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT)]
@@ -672,12 +721,8 @@ def run(args, report):
         finally:
             try:
                 if nvda is not None and nvda.poll() is None:
-                    hwnd = native.FindWindowW('wxWindowClassNR', 'NVDA')
-                    require(hwnd and window_pid(native, hwnd) == nvda.pid,
-                            'Refusing to send quit to an NVDA window not owned by this probe.')
-                    require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
-                    nvda.wait(timeout=15)
-                    require(nvda.returncode == 0, 'Owned NVDA did not shut down successfully.')
+                    report['nvda_shutdown'] = {}
+                    shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
                     report['checks'].append('only the owned NVDA process shut down normally')
             finally:
                 if nvda is not None and nvda.poll() is None:
