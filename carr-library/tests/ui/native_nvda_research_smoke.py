@@ -33,6 +33,92 @@ RAW_SOURCE = QUOTE + " Український оригінал залишаєт�
 DRAFT = "Unsaved NVDA research note remains separate."
 
 
+class NativeSelectionReader:
+    """Read a short native selection through the real NVDA desktop gesture.
+
+    Each call performs at most one chord. The existing 120 ms probe driver
+    yields to Windows before inspecting the resulting selection. No control
+    text, selection range, NVDA threshold or speech sequence is set directly.
+    """
+    MAX_CHARACTERS = 512  # Pinned NVDA requires selected text to be shorter.
+    MAX_EXTENSIONS = 64
+
+    def __init__(self, wx, simulator, foreground, actions, control, target):
+        self.wx, self.simulator, self.foreground = wx, simulator, foreground
+        self.actions, self.control, self.target = actions, control, target
+        self.hwnd = int(control.GetHandle())
+        self.started = self.reported = False
+        self.extensions = 0
+        self.selection = ""
+
+    def _guard(self):
+        wx, control = self.wx, self.control
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if (not isinstance(control, wx.TextCtrl) or control.IsEditable()
+                or focus != control or int(control.GetHandle()) != self.hwnd
+                or owner is None or self.foreground() != owner.GetHandle()):
+            raise RuntimeError("Native reading lost its exact read-only control or foreground owner.")
+
+    def _chord(self, *keys):
+        held, release_errors = [], []
+        try:
+            for key in keys:
+                self._guard()
+                # Even a failing call may have delivered the key before raising.
+                held.append(key)
+                try:
+                    accepted = self.simulator.KeyDown(key)
+                except BaseException as error:
+                    self.actions.append({"event": "key_down", "key": key,
+                                         "error": type(error).__name__, "hwnd": self.hwnd})
+                    raise
+                self.actions.append({"event": "key_down", "key": key,
+                                     "wx_accepted": bool(accepted), "hwnd": self.hwnd})
+                if not accepted:
+                    raise RuntimeError("Windows key-down request was rejected.")
+        finally:
+            for key in reversed(held):
+                try:
+                    accepted = self.simulator.KeyUp(key)
+                    self.actions.append({"event": "key_up", "key": key,
+                                         "wx_accepted": bool(accepted), "hwnd": self.hwnd})
+                    if not accepted:
+                        release_errors.append(key)
+                except BaseException as error:
+                    self.actions.append({"event": "key_up", "key": key,
+                                         "error": type(error).__name__, "hwnd": self.hwnd})
+                    release_errors.append(key)
+        if release_errors:
+            raise RuntimeError("Owned native reading keys could not all be released.")
+
+    def __call__(self):
+        self._guard()
+        if self.reported:
+            return True
+        wx = self.wx
+        if not self.started:
+            self._chord(wx.WXK_CONTROL, wx.WXK_END)
+            self.started = True
+            return False
+        selected = self.control.GetStringSelection()
+        # wx can normalize CRLF. Budget the Windows-expanded selection, never
+        # shorten the source or increase NVDA's selection-reporting threshold.
+        native_length = len(selected.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n"))
+        if native_length >= self.MAX_CHARACTERS:
+            raise AssertionError("Native selection exceeds NVDA's text-reporting limit.")
+        if self.target in selected:
+            self._chord(wx.WXK_INSERT, wx.WXK_SHIFT, wx.WXK_UP)
+            self.selection = selected
+            self.reported = True
+            return True
+        if self.extensions >= self.MAX_EXTENSIONS:
+            raise TimeoutError("Native keyboard selection did not reach the exact source text.")
+        self._chord(wx.WXK_SHIFT, wx.WXK_UP)
+        self.extensions += 1
+        return False
+
+
 def read_events(path):
     if not path.is_file():
         return []
@@ -250,14 +336,27 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+        def speech(mark_name, parts, label, *, timeout=12):
+            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
                 "sequences": [r["sequence"] for r in rows],
                 "actual_text": [r["text"] for r in rows],
             })
+
+        def read_selected_text(control, target, mark_name, parts, label):
+            deadline = monotonic() + 12
+            reader = NativeSelectionReader(wx, simulator, foreground, actions, control, target)
+            yield from wait(reader, "Native bounded selection: " + label)
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise TimeoutError("NVDA speech: " + label)
+            report.setdefault("native_reading_selections", []).append({
+                "name": label, "hwnd": reader.hwnd, "extension_steps": reader.extensions,
+                "selected_text": reader.selection,
+            })
+            yield from speech(mark_name, parts, label, timeout=remaining)
 
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
@@ -329,12 +428,12 @@ def main():
                 yield from speech("details", [captions["details"]], "read-only details name")
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
+                # NVDA reports only a character count for selections >=512.
+                # Select the actual quotation with native keys, then use its
+                # ordinary report-selection command; keep the exact predicate.
                 mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("excerpt", [QUOTE], "exact quotation in native details")
+                yield from read_selected_text(details, QUOTE, "excerpt", [QUOTE],
+                                              "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
@@ -346,8 +445,9 @@ def main():
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
                 mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
+                yield from read_selected_text(reader, RAW_SOURCE, "context_text",
+                                              [QUOTE, "Український оригінал"],
+                                              "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["context"]) is None and not frame.working
