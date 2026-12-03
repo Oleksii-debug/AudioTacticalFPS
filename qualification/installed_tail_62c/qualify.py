@@ -23,8 +23,8 @@ import urllib.request
 import zipfile
 import xml.etree.ElementTree as ET
 
-SOURCE = "62c396a1c1af69085c65035ac886a73ff7db4ca6"
-TREE = "9aa04882776eb48730123db1b7a432b6471c896b"
+SOURCE = "a18472fb7d2625087ace215071aeb494c0f673cd"
+TREE = "3b1d30d622569beb96d4e4c12ac7056b05e83d35"
 EXPECTED_CASES = 614
 SELECTORS = [
     "tests/audio/test_book_duration_cli.py",
@@ -206,8 +206,8 @@ def inputs(path):
     data = json.loads(path.read_bytes())
     require(type(data) is dict and data.get("schema") == 1
             and data.get("source_commit") == SOURCE and data.get("source_tree") == TREE
-            and data.get("owner_run") == 47143270090
-            and data.get("owner_job") == 144384285463
+            and data.get("owner_run") == 47154539914
+            and data.get("owner_job") == 144424827641
             and data.get("owner_status") == "SUCCESS",
             "A completed exact owner qualification is required.")
     for name in ("core_manifest_sha256", "owner_local_manifest_sha256"):
@@ -221,6 +221,25 @@ def inputs(path):
             and type(archive.get("sha256")) is str and re.fullmatch("[0-9a-f]{64}", archive["sha256"])
             and archive.get("name") == "Resonance-Windows-" + SOURCE[:12] + ".zip",
             "The exact retained owner archive is required.")
+    artifact = data.get("actions_artifact")
+    require(type(artifact) is dict and type(artifact.get("id")) is int and artifact["id"] > 0
+            and artifact.get("name") == "Resonance-Windows-core-semantic-ocr-" + SOURCE
+            and artifact.get("run_id") == data["owner_run"] and artifact.get("head_sha") == SOURCE
+            and artifact.get("repository_id") == 1341777614
+            and type(artifact.get("bytes")) is int and 0 < artifact["bytes"] < 2 * 1024**3
+            and type(artifact.get("sha256")) is str and re.fullmatch("[0-9a-f]{64}", artifact["sha256"]),
+            "The exact completed owner Actions artifact is required.")
+    members = data.get("artifact_members")
+    required = {"Universal-Research-Library-Application-" + SOURCE[:12] + ".zip",
+                "Universal-Research-Library-Sources-" + SOURCE[:12] + ".zip",
+                "delivery-verification.json", "START_HERE_UK.txt"}
+    require(type(members) is dict and set(members) == required,
+            "The owner artifact must contain exactly its two archives and two delivery documents.")
+    for value in members.values():
+        require(type(value) is dict and type(value.get("bytes")) is int
+                and 0 < value["bytes"] < 2 * 1024**3
+                and type(value.get("sha256")) is str and re.fullmatch("[0-9a-f]{64}", value["sha256"]),
+                "Every owner artifact member requires its exact retained size and digest.")
     return data
 
 
@@ -229,15 +248,61 @@ class AssetRedirect(urllib.request.HTTPRedirectHandler):
 
     def redirect_request(self, request, fp, code, message, headers, newurl):
         value = urllib.parse.urlsplit(newurl)
+        print(json.dumps({"actions_redirect": {"status": code, "host": (value.hostname or "")[:253]}}), flush=True)
         require(value.scheme == "https" and value.username is None and value.password is None
-                and value.port in (None, 443)
-                and value.hostname in {"api.github.com", "github.com",
-                    "release-assets.githubusercontent.com", "objects.githubusercontent.com"},
-                "Unexpected release asset redirect.")
+                and value.port in (None, 443) and not value.fragment
+                and (value.hostname in {"pipelines.actions.githubusercontent.com",
+                                        "results-receiver.actions.githubusercontent.com"}
+                     or re.fullmatch(r"productionresultssa[0-9]+\.blob\.core\.windows\.net",
+                                     value.hostname or "") is not None),
+                "Unexpected Actions artifact redirect.")
         redirected = super().redirect_request(request, fp, code, message, headers, newurl)
         if redirected is not None:
             redirected.remove_header("Authorization")
         return redirected
+
+
+def unpack_artifact(archive, destination, facts, members, delivery):
+    """Read only the four pinned owner members after verifying the outer ZIP.
+
+    The Actions container may use data descriptors; its raw SHA is authoritative.
+    Each inner delivery ZIP then passes the existing stricter delivery verifier.
+    """
+    require(not destination.exists(), "Artifact extraction requires a fresh destination.")
+    with delivery._file(archive) as held:
+        digest, size = delivery._stream(held, lambda: False, limit=facts["bytes"])
+        require((digest, size) == (facts["sha256"], facts["bytes"]),
+                "Actions artifact bytes differ from the completed owner digest.")
+        held.seek(0)
+        end = zipfile._EndRecData(held)
+        require(end is not None and end[zipfile._ECD_SIZE] <= 16384
+                and end[zipfile._ECD_ENTRIES_TOTAL] == 4
+                and end[zipfile._ECD_ENTRIES_THIS_DISK] == 4
+                and not end[zipfile._ECD_DISK_NUMBER] and not end[zipfile._ECD_DISK_START],
+                "Unexpected or oversized owner artifact directory.")
+        held.seek(0)
+        with zipfile.ZipFile(held) as packed:
+            rows = packed.infolist()
+            require(len(rows) == 4 and {row.filename for row in rows} == set(members),
+                    "Owner artifact member inventory changed.")
+            for row in rows:
+                require(row.orig_filename == row.filename and not row.is_dir()
+                        and stat.S_IFMT(row.external_attr >> 16) in (0, stat.S_IFREG)
+                        and not row.external_attr & (stat.FILE_ATTRIBUTE_DIRECTORY | stat.FILE_ATTRIBUTE_REPARSE_POINT)
+                        and not row.flag_bits & (1 | 0x40 | 0x2000)
+                        and row.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                        and row.file_size == members[row.filename]["bytes"],
+                        "Unexpected linked, encrypted, normalized or resized artifact member.")
+            destination.mkdir()
+            for row in rows:
+                # Names are exact reviewed root basenames, never untrusted paths.
+                target = destination / row.filename
+                with packed.open(row) as member, target.open("xb") as output:
+                    digest, size = delivery._stream(member, lambda: False,
+                                                   destination=output, limit=row.file_size)
+                require((digest, size) == (members[row.filename]["sha256"], members[row.filename]["bytes"]),
+                        "Owner artifact member checksum differs from the retained receipt.")
+    return {name: destination / name for name in members}
 
 
 def acquire(checkout, record, work, evidence):
@@ -247,30 +312,37 @@ def acquire(checkout, record, work, evidence):
     require(not work.exists() and work.parent.is_dir(), "Choose a fresh private qualification directory.")
     work.mkdir()
     evidence.mkdir(parents=True, exist_ok=True)
-    archive = work / data["archive"]["name"]
+    artifact = data["actions_artifact"]
+    archive = work / ("owner-actions-" + str(artifact["id"]) + ".zip")
     token = os.environ.get("CARR_GITHUB_READ_TOKEN")
-    require(bool(token), "Read-only GitHub asset authorization is required.")
+    require(bool(token), "Read-only GitHub Actions authorization is required.")
     request = urllib.request.Request(
-        "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/releases/assets/"
-        + str(data["archive"]["id"]),
-        headers={"Accept": "application/octet-stream", "Authorization": "Bearer " + token,
-                 "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-installed-continuation"})
+        "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+        + str(artifact["id"]) + "/zip",
+        headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + token,
+                 "Accept-Encoding": "identity", "X-GitHub-Api-Version": "2022-11-28",
+                 "User-Agent": "Resonance-installed-continuation"})
     digest, length = hashlib.sha256(), 0
     opener = urllib.request.build_opener(AssetRedirect())
     with opener.open(request, timeout=120) as response, archive.open("xb") as output:
+        require(response.status == 200, "Actions artifact response was not successful.")
         while chunk := response.read(1024 * 1024):
             length += len(chunk)
-            require(length <= data["archive"]["bytes"], "Release asset exceeds its exact byte bound.")
+            require(length <= artifact["bytes"], "Actions artifact exceeds its exact byte bound.")
             digest.update(chunk)
             output.write(chunk)
-    require(length == data["archive"]["bytes"] and digest.hexdigest() == data["archive"]["sha256"],
-            "Retained release asset differs from the completed owner receipt.")
+    require(length == artifact["bytes"] and digest.hexdigest() == artifact["sha256"],
+            "Retained Actions artifact differs from the completed owner receipt.")
     delivery = load(checkout / "packaging/create_delivery.py", "_tail_delivery")
-    with archive.open("rb") as stream:
+    retained = unpack_artifact(archive, work / "retained-delivery", artifact,
+                               data["artifact_members"], delivery)
+    application = retained["Universal-Research-Library-Application-" + SOURCE[:12] + ".zip"]
+    sources = retained["Universal-Research-Library-Sources-" + SOURCE[:12] + ".zip"]
+    with application.open("rb") as stream:
         end = zipfile._EndRecData(stream)
         require(end is not None and end[zipfile._ECD_SIZE] <= 32 * delivery.CHUNK
                 and end[zipfile._ECD_ENTRIES_TOTAL] <= delivery.MAX_FILES + 1,
-                "Release ZIP directory exceeds existing delivery bounds.")
+                "Application ZIP directory exceeds existing delivery bounds.")
         stream.seek(0)
         with zipfile.ZipFile(stream) as packed:
             manifests = [row for row in packed.infolist()
@@ -285,24 +357,27 @@ def acquire(checkout, record, work, evidence):
     delivery._require_transferable_runtime_inventory(manifest)
     expected = {delivery.PREFIX + name: value for name, value in manifest["files"].items()}
     expected[delivery.PREFIX + delivery.MANIFEST] = hashlib.sha256(raw).hexdigest()
-    verified = delivery._verify_archive(archive, expected, lambda: False)
-    require((verified["sha256"], verified["bytes"]) ==
-            (data["archive"]["sha256"], data["archive"]["bytes"]), "ZIP verification identity changed.")
+    verified = delivery.verify_archives(application, sources, raw, SOURCE)
+    require(len(manifest["files"]) == 4354, "The completed owner core inventory changed.")
     extracted = work / "extracted"
     extracted.mkdir()
-    with archive.open("rb") as held, zipfile.ZipFile(held) as packed:
-        require(delivery._stamp(os.fstat(held.fileno())) == verified["_verified_stamp"],
-                "Verified ZIP was replaced before extraction.")
-        for row in packed.infolist():
-            target = extracted.joinpath(*row.filename.split("/"))
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with packed.open(row) as member, target.open("xb") as output:
-                actual, size = delivery._stream(member, lambda: False,
-                                               destination=output, limit=row.file_size)
-            require(size == row.file_size and actual == expected[row.filename],
-                    "Extracted member differs from its seal.")
-        require(delivery._stamp(os.fstat(held.fileno())) == verified["_verified_stamp"],
-                "Verified ZIP changed while extracting.")
+    for kind, path in (("application", application), ("sources", sources)):
+        checked, pinned = verified[kind], data["artifact_members"][path.name]
+        require((checked["sha256"], checked["bytes"]) == (pinned["sha256"], pinned["bytes"]),
+                "Verified delivery ZIP differs from the retained owner identity.")
+        with delivery._file(path) as held, zipfile.ZipFile(held) as packed:
+            require(delivery._stamp(os.fstat(held.fileno())) == checked["_verified_stamp"],
+                    "Verified ZIP was replaced before extraction.")
+            for row in packed.infolist():
+                target = extracted.joinpath(*row.filename.split("/"))
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with packed.open(row) as member, target.open("xb") as output:
+                    actual, size = delivery._stream(member, lambda: False,
+                                                   destination=output, limit=row.file_size)
+                require(size == row.file_size and actual == expected[row.filename],
+                        "Extracted member differs from its seal.")
+            require(delivery._stamp(os.fstat(held.fileno())) == checked["_verified_stamp"],
+                    "Verified ZIP changed while extracting.")
     core = extracted / delivery.PREFIX.rstrip("/")
     installer = load(checkout / "packaging/install_windows.py", "_tail_installer")
     installer.verify(core, manifest_bytes=raw)
@@ -337,7 +412,11 @@ def acquire(checkout, record, work, evidence):
             require(sha(target) == manifest["files"][name], "Copied dependency changed.")
     result = dict(status="PASS", source_commit=SOURCE, source_tree=TREE,
                   owner_run=data["owner_run"], owner_job=data["owner_job"],
-                  archive={key: verified[key] for key in ("sha256", "bytes", "entries", "payload_bytes")},
+                  actions_artifact=artifact, artifact_members=data["artifact_members"],
+                  delivery_archives={kind: {key: value[key] for key in
+                      ("sha256", "bytes", "entries", "payload_bytes")} for kind, value in verified.items()},
+                  rejected_release_attempt={"run_id": 47150848033, "http_status": 403,
+                                            "cause": "NOT_CONFIRMED"},
                   core_manifest_sha256=hashlib.sha256(raw).hexdigest(),
                   owner_local_manifest_sha256=data["owner_local_manifest_sha256"],
                   core=str(core), controller_packaging_wheel=str(core / packaging_name),

@@ -1,5 +1,5 @@
-name: Retained62c installed tail and private Inno lifecycle
-run-name: Remaining installed614 and Inno / frozen62c396a1c1af / ${{ github.sha }}
+name: Retained a184 owner installed tail and private Inno lifecycle
+run-name: Remaining installed 614 and Inno / frozen a18472fb7d26 / ${{ github.sha }}
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: res14-installed-tail-inno-${{ github.ref }}
@@ -54,7 +55,7 @@ jobs:
       - name: Check out the frozen owner application and unchanged fixtures
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 62c396a1c1af69085c65035ac886a73ff7db4ca6
+          ref: a18472fb7d2625087ace215071aeb494c0f673cd
           path: source
           persist-credentials: false
 
@@ -64,13 +65,20 @@ jobs:
           python-version: '3.11.9'
           architecture: x64
 
+      - name: Check strict Actions wrapper admission before any download
+        timeout-minutes: 3
+        run: |
+          $test = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/test_artifact_admission.py'
+          python -I -B -X utf8 $test --checkout (Get-Location).Path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Download and fully admit the already-retained owner core
         timeout-minutes: 15
         env:
           CARR_GITHUB_READ_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $work = Join-Path $env:RUNNER_TEMP ('carr-installed-tail62c-' + [Guid]::NewGuid().ToString('N'))
+          $work = Join-Path $env:RUNNER_TEMP ('carr-installed-tail-a184-' + [Guid]::NewGuid().ToString('N'))
           $helper = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/qualify.py'
           $inputs = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/installed_tail_62c/owner-inputs.json'
           $checkout = (Get-Location).Path
@@ -132,7 +140,7 @@ jobs:
           $core = $input.core
           $base = Join-Path $work 'complete-base'
           $bundle = Join-Path $work 'complete-local'
-          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $input.application_wheel --wheelhouse (Join-Path $work 'dependency-wheels') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive (Join-Path $work 'windows-python.tar.gz') --model-dir (Join-Path $core 'models/minilm') --model-manifest (Join-Path $core 'models/minilm-manifest.json') --ocr-dir (Join-Path $core 'ocr') --ocr-source-archive (Join-Path $core 'ocr-corresponding-source.tar') --audio-dir (Join-Path $work 'audio-runtime') --launcher-dir (Join-Path $work 'launcher') --source-commit 62c396a1c1af69085c65035ac886a73ff7db4ca6 --output $base 2>&1 | Tee-Object 'ci-results/complete-profile-build.json'
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $input.application_wheel --wheelhouse (Join-Path $work 'dependency-wheels') --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive (Join-Path $work 'windows-python.tar.gz') --model-dir (Join-Path $core 'models/minilm') --model-manifest (Join-Path $core 'models/minilm-manifest.json') --ocr-dir (Join-Path $core 'ocr') --ocr-source-archive (Join-Path $core 'ocr-corresponding-source.tar') --audio-dir (Join-Path $work 'audio-runtime') --launcher-dir (Join-Path $work 'launcher') --source-commit a18472fb7d2625087ace215071aeb494c0f673cd --output $base 2>&1 | Tee-Object 'ci-results/complete-profile-build.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & (Join-Path $base 'runtime/python.exe') -I -B -X utf8 (Join-Path $base 'tools/native-setup/setup_local_native.py') --download --output $bundle 2>&1 | Tee-Object 'ci-results/complete-profile-native-setup.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -180,7 +188,7 @@ jobs:
             & $python -I -B -X utf8 $env:CARR_TAIL_HELPER remaining --checkout (Get-Location).Path --bundle $bundle --evidence (Join-Path (Get-Location).Path 'ci-results') 2>&1 | Tee-Object 'ci-results/remaining-installed.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $after = @(Confirm-OfflineRules)
-            @{status='PASS';phase='remaining 614 installed cases';before=$before;after=$after;source_commit='62c396a1c1af69085c65035ac886a73ff7db4ca6'} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 'ci-results/remaining-firewall.json'
+            @{status='PASS';phase='remaining 614 installed cases';before=$before;after=$after;source_commit='a18472fb7d2625087ace215071aeb494c0f673cd'} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 'ci-results/remaining-firewall.json'
           } finally {
             foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
@@ -207,7 +215,7 @@ jobs:
           $result = Get-Content (Join-Path $report 'result.json') -Raw | ConvertFrom-Json
           $built = Get-Content (Join-Path $build 'setup-build.json') -Raw | ConvertFrom-Json
           if ($result.status -ne 'PASS' -or -not $result.actual_inno_install -or -not $result.actual_repair -or -not $result.actual_uninstall -or -not $result.live_job_preserved -or -not $result.populated_library_bytes_preserved -or -not $result.fresh_shortcut_collision_refused -or -not $result.uninstaller_wrapper_removed) { throw 'The full native Inno lifecycle did not pass.' }
-          if ($result.bundle_manifest_sha256 -ne $manifest -or $result.setup_sha256 -ne $built.setup_sha256 -or $result.source_commit -ne '62c396a1c1af69085c65035ac886a73ff7db4ca6' -or $result.source_commit -ne $built.source_commit) { throw 'Native lifecycle evidence differs from this exact profile and application source.' }
+          if ($result.bundle_manifest_sha256 -ne $manifest -or $result.setup_sha256 -ne $built.setup_sha256 -or $result.source_commit -ne 'a18472fb7d2625087ace215071aeb494c0f673cd' -or $result.source_commit -ne $built.source_commit) { throw 'Native lifecycle evidence differs from this exact profile and application source.' }
           Copy-Item -LiteralPath (Join-Path $build 'setup-build.json') -Destination 'ci-results/standard-installer-build.json'
           # Keep the compiled EXE and all native/audio payloads local to this
           # disposable runner. The primary owner ZIP remains the delivered product.
@@ -223,7 +231,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res14-installed-tail-inno-62c396a1c1af-${{ github.sha }}
+          name: res14-installed-tail-inno-a18472fb7d26-${{ github.sha }}
           path: source/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7
