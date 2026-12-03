@@ -114,15 +114,19 @@ def ordinary_name(name, *, directory=False):
 
 
 def expand_zstd(raw, root, name):
-    executable = shutil.which("zstd")
-    require(executable is not None and Path(executable).resolve() == Path("/usr/bin/zstd"),
-            "Use the ordinary hosted image's /usr/bin/zstd; no downloaded code is installed.")
+    # The workflow already executes this exact hosted-image binary. PATH may
+    # prefer another installed zstd; never select that unrelated executable.
+    executable = Path("/usr/bin/zstd")
+    info = executable.stat()
+    require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022
+            and os.access(executable, os.X_OK),
+            "The fixed hosted /usr/bin/zstd must be an ordinary root-owned executable.")
     target = root / name
     def bounds():
         resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_TAR, MAX_TAR))
         resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
     with target.open("xb") as stream:
-        process = subprocess.run([executable, "--decompress", "--stdout", "--quiet"],
+        process = subprocess.run([str(executable), "--decompress", "--stdout", "--quiet"],
             input=raw, stdout=stream, stderr=subprocess.PIPE, timeout=45, preexec_fn=bounds)
     require(process.returncode == 0, "Passive zstd decoding failed: " +
             process.stderr[-2048:].decode("utf-8", errors="replace"))
