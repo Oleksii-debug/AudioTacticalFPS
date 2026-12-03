@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-qwen-final-main-test-admission/1",
+  "base_application": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "supersedes": "f7f036e6a75461ef1a9944c50a8977bfef082160",
+  "source_application": "5e9a2d53a27b66465e91558a9b70eaa3b7de2059",
+  "source_packet": "4ddd55906fcb8bc8244b3b12380727e2fd0fc1e0",
+  "changes": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "8a7cb42af5c88969b50ccf927953dbf4966e5e45",
+      "prior_qwen3_only": "9d4cf5d277d46843fa200ba3612ecd2f7b256aa6",
+      "after": "a21b7eec37510519750566c4efc0734a925a792d",
+      "sha256": "e62c17db67b37478c168e73023822108365a8fcd6687024ff6754812a0097a23",
+      "bytes": 139304,
+      "transforms": [
+        {
+          "before": "tests/loopback/test_translation_qwen_adapter.py",
+          "after": "tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_qwen3_adapter.py",
+          "count": 1
+        },
+        {
+          "before": "            tests/assistant/test_translation.py \\\n",
+          "after": "            tests/assistant/test_translation.py \\\n            tests/assistant/test_translation_plan_cache.py \\\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res14-composed-setup-source.yml",
+      "before": "9611240ce9730d831cba26f5c9eff9b14fb49e7a",
+      "prior_qwen3_only": "ff49f9c6533fd63d31d5d2e31063daca6a9b95e3",
+      "after": "1c65fe335731ea8df3a1b70d00509263aea87d9c",
+      "sha256": "fdfdbc268a9b595323393f57fe24d1dc48edc58c5c4ad1b4d553fc8ce5df865b",
+      "bytes": 12277,
+      "transforms": [
+        {
+          "before": "tests/loopback/test_translation_qwen_adapter.py",
+          "after": "tests/loopback/test_translation_qwen_adapter.py \\\n            tests/loopback/test_translation_qwen3_adapter.py",
+          "count": 1
+        },
+        {
+          "before": "            tests/assistant/test_translation_local_wire.py \\\n",
+          "after": "            tests/assistant/test_translation_local_wire.py \\\n            tests/assistant/test_translation_plan_cache.py \\\n",
+          "count": 1
+        }
+      ],
+      "forward_inverse": "EXACT"
+    }
+  ],
+  "coverage": {
+    "windows": "Existing ci_assistant_check.py dynamically includes every tests/assistant module, including the new89 cache contracts.",
+    "linux": "The new complete cache module is added beside existing translation modules in each explicit source selection.",
+    "new_qwen3_loopback": "Both previously reviewed additive44-case entries remain."
+  },
+  "unchanged": [
+    "every prior selector",
+    "all import/network/per-case policies",
+    "all native/model/transfer/installer steps",
+    "all existing job and step budgets"
+  ],
+  "references": {
+    "dynamic_assistant_runner": "d8b96d62e1efec83b44f109fb738276ba4dece89",
+    "linux_actual785": "2973b31d17b7b2febe99165a89b58bfc69a338ca"
+  },
+  "execution": {
+    "combined_main": "NOT_RUN",
+    "refs": "UNCHANGED"
+  }
+}

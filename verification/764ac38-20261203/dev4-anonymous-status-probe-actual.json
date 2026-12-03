@@ -1,0 +1,21 @@
+{
+  "schema": "resonance-dev4-anonymous-guard-observation-actual/1",
+  "status": "OBSERVED",
+  "probe_commit": "08a6ebaa02d8a28387d637a246d184e4e35abecb",
+  "probe_run": 47213372957,
+  "probe_job": 144636328767,
+  "raw_log": "e74a65e613bfa20171852eec1b3e678e8cab93c4",
+  "source_contracts": 34,
+  "response": {
+    "http_status": 404,
+    "observed_epoch": 1796335453,
+    "rate_limit": 60,
+    "rate_remaining": 26,
+    "rate_reset_epoch": 1796335896,
+    "retry_after_seconds": null,
+    "private_body_read": false,
+    "payload_execution": "NOT_RUN"
+  },
+  "interpretation": "The exact fixed anonymous release endpoint now returns the original required404 on this runner. Earlier read-only attempts returned403 without response headers; their specific reason is not proven by this observation.",
+  "next": "Retry the unchanged original data-only reader after observing restored404. No native payload rerun or privacy predicate change."
+}

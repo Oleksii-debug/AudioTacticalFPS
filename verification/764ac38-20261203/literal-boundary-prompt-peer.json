@@ -1,0 +1,37 @@
+{
+  "schema": "resonance-independent-literal-prompt-boundary-review/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet": "7be6e5c07bacc6977c2a52a27aa25275079ae269",
+  "source": {
+    "before": "554de8892bdaa0a0d334148aeac5f7f60b9365d1",
+    "after": "a82b0628db95bc9d275040b4eb3c571a7d5491e2",
+    "sha256": "5553a972c5cf35d2635640adfd51261915419c48aa34cf6cbbf8cea3a2e848a9",
+    "bytes": 23670,
+    "unique_transforms": 2,
+    "forward_inverse": "EXACT",
+    "scope": "Only SYSTEM text changed; all executable resolver/request/review code byte-identical"
+  },
+  "tests": {
+    "before": "754abd8cfa5070b197dbbb84451bf7f447c38887",
+    "after": "6d6ce3cc1b2fffefd1ab6aa2c804a84996e1d61b",
+    "sha256": "71ddb54db61842b52e1ced71008bf4aa08f444e2824e4da975d36ed105ea9d70",
+    "bytes": 20135,
+    "original68_case_module_prefix": "BYTE_EXACT",
+    "added_cases": 1,
+    "expected_total": 69
+  },
+  "findings": [
+    "The example deliberately mentions both markers in prose as well as on standalone lines, matching the actual ambiguity class without hardcoding the native test's markers.",
+    "The decoded JSON reference includes the trailing opening newline and leading closing newline; each full anchor occurs exactly once in the complete example instruction.",
+    "The exact substring is First line. LF Second line. without surrounding boundary newlines. Replacing the before anchor with the bare closing marker remains ambiguous and is refused.",
+    "New test uses existing json, Scope and parse_local_proposal APIs; serializing the document leaves its source reference available for the subsequent refusal case.",
+    "All uniqueness, Unicode, budget, no-retry and separate approval/execution behavior remain unchanged; original six native instructions and assertions are not altered."
+  ],
+  "verdict": "NO_CONCRETE_SOURCE_OR_API_BLOCKER",
+  "execution": {
+    "python_compile": "NOT_RUN_BY_REVIEWER",
+    "source69": "NOT_RUN",
+    "actual_model_six_cases": "PENDING"
+  },
+  "prior_actual_failure": "ee56dee04d2829ff76338ae4cbaacd638bace21a"
+}

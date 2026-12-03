@@ -1,0 +1,42 @@
+{
+  "schema": "resonance-qwen3-offline-converter-root-peer/1",
+  "status": "PASS_SOURCE",
+  "converter": "8eba15efabfb3dd310dc85dba18f6a51dca36f83",
+  "input_helper": "acd4ed5b678bc354604d0d8face384915b9c6019",
+  "official_metadata_sha256": "3d4b41b8f96529b40ca2a0abe077ac2353d10be76c18681d33ba5f548cfed1f7",
+  "primary_sources_independently_read": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "converter": "2c51b6c42d4c595f779ad22140abd73526af7956",
+    "gguf_reader": "d87e8f72321b3f776cf214e117e21cdde9e1e18b",
+    "gguf_writer": "4f23f9b0246197a7ab026f2566f328ec59fe51f0"
+  },
+  "checks": {
+    "complete_17807_character_helper_read": true,
+    "exact_stock_constructor_kwargs_and_qwen3_registry": true,
+    "qwen3_inherits_stock_qwen2_gpt2_tokenizer_route": true,
+    "stock_tokenizer_call_local_path_and_no_remote_code": true,
+    "all1358_source_files_before_after_required": true,
+    "full_installed_wheel_audit_before_after_required": true,
+    "physical_linux_namespace_and_ipv4_ipv6_negative_controls": true,
+    "exact_python_torch_numpy_versions_and_real_ABI_roundtrip_required": true,
+    "stock_q8_quantize_dequantize_roundtrip_required": true,
+    "no_model_inputs_in_preflight_mode": true,
+    "local_official_safetensors_only": true,
+    "torch_pickle_loader_blocked_and_hooks_restored": true,
+    "lazy_direct_q8_without_full_intermediate": true,
+    "measured_output_capacity_and_part_size_bounds": true,
+    "first_split_full_metadata_later_only_split_fields_matches_stock_writer": true,
+    "reader_scalar_bool_contents_matches_is_false_check": true,
+    "all_shard_names_indices_total_tensors_digests_verified": true,
+    "actual_native_load_and_quality_not_inferred": true
+  },
+  "boundaries": {
+    "source_review": "PASS",
+    "offline_framework_execution": "NOT_RUN",
+    "weight_acquisition": "NOT_RUN_BY_THIS_REVIEW",
+    "conversion": "NOT_RUN",
+    "native_windows64": "NOT_RUN",
+    "outer_owned_invocation": "PENDING_SEPARATE_REVIEW"
+  }
+}

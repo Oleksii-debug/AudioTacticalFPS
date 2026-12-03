@@ -1,0 +1,35 @@
+{
+  "schema": "resonance-literal-boundary-actual-failure/1",
+  "run": 47211143075,
+  "job": 144628555274,
+  "application": "e4905c260faa22f62659af9239d83ed93b44ef67",
+  "source_result": "All original and additive source contracts PASS; localLLM68",
+  "prepare": "PASS",
+  "native": "FAIL",
+  "raw_log": "9050b62126d4f96d04f62a7dc2a3c71f39b7b086",
+  "original_artifact": "ee56dee04d2829ff76338ae4cbaacd638bace21a",
+  "reader": {
+    "run": 47214479850,
+    "job": 144640237378,
+    "log": "a26264806b68fbb8aa91e087d0fd0542ec7f1a66"
+  },
+  "cases": {
+    "P01": "PASS",
+    "P02": "PASS",
+    "P03": "FAIL",
+    "P04": "NOT_REACHED",
+    "P05": "NOT_REACHED",
+    "P06": "NOT_REACHED"
+  },
+  "response": {
+    "after": "BEGIN\n",
+    "before": "END"
+  },
+  "source_occurrences": {
+    "after": 1,
+    "before": 2,
+    "before_with_newline": 1
+  },
+  "cause": "The generated bare closing marker also occurs in instruction prose. Strict original-substring resolver correctly rejected ambiguous anchor.",
+  "changed_input_or_model_retry": "NONE"
+}

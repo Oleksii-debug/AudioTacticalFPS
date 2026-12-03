@@ -1,0 +1,325 @@
+{
+  "schema": "resonance-qwen-plan-cache-linux-source-actual/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "5e9a2d53a27b66465e91558a9b70eaa3b7de2059",
+    "tree": "4f40166b703396cae884283bae214742db552da4"
+  },
+  "actual": {
+    "run": 47215418388,
+    "job": 144643528104,
+    "status": "SUCCESS",
+    "host": "Linux CPython 3.11.18",
+    "complete_modules": 32,
+    "passed": 785,
+    "failed": 0,
+    "skipped": 0,
+    "cache_cases": 89,
+    "original_cases": 696,
+    "source_before_after": "PASS",
+    "compile_311": "PASS",
+    "declared_dependencies_and_pip_check": "PASS",
+    "first_unchanged_case_seconds": {
+      "qwen": 10.53,
+      "qwen3": 10.48
+    },
+    "modules": [
+      {
+        "module": "tests/e2e/test_provider_gateway.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.38
+      },
+      {
+        "module": "tests/e2e/test_provider_budget_transitions.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.38
+      },
+      {
+        "module": "tests/assistant/test_translation_plan_cache.py",
+        "passed": 89,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.81
+      },
+      {
+        "module": "tests/e2e/test_provider_ledger_lifetime.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.26
+      },
+      {
+        "module": "tests/e2e/test_provider_transport_boundaries.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.44
+      },
+      {
+        "module": "tests/e2e/test_provider_transport_contract.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "module": "tests/e2e/test_res14_llm_response_admission.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "module": "tests/assistant/test_local_llm.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.76
+      },
+      {
+        "module": "tests/assistant/test_translation.py",
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.36
+      },
+      {
+        "module": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.57
+      },
+      {
+        "module": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.54
+      },
+      {
+        "module": "tests/assistant/test_translation_markdown_boundaries.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.36
+      },
+      {
+        "module": "tests/assistant/test_translation_retained_page_fences.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.4
+      },
+      {
+        "module": "tests/assistant/test_res12_translation_preflight.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.35
+      },
+      {
+        "module": "tests/storage/test_translation_structure_backup.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.37
+      },
+      {
+        "module": "tests/assistant/test_translation_structure.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.91
+      },
+      {
+        "module": "tests/ui/test_api_connections.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.33
+      },
+      {
+        "module": "tests/ui/test_api_connections_locale.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.47
+      },
+      {
+        "module": "tests/test_translation_cli.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.11
+      },
+      {
+        "module": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.46
+      },
+      {
+        "module": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.47
+      },
+      {
+        "module": "tests/ui/test_translation_locale.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.43
+      },
+      {
+        "module": "tests/ui/test_translation_setup.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "module": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.48
+      },
+      {
+        "module": "tests/ui/test_translation_structure.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.47
+      },
+      {
+        "module": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.31
+      },
+      {
+        "module": "tests/e2e/test_res06_local_llm_wait.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.37
+      },
+      {
+        "module": "tests/packaging/test_ci_check.py",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 14.09
+      },
+      {
+        "module": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.56
+      },
+      {
+        "module": "tests/loopback/test_translation_qwen3_adapter.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.61
+      },
+      {
+        "module": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.29
+      },
+      {
+        "module": "tests/loopback/test_managed_translation.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.35
+      }
+    ]
+  },
+  "wheel": {
+    "application_installation": "NOT_RUN",
+    "payload_files": 547,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "python_members": 475,
+    "required_runtime_files": 475,
+    "source_commit": "5e9a2d53a27b66465e91558a9b70eaa3b7de2059",
+    "source_tree": "4f40166b703396cae884283bae214742db552da4",
+    "sql_members": 0,
+    "wheel_bytes": 2732506,
+    "wheel_members": 564,
+    "wheel_sha256": "1b023bb71216f2197768c7720c1b90b7fd578e97b40f2be836d2f591578d5dac",
+    "installed_comparison_definition": 563,
+    "record_members": 1,
+    "proof_blob": "8ab2ab39d049051ab4ba9c28c9a26ae4b5a67e1e"
+  },
+  "evidence": {
+    "raw_blob": "21208ae28db61380c55b3783898ef991577d5b1e",
+    "decoded_characters": 931552,
+    "decoded_utf8_bytes": 932834,
+    "decoded_utf8_sha256": "fccc2f2d2f7e16b37e81c131b38f18d4756c9e0693034eddbc31908a880dc8bb",
+    "publication": "1188f5d242c1dbb04fbff22ca8b45ee5acd8e2fb",
+    "profile": "d8a87068db63b1ba239fb1bd5ce5e97cb046838f",
+    "artifact": {
+      "id": 15779753127,
+      "bytes": 23963,
+      "sha256": "b596d53ec19b74c66109ff38f2601f96ef8260aad171d1ed9dce4d991960fcb0",
+      "member_level_audit": "NOT_RUN"
+    }
+  },
+  "boundaries": {
+    "original_synthetic_workloads": "UNCHANGED",
+    "timeouts": "UNCHANGED",
+    "native_model_inference": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "installed_application": "NOT_RUN",
+    "windows_source": "PENDING",
+    "comparison": "Observed first-case times are lower than prior Linux39.30/39.22s. Different job observations are not a controlled benchmark; original profile adds instrumentation overhead."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "resonance-qwen3-acquisition-reporting-independent-peer/1",
+  "status": "PASS_SOURCE_SCOPE",
+  "reviewer": "runtime_completion",
+  "prior_peer": "d87737efdcd041d4c811dd23af239c1d48af32d6",
+  "prior_helper": "acd4ed5b678bc354604d0d8face384915b9c6019",
+  "final_helper": "2a6929f83ab29cb2c705c1b93ac4ed92d1b764c7",
+  "ten_tests": "2f33a63c447eb4fa6964ef68c76dccc9c58efee8",
+  "review": {
+    "full_reporting_delta_and_all_ten_tests_read": true,
+    "metadata_authority_and_full_model_recheck_functions_byte_identical": true,
+    "late_exception_status_forced_to_fail": true,
+    "metadata_admission_inside_failure_receipt_scope": true,
+    "fixed_active_input_and_stage_retained": true,
+    "transport_os_value_and_http_errors_sanitized_before_reraise": true,
+    "HTTP_failure_observes_only_numeric_status": true,
+    "closed_nonruntime_error_message": true,
+    "all_original_acquisition_and_wheel_admission_predicates_preserved": true
+  },
+  "regression_controls": [
+    "exact metadata and complete27-lock",
+    "metadata tampering and alternate digest refusal",
+    "fixed filename and authority refusal",
+    "actual bounded fake-response write/full-rehash/no Authorization",
+    "short/long/wrong-hash response refusal",
+    "InvalidURL signed-query suppression",
+    "late post-success disk failure reports FAIL",
+    "metadata refusal writes failure before acquisition",
+    "unclosed distribution environment refusal",
+    "actual same-session child/descendant cleanup contract"
+  ],
+  "findings": [],
+  "scope_limits": [
+    "Outer owner/converter/binder/workflow have separate parent review.",
+    "This is source review; actual ten-test execution, conversion and model qualification are not claimed."
+  ]
+}

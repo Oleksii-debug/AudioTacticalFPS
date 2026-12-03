@@ -1,0 +1,123 @@
+{
+  "schema": "resonance-qwen-immutable-checkpoint-plan/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+    "tree": "2883f67fe235361de7d3245857f780fce3e34548"
+  },
+  "measured_profile": "d8a87068db63b1ba239fb1bd5ce5e97cb046838f",
+  "original_windows_failure": "bc46a7fa07a209d02097ba633928a6484db95712",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "before": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+      "after": "2a99052305002e91bb831bc14b3eb39bb32f9395",
+      "sha256": "70afb73e11de3bff4c1c20afe2025e809a436c8b349eee178261a356ca8ff051",
+      "bytes": 34504,
+      "transforms": [
+        {
+          "before": "from contextlib import ExitStack, contextmanager\n",
+          "after": "from collections import OrderedDict\nfrom contextlib import ExitStack, contextmanager\n"
+        },
+        {
+          "before": "from pathlib import Path, PureWindowsPath\n",
+          "after": "from pathlib import Path, PureWindowsPath\nfrom threading import Lock\nfrom types import BuiltinFunctionType, FunctionType\n"
+        },
+        {
+          "before": "def _hash(value):\n",
+          "after": "# Cache only immutable Qwen derivations, never jobs, receipts or validation verdicts.\n# The byte weight conservatively includes Unicode storage and per-part overhead.\n_QWEN_PLAN_ENTRIES = 4\n_QWEN_PLAN_BYTES = 8 * 1024 * 1024\n_QWEN_PLANS = OrderedDict()\n_QWEN_PLANS_BYTES = 0\n_QWEN_PLANS_LOCK = Lock()\n\n\ndef _plain_plan_value(value):\n    if type(value) in (str, int, bool, type(None)):\n        return True\n    if type(value) in (list, tuple):\n        return all(_plain_plan_value(item) for item in value)\n    if type(value) is dict:\n        return all(type(key) is str and _plain_plan_value(item)\n                   for key, item in value.items())\n    return False\n\n\ndef _plan_default_identity(value):\n    if value is dict:\n        return 'builtin-type', dict  # dataclasses.asdict(dict_factory=dict)\n    if type(value) in (str, int, bool, type(None)):\n        return type(value), value\n    if type(value) is tuple:\n        items = tuple(_plan_default_identity(item) for item in value)\n        if all(item is not None for item in items):\n            return tuple, items\n    return None\n\n\ndef _plan_function_identity(function):\n    # Replaced functions invalidate the derivation. Mutable closures/defaults\n    # take the uncached path instead of becoming hidden cache dependencies.\n    if not isinstance(function, (FunctionType, BuiltinFunctionType, type)):\n        return None\n    closure = getattr(function, '__closure__', None)\n    # Frozen dataclass __init__ captures only the built-in object type.\n    if closure and any(cell.cell_contents is not object for cell in closure):\n        return None\n    positional = getattr(function, '__defaults__', None) or ()\n    keywords = getattr(function, '__kwdefaults__', None) or {}\n    if type(positional) is not tuple or type(keywords) is not dict:\n        return None\n    defaults = tuple(_plan_default_identity(item) for item in positional)\n    if (any(item is None for item in defaults)\n            or any(type(name) is not str or _plan_default_identity(item) is None\n                   for name, item in keywords.items())):\n        return None\n    named = tuple((name, _plan_default_identity(item))\n                  for name, item in sorted(keywords.items()))\n    return function, getattr(function, '__code__', None), defaults, named\n\n\ndef _qwen_plan_key(value, profile, glossary):\n    from .. import providers\n    from . import translation_structure as structure\n    if profile.provider == QWEN3_TRANSLATION_PROVIDER:\n        from . import translation_qwen3 as adapter\n        request_type = providers.Qwen3TranslationRequest\n        request_wire = providers._qwen3_translation_wire\n    elif profile.provider == QWEN_TRANSLATION_PROVIDER:\n        from . import translation_qwen as adapter\n        request_type = providers.QwenTranslationRequest\n        request_wire = providers._qwen_translation_wire\n    else:\n        return None\n    inputs = {name: value[name] for name in (\n        'source_text', 'structure', 'profile', 'source_language', 'target_language')}\n    inputs['glossary'] = glossary\n    settings = {name: getattr(adapter, name) for name in (\n        'ADAPTER', 'MODEL', 'PROTOCOL', 'MAX_PROMPT_TOKENS',\n        'MAX_OUTPUT_TOKENS', 'CONTEXT_TOKENS', 'MAX_RESPONSE',\n        '_SYSTEM', '_NAMES', '_RESPONSE_FIELDS')}\n    if type(adapter._CONTROL) is not type(_HEX):\n        return None\n    settings['control_pattern'] = (adapter._CONTROL.pattern, adapter._CONTROL.flags)\n    settings['provider_ids'] = (providers.QWEN_TRANSLATION_PROVIDER,\n                               providers.QWEN3_TRANSLATION_PROVIDER)\n    if not _plain_plan_value(inputs) or not _plain_plan_value(settings):\n        return None\n    functions = (\n        adapter.messages, adapter.rendered_prompt, adapter.wire, adapter.split_text,\n        adapter._json, translation_request, providers.translation_request,\n        ProviderProfile, providers.ProviderProfile,\n        request_type, request_type.__init__, request_type.__post_init__,\n        request_type.fingerprint, request_wire, providers._digest, providers._json,\n        providers.asdict, providers.sha256, providers.json.dumps,\n        ProviderProfile.fingerprint.fget, ProviderProfile.from_dict.__func__,\n        job_parts, profile_splitter, split_text, structure.parts_and_mask,\n        structure.section_parts, canonical)\n    identities = tuple(_plan_function_identity(function) for function in functions)\n    if any(identity is None for identity in identities):\n        return None\n    key = canonical(inputs), canonical(settings), identities\n    return key if 4 * (len(key[0]) + len(key[1])) <= _QWEN_PLAN_BYTES else None\n\n\ndef _build_qwen_plan(value, profile, glossary):\n    parts, mask = job_parts(value)\n    hashes = tuple(\n        translation_request(profile, part, value['source_language'],\n                            value['target_language'], glossary=glossary).fingerprint(profile)\n        if remote else None for part, remote in zip(parts, mask))\n    return tuple(parts), tuple(mask), hashes\n\n\ndef _qwen_plan(value, profile, glossary):\n    global _QWEN_PLANS_BYTES\n    key = _qwen_plan_key(value, profile, glossary)\n    if key is not None:\n        with _QWEN_PLANS_LOCK:\n            cached = _QWEN_PLANS.get(key)\n            if cached is not None:\n                _QWEN_PLANS.move_to_end(key)\n                return cached[0]\n        # Derive from this immutable key's private copy, not a caller-owned\n        # structure/profile dictionary that could change during construction.\n        snapshot = decode_state_json(key[0].encode('utf-8'))\n        result = _build_qwen_plan(snapshot, ProviderProfile.from_dict(snapshot['profile']), glossary)\n        if (not len(result[0]) == len(result[1]) == len(result[2])\n                or any(type(part) is not str for part in result[0])\n                or any(type(remote) is not bool for remote in result[1])\n                or any(item is not None and (type(item) is not str or not _HEX.fullmatch(item))\n                       for item in result[2])):\n            return result\n        weight = (4096 + 4 * (len(key[0]) + len(key[1]) + sum(map(len, result[0])))\n                  + 256 * len(result[0]) + 64 * sum(result[1]))\n        # A concurrent protocol replacement cannot populate an older key.\n        if weight <= _QWEN_PLAN_BYTES and _qwen_plan_key(value, profile, glossary) == key:\n            with _QWEN_PLANS_LOCK:\n                previous = _QWEN_PLANS.pop(key, None)\n                if previous is not None:\n                    _QWEN_PLANS_BYTES -= previous[1]\n                while _QWEN_PLANS and (\n                        len(_QWEN_PLANS) >= _QWEN_PLAN_ENTRIES\n                        or _QWEN_PLANS_BYTES + weight > _QWEN_PLAN_BYTES):\n                    _, old = _QWEN_PLANS.popitem(last=False)\n                    _QWEN_PLANS_BYTES -= old[1]\n                if _QWEN_PLAN_ENTRIES > 0:\n                    _QWEN_PLANS[key] = result, weight\n                    _QWEN_PLANS_BYTES += weight\n        return result\n    return _build_qwen_plan(value, profile, glossary)\n\n\ndef _hash(value):\n"
+        },
+        {
+          "before": "    parts, mask = job_parts(value)\n    if value['source_sha256'] != text_hash(value['source_text']):\n",
+          "after": "    qwen = value['schema'] in (QWEN_SCHEMA, QWEN3_SCHEMA)\n    if not qwen:\n        parts, mask = job_parts(value)\n    if value['source_sha256'] != text_hash(value['source_text']):\n"
+        },
+        {
+          "before": "    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)\n                for part, remote in zip(parts, mask) if remote]\n    approval = approval_from_dict(value['approval'])\n",
+          "after": "    if qwen:\n        parts, mask, part_hashes = _qwen_plan(value, profile, glossary)\n        request_hashes = tuple(item for item in part_hashes if item is not None)\n    else:\n        requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)\n                    for part, remote in zip(parts, mask) if remote]\n        request_hashes = tuple(request.fingerprint(profile) for request in requests)\n    approval = approval_from_dict(value['approval'])\n"
+        },
+        {
+          "before": "            or approval.request_hashes != tuple(request.fingerprint(profile) for request in requests)\n            or approval.max_calls != len(requests) or approval.currency != 'USD'\n",
+          "after": "            or approval.request_hashes != request_hashes\n            or approval.max_calls != len(request_hashes) or approval.currency != 'USD'\n"
+        },
+        {
+          "before": "            expected = translation_request(profile, parts[index], value['source_language'],\n                                           value['target_language'], glossary=glossary)\n            if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)\n                    or row['request_hash'] != expected.fingerprint(profile)):\n",
+          "after": "            expected_hash = (part_hashes[index] if qwen else translation_request(\n                profile, parts[index], value['source_language'],\n                value['target_language'], glossary=glossary).fingerprint(profile))\n            if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)\n                    or row['request_hash'] != expected_hash):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_plan_cache.py",
+      "before": null,
+      "after": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+      "sha256": "8fee0f290a683acd65b5851fcb4172a5a228e95ab2e765966781c8c8326437a9",
+      "bytes": 14536,
+      "expected_methods": 16,
+      "expected_cases": 89
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+      "before": "28c23c6c77fede6218d687a9cde7615b67335d5d",
+      "after": "1ace31a4d29576a8ad7b998a134b997f4426da0f",
+      "sha256": "33f14d3445c2610284349de8da153b89ac390642e97aef814cbc360e0a9e3c38",
+      "bytes": 13303,
+      "transforms": [
+        {
+          "before": "\"carr-library/src/carr_library/assistant/translation_state.py\": \"60e04d407e306ad4884cbc80c068574a6cd999c8\",",
+          "after": "\"carr-library/src/carr_library/assistant/translation_state.py\": \"2a99052305002e91bb831bc14b3eb39bb32f9395\","
+        },
+        {
+          "before": "              \"carr-library/tests/assistant/test_res09_local_header_budget.py\": \"297fd09bf01c84b4bf16160970dfb52d1d5044ba\"\n",
+          "after": "              \"carr-library/tests/assistant/test_res09_local_header_budget.py\": \"297fd09bf01c84b4bf16160970dfb52d1d5044ba\",\n              \"carr-library/tests/assistant/test_translation_plan_cache.py\": \"069bdd4e88fb103194251d3ab4e48f8aac3a9e70\"\n"
+        },
+        {
+          "before": "python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_gateway.py",
+          "after": "python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py"
+        },
+        {
+          "before": "              \"tests/assistant/test_res09_local_header_budget.py\": 27,\n",
+          "after": "              \"tests/assistant/test_res09_local_header_budget.py\": 27,\n              \"tests/assistant/test_translation_plan_cache.py\": 89,\n"
+        }
+      ]
+    }
+  ],
+  "bounds": {
+    "entries": 4,
+    "weighted_bytes": 8388608,
+    "key": "Exact built-in source/structure/profile/languages/glossary snapshot plus current protocol settings and callable/code/default identities",
+    "values": "Only tuples of source parts, booleans and request-hash strings",
+    "uncached": "Unusual values, mutable callable closures/defaults, oversized derivations",
+    "always_fresh": [
+      "structure validation",
+      "source hash",
+      "ProviderProfile.from_dict admission",
+      "approval and profile digest",
+      "every accepted receipt source/output/hash/order/operation/status",
+      "pending intent",
+      "checkpoint bytes",
+      "publication path/inventory/file guards"
+    ],
+    "unchanged": [
+      "generic providers",
+      "both Qwen wire adapters",
+      "original160-repetition first test",
+      "every original test and source selector",
+      "600s process timeout",
+      "120s faulthandler",
+      "native/model/runtime/payload state"
+    ]
+  },
+  "verification": {
+    "source_transforms": 7,
+    "workflow_transforms": 4,
+    "inverse": "EXACT",
+    "syntax": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "full_source_gate_expected": 785,
+    "model_inference": "NOT_RUN",
+    "main_ref": "UNCHANGED"
+  },
+  "peer_corrections": [
+    "Explicit immutable built-in dict default for stock dataclasses.asdict; second-validation builder-count contract.",
+    "Both imported and provider-module ProviderProfile class identities; warm-cache factory-refusal regression."
+  ]
+}

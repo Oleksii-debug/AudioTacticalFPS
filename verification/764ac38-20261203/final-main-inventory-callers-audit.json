@@ -1,0 +1,513 @@
+{
+  "schema": "resonance-next-application-inventory-caller-audit/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": {
+    "commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+    "tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
+  },
+  "new_runtime_source_proof": {
+    "commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+    "blob": "f975c23ae96050b743f653c748892c8402926755",
+    "runtime_python": 475,
+    "archive_members": 564,
+    "installed_nonrecord_members": 563,
+    "payload_files": 547,
+    "scope": "Measured Linux source wheel; final combined-head proof still required."
+  },
+  "reviewed_powershell": [
+    {
+      "path": "carr-library/scripts/ci_windows_full_bundle.ps1",
+      "blob": "68ae18b2ff505958d5350e158ee9d11b8aac6f30",
+      "old_literal_inventory_counts": []
+    },
+    {
+      "path": "carr-library/scripts/ci_windows_create_delivery.ps1",
+      "blob": "15863bb04d8cbef97e7bf239de4e6c4408a6b1c2",
+      "old_literal_inventory_counts": []
+    }
+  ],
+  "reviewed_python_files": [
+    {
+      "path": "carr-library/scripts/installed_qualification.py",
+      "blob": "589964f3c908a4ab7da60fea1c65a25326b444a2",
+      "characters": 5514,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "characters": 20738,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/retain_standard_setup.py",
+      "blob": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "characters": 22017,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "blob": "8e74ae23a7f299824dcee67c326580738be98651",
+      "characters": 14980,
+      "hits": [],
+      "inventory_guards": [
+        {
+          "line": 299,
+          "text": "            'payload_files': payload_count, 'required_runtime_files': len(required)}"
+        }
+      ],
+      "imports": []
+    },
+    {
+      "path": "carr-library/packaging/prepare_native_runtime.py",
+      "blob": "14c8d03bafe35778a57862e896e17da57ebc719e",
+      "characters": 5996,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "6bc2b3e53b444c21c8d9009836ad9f493aa709e8",
+      "characters": 53848,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+      "characters": 28084,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/prepare_piper_studio_runtime.py",
+      "blob": "e7a5da286fb1e5ba07b8cf6472544b4ddf193db3",
+      "characters": 9027,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/ocr_catalog_smoke.py",
+      "blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+      "characters": 3580,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "blob": "c0b4706a6ad788580aa8f05c7658afb760144188",
+      "characters": 5553,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_desktop_smoke.py",
+      "blob": "4bf24aed5fc66dc9229cd06abf697a0f637b65e4",
+      "characters": 13488,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "characters": 8613,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "blob": "f6f7a587fd85a22c1c570c2bb554291b0f358007",
+      "characters": 20048,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "blob": "68f5da607f059542ac020edc9cc6037491f10728",
+      "characters": 50234,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "blob": "1e4a5f9f5da7f4b84a8d8cf2ff2b8fbf982eedb6",
+      "characters": 25788,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+      "characters": 10926,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+      "blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+      "characters": 8859,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+      "characters": 13992,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+      "characters": 12006,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+      "characters": 8343,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_smoke.py",
+      "blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+      "characters": 18342,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+      "blob": "9ce5fd73738ba67cf87eced23ae7d1fa91c5abf1",
+      "characters": 4822,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/audio/native_playback_probe.py",
+      "blob": "2817c61687c3baebac089737590dd2e769a32d32",
+      "characters": 344,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "blob": "0417cd7d65496b0d91906563610558380c17003a",
+      "characters": 16100,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "blob": "848fb8f413e22dfb594947fd23d2049cf9a614c2",
+      "characters": 25516,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+      "blob": "37b30d07aa7b1cef42a46c677117f221a2697ece",
+      "characters": 8950,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "blob": "208720cb3ee06e08973ca334939307250b45ff9a",
+      "characters": 19463,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+      "blob": "3346863a11b1a2e0ebcef187021067892992fe44",
+      "characters": 14360,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "blob": "d60cad8598970fc898777588ee4553d240caf50d",
+      "characters": 13924,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+      "blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335",
+      "characters": 13272,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+      "characters": 15054,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "blob": "abde070d4deee599f775cf8760de66fb17242056",
+      "characters": 16725,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "blob": "6dfd00326f7f2591fb898d9958593c3adafa6ed7",
+      "characters": 17060,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "characters": 31514,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_progress_smoke.py",
+      "blob": "3c232864ecec69e6777b0e746527c7a410b1d672",
+      "characters": 10393,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "blob": "6faf670e909ef6a3a2662dfbace05a9af38977c8",
+      "characters": 51592,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "blob": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+      "characters": 12876,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_smoke.py",
+      "blob": "8e8756758341c3e01a8542fcbdf5535606a9411a",
+      "characters": 15456,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+      "characters": 18360,
+      "hits": [],
+      "inventory_guards": [
+        {
+          "line": 242,
+          "text": "def verify_packaged_python(source_checkout, selected_packages):"
+        },
+        {
+          "line": 296,
+          "text": "    checked = verify_packaged_python(source_checkout, selected)"
+        }
+      ],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/qualify_piper_studio.py",
+      "blob": "8326e17b4d9c835c938fc1fa6007dbf5cbc9ac12",
+      "characters": 16385,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+      "blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885",
+      "characters": 38915,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_search_native.py",
+      "blob": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01",
+      "characters": 19236,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "blob": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+      "characters": 11904,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "characters": 7821,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+      "characters": 13151,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+      "characters": 16593,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "blob": "e2c4a6650a32719e63afd5e1e1f4e63089afca0d",
+      "characters": 3527,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c",
+      "characters": 25976,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_res11_academic_edition_smoke.py",
+      "blob": "27f550ef6389dd533a133e110bf271aa2d3f57b6",
+      "characters": 20478,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "blob": "6ff36f7772d4b38ef5239602bfcde8496776c9eb",
+      "characters": 38274,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_nvda_smoke.py",
+      "blob": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "characters": 29333,
+      "hits": [],
+      "inventory_guards": [],
+      "imports": []
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "blob": "a7bf913be687ef18b2135e296ed73ab4ec172156",
+      "characters": 29163,
+      "hits": [],
+      "inventory_guards": [
+        {
+          "line": 518,
+          "text": "                  \"manifest_bytes\": len(raw), \"manifest_payload_files\": len(data[\"files\"]),"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/res10_core_delivery.py",
+      "blob": "dbe3f8dea3f333640869fb9e2cb0dd1817880478",
+      "characters": 12985,
+      "hits": [],
+      "inventory_guards": [
+        {
+          "line": 112,
+          "text": "               \"core_payload_files\": len(core[\"files\"]), \"native_additions\": len(additions),"
+        },
+        {
+          "line": 212,
+          "text": "            or type(binding.get(\"core_payload_files\")) is not int"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "characters": 8942,
+      "hits": [],
+      "inventory_guards": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/create_update_target.py",
+      "blob": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+      "characters": 9067,
+      "hits": [],
+      "inventory_guards": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "blob": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",
+      "characters": 39844,
+      "hits": [],
+      "inventory_guards": []
+    }
+  ],
+  "scope": "All direct scripts/packaging/native probe references in both extracted PowerShell bodies, plus installed_qualification, standard installer/retention and actual installer/delivery builders. Non-native test modules are outside this count audit.",
+  "findings": [
+    "No live474/563/562/546 or historical457/544/528 hard count appears in the two extracted bodies or56 inspected Python helpers.",
+    "source_wheel derives required runtime files and payload from exact current source and wheel; ci_check derives declared package files from current pyproject and byte-compares them.",
+    "Installed admission derives actual distribution/manifest inventory; standard Setup retention invokes source_wheel for the exact compiled payload and does not impose an old inventory count."
+  ],
+  "resolution": "NO_SOURCE_CHANGE_REQUIRED_IN_REVIEWED_MAIN_CALLERS",
+  "separate_root_scope": "Root independently scanned main8a7 YAML and reported zero474/563/562/546 literals.",
+  "historical_qualifiers": "Existing frozen engine/private-delivery source proofs and receipts remain unchanged; final Setup NVDA trio is root-owned and requires explicit measured-head rebind.",
+  "execution": "READ_ONLY_SOURCE_AUDIT; no new native or wheel execution",
+  "ref_mutation": "NONE"
+}

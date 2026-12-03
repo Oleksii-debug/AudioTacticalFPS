@@ -1,0 +1,87 @@
+{
+  "schema": "resonance-literal-source-real-production-fixture/1",
+  "actual_failure": {
+    "run": 47209445119,
+    "job": 144622579886,
+    "original_log": "8d403f4daaf7c90080efae4413085449df5e80ce",
+    "local_llm": {
+      "passed": 67,
+      "failed": 1,
+      "skipped": 0
+    },
+    "cause": "Only the new gateway/ledger fixture lacked the required existing LocalProduction service; exact CRLF text had already resolved before unchanged admission rejected absent production.",
+    "other_complete_passes": {
+      "qwen": 38,
+      "setup": 47,
+      "planning": 8,
+      "local_assistant": 26,
+      "json_object": 26,
+      "prompt_studio": 222,
+      "envelope": 116,
+      "header": 27
+    },
+    "original_qwen_first_case_seconds": 99.93,
+    "weights_acquired": false
+  },
+  "fix": {
+    "before": "50fcc0a5034ddb131fde2daebf70be3cccafd52a",
+    "after": "754abd8cfa5070b197dbbb84451bf7f447c38887",
+    "description": "Function-local real LocalProduction injection with forbidden renderer and voice enumeration; all existing assertions and source cases unchanged.",
+    "peer": "cd1235f544cea1506561f4007e614d6231776b5f",
+    "production_unchanged": "554de8892bdaa0a0d334148aeac5f7f60b9365d1"
+  },
+  "application": {
+    "commit": "e4905c260faa22f62659af9239d83ed93b44ef67",
+    "tree": "5167966dfd893c51d7c9815320daf45313585af6",
+    "parent": "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+    "full_union": 3255,
+    "changed": 1
+  },
+  "qualification": {
+    "commit": "c01577e2b1f1ce20ed124a4ec192b0dbd1873d42",
+    "tree": "4f056894465fa4bd6353201349914cfa41de2650",
+    "parent": "b466d45f0cce0b30c3afca830ec8e4bbdd179309",
+    "controller": "9922ca174d9156a6c6ab43c586e044201b7cd1d4",
+    "workflow": "06931357298a0d187ed14f3aa5ada1fe3afb76bf",
+    "full_union": 3258,
+    "changed": 2,
+    "exact_transforms": {
+      "controller": [
+        [
+          "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+          "e4905c260faa22f62659af9239d83ed93b44ef67",
+          1
+        ],
+        [
+          "5aee5fec65b968a431dadbba0e6afad493983634",
+          "5167966dfd893c51d7c9815320daf45313585af6",
+          1
+        ]
+      ],
+      "workflow": [
+        [
+          "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+          "e4905c260faa22f62659af9239d83ed93b44ef67",
+          2
+        ],
+        [
+          "5aee5fec65b968a431dadbba0e6afad493983634",
+          "5167966dfd893c51d7c9815320daf45313585af6",
+          1
+        ],
+        [
+          "APP48dbc",
+          "APPe4905",
+          1
+        ]
+      ]
+    }
+  },
+  "boundaries": {
+    "six_original_cases": "UNCHANGED",
+    "probe": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+    "budgets_no_retry_and_authority": "UNCHANGED",
+    "actual_native": "NOT_RUN",
+    "whole_product": "IN_PROGRESS"
+  }
+}

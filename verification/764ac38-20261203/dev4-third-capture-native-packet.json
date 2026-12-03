@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-original-dev4-private-settled-stderr-source/1",
+  "status": "SOURCE_REVIEWED_NATIVE_DIAGNOSIS_PENDING",
+  "parent": "3c50fa69bde437d4a634313266ddb62ce7ed591d",
+  "commit": "79b1c7f88bc6ee3e9706a5e98822401170f8ec2d",
+  "tree": "4b8c6558f2abb2dbe91851931be8bc9664c30a75",
+  "leaves": [
+    {
+      "path": "carr-library/scripts/qualify_dev4_owner_pack.py",
+      "sha": "06df68d52fa936ca0814afb5757e030544acbc9e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_dev4_private_native_diagnostics.py",
+      "sha": "bf50cecc617f815b8d7d82a5169440e8704a3bc0",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": ".github/workflows/resonance-original-dev4-owner.yml",
+      "sha": "ff7bc86b7ea7579393bb683f32c30435ba253fa9",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "consumer_before": "7addd639f77fea1afdb98a2a0e0a885e8af65e09",
+  "consumer_transforms": [
+    {
+      "before": "def run_child(",
+      "after": "def install_private_worker_stderr(observer, result, path, sink):\n    \"\"\"Retain only already-settled native stderr in the supervisor's private file.\"\"\"\n    expected = Path(path).lstat()\n    opened = os.fstat(sink.fileno())\n    require(stat.S_ISREG(expected.st_mode) and stat.S_ISREG(opened.st_mode)\n            and expected.st_nlink == opened.st_nlink == 1\n            and (expected.st_dev,expected.st_ino) == (opened.st_dev,opened.st_ino),\n            \"Native diagnostics require the exact private supervisor stderr file.\")\n    original = observer.worker_diagnostic\n    captures = []\n    result[\"private_worker_stderr\"] = captures\n\n    def capture(process, stream, phase_name, before_state, before_exit):\n        record = original(process,stream,phase_name,before_state,before_exit)\n        if (record.get(\"status\") != \"OBSERVED\" or record.get(\"family_settled\") is not True\n                or getattr(process,\"_carr_family_quiescent\",False) is not True\n                or process.poll() is None):\n            return record\n        if record[\"tail_bytes\"] == 0:\n            captures.append({\"status\":\"EMPTY\",\"bytes\":0,\"sha256\":record[\"tail_sha256\"]})\n            return record\n        try:\n            require(len(captures) < 32 and type(record[\"tail_bytes\"]) is int\n                    and 0 < record[\"tail_bytes\"] <= 65536, \"Private native diagnostic bound.\")\n            info = os.fstat(stream.fileno())\n            require(stat.S_ISREG(info.st_mode) and info.st_size == record[\"stderr_bytes\"],\n                    \"The settled native diagnostic changed.\")\n            position = stream.tell()\n            try:\n                stream.seek(info.st_size-record[\"tail_bytes\"])\n                raw = stream.read(record[\"tail_bytes\"])\n            finally:\n                stream.seek(position)\n            require(type(raw) is bytes and len(raw) == record[\"tail_bytes\"]\n                    and hashlib.sha256(raw).hexdigest() == record[\"tail_sha256\"]\n                    and os.fstat(stream.fileno()).st_size == info.st_size,\n                    \"The private native tail differs from the unchanged observer.\")\n            current = os.fstat(sink.fileno())\n            require((current.st_dev,current.st_ino) == (opened.st_dev,opened.st_ino),\n                    \"The private native diagnostic destination changed.\")\n            payload = b\"\\nPRIVATE_SETTLED_NATIVE_STDERR_BEGIN\\n\"+raw+b\"\\nPRIVATE_SETTLED_NATIVE_STDERR_END\\n\"\n            require(sink.write(payload) == len(payload), \"The private native tail was incomplete.\")\n            sink.flush()\n            captures.append({\"status\":\"RETAINED\",\"bytes\":len(raw),\"sha256\":record[\"tail_sha256\"]})\n        except Exception:\n            # Observation must not replace the actual synthesis or cleanup verdict.\n            captures.append({\"status\":\"FAIL\",\"code\":\"PRIVATE_CAPTURE_FAILED\"})\n        return record\n\n    observer.worker_diagnostic = capture\n    def restore():\n        selected = observer.worker_diagnostic\n        observer.worker_diagnostic = original\n        require(selected is capture, \"The private native diagnostic observer changed.\")\n    return restore\n\n\ndef run_child(",
+      "count": 1
+    },
+    {
+      "before": "        restore_workers = observer.install_worker_observer(engines, result, processes)\n        hooks = restore_workers, None\n",
+      "after": "        restore_private = install_private_worker_stderr(observer,result,args.output / \"stderr.log\",sys.stderr.buffer)\n        hooks = None, None, restore_private\n        restore_workers = observer.install_worker_observer(engines, result, processes)\n        hooks = restore_workers, None, restore_private\n",
+      "count": 1
+    },
+    {
+      "before": "        hooks = restore_workers, restore_trace\n",
+      "after": "        hooks = restore_workers, restore_trace, restore_private\n",
+      "count": 1
+    },
+    {
+      "before": "                finally:\n                    hooks[0]()\n",
+      "after": "                finally:\n                    try:\n                        if hooks[0] is not None:\n                            hooks[0]()\n                    finally:\n                        hooks[2]()\n",
+      "count": 1
+    }
+  ],
+  "workflow_before": "63cea91b8aeb71b24152c7259de8b6a7e33971fa",
+  "workflow_transforms": [
+    {
+      "before": "      - carr-library/tests/packaging/test_dev4_owner_pack.py\n",
+      "after": "      - carr-library/tests/packaging/test_dev4_owner_pack.py\n      - carr-library/tests/packaging/test_dev4_private_native_diagnostics.py\n",
+      "count": 1
+    },
+    {
+      "before": "'tests/packaging/test_dev4_owner_pack.py','tests/packaging/test_dev4_owner_handoff.py')",
+      "after": "'tests/packaging/test_dev4_owner_pack.py','tests/packaging/test_dev4_owner_handoff.py',\n              'tests/packaging/test_dev4_private_native_diagnostics.py')",
+      "count": 1
+    },
+    {
+      "before": "('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9))",
+      "after": "('test_dev4_owner_pack.py',18),('test_dev4_owner_handoff.py',9),\n              ('test_dev4_private_native_diagnostics.py',6))",
+      "count": 1
+    },
+    {
+      "before": "all68 current private/pack contracts",
+      "after": "all74 current private/pack contracts",
+      "count": 1
+    }
+  ],
+  "all_forward_inverse_transforms_exact": true,
+  "original_observer": "6406deaf7ad1bc60be9cc5f9a17fbbb3cdf57744",
+  "original_observer_unchanged": true,
+  "original_native_cases": 10,
+  "source_contracts": {
+    "unchanged": 103,
+    "new": 6,
+    "total": 109
+  },
+  "reason": {
+    "run": 47202894503,
+    "job": 144599078730,
+    "phase": "synthesis",
+    "selected_profiles": 3,
+    "registered_profile_reopened": true,
+    "completed_cases": 0,
+    "observed_chunks": 0,
+    "terminal_exception": "OSError",
+    "private_tail_bytes": 1235,
+    "private_tail_sha256": "5afbebe3c250c1d4c262b10482d9908fe517eb2a43da114de4d4d67e7cb31deb",
+    "full_exception_text": "NOT_RETAINED_BY_ORIGINAL_OBSERVER",
+    "private_projection_release": 468368284,
+    "body_sha256": "c7cafa8836c2b2947088958984ccc4232a13ad7620b4bc2f1e12eb6d60c59fe5"
+  },
+  "scope": "Original callback result, native workload, source-byte proof, runtime, budgets, route/speaker/PCM predicates, cancellation and all cleanup remain unchanged. After settlement only, duplicate exact checksum-bound tail to already open private supervisor stderr. Verify sink regular-file/inode/link identity before installing wrapper, restore stream position and callback, retain only closed failure code if observation fails.",
+  "peer": "PENDING",
+  "native_execution": "NOT_RUN",
+  "production_fix": "NOT_CLAIMED"
+}

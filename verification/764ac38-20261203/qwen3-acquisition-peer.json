@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-qwen3-input-auditor-independent-peer/1",
+  "status": "PASS_SOURCE_SCOPE",
+  "reviewer": "runtime_completion",
+  "helper": "acd4ed5b678bc354604d0d8face384915b9c6019",
+  "metadata_blob": "727b238dce7c21bc41f8adad551002d0ec6e55bc",
+  "metadata_sha256": "3d4b41b8f96529b40ca2a0abe077ac2353d10be76c18681d33ba5f548cfed1f7",
+  "lock_blob": "d0a47e3a0e33ed8806ebafbf76712fa8853df672",
+  "lock_sha256": "63432a43ce6b695edd6852242ea7f1c861be46795a58a5b5f4227b7dc3d1f9fa",
+  "verified": {
+    "complete_helper_read": true,
+    "exact_metadata_and_lock_sha256_recomputed": true,
+    "model_assets": 13,
+    "model_bytes": 8060917568,
+    "wheels": 27,
+    "wheel_bytes": 240398003,
+    "all_unique_distribution_names": true,
+    "lock_reconstructed_exactly": true,
+    "fixed_original_weights_revision_and_alias": true,
+    "strict_https_authorities_on_every_redirect": true,
+    "no_credentials_or_proxy_forwarding": true,
+    "streaming_exact_size_hash_and_posthash": true,
+    "bounded_redirects_deadlines_disk_reserve": true,
+    "exclusive_output_and_receipts": true,
+    "isolated_linux31216_audit": true,
+    "complete_installed_distribution_version_set": true,
+    "original_wheel_crc_streams_and_every_nonrecord_installed_byte": true,
+    "member_and_expanded_bounds": true,
+    "overlap_and_escaped_target_refusal": true,
+    "final_wheel_rehash": true,
+    "original_records": 27
+  },
+  "source_findings": [],
+  "caller_requirements": [
+    "Use a new isolated conversion prefix and install only the complete exact hash-locked 27-wheel closure offline before this audit; the helper does not provision or clean a prefix.",
+    "Keep source/metadata/hash admission before model acquisition and converter execution.",
+    "On failure retain only bounded known-stage/class/file information; this helper success receipt is emitted only after all acquisition/audit checks pass. It does not emit a failure receipt itself."
+  ],
+  "not_claimed": [
+    "new acquisition completion",
+    "actual wheel installation audit",
+    "conversion",
+    "native model quality"
+  ]
+}

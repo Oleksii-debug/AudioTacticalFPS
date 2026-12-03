@@ -1,0 +1,71 @@
+{
+  "schema": "resonance-literal-boundary-original-reader/1",
+  "source": "4815b29ab322c996b437602e0ce725ff45a2ca6f",
+  "donor": "fa59c3b95ecb5df6aba3a02ead8fd25ac1db75bd",
+  "parent": "c01577e2b1f1ce20ed124a4ec192b0dbd1873d42",
+  "base_tree": "4f056894465fa4bd6353201349914cfa41de2650",
+  "path": ".github/workflows/resonance-inspect-planner-source-boundary.yml",
+  "branch": "resonance/inspect-planner-source-boundary-20261203-764ac38",
+  "transforms": [
+    [
+      "name: Inspect original actual planner narration failure",
+      "name: Inspect original literal source boundary failure"
+    ],
+    [
+      "resonance/inspect-planner600-narration-20261203-764ac38",
+      "resonance/inspect-planner-source-boundary-20261203-764ac38"
+    ],
+    [
+      ".github/workflows/resonance-inspect-planner600-narration.yml",
+      ".github/workflows/resonance-inspect-planner-source-boundary.yml"
+    ],
+    [
+      "ARTIFACT_ID = 15771284080",
+      "ARTIFACT_ID = 15778720923"
+    ],
+    [
+      "EXPECTED_SIZE = 66035",
+      "EXPECTED_SIZE = 64197"
+    ],
+    [
+      "7bf449002c1f9b1f4e36282c9d208a046481154140df22a4a117a4b7078b7d6c",
+      "1868be6efe26f61354b0e115d5771340c3719b77906dccddbbd95eac1d105352"
+    ],
+    [
+      "SOURCE = \"2ed65ca07babffc2c0bd6801ab79fc460310a752\"",
+      "SOURCE = \"c01577e2b1f1ce20ed124a4ec192b0dbd1873d42\""
+    ],
+    [
+      "require(len(files) == 45,",
+      "require(len(files) == 39,"
+    ],
+    [
+      "PLANNER_NARRATION_EVIDENCE_JSON_BEGIN",
+      "PLANNER_SOURCE_BOUNDARY_EVIDENCE_JSON_BEGIN"
+    ],
+    [
+      "PLANNER_NARRATION_EVIDENCE_JSON_END",
+      "PLANNER_SOURCE_BOUNDARY_EVIDENCE_JSON_END"
+    ],
+    [
+      "\"original_run\": 47200931840",
+      "\"original_run\": 47211143075"
+    ]
+  ],
+  "full_inverse": true,
+  "artifact": {
+    "id": 15778720923,
+    "bytes": 64197,
+    "files": 39,
+    "sha256": "1868be6efe26f61354b0e115d5771340c3719b77906dccddbbd95eac1d105352"
+  },
+  "original": {
+    "run": 47211143075,
+    "job": 144628555274,
+    "log": "9050b62126d4f96d04f62a7dc2a3c71f39b7b086",
+    "source_contracts": "PASS including68 local-LLM",
+    "prepare": "PASS",
+    "native": "FAIL: A narration boundary must identify one exact source position."
+  },
+  "scope": "Data-only original authored public fixture artifact; no payload extraction, execution or inference replay."
+}

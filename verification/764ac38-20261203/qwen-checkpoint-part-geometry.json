@@ -1,0 +1,43 @@
+{
+  "schema": "resonance-qwen-first-synthetic-cost-source-analysis/1",
+  "status": "READ_ONLY_SOURCE_DERIVATION",
+  "qualification_commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+  "sources": {
+    "test": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+    "new_test": "2e0690db32491274b269568db541aa9e4e9df528",
+    "structure": "14180814455addc6e47f9dbb0bf74fa62a291078",
+    "literal_guard": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+    "state": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+    "service": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+    "old_adapter": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "new_adapter": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+    "windows_raw": "e2d30036907750b84cf9b0a4dc78d8b676c8d1c8"
+  },
+  "derivation": {
+    "fixture_repetitions": 160,
+    "matching_protected_identifiers": 320,
+    "paragraph_sections": 641,
+    "paragraph_prose": 320,
+    "paragraph_literal": 321,
+    "paragraph_exact_roundtrip": true,
+    "complete_fixture_sections": 650,
+    "complete_fixture_remote_requests": 321,
+    "complete_fixture_literal_receipts": 329,
+    "estimated_actual_store_saves": 976,
+    "counts_are_source_derivation_not_python_execution": true
+  },
+  "reason": "The retained identifier guard splits the long synthetic paragraph into hundreds of short prose and literal sections. Every save validates all 321 requests and all accepted receipts; resume durably saves each literal, each request intent, each result and status transitions. Thus the first test performs quadratic reconstruction/hashing plus nearly one thousand checkpoint publications. The observed idle HTTP thread and busy JSON/dataclass frames are consistent with this, but profiling is required to select a precise optimization.",
+  "measured_evidence": {
+    "windows": "Both original 38 and new 44 suites reached the 120-second first-test diagnostic and then access-violation output; no JUnit, not PASS.",
+    "linux": "release_state reports exact first cases 39.30 and 39.22 seconds; full suites about 41 seconds."
+  },
+  "required_preservation": [
+    "original source bytes and 650 exact source spans",
+    "existing identifier literal guard",
+    "all typed wire, receipt, approval and source identity checks",
+    "unchanged first-test workload and deadlines"
+  ],
+  "suggested_measurement": "Profile unchanged original first tests under their existing numeric loopback policy; retain exact call counts and cumulative time for split/wire/fingerprint/validation and checkpoint publication before implementing an optimization.",
+  "source_changes": "NONE",
+  "model_execution": "NONE"
+}

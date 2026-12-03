@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-literal-boundary-prompt-correction/1",
+  "base": {
+    "commit": "e4905c260faa22f62659af9239d83ed93b44ef67",
+    "tree": "5167966dfd893c51d7c9815320daf45313585af6"
+  },
+  "source": {
+    "before": "554de8892bdaa0a0d334148aeac5f7f60b9365d1",
+    "after": "a82b0628db95bc9d275040b4eb3c571a7d5491e2",
+    "transforms": [
+      {
+        "before": "For an instruction containing [passage] followed by a newline, the passage,\nthen a newline and [/passage], use this reference (example markers only):\n",
+        "after": "When markers occupy their own lines, after ENDS with the newline after the\nopening marker, and before STARTS with the newline before the closing marker.\nBoth boundary newlines belong to the anchors, not to the selected passage.\nA bare marker may also appear in the prose instruction; that is not a unique\nanchor. Check occurrences across the ENTIRE instruction, including its prose.\nLiteral input example (illustration only):\nRead exactly between [passage] and [/passage], excluding the marker lines.\n[passage]\nFirst line.\nSecond line.\n[/passage]\nEnd literal input example.\nThe two bare markers each occur twice above. Use the actual boundary newlines\nto select each marker exactly once and to exclude the surrounding newlines:\n"
+      },
+      {
+        "before": "The substring between those anchors must be precisely the selected passage.\n",
+        "after": "The substring between those anchors must be precisely the selected passage.\nFor standalone marker lines, after ends with a newline and before begins with\na newline. A bare closing marker is not the complete before anchor.\n"
+      }
+    ],
+    "full_inverse": true,
+    "executable_code": "UNCHANGED"
+  },
+  "tests": {
+    "before": "754abd8cfa5070b197dbbb84451bf7f447c38887",
+    "after": "6d6ce3cc1b2fffefd1ab6aa2c804a84996e1d61b",
+    "change": "Complete68-case module unchanged prefix; one exact full prompt example test shows repeated prose markers disambiguated by original boundary newlines, plus bare-marker refusal.",
+    "expected_cases": 69
+  },
+  "actual_failure": {
+    "run": 47211143075,
+    "job": 144628555274,
+    "log": "9050b62126d4f96d04f62a7dc2a3c71f39b7b086",
+    "reader": 47214479850,
+    "reader_log": "a26264806b68fbb8aa91e087d0fd0542ec7f1a66",
+    "complete_artifact": "ee56dee04d2829ff76338ae4cbaacd638bace21a",
+    "outcome": "P01/P02 PASS; P03 model chose after BEGIN newline once, before bare END twice, strict resolver correctly rejected; P04/P05/P06 not reached."
+  },
+  "unchanged": [
+    "Exact anchor uniqueness and substring resolver",
+    "No stripping/normalization/repair/retry",
+    "All original six native instructions and assertions",
+    "Review/approval/raw ledger semantics",
+    "Wire object shape and local600s bounds"
+  ],
+  "syntax_and_model": "NOT_RUN"
+}

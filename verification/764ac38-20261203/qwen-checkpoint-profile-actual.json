@@ -1,0 +1,110 @@
+{
+  "schema": "resonance-qwen-checkpoint-actual-profile/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": {
+    "commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+    "tree": "2883f67fe235361de7d3245857f780fce3e34548"
+  },
+  "qualification": {
+    "commit": "b471b5d6b3ceae4558f542b301a87f3dad7b2047",
+    "tree": "0e5e77fb349f10eb3ce32b6cb80ed31409ac7514",
+    "workflow_blob": "e027fdc51dec4d317890d9702d1ed7ba97554fa1",
+    "source_peer": "a66b88fdd65cf2e4d48d49a9f8c6b173401e53c7"
+  },
+  "actual": {
+    "run": 47210735567,
+    "job": 144627124775,
+    "status": "SUCCESS",
+    "host": "Linux CPython 3.11.18",
+    "source_before_after": "PASS",
+    "cases": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "unchanged_node_suffix": "test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source",
+    "original_160_repetition_scenario": true,
+    "owner_seconds": 600,
+    "faulthandler_seconds": 120,
+    "original_numeric_loopback_policy": true
+  },
+  "profiles": [
+    {
+      "adapter": "qwen",
+      "function_calls": 228606921,
+      "primitive_calls": 221801661,
+      "profile_seconds": 97.675,
+      "pytest_seconds": 97.7,
+      "save": {
+        "calls": 976,
+        "cumulative_seconds": 91.509
+      },
+      "validator": {
+        "calls": 983,
+        "cumulative_seconds": 81.805
+      },
+      "request_fingerprint": {
+        "calls": 475094,
+        "cumulative_seconds": 48.175
+      },
+      "profile_fingerprint": {
+        "calls": 478030,
+        "cumulative_seconds": 22.522
+      },
+      "parts_and_mask": {
+        "calls": 993,
+        "cumulative_seconds": 20.149
+      },
+      "split_text": {
+        "calls": 319074,
+        "cumulative_seconds": 15.352
+      },
+      "publish": {
+        "calls": 977,
+        "cumulative_seconds": 10.193
+      },
+      "gateway_perform": {
+        "calls": 322,
+        "cumulative_seconds": 2.183
+      }
+    },
+    {
+      "adapter": "qwen3",
+      "function_calls": 228717792,
+      "profile_seconds": 97.598,
+      "pytest_seconds": 97.83,
+      "save_calls": 976,
+      "validator": {
+        "calls": 983,
+        "cumulative_seconds": 82.045
+      },
+      "request_fingerprint": {
+        "calls": 475094,
+        "cumulative_seconds": 48.315
+      },
+      "profile_fingerprint_seconds": 22.636,
+      "split_text": {
+        "calls": 319074,
+        "cumulative_seconds": 15.382
+      },
+      "publish_seconds": 10.322,
+      "gateway_perform_seconds": 2.219
+    }
+  ],
+  "evidence": {
+    "raw_blob": "e865d060ad340406c0b5f1a0b7f8bfb0ca7e8289",
+    "decoded_characters": 634586,
+    "artifact": {
+      "id": 15778015301,
+      "bytes": 207061,
+      "sha256": "a08d7cbeab24759e19f7888cd4229282c76757e75720d4494169264b861d9d18",
+      "files": 7,
+      "member_level_audit": "NOT_RUN"
+    },
+    "source_count_derivation": "6d8312b52422123b671daa14c943f5cb02e16717",
+    "original_windows_failure_receipt": "bc46a7fa07a209d02097ba633928a6484db95712"
+  },
+  "interpretation": {
+    "measured": "Repeated immutable plan reconstruction and request fingerprinting dominate validation. HTTP work is a small fraction of the profiled execution.",
+    "limitations": "cProfile adds overhead; these are not uninstrumented benchmarks or Windows acceptance. Cumulative timings overlap and must not be added. Original Windows failure remains FAIL. No model inference or quality claim."
+  }
+}

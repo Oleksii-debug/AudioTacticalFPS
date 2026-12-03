@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-independent-literal-fixture-peer/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "before": "50fcc0a5034ddb131fde2daebf70be3cccafd52a",
+  "after": "754abd8cfa5070b197dbbb84451bf7f447c38887",
+  "production_unchanged": "554de8892bdaa0a0d334148aeac5f7f60b9365d1",
+  "actual_original_failure": {
+    "run": 47209445119,
+    "job": 144622579886,
+    "raw": "8d403f4daaf7c90080efae4413085449df5e80ce",
+    "scope": "Root-reported actual source67PASS/1FAIL; missing LocalProduction in the one new gateway fixture, not a model failure."
+  },
+  "change": "Exactly one function-local import and real LocalProduction injection before the retained submit/run fail guards.",
+  "mechanical": {
+    "unique_anchored_insertion": true,
+    "forward_exact": true,
+    "inverse_exact": true,
+    "all_original_assertions_and_other_test_bodies": "UNCHANGED"
+  },
+  "api_review": {
+    "backend": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+    "constructor": "LocalProduction(private_root,registry=...,renderer=...) matches exact API.",
+    "behavior": "Actual plan_for_studio/editable_plan is retained. No selected voice means voices() is not consulted; forbidden registry/renderer and retained submit/run guards reject accidental execution. The existing app, scope, gateway, approval, raw-ledger/digest checks remain."
+  },
+  "verdict": "PASS_SOURCE_REVIEW",
+  "execution": {
+    "corrected_test": "NOT_RUN",
+    "native_model": "NOT_RUN"
+  },
+  "ref_mutation": "NONE"
+}

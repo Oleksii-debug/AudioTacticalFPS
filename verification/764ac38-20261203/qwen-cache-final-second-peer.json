@@ -1,0 +1,39 @@
+{
+  "schema": "resonance-qwen-immutable-plan-cache-independent-peer/1",
+  "status": "PASS_SOURCE_SCOPE",
+  "reviewer": "runtime_completion",
+  "packet": "4ddd55906fcb8bc8244b3b12380727e2fd0fc1e0",
+  "state_before": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+  "state_after": "2a99052305002e91bb831bc14b3eb39bb32f9395",
+  "tests_after": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+  "closed_findings": [
+    {
+      "prior_source": "6ce01fdfe9b4b81b36db5f6bf382bb709c839326",
+      "finding": "Stock dataclasses.asdict dict_factory=dict default made every plan miss admission.",
+      "resolution": "Explicit immutable default identity supports exactly built-in dict; the actual-hit regression requires one builder call over repeated validation."
+    },
+    {
+      "prior_source": "9d7a21294d02c39c4582d2a334a95fd77d273fb9",
+      "finding": "Provider factory depends on providers.ProviderProfile as well as the imported state class.",
+      "resolution": "Both class identities are included and a warmed-cache factory-refusal regression covers independent class replacement."
+    }
+  ],
+  "review": {
+    "full_derived_plan_key_build_cache_and_validator_delta_read": true,
+    "new_sixteen_test_methods_and_89_parameterized_cases_read": true,
+    "exact_source_structure_profile_direction_glossary_key": true,
+    "effective_protocol_system_names_regex_limits_and_callable_code_default_identity": true,
+    "mutable_closure_or_unusual_input_uses_uncached_path": true,
+    "private_snapshot_for_cache_miss": true,
+    "only_tuple_string_boolean_hash_derivations_cached": true,
+    "max_entries": 4,
+    "max_weighted_bytes": 8388608,
+    "locked_eviction_and_accounting": true,
+    "all_fresh_structure_source_profile_approval_receipt_pending_status_and_path_checks_preserved": true,
+    "no_old_or_new_adapter_wire_edits": true,
+    "original160_repetition_workload_unchanged": true,
+    "actual_file_tamper_refusal_contract": true
+  },
+  "findings": [],
+  "scope": "Source review and meaningful regression review. Original full785 source cases on both operating systems and the actual long-test speed remain gated on execution; no native translation quality claim."
+}

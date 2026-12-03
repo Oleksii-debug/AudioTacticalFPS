@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-qwen3-native-conversion-owner-independent-peer/1",
+  "status": "PASS_SOURCE_SCOPE",
+  "reviewer": "runtime_completion",
+  "owner": "4e822f9ec58dbe6a3f9c37a88bff3b689ef584f5",
+  "namespace_bootstrap": "face0b8695b00551051d5a84f2e891c667ca4357",
+  "checks": {
+    "both_sources_read_in_full": true,
+    "bootstrap_stdlib_only": true,
+    "original_uid_gid_and_empty_supplementary_groups_before_exec": true,
+    "fixed_loopback_activation_only": true,
+    "different_native_network_namespace_required": true,
+    "clean_environment_no_secrets_or_proxies": true,
+    "lexical_private_venv_interpreter_retained": true,
+    "exact_child_and_input_auditor_blob_admission": true,
+    "new_absolute_outputs_and_mode_scope": true,
+    "no_model_inputs_for_preflight": true,
+    "new_child_posix_session": true,
+    "term_int_cleanup_disables_reentry": true,
+    "owned_group_term_then_kill_and_wait_before_log_close": true,
+    "group_absence_required_for_success": true,
+    "finite_child_bounds_600_1800": true,
+    "polled_log_bound_32MiB_and_final_check": true,
+    "measured_memory_and_disk_gate_before_conversion": true,
+    "exact_child_pass_status_and_receipt_hash_before_owner_pass": true
+  },
+  "findings": [],
+  "scope": "The parent workflow must create a fresh native network namespace and pass the measured original runner UID/GID and host namespace. The controller owns the converter's new same-session POSIX group; arbitrary detached sessions are not a claimed boundary.",
+  "caller_peer": "Root reviews workflow/binder; source ownership review only.",
+  "actual_execution": "NOT_RUN_BY_REVIEWER"
+}
