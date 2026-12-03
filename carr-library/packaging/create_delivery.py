@@ -41,6 +41,9 @@ MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
                 "Only then run Install.cmd. The application ZIP alone is incomplete.")
+OFFICIAL_PREREQUISITE_FILES = frozenset({
+    "Setup.cmd", "tools/native-setup/setup_official_prerequisite.py", "LOCAL_NATIVE_SETUP.txt",
+})
 LOCAL_NATIVE_SETUP_FILES = frozenset({
     "Install.cmd", "tools/native-setup/setup_local_native.py",
     "tools/native-setup/prepare_native_runtime.py",
@@ -385,7 +388,7 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused, *, local_native=False):
+def _start_here(application_name, source_name, reused, *, local_native=False, setup=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
     installation = ("запустіть Install.cmd. Перегляньте повідомлення і введіть YES, "
@@ -395,6 +398,13 @@ def _start_here(application_name, source_name, reused, *, local_native=False):
                     "Самого архіву програми недостатньо.\n\n" if local_native else
                     "запустіть Install.cmd і дочекайтеся успішного завершення встановлення. "
                     "Самого архіву програми недостатньо.\n\n")
+    if setup:
+        installation = ("запустіть Setup.cmd. Якщо потрібні компоненти Microsoft, перегляньте "
+                        "план і введіть YES. Звичайне вікно Microsoft залишає перегляд ліцензії "
+                        "та дозвіл Windows за вами. Після запиту перезапуску перезавантажте "
+                        "Windows і знову запустіть Setup.cmd. Лише після успішної перевірки "
+                        "почнеться локальне встановлення у цій папці. Самого архіву програми "
+                        "недостатньо.\n\n")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
@@ -506,10 +516,20 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         archives["application"].update(path=app_name, reused=False)
         archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
                                    reused=source_companion is not None)
-        local_native = LOCAL_NATIVE_SETUP_FILES.issubset(data["files"])
-        instructions = (INSTRUCTIONS + " On first installation, Install.cmd asks you to confirm "
-                        "retrieval of two verified setup inputs and completes installation "
-                        "in a new per-user program folder." if local_native else INSTRUCTIONS)
+        bundled_python = data.get("bundled_python") is True
+        local_native = bundled_python and LOCAL_NATIVE_SETUP_FILES.issubset(data["files"])
+        setup = bundled_python and OFFICIAL_PREREQUISITE_FILES.issubset(data["files"])
+        if setup:
+            instructions = (INSTRUCTIONS.replace("run Install.cmd.", "run Setup.cmd.") +
+                            " Setup checks the official Microsoft prerequisite before offline installation. "
+                            "Its Microsoft installer remains interactive; a restart request stops "
+                            "before the application environment is created.")
+        elif local_native:
+            instructions = (INSTRUCTIONS + " On first installation, Install.cmd asks you to confirm "
+                            "retrieval of two verified setup inputs and completes installation "
+                            "in a new per-user program folder.")
+        else:
+            instructions = INSTRUCTIONS
         report = {"schema": 1, "kind": "private-local-delivery", "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
@@ -521,7 +541,8 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None, local_native=local_native).encode("utf-8")
+                                       source_companion is not None, local_native=local_native,
+                                       setup=setup).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp

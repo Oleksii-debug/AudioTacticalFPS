@@ -556,3 +556,55 @@ def test_no_giant_payload_reads(bundle, tmp_path, monkeypatch):
     monkeypatch.setattr(delivery, "_stream", stream)
     create(bundle, tmp_path)
     assert reads
+
+
+@pytest.mark.parametrize('python,official,owner,expected', [
+    (True, True, True, 'official'),
+    (True, True, False, 'official'),
+    (True, False, True, 'owner'),
+    (True, False, False, 'legacy'),
+    (False, True, True, 'legacy'),
+])
+def test_archived_instructions_choose_only_an_available_setup_route(
+        bundle, tmp_path, python, official, owner, expected):
+    path = bundle / delivery.MANIFEST
+    manifest = json.loads(path.read_bytes())
+    names = set()
+    if official:
+        names.update(delivery.OFFICIAL_PREREQUISITE_FILES)
+    if owner:
+        names.update(delivery.LOCAL_NATIVE_SETUP_FILES)
+    if python:
+        names.add('runtime/python.exe')
+    for name in names:
+        target = bundle / name
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'synthetic setup payload, never executed\n')
+        manifest['files'][name] = sha(target.read_bytes())
+    manifest['bundled_python'] = python
+    path.write_text(json.dumps(manifest), encoding='utf-8')
+    captured = path.read_bytes()
+    report = create(bundle, tmp_path)
+    instructions = (Path(report['output']) / 'START_HERE_UK.txt').read_text(encoding='utf-8')
+    if expected == 'official':
+        assert 'Only then run Setup.cmd.' in report['instructions']
+        assert 'запустіть Setup.cmd.' in instructions and 'Microsoft' in instructions
+        assert 'двох перевірених компонентів' not in instructions
+    elif expected == 'owner':
+        assert 'Only then run Install.cmd.' in report['instructions']
+        assert 'two verified setup inputs' in report['instructions']
+        assert 'двох перевірених компонентів' in instructions
+        assert 'запустіть Setup.cmd.' not in instructions
+    else:
+        assert 'Only then run Install.cmd.' in report['instructions']
+        assert 'two verified setup inputs' not in report['instructions']
+        assert 'запустіть Setup.cmd.' not in instructions
+    assert path.read_bytes() == captured
+    for archive_path in paths(report):
+        with zipfile.ZipFile(archive_path) as archive:
+            for name in names:
+                member = delivery.PREFIX + name
+                if member in archive.namelist():
+                    assert archive.read(member) == (bundle / name).read_bytes()
+    no_staging(tmp_path)
