@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "source_commit": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+  "scope": "Installed desktop, library creation/cancel and Search Center keyboard navigation",
+  "selected_synthesizer": "oneCore",
+  "manual_nvda": "NOT_RUN",
+  "auditory_quality": "NOT_RUN",
+  "physical_braille": "NOT_RUN",
+  "nvda_pin": {
+    "schema": 1,
+    "version": "2026.3.2",
+    "url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe",
+    "bytes": 70215952,
+    "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "source": "https://github.com/nvaccess/nvda/tree/release-2026.3.2",
+    "license": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/copying.txt",
+    "use": "Temporary private accessibility qualification; not a shipped product dependency."
+  },
+  "nvda_exe_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 455, in main\n    report['languages'] = [run_language(args, args.output, language) for language in ('en', 'uk')]\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 455, in <listcomp>\n    report['languages'] = [run_language(args, args.output, language) for language in ('en', 'uk')]\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_smoke.py\", line 394, in run_language\n    print('ACTUAL_NVDA_CHILD_FAILURE ' + stream.read(65536).decode('utf-8', errors='replace'),\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'charmap' codec can't encode characters in position 503-507: character maps to <undefined>\n"
+}

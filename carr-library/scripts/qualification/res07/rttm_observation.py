@@ -44,13 +44,29 @@ def rttm_observation(media, rttm, *, expected_media_sha256, expected_rttm_sha256
     if digest != expected_rttm_sha256:
         raise ValueError('RTTM differs from the independently recorded digest.')
     rows, labels = [], set()
-    for line in data.decode('utf-8').split('\n'):
+    # Apply the same bounded row admission as the native RTTM parser, while
+    # retaining the qualification-specific 12-speaker and role contracts.
+    offset = 0
+    while offset < len(data):
         check(cancelled)
-        line = line.rstrip('\r')
+        end = data.find(b'\n', offset, offset + 4098)
+        terminated = end != -1
+        if not terminated:
+            end = len(data)
+            if end - offset > 4096:
+                raise ValueError('Invalid bounded RTTM row.')
+        chunk = data[offset:end]
+        offset = end + 1
+        if terminated and chunk.endswith(b'\r'):
+            chunk = chunk[:-1]
+        try:
+            line = chunk.decode('utf-8')
+        except UnicodeError as error:
+            raise ValueError('RTTM is not UTF-8.') from error
+        if len(line) > 1024 or any(c not in ' \t' and not c.isprintable() for c in line):
+            raise ValueError('Invalid bounded RTTM row.')
         if not line.strip(' \t'):
             continue
-        if any(c not in ' \t' and not c.isprintable() for c in line):
-            raise ValueError('Invalid RTTM control character.')
         parts = re.split(r'[ \t]+', line.strip(' \t'))
         if (len(parts) != 10 or parts[:3] != ['SPEAKER', recording_id, '1']
                 or parts[5:7] != ['<NA>', '<NA>'] or parts[8:] != ['<NA>', '<NA>']

@@ -1,0 +1,593 @@
+﻿2026-12-03T10:42:59.6463627Z Current runner version: '2.338.2'
+2026-12-03T10:42:59.6503402Z ##[group]Runner Image Provisioner
+2026-12-03T10:42:59.6504098Z Hosted Compute Agent
+2026-12-03T10:42:59.6504533Z Version: 20261111.635
+2026-12-03T10:42:59.6504982Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T10:42:59.6505495Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T10:42:59.6505982Z Worker ID: {a793547a-f741-4315-bb7b-4fcd6f21c142}
+2026-12-03T10:42:59.6506819Z Region: us-west-2
+2026-12-03T10:42:59.6507246Z Cloud: AWS
+2026-12-03T10:42:59.6507641Z ##[endgroup]
+2026-12-03T10:42:59.6508618Z ##[group]Operating System
+2026-12-03T10:42:59.6509051Z Ubuntu
+2026-12-03T10:42:59.6509464Z 24.04.5
+2026-12-03T10:42:59.6509815Z LTS
+2026-12-03T10:42:59.6510193Z ##[endgroup]
+2026-12-03T10:42:59.6510573Z ##[group]Runner Image
+2026-12-03T10:42:59.6510991Z Image: ubuntu-24.04
+2026-12-03T10:42:59.6511407Z Version: 20261122.23.1
+2026-12-03T10:42:59.6512331Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T10:42:59.6513537Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T10:42:59.6514263Z ##[endgroup]
+2026-12-03T10:42:59.6515105Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T10:42:59.6517104Z Contents: read
+2026-12-03T10:42:59.6517525Z Metadata: read
+2026-12-03T10:42:59.6517961Z ##[endgroup]
+2026-12-03T10:42:59.6519571Z Secret source: Actions
+2026-12-03T10:42:59.6520239Z Cache mode: write
+2026-12-03T10:42:59.6520866Z Prepare workflow directory
+2026-12-03T10:42:59.6880414Z Prepare all required actions
+2026-12-03T10:42:59.6933618Z Getting action download info
+2026-12-03T10:43:00.1564069Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T10:43:01.8558562Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T10:43:02.0233044Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T10:43:02.2722456Z Complete job name: Linux / exact source wheel and Windows launcher
+2026-12-03T10:43:02.3308901Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T10:43:02.3309684Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T10:43:02.9610927Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:43:02.9611565Z env:
+2026-12-03T10:43:02.9611898Z   PYTHONUTF8: 1
+2026-12-03T10:43:02.9612167Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:02.9612667Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:02.9612982Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:02.9613297Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:02.9613598Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:02.9613874Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:02.9614203Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:02.9614705Z ##[endgroup]
+2026-12-03T10:43:03.3018442Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T10:43:03.3018929Z with:
+2026-12-03T10:43:03.3019211Z   ref: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:03.3019565Z   persist-credentials: false
+2026-12-03T10:43:03.3019901Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:43:03.3021952Z   token: ***
+2026-12-03T10:43:03.3022230Z   ssh-strict: true
+2026-12-03T10:43:03.3022488Z   ssh-user: git
+2026-12-03T10:43:03.3022753Z   clean: true
+2026-12-03T10:43:03.3023026Z   sparse-checkout-cone-mode: true
+2026-12-03T10:43:03.3023319Z   fetch-depth: 1
+2026-12-03T10:43:03.3023577Z   fetch-tags: false
+2026-12-03T10:43:03.3023834Z   show-progress: true
+2026-12-03T10:43:03.3024112Z   lfs: false
+2026-12-03T10:43:03.3024405Z   submodules: false
+2026-12-03T10:43:03.3024690Z   set-safe-directory: true
+2026-12-03T10:43:03.3024989Z   allow-unsafe-pr-checkout: false
+2026-12-03T10:43:03.3025277Z env:
+2026-12-03T10:43:03.3025519Z   PYTHONUTF8: 1
+2026-12-03T10:43:03.3026262Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:03.3026574Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:03.3027136Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:03.3027427Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:03.3027701Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:03.3027965Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:03.3028289Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:03.3028645Z ##[endgroup]
+2026-12-03T10:43:06.7116385Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:43:06.7117987Z ##[group]Getting Git version info
+2026-12-03T10:43:06.7118395Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T10:43:06.7119048Z [command]/usr/bin/git version
+2026-12-03T10:43:06.7119349Z git version 2.56.1
+2026-12-03T10:43:06.7120488Z ##[endgroup]
+2026-12-03T10:43:06.7123849Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/31e72830-aa90-4723-ad38-7384bb0cfc05/.gitconfig'
+2026-12-03T10:43:06.7127884Z Temporarily overriding HOME='/home/runner/work/_temp/31e72830-aa90-4723-ad38-7384bb0cfc05' before making global git config changes
+2026-12-03T10:43:06.7128486Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:43:06.7131928Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T10:43:06.7162077Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T10:43:06.7168868Z ##[group]Determining repository object format
+2026-12-03T10:43:06.7169930Z ##[endgroup]
+2026-12-03T10:43:06.7170312Z ##[group]Initializing the repository
+2026-12-03T10:43:06.7173321Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T10:43:06.7648324Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T10:43:06.7649493Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T10:43:06.7650526Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T10:43:06.7651110Z hint: call:
+2026-12-03T10:43:06.7651477Z hint:
+2026-12-03T10:43:06.7652107Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T10:43:06.7652661Z hint:
+2026-12-03T10:43:06.7653205Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T10:43:06.7653989Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T10:43:06.7654563Z hint:
+2026-12-03T10:43:06.7655024Z hint: 	git branch -m <name>
+2026-12-03T10:43:06.7655441Z hint:
+2026-12-03T10:43:06.7656000Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T10:43:06.7661301Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T10:43:06.7670768Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:43:06.7741689Z ##[endgroup]
+2026-12-03T10:43:06.7742499Z ##[group]Disabling automatic garbage collection
+2026-12-03T10:43:06.7745080Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T10:43:06.7777697Z ##[endgroup]
+2026-12-03T10:43:06.7778317Z ##[group]Setting up auth
+2026-12-03T10:43:06.7778743Z Removing SSH command configuration
+2026-12-03T10:43:06.7781776Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:43:06.7812195Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:43:07.1698602Z Removing HTTP extra header
+2026-12-03T10:43:07.1704143Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:43:07.1733993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:43:07.1883082Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:43:07.1888196Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:43:07.1912039Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:43:07.2065252Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T10:43:07.2095079Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:07.2119412Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:07.2146411Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:07.2171055Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:07.2186441Z ##[endgroup]
+2026-12-03T10:43:07.2187016Z ##[group]Fetching the repository
+2026-12-03T10:43:07.2192755Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:09.3802530Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T10:43:09.3803181Z  * branch            e2ee417af104d3f093dddfe13a25642a1d8f1de6 -> FETCH_HEAD
+2026-12-03T10:43:09.3812027Z [command]/usr/bin/git rev-parse --verify --quiet e2ee417af104d3f093dddfe13a25642a1d8f1de6^{object}
+2026-12-03T10:43:09.3841421Z e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:09.3843821Z ##[endgroup]
+2026-12-03T10:43:09.3844314Z ##[group]Determining the checkout info
+2026-12-03T10:43:09.3844941Z ##[endgroup]
+2026-12-03T10:43:09.3849794Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T10:43:09.3919161Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T10:43:09.3940602Z ##[group]Checking out the ref
+2026-12-03T10:43:09.3943299Z [command]/usr/bin/git checkout --progress --force e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:09.6089104Z Note: switching to 'e2ee417af104d3f093dddfe13a25642a1d8f1de6'.
+2026-12-03T10:43:09.6089660Z 
+2026-12-03T10:43:09.6089829Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T10:43:09.6090235Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T10:43:09.6090634Z state without impacting any branches by switching back to a branch.
+2026-12-03T10:43:09.6091131Z 
+2026-12-03T10:43:09.6091314Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T10:43:09.6091679Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T10:43:09.6091885Z 
+2026-12-03T10:43:09.6092028Z   git switch -c <new-branch-name>
+2026-12-03T10:43:09.6092264Z 
+2026-12-03T10:43:09.6092386Z Or undo this operation with:
+2026-12-03T10:43:09.6092532Z 
+2026-12-03T10:43:09.6092627Z   git switch -
+2026-12-03T10:43:09.6092784Z 
+2026-12-03T10:43:09.6092955Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T10:43:09.6093291Z 
+2026-12-03T10:43:09.6093576Z HEAD is now at e2ee417 Compose current source with observed final Windows regression fixes
+2026-12-03T10:43:09.6105756Z ##[endgroup]
+2026-12-03T10:43:09.6153558Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T10:43:09.6178106Z e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:09.6183978Z ##[group]Removing auth
+2026-12-03T10:43:09.6184397Z Removing SSH command configuration
+2026-12-03T10:43:09.6187798Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:43:09.6214897Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:43:09.6371264Z Removing HTTP extra header
+2026-12-03T10:43:09.6374247Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:43:09.6398504Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:43:09.6551344Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:43:09.6552582Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:43:09.6575857Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T10:43:09.6576976Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T10:43:09.6577619Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:43:09.6577985Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:43:09.6586500Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T10:43:09.6604000Z /home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:09.6611298Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9be7c005\-e4df\-4e51\-a300\-2a1601eca257\.config
+2026-12-03T10:43:09.6637139Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T10:43:09.6657164Z /home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:09.6663845Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9be7c005\-e4df\-4e51\-a300\-2a1601eca257\.config
+2026-12-03T10:43:09.6686751Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T10:43:09.6703174Z /github/runner_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:09.6707717Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9be7c005\-e4df\-4e51\-a300\-2a1601eca257\.config
+2026-12-03T10:43:09.6731523Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T10:43:09.6747669Z /github/runner_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config
+2026-12-03T10:43:09.6751393Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9be7c005\-e4df\-4e51\-a300\-2a1601eca257\.config
+2026-12-03T10:43:09.6775393Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:43:09.6923585Z Removing credentials config '/home/runner/work/_temp/git-credentials-9be7c005-e4df-4e51-a300-2a1601eca257.config'
+2026-12-03T10:43:09.6934160Z ##[endgroup]
+2026-12-03T10:43:09.7090267Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T10:43:09.7090614Z with:
+2026-12-03T10:43:09.7090820Z   python-version: 3.12
+2026-12-03T10:43:09.7091091Z   check-latest: false
+2026-12-03T10:43:09.7092901Z   token: ***
+2026-12-03T10:43:09.7093185Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T10:43:09.7093530Z   update-environment: true
+2026-12-03T10:43:09.7093880Z   allow-prereleases: false
+2026-12-03T10:43:09.7094164Z   freethreaded: false
+2026-12-03T10:43:09.7094371Z env:
+2026-12-03T10:43:09.7094568Z   PYTHONUTF8: 1
+2026-12-03T10:43:09.7094784Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:09.7095026Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:09.7095266Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:09.7095477Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:09.7095684Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:09.7095914Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:09.7096552Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:09.7096886Z ##[endgroup]
+2026-12-03T10:43:09.7972281Z ##[group]Installed versions
+2026-12-03T10:43:10.1420614Z Successfully set up CPython (3.12.16)
+2026-12-03T10:43:10.1421219Z ##[endgroup]
+2026-12-03T10:43:10.1510827Z ##[group]Run set -euo pipefail
+2026-12-03T10:43:10.1511316Z [36;1mset -euo pipefail[0m
+2026-12-03T10:43:10.1511964Z [36;1mexport CARR_FIRST_PARTY_ROOT="$RUNNER_TEMP/resonance-first-party-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT"[0m
+2026-12-03T10:43:10.1512724Z [36;1mprintf 'CARR_FIRST_PARTY_ROOT=%s\n' "$CARR_FIRST_PARTY_ROOT" >> "$GITHUB_ENV"[0m
+2026-12-03T10:43:10.1513478Z [36;1mmkdir -p "$CARR_FIRST_PARTY_ROOT/logs"[0m
+2026-12-03T10:43:10.1514058Z [36;1mpython -m pip install --disable-pip-version-check --only-binary=:all: \[0m
+2026-12-03T10:43:10.1514734Z [36;1m  setuptools==84.2.1 wheel==0.48.0 packaging==26.4 \[0m
+2026-12-03T10:43:10.1515283Z [36;1m  2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/build-tools.txt"[0m
+2026-12-03T10:43:10.1515865Z [36;1mpython -m pip check 2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/pip-check.txt"[0m
+2026-12-03T10:43:10.2225729Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:43:10.2226229Z env:
+2026-12-03T10:43:10.2226647Z   PYTHONUTF8: 1
+2026-12-03T10:43:10.2226876Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:10.2227122Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:10.2227383Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:10.2227617Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:10.2227885Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:10.2228096Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:10.2228385Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:10.2228769Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:10.2229173Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T10:43:10.2229541Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:10.2229886Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:10.2230245Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:10.2230602Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T10:43:10.2230893Z ##[endgroup]
+2026-12-03T10:43:15.8654329Z Collecting setuptools==84.2.1
+2026-12-03T10:43:15.9184272Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T10:43:15.9373206Z Collecting wheel==0.48.0
+2026-12-03T10:43:15.9454431Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T10:43:15.9602217Z Collecting packaging==26.4
+2026-12-03T10:43:15.9685999Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T10:43:15.9797400Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T10:43:16.0665091Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 44.9 MB/s  0:00:00
+2026-12-03T10:43:16.0744949Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T10:43:16.0839065Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T10:43:16.5813684Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T10:43:17.0516037Z 
+2026-12-03T10:43:17.0524520Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T10:43:17.2728044Z No broken requirements found.
+2026-12-03T10:43:17.3004243Z ##[group]Run set -euo pipefail
+2026-12-03T10:43:17.3004600Z [36;1mset -euo pipefail[0m
+2026-12-03T10:43:17.3005099Z [36;1mpython -B - <<'PY' 2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/toolchain-acquisition.txt"[0m
+2026-12-03T10:43:17.3005471Z [36;1mimport hashlib, json, os, tarfile, time[0m
+2026-12-03T10:43:17.3005798Z [36;1mfrom pathlib import Path, PurePosixPath[0m
+2026-12-03T10:43:17.3006354Z [36;1mfrom urllib.request import Request, urlopen[0m
+2026-12-03T10:43:17.3006619Z [36;1m[0m
+2026-12-03T10:43:17.3006948Z [36;1mroot = Path(os.environ['CARR_FIRST_PARTY_ROOT'])[0m
+2026-12-03T10:43:17.3007366Z [36;1mlock = json.loads(Path('packaging/native-launcher/toolchain.lock.json').read_text('utf-8'))[0m
+2026-12-03T10:43:17.3007753Z [36;1mexpected = lock['x86_64-linux'][0m
+2026-12-03T10:43:17.3008025Z [36;1massert lock['version'] == '0.14.1'[0m
+2026-12-03T10:43:17.3008288Z [36;1massert expected == {[0m
+2026-12-03T10:43:17.3008729Z [36;1m    'url': 'https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz',[0m
+2026-12-03T10:43:17.3009212Z [36;1m    'sha256': '24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c',[0m
+2026-12-03T10:43:17.3009588Z [36;1m    'bytes': 49086504,[0m
+2026-12-03T10:43:17.3009807Z [36;1m}[0m
+2026-12-03T10:43:17.3010040Z [36;1marchive = root / 'zig-x86_64-linux-0.14.1.tar.xz'[0m
+2026-12-03T10:43:17.3010398Z [36;1mdigest, count, started = hashlib.sha256(), 0, time.monotonic()[0m
+2026-12-03T10:43:17.3010804Z [36;1mrequest = Request(expected['url'], headers={'Accept-Encoding': 'identity'})[0m
+2026-12-03T10:43:17.3011246Z [36;1mwith urlopen(request, timeout=30) as response, archive.open('xb') as output:[0m
+2026-12-03T10:43:17.3011687Z [36;1m    assert response.status == 200 and response.geturl() == expected['url'][0m
+2026-12-03T10:43:17.3012065Z [36;1m    while block := response.read(1024 * 1024):[0m
+2026-12-03T10:43:17.3012345Z [36;1m        count += len(block)[0m
+2026-12-03T10:43:17.3012660Z [36;1m        if count > expected['bytes'] or time.monotonic() - started > 180:[0m
+2026-12-03T10:43:17.3013075Z [36;1m            raise RuntimeError('Toolchain download exceeded its byte/time bound.')[0m
+2026-12-03T10:43:17.3013421Z [36;1m        digest.update(block)[0m
+2026-12-03T10:43:17.3013645Z [36;1m        output.write(block)[0m
+2026-12-03T10:43:17.3014026Z [36;1massert count == expected['bytes'] and digest.hexdigest() == expected['sha256'][0m
+2026-12-03T10:43:17.3014365Z [36;1mtools = root / 'toolchain'[0m
+2026-12-03T10:43:17.3014604Z [36;1mtools.mkdir()[0m
+2026-12-03T10:43:17.3014848Z [36;1mwith tarfile.open(archive, 'r:xz') as packed:[0m
+2026-12-03T10:43:17.3015135Z [36;1m    members = packed.getmembers()[0m
+2026-12-03T10:43:17.3015429Z [36;1m    assert 0 < len(members) <= 50000[0m
+2026-12-03T10:43:17.3015729Z [36;1m    assert sum(member.size for member in members) <= 1024**3[0m
+2026-12-03T10:43:17.3016030Z [36;1m    for member in members:[0m
+2026-12-03T10:43:17.3016497Z [36;1m        path = PurePosixPath(member.name)[0m
+2026-12-03T10:43:17.3016854Z [36;1m        assert not path.is_absolute() and path.parts[0] == 'zig-x86_64-linux-0.14.1'[0m
+2026-12-03T10:43:17.3017243Z [36;1m        assert '..' not in path.parts[0m
+2026-12-03T10:43:17.3017549Z [36;1m    packed.extractall(tools, members=members, filter='data')[0m
+2026-12-03T10:43:17.3017960Z [36;1mprint(json.dumps(dict(status='ACQUIRED_HASH_VERIFIED', **expected), sort_keys=True))[0m
+2026-12-03T10:43:17.3018299Z [36;1mPY[0m
+2026-12-03T10:43:17.3042321Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:43:17.3042627Z env:
+2026-12-03T10:43:17.3042864Z   PYTHONUTF8: 1
+2026-12-03T10:43:17.3043076Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:17.3043287Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:17.3043546Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:17.3043758Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:17.3043968Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:17.3044195Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:17.3044582Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:17.3044987Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:17.3045416Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T10:43:17.3045795Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:17.3046342Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:17.3046743Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:17.3047103Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T10:43:17.3047572Z   CARR_FIRST_PARTY_ROOT: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:43:17.3048041Z ##[endgroup]
+2026-12-03T10:43:28.6986580Z {"bytes": 49086504, "sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c", "status": "ACQUIRED_HASH_VERIFIED", "url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz"}
+2026-12-03T10:43:28.7176430Z ##[group]Run set -euo pipefail
+2026-12-03T10:43:28.7176928Z [36;1mset -euo pipefail[0m
+2026-12-03T10:43:28.7177275Z [36;1mpython -B - <<'PY' 2>&1 | tee "$CARR_FIRST_PARTY_ROOT/logs/build.txt"[0m
+2026-12-03T10:43:28.7177731Z [36;1mimport hashlib, importlib.metadata, importlib.util, json, os, platform, subprocess, sys, time[0m
+2026-12-03T10:43:28.7178158Z [36;1mfrom pathlib import Path[0m
+2026-12-03T10:43:28.7178398Z [36;1m[0m
+2026-12-03T10:43:28.7178688Z [36;1mproject, repository = Path.cwd(), Path.cwd().parent[0m
+2026-12-03T10:43:28.7179048Z [36;1mroot = Path(os.environ['CARR_FIRST_PARTY_ROOT']).resolve()[0m
+2026-12-03T10:43:28.7179353Z [36;1moutput = root / 'outputs'[0m
+2026-12-03T10:43:28.7179692Z [36;1moutput.mkdir()[0m
+2026-12-03T10:43:28.7179924Z [36;1mwheel_dir = output / 'wheel'[0m
+2026-12-03T10:43:28.7180169Z [36;1mwheel_dir.mkdir()[0m
+2026-12-03T10:43:28.7180433Z [36;1mnative_dir = output / 'native'[0m
+2026-12-03T10:43:28.7180788Z [36;1msha = os.environ['CARR_FIRST_PARTY_SOURCE'][0m
+2026-12-03T10:43:28.7181060Z [36;1mdef git(*args):[0m
+2026-12-03T10:43:28.7181380Z [36;1m    return subprocess.check_output(['git', '--no-replace-objects', *args],[0m
+2026-12-03T10:43:28.7181821Z [36;1m        cwd=repository, text=True, timeout=20).strip()[0m
+2026-12-03T10:43:28.7182106Z [36;1mdef digest(path):[0m
+2026-12-03T10:43:28.7182358Z [36;1m    with Path(path).open('rb') as stream:[0m
+2026-12-03T10:43:28.7182689Z [36;1m        return hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-03T10:43:28.7182994Z [36;1mdef save(name, value):[0m
+2026-12-03T10:43:28.7183356Z [36;1m    (output / name).write_text(json.dumps(value, ensure_ascii=False, sort_keys=True,[0m
+2026-12-03T10:43:28.7183732Z [36;1m        indent=2) + '\n', encoding='utf-8')[0m
+2026-12-03T10:43:28.7184028Z [36;1mdef load_helper(name, path):[0m
+2026-12-03T10:43:28.7184337Z [36;1m    spec = importlib.util.spec_from_file_location(name, path)[0m
+2026-12-03T10:43:28.7184685Z [36;1m    module = importlib.util.module_from_spec(spec)[0m
+2026-12-03T10:43:28.7185001Z [36;1m    sys.modules[name] = module[0m
+2026-12-03T10:43:28.7185272Z [36;1m    spec.loader.exec_module(module)[0m
+2026-12-03T10:43:28.7185562Z [36;1m    return module[0m
+2026-12-03T10:43:28.7185829Z [36;1massert git('rev-parse', 'HEAD') == sha[0m
+2026-12-03T10:43:28.7186610Z [36;1massert git('status', '--porcelain', '--untracked-files=no') == ''[0m
+2026-12-03T10:43:28.7187146Z [36;1msource_tree = git('rev-parse', 'HEAD^{tree}')[0m
+2026-12-03T10:43:28.7187459Z [36;1maffinity = sorted(os.sched_getaffinity(0))[:2][0m
+2026-12-03T10:43:28.7187737Z [36;1massert 1 <= len(affinity) <= 2[0m
+2026-12-03T10:43:28.7188054Z [36;1mos.sched_setaffinity(0, affinity)[0m
+2026-12-03T10:43:28.7188357Z [36;1massert os.sched_getaffinity(0) == set(affinity)[0m
+2026-12-03T10:43:28.7188714Z [36;1midentity = dict(source_commit=sha, source_tree=source_tree,[0m
+2026-12-03T10:43:28.7189167Z [36;1m    platform=platform.platform(), python=sys.version, compiler_cpu_affinity=affinity,[0m
+2026-12-03T10:43:28.7189597Z [36;1m    build_tools={name: importlib.metadata.version(name)[0m
+2026-12-03T10:43:28.7190200Z [36;1m                 for name in ('setuptools', 'wheel', 'packaging')})[0m
+2026-12-03T10:43:28.7190534Z [36;1msave('source-identity.json', identity)[0m
+2026-12-03T10:43:28.7190907Z [36;1mprint('FIRST_PARTY_SOURCE ' + json.dumps(identity, sort_keys=True), flush=True)[0m
+2026-12-03T10:43:28.7191372Z [36;1mcontroller = load_helper('_first_party_owned_process', project / 'scripts/ci_check.py')[0m
+2026-12-03T10:43:28.7191748Z [36;1menvironment = dict(os.environ)[0m
+2026-12-03T10:43:28.7192053Z [36;1mfor key in ('PYTHONPATH', 'PYTHONHOME'):[0m
+2026-12-03T10:43:28.7192361Z [36;1m    environment.pop(key, None)[0m
+2026-12-03T10:43:28.7192688Z [36;1mstatus = dict(status='RUNNING', source_commit=sha, source_tree=source_tree,[0m
+2026-12-03T10:43:28.7193205Z [36;1m    compiler_cpu_affinity=affinity, compiler_outer_timeout_seconds=660,[0m
+2026-12-03T10:43:28.7193738Z [36;1m    compiler_inner_timeout_seconds=300, native_windows_execution='NOT_RUN',[0m
+2026-12-03T10:43:28.7194194Z [36;1m    product_acceptance='NOT_RUN', installed_acceptance='NOT_RUN')[0m
+2026-12-03T10:43:28.7194528Z [36;1mstarted = time.monotonic()[0m
+2026-12-03T10:43:28.7194763Z [36;1mtry:[0m
+2026-12-03T10:43:28.7195132Z [36;1m    code = controller._run_test_process([sys.executable, '-B', '-m', 'pip', 'wheel',[0m
+2026-12-03T10:43:28.7195673Z [36;1m        '--no-deps', '--no-build-isolation', '--no-index', '--wheel-dir', str(wheel_dir), '.'],[0m
+2026-12-03T10:43:28.7196324Z [36;1m        env=environment, cwd=project, timeout=180)[0m
+2026-12-03T10:43:28.7196610Z [36;1m    if code != 0:[0m
+2026-12-03T10:43:28.7196905Z [36;1m        raise RuntimeError('First-party wheel builder exited ' + str(code))[0m
+2026-12-03T10:43:28.7197277Z [36;1m    wheels = list(wheel_dir.glob('*.whl'))[0m
+2026-12-03T10:43:28.7197555Z [36;1m    assert len(wheels) == 1[0m
+2026-12-03T10:43:28.7197980Z [36;1m    wheel_proof = load_helper('_first_party_wheel_source', project / 'packaging/source_wheel.py')[0m
+2026-12-03T10:43:28.7198444Z [36;1m    proof = wheel_proof.verify_application_wheel(wheels[0], repository, sha)[0m
+2026-12-03T10:43:28.7198798Z [36;1m    assert proof['source_tree'] == source_tree[0m
+2026-12-03T10:43:28.7199111Z [36;1m    save('source-wheel-proof.json', proof)[0m
+2026-12-03T10:43:28.7199448Z [36;1m    compiler = root / 'toolchain/zig-x86_64-linux-0.14.1/zig'[0m
+2026-12-03T10:43:28.7199932Z [36;1m    archive = root / 'zig-x86_64-linux-0.14.1.tar.xz'[0m
+2026-12-03T10:43:28.7200420Z [36;1m    command = [sys.executable, '-B', str(project / 'packaging/native-launcher/build_launcher.py'),[0m
+2026-12-03T10:43:28.7200924Z [36;1m        '--zig', str(compiler), '--toolchain-archive', str(archive), '--output-dir', str(native_dir)][0m
+2026-12-03T10:43:28.7201436Z [36;1m    code = controller._run_test_process(command, env=environment, cwd=project, timeout=660)[0m
+2026-12-03T10:43:28.7201821Z [36;1m    if code != 0:[0m
+2026-12-03T10:43:28.7202121Z [36;1m        raise RuntimeError('Native launcher builder exited ' + str(code))[0m
+2026-12-03T10:43:28.7202583Z [36;1m    launcher = json.loads((native_dir / 'build-evidence.json').read_text('utf-8'))[0m
+2026-12-03T10:43:28.7202925Z [36;1m    expected_sources = {}[0m
+2026-12-03T10:43:28.7203345Z [36;1m    for name in ('launcher.c', 'launcher_core.h', 'launcher.rc', 'launcher.manifest', 'toolchain.lock.json'):[0m
+2026-12-03T10:43:28.7203820Z [36;1m        path = 'carr-library/packaging/native-launcher/' + name[0m
+2026-12-03T10:43:28.7204290Z [36;1m        raw = subprocess.check_output(['git', '--no-replace-objects', 'show', sha + ':' + path],[0m
+2026-12-03T10:43:28.7204688Z [36;1m            cwd=repository, timeout=20)[0m
+2026-12-03T10:43:28.7205029Z [36;1m        expected_sources[name] = hashlib.sha256(raw).hexdigest()[0m
+2026-12-03T10:43:28.7205395Z [36;1m    assert launcher['source_sha256'] == expected_sources[0m
+2026-12-03T10:43:28.7205744Z [36;1m    assert launcher['target'] == 'x86_64-windows-gnu'[0m
+2026-12-03T10:43:28.7206333Z [36;1m    assert launcher['release_status'] == 'unsigned-private-candidate'[0m
+2026-12-03T10:43:28.7206781Z [36;1m    pe = load_helper('_first_party_pe', project / 'packaging/native-launcher/probe_pe.py')[0m
+2026-12-03T10:43:28.7207227Z [36;1m    assert pe.inspect_pe(native_dir / 'ResearchLibrary.exe') == launcher['pe'][0m
+2026-12-03T10:43:28.7207687Z [36;1m    assert launcher['toolchain']['archive_sha256'] == digest(archive)[0m
+2026-12-03T10:43:28.7208072Z [36;1m    assert launcher['toolchain']['binary_sha256'] == digest(compiler)[0m
+2026-12-03T10:43:28.7208454Z [36;1m    assert git('status', '--porcelain', '--untracked-files=no') == ''[0m
+2026-12-03T10:43:28.7208905Z [36;1m    payloads = [wheels[0], native_dir / 'ResearchLibrary.exe', native_dir / 'build-evidence.json'][0m
+2026-12-03T10:43:28.7209498Z [36;1m    receipt = dict(schema='resonance-first-party-build/1', status='BUILD_AND_SOURCE_BINDING_PASS',[0m
+2026-12-03T10:43:28.7210038Z [36;1m        **identity, wheel_proof=proof, launcher_proof=launcher,[0m
+2026-12-03T10:43:28.7210483Z [36;1m        files=[dict(path=p.relative_to(output).as_posix(), bytes=p.stat().st_size,[0m
+2026-12-03T10:43:28.7211139Z [36;1m                    sha256=digest(p)) for p in payloads],[0m
+2026-12-03T10:43:28.7211536Z [36;1m        unsigned=True, native_windows_execution='NOT_RUN', installed_acceptance='NOT_RUN',[0m
+2026-12-03T10:43:28.7211983Z [36;1m        product_release_acceptance='NOT_RUN', new_rights_clearance='NOT_CLAIMED',[0m
+2026-12-03T10:43:28.7212538Z [36;1m        contents='Existing first-party application wheel and launcher only; no external runtimes, models or owner packages.')[0m
+2026-12-03T10:43:28.7213009Z [36;1m    save('build-receipt.json', receipt)[0m
+2026-12-03T10:43:28.7213382Z [36;1m    print('FIRST_PARTY_BUILD ' + json.dumps(receipt, sort_keys=True), flush=True)[0m
+2026-12-03T10:43:28.7213792Z [36;1m    status.update(status='PASS', process_families_settled=True)[0m
+2026-12-03T10:43:28.7214115Z [36;1mexcept BaseException as error:[0m
+2026-12-03T10:43:28.7214482Z [36;1m    status.update(status='FAIL', error_type=type(error).__name__, error=str(error))[0m
+2026-12-03T10:43:28.7214820Z [36;1m    raise[0m
+2026-12-03T10:43:28.7215010Z [36;1mfinally:[0m
+2026-12-03T10:43:28.7215312Z [36;1m    status['elapsed_seconds'] = round(time.monotonic() - started, 3)[0m
+2026-12-03T10:43:28.7215675Z [36;1m    save('build-controller.json', status)[0m
+2026-12-03T10:43:28.7215945Z [36;1mPY[0m
+2026-12-03T10:43:28.7240496Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T10:43:28.7240814Z env:
+2026-12-03T10:43:28.7241033Z   PYTHONUTF8: 1
+2026-12-03T10:43:28.7241291Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:43:28.7241510Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:43:28.7241735Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:43:28.7241970Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:43:28.7242253Z   OMP_NUM_THREADS: 1
+2026-12-03T10:43:28.7242465Z   MKL_NUM_THREADS: 1
+2026-12-03T10:43:28.7242740Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:43:28.7243094Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:28.7243468Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T10:43:28.7243826Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:28.7244184Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:28.7244545Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:43:28.7244868Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T10:43:28.7245345Z   CARR_FIRST_PARTY_ROOT: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:43:28.7245776Z ##[endgroup]
+2026-12-03T10:43:28.9088464Z FIRST_PARTY_SOURCE {"build_tools": {"packaging": "26.4", "setuptools": "84.2.1", "wheel": "0.48.0"}, "compiler_cpu_affinity": [0, 1], "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39", "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]", "source_commit": "e2ee417af104d3f093dddfe13a25642a1d8f1de6", "source_tree": "68614c23500158b71b9d5c189b5f67a54affd8e6"}
+2026-12-03T10:43:31.0040911Z Processing ./.
+2026-12-03T10:43:31.0041367Z   Preparing metadata (pyproject.toml): started
+2026-12-03T10:43:31.0042056Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T10:43:31.0042598Z Building wheels for collected packages: universal-research-library
+2026-12-03T10:43:31.0043231Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T10:43:31.0043838Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T10:43:31.0045221Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2676354 sha256=a2cf8463313e6e9b962a6617dc8d543578010d925d6a3a7e903d6a45cebc27b0
+2026-12-03T10:43:31.0046640Z   Stored in directory: /tmp/pip-ephem-wheel-cache-t6ikavct/wheels/61/8f/68/3282fdd3aa42f25a119691f85517663b3e3cdea115936534c8
+2026-12-03T10:43:31.0047405Z Successfully built universal-research-library
+2026-12-03T10:44:14.5825005Z {
+2026-12-03T10:44:14.5825323Z   "schema": 1,
+2026-12-03T10:44:14.5825551Z   "toolchain": {
+2026-12-03T10:44:14.5825867Z     "version": "0.14.1",
+2026-12-03T10:44:14.5826525Z     "archive_sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c",
+2026-12-03T10:44:14.5827107Z     "archive_bytes": 49086504,
+2026-12-03T10:44:14.5827522Z     "binary_sha256": "9df4f1d2eaa7c6ee7649d0e13853ad40deed5d94e643e9ff2a2bab52ffd9feee",
+2026-12-03T10:44:14.5828127Z     "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz"
+2026-12-03T10:44:14.5828666Z   },
+2026-12-03T10:44:14.5828960Z   "source_sha256": {
+2026-12-03T10:44:14.5829464Z     "launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+2026-12-03T10:44:14.5830071Z     "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+2026-12-03T10:44:14.5830689Z     "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+2026-12-03T10:44:14.5831200Z     "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+2026-12-03T10:44:14.5831703Z     "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"
+2026-12-03T10:44:14.5832116Z   },
+2026-12-03T10:44:14.5832321Z   "target": "x86_64-windows-gnu",
+2026-12-03T10:44:14.5832566Z   "pe": {
+2026-12-03T10:44:14.5832764Z     "schema": 1,
+2026-12-03T10:44:14.5832993Z     "file": "ResearchLibrary.exe",
+2026-12-03T10:44:14.5833431Z     "bytes": 14336,
+2026-12-03T10:44:14.5833767Z     "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950",
+2026-12-03T10:44:14.5834123Z     "machine": "x86_64",
+2026-12-03T10:44:14.5834380Z     "subsystem": "windows-gui",
+2026-12-03T10:44:14.5834650Z     "aslr": true,
+2026-12-03T10:44:14.5834905Z     "high_entropy_aslr": true,
+2026-12-03T10:44:14.5835143Z     "dep": true,
+2026-12-03T10:44:14.5835363Z     "timestamp": 1215799725,
+2026-12-03T10:44:14.5835603Z     "imports": [
+2026-12-03T10:44:14.5835844Z       "KERNEL32.dll",
+2026-12-03T10:44:14.5836238Z       "USER32.dll",
+2026-12-03T10:44:14.5836477Z       "SHELL32.dll"
+2026-12-03T10:44:14.5836666Z     ],
+2026-12-03T10:44:14.5836905Z     "reproducible_build_marker": true,
+2026-12-03T10:44:14.5837178Z     "embedded_as_invoker": true,
+2026-12-03T10:44:14.5837473Z     "certificate_table_present": false,
+2026-12-03T10:44:14.5837727Z     "authenticode_signed": false,
+2026-12-03T10:44:14.5837965Z     "windows_execution_verified": false,
+2026-12-03T10:44:14.5838239Z     "nvda_verified": false
+2026-12-03T10:44:14.5838474Z   },
+2026-12-03T10:44:14.5838704Z   "release_status": "unsigned-private-candidate"
+2026-12-03T10:44:14.5839109Z }
+2026-12-03T10:44:14.7345120Z FIRST_PARTY_BUILD {"build_tools": {"packaging": "26.4", "setuptools": "84.2.1", "wheel": "0.48.0"}, "compiler_cpu_affinity": [0, 1], "contents": "Existing first-party application wheel and launcher only; no external runtimes, models or owner packages.", "files": [{"bytes": 2676354, "path": "wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl", "sha256": "a2cf8463313e6e9b962a6617dc8d543578010d925d6a3a7e903d6a45cebc27b0"}, {"bytes": 14336, "path": "native/ResearchLibrary.exe", "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950"}, {"bytes": 1545, "path": "native/build-evidence.json", "sha256": "786880ef49de6861fc0fde8c53e8f14af1b24e6e03d1e068b64aae436eddd30f"}], "installed_acceptance": "NOT_RUN", "launcher_proof": {"pe": {"aslr": true, "authenticode_signed": false, "bytes": 14336, "certificate_table_present": false, "dep": true, "embedded_as_invoker": true, "file": "ResearchLibrary.exe", "high_entropy_aslr": true, "imports": ["KERNEL32.dll", "USER32.dll", "SHELL32.dll"], "machine": "x86_64", "nvda_verified": false, "reproducible_build_marker": true, "schema": 1, "sha256": "adeb3c5a2ab42f997da1c6e4285ce4e0104f9339eca6eae5b52842d32c06c950", "subsystem": "windows-gui", "timestamp": 1215799725, "windows_execution_verified": false}, "release_status": "unsigned-private-candidate", "schema": 1, "source_sha256": {"launcher.c": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87", "launcher.manifest": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a", "launcher.rc": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2", "launcher_core.h": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b", "toolchain.lock.json": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50"}, "target": "x86_64-windows-gnu", "toolchain": {"archive_bytes": 49086504, "archive_sha256": "24aeeec8af16c381934a6cd7d95c807a8cb2cf7df9fa40d359aa884195c4716c", "binary_sha256": "9df4f1d2eaa7c6ee7649d0e13853ad40deed5d94e643e9ff2a2bab52ffd9feee", "primary_url": "https://ziglang.org/download/0.14.1/zig-x86_64-linux-0.14.1.tar.xz", "version": "0.14.1"}}, "native_windows_execution": "NOT_RUN", "new_rights_clearance": "NOT_CLAIMED", "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39", "product_release_acceptance": "NOT_RUN", "python": "3.12.16 (main, Oct 26 2026, 02:50:49) [GCC 13.3.0]", "schema": "resonance-first-party-build/1", "source_commit": "e2ee417af104d3f093dddfe13a25642a1d8f1de6", "source_tree": "68614c23500158b71b9d5c189b5f67a54affd8e6", "status": "BUILD_AND_SOURCE_BINDING_PASS", "unsigned": true, "wheel_proof": {"payload_files": 539, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 468, "source_commit": "e2ee417af104d3f093dddfe13a25642a1d8f1de6", "source_tree": "68614c23500158b71b9d5c189b5f67a54affd8e6", "wheel_sha256": "a2cf8463313e6e9b962a6617dc8d543578010d925d6a3a7e903d6a45cebc27b0"}}
+2026-12-03T10:44:14.7557403Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:44:14.7557810Z with:
+2026-12-03T10:44:14.7558102Z   name: resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:44:14.7560631Z   path: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/wheel/*.whl
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/native/ResearchLibrary.exe
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/native/build-evidence.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/source-identity.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/source-wheel-proof.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/build-receipt.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/build-controller.json
+
+2026-12-03T10:44:14.7562943Z   if-no-files-found: error
+2026-12-03T10:44:14.7563180Z   retention-days: 7
+2026-12-03T10:44:14.7563406Z   compression-level: 6
+2026-12-03T10:44:14.7563611Z   overwrite: false
+2026-12-03T10:44:14.7563962Z   include-hidden-files: false
+2026-12-03T10:44:14.7564191Z   archive: true
+2026-12-03T10:44:14.7564443Z env:
+2026-12-03T10:44:14.7564636Z   PYTHONUTF8: 1
+2026-12-03T10:44:14.7564942Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:44:14.7565190Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:44:14.7565426Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:44:14.7565658Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:44:14.7565889Z   OMP_NUM_THREADS: 1
+2026-12-03T10:44:14.7566323Z   MKL_NUM_THREADS: 1
+2026-12-03T10:44:14.7566666Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:44:14.7567064Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:14.7567449Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T10:44:14.7567822Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:14.7568153Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:14.7568495Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:14.7568827Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T10:44:14.7569305Z   CARR_FIRST_PARTY_ROOT: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:44:14.7569774Z ##[endgroup]
+2026-12-03T10:44:14.8653434Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T10:44:14.8656031Z The least common ancestor is /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs. This will be the root directory of the artifact
+2026-12-03T10:44:14.8657203Z With the provided path, there will be 7 files uploaded
+2026-12-03T10:44:14.8659920Z Artifact name is valid!
+2026-12-03T10:44:14.8660234Z Root directory input is valid!
+2026-12-03T10:44:15.5179418Z Uploading artifact: resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1.zip
+2026-12-03T10:44:15.5206574Z Beginning upload of artifact content to blob storage
+2026-12-03T10:44:16.6977375Z Uploaded bytes 2635226
+2026-12-03T10:44:16.7847917Z Finished uploading artifact content to blob storage!
+2026-12-03T10:44:16.7848922Z SHA256 digest of uploaded artifact is b300c295f16fae8ee6ffeb69c41f4426c85dc0e1283d80e584f7b48ebf51276c
+2026-12-03T10:44:16.7849465Z Finalizing artifact upload
+2026-12-03T10:44:17.3542434Z Artifact resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1 successfully finalized. Artifact ID 15710457169
+2026-12-03T10:44:17.3543323Z Artifact resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1 has been successfully uploaded! Final size is 2635226 bytes. Artifact ID is 15710457169
+2026-12-03T10:44:17.3545294Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47072597627/artifacts/15710457169
+2026-12-03T10:44:17.3669589Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T10:44:17.3669944Z with:
+2026-12-03T10:44:17.3670264Z   name: resonance-first-party-logs-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:44:17.3671771Z   path: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/logs/
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/build-controller.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/source-identity.json
+/home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1/outputs/source-wheel-proof.json
+
+2026-12-03T10:44:17.3673117Z   if-no-files-found: error
+2026-12-03T10:44:17.3673508Z   retention-days: 7
+2026-12-03T10:44:17.3673772Z   compression-level: 6
+2026-12-03T10:44:17.3674035Z   overwrite: false
+2026-12-03T10:44:17.3674263Z   include-hidden-files: false
+2026-12-03T10:44:17.3674607Z   archive: true
+2026-12-03T10:44:17.3674820Z env:
+2026-12-03T10:44:17.3675062Z   PYTHONUTF8: 1
+2026-12-03T10:44:17.3675287Z   PYTHONUNBUFFERED: 1
+2026-12-03T10:44:17.3675528Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T10:44:17.3675894Z   PYTHONNOUSERSITE: 1
+2026-12-03T10:44:17.3676351Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T10:44:17.3676611Z   OMP_NUM_THREADS: 1
+2026-12-03T10:44:17.3676841Z   MKL_NUM_THREADS: 1
+2026-12-03T10:44:17.3677172Z   CARR_FIRST_PARTY_SOURCE: e2ee417af104d3f093dddfe13a25642a1d8f1de6
+2026-12-03T10:44:17.3677574Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:17.3677952Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-03T10:44:17.3678335Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:17.3678708Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:17.3679026Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-03T10:44:17.3679389Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-03T10:44:17.3679875Z   CARR_FIRST_PARTY_ROOT: /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1
+2026-12-03T10:44:17.3680331Z ##[endgroup]
+2026-12-03T10:44:17.4791085Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T10:44:17.4793531Z The least common ancestor is /home/runner/work/_temp/resonance-first-party-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1. This will be the root directory of the artifact
+2026-12-03T10:44:17.4796448Z With the provided path, there will be 7 files uploaded
+2026-12-03T10:44:17.4797648Z Artifact name is valid!
+2026-12-03T10:44:17.4798226Z Root directory input is valid!
+2026-12-03T10:44:17.8811743Z Uploading artifact: resonance-first-party-logs-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1.zip
+2026-12-03T10:44:17.8838279Z Beginning upload of artifact content to blob storage
+2026-12-03T10:44:18.2671933Z Uploaded bytes 4173
+2026-12-03T10:44:18.3627935Z Finished uploading artifact content to blob storage!
+2026-12-03T10:44:18.3628866Z SHA256 digest of uploaded artifact is 8a49f2cb5a481441656ba41a3c3c7604066822bcec3b61f47a41c89f11606323
+2026-12-03T10:44:18.3629338Z Finalizing artifact upload
+2026-12-03T10:44:18.9668186Z Artifact resonance-first-party-logs-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1 successfully finalized. Artifact ID 15710256800
+2026-12-03T10:44:18.9669318Z Artifact resonance-first-party-logs-e2ee417af104d3f093dddfe13a25642a1d8f1de6-1 has been successfully uploaded! Final size is 4173 bytes. Artifact ID is 15710256800
+2026-12-03T10:44:18.9671645Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47072597627/artifacts/15710256800
+2026-12-03T10:44:18.9812641Z Post job cleanup.
+2026-12-03T10:44:19.0790525Z Post job cleanup.
+2026-12-03T10:44:19.1476702Z [command]/usr/bin/git version
+2026-12-03T10:44:19.1500741Z git version 2.56.1
+2026-12-03T10:44:19.1522060Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/70b8d772-7574-4cfd-888b-04ec39db3653/.gitconfig'
+2026-12-03T10:44:19.1528801Z Temporarily overriding HOME='/home/runner/work/_temp/70b8d772-7574-4cfd-888b-04ec39db3653' before making global git config changes
+2026-12-03T10:44:19.1530020Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T10:44:19.1531834Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T10:44:19.1556014Z Removing SSH command configuration
+2026-12-03T10:44:19.1560169Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T10:44:19.1585159Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T10:44:19.1757893Z Removing HTTP extra header
+2026-12-03T10:44:19.1758603Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T10:44:19.1787129Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T10:44:19.1981102Z Removing includeIf entries pointing to credentials config files
+2026-12-03T10:44:19.1981559Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T10:44:19.2037069Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T10:44:19.2333681Z Cleaning up orphan processes

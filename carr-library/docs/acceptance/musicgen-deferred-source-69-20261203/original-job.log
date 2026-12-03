@@ -1,0 +1,707 @@
+﻿2026-12-03T11:46:10.6337593Z Current runner version: '2.338.2'
+2026-12-03T11:46:10.6390617Z ##[group]Runner Image Provisioner
+2026-12-03T11:46:10.6391567Z Hosted Compute Agent
+2026-12-03T11:46:10.6392188Z Version: 20261111.635
+2026-12-03T11:46:10.6392935Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:46:10.6393700Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:46:10.6394430Z Worker ID: {b94e2f21-d188-4fa9-b696-b1fbe7f66193}
+2026-12-03T11:46:10.6395238Z Region: eastus
+2026-12-03T11:46:10.6395831Z Cloud: Azure
+2026-12-03T11:46:10.6396428Z ##[endgroup]
+2026-12-03T11:46:10.6398462Z ##[group]Operating System
+2026-12-03T11:46:10.6399302Z Ubuntu
+2026-12-03T11:46:10.6399868Z 24.04.5
+2026-12-03T11:46:10.6400389Z LTS
+2026-12-03T11:46:10.6400968Z ##[endgroup]
+2026-12-03T11:46:10.6401549Z ##[group]Runner Image
+2026-12-03T11:46:10.6402181Z Image: ubuntu-24.04
+2026-12-03T11:46:10.6402823Z Version: 20261122.23.1
+2026-12-03T11:46:10.6404120Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T11:46:10.6405783Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-03T11:46:10.6406786Z ##[endgroup]
+2026-12-03T11:46:10.6408318Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:46:10.6410219Z Contents: read
+2026-12-03T11:46:10.6410959Z Metadata: read
+2026-12-03T11:46:10.6411582Z ##[endgroup]
+2026-12-03T11:46:10.6413963Z Secret source: Actions
+2026-12-03T11:46:10.6414926Z Cache mode: write
+2026-12-03T11:46:10.6415752Z Prepare workflow directory
+2026-12-03T11:46:10.6808962Z Prepare all required actions
+2026-12-03T11:46:10.6881200Z Getting action download info
+2026-12-03T11:46:11.0233672Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:46:11.1824491Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:46:11.2649110Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T11:46:11.4949722Z Complete job name: source-contracts
+2026-12-03T11:46:11.6068362Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:46:11.6069486Z with:
+2026-12-03T11:46:11.6069990Z   ref: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:11.6070590Z   path: product
+2026-12-03T11:46:11.6071049Z   persist-credentials: false
+2026-12-03T11:46:11.6071605Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:46:11.6075716Z   token: ***
+2026-12-03T11:46:11.6076154Z   ssh-strict: true
+2026-12-03T11:46:11.6076648Z   ssh-user: git
+2026-12-03T11:46:11.6077068Z   clean: true
+2026-12-03T11:46:11.6077667Z   sparse-checkout-cone-mode: true
+2026-12-03T11:46:11.6078193Z   fetch-depth: 1
+2026-12-03T11:46:11.6078628Z   fetch-tags: false
+2026-12-03T11:46:11.6079082Z   show-progress: true
+2026-12-03T11:46:11.6079531Z   lfs: false
+2026-12-03T11:46:11.6079964Z   submodules: false
+2026-12-03T11:46:11.6080413Z   set-safe-directory: true
+2026-12-03T11:46:11.6080924Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:46:11.6081700Z env:
+2026-12-03T11:46:11.6082259Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:11.6083015Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:11.6083666Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:11.6084160Z   PYTHONUTF8: 1
+2026-12-03T11:46:11.6084624Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:11.6085144Z   PY_COLORS: 0
+2026-12-03T11:46:11.6085553Z   NO_COLOR: 1
+2026-12-03T11:46:11.6085994Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:11.6086519Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:11.6086949Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:11.6087608Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:11.6088092Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:11.6088542Z ##[endgroup]
+2026-12-03T11:46:11.9366089Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:46:11.9369959Z ##[group]Getting Git version info
+2026-12-03T11:46:11.9371442Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T11:46:11.9373762Z [command]/usr/bin/git version
+2026-12-03T11:46:11.9474623Z git version 2.56.1
+2026-12-03T11:46:11.9496786Z ##[endgroup]
+2026-12-03T11:46:11.9507907Z Temporarily overriding HOME='/home/runner/work/_temp/523485c8-f877-4f60-8a4d-da5c73158c12' before making global git config changes
+2026-12-03T11:46:11.9510294Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:46:11.9515106Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:46:11.9572019Z ##[group]Determining repository object format
+2026-12-03T11:46:11.9573781Z ##[endgroup]
+2026-12-03T11:46:11.9575171Z ##[group]Initializing the repository
+2026-12-03T11:46:11.9579023Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:46:11.9739764Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:46:11.9748339Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:46:11.9750426Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:46:11.9751959Z hint: call:
+2026-12-03T11:46:11.9752853Z hint:
+2026-12-03T11:46:11.9753899Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:46:11.9755208Z hint:
+2026-12-03T11:46:11.9757573Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:46:11.9768289Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:46:11.9769696Z hint:
+2026-12-03T11:46:11.9770655Z hint: 	git branch -m <name>
+2026-12-03T11:46:11.9771514Z hint:
+2026-12-03T11:46:11.9772909Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:46:11.9774801Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T11:46:11.9778034Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:46:11.9835037Z ##[endgroup]
+2026-12-03T11:46:11.9837090Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:46:11.9839135Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:46:11.9887921Z ##[endgroup]
+2026-12-03T11:46:11.9889452Z ##[group]Setting up auth
+2026-12-03T11:46:11.9890324Z Removing SSH command configuration
+2026-12-03T11:46:11.9895020Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:46:11.9939111Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:46:12.0423196Z Removing HTTP extra header
+2026-12-03T11:46:12.0430708Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:46:12.0476892Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:46:12.0760708Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:46:12.0762668Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:46:12.0798113Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:46:12.1080400Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:46:12.1135627Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:12.1188374Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:12.1236284Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:12.1284614Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:12.1328594Z ##[endgroup]
+2026-12-03T11:46:12.1331082Z ##[group]Fetching the repository
+2026-12-03T11:46:12.1337963Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:13.9876010Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:46:13.9877610Z  * branch            afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba -> FETCH_HEAD
+2026-12-03T11:46:13.9887249Z [command]/usr/bin/git rev-parse --verify --quiet afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba^{object}
+2026-12-03T11:46:13.9926736Z afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:13.9932298Z ##[endgroup]
+2026-12-03T11:46:13.9933242Z ##[group]Determining the checkout info
+2026-12-03T11:46:13.9934275Z ##[endgroup]
+2026-12-03T11:46:13.9939995Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:46:14.0017504Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:46:14.0062311Z ##[group]Checking out the ref
+2026-12-03T11:46:14.0152702Z [command]/usr/bin/git checkout --progress --force afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:14.3272246Z Note: switching to 'afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba'.
+2026-12-03T11:46:14.3272762Z 
+2026-12-03T11:46:14.3273226Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:46:14.3273979Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:46:14.3274906Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:46:14.3275305Z 
+2026-12-03T11:46:14.3275659Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:46:14.3276366Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:46:14.3276778Z 
+2026-12-03T11:46:14.3276916Z   git switch -c <new-branch-name>
+2026-12-03T11:46:14.3277183Z 
+2026-12-03T11:46:14.3277608Z Or undo this operation with:
+2026-12-03T11:46:14.3277897Z 
+2026-12-03T11:46:14.3278150Z   git switch -
+2026-12-03T11:46:14.3278341Z 
+2026-12-03T11:46:14.3278657Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:46:14.3279054Z 
+2026-12-03T11:46:14.3279391Z HEAD is now at afdfebd Compose the final integrated application and MusicGen preparation sources
+2026-12-03T11:46:14.3295612Z ##[endgroup]
+2026-12-03T11:46:14.3357136Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:46:14.3396722Z afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:14.3407691Z ##[group]Removing auth
+2026-12-03T11:46:14.3408234Z Removing SSH command configuration
+2026-12-03T11:46:14.3413274Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:46:14.3461869Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:46:14.3711523Z Removing HTTP extra header
+2026-12-03T11:46:14.3716514Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:46:14.3763537Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:46:14.4008509Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:46:14.4012914Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:46:14.4065266Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T11:46:14.4066610Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T11:46:14.4067881Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T11:46:14.4068652Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T11:46:14.4081736Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T11:46:14.4117255Z /home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:14.4128969Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7bd80f36\-1689\-40ca\-a3e3\-919db0d692f4\.config
+2026-12-03T11:46:14.4185106Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T11:46:14.4220979Z /home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:14.4230283Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7bd80f36\-1689\-40ca\-a3e3\-919db0d692f4\.config
+2026-12-03T11:46:14.4276857Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T11:46:14.4313660Z /github/runner_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:14.4329781Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-7bd80f36\-1689\-40ca\-a3e3\-919db0d692f4\.config
+2026-12-03T11:46:14.4372461Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T11:46:14.4409349Z /github/runner_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config
+2026-12-03T11:46:14.4418697Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7bd80f36\-1689\-40ca\-a3e3\-919db0d692f4\.config
+2026-12-03T11:46:14.4479255Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:46:14.4746135Z Removing credentials config '/home/runner/work/_temp/git-credentials-7bd80f36-1689-40ca-a3e3-919db0d692f4.config'
+2026-12-03T11:46:14.4756845Z ##[endgroup]
+2026-12-03T11:46:14.5017954Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:46:14.5018406Z with:
+2026-12-03T11:46:14.5018610Z   python-version: 3.11.18
+2026-12-03T11:46:14.5018858Z   architecture: x64
+2026-12-03T11:46:14.5019076Z   check-latest: false
+2026-12-03T11:46:14.5021641Z   token: ***
+2026-12-03T11:46:14.5021971Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:46:14.5022380Z   update-environment: true
+2026-12-03T11:46:14.5022622Z   allow-prereleases: false
+2026-12-03T11:46:14.5022851Z   freethreaded: false
+2026-12-03T11:46:14.5023062Z env:
+2026-12-03T11:46:14.5023313Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:14.5023695Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:14.5024021Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:14.5024259Z   PYTHONUTF8: 1
+2026-12-03T11:46:14.5024471Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:14.5024714Z   PY_COLORS: 0
+2026-12-03T11:46:14.5025144Z   NO_COLOR: 1
+2026-12-03T11:46:14.5025350Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:14.5025597Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:14.5025802Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:14.5026017Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:14.5026244Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:14.5026455Z ##[endgroup]
+2026-12-03T11:46:14.6238350Z ##[group]Installed versions
+2026-12-03T11:46:14.6299660Z Successfully set up CPython (3.11.18)
+2026-12-03T11:46:14.6300665Z ##[endgroup]
+2026-12-03T11:46:14.6428654Z ##[group]Run python -I -B - <<'PY'
+2026-12-03T11:46:14.6429348Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-03T11:46:14.6429918Z [36;1mimport hashlib, json, os, platform, subprocess, sys[0m
+2026-12-03T11:46:14.6430521Z [36;1mfrom pathlib import Path[0m
+2026-12-03T11:46:14.6431123Z [36;1mroot = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)[0m
+2026-12-03T11:46:14.6431789Z [36;1mevidence = root / 'source-evidence'[0m
+2026-12-03T11:46:14.6432294Z [36;1mevidence.mkdir(exist_ok=False)[0m
+2026-12-03T11:46:14.6433168Z [36;1mif sys.implementation.name != 'cpython' or sys.version_info[:3] != (3, 11, 18) or sys.platform != 'linux':[0m
+2026-12-03T11:46:14.6434188Z [36;1m    raise SystemExit('Exact Linux CPython 3.11.18 is required.')[0m
+2026-12-03T11:46:14.6434837Z [36;1mcheckout = root / 'product'[0m
+2026-12-03T11:46:14.6435268Z [36;1mdef git(*args):[0m
+2026-12-03T11:46:14.6435988Z [36;1m    return subprocess.check_output(['git', '-C', str(checkout), *args], text=True).strip()[0m
+2026-12-03T11:46:14.6436894Z [36;1mif (git('rev-parse', 'HEAD') != os.environ['PRODUCT_COMMIT'][0m
+2026-12-03T11:46:14.6437865Z [36;1m        or git('rev-parse', 'HEAD^{tree}') != os.environ['PRODUCT_TREE'][0m
+2026-12-03T11:46:14.6438655Z [36;1m        or git('status', '--porcelain', '--untracked-files=no')):[0m
+2026-12-03T11:46:14.6439547Z [36;1m    raise SystemExit('The exact final source identity or tracked cleanliness differs.')[0m
+2026-12-03T11:46:14.6440304Z [36;1mfixed = {[0m
+2026-12-03T11:46:14.6440940Z [36;1m    'packaging/setup_musicgen_models.py': '4cf8932531fab87f0cd7cd00450e3da230f59373',[0m
+2026-12-03T11:46:14.6442010Z [36;1m    'packaging/package_musicgen_companion.py': '987eb85fd7e64a78439d816f211cde9d24433c54',[0m
+2026-12-03T11:46:14.6443198Z [36;1m    'packaging/musicgen-setup/native-acquisitions.json': '75aa639241c08507c93daf448477364563c91c0b',[0m
+2026-12-03T11:46:14.6444368Z [36;1m    'scripts/check_musicgen_model_setup.py': 'edf1764c36a2beaba7a0eeb75fe40005fb3b4f5a',[0m
+2026-12-03T11:46:14.6445489Z [36;1m    'scripts/check_musicgen_native_acquisitions.py': '0800760700f60ae30cad8779ef9c85ad582d919a',[0m
+2026-12-03T11:46:14.6446646Z [36;1m    'scripts/check_musicgen_companion_package.py': 'a034085d2dedca729054136624aef30397dba56b',[0m
+2026-12-03T11:46:14.6447914Z [36;1m}[0m
+2026-12-03T11:46:14.6448233Z [36;1mfiles = {}[0m
+2026-12-03T11:46:14.6448844Z [36;1mfor relative in (*fixed, 'scripts/ci_check.py', 'src/carr_library/audio/jobs.py',[0m
+2026-12-03T11:46:14.6449684Z [36;1m                 'src/carr_library/audio/model_manifest.py'):[0m
+2026-12-03T11:46:14.6450366Z [36;1m    raw = (checkout / 'carr-library' / relative).read_bytes()[0m
+2026-12-03T11:46:14.6451211Z [36;1m    blob = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()[0m
+2026-12-03T11:46:14.6452034Z [36;1m    if relative in fixed and blob != fixed[relative]:[0m
+2026-12-03T11:46:14.6452765Z [36;1m        raise SystemExit('An exact authored input changed: ' + relative)[0m
+2026-12-03T11:46:14.6453741Z [36;1m    files[relative] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'git_blob': blob}[0m
+2026-12-03T11:46:14.6455192Z [36;1mif files['packaging/musicgen-setup/native-acquisitions.json']['sha256'] != 'd679c6c54d218b743778c6ea2c5336c18c7dd205c31ece214de9da7e5b9668fa':[0m
+2026-12-03T11:46:14.6456557Z [36;1m    raise SystemExit('The actual upstream native acquisition lock changed.')[0m
+2026-12-03T11:46:14.6457663Z [36;1mrecord = {'schema': 'resonance.musicgen-deferred-source-inputs/1',[0m
+2026-12-03T11:46:14.6458882Z [36;1m          'workflow_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],[0m
+2026-12-03T11:46:14.6459954Z [36;1m          'python': sys.version, 'executable': sys.executable, 'platform': platform.platform(),[0m
+2026-12-03T11:46:14.6461081Z [36;1m          'source_commit': os.environ['PRODUCT_COMMIT'], 'source_tree': os.environ['PRODUCT_TREE'],[0m
+2026-12-03T11:46:14.6462092Z [36;1m          'files': files,[0m
+2026-12-03T11:46:14.6462986Z [36;1m          'scope': 'Linux source and filesystem contracts only; no native build, wheel acquisition or model inference.'}[0m
+2026-12-03T11:46:14.6464317Z [36;1m(evidence / 'inputs.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-03T11:46:14.6465260Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-03T11:46:14.6465754Z [36;1mPY[0m
+2026-12-03T11:46:14.6543576Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:14.6544158Z env:
+2026-12-03T11:46:14.6544577Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:14.6545197Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:14.6545719Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:14.6546103Z   PYTHONUTF8: 1
+2026-12-03T11:46:14.6546446Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:14.6546870Z   PY_COLORS: 0
+2026-12-03T11:46:14.6547169Z   NO_COLOR: 1
+2026-12-03T11:46:14.6547712Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:14.6548130Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:14.6548455Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:14.6548802Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:14.6549157Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:14.6549585Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.6550283Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:14.6550983Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.6551629Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.6552261Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.6552917Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:14.6553488Z ##[endgroup]
+2026-12-03T11:46:14.9702542Z {"executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python", "files": {"packaging/musicgen-setup/native-acquisitions.json": {"bytes": 2898, "git_blob": "75aa639241c08507c93daf448477364563c91c0b", "sha256": "d679c6c54d218b743778c6ea2c5336c18c7dd205c31ece214de9da7e5b9668fa"}, "packaging/package_musicgen_companion.py": {"bytes": 58900, "git_blob": "987eb85fd7e64a78439d816f211cde9d24433c54", "sha256": "48ef8a61d51b168c36262b76e40f150be1379b9b817ff95434f6dae6ed0d430c"}, "packaging/setup_musicgen_models.py": {"bytes": 40037, "git_blob": "4cf8932531fab87f0cd7cd00450e3da230f59373", "sha256": "908976696c7fa381644f327be8a77136b06418035cf0025580ce42e4ec9bc6c6"}, "scripts/check_musicgen_companion_package.py": {"bytes": 32206, "git_blob": "a034085d2dedca729054136624aef30397dba56b", "sha256": "fb5761135e2e41dd0546988df953d27d73e6a0b68dbb2a805a990728633960a3"}, "scripts/check_musicgen_model_setup.py": {"bytes": 25649, "git_blob": "edf1764c36a2beaba7a0eeb75fe40005fb3b4f5a", "sha256": "0f032c33fec146097223de5eeab7f24c4d32c2bb267b188d174d8c7a9935e4e9"}, "scripts/check_musicgen_native_acquisitions.py": {"bytes": 20048, "git_blob": "0800760700f60ae30cad8779ef9c85ad582d919a", "sha256": "dcbcf308f497c0ae035587f580c2ff26157a88ba786814101f167276af5d9298"}, "scripts/ci_check.py": {"bytes": 18030, "git_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a", "sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0"}, "src/carr_library/audio/jobs.py": {"bytes": 48569, "git_blob": "d1f4ff6c74dde356ea90b2e967bd9b9924e73b27", "sha256": "c8369db261dd4cdd4ba868747e94e89e407d9e27609d6ddbf5edbde39ae3ffdb"}, "src/carr_library/audio/model_manifest.py": {"bytes": 18424, "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc", "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"}}, "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39", "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "run_id": "47093989575", "schema": "resonance.musicgen-deferred-source-inputs/1", "scope": "Linux source and filesystem contracts only; no native build, wheel acquisition or model inference.", "source_commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba", "source_tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae", "workflow_commit": "ba60e3ff6f99142c8f92a2043d446ed94ef4f3ab"}
+2026-12-03T11:46:14.9802637Z ##[group]Run python -m pip install --no-input pytest==9.0.2
+2026-12-03T11:46:14.9803125Z [36;1mpython -m pip install --no-input pytest==9.0.2[0m
+2026-12-03T11:46:14.9803656Z [36;1mpython -m pip list --format=json > "$GITHUB_WORKSPACE/source-evidence/python-packages.json"[0m
+2026-12-03T11:46:14.9853731Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:14.9854282Z env:
+2026-12-03T11:46:14.9854728Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:14.9855389Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:14.9855930Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:14.9856302Z   PYTHONUTF8: 1
+2026-12-03T11:46:14.9856613Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:14.9857015Z   PY_COLORS: 0
+2026-12-03T11:46:14.9857451Z   NO_COLOR: 1
+2026-12-03T11:46:14.9857777Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:14.9858205Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:14.9858547Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:14.9858954Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:14.9859329Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:14.9859777Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.9860496Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:14.9861223Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.9861878Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.9862542Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:14.9863204Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:14.9863746Z ##[endgroup]
+2026-12-03T11:46:15.8774904Z Collecting pytest==9.0.2
+2026-12-03T11:46:15.9274024Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:46:15.9398679Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T11:46:15.9457279Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T11:46:15.9604554Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-03T11:46:15.9646680Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T11:46:15.9779728Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T11:46:15.9822363Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T11:46:15.9989800Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T11:46:16.0035368Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T11:46:16.0122166Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T11:46:16.0401174Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T11:46:16.0461694Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T11:46:16.0518780Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:46:16.0620427Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T11:46:16.0886686Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 57.2 MB/s  0:00:00
+2026-12-03T11:46:16.1795440Z Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+2026-12-03T11:46:17.2266446Z 
+2026-12-03T11:46:17.2276952Z Successfully installed iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T11:46:17.4558279Z ##[group]Run set +e
+2026-12-03T11:46:17.4558583Z [36;1mset +e[0m
+2026-12-03T11:46:17.4558986Z [36;1mcpus=$(python -I -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')[0m
+2026-12-03T11:46:17.4559654Z [36;1mulimit -v 2097152 || exit $?[0m
+2026-12-03T11:46:17.4560295Z [36;1mtaskset -c "$cpus" python -B scripts/ci_check.py scripts/check_musicgen_model_setup.py 2>&1 | tee "$GITHUB_WORKSPACE/source-evidence/consumer.log"[0m
+2026-12-03T11:46:17.4560931Z [36;1mstatuses=("${PIPESTATUS[@]}")[0m
+2026-12-03T11:46:17.4561199Z [36;1mstatus=${statuses[0]}[0m
+2026-12-03T11:46:17.4561555Z [36;1mprintf '%s\n' "$status" > "$GITHUB_WORKSPACE/source-evidence/consumer.exit"[0m
+2026-12-03T11:46:17.4562019Z [36;1mif [[ "${statuses[1]}" -ne 0 ]]; then exit "${statuses[1]}"; fi[0m
+2026-12-03T11:46:17.4562369Z [36;1mexit "$status"[0m
+2026-12-03T11:46:17.4606377Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:17.4606700Z env:
+2026-12-03T11:46:17.4606988Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:17.4607623Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:17.4607967Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:17.4608201Z   PYTHONUTF8: 1
+2026-12-03T11:46:17.4608408Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:17.4608649Z   PY_COLORS: 0
+2026-12-03T11:46:17.4608828Z   NO_COLOR: 1
+2026-12-03T11:46:17.4609026Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:17.4609262Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:17.4609463Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:17.4609688Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:17.4609896Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:17.4610156Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:17.4610574Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:17.4610999Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:17.4611375Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:17.4611755Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:17.4612138Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:17.4612456Z ##[endgroup]
+2026-12-03T11:46:17.5623311Z RUN: required suite: scripts/check_musicgen_model_setup.py
+2026-12-03T11:46:19.0009835Z ============================= test session starts ==============================
+2026-12-03T11:46:19.0010840Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:46:19.0011678Z cachedir: .pytest_cache
+2026-12-03T11:46:19.0012301Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T11:46:19.0013119Z configfile: pyproject.toml
+2026-12-03T11:46:19.0013681Z collecting ... collected 25 items
+2026-12-03T11:46:19.0013960Z 
+2026-12-03T11:46:19.0014748Z scripts/check_musicgen_model_setup.py::RealSourceInputsTests::test_actual_source_lock_is_hash_bound_to_the_current_adapter PASSED [  4%]
+2026-12-03T11:46:19.0016277Z scripts/check_musicgen_model_setup.py::RealSourceInputsTests::test_all_five_actual_original_notices_are_present_and_verified 
+2026-12-03T11:46:19.0018361Z scripts/check_musicgen_model_setup.py::RealSourceInputsTests::test_all_five_actual_original_notices_are_present_and_verified PASSED [  8%]
+2026-12-03T11:46:19.0019995Z scripts/check_musicgen_model_setup.py::RealSourceInputsTests::test_all_six_assets_are_the_existing_qualification_pins_and_exact_destinations PASSED [ 12%]
+2026-12-03T11:46:19.0021381Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_cancellation_after_code_copy_cleans_stage_and_keeps_inputs PASSED [ 16%]
+2026-12-03T11:46:19.0022708Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_download_failure_is_cleaned_by_real_prepare_without_final PASSED [ 20%]
+2026-12-03T11:46:19.0024328Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_exact_boolean_consent_precedes_platform_input_and_filesystem_effects 
+2026-12-03T11:46:19.0025687Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_exact_boolean_consent_precedes_platform_input_and_filesystem_effects PASSED [ 24%]
+2026-12-03T11:46:19.0027223Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_existing_destination_is_preserved_before_any_publication PASSED [ 28%]
+2026-12-03T11:46:19.0028782Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_full_pesq_or_modified_source_profile_is_not_the_reviewed_inference_profile 
+2026-12-03T11:46:19.0029805Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_full_pesq_or_modified_source_profile_is_not_the_reviewed_inference_profile PASSED [ 32%]
+2026-12-03T11:46:19.0030759Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_interactive_decline_and_eof_never_prepare_or_change_bytes 
+2026-12-03T11:46:19.0031666Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_interactive_decline_and_eof_never_prepare_or_change_bytes PASSED [ 36%]
+2026-12-03T11:46:19.0032651Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_interactive_exact_yes_runs_the_real_offline_prepare_then_verify PASSED [ 40%]
+2026-12-03T11:46:19.0033684Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_offline_prepare_uses_real_readers_atomic_publication_and_complete_manifest PASSED [ 44%]
+2026-12-03T11:46:19.0034700Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_original_notice_tampering_fails_before_publication PASSED [ 48%]
+2026-12-03T11:46:19.0035620Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_plan_and_plain_cli_are_inert_without_downloader_or_publisher PASSED [ 52%]
+2026-12-03T11:46:19.0036539Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_previous_in_tree_sentinel_cannot_hide_unlisted_input PASSED [ 56%]
+2026-12-03T11:46:19.0038029Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_real_no_replace_commit_preserves_a_destination_created_after_admission PASSED [ 60%]
+2026-12-03T11:46:19.0039662Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_rehashed_extra_and_same_count_pth_cannot_replace_the_exact_code_inventory 
+2026-12-03T11:46:19.0041335Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_rehashed_extra_and_same_count_pth_cannot_replace_the_exact_code_inventory PASSED [ 64%]
+2026-12-03T11:46:19.0043188Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_same_size_bad_code_digest_cleans_private_stage_without_final PASSED [ 68%]
+2026-12-03T11:46:19.0044957Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_same_size_bad_model_digest_cleans_private_stage_without_final PASSED [ 72%]
+2026-12-03T11:46:19.0046649Z scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_unlisted_code_never_enters_a_prepared_runtime PASSED [ 76%]
+2026-12-03T11:46:19.0048551Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_download_cancellation_stops_after_the_first_bounded_chunk PASSED [ 80%]
+2026-12-03T11:46:19.0050231Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_download_deadline_refuses_before_any_body_read PASSED [ 84%]
+2026-12-03T11:46:19.0051752Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_redirects_require_the_same_reviewed_https_boundary 
+2026-12-03T11:46:19.0053323Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_redirects_require_the_same_reviewed_https_boundary PASSED [ 88%]
+2026-12-03T11:46:19.0055094Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_response_redirect_encoding_status_and_declared_size_rejected_before_body 
+2026-12-03T11:46:19.0057136Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_response_redirect_encoding_status_and_declared_size_rejected_before_body PASSED [ 92%]
+2026-12-03T11:46:19.0059415Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_short_long_and_same_size_wrong_digest_responses_never_verify 
+2026-12-03T11:46:19.0061140Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_short_long_and_same_size_wrong_digest_responses_never_verify PASSED [ 96%]
+2026-12-03T11:46:19.0062321Z scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_success_is_bounded_identity_https_without_ambient_proxy PASSED [100%]
+2026-12-03T11:46:19.0062846Z 
+2026-12-03T11:46:19.0063064Z ------------- generated xml file: /tmp/carr-ci-2bh0pjf7/junit.xml --------------
+2026-12-03T11:46:19.0063516Z ============================= slowest 5 durations ==============================
+2026-12-03T11:46:19.0064245Z 0.13s call     scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_rehashed_extra_and_same_count_pth_cannot_replace_the_exact_code_inventory
+2026-12-03T11:46:19.0065244Z 0.09s call     scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_interactive_exact_yes_runs_the_real_offline_prepare_then_verify
+2026-12-03T11:46:19.0066232Z 0.09s call     scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_response_redirect_encoding_status_and_declared_size_rejected_before_body
+2026-12-03T11:46:19.0067255Z 0.07s call     scripts/check_musicgen_model_setup.py::SmallOfflineSetupTests::test_offline_prepare_uses_real_readers_atomic_publication_and_complete_manifest
+2026-12-03T11:46:19.0068535Z 0.06s call     scripts/check_musicgen_model_setup.py::DownloadBoundaryTests::test_short_long_and_same_size_wrong_digest_responses_never_verify
+2026-12-03T11:46:19.0069202Z ==================== 25 passed, 29 subtests passed in 1.04s ====================
+2026-12-03T11:46:19.0069798Z PASS: scripts/check_musicgen_model_setup.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.44
+2026-12-03T11:46:19.0070345Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T11:46:19.0173383Z ##[group]Run set +e
+2026-12-03T11:46:19.0173673Z [36;1mset +e[0m
+2026-12-03T11:46:19.0174084Z [36;1mcpus=$(python -I -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')[0m
+2026-12-03T11:46:19.0174573Z [36;1mulimit -v 2097152 || exit $?[0m
+2026-12-03T11:46:19.0175240Z [36;1mtaskset -c "$cpus" python -B scripts/ci_check.py scripts/check_musicgen_native_acquisitions.py 2>&1 | tee "$GITHUB_WORKSPACE/source-evidence/deferred.log"[0m
+2026-12-03T11:46:19.0175938Z [36;1mstatuses=("${PIPESTATUS[@]}")[0m
+2026-12-03T11:46:19.0176216Z [36;1mstatus=${statuses[0]}[0m
+2026-12-03T11:46:19.0176594Z [36;1mprintf '%s\n' "$status" > "$GITHUB_WORKSPACE/source-evidence/deferred.exit"[0m
+2026-12-03T11:46:19.0177070Z [36;1mif [[ "${statuses[1]}" -ne 0 ]]; then exit "${statuses[1]}"; fi[0m
+2026-12-03T11:46:19.0177672Z [36;1mexit "$status"[0m
+2026-12-03T11:46:19.0221028Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:19.0221396Z env:
+2026-12-03T11:46:19.0221653Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:19.0222023Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:19.0222332Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:19.0222566Z   PYTHONUTF8: 1
+2026-12-03T11:46:19.0222778Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:19.0223026Z   PY_COLORS: 0
+2026-12-03T11:46:19.0223207Z   NO_COLOR: 1
+2026-12-03T11:46:19.0223421Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:19.0223661Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:19.0223854Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:19.0224062Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:19.0224278Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:19.0224537Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:19.0224950Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:19.0225360Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:19.0225736Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:19.0226118Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:19.0226495Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:19.0226810Z ##[endgroup]
+2026-12-03T11:46:19.0995318Z RUN: required suite: scripts/check_musicgen_native_acquisitions.py
+2026-12-03T11:46:20.3221559Z ============================= test session starts ==============================
+2026-12-03T11:46:20.3222638Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:46:20.3223513Z cachedir: .pytest_cache
+2026-12-03T11:46:20.3224192Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T11:46:20.3224921Z configfile: pyproject.toml
+2026-12-03T11:46:20.3225314Z collecting ... collected 18 items
+2026-12-03T11:46:20.3225574Z 
+2026-12-03T11:46:20.3226606Z scripts/check_musicgen_native_acquisitions.py::RealNativeLockTests::test_reviewed_lock_is_present_compiled_and_exactly_three_native_distributions 
+2026-12-03T11:46:20.3228484Z scripts/check_musicgen_native_acquisitions.py::RealNativeLockTests::test_reviewed_lock_is_present_compiled_and_exactly_three_native_distributions PASSED [  5%]
+2026-12-03T11:46:20.3230154Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_archives_reject_duplicate_alias_traversal_link_and_unlisted_native_member 
+2026-12-03T11:46:20.3231810Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_archives_reject_duplicate_alias_traversal_link_and_unlisted_native_member PASSED [ 11%]
+2026-12-03T11:46:20.3233604Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_bad_original_wheel_and_bad_selected_member_never_publish PASSED [ 16%]
+2026-12-03T11:46:20.3235174Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_cancellation_with_a_native_output_present_cleans_owned_stage PASSED [ 22%]
+2026-12-03T11:46:20.3237073Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_changed_support_lock_is_rejected_before_native_bytes PASSED [ 27%]
+2026-12-03T11:46:20.3238829Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_decline_never_downloads_or_extracts_and_names_original_components PASSED [ 33%]
+2026-12-03T11:46:20.3240492Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_deferred_rows_and_kept_metadata_must_match_original_code_and_version PASSED [ 38%]
+2026-12-03T11:46:20.3242253Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_existing_destination_is_preserved_with_original_native_sources_untouched PASSED [ 44%]
+2026-12-03T11:46:20.3244051Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_explicit_marker_cannot_be_removed_or_changed_to_infer_partial_code PASSED [ 50%]
+2026-12-03T11:46:20.3245977Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_final_full_original_code_digest_is_not_replaced_by_a_new_self_hash PASSED [ 55%]
+2026-12-03T11:46:20.3247962Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_missing_offline_original_never_falls_back_to_network PASSED [ 61%]
+2026-12-03T11:46:20.3249762Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_offline_reconstructs_exact_original_code_before_real_atomic_publication 
+2026-12-03T11:46:20.3251635Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_offline_reconstructs_exact_original_code_before_real_atomic_publication PASSED [ 66%]
+2026-12-03T11:46:20.3253324Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_only_regular_native_members_can_be_deferred_never_source_or_startup_hooks 
+2026-12-03T11:46:20.3255058Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_only_regular_native_members_can_be_deferred_never_source_or_startup_hooks PASSED [ 72%]
+2026-12-03T11:46:20.3256948Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_original_wheel_metadata_must_equal_preserved_qualified_metadata PASSED [ 77%]
+2026-12-03T11:46:20.3258985Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_plan_is_inert_and_reports_native_download_and_peak_wheel_space PASSED [ 83%]
+2026-12-03T11:46:20.3260908Z scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_rehashed_extra_pth_does_not_become_part_of_the_reviewed_prepared_runtime PASSED [ 88%]
+2026-12-03T11:46:20.3263088Z scripts/check_musicgen_native_acquisitions.py::NativeDownloadContracts::test_fixed_original_wheel_download_uses_real_tls_bounds_and_no_proxy PASSED [ 94%]
+2026-12-03T11:46:20.3264852Z scripts/check_musicgen_native_acquisitions.py::NativeDownloadContracts::test_redirects_cannot_leave_original_static_wheel_origin 
+2026-12-03T11:46:20.3266521Z scripts/check_musicgen_native_acquisitions.py::NativeDownloadContracts::test_redirects_cannot_leave_original_static_wheel_origin PASSED [100%]
+2026-12-03T11:46:20.3267794Z 
+2026-12-03T11:46:20.3268152Z ------------- generated xml file: /tmp/carr-ci-fsl6rc3m/junit.xml --------------
+2026-12-03T11:46:20.3268880Z ============================= slowest 5 durations ==============================
+2026-12-03T11:46:20.3270183Z 0.14s call     scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_archives_reject_duplicate_alias_traversal_link_and_unlisted_native_member
+2026-12-03T11:46:20.3272135Z 0.13s call     scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_offline_reconstructs_exact_original_code_before_real_atomic_publication
+2026-12-03T11:46:20.3273930Z 0.10s call     scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_rehashed_extra_pth_does_not_become_part_of_the_reviewed_prepared_runtime
+2026-12-03T11:46:20.3275675Z 0.07s call     scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_final_full_original_code_digest_is_not_replaced_by_a_new_self_hash
+2026-12-03T11:46:20.3277737Z 0.06s call     scripts/check_musicgen_native_acquisitions.py::AcquisitionContracts::test_bad_original_wheel_and_bad_selected_member_never_publish
+2026-12-03T11:46:20.3278971Z ==================== 18 passed, 29 subtests passed in 0.93s ====================
+2026-12-03T11:46:20.3280011Z PASS: scripts/check_musicgen_native_acquisitions.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.22
+2026-12-03T11:46:20.3281026Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T11:46:20.3381022Z ##[group]Run set +e
+2026-12-03T11:46:20.3381297Z [36;1mset +e[0m
+2026-12-03T11:46:20.3381713Z [36;1mcpus=$(python -I -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:2])))')[0m
+2026-12-03T11:46:20.3382186Z [36;1mulimit -v 2097152 || exit $?[0m
+2026-12-03T11:46:20.3382849Z [36;1mtaskset -c "$cpus" python -B scripts/ci_check.py scripts/check_musicgen_companion_package.py 2>&1 | tee "$GITHUB_WORKSPACE/source-evidence/assembler.log"[0m
+2026-12-03T11:46:20.3383520Z [36;1mstatuses=("${PIPESTATUS[@]}")[0m
+2026-12-03T11:46:20.3383792Z [36;1mstatus=${statuses[0]}[0m
+2026-12-03T11:46:20.3384174Z [36;1mprintf '%s\n' "$status" > "$GITHUB_WORKSPACE/source-evidence/assembler.exit"[0m
+2026-12-03T11:46:20.3384660Z [36;1mif [[ "${statuses[1]}" -ne 0 ]]; then exit "${statuses[1]}"; fi[0m
+2026-12-03T11:46:20.3385007Z [36;1mexit "$status"[0m
+2026-12-03T11:46:20.3426777Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:20.3427126Z env:
+2026-12-03T11:46:20.3427493Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:20.3427859Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:20.3428166Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:20.3428398Z   PYTHONUTF8: 1
+2026-12-03T11:46:20.3428606Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:20.3428848Z   PY_COLORS: 0
+2026-12-03T11:46:20.3429026Z   NO_COLOR: 1
+2026-12-03T11:46:20.3429222Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:20.3429458Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:20.3429648Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:20.3429860Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:20.3430069Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:20.3430329Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:20.3430739Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:20.3431149Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:20.3431680Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:20.3432054Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:20.3432427Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:20.3432738Z ##[endgroup]
+2026-12-03T11:46:20.4206725Z RUN: required suite: scripts/check_musicgen_companion_package.py
+2026-12-03T11:46:21.4930921Z ============================= test session starts ==============================
+2026-12-03T11:46:21.4932056Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:46:21.4932935Z cachedir: .pytest_cache
+2026-12-03T11:46:21.4933588Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T11:46:21.4934353Z configfile: pyproject.toml
+2026-12-03T11:46:21.4934777Z collecting ... collected 26 items
+2026-12-03T11:46:21.4935103Z 
+2026-12-03T11:46:21.4935910Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_complete_read_only_envelope_verifier_returns_exact_inventory PASSED [  3%]
+2026-12-03T11:46:21.4937821Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_complete_receipt_contract_accepts_only_the_explicit_synthetic_shape PASSED [  7%]
+2026-12-03T11:46:21.4939456Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_complete_traversal_keeps_former_sentinel_and_refuses_unreadability PASSED [ 11%]
+2026-12-03T11:46:21.4940882Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_duplicate_and_nonfinite_json_are_not_admitted 
+2026-12-03T11:46:21.4942245Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_duplicate_and_nonfinite_json_are_not_admitted PASSED [ 15%]
+2026-12-03T11:46:21.4943739Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_existing_or_overlapping_output_is_never_replaced PASSED [ 19%]
+2026-12-03T11:46:21.4945617Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_explicit_native_plan_matches_every_original_row_and_retains_metadata PASSED [ 23%]
+2026-12-03T11:46:21.4947147Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_hardlinked_input_and_cancellation_are_refused PASSED [ 26%]
+2026-12-03T11:46:21.4948731Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_missing_changed_or_hardlinked_payload_is_refused PASSED [ 30%]
+2026-12-03T11:46:21.4950233Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_missing_marker_or_an_undeclared_code_omission_cannot_infer_a_profile PASSED [ 34%]
+2026-12-03T11:46:21.4951679Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_native_not_run_is_never_promoted_by_source_pass 
+2026-12-03T11:46:21.4952973Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_native_not_run_is_never_promoted_by_source_pass PASSED [ 38%]
+2026-12-03T11:46:21.4954698Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_native_profile_refuses_code_drift_relocation_metadata_and_other_origins 
+2026-12-03T11:46:21.4956556Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_native_profile_refuses_code_drift_relocation_metadata_and_other_origins PASSED [ 42%]
+2026-12-03T11:46:21.4959073Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_nested_vendor_metadata_is_preserved_but_is_not_a_top_level_distribution PASSED [ 46%]
+2026-12-03T11:46:21.4960874Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_notice_index_matches_real_metadata_and_exposes_missing_notice PASSED [ 50%]
+2026-12-03T11:46:21.4962609Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_omitted_native_sources_are_still_hashed_and_require_independent_files PASSED [ 53%]
+2026-12-03T11:46:21.4964233Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_partial_envelope_keeps_original_full_receipt_and_explicit_native_marker PASSED [ 57%]
+2026-12-03T11:46:21.4966137Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_path_aliases_and_parent_traversal_are_refused 
+2026-12-03T11:46:21.4967999Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_path_aliases_and_parent_traversal_are_refused PASSED [ 61%]
+2026-12-03T11:46:21.4969690Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_pending_git_cleanup_keeps_owner_settlement_and_interrupt PASSED [ 65%]
+2026-12-03T11:46:21.4971368Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_policy_cleanup_and_required_source_gates_cannot_be_omitted 
+2026-12-03T11:46:21.4973019Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_policy_cleanup_and_required_source_gates_cannot_be_omitted PASSED [ 69%]
+2026-12-03T11:46:21.4974786Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_real_git_archive_reads_committed_bytes_not_mutable_worktree PASSED [ 73%]
+2026-12-03T11:46:21.4976587Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_resealed_acquisition_url_must_still_equal_the_selected_setup_blob PASSED [ 76%]
+2026-12-03T11:46:21.4978399Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_resealed_deferred_dll_cannot_reenter_the_delivered_code PASSED [ 80%]
+2026-12-03T11:46:21.4979919Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_resealed_extra_root_does_not_become_a_code_only_companion PASSED [ 84%]
+2026-12-03T11:46:21.4981530Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_source_archive_link_extra_and_changed_blob_are_refused 
+2026-12-03T11:46:21.4983097Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_source_archive_link_extra_and_changed_blob_are_refused PASSED [ 88%]
+2026-12-03T11:46:21.4984671Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_verified_copy_preserves_bytes_and_refuses_same_size_change PASSED [ 92%]
+2026-12-03T11:46:21.4986480Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_wrong_expected_outer_seal_is_refused_before_payload PASSED [ 96%]
+2026-12-03T11:46:21.4988257Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_wrong_source_and_changed_after_render_receipt_are_refused 
+2026-12-03T11:46:21.4989786Z scripts/check_musicgen_companion_package.py::CompanionContracts::test_wrong_source_and_changed_after_render_receipt_are_refused PASSED [100%]
+2026-12-03T11:46:21.4990722Z 
+2026-12-03T11:46:21.4991065Z ------------- generated xml file: /tmp/carr-ci-kpwj8e0e/junit.xml --------------
+2026-12-03T11:46:21.4991809Z ============================= slowest 5 durations ==============================
+2026-12-03T11:46:21.4992948Z 0.09s call     scripts/check_musicgen_companion_package.py::CompanionContracts::test_complete_read_only_envelope_verifier_returns_exact_inventory
+2026-12-03T11:46:21.4994618Z 0.09s call     scripts/check_musicgen_companion_package.py::CompanionContracts::test_missing_marker_or_an_undeclared_code_omission_cannot_infer_a_profile
+2026-12-03T11:46:21.4996424Z 0.08s call     scripts/check_musicgen_companion_package.py::CompanionContracts::test_partial_envelope_keeps_original_full_receipt_and_explicit_native_marker
+2026-12-03T11:46:21.4998361Z 0.07s call     scripts/check_musicgen_companion_package.py::CompanionContracts::test_resealed_acquisition_url_must_still_equal_the_selected_setup_blob
+2026-12-03T11:46:21.5000062Z 0.07s call     scripts/check_musicgen_companion_package.py::CompanionContracts::test_resealed_extra_root_does_not_become_a_code_only_companion
+2026-12-03T11:46:21.5001274Z ==================== 26 passed, 29 subtests passed in 0.79s ====================
+2026-12-03T11:46:21.5002419Z PASS: scripts/check_musicgen_companion_package.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.07
+2026-12-03T11:46:21.5003478Z Required suites complete: 1; passed=1; failed=0
+2026-12-03T11:46:21.5099788Z ##[group]Run python -I -B - <<'PY'
+2026-12-03T11:46:21.5100192Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-03T11:46:21.5100671Z [36;1mimport hashlib, json, os, re, subprocess[0m
+2026-12-03T11:46:21.5100989Z [36;1mfrom pathlib import Path[0m
+2026-12-03T11:46:21.5101349Z [36;1mroot = Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)[0m
+2026-12-03T11:46:21.5101749Z [36;1mevidence = root / 'source-evidence'[0m
+2026-12-03T11:46:21.5102055Z [36;1mevidence.mkdir(exist_ok=True)[0m
+2026-12-03T11:46:21.5102326Z [36;1mcheckout = root / 'product'[0m
+2026-12-03T11:46:21.5102589Z [36;1mresults, failures = {}, [][0m
+2026-12-03T11:46:21.5102849Z [36;1mdef git(*args):[0m
+2026-12-03T11:46:21.5103261Z [36;1m    return subprocess.check_output(['git', '-C', str(checkout), *args], text=True).strip()[0m
+2026-12-03T11:46:21.5103698Z [36;1mtry:[0m
+2026-12-03T11:46:21.5104030Z [36;1m    inputs = json.loads((evidence / 'inputs.json').read_text(encoding='utf-8'))[0m
+2026-12-03T11:46:21.5104546Z [36;1m    if (inputs['workflow_commit'] != os.environ['GITHUB_SHA'][0m
+2026-12-03T11:46:21.5104965Z [36;1m            or inputs['run_id'] != os.environ['GITHUB_RUN_ID'][0m
+2026-12-03T11:46:21.5105390Z [36;1m            or inputs['source_commit'] != os.environ['PRODUCT_COMMIT'][0m
+2026-12-03T11:46:21.5105821Z [36;1m            or inputs['source_tree'] != os.environ['PRODUCT_TREE']):[0m
+2026-12-03T11:46:21.5106352Z [36;1m        raise ValueError('Source input receipt belongs to another source or workflow run.')[0m
+2026-12-03T11:46:21.5106891Z [36;1m    if (git('rev-parse', 'HEAD') != os.environ['PRODUCT_COMMIT'][0m
+2026-12-03T11:46:21.5107551Z [36;1m            or git('rev-parse', 'HEAD^{tree}') != os.environ['PRODUCT_TREE'][0m
+2026-12-03T11:46:21.5108024Z [36;1m            or git('status', '--porcelain', '--untracked-files=no')):[0m
+2026-12-03T11:46:21.5108468Z [36;1m        raise ValueError('The source changed during verification.')[0m
+2026-12-03T11:46:21.5108896Z [36;1m    for relative, expected in inputs['files'].items():[0m
+2026-12-03T11:46:21.5109302Z [36;1m        raw = (checkout / 'carr-library' / relative).read_bytes()[0m
+2026-12-03T11:46:21.5109825Z [36;1m        if len(raw) != expected['bytes'] or hashlib.sha256(raw).hexdigest() != expected['sha256']:[0m
+2026-12-03T11:46:21.5110383Z [36;1m            raise ValueError('An admitted source file changed: ' + relative)[0m
+2026-12-03T11:46:21.5110777Z [36;1mexcept Exception as exc:[0m
+2026-12-03T11:46:21.5111062Z [36;1m    failures.append('input-receipt')[0m
+2026-12-03T11:46:21.5111519Z [36;1m    results['input_receipt'] = {'status': 'FAIL', 'error': type(exc).__name__ + ': ' + str(exc)}[0m
+2026-12-03T11:46:21.5111967Z [36;1mfor name, suite, count in ([0m
+2026-12-03T11:46:21.5112309Z [36;1m    ('consumer', 'scripts/check_musicgen_model_setup.py', 25),[0m
+2026-12-03T11:46:21.5112761Z [36;1m    ('deferred', 'scripts/check_musicgen_native_acquisitions.py', 18),[0m
+2026-12-03T11:46:21.5113242Z [36;1m    ('assembler', 'scripts/check_musicgen_companion_package.py', 26),[0m
+2026-12-03T11:46:21.5113599Z [36;1m):[0m
+2026-12-03T11:46:21.5114019Z [36;1m    row = {'source_commit': os.environ['PRODUCT_COMMIT'], 'required_collected_cases': count, 'status': 'FAIL'}[0m
+2026-12-03T11:46:21.5114504Z [36;1m    try:[0m
+2026-12-03T11:46:21.5114753Z [36;1m        raw = (evidence / (name + '.log')).read_bytes()[0m
+2026-12-03T11:46:21.5115082Z [36;1m        if len(raw) > 32 * 1024 * 1024:[0m
+2026-12-03T11:46:21.5115460Z [36;1m            raise ValueError('Source log exceeds its retained bound.')[0m
+2026-12-03T11:46:21.5115869Z [36;1m        text = raw.decode('utf-8', errors='strict')[0m
+2026-12-03T11:46:21.5116233Z [36;1m        row['log_sha256'] = hashlib.sha256(raw).hexdigest()[0m
+2026-12-03T11:46:21.5116573Z [36;1m        row['log_bytes'] = len(raw)[0m
+2026-12-03T11:46:21.5116925Z [36;1m        row['step_outcome'] = os.environ[name.upper() + '_OUTCOME'][0m
+2026-12-03T11:46:21.5117811Z [36;1m        row['exit_code'] = int((evidence / (name + '.exit')).read_text(encoding='ascii').strip())[0m
+2026-12-03T11:46:21.5118600Z [36;1m        collected = re.findall(r'^(?:collecting \.\.\. )?collected (\d+) items?[ \t]*\r?$', text, flags=re.MULTILINE)[0m
+2026-12-03T11:46:21.5119484Z [36;1m        match = re.findall(r'^PASS: ' + re.escape(suite) + r': junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=\d+\.\d+$', text, flags=re.MULTILINE)[0m
+2026-12-03T11:46:21.5120430Z [36;1m        if row['step_outcome'] != 'success' or row['exit_code'] != 0 or collected != [str(count)] or len(match) != 1 or int(match[0]) < count:[0m
+2026-12-03T11:46:21.5121142Z [36;1m            raise ValueError('Required exact collection or strict runner PASS is absent.')[0m
+2026-12-03T11:46:21.5121692Z [36;1m        if text.count('Required suites complete: 1; passed=1; failed=0') != 1:[0m
+2026-12-03T11:46:21.5122208Z [36;1m            raise ValueError('The one required suite did not finish completely.')[0m
+2026-12-03T11:46:21.5122763Z [36;1m        row.update(status='PASS', collected_cases=count, junit_cases=int(match[0]),[0m
+2026-12-03T11:46:21.5123232Z [36;1m                   source_tree=os.environ['PRODUCT_TREE'])[0m
+2026-12-03T11:46:21.5123552Z [36;1m    except Exception as exc:[0m
+2026-12-03T11:46:21.5123872Z [36;1m        row['error'] = type(exc).__name__ + ': ' + str(exc)[0m
+2026-12-03T11:46:21.5124198Z [36;1m        failures.append(name)[0m
+2026-12-03T11:46:21.5124460Z [36;1m    results[name] = row[0m
+2026-12-03T11:46:21.5124820Z [36;1mresult = {'schema': 'resonance.musicgen-deferred-source-results/1',[0m
+2026-12-03T11:46:21.5125365Z [36;1m          'workflow_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],[0m
+2026-12-03T11:46:21.5125968Z [36;1m          'source_commit': os.environ['PRODUCT_COMMIT'], 'source_tree': os.environ['PRODUCT_TREE'],[0m
+2026-12-03T11:46:21.5126517Z [36;1m          'status': 'PASS' if not failures else 'FAIL', 'suites': results,[0m
+2026-12-03T11:46:21.5127041Z [36;1m          'boundaries': {'windows_native': 'NOT_RUN', 'native_wheel_acquisition': 'NOT_RUN',[0m
+2026-12-03T11:46:21.5127823Z [36;1m                         'model_acquisition': 'NOT_RUN', 'inference': 'NOT_RUN',[0m
+2026-12-03T11:46:21.5128253Z [36;1m                         'redistribution_rights': 'NOT_ESTABLISHED',[0m
+2026-12-03T11:46:21.5128765Z [36;1m                         'network_policy': 'Existing ci_check Python offline admission; not an OS sandbox.',[0m
+2026-12-03T11:46:21.5129469Z [36;1m                         'junit': 'Strict runner validates then removes temporary XML; durable original stdout logs retained.',[0m
+2026-12-03T11:46:21.5130227Z [36;1m                         'counts': 'Collected cases are independent executions; extra JUnit subtest rows are separate.'}}[0m
+2026-12-03T11:46:21.5130953Z [36;1m(evidence / 'result.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-03T11:46:21.5131495Z [36;1mprint(json.dumps(result, sort_keys=True))[0m
+2026-12-03T11:46:21.5131787Z [36;1mif failures:[0m
+2026-12-03T11:46:21.5132133Z [36;1m    raise SystemExit('Required source gates failed: ' + ', '.join(failures))[0m
+2026-12-03T11:46:21.5132515Z [36;1mPY[0m
+2026-12-03T11:46:21.5174771Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:46:21.5175100Z env:
+2026-12-03T11:46:21.5175362Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:21.5175737Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:21.5176048Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:21.5176278Z   PYTHONUTF8: 1
+2026-12-03T11:46:21.5176488Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:21.5176730Z   PY_COLORS: 0
+2026-12-03T11:46:21.5176910Z   NO_COLOR: 1
+2026-12-03T11:46:21.5177143Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:21.5177639Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:21.5177839Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:21.5178045Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:21.5178425Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:21.5178697Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.5179222Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:21.5179636Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.5180008Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.5180378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.5180780Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:21.5181112Z   CONSUMER_OUTCOME: success
+2026-12-03T11:46:21.5181339Z   DEFERRED_OUTCOME: success
+2026-12-03T11:46:21.5181571Z   ASSEMBLER_OUTCOME: success
+2026-12-03T11:46:21.5181788Z ##[endgroup]
+2026-12-03T11:46:21.7435875Z {"boundaries": {"counts": "Collected cases are independent executions; extra JUnit subtest rows are separate.", "inference": "NOT_RUN", "junit": "Strict runner validates then removes temporary XML; durable original stdout logs retained.", "model_acquisition": "NOT_RUN", "native_wheel_acquisition": "NOT_RUN", "network_policy": "Existing ci_check Python offline admission; not an OS sandbox.", "redistribution_rights": "NOT_ESTABLISHED", "windows_native": "NOT_RUN"}, "run_id": "47093989575", "schema": "resonance.musicgen-deferred-source-results/1", "source_commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba", "source_tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae", "status": "PASS", "suites": {"assembler": {"collected_cases": 26, "exit_code": 0, "junit_cases": 26, "log_bytes": 6208, "log_sha256": "cf808b9b85b444c5569e2d928dce7053687e985f6953bd4091298526e99eb488", "required_collected_cases": 26, "source_commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba", "source_tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae", "status": "PASS", "step_outcome": "success"}, "consumer": {"collected_cases": 25, "exit_code": 0, "junit_cases": 25, "log_bytes": 6230, "log_sha256": "9ad2bd2eab4264a1cefb3ed2c6276d73c7e59e9015b9c632fdf717c592855d80", "required_collected_cases": 25, "source_commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba", "source_tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae", "status": "PASS", "step_outcome": "success"}, "deferred": {"collected_cases": 18, "exit_code": 0, "junit_cases": 18, "log_bytes": 5124, "log_sha256": "d16eb788197c9cbbc9b642d595e8024e33702062e7b55c150e8f12021d8cd4aa", "required_collected_cases": 18, "source_commit": "afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba", "source_tree": "6f1c7115385af9f27ef7308ecc9145020630f1ae", "status": "PASS", "step_outcome": "success"}}, "workflow_commit": "ba60e3ff6f99142c8f92a2043d446ed94ef4f3ab"}
+2026-12-03T11:46:21.7621621Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-03T11:46:21.7622063Z with:
+2026-12-03T11:46:21.7622288Z   name: musicgen-deferred-source-47093989575
+2026-12-03T11:46:21.7622582Z   path: source-evidence/
+2026-12-03T11:46:21.7622820Z   if-no-files-found: error
+2026-12-03T11:46:21.7623047Z   retention-days: 14
+2026-12-03T11:46:21.7623257Z   compression-level: 6
+2026-12-03T11:46:21.7623465Z   overwrite: false
+2026-12-03T11:46:21.7623692Z   include-hidden-files: false
+2026-12-03T11:46:21.7623914Z env:
+2026-12-03T11:46:21.7624163Z   PRODUCT_COMMIT: afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba
+2026-12-03T11:46:21.7624549Z   PRODUCT_TREE: 6f1c7115385af9f27ef7308ecc9145020630f1ae
+2026-12-03T11:46:21.7624876Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:46:21.7625117Z   PYTHONUTF8: 1
+2026-12-03T11:46:21.7625327Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:46:21.7625571Z   PY_COLORS: 0
+2026-12-03T11:46:21.7625755Z   NO_COLOR: 1
+2026-12-03T11:46:21.7625986Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T11:46:21.7626250Z   PIP_NO_INPUT: 1
+2026-12-03T11:46:21.7626449Z   OMP_THREAD_LIMIT: 2
+2026-12-03T11:46:21.7626664Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:46:21.7626877Z   MKL_NUM_THREADS: 1
+2026-12-03T11:46:21.7627143Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.7627735Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:46:21.7628160Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.7628795Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.7629180Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:46:21.7629559Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:46:21.7629881Z ##[endgroup]
+2026-12-03T11:46:21.9373891Z (node:2587) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T11:46:21.9374925Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T11:46:21.9464806Z With the provided path, there will be 9 files uploaded
+2026-12-03T11:46:21.9471467Z Artifact name is valid!
+2026-12-03T11:46:21.9498117Z Root directory input is valid!
+2026-12-03T11:46:22.1781699Z Beginning upload of artifact content to blob storage
+2026-12-03T11:46:22.2111973Z (node:2587) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T11:46:22.2483047Z Uploaded bytes 7192
+2026-12-03T11:46:22.2639711Z Finished uploading artifact content to blob storage!
+2026-12-03T11:46:22.2640902Z SHA256 digest of uploaded artifact zip is faede6b3f70297ac18bd8803ffa985a6eeae66b42c92a9164113c3f3755d2108
+2026-12-03T11:46:22.2642130Z Finalizing artifact upload
+2026-12-03T11:46:22.6947601Z Artifact musicgen-deferred-source-47093989575.zip successfully finalized. Artifact ID 15713153963
+2026-12-03T11:46:22.6949370Z Artifact musicgen-deferred-source-47093989575 has been successfully uploaded! Final size is 7192 bytes. Artifact ID is 15713153963
+2026-12-03T11:46:22.6951023Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47093989575/artifacts/15713153963
+2026-12-03T11:46:22.7205989Z Post job cleanup.
+2026-12-03T11:46:22.8553891Z Post job cleanup.
+2026-12-03T11:46:22.9717987Z [command]/usr/bin/git version
+2026-12-03T11:46:22.9778113Z git version 2.56.1
+2026-12-03T11:46:22.9800669Z Temporarily overriding HOME='/home/runner/work/_temp/67577102-07ec-43ea-958f-ebfb458575ff' before making global git config changes
+2026-12-03T11:46:22.9828290Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:46:22.9848723Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T11:46:22.9851045Z Removing SSH command configuration
+2026-12-03T11:46:22.9854904Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:46:22.9907078Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:46:23.0306817Z Removing HTTP extra header
+2026-12-03T11:46:23.0314865Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:46:23.0391143Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:46:23.0680159Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:46:23.0682208Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:46:23.0737972Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:46:23.1253976Z Cleaning up orphan processes
+2026-12-03T11:46:23.1657715Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
