@@ -990,7 +990,7 @@ class LibraryApp:
         return selected, identity, locator, row['raw'], Metadata(*meta)
 
     def search(self, workspace, query, *, mode='phrase', collection=None, title=None,
-               author=None, language=None, edition=None, limit=100, timeout=60.0,
+               author=None, language=None, edition=None, edition_id=None, limit=100, timeout=60.0,
                cancelled=lambda: False, authorized_topic=None, on_status=None,
                result_mode=None):
         if mode not in ('word', 'phrase', 'terms', 'thematic', 'semantic', 'advanced'):
@@ -1005,12 +1005,19 @@ class LibraryApp:
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
             catalog = Catalog(db, workspace)
+            if edition_id is not None:
+                # Edition labels need not be unique. An explicit stable ID is
+                # reauthorized inside this same read snapshot, never broadened
+                # to a title/year match or another library on failure.
+                get_edition(catalog, edition_id)
+                budget.check()
             views = browse_editions(catalog, collection=collection, title=title, author=author,
-                                    language=language, edition=edition, limit=500)
+                                    language=language, edition=edition, edition_id=edition_id, limit=500)
             budget.check()
             if len(views) == 500:
                 more = browse_editions(catalog, collection=collection, title=title, author=author,
-                    language=language, edition=edition, after=views[-1].edition_id, limit=1)
+                    language=language, edition=edition, edition_id=edition_id,
+                    after=views[-1].edition_id, limit=1)
                 budget.check()
                 if more:
                     raise ValueError('Narrow the search to at most 500 editions using filters.')
@@ -1040,7 +1047,7 @@ class LibraryApp:
         return tuple(results)
 
     def search_page(self, workspace, query, *, cursor=None, mode='phrase', collection=None,
-                    title=None, author=None, language=None, edition=None, limit=100,
+                    title=None, author=None, language=None, edition=None, edition_id=None, limit=100,
                     page_budget=500, character_budget=5_000_000, timeout=60.0,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
                     result_mode=None):
@@ -1057,11 +1064,18 @@ class LibraryApp:
         if on_status is not None and not callable(on_status):
             raise ValueError('Search status callback must be callable.')
         filters = dict(collection=collection, title=title, author=author, language=language, edition=edition)
+        if edition_id is not None:
+            # Keep existing unscoped continuation identities compatible while
+            # binding a selected source to every subsequent page.
+            filters['edition_id'] = edition_id
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
         with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
             if authorized_topic is not None:
                 TopicTree(db, workspace)._visible(authorized_topic)
             from .catalog.read_views import _selection
+            if edition_id is not None:
+                get_edition(Catalog(db, workspace), edition_id)
+                budget.check()
             _selection(Catalog(db, workspace), **filters)
             binding = query_binding(self.root, self.database, workspace, query, options)
             previous = decode_cursor(cursor) if cursor is not None else None
