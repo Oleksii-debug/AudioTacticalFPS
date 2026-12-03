@@ -7,8 +7,7 @@ import pytest
 
 from carr_library.research import bibtex_import as bib
 from carr_library.research.academic_library import AcademicLibrary, _DEFAULTS, _validate
-from carr_library.storage.academic_schema import ACADEMIC_SCHEMA
-from carr_library.storage.revisions import SCHEMA_V3
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, SCHEMAS
 
 
 def one(text):
@@ -323,7 +322,7 @@ def test_real_sqlite_import_metadata_preserves_notes_and_scope_after_reopen(tmp_
     db = sqlite3.connect(path, isolation_level=None)
     db.execute('PRAGMA foreign_keys=ON')
     db.execute('PRAGMA recursive_triggers=ON')
-    db.executescript(SCHEMA_V3 + ACADEMIC_SCHEMA + '\nPRAGMA user_version=4;')
+    db.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])
     for workspace in ('first', 'second'):
         db.execute('INSERT INTO workspace VALUES(?)', (workspace,))
         db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)', (workspace, workspace))

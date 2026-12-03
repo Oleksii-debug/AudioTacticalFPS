@@ -1395,7 +1395,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             fields.add('pending')
     if (set(manifest) != fields
             or manifest['kind'] != 'carr-library'
-            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
+            or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5, 6)
             or type(manifest['assets']) is not list or len(manifest['assets']) > limits['asset_count']):
         raise RestoreError('unsupported library manifest')
     if manifest['version'] >= 2:
