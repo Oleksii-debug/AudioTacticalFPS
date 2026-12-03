@@ -1,0 +1,73 @@
+name: Resonance actual Zotero bibliography interoperability
+
+on:
+  push:
+    branches: ['resonance/final-zotero-*']
+    paths: ['carr-library/**', '.github/workflows/resonance-zotero-acceptance.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-zotero-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-zotero-translators:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+      - name: Install the exact current application wheel
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          python -m pip install --no-build-isolation .
+          python -m pip check
+          python -m py_compile scripts/zotero_interoperability_smoke.py
+      - name: Prepare the unmodified pinned upstream Zotero translator runtime
+        run: |
+          set -euo pipefail
+          git clone --no-checkout https://github.com/zotero/translation-server.git "$RUNNER_TEMP/resonance-zotero"
+          git -C "$RUNNER_TEMP/resonance-zotero" checkout --detach 35d54072bf14a5be674640696a20e4e4095b590a
+          git -C "$RUNNER_TEMP/resonance-zotero" submodule update --init --recursive
+          test "$(git -C "$RUNNER_TEMP/resonance-zotero/modules/translators" rev-parse HEAD)" = "474691f560cf8823de8265f2461c86776e8af0d8"
+          cd "$RUNNER_TEMP/resonance-zotero"
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code HEAD -- .
+      - name: Execute actual bibliography import and return with all external network denied
+        run: |
+          set -euo pipefail
+          RESONANCE_TEST_PYTHON="$(command -v python)"
+          sudo --preserve-env=PATH unshare --net bash -c '
+            set -euo pipefail
+            ip link set lo up
+            exec "$1" -I -B "$2" --zotero-root "$3" --source-root "$4" --output "$5"
+          ' _ "$RESONANCE_TEST_PYTHON" "$GITHUB_WORKSPACE/carr-library/scripts/zotero_interoperability_smoke.py" "$RUNNER_TEMP/resonance-zotero" "$GITHUB_WORKSPACE/carr-library" "$RUNNER_TEMP/resonance-zotero-results"
+          git diff --exit-code HEAD -- .
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-zotero-${{ github.sha }}
+          path: ${{ runner.temp }}/resonance-zotero-results/*
+          if-no-files-found: error
+          retention-days: 7
