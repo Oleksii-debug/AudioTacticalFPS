@@ -507,13 +507,17 @@ def review(service, run_key, output, *, book, part_index, maximum_ms, name_templ
                 pass
     check()
     source_guard()
+    check()
     selected = capture_export_destination(output, private_root=service.private_root, cancelled=stopped)
+    check()
     if approval is not None and (type(approval) is not ExportDestination or approval != selected):
         raise ValueError('The selected measured publication destination changed.')
     if (not selected.require_absent or selected.target.suffix.casefold() != '.zip'
             or selected.target.is_relative_to(service.root)):
         raise ValueError('Choose a new .zip outside the source audio project.')
+    check()
     with project_lock(service.root), ExitStack() as resources:
+        check()
         if service.broker is not None:
             from ..operations import ResourceBroker, ResourceRequest
             if not isinstance(service.broker, ResourceBroker):
@@ -533,4 +537,7 @@ def review(service, run_key, output, *, book, part_index, maximum_ms, name_templ
         if capture_export_destination(selected.requested, private_root=service.private_root,
                                       cancelled=stopped) != selected:
             raise ValueError('The measured publication destination changed during review.')
-        return review_document(content, selected)
+        check()
+        result = review_document(content, selected)
+        check()
+        return result
