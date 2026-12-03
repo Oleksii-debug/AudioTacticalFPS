@@ -6,6 +6,7 @@ are retained. This source cannot grant application runtime or profile authority.
 """
 from __future__ import annotations
 import argparse
+import base64
 from hashlib import sha256
 import json
 import os
@@ -64,6 +65,124 @@ CONTRACTS = baseline.CONTRACTS + (
     ('tests/packaging/test_res02_omnivoice_avx2.py', 24),
     ('tests/packaging/test_res02_omnivoice_avx2_inference.py', 16),
 )
+
+
+PRIMARY_CHUNK_BYTES = 6 * 1024
+PRIMARY_FRAME_BYTES = 16 * 1024
+PRIMARY_SOURCE_BYTES = 16 * 1024**2
+PRIMARY_NATIVE_BYTES = 32 * 1024**2
+
+
+def original_plan(phase):
+    if phase == 'source':
+        return (
+            ('source-contracts.json', MAX_JSON),
+            ('historical-resource-broker-contracts-command.json', MAX_JSON),
+            ('historical-resource-broker-contracts.stdout.log', baseline.MAX_LOG),
+            ('historical-resource-broker-contracts.stderr.log', baseline.MAX_LOG),
+        )
+    require(phase == 'native', 'Choose the finite source or native original inventory.')
+    return (
+        ('inference-qualification.json', MAX_JSON),
+        ('original-producer-native-observations.json', MAX_JSON),
+        ('public-request.json', 16000),
+        ('public_piper_reference_24000.wav', 2 * 1024**2),
+        ('omnivoice-cpu-uk.wav', MAX_PCM),
+        ('omnivoice-inference-command.json', MAX_JSON),
+        ('omnivoice-inference.stdout.log', baseline.MAX_LOG),
+        ('omnivoice-inference.stderr.log', baseline.MAX_LOG),
+        ('omnivoice-phase.log', MAX_JSON),
+        ('omnivoice-phase-observation.json', MAX_JSON),
+        *(('avx2-capability-commands/' + str(index).zfill(2) + '-inference-capability-' + site + suffix, maximum)
+          for index, site in enumerate(('native-abi', 'native-library-load'))
+          for suffix, maximum in (('.json', 65536), ('.stdout.log', avx2.MAX_CAPABILITY_BYTES),
+                                  ('.stderr.log', baseline.MAX_LOG))),
+    )
+
+
+def primary_frame(tag, value):
+    require(tag in ('BEGIN', 'CHUNK', 'END', 'COMPLETE'), 'Unknown original-evidence frame.')
+    line = 'OMNI_ORIGINAL_' + tag + ' ' + json.dumps(
+        value, ensure_ascii=True, sort_keys=True, allow_nan=False) + '\n'
+    require(len(line.encode('ascii')) <= PRIMARY_FRAME_BYTES, 'Original evidence frame exceeds its bound.')
+    written = sys.stdout.write(line)
+    if written != len(line):
+        raise OSError('The original evidence frame was not completely written.')
+    sys.stdout.flush()
+
+
+def emit_original_file(output, relative, expected, *, phase, maximum):
+    # The only callers supply the finite original_plan names. No model/DLL/archive
+    # binary is selected. The exact source/native owner has already settled.
+    require((relative, maximum) in original_plan(phase), 'Unexpected original evidence file.')
+    require(type(expected) is dict and set(expected) == {'bytes', 'sha256'}
+            and type(expected['bytes']) is int and 0 <= expected['bytes'] <= maximum
+            and type(expected['sha256']) is str and re.fullmatch('[0-9a-f]{64}', expected['sha256']),
+            'The original file observation is not bounded.')
+    path = output / relative
+    count = max(1, (expected['bytes'] + PRIMARY_CHUNK_BYTES - 1) // PRIMARY_CHUNK_BYTES)
+    metadata = dict(schema=1, phase=phase, path=relative, **expected, chunks=count)
+    # Keep a deny-write/delete reader through all chunks and post-verification.
+    # A complete END is printed only after the real retained reader has closed.
+    with avx2.held_input(path, expected):
+        with producer.closing_primary(avx2.open_reader(path)) as stream:
+            raw = stream.read(maximum + 1)
+        require(len(raw) == expected['bytes'] and sha256(raw).hexdigest() == expected['sha256'],
+                'The original evidence bytes changed before framing.')
+        primary_frame('BEGIN', metadata)
+        for index in range(count):
+            block = raw[index * PRIMARY_CHUNK_BYTES:(index + 1) * PRIMARY_CHUNK_BYTES]
+            primary_frame('CHUNK', dict(schema=1, phase=phase, path=relative, index=index,
+                chunks=count, bytes=len(block), sha256=sha256(block).hexdigest(),
+                base64=base64.b64encode(block).decode('ascii')))
+    primary_frame('END', metadata)
+    return metadata
+
+
+def retain_primary_originals(output, *, phase, control_commit, first=None):
+    require(type(control_commit) is str and re.fullmatch('[0-9a-f]{40}', control_commit),
+            'Primary originals require the exact control commit.')
+    plan = original_plan(phase)
+    maximum_total = PRIMARY_SOURCE_BYTES if phase == 'source' else PRIMARY_NATIVE_BYTES
+    operation_failed, prepared, originals, missing, errors, total = first is not None, [], [], [], [], 0
+    # Check the whole finite inventory before emitting any body. Missing native
+    # outputs on an original failure remain explicit absences, never fake PCM.
+    for relative, maximum in plan:
+        path = output / relative
+        try:
+            if not os.path.lexists(path):
+                missing.append(relative)
+                if not operation_failed:
+                    raise ValueError('Successful qualification lacks original file: ' + relative)
+                continue
+            observed = file_row(path, maximum)
+            total += observed['bytes']
+            require(total <= maximum_total, 'The full primary original inventory exceeds its bound.')
+            prepared.append((relative, maximum, observed))
+        except BaseException as error:
+            errors.append(dict(path=relative, error=error_record(error)))
+            first = retain(first, error, 'Original evidence preflight also failed: ' + relative)
+    for relative, maximum, observed in prepared:
+        try:
+            originals.append(emit_original_file(
+                output, relative, observed, phase=phase, maximum=maximum))
+        except BaseException as error:
+            errors.append(dict(path=relative, error=error_record(error)))
+            first = retain(first, error, 'Original primary retention also failed: ' + relative)
+    receipt = dict(schema=1, kind='res02-omnivoice-exact-original-retention',
+        phase=phase, source_control=control_commit, source_product=CONSUMER,
+        operation_status='FAIL' if operation_failed else 'PASS',
+        gate_status='FAIL' if first is not None else 'PASS',
+        retention_status='INCOMPLETE' if errors else ('AVAILABLE_FAILURE_ORIGINALS' if missing else 'COMPLETE'),
+        expected_files=[relative for relative, _ in plan], originals=originals, missing=missing, errors=errors,
+        total_bytes=sum(row['bytes'] for row in originals), maximum_total_bytes=maximum_total,
+        artifact_upload='SEPARATE_OPTIONAL_WORKFLOW_OUTCOME',
+        native_or_source_acceptance='UNCHANGED; COMPLETE_PRIMARY_REQUIRED_FOR_SUCCESS')
+    try:
+        primary_frame('COMPLETE', receipt)
+    except BaseException as error:
+        first = retain(first, error, 'Primary original-retention completion also failed')
+    return first
 
 
 def require_observed_pins():
@@ -620,6 +739,10 @@ def qualify(args):
             print(json.dumps(report, ensure_ascii=True, sort_keys=True), flush=True)
         except BaseException as error:
             first = retain(first, error, 'Qualification receipt also failed')
+        try:
+            first = retain_primary_originals(output, phase='native', control_commit=args.control_commit, first=first)
+        except BaseException as error:
+            first = retain(first, error, 'Native original-retention setup also failed')
     if first is not None:
         raise first
     return report
@@ -665,6 +788,10 @@ def contracts(args):
         producer.write_json(output / 'source-contracts.json', receipt)
     except BaseException as error:
         first = retain(first, error, 'Source-contract receipt also failed')
+    try:
+        first = retain_primary_originals(output, phase='source', control_commit=args.control_commit, first=first)
+    except BaseException as error:
+        first = retain(first, error, 'Source original-retention setup also failed')
     if first is not None:
         raise first
 

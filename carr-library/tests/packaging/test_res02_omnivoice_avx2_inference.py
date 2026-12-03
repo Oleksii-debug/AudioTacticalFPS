@@ -7,6 +7,7 @@ isolated CLI imports and the actual guarded worker sequence execute here.
 from __future__ import annotations
 from contextlib import ExitStack
 import copy
+import base64
 from hashlib import sha256
 import importlib.util
 import io
@@ -84,6 +85,62 @@ class Boundaries(unittest.TestCase):
         raw = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2,
                           allow_nan=False) + '\n').encode('utf-8')
         path.write_bytes(raw)
+
+    def original_fixture(self, phase):
+        directory = self.root / ('originals-' + phase)
+        directory.mkdir()
+        originals = {}
+        for index, (relative, _) in enumerate(probe.original_plan(phase)):
+            path = directory / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if relative.endswith('.stderr.log'):
+                raw = b''
+            elif relative.endswith('.wav'):
+                # Exact binary preservation only; no PCM qualification is inferred.
+                raw = bytes(range(256)) * 41
+            elif relative.endswith('.stdout.log'):
+                raw = ('original Україна 🙂\r\n' * 800).encode('utf-8') + b'\x00\xff'
+            else:
+                raw = (json.dumps({'inert_original': relative, 'index': index},
+                                  ensure_ascii=True, sort_keys=True) + '\r\n').encode('ascii')
+            path.write_bytes(raw)
+            originals[relative] = raw
+        return directory, originals
+
+    def decoded_original_frames(self, text, phase, originals):
+        frames = []
+        for line in text.splitlines():
+            tag, raw = line.split(' ', 1)
+            self.assertLessEqual(len((line + '\n').encode('ascii')), probe.PRIMARY_FRAME_BYTES)
+            frames.append((tag, json.loads(raw)))
+        complete = [row for tag, row in frames if tag == 'OMNI_ORIGINAL_COMPLETE']
+        self.assertEqual(len(complete), 1)
+        value = complete[0]
+        self.assertEqual(value['phase'], phase)
+        self.assertEqual(value['source_control'], 'a' * 40)
+        self.assertEqual(value['gate_status'], 'PASS')
+        self.assertEqual(value['retention_status'], 'COMPLETE')
+        self.assertEqual(value['missing'], [])
+        self.assertEqual(value['errors'], [])
+        self.assertEqual(value['expected_files'], list(originals))
+        self.assertEqual(value['total_bytes'], sum(map(len, originals.values())))
+        for relative, expected in originals.items():
+            begin = [row for tag, row in frames if tag == 'OMNI_ORIGINAL_BEGIN' and row['path'] == relative]
+            end = [row for tag, row in frames if tag == 'OMNI_ORIGINAL_END' and row['path'] == relative]
+            chunks = [row for tag, row in frames if tag == 'OMNI_ORIGINAL_CHUNK' and row['path'] == relative]
+            self.assertEqual(len(begin), 1)
+            self.assertEqual(end, begin)
+            self.assertEqual(begin[0]['bytes'], len(expected))
+            self.assertEqual(begin[0]['sha256'], sha256(expected).hexdigest())
+            self.assertEqual([row['index'] for row in chunks], list(range(begin[0]['chunks'])))
+            decoded = []
+            for row in chunks:
+                self.assertEqual((row['phase'], row['chunks']), (phase, begin[0]['chunks']))
+                part = base64.b64decode(row['base64'], validate=True)
+                self.assertEqual((len(part), sha256(part).hexdigest()), (row['bytes'], row['sha256']))
+                decoded.append(part)
+            self.assertEqual(b''.join(decoded), expected)
+        return frames
 
     def producer_fixture(self):
         directory, qualification = old.ProducerReceiptTests.fixture(self)
@@ -470,6 +527,58 @@ class Boundaries(unittest.TestCase):
             self.assertTrue(all(handle.closed for handle in readers))
             self.assertIn('secondary close', '\n'.join(original.__notes__))
 
+        directory, originals = self.original_fixture('source')
+        for mode in ('short-write', 'flush-error', 'chunk-error'):
+            with self.subTest(retention_failure=mode), ExitStack() as stack:
+                original = TimeoutError('original operation deadline')
+                readers, native_open = [], probe.avx2.open_reader
+                class RetainedReader:
+                    def __init__(self, stream, outer):
+                        self.stream, self.outer = stream, outer
+                    def __getattr__(self, name):
+                        return getattr(self.stream, name)
+                    def close(self):
+                        self.stream.close()
+                        if mode == 'chunk-error' and self.outer:
+                            raise OSError('secondary retained-reader close')
+                def opened(path):
+                    stream = RetainedReader(native_open(path), len(readers) % 2 == 0)
+                    readers.append(stream)
+                    return stream
+                class FailedOutput(io.StringIO):
+                    def write(self, value):
+                        if mode == 'short-write':
+                            return super().write(value[:-1])
+                        if mode == 'chunk-error' and value.startswith('OMNI_ORIGINAL_CHUNK '):
+                            raise BrokenPipeError('secondary chunk output')
+                        return super().write(value)
+                    def flush(self):
+                        if mode == 'flush-error':
+                            raise OSError('secondary primary flush')
+                        return super().flush()
+                output = FailedOutput()
+                stack.enter_context(patch.object(probe.avx2, 'open_reader', side_effect=opened))
+                stack.enter_context(patch.object(sys, 'stdout', output))
+                retained = probe.retain_primary_originals(
+                    directory, phase='source', control_commit='a' * 40, first=original)
+                self.assertIs(retained, original)
+                self.assertTrue(readers and all(row.closed for row in readers))
+                self.assertTrue(original.__notes__)
+                self.assertNotIn('"gate_status": "PASS"', output.getvalue())
+        # A failed native command has no synthetic output. Its original timeout
+        # and every absent expected file are carried into the final frame.
+        missing = self.root / 'missing-native'; missing.mkdir()
+        original = TimeoutError('native timeout without PCM')
+        with patch.object(sys, 'stdout', io.StringIO()) as output:
+            retained = probe.retain_primary_originals(
+                missing, phase='native', control_commit='a' * 40, first=original)
+        self.assertIs(retained, original)
+        frame = json.loads(output.getvalue().split(' ', 1)[1])
+        self.assertEqual(frame['gate_status'], 'FAIL')
+        self.assertEqual(frame['retention_status'], 'AVAILABLE_FAILURE_ORIGINALS')
+        self.assertEqual(frame['originals'], [])
+        self.assertIn('omnivoice-cpu-uk.wav', frame['missing'])
+
     def test_final_guard_receipt_requires_both_original_stdout_and_process_identity(self):
         chosen = dict(artifact={'bytes': 4, 'sha256': 'a' * 64}, image={'fixture': 'PE'},
                       layout={'fixture': 'layout'}, capability={'binary': {'bytes': 5, 'sha256': 'b' * 64}})
@@ -540,6 +649,62 @@ class Boundaries(unittest.TestCase):
             with patch.object(sys, 'stderr', io.StringIO()), self.assertRaises(SystemExit) as caught:
                 probe.main(['plan', unexpected, '2'])
             self.assertEqual(caught.exception.code, 2)
+
+        # Full original byte framing is mandatory even when optional archive
+        # storage is unavailable. Both finite inventories use the same reader.
+        for phase in ('source', 'native'):
+            with self.subTest(primary_phase=phase):
+                directory, originals = self.original_fixture(phase)
+                readers, original_open = [], probe.avx2.open_reader
+                def opened(path):
+                    stream = original_open(path)
+                    readers.append(stream)
+                    return stream
+                case = self
+                class ObservedOutput(io.StringIO):
+                    def write(self, value):
+                        if value.startswith('OMNI_ORIGINAL_CHUNK '):
+                            case.assertTrue(any(not stream.closed for stream in readers))
+                        if value.startswith('OMNI_ORIGINAL_END '):
+                            case.assertTrue(all(stream.closed for stream in readers))
+                        return super().write(value)
+                with patch.object(probe.avx2, 'open_reader', side_effect=opened), \
+                     patch.object(sys, 'stdout', ObservedOutput()) as output:
+                    error = probe.retain_primary_originals(directory, phase=phase, control_commit='a' * 40)
+                self.assertIsNone(error)
+                self.assertTrue(readers and all(stream.closed for stream in readers))
+                self.decoded_original_frames(output.getvalue(), phase, originals)
+                for relative, expected in originals.items():
+                    self.assertEqual((directory / relative).read_bytes(), expected)
+        directory = self.root / 'originals-source'
+        report = directory / 'source-contracts.json'
+        original = report.read_bytes()
+        expected = {'bytes': len(original), 'sha256': sha256(original).hexdigest()}
+        for changed in ({'bytes': len(original), 'sha256': '0' * 64},
+                        {'bytes': True, 'sha256': expected['sha256']}):
+            with self.subTest(changed_original=changed), patch.object(sys, 'stdout', io.StringIO()) as output:
+                with self.assertRaises(ValueError):
+                    probe.emit_original_file(directory, report.name, changed,
+                        phase='source', maximum=probe.MAX_JSON)
+                self.assertEqual(output.getvalue(), '')
+        for case in ('missing', 'individual-bound', 'aggregate-bound'):
+            with self.subTest(refusal=case), ExitStack() as stack:
+                if case == 'missing':
+                    report.unlink()
+                elif case == 'individual-bound':
+                    stack.enter_context(patch.object(probe, 'MAX_JSON', 8))
+                else:
+                    stack.enter_context(patch.object(probe, 'PRIMARY_SOURCE_BYTES', 8))
+                output = stack.enter_context(patch.object(sys, 'stdout', io.StringIO()))
+                error = probe.retain_primary_originals(directory, phase='source', control_commit='a' * 40)
+                self.assertIsInstance(error, ValueError)
+                complete = [json.loads(line.split(' ', 1)[1]) for line in output.getvalue().splitlines()
+                            if line.startswith('OMNI_ORIGINAL_COMPLETE ')]
+                self.assertEqual(len(complete), 1)
+                self.assertEqual(complete[0]['gate_status'], 'FAIL')
+                self.assertEqual(complete[0]['retention_status'], 'INCOMPLETE')
+                if case == 'missing':
+                    report.write_bytes(original)
 
 
 if __name__ == '__main__':

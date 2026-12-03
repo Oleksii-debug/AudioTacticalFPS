@@ -137,6 +137,7 @@ jobs:
           $verify | & $env:OMNI_CPU_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'runtime.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require all 217 source contracts and the complete historical resource-broker module
+        id: source_contracts
         timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
@@ -144,6 +145,7 @@ jobs:
           & $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res02_omnivoice_avx2_inference.py contracts --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --output (Join-Path $env:RUNNER_TEMP 'omnivoice-inference-source-contracts') 2>&1 | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'source-contracts.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require unchanged tracked untracked and ignored executable source
+        id: source_clean
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($source in @('control', 'product')) {
@@ -154,8 +156,10 @@ jobs:
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed.' }
           }
-      - name: Preserve original full source results with native NOT_RUN
+      - name: Optionally upload source originals already required in primary frames
+        id: source_artifact
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res02-avx2-cpu-two-contracts-${{ github.sha }}
@@ -164,6 +168,28 @@ jobs:
             ${{ runner.temp }}/omnivoice-inference-source-contracts/
           if-no-files-found: error
           retention-days: 14
+      - name: Record actual source and optional artifact outcomes
+        if: always()
+        env:
+          OBSERVED_OPERATION: ${{ steps.source_contracts.outcome }}
+          OBSERVED_CLEANLINESS: ${{ steps.source_clean.outcome }}
+          OBSERVED_UPLOAD: ${{ steps.source_artifact.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $passed = $env:OBSERVED_OPERATION -eq 'success' -and $env:OBSERVED_CLEANLINESS -eq 'success'
+          $row = [ordered]@{
+            schema = 1
+            phase = 'source'
+            control_commit = $env:GITHUB_SHA
+            operation_step = $env:OBSERVED_OPERATION
+            source_cleanliness_step = $env:OBSERVED_CLEANLINESS
+            optional_artifact_upload = $env:OBSERVED_UPLOAD
+            mandatory_original_primary_frames = 'ENFORCED_INSIDE_OPERATION_STEP'
+            gate_status = $(if ($passed) { 'PASS' } else { 'FAIL' })
+            upload_failure_does_not_relabel_operation = $true
+          }
+          Write-Output ('OMNI_RETENTION_OUTCOME ' + ($row | ConvertTo-Json -Depth 4 -Compress))
+          if (-not $passed) { exit 1 }
   native:
     name: Guarded AVX2 counterpart with the exact original two-CPU experiment
     if: github.ref == 'refs/heads/verification/res02-omnivoice-avx2-two-20261203'
@@ -288,6 +314,7 @@ jobs:
           $verify | & $env:OMNI_CPU_PYTHON -I -B -X utf8 - | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'runtime.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require the exact optimized DLL and fresh CPU OS-state before the unchanged two-CPU inference
+        id: native_qualification
         timeout-minutes: 92
         env:
           GH_READ_TOKEN: ${{ github.token }}
@@ -297,6 +324,7 @@ jobs:
           & $env:OMNI_CPU_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res02_omnivoice_avx2_inference.py qualify --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --work (Join-Path $env:RUNNER_TEMP 'omnivoice-inference-owned-work') --output (Join-Path $env:RUNNER_TEMP 'omnivoice-inference-observations') --accept-personal-noncommercial-public 2>&1 | Tee-Object (Join-Path $env:OMNI_CPU_CONTROLLER_EVIDENCE 'native-inference.log')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require unchanged tracked untracked and ignored executable source
+        id: native_clean
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($source in @('control', 'product')) {
@@ -307,8 +335,10 @@ jobs:
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed.' }
           }
-      - name: Preserve authenticated original evidence actual PCM and every observed failure
+      - name: Optionally upload native originals already required in primary frames
+        id: native_artifact
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res02-avx2-cpu-two-native-observations-${{ github.sha }}
@@ -317,3 +347,25 @@ jobs:
             ${{ runner.temp }}/omnivoice-inference-observations/
           if-no-files-found: error
           retention-days: 14
+      - name: Record actual native and optional artifact outcomes
+        if: always()
+        env:
+          OBSERVED_OPERATION: ${{ steps.native_qualification.outcome }}
+          OBSERVED_CLEANLINESS: ${{ steps.native_clean.outcome }}
+          OBSERVED_UPLOAD: ${{ steps.native_artifact.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $passed = $env:OBSERVED_OPERATION -eq 'success' -and $env:OBSERVED_CLEANLINESS -eq 'success'
+          $row = [ordered]@{
+            schema = 1
+            phase = 'native'
+            control_commit = $env:GITHUB_SHA
+            operation_step = $env:OBSERVED_OPERATION
+            source_cleanliness_step = $env:OBSERVED_CLEANLINESS
+            optional_artifact_upload = $env:OBSERVED_UPLOAD
+            mandatory_original_primary_frames = 'ENFORCED_INSIDE_OPERATION_STEP'
+            gate_status = $(if ($passed) { 'PASS' } else { 'FAIL' })
+            upload_failure_does_not_relabel_operation = $true
+          }
+          Write-Output ('OMNI_RETENTION_OUTCOME ' + ($row | ConvertTo-Json -Depth 4 -Compress))
+          if (-not $passed) { exit 1 }
