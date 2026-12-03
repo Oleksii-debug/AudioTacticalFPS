@@ -119,7 +119,8 @@ def validate_metadata(metadata):
 
 def validate_run(run):
     require(run["id"] == RUN and run["head_sha"] == SOURCE
-            and run["head_branch"] == BRANCH and run["run_attempt"] == RUN_ATTEMPT
+            and run["head_branch"] == BRANCH and type(run["run_attempt"]) is int
+            and run["run_attempt"] == RUN_ATTEMPT
             and run["status"] == "completed" and run["conclusion"] == "failure"
             and run["event"] == "push" and run["path"] == WORKFLOW
             and run["pull_requests"] == [],
@@ -136,7 +137,7 @@ def validate_job(job):
         "Preserve exact outcomes and require completed observation with owned cleanup": "failure",
         "Retain original paired native observations and ordinary prerequisite evidence": "success",
     }
-    require(job["id"] == JOB and job["run_id"] == RUN and job["run_attempt"] == RUN_ATTEMPT
+    require(job["id"] == JOB and job["run_id"] == RUN
             and job["head_sha"] == SOURCE and job["status"] == "completed"
             and job["conclusion"] == "failure" and job["name"] == "observe-owned-pair",
             "The completed original job differs from the exact failure.")
@@ -148,9 +149,19 @@ def validate_job(job):
     require(all(name in steps and steps[name]["status"] == "completed"
                 and steps[name]["conclusion"] == outcome for name, outcome in required.items()),
             "The original source/native/cleanup job outcomes changed.")
-    return dict(id=JOB, run_id=RUN, run_attempt=RUN_ATTEMPT, head_sha=SOURCE,
+    return dict(id=JOB, run_id=RUN, requested_attempt=RUN_ATTEMPT, head_sha=SOURCE,
                 status="completed", conclusion="failure", name=job["name"],
                 steps={name: steps[name] for name in required})
+
+
+
+def validate_attempt_jobs(value):
+    # The exact attempt is selected by the official attempt-specific endpoint;
+    # the individual job response does not promise a run_attempt field.
+    require(type(value) is dict and value.get("total_count") == 1
+            and type(value.get("jobs")) is list and len(value["jobs"]) == 1,
+            "The original attempt-specific job inventory changed.")
+    return validate_job(value["jobs"][0])
 
 
 def source_identity():
@@ -177,9 +188,10 @@ def source_identity():
 def read_binding():
     metadata = json.loads(open_api("/actions/artifacts/" + str(ARTIFACT)))
     run = json.loads(open_api("/actions/runs/" + str(RUN)))
-    job = json.loads(open_api("/actions/jobs/" + str(JOB)))
+    jobs = json.loads(open_api("/actions/runs/" + str(RUN) + "/attempts/"
+                               + str(RUN_ATTEMPT) + "/jobs?per_page=100"))
     validate_metadata(metadata)
-    return dict(artifact=metadata, run=validate_run(run), job=validate_job(job))
+    return dict(artifact=metadata, run=validate_run(run), job=validate_attempt_jobs(jobs))
 
 
 def read_archive(raw):
@@ -370,6 +382,10 @@ def validate_originals(selected):
     require(1 <= len(events) <= 8192
             and len({row["sequence"] for row in events}) == len(events),
             "The original transcript inventory is missing or duplicated.")
+    transcript = selected["paired/nvda-events.ndjson"]
+    require(report["transcript"] == dict(bytes=len(transcript), sha256=hashlib.sha256(transcript).hexdigest())
+            and report["transcript_records"] == len(events),
+            "The retained complete original transcript differs from its report.")
     queued = report["queued_speech"]
     require(type(queued) is dict and queued["kind"] == "speech"
             and queued["nvda_pid"] == report["owned_nvda_pid"]
