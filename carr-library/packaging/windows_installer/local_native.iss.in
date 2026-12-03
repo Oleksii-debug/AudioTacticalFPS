@@ -102,7 +102,9 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if (CurPageID = NativeConsentPage.ID) and not NativeConsentPage.Values[0] and
+  { Silent mode must reach PrepareToInstall's wrapper checks and the helper's
+    explicit download authority, not wait for this interactive page prompt. }
+  if not WizardSilent and (CurPageID = NativeConsentPage.ID) and not NativeConsentPage.Values[0] and
       not FileExists(ExpandConstant('{app}\app\native-runtime\native-manifest.json')) then begin
     MsgBox(CustomMessage('LocalNativeApproval'), mbInformation, MB_OK);
     Result := False;

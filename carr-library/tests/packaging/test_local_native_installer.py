@@ -517,3 +517,38 @@ def test_explicit_native_download_cannot_override_a_hardlinked_native_file(
     assert (root / bridge.maintenance.OWNER).read_bytes() == owner
     assert not output.exists()
 
+
+
+def test_generated_silent_flow_reaches_wrapper_and_original_download_authority(native_plan, tmp_path):
+    """Inspect the actually generated local-native program, not a stand-in UI."""
+    value = native_plan
+    out = tmp_path / "silent refusal source"
+    build.prepare(value["core"], out, manifest_sha256=value["core_sha256"],
+        local_native_bundle=value["target"], local_native_manifest_sha256=value["target_sha256"])
+    script = (out / "ResonanceSetup.iss").read_text(encoding="utf-8-sig")
+    next_button = script.split("function NextButtonClick(CurPageID: Integer): Boolean;", 1)[1]
+    next_button = next_button.split("function LocalNativeFailureText:", 1)[0]
+    assert "Result := True;" in next_button
+    assert ("if not WizardSilent and (CurPageID = NativeConsentPage.ID) and "
+            "not NativeConsentPage.Values[0] and\n"
+            "      not FileExists(ExpandConstant('{app}\\app\\native-runtime\\native-manifest.json')) then begin"
+            in next_button)
+    assert next_button.index("if not WizardSilent") < next_button.index("MsgBox(")
+    assert "Result := False;" in next_button and "CARRLOCALNATIVE" not in next_button
+    # No checkbox/Next path grants a download. The unchanged preparation owns it.
+    preparation = script.split("function PrepareLocalNativePayload: Boolean;", 1)[1]
+    preparation = preparation.split("function PrepareToInstall(", 1)[0]
+    assert ("if (WizardSilent and (CompareText(ExpandConstant('{param:CARRLOCALNATIVE|}'), 'YES') = 0)) or\n"
+            "      (not WizardSilent and NativeConsentPage.Values[0]) then\n"
+            "    Arguments := Arguments + ' --approve-download';" in preparation)
+    assert preparation.count(" --approve-download") == 1
+    assert preparation.index("Result := False;") < preparation.index("StartNativePreparationW(")
+    # A foreign shortcut remains the first independent refusal, before unpacking
+    # or starting even the fixed bootstrap. Its native case receives no YES.
+    install = script.split("function PrepareToInstall(var NeedsRestart: Boolean): String;", 1)[1]
+    install = install.split("procedure CurStepChanged(", 1)[0]
+    assert install.index("Result := CheckUserWrapperTargets;") < install.index("ExtractTemporaryFiles(")
+    assert ("Result := CheckUserWrapperTargets;\n  if Result <> '' then Exit;" in install)
+    assert "if not PrepareLocalNativePayload then begin" in install
+    assert "Result := LocalNativeFailureText;" in install
+    assert "if not RunHelper('install', True)" in install
