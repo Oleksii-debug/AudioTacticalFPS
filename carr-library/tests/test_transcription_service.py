@@ -117,6 +117,14 @@ prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
 model = {name[len(prefix):]: checksum for name, checksum in manifest['files'].items() if name.startswith(prefix)}
 model_sha = digest(canonical(model).encode('utf-8'))
 mode = (Path(__file__).parent / 'behavior.txt').read_text(encoding='ascii')
+if mode == 'utf8_streams':
+    # This real isolated child has disk-backed pipes, as the Windows worker does.
+    # -I ignores PYTHONUTF8; the supervisor must select UTF-8 in its argv.
+    assert sys.flags.utf8_mode == 1
+    assert sys.stdout.encoding.lower().replace('_', '-') == 'utf-8'
+    assert sys.stderr.encoding.lower().replace('_', '-') == 'utf-8'
+    print('Синтетична перевірка стандартних потоків — UTF-8.', flush=True)
+    print('Синтетичний діагностичний потік — UTF-8.', file=sys.stderr, flush=True)
 protocol = 'supplied-whisper-v43-hardened-1'
 status = dict(protocol=protocol, run_id=config['run_id'], state='processing', done=0,
               failed=0, total=len(config['inputs']), active_files=[])
@@ -124,6 +132,20 @@ write(job / 'job_status.json', status)
 if mode == 'signal_kill':
     import signal
     os.kill(os.getpid(), signal.SIGKILL)
+if mode == 'windows_terminate':
+    import ctypes
+    from ctypes import wintypes
+    assert os.name == 'nt'
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.TerminateProcess.restype = wintypes.BOOL
+    # Deliberately stop only this synthetic child with a private DWORD code.
+    # This exercises actual native exit observation, not a guessed crash cause.
+    if not kernel.TerminateProcess(kernel.GetCurrentProcess(), 0xE0000042):
+        raise ctypes.WinError(ctypes.get_last_error())
+    raise AssertionError('The synthetic native termination unexpectedly returned.')
 if mode == 'diagnostic_limit':
     sys.stderr.write('SYNTHETIC-CHILD-OUTPUT-NOT-FOR-RETENTION\n' * 8192)
     sys.stderr.flush()
@@ -492,6 +514,19 @@ def test_actual_child_exit_and_complete_receipt_accept_all_selected_formats(
     copied = app.reading_copy(identity, result['outputs'][0]['path'])
     assert copied.original_path and copied.current_text.startswith('Synthetic protocol text;')
     assert copied.source_location is None
+
+
+def test_supplied_python_uses_utf8_for_actual_redirected_streams(
+        prepared_environment, real_protocol_child, monkeypatch):
+    # An environment toggle cannot establish the protocol under isolated Python.
+    monkeypatch.setenv('PYTHONUTF8', '0')
+    app, manifest, source, settings = prepared_environment('utf8_streams')
+    identity = app.prepare([source], manifest, settings)
+    result = app.run(identity, manifest, timeout=10)
+    assert result['input_count'] == 1 and result['output_count'] == 1
+    assert read_json(app._job(identity) / 'execution.json')['exit_code'] == 0
+    assert app.completed(identity)['outputs'] == result['outputs']
+    assert source.read_bytes() == b'Synthetic retained input; no audio decoding is performed.'
 
 
 @pytest.mark.parametrize('mode', ['zero_only', 'nonzero', 'tamper'])
