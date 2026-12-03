@@ -58,3 +58,22 @@ on the still-owned application/NVDA processes.
 The workflow uploads JSON/text receipts and the synthetic speech transcript.
 NVDA executables, Python runtimes, voice files, models and the private fixture
 library are not uploaded or added to the product bundle.
+
+## Native session preflight and interrupted runs
+
+The gate records the actual process session, window station, thread desktop and
+input desktop using Microsoft's read-only Win32 APIs. It does not switch or
+unlock desktops, replace a running NVDA, or change account permissions. A
+missing/different input desktop fails the required gate with its actual Windows
+observation. Session/physical-console IDs alone are not acceptance evidence;
+actual keyboard focus and NVDA speech still have to complete.
+
+A partial JSON receipt is atomically updated after milestones and focus reports.
+A terminated/timed-out run therefore retains its last observed stage as
+IN_PROGRESS, never as PASS. The workflow retains that receipt and stdout even
+when the native step fails.
+
+Primary API documentation:
+[OpenInputDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-openinputdesktop),
+[GetThreadDesktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getthreaddesktop),
+[ProcessIdToSessionId](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-processidtosessionid).

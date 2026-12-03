@@ -29,11 +29,24 @@ STATUS = 'Reading status; sentence-level highlight, no synthesized word timing'
 SOURCE_CONTROL = 'Read-only text; the highlighted utterance is an exact source range'
 VOICE = 'Explicit local voice'
 LANGUAGE = 'Language code for the selected voice'
-REPORT = {'schema': 'res13-nvda-first-run/1', 'status': 'FAIL', 'checks': [], 'focus_speech': [],
+REPORT = {'schema': 'res13-nvda-first-run/1', 'status': 'IN_PROGRESS', 'checks': [], 'focus_speech': [],
     'manual_nvda_acceptance': 'NOT_RUN', 'physical_listening': 'NOT_RUN',
     'acoustic_quality': 'NOT_RUN', 'multilingual_voice_inventory': 'NOT_QUALIFIED',
     'automation': 'Real installed NVDA; unchanged upstream SystemTestSpy; captured speech sequences'}
 DEADLINE = 0
+REPORT_PATH = None
+
+
+def checkpoint():
+    if REPORT_PATH is not None:
+        temporary = REPORT_PATH.with_suffix('.partial')
+        temporary.write_text(json.dumps(REPORT, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        temporary.replace(REPORT_PATH)
+
+
+def phase(label):
+    REPORT['stage'] = label
+    checkpoint()
 
 
 def require(condition, message):
@@ -58,6 +71,7 @@ def wait_for(predicate, label, timeout=30):
 def passed(label, **details):
     REPORT['checks'].append({'check': label, 'status': 'PASS', **details})
     print('PASS: ' + label, flush=True)
+    checkpoint()
 
 
 class TimedTransport(xmlrpc.client.Transport):
@@ -274,6 +288,7 @@ class Desktop:
             'Accessible status did not reach ' + repr(expected) + ': ' + name, timeout)
 
     def focus(self, name=None, kind=None, *, report=True):
+        phase('Keyboard focus: ' + str(name if name is not None else kind))
         self.foreground()
         observed = []
         for _ in range(180):
@@ -288,6 +303,7 @@ class Desktop:
                     expected_roles = roles.get(current['type'], ())
                     require(not expected_roles or any(role in spoken.casefold() for role in expected_roles),
                             'NVDA did not announce the focused native control role: ' + repr(current))
+                    checkpoint()
                 return current
             observed.append({key: current.get(key) for key in ('name', 'type', 'pid')})
             self.key('tab')
@@ -314,6 +330,7 @@ class Desktop:
         require(expected.casefold() in spoken.casefold(),
             'NVDA did not expose the visible original/status text: ' + repr(spoken))
         REPORT['focus_speech'].append({'expected_text': expected, 'spoken': spoken})
+        checkpoint()
         return spoken
 
     def diagnostic(self):
@@ -361,6 +378,57 @@ def put_clipboard(value, owner):
         if handle and not handed_off:
             kernel.GlobalFree(handle)
         user.CloseClipboard()
+
+
+
+def desktop_environment():
+    """Observe the current input desktop; never switch/unlock desktop sessions."""
+    user = ctypes.WinDLL('user32', use_last_error=True)
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    user.GetProcessWindowStation.argtypes, user.GetProcessWindowStation.restype = [], wintypes.HANDLE
+    user.GetThreadDesktop.argtypes, user.GetThreadDesktop.restype = [wintypes.DWORD], wintypes.HANDLE
+    user.OpenInputDesktop.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    user.OpenInputDesktop.restype = wintypes.HANDLE
+    user.CloseDesktop.argtypes, user.CloseDesktop.restype = [wintypes.HANDLE], wintypes.BOOL
+    user.GetUserObjectInformationW.argtypes = [wintypes.HANDLE, ctypes.c_int,
+        ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    user.GetUserObjectInformationW.restype = wintypes.BOOL
+    kernel.GetCurrentThreadId.argtypes, kernel.GetCurrentThreadId.restype = [], wintypes.DWORD
+    kernel.ProcessIdToSessionId.argtypes = [wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    kernel.ProcessIdToSessionId.restype = wintypes.BOOL
+    kernel.WTSGetActiveConsoleSessionId.argtypes, kernel.WTSGetActiveConsoleSessionId.restype = [], wintypes.DWORD
+
+    def object_name(handle):
+        require(handle, 'The runner did not expose the requested window-station/desktop handle.')
+        name, needed = ctypes.create_unicode_buffer(1024), wintypes.DWORD()
+        require(user.GetUserObjectInformationW(handle, 2, name, ctypes.sizeof(name), ctypes.byref(needed)),
+                'The runner could not identify its desktop object.')
+        return name.value
+
+    session = wintypes.DWORD()
+    require(kernel.ProcessIdToSessionId(os.getpid(), ctypes.byref(session)),
+            'The runner could not identify the native controller session.')
+    report = {'controller_session': session.value,
+        'active_console_session': kernel.WTSGetActiveConsoleSessionId(),
+        'window_station': object_name(user.GetProcessWindowStation()),
+        'thread_desktop': object_name(user.GetThreadDesktop(kernel.GetCurrentThreadId()))}
+    incoming = user.OpenInputDesktop(0, False, 0x0001)  # DESKTOP_READOBJECTS only.
+    if not incoming:
+        report['input_desktop_error'] = ctypes.get_last_error()
+        REPORT['desktop_environment'] = report
+        checkpoint()
+        raise RuntimeError('The runner has no accessible input desktop for actual NVDA keyboard input.')
+    try:
+        report['input_desktop'] = object_name(incoming)
+    finally:
+        require(user.CloseDesktop(incoming), 'The runner did not release its observed input desktop.')
+    REPORT['desktop_environment'] = report
+    checkpoint()
+    require(report['thread_desktop'] == report['input_desktop'],
+            'The controller desktop differs from the current input desktop; no desktop was switched.')
+    # An RDP/disconnected session can differ from the physical console. Do not
+    # infer failure from its ID: actual focus, keyboard and NVDA output must pass.
+    passed('Win32 exposes the current input desktop to this owned process session')
 
 
 def installed_origin():
@@ -442,12 +510,14 @@ def terminate_owned(process):
 
 
 def run(args):
-    global DEADLINE
+    global DEADLINE, REPORT_PATH
     DEADLINE = time.monotonic() + 600
     require(sys.platform == 'win32' and os.environ.get('GITHUB_ACTIONS') == 'true',
             'Run the keyboard qualification on a disposable Windows Actions runner only.')
     report = args.report.resolve()
     report.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH = report
+    phase('Verifying exact upstream preparation and installed candidate')
     preparation = json.loads(args.preparation.read_text(encoding='utf-8'))
     require(preparation['source_commit'] == os.environ['GITHUB_SHA'] and preparation['status'] == 'PASS',
             'The NVDA preparation receipt is not for this exact source.')
@@ -471,6 +541,8 @@ def run(args):
     nvda = application = desktop = spy = None
     try:
         installed_origin()
+        desktop_environment()
+        phase('Starting the owned official NVDA spy')
         with socket.socket() as reservation:
             reservation.bind(('127.0.0.1', 8270))
         check = subprocess.run([str(executable), '--check-running'], timeout=20, check=False)
@@ -580,6 +652,8 @@ def run(args):
         passed('all keyboard reading and restart actions preserved the original input bytes')
         REPORT['status'] = 'PASS'
     except BaseException as exc:
+        REPORT['status'] = 'FAIL'
+        REPORT['error_type'] = type(exc).__name__
         REPORT['error'] = str(exc)
         REPORT['traceback'] = traceback.format_exc()
         if desktop is not None and application is not None and application.poll() is None:
