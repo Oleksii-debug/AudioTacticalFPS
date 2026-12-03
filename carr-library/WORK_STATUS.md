@@ -484,3 +484,13 @@ IN_PROGRESS: integrated Windows144529213975 іstandard installer144529214104 уC
 - **DONE — незалежне зіставлення source та receiver 90e:** усі 3189 leaves, 15 source pins, 4 workflow pins і actual 4 runs / 8 jobs перевірено. [Незалежний review](acceptance/whole-product-20261203-0f16/final-90e-tree-receiver-independent-review.json). Wrapper має рівно 9 literal replacements, workflow — 1 pin; повна зворотна byte equality. Artifact та private approval залишаються None.
 
 Інші gates 90e виконуються або очікують runner. Завершення RES-11 не замінює CARR, NVDA, voices, final artifact receiver чи same-CORE private join. Повний продукт залишається IN_PROGRESS.
+
+## 3 грудня 2026 — exact 90e: NVDA, українські голоси та native commands DONE
+
+| Статус | Фактично завершений обсяг | Оригінальні докази |
+|---|---|---|
+| DONE | NVDA run `47197184347`: обидва jobs SUCCESS; 144 actual NVDA observations, окремо 68 LiveReader/SAPI controls. Source union 390 cases / 14 modules; 390 у кожній мові не підсумовано як 780 unique. | [Outcome](acceptance/whole-product-20261203-0f16/nvda-90e-actual.json), [EN original](acceptance/whole-product-20261203-0f16/nvda-90e-original-en.log), [UK original](acceptance/whole-product-20261203-0f16/nvda-90e-original-uk.log). |
+| DONE | Українські голоси run `47197184300`: 96 source cases / 4 modules; 15 actual native phases із трьома Piper speakers, включно reader cursor release/resume. | [Outcome](acceptance/whole-product-20261203-0f16/voices-90e-actual.json), [повний original](acceptance/whole-product-20261203-0f16/voices-90e-original.log). |
+| DONE | Native commands job `144578442369`: 317 unique main cases / 10 whole modules; 16 native PASS reports. У 13 reports явно 554 checks; три інші не мають числового aggregate. | [Outcome](acceptance/whole-product-20261203-0f16/native-commands-90e-actual.json), [повний original](acceptance/whole-product-20261203-0f16/native-commands-90e-original.log). |
+
+Усі результати прив’язані до actual source `90e16e9284d9b617ec3e2cca7eb6a6111b6a7ad6`, attempt 1 та власних artifact identities. Попередні source outcomes не перенесено. Разом із RES-11 це чотири завершені bounded scopes. Portable, інтеграційний Windows job та standard installer/MusicGen ще виконуються. Final artifact receiver, verified CORE M, private join 77/15 й owner ZIP із 17 файлами ще не виконані; повний продукт IN_PROGRESS.
