@@ -1,0 +1,165 @@
+name: Resonance MADLAD beam4 bounded quality experiment
+on:
+  push:
+    branches: ['resonance/madlad-beam4-0eb9-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-madlad-beam4-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  unchanged-product:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PRODUCT_SHA: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Require pinned historical source, syntax and forwarding contracts before acquisition
+        env:
+          EXPERIMENT_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$EXPERIMENT_RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git -C diagnostic rev-parse HEAD)" = "$GITHUB_SHA"
+          helper="$GITHUB_WORKSPACE/diagnostic/.github/scripts/madlad_beam4_experiment.py"
+          product="$GITHUB_WORKSPACE/product/carr-library"
+          stage="$RUNNER_TEMP/resonance-madlad-beam4"
+          evidence="$RUNNER_TEMP/resonance-madlad-beam4-evidence"
+          echo "BEAM_STAGE=$stage" >> "$GITHUB_ENV"
+          echo "BEAM_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          echo "BEAM_HELPER=$helper" >> "$GITHUB_ENV"
+          echo "BEAM_PRODUCT=$product" >> "$GITHUB_ENV"
+          python -I -B -X utf8 "$helper" preflight --product "$product" --stage "$stage" --evidence "$evidence"
+          python -I -B -X utf8 - "$GITHUB_WORKSPACE/diagnostic" "$evidence" <<'PY'
+          import json, pathlib, sys, unittest
+          root, evidence = map(pathlib.Path, sys.argv[1:])
+          for name in ("madlad_beam4_experiment.py", "test_madlad_beam4_experiment.py"):
+              path = root / ".github/scripts" / name
+              compile(path.read_bytes(), str(path), "exec")
+          suite = unittest.defaultTestLoader.discover(str(root / ".github/scripts"), pattern="test_madlad_beam4_experiment.py")
+          with (evidence / "early-contracts.txt").open("x", encoding="utf-8") as stream:
+              result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+          print((evidence / "early-contracts.txt").read_text(encoding="utf-8"))
+          record = {"passed": result.wasSuccessful(), "cases": result.testsRun, "skipped": result.skipped}
+          (evidence / "early-contracts.json").write_text(json.dumps(record) + "\n", encoding="utf-8")
+          if not result.wasSuccessful() or result.testsRun != 8 or result.skipped:
+              raise SystemExit("Every early source/forwarding contract is mandatory.")
+          PY
+      - name: Reuse exact recorded package artifacts and require unchanged service contracts
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -m venv "$BEAM_STAGE/server"
+          python -m venv "$BEAM_STAGE/client"
+          "$BEAM_STAGE/server/bin/python" -m pip --isolated install --require-hashes --only-binary=:all: -r "$BEAM_EVIDENCE/server-requirements.txt" --report "$BEAM_EVIDENCE/server-install.json"
+          "$BEAM_STAGE/server/bin/python" -m pip check
+          "$BEAM_STAGE/server/bin/python" -I -B -X utf8 - <<'PY' | tee "$BEAM_EVIDENCE/server-native-imports.json"
+          import ctranslate2, sentencepiece, json
+          assert ctranslate2.__version__ == "4.9.1" and sentencepiece.__version__ == "0.2.3"
+          print(json.dumps({"status": "IMPORT_PASS", "ctranslate2": ctranslate2.__version__,
+                            "sentencepiece": sentencepiece.__version__, "inference": "NOT_RUN"}))
+          PY
+          "$BEAM_STAGE/client/bin/python" -m pip --isolated install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 --report "$BEAM_EVIDENCE/client-build-tools.json"
+          "$BEAM_STAGE/client/bin/python" -m pip --isolated install --require-hashes --no-build-isolation -r "$BEAM_EVIDENCE/client-requirements.txt" --report "$BEAM_EVIDENCE/client-install.json"
+          "$BEAM_STAGE/client/bin/python" -m pip check
+          "$BEAM_STAGE/client/bin/python" -I -B -X utf8 "$BEAM_HELPER" client-contract --product "$BEAM_PRODUCT" --stage "$BEAM_STAGE" --evidence "$BEAM_EVIDENCE"
+          "$BEAM_STAGE/server/bin/python" -B -X utf8 -m pytest -q -ra -p no:cacheprovider -o xfail_strict=true --junitxml="$BEAM_EVIDENCE/service-contracts.xml" "$BEAM_PRODUCT/scripts/test_madlad_diagnostic.py" | tee "$BEAM_EVIDENCE/service-contracts.txt"
+          python -I -B -X utf8 - "$BEAM_EVIDENCE/service-contracts.xml" <<'PY'
+          import sys, xml.etree.ElementTree as ET
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          assert cases and len({(row.get("classname"), row.get("name")) for row in cases}) == len(cases)
+          assert not any(row.find(kind) is not None for row in cases for kind in ("failure", "error", "skipped"))
+          print("All original service cases passed without skips:", len(cases))
+          PY
+      - name: Acquire the same five original model files only after early contracts pass
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 "$BEAM_HELPER" acquire --product "$BEAM_PRODUCT" --stage "$BEAM_STAGE" --evidence "$BEAM_EVIDENCE"
+      - name: Run all original 80 application requests with generic beam4 in a native network namespace
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          cat > "$BEAM_STAGE/inside.sh" <<'SH'
+          set -euo pipefail
+          export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+          "$STAGE/server/bin/python" -I -B -X utf8 "$HELPER" namespace --product "$PRODUCT" --stage "$STAGE" --evidence "$EVIDENCE"
+          "$STAGE/server/bin/python" -I -B -X utf8 "$HELPER" serve --product "$PRODUCT" --stage "$STAGE" --evidence "$EVIDENCE" > "$EVIDENCE/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 300); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:5000/languages > "$EVIDENCE/live-languages.json"; then break; fi
+            kill -0 "$server"
+            sleep 1
+          done
+          test -s "$EVIDENCE/live-languages.json"
+          test -s "$EVIDENCE/direct-smoke.json"
+          cd "$PRODUCT"
+          "$STAGE/client/bin/python" -B -X utf8 scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label madlad400-3b-mt-ct2-int8-nextcloud-aa32bbd --output "$EVIDENCE/probe" --allow-loopback --quality-review
+          kill "$server"
+          wait "$server" 2>/dev/null || true
+          trap - EXIT
+          "$STAGE/client/bin/python" -I -B -X utf8 "$HELPER" compare --product "$PRODUCT" --stage "$STAGE" --evidence "$EVIDENCE"
+          SH
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/src:$3" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" HELPER="$4" EVIDENCE="$5" HOST_NETNS="$6" bash "$2/inside.sh"' bash "$(id -un)" "$BEAM_STAGE" "$BEAM_PRODUCT" "$BEAM_HELPER" "$BEAM_EVIDENCE" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$BEAM_EVIDENCE/namespace-run.txt"
+      - name: Verify final source and model bytes and admit bounded text evidence only
+        id: bounded_evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - "$GITHUB_WORKSPACE/diagnostic/.github/scripts/madlad_beam4_experiment.py" "$GITHUB_WORKSPACE/product/carr-library" "$RUNNER_TEMP/resonance-madlad-beam4" "$RUNNER_TEMP/resonance-madlad-beam4-evidence" <<'PY'
+          import json, pathlib, runpy, stat, sys
+          helper, product, stage, evidence = map(pathlib.Path, sys.argv[1:])
+          api = runpy.run_path(str(helper))
+          source = api["source_identity"](product)
+          if (evidence / "model-before.json").is_file():
+              before = api["decode"]((evidence / "model-before.json").read_bytes())
+              api["check_model"](stage / "model", before)
+              api["write"](evidence / "final-integrity.json",
+                  {"status": "PASS", "source_modules": source, "original_model_hashes": before})
+          allowed = {".json", ".jsonl", ".txt", ".log", ".xml", ".md", ".html"}
+          files = []
+          for path in evidence.rglob("*"):
+              info = path.lstat()
+              assert not stat.S_ISLNK(info.st_mode)
+              if stat.S_ISDIR(info.st_mode):
+                  continue
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert path.suffix in allowed and info.st_size <= 8 * 1024**2
+              files.append((path, info.st_size))
+          assert 1 <= len(files) <= 256 and sum(size for _, size in files) <= 32 * 1024**2
+          print("Bounded synthetic text files:", len(files), "bytes:", sum(size for _, size in files))
+          PY
+      - name: Retain synthetic raw comparisons and execution evidence
+        if: always() && steps.bounded_evidence.outcome == 'success'
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: madlad-beam4-text-0eb9fa057218-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resonance-madlad-beam4-evidence/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9
