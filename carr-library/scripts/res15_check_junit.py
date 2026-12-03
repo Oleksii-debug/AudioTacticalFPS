@@ -52,8 +52,11 @@ def run_required_pytest(args: list[str]) -> int:
             self.selected = Counter(item.nodeid for item in session.items)
 
         def pytest_runtest_logreport(self, report):
-            if report.when == 'call' and report.passed and type(report) is pytest.TestReport:
-                self.completed[report.nodeid] += 1
+            # Subtest reports are not independent lifecycle phases.
+            if report.passed and type(report) is pytest.TestReport:
+                self.completed[(report.nodeid, report.when)] += 1
+            if report.failed:
+                self.reasons.add('failed test phase')
             if hasattr(report, 'wasxfail'):
                 self.reasons.add('XFAIL or XPASS')
             elif report.skipped:
@@ -62,6 +65,8 @@ def run_required_pytest(args: list[str]) -> int:
         def pytest_collectreport(self, report):
             if report.skipped:
                 self.reasons.add('skipped collection')
+            elif report.failed:
+                self.reasons.add('failed collection')
 
         def pytest_deselected(self, items):
             if items:
@@ -70,7 +75,9 @@ def run_required_pytest(args: list[str]) -> int:
     policy = RejectIncompleteReports()
     status = pytest.main(['-o', 'addopts=', '-o', 'xfail_strict=true', *args],
                          plugins=[policy])
-    if status == pytest.ExitCode.OK and (not policy.selected or policy.selected != policy.completed):
+    expected = Counter((nodeid, phase) for nodeid in policy.selected.elements()
+                       for phase in ('setup', 'call', 'teardown'))
+    if status == pytest.ExitCode.OK and (not expected or expected != policy.completed):
         policy.reasons.add('missing required test execution')
     if policy.reasons:
         print('FAIL: required pytest reported ' + ', '.join(sorted(policy.reasons)),
