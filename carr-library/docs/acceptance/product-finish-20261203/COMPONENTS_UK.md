@@ -1,4 +1,24 @@
-# Приймання виконаних складових, 3 грудня 2026
+# Поточне приймання Резонансу — 3 грудня 2026
+
+Поточний код і передаваний пакет: `48ca157e7a2464914b24012e35255e2bc7a3c777`. Нижче закриті лише фактично виконані обсяги. Єдиний відкритий загальний gate — integrated Windows job144300848126 у run47119911119.
+
+| Статус | Поточний обсяг | Доказ |
+|---|---|---|
+| DONE | Повне owner-встановлення комплектним Python, native/offline функції, обидві мови Search Center NVDA та створення повного ZIP.580 source executions+19 subtests,376 installed executions;271 job-control cases у кожному контексті. | [Owner run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119916002); [первинний receipt](owner-48ca/success-record.json), [незалежний review](owner-48ca/independent-review.json), [root verification](owner-48ca/root-original-verification.json). |
+| DONE | По46 checks і всі12 NVDA speech observations кожною мовою. Повернення до того самого редактора, незмінені draft/scope/source/evidence та точна цитата в clipboard. | [EN result](owner-48ca/en-result.json), [UK result](owner-48ca/uk-result.json), [надрукований acceptance](owner-48ca/acceptance.stdout.json). Event excerpts позначені як tails; повні event bytes не відновлювалися. |
+| DONE | Поточні Linux contracts:197 модулів/5591 PASS; native Windows commands:10 модулів/302 PASS і13 native stages. Нуль FAIL/SKIP у цих gates. | [Linux](main-48ca-linux.json), [native commands](main-48ca-native-commands.json), [незалежне root-звірення](main-48ca-completed-root-verification.json). |
+| DONE | Реальний готовий до завантаження ZIP, одне розпакування; producer, uploader та GitHub API підтверджують ті самі bytes/SHA-256. | [Resonance-Windows-48ca157e7a24.zip](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119916002/artifacts/15731191327) — 676146948 bytes; SHA-256`96bf67f58633756188f7f12b743c1bb11472c1714763dfca934265595889a963`. Artifact15731191327, чинний до2 січня2027. |
+| IN_PROGRESS | Повний current integrated Windows48ca: source workflows, complete installed bundle та standard install/repair/uninstall. | [Main run47119911119](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119911119), job144300848126. Старший3cb лишається окремим діагностичним прогоном. |
+
+[Актуальний execution ledger](execution-ledger.json) зберігає38 DONE scopes,22 первинні FAIL та один поточний pending gate. Після завершення цього gate потрібні лише фактична інтеграція в`carr-library` і перевірка отриманих refs. Unrelated`main` не змінюється.
+
+Download connector має512MiB ліміт і не прийняв повний676146948-byte ZIP; окремий rehash завантажених через нього bytes не заявляється. Опублікований повний архів не скорочено й не перепаковано. Приватні моделі, Authenticode та фізичне/слухове/Брайль-приймання не додаються як нові gates і не позначаються виконаними. Успішний f66 Literature NVDA scope зберігається лише через [його16 незмінених consumed inputs](modal-control-full-tree-independent-review.json).
+
+## Історія компонентного приймання
+
+Наведений далі первинний запис описує свої ранні SHA та тодішні відкриті умови. Поточний стан визначається таблицею й ledger вище; початкові FAIL та обмеження залишаються збереженими.
+
+### Первинне приймання виконаних складових
 
 Цей запис закриває лише наведені виконані роботи. Повний поточний Windows-пакет має окремий прогін встановлення; підготовлений код, черга CI і компонентний PASS його не замінюють.
 
@@ -22,7 +42,7 @@
 
 Після зведення читалки, ASR-підготовки, bundle helper, пакувальника й extractor виконано шість повних змінених модулів: 196 PASS, один старий Windows-only SKIP і 10 subtests. `composed-final-contracts.xml` зберігає цей локальний integration-прохід. Він не дублюється як 196 нових функцій і не підміняє installed-прогін.
 
-## Відкриті умови поточної поставки
+### Відкриті умови на момент первинного запису
 
 - Перший реальний NVDA-прогін `f4c15990e2eaa74e70ce6eec61ff4b8a4868d527` завершився FAIL до перевірок оголошень: Windows PowerShell не надав `Get-FileHash`. Оригінальний артефакт збережено. Заміна на SHA-256 відкритого файлового потоку в `c046bf00347f33ad39c03f70fe5fc7b46993a5bb` потребує власного фактичного прогону; source-перевірки не підміняють NVDA.
 - Owner-прохід має реально зібрати базу, виконати запечатаний встановлювач у новій папці, заблокувати вихідний трафік установлених runtime, перевірити нативний запуск, SAPI/Studio, українські читалки, OCR, MiniLM і конвертер, а тоді створити та опублікувати повний ZIP.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T14:13:20Z",
+  "updated_utc": "2026-12-03T15:34:18Z",
   "product_runtime_source": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "consumer_candidate": "48ca157e7a2464914b24012e35255e2bc7a3c777",
   "completed": [
@@ -539,7 +539,17 @@
       "test_blob": "5be7e5a0d6f4d681a56843a7e0a64ab293c7cf97",
       "review": "source-wheel-staging-independent-review.json",
       "root_review": "source-wheel-staging-root-review.json",
-      "scope_limit": "Implementation/review only until actual new sdist case runs. Temporary full checkout limit128MiB; built sdist compressed16MiB/uncompressed64MiB/member10000/private exclusions/exact bytes and90s subprocess limits unchanged."
+      "scope_limit": "All32 actual source-wheel cases completed successfully, including complete-checkout staging. Actual sdist16MiB compressed/64MiB expanded/10000-member/exact-byte/private-exclusion bounds remain unchanged.",
+      "actual_execution": {
+        "source": "3cb3bcc7e10fdd9bce2f8c7fbe18643398565855",
+        "run_id": 47110367159,
+        "job_id": 144267215886,
+        "source_wheel_cases": 32,
+        "full_source_cases": 6145,
+        "full_source_modules": 240,
+        "status": "PASS",
+        "receipt": "main-3cb-windows.json"
+      }
     },
     {
       "scope": "Current3cb Linux portable contracts",
@@ -700,8 +710,8 @@
       "commands_job_id": 144300848567,
       "windows_job_id": 144300848126,
       "linux_job_id": 144300848550,
-      "current_stage": "Native-command and Linux jobs DONE; integrated Windows steps1–22 SUCCESS, step23 actual capture/publication contracts IN_PROGRESS.",
-      "observed_utc": "2026-12-03T14:13:20Z",
+      "current_stage": "Native-command and Linux jobs DONE; integrated Windows steps1–45 SUCCESS, full installed/offline bundle46 IN_PROGRESS; standard installer47 still required.",
+      "observed_utc": "2026-12-03T14:54:05Z",
       "required_source": "All prior240 modules plus complete271-case job-control module; unchanged actual-sdist output limits; zero failure/skip/incomplete.",
       "required_installed": "Complete sealed-bundle offline/runtime/install/repair/uninstall gates including all9 audio rollback,37 publication, and271 job-control cases with all12 named new modal regressions and installed-origin proof.",
       "workflow_blob": "daa51b55d55f78be19520367c2a619a8af3a14fd"
@@ -1017,13 +1027,21 @@
     {
       "source": "3cb3bcc7e10fdd9bce2f8c7fbe18643398565855",
       "run_id": 47110367159,
-      "status_last_observed": "IN_PROGRESS",
-      "observed_utc": "2026-12-03T14:13:20Z",
+      "status_last_observed": "SUCCESS",
+      "observed_utc": "2026-12-03T15:34:18Z",
       "cancelled": false,
       "reason_not_final": "New actual native defect required an intrinsic-control runtime change in48ca; original3cb run continues diagnostically without cancellation.",
-      "current_stage": "Integrated source43, model44 and native launcher45 SUCCESS; complete bundle/offline/installed46 IN_PROGRESS. Exact terminal source counts still pending.",
+      "current_stage": "All three jobs SUCCESS, including complete source43, full installed/offline46 and actual standard installer47.",
       "linux_receipt": "main-3cb-linux.json",
-      "native_receipt": "main-3cb-native-commands.json"
+      "native_receipt": "main-3cb-native-commands.json",
+      "completion_status": "DONE",
+      "windows_receipt": "main-3cb-windows.json",
+      "root_verification": "main-3cb-windows-root-verification.json",
+      "source_passed": 6145,
+      "source_modules": 240,
+      "full_installed_passed": 5333,
+      "standard_installer": "PASS",
+      "scope_limit": "Older runtime lacks the current intrinsic-control fix and271-case admission; current48ca qualification is still required."
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",

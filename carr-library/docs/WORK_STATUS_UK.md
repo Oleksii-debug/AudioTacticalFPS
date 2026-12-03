@@ -364,3 +364,12 @@ Owner90aa лишається`FAIL`: [повний запис](acceptance/product
 `DONE` — [Linux48ca](acceptance/product-finish-20261203/main-48ca-linux.json):197 різних модулів,5591 PASS,0 FAIL/SKIP/deselected, зокрема всі271 job-control cases. [Native commands48ca](acceptance/product-finish-20261203/main-48ca-native-commands.json):10 modules/302 PASS і13 native stages. [Root незалежно звірив](acceptance/product-finish-20261203/main-48ca-completed-root-verification.json) усі192 strict+5 mixed Linux modules та10 Windows module rows.
 
 `IN_PROGRESS` — [поточний integrated Windows48ca](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47119911119), job144300848126: stages1–22 PASS,23 активний. Саме його повні source/installed та standard install/repair/uninstall gates ще потрібні для кінцевої інтеграції. Старий3cb вже пройшов source43, model44 і native launcher45 та виконує46; це діагностичний прогін попереднього runtime, який не замінює поточне48ca приймання.
+
+
+### 3 грудня 2026 — завершений контрольний main3cb
+
+`DONE` — [run47110367159](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47110367159) завершив усі три jobs успішно. Integrated Windows144267215886 фактично пройшов240 повних source modules/6145 PASS, зокрема всі32 source-wheel cases,107 academic cases і9 streamed-backup cases. Це закриває реальне виконання128MiB staging-виправлення; обмеження самого sdist не змінено.
+
+`DONE` — той самий контрольний прогін виконав5333 installed workflow cases з0 FAIL/SKIP на комплектному Python3.11.18 і всі реальні standard install/repair/uninstall guards зі збереженням наповненої бібліотеки та чужих/змінених файлів. Окремий installed synchronization scope має383 PASS і15 явних platform deselections; assistant scope —5322 PASS і55 exclusions. Ці частини й повторні прогони не сумуються як нові унікальні cases. Source runner має Python3.11.9; контексти в [поточному receipt](acceptance/product-finish-20261203/main-3cb-windows.json) розділено. [Root незалежно звірив](acceptance/product-finish-20261203/main-3cb-windows-root-verification.json)399 strict rows,122 assistant summaries, повний installed результат та12 lifecycle guards з первинного журналу.
+
+Це приймання точного`3cb3bcc7e10fdd9bce2f8c7fbe18643398565855`, який передує intrinsic-control виправленню. Воно не замінює`48ca157e7a2464914b24012e35255e2bc7a3c777`: у поточному main1–45 PASS, повний installed/offline46 і наступний standard lifecycle47 ще мають завершитися. Consumer ZIP48ca й actual EN/UK NVDA вже DONE та не змінювалися.
