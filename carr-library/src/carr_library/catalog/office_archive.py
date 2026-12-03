@@ -58,24 +58,30 @@ def _name(info):
     return unicodedata.normalize('NFC', '/'.join(parts)).casefold()
 
 
-def _local_sizes(extra, compressed, expanded):
-    """Resolve the local ZIP64 size fields when their 32-bit slots overflow."""
-    if 0xffffffff not in (compressed, expanded):
-        return compressed, expanded
+def _zip64_extra(extra, location):
+    """Check every extra-field TLV, even when no ZIP64 sizes are required."""
     extended = None
     cursor = 0
     while cursor < len(extra):
         if cursor + 4 > len(extra):
-            raise ValueError('truncated archive local extra field')
+            raise ValueError(f'truncated archive {location} extra field')
         tag, length = struct.unpack_from('<HH', extra, cursor)
         cursor += 4
         if cursor + length > len(extra):
-            raise ValueError('truncated archive local extra field')
+            raise ValueError(f'truncated archive {location} extra field')
         if tag == 1:
             if extended is not None:
-                raise ValueError('duplicate archive ZIP64 local extra field')
+                raise ValueError(f'duplicate archive ZIP64 {location} extra field')
             extended = extra[cursor:cursor + length]
         cursor += length
+    return extended
+
+
+def _local_sizes(extra, compressed, expanded):
+    """Resolve the local ZIP64 size fields when their 32-bit slots overflow."""
+    extended = _zip64_extra(extra, 'local')
+    if 0xffffffff not in (compressed, expanded):
+        return compressed, expanded
     needed = 8 * sum(size == 0xffffffff for size in (compressed, expanded))
     if extended is None or len(extended) < needed:
         raise ValueError('missing archive ZIP64 local sizes')
@@ -253,6 +259,7 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
             files = set()
             total = 0
             for info in members:
+                _zip64_extra(info.extra, 'central')
                 key = _name(info)
                 if key in names:
                     raise ValueError('duplicate or aliased archive member')
