@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "review": "ChunkCache rollback retains original publication ownership and preserves the primary failure",
+  "status": "ACCEPT_FOR_INTEGRATION_REQUIRES_CURRENT_NATIVE_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "current": {
+    "commit": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+    "tree": "3f5697f854eecd10cee21021a5305765cd836081",
+    "jobs_blob": "2f3440c9c681b0561b48ae24bff0244fe43917d1"
+  },
+  "donor": {
+    "commit": "f518720e138f3a7ee5d34892f43af4839cd444f5",
+    "received_change_commit": "3dca05d7c0c4dd7ffd9ae6ff52704f9527a04ac8",
+    "jobs_blob": "caf17087c45921044c027f4c232c02c8b8845299"
+  },
+  "candidate": {
+    "jobs_blob": "9bda7272486d550604322ab7e888fcb3627bd2e5",
+    "exact_decoded_readback": true,
+    "current_commit": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+    "current_blob": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+    "donor_blob": "caf17087c45921044c027f4c232c02c8b8845299",
+    "source_chars": 45645,
+    "candidate_chars": 46918,
+    "edited_functions": [
+      "publish_new",
+      "ChunkCache.seal"
+    ],
+    "publish_new_change": "Only its ownership-receipt docstring and successful return of already captured (owner,parent_identity). Existing close behavior and publish_noreplace remain untouched.",
+    "seal_change": "Exact donor seal method; retain original publication ownership, reuse existing _discard_owned_stage, preserve primary errors and attempt storage accounting.",
+    "all_other_bytes_exact_after_inverse": true,
+    "scope_restrictions": [
+      "No _close_stage_resource helper or callers imported.",
+      "No destination-alias admission/Windows same-file changes imported.",
+      "No resource-model or archive/snapshot changes imported.",
+      "Existing bounded cleanup helper still has a check-to-unlink race under truly concurrent hostile namespace mutation."
+    ]
+  },
+  "causal_review": [
+    "Current seal stores only the destination paths after each successful publish_new.",
+    "On a later output conflict, Stop, or receipt failure with no visible receipt, current rollback unconditionally unlinks those paths.",
+    "The earlier stage validator does not retain authority over subsequently replaced output paths; the stage cleanup runs before seal resumes and cannot protect later destination replacements.",
+    "There is no current owner/parent validation on this rollback branch. Replacing a WAV/MID, substituting the cache directory, or installing a foreign hardlink before the injected later failure reaches the destructive branch.",
+    "Current unconditional unlink and storage accounting can replace the original ENOSPC/Stop exception and prevent cleanup of later still-owned components.",
+    "The narrow patch returns already captured original staging owner and parent only after successful publication/finally, stores that receipt, and reuses the existing identity/link-checking cleanup helper.",
+    "Receipt-visible preservation, bounded copy/hash checks, quotas, cancellation checks, source immutability and all existing schema fields are unchanged."
+  ],
+  "dependencies": {
+    "exact_functions": [
+      {
+        "name": "check_cancelled",
+        "characters": 156,
+        "exact": true
+      },
+      {
+        "name": "checked_directory",
+        "characters": 1284,
+        "exact": true
+      },
+      {
+        "name": "regular_file",
+        "characters": 331,
+        "exact": true
+      },
+      {
+        "name": "file_identity",
+        "characters": 225,
+        "exact": true
+      },
+      {
+        "name": "verified_reader",
+        "characters": 898,
+        "exact": true
+      },
+      {
+        "name": "sha256_file",
+        "characters": 674,
+        "exact": true
+      },
+      {
+        "name": "_windows_descriptor",
+        "characters": 1142,
+        "exact": true
+      },
+      {
+        "name": "_open_posix_regular",
+        "characters": 467,
+        "exact": true
+      },
+      {
+        "name": "_open_payload_file",
+        "characters": 734,
+        "exact": true
+      },
+      {
+        "name": "_sync_directory",
+        "characters": 231,
+        "exact": true
+      },
+      {
+        "name": "_json_bytes",
+        "characters": 133,
+        "exact": true
+      },
+      {
+        "name": "_replacement_identity",
+        "characters": 97,
+        "exact": true
+      },
+      {
+        "name": "_discard_owned_stage",
+        "characters": 522,
+        "exact": true
+      },
+      {
+        "name": "_finish_owned_stage",
+        "characters": 408,
+        "exact": true
+      },
+      {
+        "name": "storage_bytes",
+        "characters": 4392,
+        "exact": true
+      }
+    ],
+    "full_chunk_cache_prefix_exact": true,
+    "wav_info_function_exact": true,
+    "module_identities": [
+      {
+        "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+        "current": "5d3bcbe313bb31959bbb603a71007d6d20c99862",
+        "donor": "e9c9e5ce0bb007ba1da8e7715e48cf1cd10e3b90",
+        "same": false
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "current": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+        "donor": "caf17087c45921044c027f4c232c02c8b8845299",
+        "same": false
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/paths.py",
+        "current": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "donor": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/file_publication.py",
+        "current": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+        "donor": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "current": "148a20112a70b0543d14782061c83a9426246a18",
+        "donor": "148a20112a70b0543d14782061c83a9426246a18",
+        "same": true
+      }
+    ],
+    "excluded_donor_differences": [
+      "The donor's _close_stage_resource and its resource-close rewrites are not imported. The nine selected rollback tests do not inject close failures.",
+      "The donor's publish_noreplace destination-alias admission and Windows same-file no-op handling are not imported. The nine selected tests use distinct normal destinations; the existing publish_new early FileExistsError handles the second-output conflict.",
+      "No other audio, resource, snapshot, model or archive changes are imported."
+    ]
+  },
+  "callers": {
+    "exact_audio_modules_scanned": 68,
+    "failed_reads": 0,
+    "original_calls_outside_chunk_cache": 12,
+    "all_found_outside_calls_ignore_result": true,
+    "bindings": [
+      {
+        "path": "carr-library/src/carr_library/audio/book_export.py",
+        "sha": "d064285074cbade3700d51580eb6c6fc460bfad5",
+        "standalone_calls": [
+          {
+            "line": 156,
+            "text": "                    publish_new(source / row['name'], stage / row['name'],"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clips.py",
+        "sha": "a1aef934fb195c2ceb50fb8cd4b2e0e8f26bcd12",
+        "standalone_calls": [
+          {
+            "line": 107,
+            "text": "        publish_new(path, target, cancelled=cancelled, expected_identity=stamp)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "sha": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+        "standalone_calls": [
+          {
+            "line": 942,
+            "text": "                publish_new(path, self.root / name, cancelled=self.cancelled, expected_identity=identity)"
+          },
+          {
+            "line": 945,
+            "text": "            publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "sha": "98f4baa8e023e202ee69b944624ce7396774e490",
+        "standalone_calls": [
+          {
+            "line": 204,
+            "text": "                            publish_new(selected.path, target, expected_identity=selected.file_identity, cancelled=check)"
+          },
+          {
+            "line": 434,
+            "text": "                    publish_new(source, target, cancelled=cancelled)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "sha": "c25689b7c6dbf9357c01a4d083f4a2b91f3ff284",
+        "standalone_calls": [
+          {
+            "line": 1624,
+            "text": "                        publish_new(generated, path, cancelled=cancelled)"
+          },
+          {
+            "line": 1626,
+            "text": "                            publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)"
+          },
+          {
+            "line": 1729,
+            "text": "                publish_new(mastered, master, cancelled=cancelled)"
+          },
+          {
+            "line": 1762,
+            "text": "                    publish_new(path, staged_output / f'chapter-{index:06d}.wav',"
+          },
+          {
+            "line": 1767,
+            "text": "                    publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/voice_profile_exchange.py",
+        "sha": "21f12dee7440907a28f182819b7bba50cf390d12",
+        "standalone_calls": [
+          {
+            "line": 63,
+            "text": "                publish_new(reference.path, payload / 'reference.wav', cancelled=cancelled,"
+          },
+          {
+            "line": 250,
+            "text": "                    publish_new(incoming.path, target, cancelled=cancelled, expected_identity=incoming.identity)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+        "sha": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+        "standalone_calls": [
+          {
+            "line": 427,
+            "text": "                publish_new(current.path, target, cancelled=cancelled, expected_identity=current.identity)"
+          }
+        ]
+      }
+    ],
+    "limit": "All exact current audio modules were inspected. GitHub indexed code search returned incomplete zero results, so this review does not claim a complete outside-audio repository call graph."
+  },
+  "unchanged_donor_tests": [
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_owner.py",
+      "blob": "a250f86926715264934bbcb0e3644ab4b16c6a8c",
+      "cases": 5
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_primary.py",
+      "blob": "1f7b99d555aa148ceda34f10f9c8abe1e244ae56",
+      "cases": 4
+    }
+  ],
+  "actual_donor_windows": {
+    "run_id": 47016114613,
+    "job_id": 143945910271,
+    "python": "3.13.17",
+    "source_commit": "f518720e138f3a7ee5d34892f43af4839cd444f5",
+    "raw_log_blob": "b044fe114a27f7612db6fa7bca26f8692de9e5b5",
+    "raw_log_characters": 55046,
+    "exact_decoded_readback": true,
+    "suites": [
+      {
+        "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/audio/test_res12_owned_stage_cleanup.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/audio/test_res12_owned_stage_stream.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/audio/test_res12_stage_close.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "relevant_new_rollback_cases": 9,
+    "total_including_adjacent": 45,
+    "artifacts_at_readback": [],
+    "limitation": "The 14 stage-close cases validate the donor's separate close change, which is explicitly excluded. This evidence is corrected donor native source execution, not current 3.11.18 installed-bundle execution."
+  },
+  "earlier_failure_limit": "The reported pre-fix 1 PASS/5 FAIL was an isolated POSIX filesystem projection using minimal path-admission stand-ins, not a full jobs.py import. No separate failing full-a17 job is claimed. The exact current seal preimage and independent control-flow review establish reachability; the donor's nine real native rollback cases substantiate the bounded correction.",
+  "main_admission": {
+    "path": ".github/workflows/carr-windows.yml",
+    "base_blob": "69840d0398340c49cdd7de7d1ef5b2d6d065e15b",
+    "new_blob": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+    "exact_decoded_readback": true,
+    "additions": "Both complete test modules in Windows source, Linux source and installed bundle selections; all nine exact case names required in installed XML; audio.jobs origin checked before and after installed tests.",
+    "required_new_names": [
+      "test_rollback_preserves_replaced_component[.wav]",
+      "test_rollback_preserves_replaced_component[.mid]",
+      "test_rollback_preserves_replaced_cache_directory",
+      "test_rollback_preserves_foreign_hardlink",
+      "test_rollback_preserves_foreign_output_after_write_conflict",
+      "test_precommit_rollback_continues_and_preserves_enospc",
+      "test_accounting_error_does_not_replace_receipt_failure[False]",
+      "test_accounting_error_does_not_replace_receipt_failure[True]",
+      "test_stop_remains_primary_after_rollback_error"
+    ],
+    "all_existing_import_and_other_gates_preserved_by_exact_inverse": true
+  },
+  "limits": [
+    "The existing checked-identity-then-unlink helper is not an atomic filesystem CAS and does not eliminate a truly concurrent hostile namespace mutation after its check.",
+    "No refs or workflow runs were created.",
+    "Current composed source and installed Windows qualification remain NOT_RUN.",
+    "Executor unavailable; no local test execution claimed."
+  ]
+}
