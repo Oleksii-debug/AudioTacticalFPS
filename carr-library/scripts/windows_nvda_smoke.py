@@ -59,6 +59,50 @@ def write_json(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
+def publish_startup(path, value):
+    """Publish a complete private handshake before its other process reads it."""
+    pending = path.with_name(path.name + '.pending')
+    with pending.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(value, stream, ensure_ascii=False)
+        stream.write('\n')
+    pending.replace(path)
+
+
+def owned_app_identity(process, path, *, source_commit, child_root):
+    """Bind the real interpreter, which can differ from a Windows venv launcher."""
+    import ctypes
+    from carr_library.audio.windows_job import BOOL, JobProcess
+
+    with path.open('rb') as stream:
+        raw = stream.read(16385)
+    require(len(raw) <= 16384, 'The app startup identity exceeds its byte allowance.')
+    identity = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+    require(isinstance(identity, dict) and set(identity) == {
+                'schema', 'kind', 'app_pid', 'source_commit', 'child_root', 'python'}
+            and type(identity.get('schema')) is int and identity['schema'] == 1
+            and identity.get('kind') == 'app_ready'
+            and type(identity.get('app_pid')) is int and 0 < identity['app_pid'] <= 0xffffffff
+            and identity.get('source_commit') == source_commit
+            and identity.get('child_root') == str(child_root.resolve(strict=True))
+            and identity.get('python') == str(Path(sys.executable).resolve(strict=True)),
+            'The real installed app startup identity is unexpected.')
+    require(isinstance(process, JobProcess) and process._job and process.poll() is None,
+            'The app identity requires a live privately owned Windows process job.')
+    # Enumerate only this existing private job and retain its exact native
+    # handles on the owner. IsProcessInJob refuses a recycled or foreign PID;
+    # those retained handles are released by the ordinary owned-family cleanup.
+    process._capture_members(monotonic() + 5)
+    pid = identity['app_pid']
+    handle = process._members.get(pid)
+    require(handle, 'The actual app interpreter is not a member of its owned job.')
+    belongs = BOOL()
+    require(process._api.IsProcessInJob(handle, process._job, ctypes.byref(belongs))
+            and belongs.value
+            and process._api.WaitForSingleObject(handle, 0) == 0x102,
+            'The actual app interpreter is not live inside its owned job.')
+    return pid
+
+
 def unique_object(pairs):
     value = {}
     for key, item in pairs:
@@ -121,12 +165,19 @@ def app_child(args, report):
     from carr_library.ui.search_labels import search_caption
     root = source_identity(args.source_commit)
     private = args.child_root.resolve(strict=True)
+    publish_startup(private / 'app-identity.json', dict(
+        schema=1, kind='app_ready', app_pid=os.getpid(), source_commit=args.source_commit,
+        child_root=str(private), python=str(Path(sys.executable).resolve(strict=True))))
     ready = private / 'start.json'
     deadline = monotonic() + 70
     while not ready.exists():
         require(monotonic() < deadline, 'NVDA did not authorize the app start in time.')
         sleep(.1)
-    nvda_pid = json.loads(ready.read_text(encoding='utf-8'))['nvda_pid']
+    authorization = json.loads(ready.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+    require(authorization.get('app_pid') == os.getpid()
+            and type(authorization.get('nvda_pid')) is int and authorization['nvda_pid'] > 0,
+            'NVDA startup authorization names another actual app process.')
+    nvda_pid = authorization['nvda_pid']
     events_path = private / 'nvda-events.jsonl'
     settings = private / 'preferences/settings.json'
     original_preference_file = preferences.preference_file
@@ -310,7 +361,14 @@ def run_language(args, output, language):
             '--source-commit', args.source_commit, '--output', str(private),
             '--child-root', str(private), '--language', language, '--synthesizer', args.synthesizer],
             cwd=str(CHECKOUT), env=environment, stdout=streams[0], stderr=streams[0])
-        environment.update(RESONANCE_NVDA_TARGET_PID=str(app.pid),
+        app_ready = private / 'app-identity.json'
+        deadline = monotonic() + 20
+        while not app_ready.exists():
+            require(app.poll() is None, 'The owned app exited before its real interpreter identity.')
+            require(monotonic() < deadline, 'The real app interpreter did not become ready in time.')
+            sleep(.1)
+        app_pid = owned_app_identity(app, app_ready, source_commit=args.source_commit, child_root=private)
+        environment.update(RESONANCE_NVDA_TARGET_PID=str(app_pid),
             RESONANCE_NVDA_EVENTS=str(private / 'nvda-events.jsonl'),
             RESONANCE_NVDA_STOP=str(private / 'stop-nvda'))
         nvda = start_owned_process([str(args.nvda_exe), '--minimal', '--config-path=' + str(config),
@@ -325,15 +383,25 @@ def run_language(args, output, language):
                             if row.get('kind') == 'observer_ready'), None)
             if receipt is None:
                 sleep(.1)
-        require_nvda_identity(receipt, target_pid=app.pid, nvda_pid=nvda.pid,
+        require_nvda_identity(receipt, target_pid=app_pid, nvda_pid=nvda.pid,
                               synthesizer=args.synthesizer)
-        write_json(private / 'start.json', dict(nvda_pid=nvda.pid))
-        require(app.wait(timeout=200) == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
+        publish_startup(private / 'start.json', dict(app_pid=app_pid, nvda_pid=nvda.pid))
+        app_status = app.wait(timeout=200)
+        if app_status != 0:
+            child_report = private / 'result.json'
+            if child_report.is_file():
+                with child_report.open('rb') as stream:
+                    print('ACTUAL_NVDA_CHILD_FAILURE ' + stream.read(65536).decode('utf-8', errors='replace'),
+                          flush=True)
+        require(app_status == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
         result = json.loads((private / 'result.json').read_text(encoding='utf-8'))
         require(result.get('status') == 'PASS', 'The installed child did not report PASS.')
+        require(result.get('app_pid') == app_pid and result.get('nvda_pid') == nvda.pid,
+                'The completed child differs from the owned startup identities.')
         (private / 'stop-nvda').touch()
         require(nvda.wait(timeout=20) == 0, 'The owned NVDA process did not exit ordinarily.')
-        result.update(nvda_runtime=receipt, nvda_ordinary_exit='PASS')
+        result.update(nvda_runtime=receipt, nvda_ordinary_exit='PASS',
+                      app_launcher_pid=app.pid, app_owned_job_identity='PASS')
         write_json(private / 'result.json', result)
         return result
     finally:
