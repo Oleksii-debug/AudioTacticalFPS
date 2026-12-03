@@ -90,7 +90,7 @@ jobs:
 
       - name: Require complete local native setup and unchanged transfer boundaries
         run: |
-          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_prerequisite_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_wheel_admission.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/ui/test_desktop_handlers.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_prerequisite_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_wheel_admission.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/ui/test_desktop_handlers.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -268,6 +268,13 @@ jobs:
           "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Require complete measured audio export receipts after sealed FFmpeg preparation
+        timeout-minutes: 3
+        run: |
+          if (!$env:CARR_FFMPEG -or !(Test-Path -LiteralPath $env:CARR_FFMPEG -PathType Leaf)) { throw 'Prepare the sealed FFmpeg runtime before measured MP3 export checks.' }
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_export_receipt_identity.py 2>&1 | Tee-Object 'ci-results/audio-export-receipt-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 3

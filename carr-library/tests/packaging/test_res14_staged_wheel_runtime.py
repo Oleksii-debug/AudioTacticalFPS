@@ -34,7 +34,7 @@ def layout(tmp_path, monkeypatch):
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'UKRAINIAN_VOICES.md', 'LOCAL_NATIVE_SETUP.md',
-                 'WINDOWS_PREREQUISITE_SETUP.md',
+                 'WINDOWS_PREREQUISITE_SETUP.md', 'LOCAL_TRANSLATION_SETUP_UK.md',
                  'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
