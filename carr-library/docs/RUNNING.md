@@ -7,9 +7,10 @@ reference. Unknown printed page numbers remain explicitly unknown.
 
 This is a development build. Windows and NVDA acceptance are recorded separately
 from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+The transferable core excludes the separately prepared Microsoft native runtime
+supplement. Owner-local setup can prepare that supplement on the installing
+computer, with its original terms and provenance. Its local installation does
+not establish permission to redistribute the augmented package.
 
 ## Standard Windows installation
 
@@ -31,27 +32,40 @@ The choice is saved for subsequent launches. In Ukrainian, that menu is
 An explicit `--ui-language` argument affects that launch and does not replace
 the stored choice.
 
-## Portable Windows offline package
+## Extracted bundle and owner-local setup
 
-The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+The Windows x64 bundle targets CPython 3.11 and includes its own Python runtime.
+Extract the complete bundle into a new folder, then open `Install.cmd`.
+For the transferable core, the command shows the program destination and two
+pinned setup inputs. Type `YES` to authorize their preparation. Existing exact
+inputs can be supplied instead of downloading them. Setup creates a separate
+versioned installation under `%LOCALAPPDATA%\Programs\Resonance`; it leaves the
+extracted core and personal libraries unchanged. This first preparation can
+require a network connection. Subsequent local application operation does not.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
-startup fails, so a screen reader can read the error. Installation and
-`CheckInstallation.cmd` verify that native desktop and document components can
-load before reporting success, then run the synthetic application self-test.
+For a bundle that already contains its admitted native runtime, `Install.cmd`
+uses the existing offline installer in that folder. Application dependencies
+come from the included, hash-checked wheels; installation does not resolve
+packages from an online index. The older wheel-only variant requires CPython
+3.11 through the Windows `py` launcher. Its manifest identifies whether Python
+is included.
+
+After successful installation, open `ResearchLibrary.cmd` in the original
+extracted folder or use the versioned Resonance shortcut if setup created it.
+The original CMD forwards to the verified owner-local installation when needed.
+`ResearchLibrary.exe` in the installed program directory starts the same desktop.
+The terminal stays visible on CMD startup failure, so a screen reader can read
+the error. Installation and `CheckInstallation.cmd` verify that native desktop
+and document components can load, then run the synthetic application self-test.
 When OCR is included, the checks also recognize a generated test image.
 These checks do not change your research data.
 
-The launchers require the installation-complete marker created after all install
-checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
-existing separate location; the installer does not overwrite an environment.
+The installed launchers require the installation-complete marker created after
+all install checks succeed. If owner-local preparation fails, retain the displayed
+setup logs and incomplete directory, then run `Install.cmd` again for a fresh
+installation destination. An interrupted direct in-place installation requires
+a fresh extracted program folder. Keep research data in its existing separate
+location; the installer does not overwrite an incomplete environment.
 
 A private complete package may include the verified Microsoft C++ runtime
 supplement required by wxPython and ONNX Runtime. Its original licenses and
@@ -73,12 +87,14 @@ library data and backup/restore destinations inside that folder, including paths
 that resolve there through an alias or junction. Existing saved library locations
 use the same check. Choose a separate location for your research and backups.
 
-To uninstall, close the application and check your selected library, backup and
-export locations first. Earlier builds may have allowed research or backups
-inside the extracted program folder. Copy any such personal files to a separate
-location and verify the copy before deleting that program folder. Never delete
-a folder containing your only research copy. The application does not silently
-move existing data. The installer refuses to replace an existing environment.
+For a standard installation, use **Uninstall Resonance**. For an extracted or
+owner-local installation, close the application and check the selected library,
+backup and export locations before removing its program directory. Owner-local
+setup reports its actual installed directory; it differs from the extracted
+core. Earlier builds may have allowed research or backups inside program
+folders. Copy any such personal files to a separate location and verify the copy
+before deletion. Never remove a folder containing the only copy of your work.
+The application does not silently move existing data.
 
 ## Optional local audio setup
 

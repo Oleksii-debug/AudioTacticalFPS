@@ -30,11 +30,14 @@ runtime, follow its displayed Microsoft link and run the same installer again.
 The [standard installation guide](packaging/windows_installer/README.md)
 describes repair, uninstall and the separate data directory.
 
-For a portable bundle, extract its complete folder, run `Install.cmd`, then
-`ResearchLibrary.exe` or `ResearchLibrary.cmd`. The included runtime and models
-support local operation without a separate Python installation or cloud
-inference. `CheckInstallation.cmd` exercises a temporary synthetic library
-without touching personal research.
+For an extracted bundle, run `Install.cmd` and follow its displayed setup plan.
+The transferable core prepares a separate owner-local installation after explicit
+confirmation; this first preparation can need the two pinned setup downloads.
+After setup, `ResearchLibrary.cmd` in the original folder forwards to the
+installed desktop. The installed directory also contains `ResearchLibrary.exe`.
+The included runtime and models support local operation without a separate
+Python installation or cloud inference. `CheckInstallation.cmd` exercises a
+temporary synthetic library without touching personal research.
 
 From a Python 3.11+ development environment:
 

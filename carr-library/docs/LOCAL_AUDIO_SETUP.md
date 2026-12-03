@@ -1,8 +1,8 @@
 # Local FFmpeg FULL setup
 
 The source-only setup flow reuses this application's existing pinned FULL
-runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+runtime and archive preparer. It preserves the audio engine, its identity
+checks and the current pinned core and semantic dependency locks.
 
 After installing the core application, run **SetupLocalAudio.cmd**. Review the
 archive URL, exact SHA-256, download size and new external output directory.
