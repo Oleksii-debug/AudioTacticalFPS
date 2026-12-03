@@ -175,11 +175,12 @@ def main():
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
         import carr_library.ui.federated_search as federated_module
+        import carr_library.ui.checked_list_accessibility as checked_module
         from carr_library.application import LibraryApp
         from carr_library.ui.desktop_app import DesktopFrame
 
         checkout = Path(__file__).resolve().parents[2]
-        modules = (app_module, desktop_module, federated_module)
+        modules = (app_module, desktop_module, federated_module, checked_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
         if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
@@ -341,10 +342,18 @@ def main():
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: not libraries.IsChecked(0), "Space unchecks source")
                 yield from speech("unchecked", ["not checked"], "unchecked source state")
+                check("NVDA observes an actual unchecked checkbox item",
+                      any(row["focus"]["role"] == "CHECKBOX"
+                          and "CHECKED" not in row["focus"]["states"]
+                          for row in speech_since("unchecked")))
                 mark("checked")
                 press(wx.WXK_SPACE)
                 yield from wait(lambda: libraries.IsChecked(0), "Space checks source")
                 yield from speech("checked", ["checked"], "checked source state")
+                check("NVDA observes the actual checked checkbox state",
+                      any(row["focus"]["role"] == "CHECKBOX"
+                          and "CHECKED" in row["focus"]["states"]
+                          for row in speech_since("checked")))
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == query, "Tab returns to query")
                 type_query("Railway")

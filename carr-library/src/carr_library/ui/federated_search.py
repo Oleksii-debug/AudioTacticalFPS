@@ -585,6 +585,8 @@ class NativeSearchCenter:
         self.window.SetEscapeId(self.close_button.GetId())
         self.controller = SearchCenter(frame, self)
         self._bind()
+        from .checked_list_accessibility import install_checked_list_accessibility
+        install_checked_list_accessibility(self.libraries_control)
         self.clear_results()
         self.set_busy(False)
         self.report('Only the current library is checked initially. Choose libraries and enter a query.'
