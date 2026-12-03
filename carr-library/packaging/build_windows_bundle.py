@@ -904,6 +904,10 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+        for name in ("AUDIO_STUDIO_V3", "COMPLETE_BACKUP", "MANAGED_PLAYBACK_QUEUE",
+                     "LEGACY_PLAYBACK_QUEUE_MIGRATION", "SUPPLIED_TRANSCRIPTION_BACKUP"):
+            shutil.copyfile(regular(HERE.parent / "docs" / (name + ".md")),
+                            staged / (name + ".txt"))
         if spelling is not None:
             (staged / "spelling-component.json").write_bytes(spelling["manifest"])
             spelling_notice = staged / "notices" / "spelling"
