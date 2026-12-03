@@ -376,9 +376,15 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused):
+def _start_here(application_name, source_name, reused, *, local_native=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
+    installation = ("запустіть SetupLocalNative.cmd. Перегляньте й підтвердьте підготовку "
+                    "локальних компонентів. Використовуйте нову папку, шлях до якої "
+                    "покаже програма підготовки, і завершіть установлення в ній. "
+                    "Самого архіву програми недостатньо.\n\n" if local_native else
+                    "запустіть Install.cmd і дочекайтеся успішного завершення встановлення. "
+                    "Самого архіву програми недостатньо.\n\n")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
@@ -386,8 +392,7 @@ def _start_here(application_name, source_name, reused):
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
             "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
+            "Лише після розпакування обох архівів " + installation +
             "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
@@ -491,10 +496,13 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         archives["application"].update(path=app_name, reused=False)
         archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
                                    reused=source_companion is not None)
+        local_native = "SetupLocalNative.cmd" in data["files"]
+        instructions = (INSTRUCTIONS.replace("run Install.cmd", "run SetupLocalNative.cmd and complete installation in its new local folder")
+                        if local_native else INSTRUCTIONS)
         report = {"schema": 1, "kind": "private-local-delivery", "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
-                  "archive_prefix": PREFIX, "archives": archives, "instructions": INSTRUCTIONS,
+                  "archive_prefix": PREFIX, "archives": archives, "instructions": instructions,
                   "boundaries": {"manifest_unchanged": True, "both_archives_required": True,
                                  "inventory": "Only sealed files plus the exact bundle manifest",
                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
@@ -502,7 +510,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None).encode("utf-8")
+                                       source_companion is not None, local_native=local_native).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
