@@ -1115,6 +1115,17 @@ class VoiceRegistry:
                             or not voice.id.split(':', 1)[1].strip()
                             or voice.id in seen):
                         raise ValueError('The local engine returned an invalid voice identity.')
+                    # Voice is frozen, but its annotations do not validate adapter data.
+                    # Reject malformed or mutable fields before any UI/CLI sees the snapshot.
+                    if (not isinstance(voice.name, str) or not voice.name.strip()
+                            or type(voice.available) is not bool
+                            or not isinstance(voice.languages, tuple)
+                            or (voice.available and not voice.languages)
+                            or any(not isinstance(code, str) or not code.strip() for code in voice.languages)
+                            or not isinstance(voice.controls, tuple)
+                            or any(not isinstance(control, str) or not control.strip() for control in voice.controls)
+                            or not all(isinstance(value, str) for value in (voice.reason, voice.license, voice.revision))):
+                        raise ValueError('The local engine returned invalid voice metadata.')
                     seen.add(voice.id)
                     staged.append(voice)
                 _cancelled(cancelled)
@@ -1135,8 +1146,15 @@ class VoiceRegistry:
 
     def capabilities(self):
         voices = self.voices()
-        return tuple([{'engine': identity, 'available': any(v.engine == identity for v in voices),
-                       'voices': sum(v.engine == identity for v in voices)} for identity in self.engines] + self.notices)
+        rows = []
+        for identity in self.engines:
+            listed = [voice for voice in voices if voice.engine == identity]
+            usable = sum(voice.available for voice in listed)
+            row = {'engine': identity, 'available': bool(usable), 'voices': usable}
+            if listed and not usable:
+                row['reason'] = 'No usable installed voices were enumerated.'
+            rows.append(row)
+        return tuple(rows + self.notices)
 
     def _engine(self, voice):
         if not isinstance(voice, str) or ':' not in voice:
