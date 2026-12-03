@@ -95,6 +95,67 @@ class WindowsBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 
+    def test_translation_setup_is_a_complete_sealed_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            "SetupLocalTranslation.cmd": ROOT / "packaging/SetupLocalTranslation.cmd",
+            "LOCAL_TRANSLATION_SETUP.txt": ROOT / "docs/LOCAL_TRANSLATION_SETUP.txt",
+            "tools/translation-setup/madlad_companion_delivery.py": ROOT / "packaging/madlad_companion_delivery.py",
+            "tools/translation-setup/madlad_companion.py": ROOT / "scripts/madlad_companion.py",
+            "tools/translation-setup/windows_companion_process.py": ROOT / "scripts/windows_companion_process.py",
+        }
+        builder_sources = [
+            "packaging/build_madlad_companion.py", "packaging/build_supplied_asr_companion.py",
+            "packaging/build_windows_bundle.py", "packaging/prepare_native_runtime.py",
+            "packaging/windows-python.json", "packaging/madlad-owner-inputs.json",
+            "packaging/windows-madlad-cp311.lock", "scripts/prepare_supplied_asr.py",
+            "scripts/madlad_companion.py", "scripts/windows_companion_process.py",
+            "scripts/res09_madlad_diagnostic.py",
+            "packaging/native-runtime/source-lock.json", "packaging/native-runtime/pe-compatibility.json",
+            "packaging/native-runtime/README.txt", "src/carr_library/file_publication.py",
+        ]
+        admitted = json.loads((ROOT / "packaging/madlad-owner-inputs.json").read_bytes())
+        builder_sources += ["src/carr_library/" + name for name in admitted["support_blobs"]]
+        builder_sources += ["packaging/runtime-notices/" + path.name
+                            for path in (ROOT / "packaging/runtime-notices").iterdir()]
+        expected.update({"tools/translation-setup/builder/" + name: ROOT / name
+                         for name in builder_sources})
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/translation-setup/")},
+                         {name for name in expected if name.startswith("tools/translation-setup/")})
+        self.assertNotIn("model/model.bin", manifest)
+        helper = self.output / "tools/translation-setup/madlad_companion_delivery.py"
+        helper.write_bytes(helper.read_bytes() + b"\\n# altered after admission\\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_local_planner_setup_source_is_complete_sealed_and_has_no_model_payload(self):
+        from carr_library import local_planner_runtime
+        self.assertEqual(builder.PLANNER_SETUP_FILES, local_planner_runtime.SETUP_FILES)
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        prefix = local_planner_runtime.DIRECTORY + "/"
+        self.assertEqual({name[len(prefix):] for name in manifest if name.startswith(prefix)},
+                         set(local_planner_runtime.SETUP_FILES))
+        for name in local_planner_runtime.SETUP_FILES:
+            raw = (self.output / prefix / name).read_bytes()
+            original = ROOT / name.removeprefix("retained-product/")
+            self.assertEqual(raw, original.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[prefix + name], name)
+            self.assertNotIn(Path(name).suffix.lower(), (".exe", ".dll", ".whl", ".gguf"))
+        self.assertEqual((self.output / "LOCAL_PLANNER_SETUP.txt").read_bytes(),
+                         (ROOT / "docs/LOCAL_PLANNER_SETUP.txt").read_bytes())
+        helper = self.output / prefix / "scripts/qwen_companion.py"
+        helper.write_bytes(helper.read_bytes() + b"\n# changed after sealing\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()

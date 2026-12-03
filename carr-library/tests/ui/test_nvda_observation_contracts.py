@@ -6,7 +6,8 @@ from unittest.mock import Mock, call
 import pytest
 
 from tests.ui.native_nvda_research_smoke import (
-    QUOTE, edit_text_observed, list_item_observed, native_caret_line,
+    QUOTE, RAW_SOURCE, edit_text_observed, list_item_observed, native_caret_line,
+    short_quotation_fixture_hit,
     native_edit_line_actions, press_nvda_current_line,
 )
 
@@ -307,3 +308,26 @@ def test_native_caret_line_uses_the_phoenix_success_column_line_tuple():
     assert native_caret_line(control) == 1
     control.coordinates_valid = False
     assert native_caret_line(control) == -1
+
+
+def test_native_quote_fixture_matches_actual_short_presentation_and_verified_copy(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.search.federated import FederatedSearch
+    library = LibraryApp(tmp_path / "library")
+    workspace = library.create_workspace("NVDA synthetic library")
+    imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
+                                authors=("NVDA synthetic author",), language="en")
+    original = library.assets.resolve(imported["asset"])
+    before = original.read_bytes()
+    literal, = library.search(workspace, "Railway")
+    assert literal.quote == "Railway" and literal.quote != QUOTE
+    retained = short_quotation_fixture_hit(library, workspace)
+    assert retained.quote == QUOTE
+    service = FederatedSearch(library)
+    page = service.search_page((workspace,), "Railway", mode="phrase",
+                               result_mode="short", limit_per_library=10)
+    selected, = page.session.hits
+    assert selected.result.quote == retained.quote == QUOTE
+    assert service.copy(selected, "quote") == QUOTE
+    assert library.copy(workspace, retained.ref, retained.revision, "quote") == QUOTE
+    assert original.read_bytes() == before

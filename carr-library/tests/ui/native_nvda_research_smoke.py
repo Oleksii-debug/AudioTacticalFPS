@@ -38,6 +38,14 @@ RAW_SOURCE = QUOTE + " Український оригінал залишаєт�
 DRAFT = "Unsaved NVDA research note remains separate."
 
 
+def short_quotation_fixture_hit(library, workspace):
+    """Retain the same explicit presentation selected by the native Search Center."""
+    hit, = library.search(workspace, "Railway", mode="phrase", result_mode="short")
+    if hit.quote != QUOTE:
+        raise AssertionError("The native short-quotation fixture differs from its exact source sentence.")
+    return hit
+
+
 def read_events(path):
     if not path.is_file():
         return []
@@ -452,7 +460,7 @@ def main():
             topic = library.create_topic(workspace, "NVDA synthetic topic")
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
-            hit, = library.search(workspace, "Railway")
+            hit = short_quotation_fixture_hit(library, workspace)
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -862,8 +870,16 @@ def main():
                     raise RuntimeError("Native clipboard could not be opened for verification.")
                 try:
                     clipboard = wx.TextDataObject()
+                    copied = wx.TheClipboard.GetData(clipboard)
+                    actual = clipboard.GetText() if copied else ""
+                    report["clipboard_verification"] = {
+                        "available": bool(copied), "expected_length": len(hit.quote),
+                        "actual_length": len(actual),
+                        "expected_sha256": sha256(hit.quote.encode("utf-8")).hexdigest(),
+                        "actual_sha256": sha256(actual.encode("utf-8")).hexdigest(),
+                    }
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
+                          copied and actual == hit.quote == QUOTE)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")

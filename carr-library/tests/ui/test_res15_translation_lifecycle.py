@@ -47,7 +47,9 @@ def ui(tmp_path):
     controller = NS(reviewed='old approval')
     controls = {n: Mock() for n in ('source', 'target', 'provider', 'job_title', 'glossary', 'selected', 'result_view', 'budget', 'rate')}
     env = dict(frame=frame, scoped_library=library, service=service, cancel=cancel, controller=controller,
-               dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser)),
+               dialog=object(), wx=NS(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
+                                     CallAfter=lambda function, *args: function(*args)),
+               close_guard=NS(closing=False, settled=Mock()),
                profiles=[NS(fingerprint='p')], controls=Mock(), report=Mock(),
                t=lambda s, **kw: 'UK:' + s.format(**kw), Path=Path, Decimal=Decimal, json=json, **controls)
     exec(handlers(), env)
@@ -155,3 +157,76 @@ def test_saved_job_success_preserves_text_and_invalidates_approval(ui):
     ui.chooser.Destroy.assert_called_once()
     assert ui.chooser.GetSelection.call_count == 1
     assert ui.wx.SingleChoiceDialog.call_args.args[2] == 'UK:Translation jobs'
+
+
+def test_completed_future_with_dropped_frame_result_releases_busy_before_later_close(ui):
+    from concurrent.futures import Future
+    queued, future = [], Future()
+    ui.wx.CallAfter = lambda callback, *args: queued.append((callback, args))
+    def submit(*args, **kwargs):
+        ui.frame.working = True
+        # The frame's result observer may legitimately refuse a changed library.
+        # The real Future still completes and must settle this modal independently.
+        future.add_done_callback(lambda done: None)
+        return future
+    ui.frame.run_job.side_effect = submit
+    complete = Mock()
+    assert ui.begin('Translate', Mock(), complete)
+    future.set_result('not admitted to this changed view')
+    assert ui.state()[0] is True and not ui.close_guard.closing
+    callback, args = queued.pop(0)
+    callback(*args)
+    assert ui.state()[0] is False and not ui.close_guard.closing
+    complete.assert_not_called()
+    ui.close_guard.settled.assert_called_once()
+
+
+def test_future_cancelled_before_worker_entry_still_settles_close(ui):
+    from concurrent.futures import Future
+    queued, future = [], Future()
+    ui.wx.CallAfter = lambda callback, *args: queued.append((callback, args))
+    def submit(*args, **kwargs):
+        ui.frame.working = True
+        return future
+    ui.frame.run_job.side_effect = submit
+    operation, complete = Mock(), Mock()
+    assert ui.begin('Translate', operation, complete)
+    ui.close_guard.closing = True
+    assert future.cancel()
+    assert ui.state()[0] is True
+    callback, args = queued.pop(0)
+    callback(*args)
+    assert ui.state()[0] is False
+    operation.assert_not_called()
+    complete.assert_not_called()
+    ui.close_guard.settled.assert_called_once()
+
+
+@pytest.mark.parametrize('terminal', ['done', 'failed'])
+def test_real_future_fallback_preserves_normal_result_order_and_next_job(ui, terminal):
+    from concurrent.futures import Future
+    queued, first = [], Future()
+    ui.wx.CallAfter = lambda callback, *args: queued.append((callback, args))
+    def submit(*args, **kwargs):
+        ui.frame.working = True
+        first.add_done_callback(lambda finished: ui.wx.CallAfter(kwargs[terminal], 'original outcome'))
+        return first
+    ui.frame.run_job.side_effect = submit
+    complete, error = Mock(), Mock()
+    assert ui.begin('Translate', Mock(), complete, error)
+    first.set_result('finished')
+    assert len(queued) == 2
+    callback, args = queued.pop(0)
+    callback(*args)
+    (complete if terminal == 'done' else error).assert_called_once_with('original outcome')
+    assert ui.state()[0] is False
+    ui.frame.working = False
+    second = Future()
+    def next_job(*args, **kwargs):
+        ui.frame.working = True
+        return second
+    ui.frame.run_job.side_effect = next_job
+    assert ui.begin('Next', Mock(), Mock())
+    callback, args = queued.pop(0)
+    callback(*args)  # the first Future's fallback cannot clear a later job
+    assert ui.state()[0] is True

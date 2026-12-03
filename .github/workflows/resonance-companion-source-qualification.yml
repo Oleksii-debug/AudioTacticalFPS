@@ -1,0 +1,164 @@
+name: Resonance integrated companion source qualification
+
+on:
+  push:
+    branches: ['resonance/local-companion-source-0eb9-20261203']
+    paths: ['carr-library/**', '.github/workflows/resonance-companion-source-qualification.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-companion-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-and-installed-wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Bind source identity and parse every changed Python input before testing
+        run: |
+          set -euo pipefail
+          mkdir -p ci-results/companion
+          python -B - <<'PY'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          repo = pathlib.Path.cwd().parent
+          def git(*args):
+              return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+          head = git("rev-parse", "HEAD")
+          if head != os.environ["GITHUB_SHA"]:
+              raise SystemExit("The checked out commit differs from this run.")
+          paths = git("diff", "--name-only", "--diff-filter=ACMR",
+                      "0eb9fa05721885e83b79dd007ed70ddc49909e71", head).splitlines()
+          changed = []
+          for name in paths:
+              path = repo / name
+              if not path.is_file() or not path.resolve().is_relative_to(repo.resolve()):
+                  raise SystemExit("Changed source must be a regular in-tree file.")
+              raw = path.read_bytes()
+              if name.endswith(".py"):
+                  ast.parse(raw, filename=name)
+              changed.append({"path": name, "bytes": len(raw),
+                              "sha256": hashlib.sha256(raw).hexdigest()})
+          if not changed or len(changed) > 128:
+              raise SystemExit("Unexpected companion integration source scope.")
+          record = {"source_commit": head, "product_tree": git("rev-parse", "HEAD:carr-library"),
+                    "base_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+                    "python": sys.version, "changed_files": changed,
+                    "scope": "source contracts and Linux installed first-party wheel; no Windows model claim"}
+          pathlib.Path("ci-results/companion/source.json").write_text(
+              json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({"source_commit": head, "changed_files": len(changed),
+                            "changed_python_syntax": "PASS"}))
+          PY
+      - name: Install source-test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['test'],*p['project']['optional-dependencies']['trusted-client']])"
+          python -m pip check
+          python -m pip freeze --all > ci-results/companion/dependencies.txt
+      - name: Prepare the real decoder required by checkpoint continuation contracts
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | tee ci-results/companion/ffmpeg-version.txt
+          ffprobe -hide_banner -version | tee ci-results/companion/ffprobe-version.txt
+      - name: Require every selected source contract with no skip or expected-failure acceptance
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/test_local_companion_settings.py \
+            tests/test_local_companion_host.py \
+            tests/test_local_companion_install.py \
+            tests/test_local_translation_runtime.py \
+            tests/test_local_translation_setup.py \
+            tests/test_local_planner_runtime.py \
+            tests/ui/test_local_translation_controls.py \
+            tests/ui/test_res15_translation_lifecycle.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_locale.py \
+            tests/ui/test_translation_structure.py \
+            tests/ui/test_local_planner.py \
+            tests/ui/test_api_connections.py \
+            tests/packaging/test_madlad_companion.py \
+            tests/packaging/test_qwen_companion.py \
+            tests/packaging/test_windows_bundle.py \
+            tests/packaging/test_res14_staged_wheel_runtime.py \
+            tests/packaging/test_source_wheel.py \
+            tests/ui/test_shared_progress.py \
+            tests/ui/test_operation_progress.py \
+            tests/ui/test_progress_labels.py \
+            tests/ui/test_nvda_observation_contracts.py \
+            tests/audio/test_dordiai_discovery.py \
+            tests/audio/test_dordiai_output_identity.py \
+            tests/audio/test_res05_neural_checkpoint_revision.py \
+            tests/test_transcription_service.py \
+            tests/test_transcription_terminal_diagnostics.py \
+            tests/packaging/test_supplied_asr_companion.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_local_llm.py \
+            tests/assistant/test_res06_local_envelope_budget.py \
+            | tee ci-results/companion/required-source.txt
+      - name: Require the existing explicitly admitted local provider transports
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 --allow-loopback \
+            tests/loopback/test_local_planning.py \
+            tests/loopback/test_translation_local_adapter.py \
+            | tee ci-results/companion/required-loopback.txt
+      - name: Build and install this exact first-party wheel in an isolated environment
+        run: |
+          set -euo pipefail
+          wheels="$RUNNER_TEMP/resonance-companion-source-wheel"
+          host="$RUNNER_TEMP/resonance-companion-source-host"
+          test ! -e "$wheels"
+          test ! -e "$host"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheels" .
+          python -m venv --system-site-packages "$host"
+          "$host/bin/python" -I -B -m pip install --no-index --no-deps "$wheels"/*.whl
+          "$host/bin/python" -I -B -c "import carr_library,pathlib,sys; path=pathlib.Path(carr_library.__file__).resolve(); prefix=pathlib.Path(sys.prefix).resolve(); assert path.is_relative_to(prefix); print(path)" | tee ci-results/companion/installed-package-origin.txt
+          sha256sum "$wheels"/*.whl > ci-results/companion/installed-wheel-sha256.txt
+      - name: Require actual installed wheel imports, offline setup tools and owned audio children
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/resonance-companion-source-host/bin/python" -I -B scripts/ci_check.py --jobs 2 --installed \
+            tests/audio/test_dordiai_discovery.py \
+            tests/audio/test_dordiai_output_identity.py \
+            tests/test_local_companion_install.py \
+            | tee ci-results/companion/required-installed.txt
+          git diff --exit-code
+      - name: Retain bounded first-party qualification text
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-companion-source-${{ github.sha }}
+          path: carr-library/ci-results/companion/
+          if-no-files-found: error
+          retention-days: 14

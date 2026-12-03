@@ -1,0 +1,419 @@
+"""Owner admission and real owned-process contracts, without Qwen weights.
+
+These fixtures exercise preparation and supervision only. They do not fake a
+Windows native listener, load a model or qualify inference semantics.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+import hashlib
+import importlib.util
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+from types import SimpleNamespace
+from zipfile import ZipFile, ZipInfo
+
+import pytest
+
+PROJECT = Path(__file__).resolve().parents[2]
+def module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    value = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(value)
+    return value
+
+owner = module("tested_qwen_owner", PROJECT / "scripts/qwen_companion.py")
+builder = module("tested_qwen_builder", PROJECT / "packaging/build_qwen_companion.py")
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def test_original_release_and_model_pins_remain_exact():
+    raw, lock = builder._read_lock()
+    assert sha(raw) == owner.INPUT_LOCK_SHA256
+    assert lock["runtime"]["sha256"] == "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d"
+    assert lock["runtime"]["bytes"] == 14374025
+    assert len(lock["runtime"]["files"]) == 36
+    assert lock["runtime"]["files"]["llama-server.exe"] == {
+        "bytes": 5690880, "sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"}
+    assert lock["model"]["revision"] == "293ca9a10157b0e5fc5cb32af8b636a88bede891"
+    assert [pin["bytes"] for pin in lock["model"]["files"].values()] == [3993201344, 689872288]
+    assert lock["native_extra"] == {
+        "path": "Library/bin/msvcp140_codecvt_ids.dll",
+        "destination": "msvcp140_codecvt_ids.dll", "bytes": 31080,
+        "sha256": "695dbb4921cc1536429d238488cbee73581357a2fa05bb5c87b0f6ae48efcaca"}
+    assert lock["process_helper_blob"] == owner._blob(
+        (PROJECT / "scripts/windows_companion_process.py").read_bytes())
+    assert lock["distribution"] == "owner-local-only"
+
+
+def test_pinned_input_record_cannot_be_rehashed_into_new_authority(tmp_path):
+    record = tmp_path / "provenance/qwen-owner-inputs.json"
+    record.parent.mkdir()
+    value = json.loads(builder.INPUT_LOCK.read_text())
+    value["runtime"]["revision"] = "changed"
+    record.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="input record changed"):
+        owner.input_lock(tmp_path)
+
+
+def test_server_arguments_retain_the_existing_qualified_cpu_configuration(tmp_path):
+    argv = owner.server_command(tmp_path, 18089)
+    assert argv == [
+        str(tmp_path / "server/llama-server.exe"), "--host", "127.0.0.1", "--port", "18089",
+        "--model", str(tmp_path / "model" / owner.MODEL_FIRST), "--alias", owner.MODEL_ID,
+        "--ctx-size", "4096", "--threads", "2", "--n-gpu-layers", "0",
+        "--temp", "0", "--seed", "42", "--n-predict", "512",
+    ]
+
+
+def test_ambient_llama_options_and_credentials_do_not_override_owned_startup(monkeypatch, tmp_path):
+    monkeypatch.setenv("SystemRoot", str(tmp_path / "Windows"))
+    monkeypatch.setenv("LLAMA_ARG_MODEL_URL", "https://invalid.example/model")
+    monkeypatch.setenv("GGML_BACKEND_PATH", "/unreviewed")
+    monkeypatch.setenv("LLAMA_API_KEY", "synthetic-unused-test-value")
+    monkeypatch.setenv("HTTP_PROXY", "http://invalid.example")
+    monkeypatch.setenv("PATH", "/ambient")
+    result = owner.server_environment(tmp_path)
+    assert not any(k.upper().startswith(("LLAMA_", "GGML_", "GGUF_")) for k in result)
+    assert not any(k.upper() in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY") for k in result)
+    assert result["PATH"] == os.pathsep.join((str(tmp_path / "server"), str(tmp_path / "Windows/System32")))
+    assert result["HF_HUB_OFFLINE"] == result["HF_HUB_DISABLE_TELEMETRY"] == "1"
+
+
+def _catalog():
+    return {"object": "list", "data": [{
+        "id": owner.MODEL_ID, "object": "model", "owned_by": "llamacpp",
+        "meta": {"n_vocab": 1, "n_ctx_train": 2, "n_embd": 3, "n_params": 4, "size": 5},
+    }]}
+
+
+def test_loading503_is_not_model_readiness(monkeypatch):
+    calls = []
+    def get(port, route, **options):
+        calls.append((port, route))
+        return 503, {"error": {"code": 503, "message": "Loading model", "type": "unavailable_error"}}
+    monkeypatch.setattr(owner, "_get_json", get)
+    assert owner.readiness(18089) is None
+    assert calls == [(18089, "/health")]
+
+
+def test_loaded_model_requires_health_and_exact_alias(monkeypatch):
+    values = iter([(200, {"status": "ok"}), (200, _catalog())])
+    routes = []
+    def get(port, route, **options):
+        routes.append((port, route))
+        return next(values)
+    monkeypatch.setattr(owner, "_get_json", get)
+    assert owner.readiness(18089)["id"] == owner.MODEL_ID
+    assert routes == [(18089, "/health"), (18089, "/v1/models")]
+
+
+@pytest.mark.parametrize("change", [
+    "wrong-model", "null-meta", "zero-meta", "boolean-meta", "wrong-owner",
+    "two-models", "no-model", "wrong-object", "status503", "not-object",
+])
+def test_catalog_disagreement_never_declares_ready(monkeypatch, change):
+    catalog = _catalog()
+    status = 200
+    if change == "wrong-model": catalog["data"][0]["id"] = "other"
+    elif change == "null-meta": catalog["data"][0]["meta"] = None
+    elif change == "zero-meta": catalog["data"][0]["meta"]["size"] = 0
+    elif change == "boolean-meta": catalog["data"][0]["meta"]["size"] = True
+    elif change == "wrong-owner": catalog["data"][0]["owned_by"] = "other"
+    elif change == "two-models": catalog["data"] *= 2
+    elif change == "no-model": catalog["data"] = []
+    elif change == "wrong-object": catalog["object"] = "other"
+    elif change == "status503": status = 503
+    elif change == "not-object": catalog = []
+    values = iter([(200, {"status": "ok"}), (status, catalog)])
+    monkeypatch.setattr(owner, "_get_json", lambda *a, **k: next(values))
+    with pytest.raises(ValueError, match="model"):
+        owner.readiness(18089)
+
+
+@pytest.mark.parametrize("status,value", [
+    (200, {"status": "loading"}), (503, {"status": "ok"}),
+    (500, {"status": "ok"}), (200, []), (200, {"status": "ok", "other": True}),
+])
+def test_unrecognized_health_is_not_loading_or_success(monkeypatch, status, value):
+    monkeypatch.setattr(owner, "_get_json", lambda *a, **k: (status, value))
+    with pytest.raises(ValueError, match="health contract"):
+        owner.readiness(18089)
+
+
+def test_http_observation_is_numeric_loopback_and_bounded(monkeypatch):
+    observed = []
+    class Reply:
+        status = 200
+        def read(self, count):
+            observed.append(("read", count))
+            return b'{"status":"ok"}'
+    class Connection:
+        def __init__(self, host, port, *, timeout):
+            observed.append((host, port, timeout))
+        def request(self, method, route): observed.append((method, route))
+        def getresponse(self): return Reply()
+        def close(self): observed.append("closed")
+    monkeypatch.setattr(owner.http.client, "HTTPConnection", Connection)
+    assert owner._get_json(18089, "/health") == (200, {"status": "ok"})
+    assert observed == [("127.0.0.1", 18089, .5), ("GET", "/health"), ("read", 65537), "closed"]
+
+
+def test_diagnostics_reach_eof_after_retention_cap(monkeypatch, tmp_path):
+    monkeypatch.setattr(owner, "MAX_LOG", 9)
+    class Pipe(BytesIO):
+        consumed = None
+        def close(self):
+            self.consumed = self.tell()
+            super().close()
+    pipe = Pipe(b"x" * 24000)
+    session = owner.CompanionSession(tmp_path / "package", tmp_path / "session")
+    target = tmp_path / "output.log"
+    session._drain(pipe, target)
+    assert target.read_bytes() == b"x" * 9
+    assert pipe.consumed == 24000 and pipe.closed
+    assert session.read_errors == []
+
+
+@pytest.fixture
+def tiny_companion(tmp_path, monkeypatch):
+    """Small file-admission fixture; no executable or model is represented as real."""
+    from carr_library import native_runtime
+    root = tmp_path / "companion"
+    root.mkdir()
+    source = b"synthetic retained support"
+    data = {
+        "runtime/python.exe": b"synthetic host",
+        "runtime/Lib/os.py": b"synthetic stdlib",
+        "qwen_companion.py": b"synthetic owner",
+        "windows_companion_process.py": b"synthetic native primitive",
+        "StartPlanner.cmd": b"synthetic launcher",
+        "notices/llama.cpp-LICENSE.txt": b"synthetic license",
+        "model/first.gguf": b"synthetic first model shard",
+        "model/second.gguf": b"synthetic second model shard",
+        "server/llama-server.exe": b"synthetic server",
+        "server/vcruntime.dll": b"synthetic host dependency",
+        "server/msvcp.dll": b"synthetic C++ dependency",
+        "server/codecvt.dll": b"synthetic Qwen dependency",
+        "support/carr_library/example.py": source,
+    }
+    for name, raw in data.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+    lock = {
+        "model": {"files": {name[6:]: {"sha256": sha(raw), "bytes": len(raw)}
+                            for name, raw in data.items() if name.startswith("model/")}},
+        "runtime": {"files": {"llama-server.exe": {"sha256": sha(data["server/llama-server.exe"])}}},
+        "native_extra": {"destination": "codecvt.dll", "sha256": sha(data["server/codecvt.dll"])},
+        "native_source_lock_sha256": "a" * 64,
+    }
+    manifest = {
+        "schema": "resonance-qwen-companion/1", "product_sha": owner.PRODUCT_SHA,
+        "runtime_revision": "b6000", "model_repository": owner.MODEL_REPOSITORY,
+        "model_revision": owner.MODEL_REVISION, "files": {name: sha(raw) for name, raw in data.items()},
+        "license_accepted": True, "trusted_runtime": True, "distribution": "owner-local-only",
+    }
+    def seal():
+        (root / owner.MANIFEST).write_text(json.dumps(manifest))
+    seal()
+    monkeypatch.setattr(owner, "input_lock", lambda selected: deepcopy(lock))
+    monkeypatch.setattr(owner, "SUPPORT_BLOBS", {"example.py": owner._blob(source)})
+    monkeypatch.setattr(owner, "PROCESS_HELPER_BLOB", owner._blob(data["windows_companion_process.py"]))
+    monkeypatch.setattr(owner, "LLAMA_LICENSE_SHA256", sha(data["notices/llama.cpp-LICENSE.txt"]))
+    monkeypatch.setattr(native_runtime, "HOST_DLLS", {"vcruntime.dll": sha(data["server/vcruntime.dll"])})
+    monkeypatch.setattr(native_runtime, "DLLS", {"msvcp.dll": (len(data["server/msvcp.dll"]), sha(data["server/msvcp.dll"]))})
+    monkeypatch.setattr(native_runtime, "verify_native_runtime", lambda selected: {"source_lock_sha256": "a" * 64})
+    return root, manifest, seal
+
+
+def test_complete_companion_admission_binds_manifest_bytes(tiny_companion):
+    root, manifest, _ = tiny_companion
+    result = owner.verify(root)
+    assert result["files"] == len(manifest["files"])
+    assert result["manifest_sha256"] == sha((root / owner.MANIFEST).read_bytes())
+    with pytest.raises(ValueError, match="manifest changed"):
+        owner.verify(root, expected_sha256="0" * 64)
+
+
+@pytest.mark.parametrize("name,reseal", [
+    ("model/first.gguf", False), ("model/first.gguf", True),
+    ("server/llama-server.exe", True), ("server/codecvt.dll", True),
+    ("support/carr_library/example.py", True), ("windows_companion_process.py", True),
+    ("notices/llama.cpp-LICENSE.txt", True),
+])
+def test_changed_payload_cannot_be_admitted_by_regenerating_manifest(tiny_companion, name, reseal):
+    root, manifest, seal = tiny_companion
+    path = root / name
+    path.write_bytes(path.read_bytes() + b" changed")
+    if reseal:
+        manifest["files"][name] = sha(path.read_bytes())
+        seal()
+    with pytest.raises(ValueError):
+        owner.verify(root)
+
+
+@pytest.mark.parametrize("change", ["unlisted", "missing", "extra-server", "extra-model", "hardlink", "consent"])
+def test_inverse_inventory_and_explicit_owner_admission(tiny_companion, change):
+    root, manifest, seal = tiny_companion
+    if change == "unlisted":
+        (root / "extra.txt").write_bytes(b"unlisted")
+    elif change == "missing":
+        (root / "StartPlanner.cmd").unlink()
+    elif change in ("extra-server", "extra-model"):
+        name = ("server/" if change == "extra-server" else "model/") + "other.bin"
+        (root / name).write_bytes(b"other")
+        manifest["files"][name] = sha(b"other")
+        seal()
+    elif change == "hardlink":
+        os.link(root / "StartPlanner.cmd", root.parent / "outside-link")
+    elif change == "consent":
+        manifest["license_accepted"] = 1
+        seal()
+    with pytest.raises(ValueError):
+        owner.verify(root)
+
+
+def _archive(tmp_path, entries):
+    path = tmp_path / "runtime.zip"
+    with ZipFile(path, "w") as archive:
+        for name, data in entries:
+            archive.writestr(name, data)
+    contents = path.read_bytes()
+    pins = {name.filename if isinstance(name, ZipInfo) else name: {"bytes": len(raw), "sha256": sha(raw)}
+            for name, raw in entries}
+    return path, {"runtime": {"bytes": len(contents), "sha256": sha(contents), "files": pins}}
+
+
+def test_server_extraction_preserves_original_member_bytes(tmp_path):
+    archive, lock = _archive(tmp_path, [("llama-server.exe", b"synthetic PE"), ("LICENSE", b"notice")])
+    target = tmp_path / "output"
+    assert builder._stage_server(archive, target, lock)["files"] == 2
+    assert (target / "llama-server.exe").read_bytes() == b"synthetic PE"
+    assert (target / "LICENSE").read_bytes() == b"notice"
+
+
+@pytest.mark.parametrize("change", ["hash", "size", "traversal", "subdirectory", "symlink", "case-alias", "duplicate"])
+def test_native_archive_is_not_trusted_without_original_identity_and_paths(tmp_path, change):
+    entries = [("llama-server.exe", b"synthetic PE")]
+    if change == "traversal": entries = [("../escape.exe", b"synthetic PE")]
+    elif change == "subdirectory": entries = [("other/llama-server.exe", b"synthetic PE")]
+    elif change == "case-alias": entries.append(("LLAMA-SERVER.EXE", b"other"))
+    elif change == "duplicate": entries.append(("llama-server.exe", b"other"))
+    elif change == "symlink":
+        item = ZipInfo("llama-server.exe")
+        item.create_system = 3
+        item.external_attr = (stat.S_IFLNK | 0o777) << 16
+        entries = [(item, b"other")]
+    archive, lock = _archive(tmp_path, entries)
+    if change == "hash": lock["runtime"]["sha256"] = "0" * 64
+    if change == "size": lock["runtime"]["bytes"] -= 1
+    with pytest.raises(ValueError):
+        builder._stage_server(archive, tmp_path / "output", lock)
+    assert not (tmp_path.parent / "escape.exe").exists()
+
+
+def test_native_helper_wrong_hash_is_refused_before_loading(monkeypatch, tmp_path):
+    (tmp_path / "windows_companion_process.py").write_text("raise AssertionError('must not run')")
+    monkeypatch.setattr(owner, "__file__", str(tmp_path / "qwen_companion.py"))
+    with pytest.raises(ValueError, match="ownership helper changed"):
+        owner._ownership()
+
+
+@pytest.mark.parametrize("mode", ["cancel-after-start", "foreign-owner", "child-exit"])
+def test_actual_owned_child_stops_without_touching_unrelated_process(tmp_path, monkeypatch, mode):
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    peer = start_owned_process([sys.executable, "-I", "-B", "-c", "import time; time.sleep(30)"])
+    session = owner.CompanionSession(tmp_path / "package", tmp_path / "session")
+    session.root.mkdir()
+    monkeypatch.setattr(owner, "_host", lambda root: None)
+    monkeypatch.setattr(owner, "refuse_occupied_port", lambda port: None)
+    monkeypatch.setattr(owner, "verify", lambda *a, **k: {"manifest_sha256": "a" * 64})
+    monkeypatch.setattr(owner, "server_environment", lambda root: dict(os.environ))
+    code = "print('owned diagnostic', flush=True)" if mode == "child-exit" else "import time; print('owned diagnostic', flush=True); time.sleep(30)"
+    monkeypatch.setattr(owner, "server_command", lambda root, port: [sys.executable, "-I", "-B", "-c", code])
+    monkeypatch.setattr(owner, "listener_owners", lambda port: (
+        {("127.0.0.1", peer.pid)} if mode == "foreign-owner" else set()))
+    try:
+        expected = InterruptedError if mode == "cancel-after-start" else RuntimeError
+        with pytest.raises(expected):
+            session.start(cancelled=lambda: mode == "cancel-after-start" and session.child is not None)
+        assert peer.poll() is None
+        stopped = json.loads((session.state / "stopped.json").read_text())
+        assert stopped["status"] == "STOPPED" and stopped["family_quiescent"] is True
+        assert stopped["pid"] != peer.pid
+        assert session.child is None and all(not reader.is_alive() for reader in session.readers)
+        assert not (session.state / "ready.json").exists()
+        assert session.stop() == stopped
+    finally:
+        session.stop()
+        stop_owned_process(peer)
+
+
+def test_foreign_port_refusal_precedes_package_or_process_use(tmp_path, monkeypatch):
+    session = owner.CompanionSession(tmp_path / "package", tmp_path / "session")
+    monkeypatch.setattr(owner, "_host", lambda root: None)
+    monkeypatch.setattr(owner, "refuse_occupied_port", lambda port: (_ for _ in ()).throw(OSError("occupied")))
+    monkeypatch.setattr(owner, "verify", lambda *a, **k: pytest.fail("must not use the package"))
+    with pytest.raises(OSError, match="occupied"):
+        session.start()
+    assert session.child is None and not session.state.exists()
+
+
+def test_preparation_never_bypasses_explicit_license_admission(tmp_path):
+    with pytest.raises(ValueError, match="explicitly accept"):
+        builder.build(product_root=PROJECT, python_archive=tmp_path / "missing",
+                      server_archive=tmp_path / "missing", native_package=tmp_path / "missing",
+                      model=tmp_path / "missing", output=tmp_path / "output")
+
+
+@pytest.mark.parametrize("boundary", ["verify", "health", "cancel-after-health"])
+def test_final_revalidation_preserves_deadline_and_cancellation(tmp_path, monkeypatch, boundary):
+    """The owner must not publish READY after expensive admission used its budget."""
+    import time as real_time
+    session = owner.CompanionSession(tmp_path / "package", tmp_path / "session")
+    session.root.mkdir()
+    clock = [0.]
+    cancel = [False]
+    observations = {"verify": 0, "health": 0}
+    monkeypatch.setattr(owner, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=real_time.sleep))
+    monkeypatch.setattr(owner, "_host", lambda root: None)
+    monkeypatch.setattr(owner, "refuse_occupied_port", lambda port: None)
+    def verify(*args, **options):
+        observations["verify"] += 1
+        if observations["verify"] == 2 and boundary == "verify":
+            clock[0] = owner.STARTUP_SECONDS
+        return {"manifest_sha256": "a" * 64}
+    monkeypatch.setattr(owner, "verify", verify)
+    monkeypatch.setattr(owner, "server_environment", lambda root: dict(os.environ))
+    monkeypatch.setattr(owner, "server_command", lambda root, port: [
+        sys.executable, "-I", "-B", "-c", "import time; time.sleep(30)"])
+    monkeypatch.setattr(owner, "listener_owners", lambda port: (
+        {("127.0.0.1", session.child.pid)}
+        if session.child is not None and session.child.poll() is None else set()))
+    def ready(*args, **options):
+        observations["health"] += 1
+        if observations["health"] == 2:
+            if boundary == "health":
+                clock[0] = owner.STARTUP_SECONDS
+            elif boundary == "cancel-after-health":
+                cancel[0] = True
+        return _catalog()["data"][0]
+    monkeypatch.setattr(owner, "readiness", ready)
+    try:
+        expected = InterruptedError if boundary == "cancel-after-health" else TimeoutError
+        with pytest.raises(expected):
+            session.start(cancelled=lambda: cancel[0])
+        assert session.child is None
+        assert not (session.state / "ready.json").exists()
+        assert json.loads((session.state / "stopped.json").read_text())["family_quiescent"] is True
+        assert all(not reader.is_alive() for reader in session.readers)
+    finally:
+        session.stop()

@@ -26,11 +26,38 @@ def layout(tmp_path, monkeypatch):
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
                  'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
                  'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',
-                 'add_native_runtime.py', 'setup-dependencies.json'):
+                 'add_native_runtime.py', 'setup-dependencies.json', 'Setup.cmd',
+                 'SetupUkrainianVoices.cmd', 'setup_windows_prerequisites.py', 'setup_local_piper.py',
+                 'SetupLocalTranslation.cmd', 'madlad_companion_delivery.py', 'build_madlad_companion.py',
+                 'build_supplied_asr_companion.py', 'build_windows_bundle.py', 'windows-python.json',
+                 'windows-madlad-cp311.lock', 'build_qwen_companion.py', 'qwen-owner-inputs.json'):
         (here / name).write_bytes(b'synthetic placeholder\n')
+    (here / 'madlad-owner-inputs.json').write_text('{"support_blobs": {}}\n', encoding='utf-8')
+    scripts = here.parent / 'scripts'
+    scripts.mkdir()
+    for name in ('prepare_supplied_asr.py', 'madlad_companion.py',
+                 'windows_companion_process.py', 'res09_madlad_diagnostic.py', 'qwen_companion.py'):
+        (scripts / name).write_bytes(b'synthetic placeholder\n')
+    support = here.parent / 'src/carr_library'
+    for name in ('file_publication.py', '__init__.py', 'offline_policy.py', 'native_file_metadata.py',
+                 'native_runtime.py', 'audio/__init__.py', 'audio/model_manifest.py', 'audio/jobs.py',
+                 'audio/paths.py', 'audio/capture_process.py', 'audio/capture_types.py',
+                 'audio/windows_job.py', 'audio/cleanup.py'):
+        path = support / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'synthetic placeholder\n')
+    for name in ('LICENSE.bzip2.txt', 'LICENSE.cpython.txt', 'LICENSE.libffi.txt', 'LICENSE.liblzma.txt',
+                 'LICENSE.libuuid.txt', 'LICENSE.openssl-3.txt', 'LICENSE.sqlite.txt', 'LICENSE.tcl.txt',
+                 'LICENSE.tix.txt', 'SOURCES.json'):
+        (here / 'runtime-notices' / name).write_bytes(b'synthetic placeholder\n')
+    (here / 'qwen-notices').mkdir()
+    (here / 'qwen-notices/llama.cpp-LICENSE.txt').write_bytes(b'synthetic placeholder\n')
     for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
         (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
-    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
+    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
+                 'WINDOWS_PREREQUISITES_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt', 'AUDIO_STUDIO_V3.md',
+                 'COMPLETE_BACKUP.md', 'MANAGED_PLAYBACK_QUEUE.md', 'LEGACY_PLAYBACK_QUEUE_MIGRATION.md',
+                 'SUPPLIED_TRANSCRIPTION_BACKUP.md', 'LOCAL_TRANSLATION_SETUP.txt', 'LOCAL_PLANNER_SETUP.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'
