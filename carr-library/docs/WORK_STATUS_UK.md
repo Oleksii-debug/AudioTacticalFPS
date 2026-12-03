@@ -288,3 +288,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 - Первинні повні декодовані журнали, оригінальні native JSON і межі кожного результату: [b0-additional-completed-gates-20261203/README.md](acceptance/b0-additional-completed-gates-20261203/README.md).
 - **IN_PROGRESS — усунення фактично знайдених помилок:** candidate `364d3ae9d9afa644c8fccd6a869a68da3f4d8aec`, focused run `47070819317` виконує 11 повних source та 11 installed-модулів на Windows/Linux. Виправлення конфліктного audio resume, історичних/current schema fixtures, реальної Windows-підміни файла, UTF-8 та native abrupt-exit спочатку мають отримати власний результат. Початкові FAIL збережено.
 - Actual b0 NVDA child diagnosis: окремий pinned readback `47069165446`; прихована початкова причина ще не прочитана. Успіх складання й компонентів не заміняє цілого встановленого продукту, NVDA, прослуховування, фізичного Брайля або підпису видавця.
+
+## 3 грудня 2026 — справжній supplied-worker ASR у Windows: DONE
+
+- **DONE — сім реальних native запусків і 28 експортів:** private run `47053701345`, job `144071711216`, application source `0eb9fa05721885e83b79dd007ed70ddc49909e71`. Установлений source-bound wheel, один EN, три UK та три auto, TXT/SRT/VTT/JSON. Завершений sealed runtime і його приватне збереження мають власні точні SHA-256.
+- **DONE — окреме реальне відновлення роботи:** private run `47047289565`, job `144050114846`, application source `5448c53f614e914f9fdc823474e485779d8d7713`: оригінальний worker, offline модель, cancel/resume після видалення первісних inputs та збережений результат після від’єднання runtime.
+- [Очищений proof і відповідність 28 source-файлів](acceptance/res07-supplied-worker-windows-20261203/README_UK.md). Root повторно прочитав первинні logs, звірив exact run heads, SUCCESS, обидва SHA-256 і source-tree entries. Повні первинні журнали залишені в приватній ревізії доказів.
+- Історичні 80 source PASS містять одне явне POSIX-виключення; це не результат нового Windows abrupt-exit case. Поточне встановлення `e2ee417a`, NVDA, діаризація та професійна слухова якість не успадковують native PASS: їхнє окреме приймання триває.
