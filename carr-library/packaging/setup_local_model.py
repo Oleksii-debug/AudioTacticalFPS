@@ -391,6 +391,18 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _ready():
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    # The pinned b6000 server exposes /v1/models with meta=null while loading.
+    # Its health endpoint remains HTTP 503 until the model is actually ready.
+    # Let the existing bounded owner loop retry that HTTPError, then preserve
+    # the strict model/tokenizer admission after an exact ready declaration.
+    with opener.open(ENDPOINT + '/health', timeout=1) as response:
+        if response.status != 200:
+            raise ValueError('The local model health response has an unexpected status.')
+        health = response.read(MAX_SMALL + 1)
+    if not 0 < len(health) <= MAX_SMALL:
+        raise ValueError('The local model health response exceeds its byte limit.')
+    if _decode(health) != {'status': 'ok'}:
+        raise ValueError('The local model did not declare exact readiness.')
     with opener.open(ENDPOINT + '/v1/models', timeout=1) as response:
         if response.status != 200:
             return False

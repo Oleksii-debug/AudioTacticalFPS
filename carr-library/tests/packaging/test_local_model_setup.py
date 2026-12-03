@@ -1,6 +1,7 @@
 """Real optional-controller boundaries with tiny assets; no inference claim."""
 from contextlib import redirect_stderr, redirect_stdout
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import io
 import json
@@ -10,8 +11,9 @@ import socket
 import stat
 import subprocess
 import sys
-from threading import Event
+from threading import Event, Thread
 import time
+import urllib.error
 from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
 
@@ -358,3 +360,132 @@ def test_closed_console_during_optional_pause_preserves_success(tmp_path):
             'builtins.input', side_effect=EOFError):
         assert invoke(['--pause', '--output', str(tmp_path / 'unused')]) == 0
     assert not (tmp_path / 'unused').exists()
+
+
+def _readiness_model(meta):
+    return {
+        'models': [{'name': setup.MODEL, 'model': setup.MODEL, 'type': 'model',
+                    'capabilities': ['completion'], 'details': {'format': 'gguf'}}],
+        'object': 'list',
+        'data': [{'id': setup.MODEL, 'object': 'model', 'owned_by': 'llamacpp', 'meta': meta}],
+    }
+
+
+@pytest.fixture
+def readiness_server(monkeypatch):
+    # Real numeric-loopback HTTP with an explicit loading gate, never a sleep.
+    state = {'loaded': Event(), 'requests': [], 'health_status': None, 'health_raw': None,
+             'redirect': None, 'meta': {'vocab_type': 2, 'n_ctx_train': 32768}}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            state['requests'].append(self.path)
+            headers = {}
+            if self.path == '/health':
+                status = state['health_status']
+                if status is None:
+                    status = 200 if state['loaded'].is_set() else 503
+                raw = state['health_raw']
+                if raw is None:
+                    raw = (b'{"status":"ok"}' if state['loaded'].is_set() else
+                           b'{"error":{"code":503,"message":"Loading model","type":"unavailable_error"}}')
+                if state['redirect'] is not None:
+                    headers['Location'] = state['redirect']
+            elif self.path == '/v1/models':
+                status = 200
+                meta = state['meta'] if state['loaded'].is_set() else None
+                raw = json.dumps(_readiness_model(meta)).encode('utf-8')
+            else:
+                status, raw = 404, b'{}'
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(raw)))
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(raw)
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    thread = Thread(target=server.serve_forever, kwargs={'poll_interval': .01},
+                    name='qwen-readiness-fixture', daemon=True)
+    monkeypatch.setattr(setup, 'ENDPOINT', 'http://127.0.0.1:' + str(server.server_port))
+    thread.start()
+    try:
+        yield state
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+        assert not thread.is_alive()
+
+
+def test_owned_readiness_waits_for_health_before_requesting_loaded_model(readiness_server):
+    state = readiness_server
+    with pytest.raises(urllib.error.HTTPError) as error:
+        setup._ready()
+    assert error.value.code == 503
+    error.value.close()
+    assert state['requests'] == ['/health']
+    # The first 200 /v1/models would have contained meta=null during loading.
+    state['loaded'].set()
+    assert setup._ready() is True
+    assert state['requests'] == ['/health', '/health', '/v1/models']
+
+
+@pytest.mark.parametrize('raw', [
+    b'{', b'', b'{"status":"loading"}', b'{"status":true}',
+    b'{"status":"ok","status":"ok"}', b'{"status":"ok","extra":1}',
+], ids=['malformed', 'empty', 'loading', 'boolean', 'duplicate', 'extra'])
+def test_malformed_health_never_reaches_model_admission(readiness_server, raw):
+    state = readiness_server
+    state['loaded'].set()
+    state['health_raw'] = raw
+    with pytest.raises(ValueError):
+        setup._ready()
+    assert state['requests'] == ['/health']
+
+
+def test_unexpected_health_status_never_announces_ready(readiness_server):
+    state = readiness_server
+    state['loaded'].set()
+    state['health_status'] = 204
+    with pytest.raises(ValueError, match='unexpected status'):
+        setup._ready()
+    assert state['requests'] == ['/health']
+
+
+def test_health_redirect_is_refused_without_following_even_local_target(readiness_server):
+    state = readiness_server
+    state['loaded'].set()
+    state['health_status'] = 302
+    state['redirect'] = '/v1/models'
+    with pytest.raises(ValueError, match='redirected'):
+        setup._ready()
+    assert state['requests'] == ['/health']
+
+
+def test_health_response_byte_limit_is_checked_before_model_admission(readiness_server, monkeypatch):
+    state = readiness_server
+    state['loaded'].set()
+    state['health_raw'] = b'{"status":"ok"}' + b' ' * 64
+    monkeypatch.setattr(setup, 'MAX_SMALL', 32)
+    with pytest.raises(ValueError, match='health response exceeds'):
+        setup._ready()
+    assert state['requests'] == ['/health']
+
+
+@pytest.mark.parametrize('meta', [
+    None, {'vocab_type': 1, 'n_ctx_train': 32768},
+    {'vocab_type': 2, 'n_ctx_train': 1024},
+    {'vocab_type': 2, 'n_ctx_train': 32768.0},
+], ids=['still-loading', 'wrong-tokenizer', 'small-context', 'noninteger-context'])
+def test_ready_health_does_not_weaken_strict_model_admission(readiness_server, meta):
+    state = readiness_server
+    state['loaded'].set()
+    state['meta'] = meta
+    with pytest.raises(ValueError, match='incompatible tokenizer'):
+        setup._ready()
+    assert state['requests'] == ['/health', '/v1/models']

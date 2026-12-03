@@ -35,7 +35,7 @@ DOWNLOAD_HOSTS = frozenset((
     'github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com',
     'raw.githubusercontent.com', 'huggingface.co', 'cdn-lfs.huggingface.co',
     'cdn-lfs.hf.co', 'cdn-lfs-us-1.hf.co', 'cdn-lfs-eu-1.hf.co',
-    'cas-bridge.xethub.hf.co',
+    'cas-bridge.xethub.hf.co', 'us.aws.cdn.hf.co',
 ))
 PROFILE_NAME = 'Ukrainian TTS — Lada, Mykyta, Tetiana'
 

@@ -236,3 +236,52 @@ def test_bundle_without_admitted_native_runtime_is_not_ready(setup, tmp_path, mo
     monkeypatch.setattr(native_runtime, '_bundle_admission', lambda root: (None, 'digest'))
     with pytest.raises(ValueError, match='Install.cmd'):
         setup._native_bundle()
+
+
+_PINNED_UK_ONNX = (
+    'https://huggingface.co/rhasspy/piper-voices/resolve/'
+    '0f820d155f56c1eff931a0089e248431b2194181/'
+    'uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx'
+)
+# Observed HEAD redirect for that unchanged revision; no signed query is retained.
+_UK_ONNX_CDN = (
+    'https://us.aws.cdn.hf.co/xet-bridge-us/64949e47c841c90374a1fb82/'
+    'f05c77acf726e7aa408f10a8e96b9ef7860128a31e74cf704838ffce45133991'
+)
+
+
+def test_pinned_ukrainian_model_redirect_accepts_exact_observed_cdn(setup):
+    request = setup.urllib.request.Request(_PINNED_UK_ONNX)
+    redirected = setup._Redirects().redirect_request(
+        request, None, 302, 'Found', {}, _UK_ONNX_CDN)
+    assert redirected.full_url == _UK_ONNX_CDN
+    assert redirected.get_method() == 'GET'
+
+
+@pytest.mark.parametrize('corrupt', [False, True], ids=['exact-bytes', 'same-size-corruption'])
+def test_cdn_response_still_requires_exact_pinned_content(setup, tmp_path, monkeypatch, corrupt):
+    raw = b'synthetic fixed public voice input'
+    record = {'name': 'synthetic.onnx', 'bytes': len(raw),
+              'sha256': hashlib.sha256(raw).hexdigest(), 'url': _PINNED_UK_ONNX}
+    response = BytesIO(b'x' * len(raw) if corrupt else raw)
+    response.geturl = lambda: _UK_ONNX_CDN
+    response.status = 200
+    monkeypatch.setattr(setup, '_preparer',
+                        lambda: SimpleNamespace(inputs=lambda: {'downloads': [record]}))
+    monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
+    if corrupt:
+        with pytest.raises(ValueError, match='SHA-256'):
+            setup._download(record, tmp_path)
+        assert not list(tmp_path.iterdir())
+    else:
+        assert setup._download(record, tmp_path).read_bytes() == raw
+        assert sorted(path.name for path in tmp_path.iterdir()) == [record['name']]
+
+
+@pytest.mark.parametrize('url', [
+    'https://us.aws.cdn.hf.co.unreviewed.example/model.onnx',
+    'https://unreviewed.us.aws.cdn.hf.co/model.onnx',
+], ids=['suffix-lookalike', 'unreviewed-subdomain'])
+def test_cdn_admission_does_not_admit_host_patterns(setup, url):
+    with pytest.raises(ValueError, match='reviewed HTTPS'):
+        setup._remote_url(url)
