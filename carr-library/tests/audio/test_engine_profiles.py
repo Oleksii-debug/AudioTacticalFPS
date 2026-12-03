@@ -287,7 +287,7 @@ def test_registered_speech_ids_coexist_and_revalidate_before_every_call(tmp_path
 
     def synthesize_child(command, *, data, output, cwd, **kwargs):
         calls.append((cwd, data.decode('utf-8')))
-        silence(output, 240, sample_rate=24000)
+        silence(kwargs.get('stdout_pcm') or output, 240, sample_rate=24000)
 
     monkeypatch.setattr(engines, '_run', synthesize_child)
     monkeypatch.setattr(engines, 'default_registry', lambda **options: engines.VoiceRegistry())
