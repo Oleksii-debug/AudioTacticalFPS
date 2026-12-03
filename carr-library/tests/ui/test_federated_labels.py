@@ -377,3 +377,21 @@ def test_native_provider_refused_escape_remains_failed_when_watchdog_cleans_up()
     assert boundary.codes == [boundary.view.wx.ID_CANCEL]
     boundary.unwind_modal()
     assert boundary.failures  # Cleanup cannot turn refusal into acceptance.
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_checklist_installs_after_initial_checks_and_notifies_before_scope_change(monkeypatch, language):
+    calls = []
+    def install(control):
+        calls.append(('install', tuple(sorted(control.checked))))
+    monkeypatch.setattr(module, 'install_check_list_accessibility', install)
+    view, controller = native_dialog(monkeypatch, [N(id='current', name='Library')], 'current',
+                                     language=language)
+    assert calls == [('install', (0,))]
+    monkeypatch.setattr(module, 'notify_check_list_change',
+                        lambda control, index: calls.append(('state', index, control.IsChecked(index))))
+    controller.options_changed = lambda: calls.append(('scope',))
+    view.libraries_control.Check(0, False)
+    view._libraries_changed(N(GetInt=lambda: 0))
+    assert calls == [('install', (0,)), ('state', 0, False), ('scope',)]
+    assert view.libraries_control.checked == set()
