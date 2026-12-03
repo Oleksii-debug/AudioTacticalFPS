@@ -1,0 +1,172 @@
+name: Resonance portable finish contracts
+
+on:
+  push:
+    branches: ['resonance/portable-finish-contracts-20261203']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-portable-finish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-contracts:
+    name: Linux / exact extraction and NVDA source contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Check out the exact extraction correction
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fdd784200817026b7d0edf12e06b7052e2b66e19
+          path: extraction-source
+          persist-credentials: false
+
+      - name: Check out the exact direct-PID NVDA correction
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ac262b701a5b410a04671e643b920481e90f1245
+          path: nvda-source
+          persist-credentials: false
+
+      - name: Set up the existing CPython 3.11 profile
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Prepare strict standard-library unittest admission
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/portable-contract-results"
+          cat > "$RUNNER_TEMP/resonance-strict-module.py" <<'PY'
+          import argparse
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import struct
+          import subprocess
+          import sys
+          import unittest
+
+          parser = argparse.ArgumentParser()
+          parser.add_argument("--checkout", type=Path, required=True)
+          parser.add_argument("--source", required=True)
+          parser.add_argument("--module", required=True)
+          parser.add_argument("--expected", type=int, required=True)
+          parser.add_argument("--record", type=Path, required=True)
+          parser.add_argument("--track", action="append", default=[])
+          options = parser.parse_args()
+          root = options.checkout.resolve()
+
+          def git(*arguments):
+              return subprocess.check_output(
+                  ["git", "-C", str(root), *arguments], text=True, encoding="utf-8").strip()
+
+          def inputs():
+              rows = {}
+              for relative in [options.module, *options.track]:
+                  raw = (root / relative).read_bytes()
+                  blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+                  expected = git("rev-parse", "HEAD:" + relative)
+                  if blob != expected:
+                      raise AssertionError("Working source differs from its exact Git object: " + relative)
+                  rows[relative] = {"git_blob": blob, "sha256": hashlib.sha256(raw).hexdigest(),
+                                    "bytes": len(raw)}
+              return rows
+
+          record = {
+              "schema": 1, "status": "FAIL", "workflow_source": os.environ["GITHUB_SHA"],
+              "source": options.source, "module": options.module, "expected_tests": options.expected,
+              "python": sys.version, "executable": sys.executable, "platform": sys.platform,
+              "scope": "Portable source contracts only",
+              "native_windows": "NOT_RUN", "actual_nvda": "NOT_RUN",
+              "manual_accessibility": "NOT_RUN", "physical_audio": "NOT_RUN",
+          }
+          try:
+              if (sys.platform != "linux" or sys.version_info[:2] != (3, 11)
+                      or sys.implementation.name != "cpython" or struct.calcsize("P") != 8
+                      or not sys.flags.isolated or not sys.dont_write_bytecode or not sys.flags.utf8_mode):
+                  raise AssertionError("Expected isolated x64 Linux CPython 3.11 with UTF-8 and no bytecode")
+              record["observed_source"] = git("rev-parse", "HEAD")
+              record["source_tree"] = git("rev-parse", "HEAD^{tree}")
+              if record["observed_source"] != options.source:
+                  raise AssertionError("Checkout does not match the frozen source")
+              record["inputs"] = inputs()
+              path = root / options.module
+              spec = importlib.util.spec_from_file_location("qualified_contract_module", path)
+              module = importlib.util.module_from_spec(spec)
+              sys.modules[spec.name] = module
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              record["loaded_tests"] = suite.countTestCases()
+              if record["loaded_tests"] != options.expected:
+                  raise AssertionError("The complete module has an unexpected test count")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              record["result"] = {
+                  "tests": result.testsRun, "failures": len(result.failures), "errors": len(result.errors),
+                  "skips": len(result.skipped), "expected_failures": len(result.expectedFailures),
+                  "unexpected_successes": len(result.unexpectedSuccesses),
+              }
+              if (not result.wasSuccessful() or result.testsRun != options.expected
+                      or any(record["result"][key] for key in
+                             ("failures", "errors", "skips", "expected_failures", "unexpected_successes"))):
+                  raise AssertionError("Every expected test must pass without omission")
+              if inputs() != record["inputs"]:
+                  raise AssertionError("A checked source changed during qualification")
+              record["status"] = "PASS"
+          except BaseException as error:
+              record["error"] = type(error).__name__ + ": " + str(error)
+              raise
+          finally:
+              options.record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Execute all seven extraction contracts from the exact owner source
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 "$RUNNER_TEMP/resonance-strict-module.py" \
+            --checkout "$GITHUB_WORKSPACE/extraction-source" \
+            --source fdd784200817026b7d0edf12e06b7052e2b66e19 \
+            --module carr-library/tests/packaging/test_owner_delivery_assembly.py \
+            --track carr-library/packaging/assemble_owner_delivery.py \
+            --expected 7 \
+            --record "$GITHUB_WORKSPACE/portable-contract-results/extraction.json" \
+            2>&1 | tee "$GITHUB_WORKSPACE/portable-contract-results/extraction.log"
+
+      - name: Execute all twenty-two NVDA launch and receipt contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 "$RUNNER_TEMP/resonance-strict-module.py" \
+            --checkout "$GITHUB_WORKSPACE/nvda-source" \
+            --source ac262b701a5b410a04671e643b920481e90f1245 \
+            --module carr-library/tests/ui/test_res13_nvda_receipt_admission.py \
+            --track carr-library/tests/nvda/ResonanceNvda.py \
+            --track carr-library/tests/nvda/fixture_host.py \
+            --track carr-library/tests/nvda/receipt.py \
+            --expected 22 \
+            --record "$GITHUB_WORKSPACE/portable-contract-results/nvda-contracts.json" \
+            2>&1 | tee "$GITHUB_WORKSPACE/portable-contract-results/nvda-contracts.log"
+
+      - name: Preserve original test output and exact source identities
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-portable-contracts-${{ github.sha }}
+          path: portable-contract-results/
+          if-no-files-found: error
+          retention-days: 14
