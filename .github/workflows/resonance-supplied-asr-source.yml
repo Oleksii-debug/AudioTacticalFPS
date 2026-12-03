@@ -1,0 +1,110 @@
+name: Check supplied ASR owner source before private inputs
+on:
+  push:
+    branches: [resonance/supplied-asr-source-764ac38-20261203]
+    paths:
+      - .github/workflows/resonance-supplied-asr-source.yml
+      - carr-library/scripts/prepare_supplied_asr_owner_pack.py
+      - carr-library/scripts/qualify_supplied_asr_owner_pack.py
+      - carr-library/scripts/qualify_supplied_asr_owner_pack.ps1
+      - carr-library/scripts/materialize_supplied_asr_inputs.py
+      - carr-library/scripts/bind_supplied_asr_owner_handoff.py
+      - carr-library/scripts/prepare_owner_engine_core.ps1
+      - carr-library/scripts/qualify_musicgen_owner_kit.py
+      - carr-library/scripts/publish_owner_draft.py
+      - carr-library/tests/packaging/test_supplied_asr_owner_inputs.py
+      - carr-library/tests/packaging/test_owner_draft_delivery.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - name: Preserve committed qualification bytes
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Could not preserve exact checkout bytes.' }
+      - name: Exact qualification source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Native x64 CPython3.11.9
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Check exact tooling and complete private-input contracts before access
+        id: source
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $project = Join-Path $root 'carr-library'
+          $control = Join-Path $env:RUNNER_TEMP 'resonance-asr-owner-control'
+          if (Test-Path -LiteralPath $control) { throw 'The private control output must be new.' }
+          New-Item -ItemType Directory $control | Out-Null
+          foreach ($relative in @('scripts/prepare_owner_engine_core.ps1','scripts/qualify_supplied_asr_owner_pack.ps1')) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $project $relative), [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if (@($parseErrors).Count -ne 0) { throw 'A private owner PowerShell source did not parse.' }
+          }
+          $check = @'
+          import ast, importlib.util, os, pathlib, shutil, subprocess, sys, unittest
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          assert sys.version_info[:3] == (3, 11, 9)
+          git = pathlib.Path(shutil.which('git')).resolve(strict=True)
+          def committed(relative):
+              raw = (root / relative).read_bytes()
+              expected = subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root),
+                                                  'show', os.environ['GITHUB_SHA'] + ':' + relative], timeout=20)
+              assert raw == expected, relative
+              return raw
+          assert subprocess.check_output([str(git), '--no-replace-objects', '-C', str(root), 'rev-parse', 'HEAD'],
+                                         text=True, timeout=20).strip() == os.environ['GITHUB_SHA']
+          subprocess.check_call([str(git), '--no-replace-objects', '-C', str(root), 'diff', '--exit-code', 'HEAD', '--'])
+          files = (
+              'scripts/prepare_supplied_asr_owner_pack.py', 'scripts/qualify_supplied_asr_owner_pack.py',
+              'scripts/materialize_supplied_asr_inputs.py', 'scripts/bind_supplied_asr_owner_handoff.py',
+              'scripts/qualify_musicgen_owner_kit.py', 'scripts/publish_owner_draft.py',
+              'scripts/prepare_owner_engine_core.ps1', 'scripts/qualify_supplied_asr_owner_pack.ps1',
+              'packaging/SUPPLIED_ASR_OWNER_SETUP_UK.txt',
+              'packaging/SUPPLIED_ASR_OWNER_SETUP_EN.txt',
+              'tests/packaging/test_supplied_asr_owner_inputs.py', 'tests/packaging/test_owner_draft_delivery.py',
+          )
+          for name in files:
+              raw = committed('carr-library/' + name)
+              if name.endswith('.py'):
+                  ast.parse(raw, filename=name, feature_version=(3, 11))
+                  compile(raw, name, 'exec', dont_inherit=True)
+          for name, marker in (('scripts/prepare_owner_engine_core.ps1', '$checkSourceWheel'),
+                               ('scripts/qualify_supplied_asr_owner_pack.ps1', '$checkTools')):
+              raw = (root / 'carr-library' / name).read_text(encoding='utf-8')
+              prefix = marker + " = @'\n"
+              assert raw.count(prefix) == 1
+              embedded = raw.split(prefix, 1)[1].split("\n'@", 1)[0]
+              ast.parse(embedded, filename=marker, feature_version=(3, 11))
+              compile(embedded, marker, 'exec', dont_inherit=True)
+          for index, (relative, count) in enumerate((
+                  ('tests/packaging/test_owner_draft_delivery.py', 13),
+                  ('tests/packaging/test_supplied_asr_owner_inputs.py', 8))):
+              spec = importlib.util.spec_from_file_location('private_asr_contract_' + str(index),
+                                                           root / 'carr-library' / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases() == count
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and not result.skipped and result.testsRun == count
+          print('PASS: exact source, both PowerShell blocks, complete13+8 private-boundary contracts')
+          '@
+          $check | & python -I -B -X utf8 - $root
+          if ($LASTEXITCODE -ne 0) { throw 'The complete private input source gate failed.' }
+
