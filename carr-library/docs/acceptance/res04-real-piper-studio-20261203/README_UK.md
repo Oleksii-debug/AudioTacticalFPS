@@ -16,3 +16,7 @@ python -B scripts/qualify_piper_studio.py --manifest "$env:RUNNER_TEMP\piper-stu
 ```
 
 Підготовка завантажує лише п'ять фіксованих публічних файлів; кожен має точний розмір і SHA-256. Модель і runtime не додаються до репозиторію або artifacts. Для попередньо отриманих exact assets є `--assets-dir`. Linux-прогін доповнюється `--kernel-offline`; Windows без окремої системної перевірки не заявляє kernel network denial.
+
+## Наступна незалежна перевірка відновлення
+
+Після збереженого Linux PASS harness посилено окремим commit: початкову audio-папку перейменовує перед restore, перевіряє шлях проекту/аудіо всередині restored root, повернуті output/stems усередині restored audio та відсутність повторно створеного original audio. Ця нова версія має `NOT_RUN` до фактичного Windows-повтору; попередній observed receipt стосується лише старого точного harness SHA. Продуктовий код не змінено.

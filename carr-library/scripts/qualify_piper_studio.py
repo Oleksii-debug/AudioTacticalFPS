@@ -213,14 +213,27 @@ def main():
 
         snapshot = root / 'studio-backup.zip'
         backup = backup_project(saved, snapshot, project_dir=audio)
+        detached = root / 'original-audio-detached'
+        assert not detached.exists()
+        audio.rename(detached)
+        assert not audio.exists()
         restored = restore_project(snapshot, root / 'restored')
+        restored_root = (root / 'restored').resolve()
+        restored_audio = Path(restored['project_dir']).resolve()
+        assert restored_audio.is_relative_to(restored_root)
+        assert Path(restored['project_file']).resolve().is_relative_to(restored_root)
         restored_controller = StudioController(private_root=library, registry=registry, ffmpeg=args.ffmpeg).open(
             restored['project_file'])
         assert restored_controller.plan() == reopened.plan()
+        assert restored_controller.output_dir.resolve() == restored_audio
         restored_result = restored_controller.render()
+        assert not audio.exists()
+        for path in (restored_result['output'], *restored_result['stems']):
+            assert Path(path).resolve().is_relative_to(restored_audio)
         assert verify(restored_result) == changed_verified and len(registry.calls) == 5
         phase('backup_restore_and_cache_reuse', archive_sha256=sha(snapshot), files=restored['files'],
-              bytes=restored['bytes'], synthesis_calls=0)
+              bytes=restored['bytes'], synthesis_calls=0, original_audio_detached=True,
+              restored_output_confined=True)
         assert manifest.verify(require_complete=True) == report['runtime_inventory']
         assert sha(args.manifest) == report['runtime_manifest_sha256']
         assert sha(original) == original_hash
