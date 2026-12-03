@@ -105,6 +105,19 @@ jobs:
               json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
           print("Exact public notices retained:", len(rows))
           PY
+      - name: Audit immutable candidate source notice bytes (not historical build provenance)
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_verify_pdfium_source_candidate.py
+          source_root=$(mktemp -d)
+          trap 'rm -rf -- "$source_root"' EXIT
+          source_commit=e9fc01804a0c5224ea780ad782abb8cfede628ef
+          for path in LICENSE third_party/agg23/agg_array.h third_party/freetype/FTL.TXT third_party/lcms/include/lcms2.h third_party/libopenjpeg/openjpeg.c third_party/libtiff/t4.h; do
+            mkdir -p -- "$source_root/$(dirname "$path")"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 30 --max-filesize 1048576 \
+              "https://raw.githubusercontent.com/chromium/pdfium/$source_commit/$path" --output "$source_root/$path"
+          done
+          python verify_pdfium_source_candidate.py pdfium-verified-public-notices.json --source-root "$source_root" | tee pdfium-source-candidate.json
       - name: Retain the exact selected native build configuration
         run: |
           set -euo pipefail
@@ -161,6 +174,7 @@ jobs:
           path: |
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-build-args.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-source-candidate.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-release-identity.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-verification.json
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-negative.log
