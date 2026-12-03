@@ -22,7 +22,7 @@ from zipfile import ZipFile
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
-from packaging.utils import canonicalize_name
+from packaging.utils import canonicalize_name, parse_wheel_filename
 
 
 HERE = Path(__file__).resolve().parent
@@ -87,7 +87,7 @@ def _snapshot(source, maximum):
     if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or before.st_size > maximum:
         raise ValueError("Expected a bounded independent companion record.")
     with verified_reader(source, expected_identity=file_identity(before)) as stream:
-        raw = stream.read(maximum + 1)
+        raw = stream.read(before.st_size + 1)
     if len(raw) != before.st_size or len(raw) > maximum or source.stat().st_nlink != 1:
         raise ValueError("A companion record changed while reading.")
     return raw
@@ -134,12 +134,19 @@ def _stage_wheels(wheelhouse, lock, destination):
     for source in sorted(local_path(wheelhouse).iterdir()):
         if source.suffix != ".whl":
             raise ValueError("The companion wheelhouse must contain only reviewed wheels.")
-        name, version, _metadata = BUNDLE.wheel_metadata(source)
-        digest, _size = _digest_snapshot(source, max_bytes=1024**3, require_unlinked=True)
+        name, version, _build, _tags = parse_wheel_filename(source.name)
+        # Bind the ordinary-file snapshot and its approved hash before any ZIP
+        # parsing. The metadata validator receives the same immutable bytes.
+        raw = _snapshot(source, 1024**3)
+        digest = hashlib.sha256(raw).hexdigest()
         if name not in pins or str(version) != pins[name][0] or digest not in pins[name][1] or name in selected:
             raise ValueError("Wheel not uniquely admitted by the reviewed lock: " + source.name)
+        BUNDLE.wheel_metadata(source, raw=raw)
         target = destination / source.name
-        _copy(source, target, digest, maximum=1024**3)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as stream:
+            stream.write(raw)
+        del raw
         _verify_wheel_members(target)
         name, version, metadata = BUNDLE.wheel_metadata(target)
         selected[name] = (target, version, metadata)

@@ -252,3 +252,28 @@ def test_complete_manifest_covers_provenance_and_rejects_later_addition(assembly
     (output / "runtime/unlisted.py").write_text("unreviewed")
     with pytest.raises(ValueError, match="missing from its reviewed manifest"):
         manifest.verify(require_complete=True, require_unlinked=True)
+
+
+@pytest.mark.parametrize("kind", ["hardlink", "directory"])
+def test_wheel_file_admission_precedes_zip_parsing(assembly, monkeypatch, kind):
+    path = next(assembly.wheels.glob("av-*.whl"))
+    if kind == "hardlink":
+        os.link(path, assembly.inputs / "wheel-alias.whl")
+    else:
+        path.unlink()
+        path.mkdir()
+    monkeypatch.setattr(assembly.module.BUNDLE, "wheel_metadata",
+                        lambda *args, **kwargs: pytest.fail("An unadmitted wheel reached ZIP parsing"))
+    with pytest.raises(ValueError, match="bounded independent"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
+
+
+def test_unapproved_wheel_bytes_are_rejected_before_zip_parsing(assembly, monkeypatch):
+    path = next(assembly.wheels.glob("av-*.whl"))
+    path.write_bytes(path.read_bytes() + b"unreviewed appended bytes")
+    monkeypatch.setattr(assembly.module.BUNDLE, "wheel_metadata",
+                        lambda *args, **kwargs: pytest.fail("Unapproved bytes reached ZIP parsing"))
+    with pytest.raises(ValueError, match="not uniquely admitted"):
+        assembly.module.build(**assembly.args)
+    assert not assembly.args["output"].exists()
