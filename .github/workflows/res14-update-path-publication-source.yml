@@ -14,6 +14,8 @@ on:
       - 'carr-library/tests/security/test_res14_update_path_identity.py'
       - 'carr-library/tests/security/test_res14_update_admission.py'
       - 'carr-library/tests/security/test_res14_update_commit_authority.py'
+      - 'carr-library/tests/security/test_managed_academic_migration.py'
+      - 'carr-library/tests/security/test_academic_managed_migration.py'
       - 'carr-library/tests/security/test_res14_download_identity.py'
       - 'carr-library/tests/security/conftest.py'
       - 'carr-library/src/carr_library/pending_backup.py'
@@ -90,11 +92,16 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res14-update-results/admission.xml').getroot().iter('testcase'))
-          assert len(cases) == 53, 'Review the explicit update admission inventory if it changes.'
+          assert len(cases) == 60, 'Review the explicit update admission inventory if it changes.'
           assert all(not any(case.find(tag) is not None for tag in ('skipped', 'failure', 'error')) for case in cases), 'Every update admission case must execute successfully.'
-          print('Update admission: 53 passed, 0 failed, 0 skipped.')
+          print('Update admission: 60 passed, 0 failed, 0 skipped.')
           PY
           python -m pytest -ra -q tests/security/test_res14_update_commit_authority.py --junitxml=res14-update-results/authority.xml 2>&1 | tee res14-update-results/authority.txt
+      - name: Existing academic migration and protected rollback
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_academic_managed_migration.py tests/security/test_managed_academic_migration.py --junitxml=res14-update-results/migration.xml 2>&1 | tee res14-update-results/migration.txt
       - name: Existing trusted updates, unpack and populated recovery
         if: ${{ !cancelled() }}
         run: |

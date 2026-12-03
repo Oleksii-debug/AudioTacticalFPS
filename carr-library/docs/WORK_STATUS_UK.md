@@ -11,6 +11,52 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## Зведене source-приймання ceff801
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Узгоджене source-приймання композиції: packaging, UI-контракти, collection, налаштування та доменні guards | [ceff801](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ceff801c3840e216bcc3f6430404ade00b57e351), tree `f14febdb7bd43f068ed6b7d180a0427f3b186ea8`; [повні журнали та незалежна звірка](acceptance/composed-source-ceff-20261203/README_UK.md) | 28 offline-модулів / 948 основних PASS; окремо 2 loopback-модулі / 68 PASS, 0 FAIL/SKIP. 41 subtest не додано до 948. Raw logs і строгі runner-результати збережено; тимчасових JUnit XML немає. Старий 932 лишається NOT_COMPLETED із фактичним missing-JUnit FAIL. Installed/native/full-product приймання окреме. |
+| `DONE` | Source-контракти явного Setup/Start локальної моделі, sealed helper/UI handoff і Qwen gateway зі збереженням джерела | Той самий [ceff та повний перелік](acceptance/composed-source-ceff-20261203/source/acceptance.json) | 30 setup + 38 adapter PASS у точному numeric-loopback наборі; суміжні bundle/installed-setup/engine-settings source-модулі також PASS. Це не реальна модель, встановлені CMD або мовна якість. |
+| `DONE` | Зведені ASR/diarization/subtitles/NeMo/model-manifest source-контракти й допуск qualification probe | [ceff / первинний offline log](acceptance/composed-source-ceff-20261203/source/offline.log) | Дев'ять повних модулів / 237 основних PASS входять до 948. Реальні моделі, якість і аудіопристрої мають окреме приймання. |
+| `DONE` | Source-допуск NVDA за власним процесом, інтерпретатором і синтезатором | [ceff / незалежна звірка](acceptance/composed-source-ceff-20261203/source/independent-verification.json) | 67 PASS повного nvda-probe-contracts входять до 948. Фактичне Windows NVDA, ручна клавіатура, слухове приймання й Брайль не приписуються цим тестам. |
+| `DONE` | Поточна академічна V5→V6 source-міграція, збереження даних, maintenance ownership і межа відкату у зведеному коді | [ceff / обсяг і первинні результати](acceptance/composed-source-ceff-20261203/README_UK.md) | Вісім повних модулів / 190 source PASS входять до 948. Native Windows A→B та встановлене відновлення не виконувалися цим прогоном. |
+
+## 3 грудня 2026 — запуск локальних компонентів і команди Windows
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Зведено прийняті HTTPS/update та director зміни; усі вісім команд Windows зберігають CRLF у Git, шаблонах і створеному комплекті | Source `e1c31c0519a4c54a6a4e6deb4f81b4e8544022b9`; [первинні журнали, архіви та незалежний огляд](acceptance/e1c31-e10-donors-20261203/README.md) | 10 повних offline-модулів: 348 PASS; окремо 3 numeric-loopback-модулі: 92 PASS. Нуль FAIL/SKIP. Нативне виконання CMD та installed-приймання фінальної композиції мають окремі результати. |
+| `DONE` | Явно налаштований HTTPS transport зберігає підписану TUF-перевірку, контрольоване продовження й остаточну перевірку пакета | Точний донор `c491`, прийнятий у `e10`; [оригінальні Windows/Linux журнали й ZIP](acceptance/e1c31-e10-donors-20261203/receipt.json) | На кожній ОС 246 offline + 24 TLS PASS. П'ять виробничих/тестових blobs збігаються з e1. Production authority не створено цим прийманням. |
+| `DONE` | Реальний локальний Qwen/Piper аудіорежисер пройшов усі вісім фаз і три фактичні синтези | Донор `982`, run 47022642455 / job 143967893538; [повний первинний доказ](acceptance/e1c31-e10-donors-20261203/README.md) | 645 source PASS та окремі 8 реальних фаз; точні три blobs збережено в e1. Це Linux-інференція обраної конфігурації; фізичне відтворення, слухове й фінальне Windows-приймання окремі. |
+| `DONE` | UK/EN меню та пошук команд відкривають перевірене локальне налаштування FFmpeg; поточна операція й закриття вікна зберігають свої обмеження | Source `e9ed513d0196830c808849a77f931ea20f56a9ab`, docs follow-up `298477179bd6a4bcd4c0ccd6f296ca3ad8ccbc23`; [квитанція 64 source PASS](acceptance/full-product-20261203/local-audio-setup-ui-source.json) | Два повні модулі, 0 FAIL/SKIP. Helper, завантаження, згода та runtime незмінені. Нативні EN/UK спостереження додано до чинного installed smoke; їх виконання тут не заявлено. |
+
+## 3 грудня 2026 — збереження мови інтерфейсу
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Українська або англійська мова зберігається між запусками; пошкоджені налаштування й відмова запису не змінюють бібліотеку; повідомлення запуску зберігаються разом | Source `b4dc3c9cf4d1af8b75e4a3253f611692127f6e4f`; [незалежний огляд і первинний прогін](acceptance/full-product-20261203/interface-language-b4/receipt.json) | Два повні source-модулі, 69 PASS, 0 FAIL/SKIP на Linux Python 3.12.16. Ключ CLI діє лише на поточний запуск. Нативне Windows/NVDA та спільний installed-прогін мають власне приймання. |
+
+## 3 грудня 2026 — фактичні Windows/Linux прогони точного 24
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Напрям13: встановлена бібліографія | Source `24dea7c`; [27 модулів /1082 PASS](acceptance/windows-24-composed-gates-20261203/README_UK.md), run47013907038 | 0 FAIL/SKIP. Пізніший V6, live Word/Zotero та NVDA мають окреме приймання. |
+| `DONE` | Напрями3,16: EPUBCheck і DAISY DTD | Source `24dea7c`; [первинні журнали](acceptance/windows-24-composed-gates-20261203/README_UK.md), run47013907105 | По13 source/installed випадків; реальні валідатори. Зовнішній читач, повні DAISY правила, слухове приймання й NVDA NOT_RUN. |
+| `DONE` | Напрям15: шифроване перенесення та нативні керування | Source `24dea7c`; run47013907131, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 383 installed platform-випадки,15 задокументованих POSIX deselections;44 native checks. Фізичні носії/power-loss/NVDA NOT_RUN; Python3.11.9. |
+| `DONE` | Напрям17: Windows signed-metadata client, OS vault і native status | Source `24dea7c`; run47013907143, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 226 strict випадків/12модулів і10native. Production authority NOT_CONFIGURED; Authenticode випуску не заявлено. |
+| `DONE` | Portable Linux спільних source-контрактів | Source `24dea7c`; run47013907156/job143938454396, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 196 strict suite executions/4897 PASS і окремі assistant-modules; новішим ревізіям PASS не переноситься. |
+
+Windows integrated, два OCR і Studio прогони точного24 залишаються `FAIL` з первинними журналами. Подальша спільна версія потребує власних прогонів; весь продукт лишається `IN_PROGRESS`.
+
+## 3 грудня 2026 — українські API-діалоги та узгоджене джерело 804
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | UK/EN підписи, підтвердження й доступні назви всього діалогу API-профілів; незмінені provider IDs, endpoint, model та правила згоди | [Донор baf](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/baf7bd739ff5230815257af837099019eb66cba2), [композиція 804](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/80463229c13c0931eccf0f804b134d0b19a0f73a) | Чотири повні UI/API-модулі: 37 PASS + 9 subtests у донорі й повторі 804. Повтор разом із повним companion-модулем дає 70 PASS + 9 subtests, 0 FAIL/SKIP. [Первинні результати та незалежний перегляд](acceptance/composed-source-804-20261203/README_UK.md). Native Windows чотирьох нових профільних діалогів перевіряється окремо. |
+| `DONE` | Приймання зведених бібліографічних видань/історичних копій/доступних пошукових полів; нові модулі включено у всі три належні кінцеві набори | [804](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/80463229c13c0931eccf0f804b134d0b19a0f73a), tree `9914e90e960c959f93e8bb94b15060e4e61afd60` | Сім повних source-модулів: 237 PASS, 0 FAIL/SKIP. Обидві частини desktop merge незалежно звірені. Це не приймання V5→V6 managed update або повного installed-продукту. |
+| `DONE` | Відновлено оголошене ASR build tooling у source-host та точний дозвіл синтетичного Qwen loopback | [804 та докази](acceptance/composed-source-804-20261203/README_UK.md) | Первинні 8 FAIL через відсутній installer збережені; повний companion-модуль повторено успішно. Qwen strict runner: 38 PASS; окрема мережева policy: 3 PASS + 18 subtests. Продуктовий lock і заборона зовнішньої мережі незмінені. |
+| `DONE` | NVDA: кожна прийнята подія мовлення належить фактичному вибраному активному синтезатору | [a27](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a27f9306d89ecbd4e11f5cbd3e120341b9b86cf5), [первинні контракти та before/after](acceptance/nvda-active-synth-20261203/README_UK.md) | 46 source PASS, незалежний перегляд без зауважень. Пізня тиха підміна або відсутній driver відхиляються. Actual Windows, ручне NVDA, слухове приймання й фізичний Брайль не приймаються цими source-перевірками. |
+
 ## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
@@ -147,3 +193,24 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
 |---|---|---|---|
 | `DONE` | Напрями 3–4. Реальні три українські голоси Piper й англійська роль: Studio save/reopen, MP3/stems, повтор, вибірковий перерендер і повне відновлення | Source `24dea7cb31bfe3d91226b25d2eafd4961ec9ead0`; [первинний raw-report](acceptance/res04-piper-studio-20261203/raw-result.json); [незалежний аудит](acceptance/res04-piper-studio-20261203/independent-review.json) | Реальний Linux Piper standalone 2023.11.14-2 + Flite, kernel network-deny; 4 первинні синтези, warm 0, редагування 1, restored 0. Відновлено 98 файлів / 47 197 270 байтів після перейменування початкового audio-каталогу; результат замкнений у новому root. Усі 8 source-хешів і harness збігаються з точним commit. [Обсяг і збереження](acceptance/res04-piper-studio-20261203/README_UK.md): MP3/WAV/backup ZIP втрачені після reset, первинні вимірювання й raw-хеші збережені. Слухове/пристрої/NVDA та Windows Piper 1.8 цим сценарієм не приймаються. |
+
+
+## b0a14fea — підтверджене source-приймання та складання
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Спільна композиція: виконано точні повні offline і numeric-loopback групи | Source `b0a14fea4058672f2db1ae34dd012afae2da11de`, tree `fbce7213a65d99369779f4a046e2edcf5efa78fd`; [первинні команди, журнали та приймання](acceptance/b0-source-assembly-20261203/README_UK.md) | **34 модулі / 1 041 offline PASS** та **3 модулі / 97 loopback PASS**, 0 FAIL/SKIP. Незалежно звірено всі 37 strict rows, collected counts і 1 138 індивідуальних PASSED. Виконано committed selections з `--jobs 1` на Linux/Python 3.12.16, affinity 2 / 2 GiB per process. Тимчасові JUnit перевірив і видалив канонічний runner; оригінальні logs збережено, XML не реконструйовано. |
+| `DONE` | Напрям 17. Точний wheel, transferable Windows bundle і архіви створено штатними будівниками | Той самий source/tree; [assembly та source-wheel proof](acceptance/b0-source-assembly-20261203/assembly/assembly.json) | Усі **3 кроки PASS**, source залишився чистим. Wheel має 535 payload / 464 required runtime files; source-bound native launcher повторно використано після перевірки. Збережено чинні lock/SBOM, ліцензійні та transfer guards. Це приймання складання, а не фактичного запуску Windows. |
+| `DONE` | Напрям 17. Незалежно перевірено всі sealed bytes і повне розділення delivery archives | [Первинний аудит](acceptance/b0-source-assembly-20261203/archive-review/archive-audit.json), [повний inventory](acceptance/b0-source-assembly-20261203/archive-review/delivery-entry-inventory.json) | **4 359 payload files** та **4 360 ZIP entries**, усі hashes/розміри, headers, compressed frames і CRC перевірено; перетин архівів 0, union точний, додаткових bundle-файлів немає. У публічному checkpoint збережено лише текстові докази. Final Windows/NVDA/model-native та фізичне/слухове приймання залишаються окремими незавершеними gates; ширший продукт цими рядками не оголошено DONE. |
+| `DONE` | Напрям 17. Незалежна статична прив'язка wheel, setup helpers, launcher, MiniLM та OCR до точних входів | [Source-binding audit](acceptance/b0-source-assembly-20261203/archive-review/source-binding-review.json), [підсумковий індекс](acceptance/b0-source-assembly-20261203/archive-review/independent-acceptance.json) | Усі 535 wheel payload / 464 required runtime files, 43 source/doc copies (25 helper/support, 8 CMD), 5 launcher source hashes та PE/manifest, MiniLM 9 files/revision, OCR 205 files і 37 TAR entries / 32 source packages звірено. Read-only audit; native Windows, installed execution, signing, модельна якість і прослуховування цим записом не приймаються. |
+| `DONE` | Окремий встановлений Linux entrypoint того самого application wheel | [Первинне приймання](acceptance/b0-source-assembly-20261203/installed-linux/acceptance.json), [точна verification](acceptance/b0-source-assembly-20261203/installed-linux/verification.json) | Нове venv, `-I -B`, cwd поза checkout: **9 штатних функціональних self-checks PASS** та `--help` exit0; усі 10 declared base dependency versions точні. 157/7 loaded modules відповідають wheel і є кількостями модулів, не тестів. Linux/Python3.12.16 із наявними dependencies; Windows lock/native GUI/NVDA/inference цим запуском не прийняті. |
+
+Окремі remote first-party runs `47045560927` і `47045559407` завершилися FAIL до виконання jobs та мають власне розслідування. Інші фінальні Windows/NVDA/model gates pending. Цей документаційний checkpoint не оголошує всі CI успішними й не змінює ширший незавершений статус продукту.
+
+
+## 3 грудня 2026 — закриття зведеної реалізації та виправлення хмарної збірки
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Зведену реалізацію, відновлення й перевірений комплект прийнято у канонічну гілку | [PR №1442 — MERGED](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1442), merge `8b475f8a547011bfbe0a9108bcd87791d7060c0f` | Звичайне злиття з перевіркою точного head `b81c665`; код застосунку збігається з перевіреним і зібраним `b0a14fea`. Первинні 1 041 offline / 97 loopback PASS, складання та незалежні перевірки наведені вище. Цей запис закриває виконану source/assembly роботу; фінальні Windows/NVDA/model-native gates залишаються окремими. |
+| `DONE` | Виправлено область ініціалізації тимчасового каталогу first-party збірки | Fix `b81c6650763e5ed874e2201698c1acc3f22e32f0`; [первинні відмови та точне виправлення](acceptance/first-party-workflow-env-20261203/receipt.json) | Початкові runs `47045560927` і `47045559407` мали 0 jobs: job-level env не допускає `runner`. Оригінал відхилено actionlint 1.7.7; виправлення проходить без зауважень, чотири Bash scripts і два Python heredocs синтаксично перевірено. Змінено лише workflow; весь `carr-library` subtree незмінний. Повторну реальну збірку запитано push у чинну composition-гілку; її результат не підмінено локальним lint. |

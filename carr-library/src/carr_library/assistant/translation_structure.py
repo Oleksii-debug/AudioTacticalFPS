@@ -318,17 +318,19 @@ def validate_current_sources(library, document, *, cancelled=lambda: False, time
     return document
 
 
-def section_parts(section):
+def section_parts(section, *, splitter=None):
     from .translation_state import split_text
     fragment = section['text']
+    if splitter is not None and section['kind'] != 'literal':
+        return splitter(fragment) if fragment else ()
     return (split_text(fragment) if fragment.strip()
             else tuple(fragment[index:index + 4500] for index in range(0, len(fragment), 4500)))
 
 
-def parts_and_mask(value, document=None):
+def parts_and_mask(value, document=None, *, splitter=None):
     from .translation_state import split_text
     if document is None:
-        parts = split_text(value)
+        parts = (splitter or split_text)(value)
         return parts, tuple(bool(part.strip()) for part in parts)
     validate_structure(document, value)
     parts, mask = [], []
@@ -337,7 +339,7 @@ def parts_and_mask(value, document=None):
             parts.append('\n\n')
             mask.append(False)
         for section in item['sections']:
-            for part in section_parts(section):
+            for part in section_parts(section, splitter=splitter):
                 parts.append(part)
                 mask.append(section['kind'] != 'literal' and bool(part.strip()))
     if not any(mask):
@@ -347,7 +349,7 @@ def parts_and_mask(value, document=None):
     return tuple(parts), tuple(mask)
 
 
-def section_results(document, receipts, *, cancelled=lambda: False):
+def section_results(document, receipts, *, cancelled=lambda: False, splitter=None):
     """Pair complete, source-bound receipts with their derivatives in source order."""
     from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
     _structure_stop(cancelled)
@@ -386,7 +388,7 @@ def section_results(document, receipts, *, cancelled=lambda: False):
         for section in item['sections']:
             _structure_stop(cancelled)
             translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
-                                 for part in section_parts(section))
+                                 for part in section_parts(section, splitter=splitter))
             sections.append({**section, 'translated': translated})
         result.append({**item, 'sections': sections})
     _structure_stop(cancelled)
@@ -395,8 +397,8 @@ def section_results(document, receipts, *, cancelled=lambda: False):
     return result
 
 
-def export_structure(document, receipts, *, cancelled=lambda: False):
-    result = section_results(document, receipts, cancelled=cancelled)
+def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None):
+    result = section_results(document, receipts, cancelled=cancelled, splitter=splitter)
     _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}

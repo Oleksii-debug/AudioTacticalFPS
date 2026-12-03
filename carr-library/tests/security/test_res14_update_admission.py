@@ -105,3 +105,49 @@ def test_valid_signed_build_range(repository, tmp_path, build):
     repository.publish(bundle(), build=build)
     client = LocalRepositoryClient(tmp_path / 'cache', repository.policy())
     assert client.check(repository.root, repository.target_path).build == build
+
+
+@pytest.mark.parametrize('case,error,match', [
+    ('boolean', TrustError, 'update UTC clock'),
+    ('string', TrustError, 'update UTC clock'),
+    ('nan', TrustError, 'update UTC clock'),
+    ('backward', TrustError, 'clock moved backwards'),
+    ('huge-build', TrustError, 'protected state anchor'),
+    ('replay', TrustError, 'rollback or replay'),
+    ('cancel', UpdateCancelled, 'cancelled'),
+])
+def test_migration_not_entered_before_admission(tmp_path, monkeypatch, case, error, match):
+    from carr_library.security import managed_installation
+    s = Scenario(tmp_path, monkeypatch, 'managed')
+    s.transaction.data_migration = object()
+
+    def unexpected_binding(app):
+        s.events.append('migration-binding')
+        raise AssertionError('Migration must not enter before protected update admission.')
+
+    monkeypatch.setattr(managed_installation.academic_migration, 'binding', unexpected_binding)
+    release = s.release
+    if case == 'boolean':
+        s.transaction.clock = lambda: True
+    elif case == 'string':
+        s.transaction.clock = lambda: '1200'
+    elif case == 'nan':
+        s.transaction.clock = lambda: float('nan')
+    elif case == 'backward':
+        s.transaction.clock = lambda: 699
+    elif case == 'huge-build':
+        release = replace(release, build=2**53)
+    elif case == 'replay':
+        release = replace(release, build=1)
+    elif case == 'cancel':
+        def now():
+            s.stop = True
+            return 1200
+        s.transaction.clock = now
+    with pytest.raises(error, match=match):
+        s.apply(release)
+    s.assert_a()
+    assert 'migration-binding' not in s.events
+    assert 'backup' not in s.events and 'unpack' not in s.events
+    assert not s.transaction.journal.exists()
+    assert s.anchor.commits == 0

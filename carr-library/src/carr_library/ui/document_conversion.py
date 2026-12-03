@@ -4,6 +4,119 @@ from pathlib import Path
 from ..conversion import ConversionBudget, ConversionService, capabilities
 from ..conversion.capabilities import CALIBRE_SUFFIXES, IMAGES, OFFICE_SUFFIXES
 from ..extract.document_formats import file_dialog_wildcard
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+
+_HANDOFF_UK = {
+    'Document conversion complete': 'Перетворення документів завершено',
+    'Created {count} reading file(s). Originals and provenance reports are preserved.\n\n'
+    'Choose a completed file to open an editable reading copy. Converted text is not verified for quotation. '
+    'Keeping the files does not open or save a reading project.':
+        'Створено файлів для читання: {count}. Оригінали та звіти про походження збережені.\n\n'
+        'Виберіть готовий файл, щоб відкрити редаговану копію для читання. Перетворений текст не перевірений для цитування. '
+        'Можна залишити файли без відкриття чи збереження проєкту читання.',
+    'Completed reading files': 'Готові файли для читання',
+    '&Open reading copy': 'Відкрити копію для читання (&O)',
+    '&Keep files only': 'Залишити лише файли (&K)',
+    'Checking completed reading text': 'Перевірка готового тексту для читання',
+    'Converted files were kept. The reading copy could not open: {error}':
+        'Перетворені файли збережені. Не вдалося відкрити копію для читання: {error}',
+    'The library changed. Open the reading copy again.':
+        'Бібліотека змінилася. Відкрийте копію для читання знову.',
+    'Opening the reading copy was cancelled.': 'Відкриття копії для читання скасовано.',
+    'Choose a completed reading document from this conversion.':
+        'Виберіть готовий документ із цього перетворення.',
+    'This completed document exceeds the reading-copy budget or has invalid provenance.':
+        'Цей документ перевищує розмір копії для читання або має некоректні відомості про походження.',
+    'The completed reading document and its report must remain together.':
+        'Готовий документ для читання та його звіт мають залишатися разом.',
+    'The completed reading document or its provenance report changed.':
+        'Готовий документ для читання або його звіт про походження змінився.',
+}
+
+
+def completed_reading_project(result, *, cancelled=lambda: False):
+    """Reuse the reading-copy owner without importing a derivative as evidence."""
+    from ..conversion.service import read_completed_text
+    from ..reader.narration import MAX_TEXT_BYTES, new_project
+    text = read_completed_text(result, max_bytes=MAX_TEXT_BYTES, cancelled=cancelled)
+    return new_project(text, title=result.report['source_name'][:200],
+                       original_path=str(Path(result.path).absolute()))
+
+
+def choose_completed_document(frame, results, *, on_ready=None):
+    """A native explicit choice, including the option to keep files and finish."""
+    import wx
+    tr = dialog_translator(frame, _HANDOFF_UK)
+    dialog = wx.SingleChoiceDialog(frame, tr(
+        'Created {count} reading file(s). Originals and provenance reports are preserved.\n\n'
+        'Choose a completed file to open an editable reading copy. Converted text is not verified for quotation. '
+        'Keeping the files does not open or save a reading project.', count=len(results)),
+        tr('Document conversion complete'), [str(result.path) for result in results])
+    try:
+        dialog.SetName(tr('Document conversion complete'))
+        for control in dialog.GetChildren():
+            if isinstance(control, wx.ListBox):
+                control.SetName(tr('Completed reading files'))
+            elif isinstance(control, wx.Button) and control.GetId() in (wx.ID_OK, wx.ID_CANCEL):
+                label = tr('&Open reading copy' if control.GetId() == wx.ID_OK else '&Keep files only')
+                control.SetLabel(label)
+                control.SetName(accessible_caption(label))
+        dialog.SetSelection(0)
+        if on_ready is not None:
+            wx.CallAfter(on_ready, dialog)
+        return dialog.GetSelection() if dialog.ShowModal() == wx.ID_OK else None
+    finally:
+        dialog.Destroy()
+
+
+def open_completed_documents(frame, results, *, library, active,
+                             on_ready=None, on_reader_ready=None):
+    """Continue the same desktop job lifecycle into the existing reading editor."""
+    from .narration_editor import open_narration_editor
+    from ..reader.narration import NarrationStore
+    from .productivity import NarrationActions
+    tr = dialog_translator(frame, _HANDOFF_UK)
+    actions = NarrationActions(frame)
+
+    def guard():
+        actions._guard(library, active)
+
+    def check_cancelled():
+        if frame.cancel_event.is_set():
+            raise InterruptedError('Opening the reading copy was cancelled.')
+
+    def failed(error):
+        frame.report(tr('Converted files were kept. The reading copy could not open: {error}',
+                        error=tr(str(error))))
+
+    try:
+        guard()
+        selected = choose_completed_document(frame, results, on_ready=on_ready)
+        if selected is None:
+            return
+        guard()
+        if type(selected) is not int or not 0 <= selected < len(results):
+            raise ValueError('Choose a completed reading document from this conversion.')
+        result = results[selected]
+
+        def prepare():
+            guard()
+            check_cancelled()
+            project = completed_reading_project(result, cancelled=frame.cancel_event.is_set)
+            guard()
+            check_cancelled()
+            return project
+
+        def opened(project):
+            guard()
+            check_cancelled()
+            open_narration_editor(frame, NarrationStore(library.root), project,
+                guard=guard, on_ready=on_reader_ready)
+
+        return frame.run_job(tr('Checking completed reading text'), prepare, done=opened, failed=failed)
+    except Exception as error:
+        failed(error)
 
 
 def formats_text():
@@ -113,6 +226,7 @@ def convert_documents(frame):
         output_dialog.Destroy()
     try:
         library = getattr(frame, 'library', None)
+        active = getattr(frame, 'active', None)
         if library is not None and destination.resolve().is_relative_to(Path(library.root).resolve()):
             raise ValueError('Choose an output folder outside the research library. Import a finished reading copy explicitly if needed.')
         image_ocr = any(path.suffix.casefold() in IMAGES for path in sources)
@@ -152,6 +266,9 @@ def convert_documents(frame):
                                       progress=lambda number, result: completed.append(result), **options)
 
     def done(results):
+        if results and library is not None:
+            open_completed_documents(frame, results, library=library, active=active)
+            return
         lines = ['Created ' + str(len(results)) + ' reading file(s).', '',
                  'Text is a reading derivative and remains unverified for quotation.',
                  'Original documents were preserved. Review each source-hash report for limitations.', '']
