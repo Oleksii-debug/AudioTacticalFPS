@@ -1,0 +1,473 @@
+name: RES-11 exact-source Windows research runtime
+
+# Diagnostic branch only. This gate never builds or installs the application.
+on:
+  push:
+    branches:
+      - resonance/res11-final-runtime-20261203-0f16
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-native-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  # Published receiver snapshot. This diagnostic branch tests these exact
+  # product bytes; a green run does not qualify an unrelated moving branch.
+  SOURCE_SHA: e175cfb89f7d703f60f330aa80ad92b1f2a8a632
+  SOURCE_PRODUCT_TREE: 92a63a5b012339cee8c71d9dab16e270c89838cd
+
+jobs:
+  windows-research:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Require immutable identities and preserve source bytes
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res11-native-evidence'
+          New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+          "RES11_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          if ($env:SOURCE_SHA -cnotmatch '^[0-9a-f]{40}$' -or
+              $env:SOURCE_PRODUCT_TREE -cnotmatch '^[0-9a-f]{40}$') {
+            'Concrete source commit and product tree are required.' | Set-Content (Join-Path $evidence 'identity-error.txt')
+            throw 'Unbound source qualification is forbidden.'
+          }
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check out the published product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Verify exact commit and product tree before executing source
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tree = (git rev-parse 'HEAD:carr-library').Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($head -cne $env:SOURCE_SHA -or $tree -cne $env:SOURCE_PRODUCT_TREE) {
+            throw 'Checkout does not match the reviewed product identities.'
+          }
+          git diff --exit-code HEAD -- carr-library
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{ source_sha = $head; product_tree = $tree; workflow_sha = $env:GITHUB_SHA } |
+            ConvertTo-Json | Set-Content (Join-Path $env:RES11_EVIDENCE 'source.json')
+          $source = Join-Path $env:GITHUB_WORKSPACE 'carr-library/src'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
+          "PYTHONPATH=$source;$product" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install only declared base, semantic and test dependencies
+        timeout-minutes: 10
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prepare = @'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          requirements = list(dict.fromkeys([
+              *project['dependencies'], *project['optional-dependencies']['semantic'],
+              *project['optional-dependencies']['test'],
+          ]))
+          target = Path(os.environ['RES11_EVIDENCE']) / 'requirements.txt'
+          target.write_text('\n'.join(requirements) + '\n', encoding='utf-8')
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', str(target)], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+          for spec in project['optional-dependencies']['semantic']:
+              name, version = spec.split('==')
+              assert metadata.version(name) == version, (name, metadata.version(name), version)
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must remain uninstalled in this source-only gate.')
+          '@
+          $prepare | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'dependencies.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Acquire the nine approved immutable MiniLM files
+        timeout-minutes: 10
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $model = Join-Path $env:RUNNER_TEMP 'res11-minilm'
+          $acquire = @'
+          import ast
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import sys
+          from urllib.parse import quote, urlsplit
+          from urllib.request import Request, urlopen
+
+          # Read the approved literals without importing the offline application
+          # before this explicitly authorized model-acquisition stage.
+          module = ast.parse(Path('src/carr_library/semantic.py').read_text(encoding='utf-8'))
+          approved, = [ast.literal_eval(node.value) for node in module.body
+              if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                  and target.id == 'APPROVED_MANIFEST' for target in node.targets)]
+          helper = runpy.run_path('packaging/model_bundle.py')
+          assert approved['repo'] == helper['REPO']
+          assert approved['revision'] == helper['REVISION']
+          assert set(approved['hashes']) == helper['FILES'] and len(helper['FILES']) == 9
+          root = Path(sys.argv[1])
+          root.mkdir(parents=True, exist_ok=False)
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          (evidence / 'model-manifest.json').write_text(
+              json.dumps(approved, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          receipts = []
+          for name, expected in sorted(approved['hashes'].items()):
+              assert Path(name).name == name and name not in ('.', '..')
+              url = ('https://huggingface.co/' + approved['repo'] + '/resolve/'
+                     + approved['revision'] + '/' + quote(name, safe=''))
+              digest, size = hashlib.sha256(), 0
+              request = Request(url, headers={'User-Agent': 'Resonance-source-qualification'})
+              with urlopen(request, timeout=60) as response, (root / name).open('xb') as output:
+                  assert urlsplit(response.url).scheme == 'https'
+                  while block := response.read(1024 * 1024):
+                      size += len(block)
+                      if size > 1024 * 1024 * 1024:
+                          raise ValueError('Model acquisition exceeds the per-file byte limit.')
+                      digest.update(block)
+                      output.write(block)
+              receipts.append({'name': name, 'bytes': size, 'sha256': digest.hexdigest(),
+                               'expected_sha256': expected, 'source': url})
+              (evidence / 'model-files.json').write_text(
+                  json.dumps(receipts, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+              print(json.dumps(receipts[-1]), flush=True)
+              assert digest.hexdigest() == expected, ('Model SHA256 mismatch', name)
+          proof = dict(approved, hashes=helper['hashes'](root))
+          assert proof == approved
+          '@
+          $acquire | python -B - $model 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'model-acquisition.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_TEST_MODEL_DIR=$model" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verify the native offline model bundle with the product validator
+        id: model_ready
+        timeout-minutes: 3
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B -c "import os; from carr_library.semantic import verify_model_bundle; verify_model_bundle(os.environ['CARR_TEST_MODEL_DIR'], os.path.join(os.environ['RES11_EVIDENCE'], 'model-manifest.json')); print('PASS: all nine approved regular model files verified by the exact source')" 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'model-verification.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run actual MiniLM and end-to-end research workflows in one process
+        timeout-minutes: 10
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @(
+            'tests/e2e/test_semantic_runtime.py',
+            'tests/e2e/test_academic_workflow.py',
+            'tests/e2e/test_academic_workflows.py',
+            'tests/e2e/test_notebook_research_workflow.py',
+            'tests/e2e/test_academic_document_export.py',
+            'tests/e2e/test_research_workflow_roundtrip.py',
+            'tests/e2e/test_research_workflows.py',
+            'tests/e2e/test_research_search_cli.py',
+            'tests/e2e/test_advanced_research_search.py'
+          )
+          $junit = Join-Path $env:RES11_EVIDENCE 'research.xml'
+          python -B -m pytest --import-mode=importlib -q -ra --tb=short @suites `
+            "--junitxml=$junit" 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'research.log')
+          $code = $LASTEXITCODE
+          $code | Set-Content (Join-Path $env:RES11_EVIDENCE 'pytest-exit-code.txt')
+          if ($code -ne 0) { exit $code }
+
+      - name: Require all 66 declared cases with zero failures or skips
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $review = @'
+          from collections import Counter
+          import json
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          expected = {'test_semantic_runtime': 8, 'test_academic_workflow': 6,
+              'test_academic_workflows': 4, 'test_notebook_research_workflow': 11,
+              'test_academic_document_export': 10, 'test_research_workflow_roundtrip': 1,
+              'test_research_workflows': 5, 'test_research_search_cli': 11,
+              'test_advanced_research_search': 10}
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          path = evidence / 'research.xml'
+          cases = ET.parse(path).findall('.//testcase') if path.is_file() else []
+          counts = dict(Counter(case.get('classname', '').split('.')[-1] for case in cases))
+          bad = [{'name': case.get('name'), 'kind': kind} for case in cases
+                 for kind in ('failure', 'error', 'skipped') if case.find(kind) is not None]
+          exit_file = evidence / 'pytest-exit-code.txt'
+          exit_code = exit_file.read_text(encoding='utf-8-sig').strip() if exit_file.is_file() else None
+          passed = counts == expected and not bad and exit_code == '0'
+          report = {'status': 'PASS' if passed else 'FAIL', 'source_sha': os.environ['SOURCE_SHA'],
+                    'expected': expected, 'observed': counts, 'cases': len(cases),
+                    'failed_or_skipped': bad, 'pytest_exit_code': exit_code}
+          (evidence / 'verdict.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          assert passed, 'Every declared case must execute successfully without skips.'
+          '@
+          $review | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'verdict.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare exact topic and answer fixtures with existing projectors
+        id: retrieval_fixtures
+        if: ${{ !cancelled() && steps.model_ready.outcome == 'success' }}
+        timeout-minutes: 2
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prepare = @'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import textwrap
+
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          source = Path('tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json')
+          original = source.read_bytes()
+          (evidence / 'retrieval-original.json').write_bytes(original)
+          inputs = {str(path): sha256(path.read_bytes()).hexdigest() for path in (
+              source, Path('scripts/project_retrieval_intents.py'), Path('scripts/evaluate_retrieval.py'))}
+          (evidence / 'retrieval-inputs.json').write_text(json.dumps({
+              'source_sha': os.environ['SOURCE_SHA'], 'product_tree': os.environ['SOURCE_PRODUCT_TREE'],
+              'sha256': inputs, 'threshold_override': False, 'k': 5,
+              'native_egress': 'NOT_MEASURED', 'qualification': 'NOT_DECIDED'}, indent=2) + '\n', encoding='utf-8')
+          for axis in ('topic', 'answer'):
+              with (evidence / f'{axis}-projection.json').open('xb') as out, \
+                   (evidence / f'{axis}-projection.stderr.log').open('xb') as err:
+                  result = subprocess.run([sys.executable, '-B', 'scripts/project_retrieval_intents.py',
+                      '--fixture', str(source), '--axis', axis,
+                      '--output', str(evidence / f'{axis}-fixture.json')], stdout=out, stderr=err, timeout=30)
+              (evidence / f'{axis}-projection-exit-code.txt').write_text(str(result.returncode) + '\n', encoding='utf-8')
+              result.check_returncode()
+          # A small process wrapper preserves raw stdout/stderr and the actual
+          # exit code even when a completed JSON is followed by abnormal exit.
+          runner = r'''
+          import ctypes
+          from datetime import datetime, timezone
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          from time import monotonic
+
+          def memory():
+              class Status(ctypes.Structure):
+                  _fields_ = [('length', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [
+                      (name, ctypes.c_ulonglong) for name in ('total_physical', 'available_physical',
+                      'total_pagefile', 'available_pagefile', 'total_virtual', 'available_virtual', 'extended_virtual')]
+              state = Status()
+              state.length = ctypes.sizeof(state)
+              kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+              if not kernel32.GlobalMemoryStatusEx(ctypes.byref(state)):
+                  return {'status': 'NOT_MEASURED', 'windows_error': ctypes.get_last_error()}
+              return {'status': 'MEASURED', 'total_physical_bytes': state.total_physical,
+                      'available_physical_bytes': state.available_physical,
+                      'available_pagefile_bytes': state.available_pagefile}
+
+          axis = sys.argv[1]
+          assert axis in ('topic', 'answer')
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          receipt = evidence / f'{axis}-process.json'
+          output, errors = evidence / f'{axis}-raw.json', evidence / f'{axis}-stderr.log'
+          command = [sys.executable, '-B', 'scripts/evaluate_retrieval.py', '--fixture',
+              str(evidence / f'{axis}-fixture.json'), '--model-dir', os.environ['CARR_TEST_MODEL_DIR'], '--k', '5']
+          report = {'axis': axis, 'source_sha': os.environ['SOURCE_SHA'], 'command': command,
+                    'started_utc': datetime.now(timezone.utc).isoformat(), 'status': 'RUNNING',
+                    'exit_code': None, 'timed_out': False, 'memory_before': memory()}
+          receipt.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          started = monotonic()
+          with output.open('xb') as out, errors.open('xb') as err:
+              child = subprocess.Popen(command, stdout=out, stderr=err)
+              try:
+                  code = child.wait(timeout=270)
+              except subprocess.TimeoutExpired:
+                  report['timed_out'] = True
+                  child.kill()
+                  code = child.wait(timeout=10)
+          report.update(exit_code=code, elapsed_seconds=monotonic() - started,
+              status='TIMED_OUT' if report['timed_out'] else 'COMPLETED' if code == 0 else 'FAILED',
+              memory_after=memory(), stdout_sha256=sha256(output.read_bytes()).hexdigest(),
+              stderr_sha256=sha256(errors.read_bytes()).hexdigest())
+          receipt.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          raise SystemExit(0 if code == 0 and not report['timed_out'] else 1)
+          '''
+          (evidence / 'run-retrieval.py').write_text(textwrap.dedent(runner), encoding='utf-8')
+          print(json.dumps({'status': 'PROJECTED', 'axes': ['topic', 'answer'], 'sha256': inputs,
+                            'inference': 'NOT_RUN', 'qualification': 'NOT_DECIDED'}, indent=2))
+          '@
+          $prepare | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'retrieval-preparation.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Measure topic retrieval using the unchanged model threshold
+        if: ${{ !cancelled() && steps.retrieval_fixtures.outcome == 'success' }}
+        timeout-minutes: 5
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B (Join-Path $env:RES11_EVIDENCE 'run-retrieval.py') topic 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'topic-execution.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Measure answer retrieval after the topic process has exited
+        if: ${{ !cancelled() && steps.retrieval_fixtures.outcome == 'success' }}
+        timeout-minutes: 5
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B (Join-Path $env:RES11_EVIDENCE 'run-retrieval.py') answer 2>&1 |
+            Tee-Object (Join-Path $env:RES11_EVIDENCE 'answer-execution.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve per-language and category measurements without a release verdict
+        if: ${{ !cancelled() && steps.retrieval_fixtures.outcome == 'success' }}
+        timeout-minutes: 2
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $summarize = @'
+          from collections import defaultdict
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+
+          evidence = Path(os.environ['RES11_EVIDENCE'])
+          original = json.loads((evidence / 'retrieval-original.json').read_bytes())
+          labels = [(q['language'].lower(), 'answer' if q['answer'] else 'topic_only' if q['topic'] else 'off_topic')
+                    for q in original['queries']]
+          aggregate = runpy.run_path('scripts/evaluate_retrieval.py')['aggregate']
+          expected_model = json.loads((evidence / 'model-manifest.json').read_bytes())
+          report = {'source_sha': os.environ['SOURCE_SHA'], 'product_tree': os.environ['SOURCE_PRODUCT_TREE'],
+                    'original_fixture_sha256': sha256((evidence / 'retrieval-original.json').read_bytes()).hexdigest(),
+                    'harness_sha256': sha256(Path('scripts/evaluate_retrieval.py').read_bytes()).hexdigest(),
+                    'k': 5, 'threshold_override': False, 'native_egress': 'NOT_MEASURED',
+                    'gold_independence': 'NOT_ESTABLISHED_BY_HARNESS', 'qualification': 'NOT_DECIDED', 'axes': {}}
+          for axis in ('topic', 'answer'):
+              process_path, raw_path = evidence / f'{axis}-process.json', evidence / f'{axis}-raw.json'
+              process = json.loads(process_path.read_bytes()) if process_path.is_file() else {'status': 'NOT_RUN'}
+              entry = {'process': process, 'measurement_execution': 'INCOMPLETE'}
+              report['axes'][axis] = entry
+              try:
+                  data = json.loads(raw_path.read_bytes())
+                  assert data['schema'] == 'carr-retrieval-evaluation/1'
+                  assert data['fixture_sha256'] == sha256((evidence / f'{axis}-fixture.json').read_bytes()).hexdigest()
+                  assert data['harness_sha256'] == report['harness_sha256']
+                  assert data['k'] == 5 and data['runtime_profile']['diagnostic_threshold_override'] is False
+                  assert data['model'] == expected_model and data['semantic_status'] == 'EXECUTED'
+                  assert set(data['modes']) == {'thematic', 'semantic'}
+                  entry.update(raw_sha256=sha256(raw_path.read_bytes()).hexdigest(),
+                      fixture_sha256=data['fixture_sha256'], runtime_profile=data['runtime_profile'],
+                      source_checks=data['source_checks'], modes={})
+                  for mode, measured in data['modes'].items():
+                      rows = measured['cases']
+                      assert [r['ordinal'] for r in rows] == list(range(1, len(labels) + 1))
+                      by_category, by_language_category = defaultdict(list), defaultdict(lambda: defaultdict(list))
+                      for row, (language, category) in zip(rows, labels):
+                          assert row['language'] == language
+                          by_category[category].append(row)
+                          by_language_category[language][category].append(row)
+                      entry['modes'][mode] = {'overall': measured['overall'], 'by_language': measured['by_language'],
+                          'by_category': {key: aggregate(values) for key, values in by_category.items()},
+                          'by_language_and_category': {language: {category: aggregate(values)
+                              for category, values in groups.items()} for language, groups in by_language_category.items()}}
+                  if process.get('status') == 'COMPLETED' and process.get('exit_code') == 0 and not process.get('timed_out'):
+                      entry['measurement_execution'] = 'COMPLETED'
+              except (OSError, ValueError, KeyError, TypeError, AttributeError, AssertionError) as error:
+                  entry['report_error'] = str(error) or type(error).__name__
+          (evidence / 'retrieval-summary.json').write_text(
+              json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2))
+          assert all(entry['measurement_execution'] == 'COMPLETED' for entry in report['axes'].values()), \
+              'Both independent measurement processes must finish with valid JSON and exit code zero.'
+          '@
+          $summarize | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'retrieval-summary.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record actual runtime versions and source cleanliness
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $versions = @'
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import sqlite3
+          import struct
+          import sys
+
+          report = {'python': sys.version, 'platform': platform.platform(),
+                    'pointer_bits': struct.calcsize('P') * 8, 'sqlite': sqlite3.sqlite_version,
+                    'packages': {d.metadata['Name']: d.version for d in metadata.distributions()}}
+          path = Path(os.environ['RES11_EVIDENCE']) / 'runtime.json'
+          path.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({key: value for key, value in report.items() if key != 'packages'}))
+          assert sys.platform == 'win32' and struct.calcsize('P') == 8
+          assert sys.version_info[:2] == (3, 11)
+          assert 'universal-research-library' not in {name.lower() for name in report['packages']}
+          '@
+          $versions | python -B - 2>&1 | Tee-Object (Join-Path $env:RES11_EVIDENCE 'runtime.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git status --porcelain -- carr-library | Set-Content (Join-Path $env:RES11_EVIDENCE 'product-status.txt')
+          git diff --exit-code HEAD -- carr-library
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve evidence even when qualification fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res11-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/res11-native-evidence/
+          if-no-files-found: warn
+          retention-days: 7
