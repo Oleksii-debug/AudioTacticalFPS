@@ -182,3 +182,20 @@ def test_nested_ui_locale_does_not_format_opaque_values_twice():
     owner = NS(_translate=reader_translator(NS(ui_language='uk')))
     result = reading_text(owner, 'Read aloud — {title}', title='a {missing} & file')
     assert result == 'Читання вголос — a {missing} & file'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_every_live_reader_edit_and_choice_keeps_its_preceding_native_label(form, language):
+    """Protect native sibling order independently of SetName or sizer order."""
+    from carr_library.ui.studio_dialog_language import accessible_caption
+    view, created, source = form(language)
+    fields = [control for control in created if control.kind in ('TextCtrl', 'Choice')]
+    assert len(fields) == 16
+    for control in fields:
+        siblings = [item for item in created if item.parent is control.parent]
+        index = siblings.index(control)
+        assert index > 0
+        label = siblings[index - 1]
+        assert label.kind == 'StaticText'
+        assert accessible_caption(label.options['label']) == control.name
+    assert view.text.GetValue() == source == view.source

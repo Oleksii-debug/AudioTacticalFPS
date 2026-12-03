@@ -410,3 +410,120 @@ def test_reading_export_honours_cancellation_during_final_staging(source, tmp_pa
     ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
     assert not target.exists() and not list(tmp_path.glob('.research-export-*'))
     assert 'cancelled' in frame.messages[-1]
+
+
+@pytest.fixture
+def native_reader_form(source, monkeypatch):
+    """Record actual constructor siblings; this double is not an MSAA client."""
+    import sys
+    from carr_library.ui import reading_shortcuts
+    from carr_library.ui.reading_desk import ReadingDialog
+
+    app, _, _, desk, _ = source
+    created, readers = [], []
+
+    class NativeControl:
+        def __init__(self, kind, parent, *args, **options):
+            self.kind, self.parent, self.options = kind, parent, options
+            self.children, self.bindings = [], {}
+            self.name, self.value = '', options.get('value', '')
+            self.label = options.get('label', args[1] if len(args) > 1 else '')
+            self.enabled, self.focused = True, False
+            if isinstance(parent, NativeControl):
+                parent.children.append(self)
+            created.append(self)
+
+        def GetParent(self): return self.parent
+        def SetName(self, value): self.name = value
+        def GetName(self): return self.name
+        def GetValue(self): return self.value
+        def ChangeValue(self, value): self.value = value
+        def SetFocus(self): self.focused = True
+        def SetInsertionPoint(self, value): self.insertion = value
+        def SetMinSize(self, value): self.minimum = value
+        def SetSizer(self, value): self.sizer = value
+        def SetEscapeId(self, value): self.escape = value
+        def Bind(self, event, handler, **options): self.bindings[event] = handler
+        def Disable(self): self.enabled = False
+        def Destroy(self): self.destroyed = True
+        def IsModal(self): return False
+        def ShowModal(self): return 2
+
+    def factory(kind):
+        return lambda parent, *args, **options: NativeControl(kind, parent, *args, **options)
+
+    wx = SimpleNamespace(
+        **{kind: factory(kind) for kind in ('Dialog', 'StaticText', 'TextCtrl', 'Button')},
+        **{key: 1 << index for index, key in enumerate((
+            'VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'LEFT', 'RIGHT', 'TOP',
+            'ALIGN_RIGHT', 'TE_READONLY', 'TE_MULTILINE'))},
+        ID_CANCEL=2, EVT_BUTTON=1, EVT_CLOSE=2,
+        BoxSizer=lambda *args: SimpleNamespace(Add=lambda *args: None),
+        WrapSizer=lambda *args: SimpleNamespace(Add=lambda *args: None))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    monkeypatch.setattr(reading_shortcuts, 'ReaderKeyboardAdapter',
+        lambda *args: SimpleNamespace(close=lambda: None,
+            guide=lambda: 'Shortcut text {literal} & unchanged.'))
+
+    def build(language):
+        view = ReadingDialog(SimpleNamespace(ui_language=language),
+                             desk, ReadingState(app.root), lambda: None)
+        readers.append(view)
+        return view, created
+
+    yield build
+    for view in readers:
+        view.close()
+        view.executor.shutdown(wait=True, cancel_futures=True)
+
+
+def _preceding_native_label(control, expected):
+    siblings = control.parent.children
+    index = siblings.index(control)
+    assert index > 0, 'A native edit control needs its own preceding static label.'
+    label = siblings[index - 1]
+    assert label.kind == 'StaticText' and label.parent is control.parent
+    assert label.label == expected == control.GetName()
+
+
+@pytest.mark.parametrize('language,names', [
+    ('en', ('Current source location and verification status',
+            'Full source page or text segment', 'Reading operation status')),
+    ('uk', ('Поточне місце в джерелі та стан перевірки',
+            'Повна сторінка або фрагмент тексту джерела', 'Стан операції читання')),
+])
+def test_reader_constructs_native_labels_without_changing_focusable_order(
+        native_reader_form, source, language, names):
+    view, _ = native_reader_form(language)
+    for control, name in zip((view.location, view.text, view.status), names):
+        _preceding_native_label(control, name)
+        assert control.options['style'] & view.wx.TE_READONLY
+        assert control.options['style'] & view.wx.TE_MULTILINE
+    focusable = [control for control in view.dialog.children
+                 if control.kind in ('TextCtrl', 'Button')]
+    assert focusable == [view.location, view.text, *view.buttons,
+                         view.status, view.cancel, view.dialog.children[-1]]
+    app, _, book, _, raw = source
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
+
+
+@pytest.mark.parametrize('language,title', [
+    ('en', 'Reader keyboard guide'), ('uk', 'Посібник з клавіатури читача'),
+])
+def test_actual_reader_help_caller_labels_its_text_and_restores_source(
+        native_reader_form, source, language, title):
+    view, created = native_reader_form(language)
+    raw = source[-1]
+    view.text.ChangeValue(raw)
+    view.help()
+    guide = [control for control in created if control.kind == 'Dialog'][-1]
+    assert guide is not view.dialog and guide.options['title'] == title
+    focusable = [control for control in guide.children
+                 if control.kind in ('TextCtrl', 'Button')]
+    assert [control.kind for control in focusable] == ['TextCtrl', 'Button']
+    text = focusable[0]
+    _preceding_native_label(text, title)
+    assert 'Shortcut text {literal} & unchanged.' in text.GetValue()
+    assert text.options['style'] & view.wx.TE_READONLY
+    assert text.focused and text.insertion == 0 and guide.destroyed
+    assert view.text.GetValue() == raw and view.text.focused
