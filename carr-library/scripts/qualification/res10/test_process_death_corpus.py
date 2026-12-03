@@ -1,0 +1,277 @@
+"""Opt-in source qualification: real process death around durable batch publication.
+
+All inputs and both libraries are synthetic and isolated. The injected exit
+occurs in the batch coordinator, never in the parser or database implementation.
+Every import still runs the actual public worker path. Not a native UI test.
+"""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+from docx import Document
+import pytest
+from reportlab.pdfgen.canvas import Canvas
+
+from carr_library.application import LibraryApp
+from carr_library.ingest.worker import load_request
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
+from tests.e2e.test_epub_import import write_epub
+from tests.e2e.test_res10_archive_directory_import import corrupt_count
+
+REPO = Path(__file__).resolve().parents[3]
+FORMATS = ('txt', 'pdf', 'docx', 'epub')
+PER_FORMAT = 12
+VALID = len(FORMATS) * PER_FORMAT
+CRASH_BEFORE = 78
+CRASH_AFTER = 79
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def generate(root):
+    root.mkdir()
+    authority = {}
+    examples = {}
+    for kind in FORMATS:
+        directory = root / ('Джерела-' + kind + '-ľščť')
+        directory.mkdir()
+        for index in range(PER_FORMAT):
+            path = directory / f'{index:03d}-Ґанок-ž.{kind}'
+            marker = f'rescrash{kind}{index:03d}'
+            text = marker + ' Ґанок, їжак, knižnica ľščť.'
+            if kind == 'txt':
+                path.write_bytes((text + '\r\nSecond synthetic paragraph.').encode('utf-8'))
+            elif kind == 'pdf':
+                canvas = Canvas(str(path), invariant=1)
+                canvas.drawString(72, 700, marker + ' exact source.')
+                canvas.showPage()
+                canvas.drawString(72, 700, 'Second synthetic physical page.')
+                canvas.showPage()
+                canvas.save()
+            elif kind == 'docx':
+                document = Document()
+                document.add_paragraph(text)
+                document.add_paragraph('Second synthetic paragraph.')
+                document.save(path)
+            else:
+                write_epub(path, first_text=text)
+            h = digest(path)
+            assert h not in authority
+            authority[h] = (kind, marker)
+            examples.setdefault(kind, path)
+    duplicates = root / 'zz-дублікати'
+    duplicates.mkdir()
+    for kind, path in examples.items():
+        shutil.copyfile(path, duplicates / ('copy.' + kind))
+    damaged = root / 'zz-пошкоджені'
+    damaged.mkdir()
+    for kind in ('docx', 'epub'):
+        corrupt_count(examples[kind], damaged / ('bad.' + kind))
+    originals = {str(p.relative_to(root)): digest(p) for p in root.rglob('*') if p.is_file()}
+    assert len(authority) == VALID and len(originals) == VALID + 6
+    return authority, originals
+
+
+def publication_ids(app, scope):
+    with app.read(scope) as db:
+        return {r[0] for r in db.execute(
+            'SELECT r.id FROM import_publication p JOIN revision r '
+            'ON r.id=p.revision WHERE r.workspace=?', (scope,))}
+
+
+def child(root, scope, batch, phase):
+    app = LibraryApp(root)
+    if phase == 'before':
+        def progress(record):
+            if record['counts']['running'] == 1 and record['counts']['complete'] == 0:
+                row, = [r for r in record['rows'] if r['state'] == 'running']
+                request = load_request(app.root, row['request_id'])
+                assert request.get('state') != 'complete'
+                assert publication_ids(app, scope) == set()
+                print('CRASH_BEFORE ' + row['request_id'], flush=True)
+                os._exit(CRASH_BEFORE)
+        app.run_import_batch(scope, batch, progress=progress)
+    elif phase == 'after':
+        resume = LibraryApp.resume_import
+
+        def crash_after_resume(self, workspace, request_id, **kwargs):
+            # Real worker execution, real request receipt, real SQLite commit.
+            result = resume(self, workspace, request_id, **kwargs)
+            assert result['state'] == 'complete', result
+            request = load_request(self.root, request_id)
+            assert request['state'] == 'complete'
+            assert request['result']['id'] == result['id']
+            assert publication_ids(self, workspace) == {result['id']}
+            # The batch row is still running because the real call has not
+            # returned to ImportBatchStore.run. Do not execute any cleanup.
+            print('CRASH_AFTER ' + request_id + ' ' + result['id'], flush=True)
+            os._exit(CRASH_AFTER)
+
+        LibraryApp.resume_import = crash_after_resume
+        app.run_import_batch(scope, batch)
+    else:
+        raise ValueError('unknown crash phase')
+    raise AssertionError('the requested durable crash boundary was not reached')
+
+
+def run_child(app, scope, batch, phase, expected):
+    env = {**os.environ, 'PYTHONPATH': os.pathsep.join((str(REPO / 'src'), str(REPO),
+                                                     os.environ.get('PYTHONPATH', ''))),
+           'PYTHONUTF8': '1', 'PYTHONUNBUFFERED': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
+    started = time.monotonic()
+    p = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve()), '--child',
+                        str(app.root), scope, batch, phase], env=env,
+                       capture_output=True, encoding='utf-8', timeout=180)
+    assert p.returncode == expected, (phase, p.returncode, p.stdout, p.stderr)
+    prefix = 'CRASH_' + phase.upper() + ' '
+    lines = [line for line in p.stdout.splitlines() if line.startswith(prefix)]
+    assert len(lines) == 1, (p.stdout, p.stderr)
+    return {'exit_code': p.returncode, 'boundary': lines[0],
+            'seconds': round(time.monotonic()-started, 3)}
+
+
+def verify_scope(app, scope, cols, final, authority):
+    rows = [r for r in final['rows'] if r['state'] == 'complete']
+    assert len(rows) == VALID
+    expected_assets = set(authority)
+    assert {r['manifest']['sha256'] for r in rows} == expected_assets
+    expected_editions = {r['edition_id'] for r in rows}
+    expected_revisions = {r['result']['id'] for r in rows}
+    assert len(expected_editions) == len(expected_revisions) == VALID
+    assert publication_ids(app, scope) == expected_revisions
+    for collection in cols:
+        books = app.browse(scope, collection=collection, limit=100)
+        assert {b.edition_id for b in books} == expected_editions
+        assert {b.asset for b in books} == expected_assets
+    with app.read(scope) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert db.execute('SELECT count(*) FROM revision WHERE workspace=?', (scope,)).fetchone()[0] == VALID
+        assert db.execute('SELECT count(*) FROM active WHERE workspace=?', (scope,)).fetchone()[0] == VALID
+        assert db.execute('SELECT count(*) FROM catalog_membership WHERE workspace=?', (scope,)).fetchone()[0] == 2*VALID
+        by_edition = {r['id']: r['asset'] for r in db.execute(
+            'SELECT id,asset FROM catalog_edition WHERE workspace=?', (scope,))}
+        assert len(by_edition) == VALID
+        assert db.execute('SELECT count(*) FROM sealed s JOIN revision r ON s.revision=r.id '
+                          'WHERE r.workspace=?', (scope,)).fetchone()[0] == VALID
+    for row in rows:
+        h = row['manifest']['sha256']
+        kind, marker = authority[h]
+        assert by_edition[row['edition_id']] == h
+        assert digest(app.assets.resolve(h)) == h
+        metadata = app.edition_metadata(scope, row['edition_id'])
+        assert metadata.title == row['title']
+        hit, = app.search(scope, marker, collection=cols[0])
+        assert hit.edition_id == row['edition_id']
+        assert hit.revision == row['result']['id']
+        assert hit.quote == marker
+        assert marker in app.preview(scope, hit.ref, hit.revision)
+        assert bool(hit.verified) == (kind == 'txt')
+        if kind != 'txt':
+            with pytest.raises(ValueError, match='unverified'):
+                app.copy(scope, hit.ref, hit.revision, 'quote')
+        with app.read(scope) as db:
+            page = db.execute('SELECT raw,digest FROM page WHERE revision=? '
+                              'AND instr(raw,?)>0', (hit.revision, marker)).fetchall()
+            assert len(page) == 1
+            assert sha256(page[0]['raw'].encode('utf-8')).hexdigest() == page[0]['digest']
+    return expected_editions, expected_revisions
+
+
+def test_process_death_mixed_corpus(tmp_path):
+    started = time.monotonic()
+    source = tmp_path / 'Матеріали-č'
+    authority, originals = generate(source)
+    app = LibraryApp(tmp_path / 'Бібліотеки-ľ')
+    scopes = [app.create_workspace('Перша незалежна бібліотека'),
+              app.create_workspace('Druhá nezávislá knižnica')]
+    collections = [tuple(app.create_collection(scope, name) for name in ('Тема', 'Knižnica'))
+                   for scope in scopes]
+    report = {'source': 'public batch/worker import; synthetic; no UI or app installation',
+              'unique_documents': VALID, 'original_files': len(originals),
+              'workspaces': len(scopes), 'collections_per_workspace': 2,
+              'formats': dict.fromkeys(FORMATS, PER_FORMAT), 'scopes': []}
+    identities = []
+    for scope, cols in zip(scopes, collections):
+        t0 = time.monotonic()
+        plan = app.plan_import_batch(scope, [source], collections=cols)
+        assert plan['counts']['queued'] == VALID, plan['counts']
+        assert plan['counts']['duplicate'] == 4 and plan['counts']['rejected'] == 2
+        batch = plan['batch_id']
+        other = next(s for s in scopes if s != scope)
+        with pytest.raises(ValueError):
+            app.import_batch(other, batch)
+        first = run_child(app, scope, batch, 'before', CRASH_BEFORE)
+        app = LibraryApp(app.root)
+        prior = app.import_batch(scope, batch)
+        running, = [r for r in prior['rows'] if r['state'] == 'running']
+        assert first['boundary'] == 'CRASH_BEFORE ' + running['request_id']
+        assert prior['counts']['complete'] == 0 and not publication_ids(app, scope)
+        assert app.browse(scope) == ()
+        second = run_child(app, scope, batch, 'after', CRASH_AFTER)
+        app = LibraryApp(app.root)
+        interrupted = app.import_batch(scope, batch)
+        same, = [r for r in interrupted['rows'] if r['state'] == 'running']
+        assert same['row_id'] == running['row_id'] and same['request_id'] == running['request_id']
+        receipt = load_request(app.root, same['request_id'])
+        assert receipt['state'] == 'complete'
+        revision = receipt['result']['id']
+        assert second['boundary'] == 'CRASH_AFTER ' + same['request_id'] + ' ' + revision
+        assert publication_ids(app, scope) == {revision}
+        assert interrupted['counts']['complete'] == 0
+        stopped = False
+
+        def progress(record):
+            nonlocal stopped
+            stopped = record['counts']['complete'] >= 8
+
+        partial = app.run_import_batch(scope, batch, cancelled=lambda: stopped, progress=progress)
+        assert partial['state'] == 'paused' and partial['counts']['complete'] == 8
+        app = LibraryApp(app.root)
+        final = app.run_import_batch(scope, batch)
+        assert final['counts']['complete'] == VALID
+        assert final['counts']['duplicate'] == 4 and final['counts']['rejected'] == 2
+        assert all(final['counts'][key] == 0 for key in ('queued', 'running', 'failed', 'quarantined'))
+        assert app.run_import_batch(scope, batch)['rows'] == final['rows']
+        done, = [r for r in final['rows'] if r['request_id'] == same['request_id']]
+        assert done['result']['id'] == revision
+        ids = verify_scope(app, scope, cols, final, authority)
+        if not identities:
+            assert app.browse(other) == ()
+            assert app.search(other, next(iter(authority.values()))[1]) == ()
+        identities.append(ids)
+        report['scopes'].append({'before_worker_crash': first, 'after_commit_crash': second,
+            'same_request_and_revision': True, 'cancelled_after': 8, 'counts': final['counts'],
+            'verified_source_markers': VALID, 'catalog_metadata': 'PASS',
+            'integrity': 'PASS', 'foreign_keys': 'PASS', 'idempotent_replay': 'PASS',
+            'seconds': round(time.monotonic()-t0, 3)})
+    assert identities[0][0].isdisjoint(identities[1][0])
+    assert identities[0][1].isdisjoint(identities[1][1])
+    assert {str(p.relative_to(source)): digest(p) for p in source.rglob('*') if p.is_file()} == originals
+    report.update(status='PASS', independent_editions=True, independent_revisions=True,
+                  original_bytes_unchanged=True, elapsed_seconds=round(time.monotonic()-started, 3))
+    if sys.platform.startswith('linux'):
+        import resource
+        report['parent_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+        report['reaped_child_peak_rss_bytes'] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * 1024
+        report['memory_scope'] = 'Linux process high-water marks; not concurrent process-tree total'
+    output = os.environ.get('RES10_CRASH_REPORT')
+    if output:
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 6 or sys.argv[1] != '--child':
+        raise SystemExit('Invoke this module via pytest; --child is an internal crash fixture.')
+    child(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5])
