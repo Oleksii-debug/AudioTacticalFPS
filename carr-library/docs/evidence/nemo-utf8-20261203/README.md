@@ -27,3 +27,7 @@ The native process family remains owned through completion and cleanup. A source
 The proposed branch is `verification/res07-nemo-utf8-20261203`. All 64 inherited workflow blobs were read and their push branches checked; none matches this branch. Only the added receiver matches. No pull request or workflow publication was performed when this source was prepared.
 
 Source parsing, source execution, the actual Windows resource update and native Unicode-path observation are **NOT_RUN** in this candidate. A successful future diagnostic will still not grant production runtime admission; any product distribution change needs its own explicit source and artifact binding.
+
+## Original 6155 source outcome
+
+Run `47162400225`, Windows job `144453199768`, completed the actual six-module source gate before any NeMo assets. Five modules passed (18, 21, 11, 19 and 79 cases); the new eight-case controller module had five passes and three failures. The failures came from its test-owned temporary paths: Windows supplied an 8.3 spelling, while the unchanged diagnostic correctly requires a canonical resolved path. The source-only correction resolves those three newly owned fixture roots before writing their inert files. It does not relax the path guard, change the eight cases or invoke native work. The original native step was skipped; actual derived PE and Unicode inference remain NOT_RUN pending the corrected full gate.

@@ -43,7 +43,7 @@ class DiagnosticContracts(unittest.TestCase):
 
     def test_source_receipt_requires_the_actual_bound_original_log_and_exact_source(self):
         with TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             raw = full_log()
             (root / 'source-stdout.log').write_bytes(raw)
             context = SimpleNamespace(initial={'fixed': 'source and control'})
@@ -89,7 +89,7 @@ class DiagnosticContracts(unittest.TestCase):
 
     def test_two_derived_copies_require_equal_actual_bytes_and_exact_original(self):
         with TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             a, b = root / 'a.exe', root / 'b.exe'
             a.write_bytes(b'new inert PE fixture')
             b.write_bytes(a.read_bytes())
@@ -155,7 +155,7 @@ class DiagnosticContracts(unittest.TestCase):
         self.assertIs(probe.retain(first, second, 'Cleanup'), first)
         self.assertIn('secondary cleanup failure', first.__notes__[0])
         with TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             (root / 'original.log').write_bytes(b'raw exact stderr')
             rows = probe.evidence_inventory(root)
             self.assertEqual(rows['original.log']['sha256'], sha256(b'raw exact stderr').hexdigest())
