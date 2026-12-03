@@ -236,3 +236,55 @@ def test_multilingual_boundary_and_word_error_are_independent():
     result = S.compare_modes(cases, cases, baseline, candidate, quality, multilingual=True)
     assert result[0]['delta_errors'] == -1
     assert result[0]['multilingual_boundary'] == 'FAIL'
+
+
+def split_pair():
+    from copy import deepcopy
+    cases, baseline, _, quality = vad_pair()
+    candidate = deepcopy(baseline)
+    for row in candidate:
+        row['vad_split'] = row['selected_language'] == 'auto'
+        if row['vad_split']:
+            spans = [] if row['case'] == 'silence' else [dict(start=0, end=16000, duration=1.,
+                language='uk', language_probability=.9, segments=[dict(start=0., end=1., text=row['transcript'])])]
+            row.update(S.split_helper().summarize_spans(spans, 32000), speech_spans=spans)
+        else:
+            row['decoder_calls'] = 1
+    return cases, baseline, candidate, quality
+
+
+def test_split_matrix_preserves_manual_selection_and_real_decoder_counts():
+    cases, baseline, candidate, quality = split_pair()
+    checked = S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+    assert len(checked) == 9 and sum(r['decoder_calls'] for r in checked) == 8
+    assert all(r['split_errors'] == 0 for r in checked)
+    assert next(r for r in checked if r['case'] == 'silence')['decoder_calls'] == 0
+    assert all(r['chunk_boundary_check'] is None for r in checked if r['selected_language'] != 'auto')
+
+
+@pytest.mark.parametrize('field,value', [('decoder_calls', 2), ('inference_completed', False),
+    ('detected_language', 'en'), ('vad_split', False), ('chunk_boundary_check','FAIL'),
+    ('speech_spans', [{'start':0,'end':999999}])])
+def test_forged_split_receipt_rejected(field,value):
+    cases, baseline, candidate, quality = split_pair()
+    candidate[0][field] = value
+    with pytest.raises(ValueError):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+
+
+@pytest.mark.parametrize('field,value', [('vad_split', True), ('decoder_calls', 0), ('decoder_calls', True),
+    ('speech_spans', [])])
+def test_manual_rows_must_remain_unsplit(field,value):
+    cases, baseline, candidate, quality = split_pair()
+    next(r for r in candidate if r['selected_language'] == 'uk')[field] = value
+    with pytest.raises(ValueError):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+
+
+def test_split_reports_chunk_overrun_even_within_source_duration():
+    cases, baseline, candidate, quality = split_pair()
+    row = candidate[0]
+    row['speech_spans'][0]['segments'][0]['end'] = 1.1
+    row.update(S.split_helper().summarize_spans(row['speech_spans'], 32000))
+    result = S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+    assert result[0]['split_boundary'] == 'PASS' and result[0]['chunk_boundary_check'] == 'FAIL'
