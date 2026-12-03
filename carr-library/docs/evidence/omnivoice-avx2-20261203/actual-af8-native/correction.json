@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "kind": "original-observed-capability-compiler-refusal",
+  "original_head": "af8f6cb4bbf8456cea0de338e1b8358ea5c59070",
+  "run": 47219460172,
+  "job": 144659171918,
+  "status": "FAIL",
+  "source_contracts": "39+10+24 PASS on each OS; exact originals preserved under source-af8/",
+  "primary": {
+    "bytes": 81721,
+    "sha256": "ccaa5c5f6c0f5aaa9689941f401e39751c8712a9b5befc69840679babbc4eafc"
+  },
+  "original_diagnostic": {
+    "command": {
+      "argv": [
+        "D:\\a\\_temp\\omnivoice-cpu-work\\zig-tool\\zig-x86_64-windows-0.14.1\\zig.exe",
+        "cc",
+        "-target",
+        "x86_64-windows-gnu",
+        "-std=c11",
+        "-O2",
+        "-Werror",
+        "-Wall",
+        "-Wextra",
+        "-pedantic",
+        "-march=x86_64",
+        "-mtune=x86_64",
+        "-mno-avx",
+        "-mno-avx2",
+        "-mno-fma",
+        "-fno-vectorize",
+        "-fno-slp-vectorize",
+        "-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug",
+        "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\capability.c",
+        "-o",
+        "D:\\a\\_temp\\omnivoice-cpu-observations\\build-a\\capability.exe"
+      ],
+      "cwd": "D:\\a\\_temp\\omnivoice-cpu-work\\build-a",
+      "elapsed_seconds": 0.9059999999999775,
+      "error": "RuntimeError: build-a-compile-capability exited with status 1; original logs are retained.",
+      "exit_code": 1,
+      "label": "build-a-compile-capability",
+      "pid": 3168,
+      "started_utc": "2026-12-03T22:45:40.517456+00:00",
+      "status": "FAIL",
+      "stderr": "09-build-a-compile-capability.stderr.log",
+      "stdout": "09-build-a-compile-capability.stdout.log"
+    },
+    "schema": "res02-omnivoice-command-diagnostic/1",
+    "streams": {
+      "stderr": {
+        "bytes": 310,
+        "content_status": "FULL_UTF8",
+        "path": "09-build-a-compile-capability.stderr.log",
+        "sha256": "c2ab45e7ca714082529ec7156327f1a4511928d77b3061120c516c36ae7925d9",
+        "text": "D:\\a\\_temp\\omnivoice-cpu-work\\build-a\\capability.c:6:9: error: '_WIN32_WINNT' macro redefined [-Werror,-Wmacro-redefined]\r\n    6 | #define _WIN32_WINNT 0x0601\r\n      |         ^\r\n<command line>:3:9: note: previous definition is here\r\n    3 | #define _WIN32_WINNT 0x0a00\r\n      |         ^\r\n1 error generated.\r\n"
+      },
+      "stdout": {
+        "bytes": 0,
+        "content_status": "FULL_UTF8",
+        "path": "09-build-a-compile-capability.stdout.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": ""
+      }
+    }
+  },
+  "diagnosis": "Pinned Zig defines _WIN32_WINNT=0x0a00; unconditional source definition0x0601 is correctly rejected by unchanged -Werror.",
+  "correction": "Default _WIN32_WINNT only when absent; reject declarations below0x0601; preserve the compiler-supplied newer Windows target and all ISA/compiler flags.",
+  "original_capability_source": {
+    "bytes": 4899,
+    "sha256": "8db67a325f9f740cad1c22b4d847de587ead7e17431927b9210528fd8b7487e4",
+    "git_blob": "a49d8a24ea5983525d1b58d5fd57acb65143eb96"
+  },
+  "corrected_capability_source": {
+    "bytes": 5034,
+    "sha256": "5ca3fab3fd42492df5ff3a23bf37f73050674cead074928a839b8576e258ca84",
+    "git_blob": "4ed4d935077841640697b7f33c14675915e932d0"
+  },
+  "new_native_status": "NOT_RUN",
+  "optimized_DLL": "NOT_CREATED_IN_ORIGINAL_ATTEMPT",
+  "model_inference": "NOT_RUN",
+  "product_admission": "NOT_GRANTED"
+}

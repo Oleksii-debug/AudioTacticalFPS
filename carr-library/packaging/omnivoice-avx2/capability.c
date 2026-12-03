@@ -3,7 +3,11 @@
  * The same raw evidence is validated independently by the Python controller.
  */
 #define WIN32_LEAN_AND_MEAN
+#ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0601
+#elif _WIN32_WINNT < 0x0601
+#error "The capability observer requires Windows 7 or newer API declarations."
+#endif
 #include <windows.h>
 #include <cpuid.h>
 #include <stdint.h>

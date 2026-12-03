@@ -388,6 +388,17 @@ class Boundaries(unittest.TestCase):
         def command(label, argv, **kwargs):
             calls.append((label, argv, kwargs))
             if label.endswith('-compile-capability'):
+                actual_source = Path(argv[-3]).read_text(encoding='utf-8')
+                expected_guard = (
+                    '#ifndef _WIN32_WINNT\n'
+                    '#define _WIN32_WINNT 0x0601\n'
+                    '#elif _WIN32_WINNT < 0x0601\n'
+                    '#error "The capability observer requires Windows 7 or newer API declarations."\n'
+                    '#endif\n')
+                self.assertIn(expected_guard, actual_source)
+                self.assertEqual(actual_source.count('#define _WIN32_WINNT'), 1)
+                self.assertLess(actual_source.index(expected_guard), actual_source.index('#include <windows.h>'))
+                self.assertFalse(any(value.startswith(('-D_WIN32_WINNT', '-U_WIN32_WINNT')) for value in argv))
                 (package / 'capability.exe').write_bytes(b'inert PE fixture')
                 return self.file('compile.log', b'')
             return raw
