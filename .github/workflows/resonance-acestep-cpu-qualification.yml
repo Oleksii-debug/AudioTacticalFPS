@@ -1,0 +1,146 @@
+name: Resonance actual ACE-Step CPU Windows qualification
+on:
+  push:
+    branches: [resonance/acestep-cpu-qualification-0eb9-20261203]
+    paths:
+      - .github/workflows/resonance-acestep-cpu-qualification.yml
+      - .github/scripts/invoke-acestep-offline.ps1
+      - carr-library/packaging/build_acestep_companion.py
+      - carr-library/packaging/acestep-cpu-inputs.json
+      - carr-library/packaging/windows-acestep-cpu-cp311.lock
+      - carr-library/scripts/windows_acestep_qualification.py
+      - carr-library/tests/packaging/test_acestep_companion.py
+permissions:
+  contents: read
+concurrency:
+  group: resonance-ace-cpu-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  actual-windows-cpu:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 100
+    env:
+      PRODUCT_REF: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Check out the reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - name: Check out the exact independent product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+          path: product
+          persist-credentials: false
+      - name: Set up the exact controller Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Record source identities and actual ordinary runner capacity
+        shell: pwsh
+        env:
+          ACE_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $diag = Join-Path $env:GITHUB_WORKSPACE 'diagnostic'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          if ((git -C $diag rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Diagnostic source differs.' }
+          if ((git -C $product rev-parse HEAD).Trim() -ne $env:PRODUCT_REF) { throw 'Product source differs.' }
+          if ($env:ACE_RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') { throw 'Use only the ordinary disposable hosted Windows runner.' }
+          $evidence = Join-Path $env:RUNNER_TEMP 'ace-cpu-evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          $source = @{ commit=$env:PRODUCT_REF; tree=(git -C $product rev-parse 'HEAD^{tree}').Trim(); diagnostic=$env:GITHUB_SHA }
+          $source | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $product 'product-source.json')
+          $source | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $evidence 'source.json')
+          $os = Get-CimInstance Win32_OperatingSystem
+          $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($env:RUNNER_TEMP).Substring(0,1))
+          @{ physical_ram_bytes=[uint64]$os.TotalVisibleMemorySize * 1024
+             available_ram_bytes=[uint64]$os.FreePhysicalMemory * 1024
+             disk_free_bytes=[uint64]$drive.Free; runner_environment=$env:ACE_RUNNER_ENVIRONMENT
+             product_sha=$env:PRODUCT_REF; native_inference='NOT_RUN' } |
+             ConvertTo-Json | Tee-Object (Join-Path $evidence 'initial-resources.json')
+          "ACE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ACE_WORK=$(Join-Path $env:RUNNER_TEMP 'ace-cpu-owned-work')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ACE_COMPANION=$(Join-Path $env:RUNNER_TEMP 'Resonance-ACE-CPU')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install pinned build tools and the exact current product wheel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product/carr-library'
+          python -m pip install 'setuptools==84.2.1' 'wheel==0.48.0' 'installer==0.7.0' 'packaging==26.4' 'zstandard==0.25.0' 'pytest==9.0.2'
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned controller tools failed.' }
+          python -m pip install --require-hashes --only-binary=:all: -r (Join-Path $product 'packaging/windows-cp311.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned desktop controller closure failed.' }
+          $wheels = Join-Path $env:RUNNER_TEMP 'ace-exact-product-wheel'
+          python -m pip wheel --no-deps --no-build-isolation $product --wheel-dir $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'Exact product wheel build failed.' }
+          $wheel = @(Get-ChildItem $wheels -Filter '*.whl')
+          if ($wheel.Count -ne 1) { throw 'Expected exactly one product wheel.' }
+          python -I -B -X utf8 -c "import json,runpy,sys; result=runpy.run_path(sys.argv[1])['verify_application_source'](sys.argv[2],sys.argv[3]); print(json.dumps(result,sort_keys=True))" (Join-Path $product 'packaging/build_windows_bundle.py') $wheel[0].FullName $env:PRODUCT_REF |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'product-wheel.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Exact wheel/source proof failed.' }
+          python -m pip install --no-deps $wheel[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Exact product installation failed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Controller dependency closure failed.' }
+          $hostPython = (python -c 'import sys; print(sys.executable)').Trim()
+          "ACE_HOST_PYTHON=$hostPython" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Require source packaging and actual owned-observer contracts
+        shell: pwsh
+        working-directory: diagnostic/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:ACE_HOST_PYTHON -B -X utf8 scripts/ci_check.py tests/packaging/test_acestep_companion.py |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'required-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Required ACE preparation contracts failed.' }
+      - name: Prepare exact CPU runtime and native dependencies before model acquisition
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $builder = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/carr-library/packaging/build_acestep_companion.py'
+          & $env:ACE_HOST_PYTHON -I -B -X utf8 $builder runtime --work $env:ACE_WORK --accept-reviewed-inputs --report (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.json') 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Actual CPU runtime preparation failed.' }
+      - name: Require actual CPU imports, owned native DLLs and ten PCM file cases offline
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-offline.ps1') -Phase imports -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Companion (Join-Path $env:ACE_WORK 'companion') -Evidence $env:ACE_EVIDENCE
+      - name: Stream the fixed eighteen model files and publish the complete verified companion
+        shell: pwsh
+        timeout-minutes: 35
+        run: |
+          $prepared = Get-Content (Join-Path $env:ACE_EVIDENCE 'prepare-runtime.json') -Raw | ConvertFrom-Json
+          $imports = Get-Content (Join-Path $env:ACE_EVIDENCE 'native-imports.json') -Raw | ConvertFrom-Json
+          if ($imports.status -ne 'PASS') { throw 'Actual native imports must pass before model acquisition.' }
+          $builder = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/carr-library/packaging/build_acestep_companion.py'
+          & $env:ACE_HOST_PYTHON -I -B -X utf8 $builder complete --work $env:ACE_WORK --output $env:ACE_COMPANION --preparation-sha256 $prepared.preparation_sha256 --accept-reviewed-inputs --report (Join-Path $env:ACE_EVIDENCE 'prepare-complete.json') 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'prepare-complete.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Original pinned checkpoints or complete seal failed.' }
+      - name: Require actual unchanged ten-second ACE neural generation offline
+        shell: pwsh
+        timeout-minutes: 45
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-offline.ps1') -Phase render -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Companion $env:ACE_COMPANION -Evidence $env:ACE_EVIDENCE
+          $result = Get-Content (Join-Path $env:ACE_EVIDENCE 'actual-inference.json') -Raw | ConvertFrom-Json
+          if ($result.status -ne 'PASS' -or $result.product_sha -ne $env:PRODUCT_REF -or $result.actual_inferences -ne 1 -or $result.frames -ne 480000 -or $result.runtime_unchanged -ne $true -or $result.audio_runtime_unchanged -ne $true -or $result.verified_packaged_python_files -lt 1) { throw 'Actual production inference proof is incomplete.' }
+      - name: Preserve bounded text observations only
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
+        with:
+          name: ace-cpu-text-0eb9fa057218-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ace-cpu-evidence/*.json
+            ${{ runner.temp }}/ace-cpu-evidence/*.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 9

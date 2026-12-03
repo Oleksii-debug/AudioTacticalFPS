@@ -123,15 +123,17 @@ def _verify_wheel_members(path):
                 raise ValueError("Wheel contains a file/directory conflict.")
 
 
-def _stage_wheels(wheelhouse, lock, destination):
+def _stage_wheels(wheelhouse, lock, destination, *, required_pins=None,
+                  shared_profile=SHARED_PROFILE):
     pins = BUNDLE.read_lock(lock)
-    for name, version in ASR_PINS.items():
+    for name, version in (ASR_PINS if required_pins is None else required_pins).items():
         if name not in pins or pins[name][0] != version:
             raise ValueError("Use the pinned supplied-ASR dependency versions: " + name)
     # This isolated ASR interpreter uses the existing complete inference profile.
     # The core desktop profile is an alternative (including a different NumPy
     # pin), not a second set of simultaneous requirements for one interpreter.
-    for name, (version, _hashes) in BUNDLE.read_lock(HERE / SHARED_PROFILE).items():
+    shared = BUNDLE.read_lock(HERE / shared_profile) if shared_profile is not None else {}
+    for name, (version, _hashes) in shared.items():
         if name in pins and pins[name][0] != version:
             raise ValueError("A shared Windows dependency differs from the inference profile: " + name)
     selected, inventory = {}, {}
@@ -223,7 +225,7 @@ def _stable_launcher(data):
     return prefix + frozen.getvalue()
 
 
-def _install_wheels(selected, runtime):
+def _install_wheels(selected, runtime, *, required_packages=("faster_whisper", "ctranslate2", "av")):
     """Use PyPA's installer with an explicit Windows scheme, on either host OS."""
     if importlib.metadata.version("installer") != INSTALLER_VERSION:
         raise ValueError("Use pinned build dependency installer==" + INSTALLER_VERSION)
@@ -263,7 +265,7 @@ def _install_wheels(selected, runtime):
             source.validate_record(validate_contents=True)
             install(source=source, destination=destination,
                     additional_metadata={"INSTALLER": ("installer " + INSTALLER_VERSION).encode("ascii")})
-    for name in ("faster_whisper", "ctranslate2", "av"):
+    for name in required_packages:
         if not (site / name / "__init__.py").is_file():
             raise ValueError("The installed companion is missing an inference package: " + name)
 
