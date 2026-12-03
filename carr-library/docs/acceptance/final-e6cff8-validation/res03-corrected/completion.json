@@ -1,0 +1,208 @@
+{
+  "schema": "resonance-res03-e6-corrected-controller-evidence/1",
+  "status": "DONE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "source_tree": "58ca2e9eead43b476586833b800a9d31a1caf6c0",
+  "carr_library_tree": "aad53b4330c2f6a516678b293e82c17c5e613bea",
+  "controller": {
+    "commit": "d80cba1703e38acbf810b596be2335b4149dc235",
+    "tree": "64af79ca70f40b3f86dd666673ed01ee46de9a1d",
+    "branch": "qualification/res03-e6-count-20261203",
+    "workflow_blob": "fbad79f84eec02cc25f161d790606a5964550319",
+    "delta": [
+      "Exact owned branch selector",
+      "Frozen e6 checkout/ref and EXPECTED_SOURCE_SHA",
+      "Correct completed receipt test count 130 to 141"
+    ],
+    "application_changed": false,
+    "owner_ref_changed": false
+  },
+  "run_id": 47110799425,
+  "job_id": 144268742665,
+  "workflow_conclusion": "success",
+  "platform": "Ubuntu 24.04 / Linux",
+  "primary": {
+    "path": "res03-corrected/job-144268742665.log",
+    "git_blob": "d5d66c0bf3284fa09bce6a3b3169fdacc1a80c7f",
+    "bytes": 129649,
+    "sha256": "cbee1655b9d0bcfe37e1f79ada3a67f54fa7aaef2b4c8ff2b8e69ce1a25b436e",
+    "representation": "PRIMARY_GITHUB_DECODED_UTF8_JOB_LOG"
+  },
+  "source_identity_primary_lines": [
+    53,
+    144,
+    204,
+    205
+  ],
+  "source_pytest": {
+    "distinct_modules": 20,
+    "groups": 10,
+    "passed": 1871,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "modules": [
+      "tests/audio/test_res03_global_event_identity.py",
+      "tests/ui/test_res03_dialogue_cursor_boundaries.py",
+      "tests/audio/test_res03_render_stop.py",
+      "tests/audio/test_res03_chapter_metadata.py",
+      "tests/audio/test_res03_marker_receipt.py",
+      "tests/audio/test_res03_marker_receipt_integration.py",
+      "tests/audio/test_res03_receipt_provenance.py",
+      "tests/audio/test_res03_stem_routing.py",
+      "tests/audio/test_res03_completion_receipt.py",
+      "tests/audio/test_res03_export_receipt_identity.py",
+      "docs/reference/kx47/studio-fixture/test_delivery_contract.py",
+      "tests/audio/test_res03_line_edit_transaction.py",
+      "tests/audio/test_res03_plan_save_limit.py",
+      "tests/audio/test_res03_narration_cross_contract.py",
+      "tests/audio/test_res03_narration_planner_compat.py",
+      "tests/audio/test_res03_narration_scene_boundaries.py",
+      "tests/audio/test_res03_speech_boundaries.py",
+      "tests/audio/test_res03_role_effect_boundaries.py",
+      "tests/audio/test_res03_stem_inventory.py",
+      "tests/audio/test_res03_stem_geometry.py"
+    ],
+    "results": [
+      {
+        "line": 1012,
+        "passed": 114,
+        "seconds": 0.35,
+        "summary": "114 passed in 0.35s"
+      },
+      {
+        "line": 1038,
+        "passed": 24,
+        "seconds": 0.28,
+        "summary": "24 passed in 0.28s"
+      },
+      {
+        "line": 1064,
+        "passed": 12,
+        "seconds": 0.22,
+        "summary": "12 passed in 0.22s"
+      },
+      {
+        "line": 1103,
+        "passed": 495,
+        "seconds": 24.18,
+        "summary": "495 passed in 24.18s"
+      },
+      {
+        "line": 1132,
+        "passed": 258,
+        "seconds": 0.54,
+        "summary": "258 passed in 0.54s"
+      },
+      {
+        "line": 1165,
+        "passed": 141,
+        "seconds": 0.48,
+        "summary": "141 passed in 0.48s"
+      },
+      {
+        "line": 1197,
+        "passed": 42,
+        "seconds": 2.67,
+        "summary": "42 passed in 2.67s"
+      },
+      {
+        "line": 1223,
+        "passed": 31,
+        "seconds": 0.14,
+        "summary": "31 passed in 0.14s"
+      },
+      {
+        "line": 1258,
+        "passed": 263,
+        "seconds": 1.24,
+        "summary": "263 passed in 1.24s"
+      },
+      {
+        "line": 1296,
+        "passed": 491,
+        "seconds": 1.6,
+        "summary": "491 passed in 1.60s"
+      }
+    ]
+  },
+  "chapter_reports": [
+    {
+      "line": 1323,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_FILE_BYTES_NOT_CLAIMED",
+      "report": {
+        "source_commit_argument": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+        "status": "PASS",
+        "speech": "synthetic PCM only",
+        "cancelled_first_chapter": true,
+        "chapters": 2,
+        "first_attempt_synthesis_requests": 3,
+        "resumed_synthesis_requests": 2,
+        "avoided_synthesis_requests_on_resume": 3,
+        "text_edit_new_requests": 1,
+        "text_edit_unchanged_lines": 4,
+        "take_selection_and_replacement_new_requests": 0,
+        "take_replacement_unchanged_lines": 4,
+        "exact_replay_new_requests": 0,
+        "stress_edit_new_requests": 1,
+        "stress_edit_unchanged_lines": 4,
+        "stress_copy_reopened": true,
+        "delivery_only_new_requests": 0,
+        "delivery_edit_unchanged_lines": 4,
+        "delivery_presets_verified": 5,
+        "source_sha256": "27295ab0a4ccbb02186b38e3a8a503efadcfa234ae88bf2f9c97f6a0252c9cb9",
+        "final_frames": 34107,
+        "run_keys": [
+          "666a87ee7d8954dc6cd95c8c509b792455dd560f4ec005b33c74c8984f523612",
+          "68cd586a6ada5251469608b9f67534cd732ae3574ec0e4c762b1119cbb4fe52c",
+          "e74f86faa4681c4a990818e5b78d96aaf0253aee9f8c12a69ffa4be83d170712",
+          "596d4c323e618e54a17a9f5a417fcff8dd3e94490532e44fd44aa76b8582f442",
+          "244e519a4654bb530cce09bad2ea214fb7f050cffd581eb9b613af5b04c30a91",
+          "72c5d139ae9eea4bae2bda85f95ebe0fd6bea76ad8c1f525cfebda2da7eb4963"
+        ],
+        "final_manifest_sha256": "24148f6df6c2a0b5ef6715b4df083fd7aab17c9ba411b5470db7ce8b1f57032b",
+        "real_voice": "NOT_RUN",
+        "native_keyboard": "NOT_RUN",
+        "NVDA": "NOT_RUN",
+        "listening_quality": "NOT_RUN",
+        "long_duration": "NOT_RUN"
+      }
+    },
+    {
+      "line": 1350,
+      "representation": "LOG_EXTRACTED_JSON_ORIGINAL_FILE_BYTES_NOT_CLAIMED",
+      "report": {
+        "source_commit_argument": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+        "status": "PASS",
+        "speech": "synthetic PCM only",
+        "chapters": 12,
+        "lines": 24,
+        "cancelled_after_chapters": 6,
+        "first_attempt_synthesis_requests": 12,
+        "resume_synthesis_requests": 12,
+        "avoided_synthesis_requests_on_resume": 12,
+        "text_edit_new_requests": 1,
+        "text_edit_unchanged_lines": 23,
+        "take_replacement_new_requests": 0,
+        "take_replacement_unchanged_lines": 23,
+        "exact_replay_new_requests": 0,
+        "dialogue_export_pcm_exact": true,
+        "original_sha256": "8630cee1c1892ae92994774db81f75768a444231c71bcde6f560fb80393f16f8",
+        "final_frames": 162881,
+        "real_voice": "NOT_RUN",
+        "listening_quality": "NOT_RUN",
+        "NVDA": "NOT_RUN",
+        "native_keyboard": "NOT_RUN",
+        "long_duration": "NOT_RUN"
+      }
+    }
+  ],
+  "preserved_failure": "../res03-original/failure-and-correction.json",
+  "boundaries": [
+    "Both chapter pipelines use synthetic PCM only; actual native FFmpeg/chapter metadata is exercised by its existing full modules.",
+    "Real neural voice, listening quality, NVDA, native keyboard and long-duration synthesis remain NOT_RUN in these chapter reports.",
+    "The corrected controller's application checkout is exact e6; controller source has a different commit and is explicitly identified.",
+    "No tests or application source were changed for this corrected run."
+  ]
+}
