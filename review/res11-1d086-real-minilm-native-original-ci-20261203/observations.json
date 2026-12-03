@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "source_commit": "1d086c5204eb47d405c037ca39333d9cc2460060",
+  "run_id": 47054062324,
+  "job_id": 144072931377,
+  "job_conclusion": "failure",
+  "runtime": {
+    "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\__init__.py",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "windows": "Windows-10-10.0.20348-SP0",
+    "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+    "application_installed": false
+  },
+  "pinned_model": {
+    "hashes": {
+      ".gitattributes": "f7dedb2d755f02ca56e95bd4eaa8bc5588742f97d8537dc5294aa995bade538f",
+      "README.md": "c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e",
+      "config.json": "c8ec081fdad2df991bf5abbf18418fec7a5cdaa421f60ffb060a30040b8c376f",
+      "model_optimized.onnx": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+      "ort_config.json": "99881c45e073696289224931dd48694398bc6bcd1fe7cb7018bca1e0cc00e1fc",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "fa685fc160bbdbab64058d4fc91b60e62d207e8dc60b9af5c002c5ab946ded00",
+      "tokenizer_config.json": "0666eebf692422757e1dddf3c9fb1ded73ba3dc726c5828671fc89e45bf3609f",
+      "unigram.json": "da145b5e7700ae40f16691ec32a0b1fdc1ee3298db22a31ea55f57a966c4a65d"
+    },
+    "license": "Apache-2.0",
+    "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
+  },
+  "actual_model_suites": [
+    {
+      "path": "tests/e2e/test_semantic_runtime.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/search/test_semantic_window_page_ranking.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "native_en": {
+    "status": "FAIL",
+    "language": "en",
+    "checks": [
+      "new command takes no existing shortcut",
+      "initial exact-edition filter clear",
+      "localized scope native control",
+      "scope is keyboard focusable",
+      "localized clear native control",
+      "catalog selection focused before menu action",
+      "keyboard target is a concrete enabled native command",
+      "command belongs to one top-level menu",
+      "Research preserves the same R menu mnemonic in this locale",
+      "Alt+R opened the actual Research menu",
+      "keyboard target occurs once in a bounded traversable menu",
+      "native highlight reached the exact command using Home and Down",
+      "Return closed the Research menu after keyboard selection",
+      "keyboard menu invocation selects exact catalog identity",
+      "selection switches to Search and focuses query",
+      "typed query preserved",
+      "metadata summary retained",
+      "clear enabled after selection",
+      "query native caption names selected source",
+      "query native label preserves the complete literal title",
+      "scope has a native handle for independent provider observation",
+      "query has a native handle for independent provider observation",
+      "clear has a native handle for independent provider observation",
+      "provider observation runs once for this flow",
+      "scope provider response is for the requested native handle",
+      "scope UIA exposes the exact localized name, role and focus",
+      "scope MSAA exposes the exact localized name, role and focus",
+      "scope MSAA exposes the actual read-only state",
+      "scope UIA preserves every attempted value API without hiding errors",
+      "scope uia returns a complete value through the requested API",
+      "scope uia exposes the complete literal display value",
+      "scope msaa returns a complete value through the requested API",
+      "scope msaa exposes the complete literal display value",
+      "query provider response is for the requested native handle"
+    ],
+    "errors": [
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res11_exact_edition_smoke.py\", line 121, in guarded\n    callback()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res11_exact_edition_smoke.py\", line 263, in await_invocation\n    selected_by_menu()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res11_exact_edition_smoke.py\", line 305, in selected_by_menu\n    if not observe_controls(targets):\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res11_exact_edition_smoke.py\", line 73, in observe_controls\n    checked(f'{control} UIA exposes the exact localized name, role and focus',\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_res11_exact_edition_smoke.py\", line 54, in checked\n    raise AssertionError(name)\nAssertionError: query UIA exposes the exact localized name, role and focus\n"
+    ],
+    "native_keyboard": "Tab and Shift+Tab via wx.UIActionSimulator",
+    "native_menu": "Alt+R, Home, Down and Return via wx.UIActionSimulator; native open/highlight/close observed",
+    "native_menu_events": {
+      "opened": true,
+      "closed": true,
+      "highlights": [
+        -31970,
+        -31969,
+        -31968
+      ]
+    },
+    "nvda": "NOT_RUN",
+    "manual_keyboard": "NOT_RUN",
+    "installed_package": "NOT_RUN",
+    "native_providers": {
+      "status": "FAIL",
+      "rows": [
+        {
+          "control": "scope",
+          "hwnd": 131742,
+          "language": "en",
+          "expected_name": "Selected edition for search",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "value_pattern": "multiline",
+          "value_required": true,
+          "expected_value": "Однакова назва — Prameň & AT&T\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified",
+          "expected_focus": false,
+          "expected_readonly": true,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Selected edition for search",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified",
+              "complete": true,
+              "utf16_units": 106,
+              "limit": 16384,
+              "attempts": [
+                {
+                  "result": "UNAVAILABLE",
+                  "method": "IUIAutomationTextPattern.DocumentRange.GetText",
+                  "reason": "The provider returned no value or requested pattern."
+                },
+                {
+                  "result": "OBSERVED",
+                  "method": "IUIAutomationValuePattern.CurrentValue",
+                  "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified",
+                  "complete": true,
+                  "utf16_units": 106,
+                  "limit": 16384
+                }
+              ]
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Selected edition for search",
+            "role": 42,
+            "state": 1048640,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Однакова назва — Prameň & AT&T\r\nAuthors: Not specified\r\nEdition: 2026; language: uk; volume: Not specified",
+              "complete": true,
+              "utf16_units": 106,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "query",
+          "hwnd": 131804,
+          "language": "en",
+          "expected_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "value_pattern": "value",
+          "value_required": true,
+          "expected_value": "Railway",
+          "expected_focus": true,
+          "expected_readonly": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Search words or phrase in selected edition: Однакова назва — Prameň  AT&T",
+            "role": 50004,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": true,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "value": "Railway",
+              "complete": true,
+              "utf16_units": 7,
+              "limit": 16384
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Search words or phrase in selected edition: Однакова назва — Prameň  AT&T",
+            "role": 42,
+            "state": 1048580,
+            "value_observation": {
+              "result": "OBSERVED",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "value": "Railway",
+              "complete": true,
+              "utf16_units": 7,
+              "limit": 16384
+            }
+          }
+        },
+        {
+          "control": "clear",
+          "hwnd": 131736,
+          "language": "en",
+          "expected_name": "Clear selected edition",
+          "expected_uia_role": 50000,
+          "expected_msaa_role": 43,
+          "value_pattern": "value",
+          "value_required": false,
+          "expected_value": null,
+          "expected_focus": false,
+          "expected_readonly": false,
+          "uia": {
+            "result": "OBSERVED",
+            "name": "Clear selected edition",
+            "role": 50000,
+            "enabled": true,
+            "focusable": true,
+            "has_focus": false,
+            "value_observation": {
+              "result": "UNAVAILABLE",
+              "method": "IUIAutomationValuePattern.CurrentValue",
+              "reason": "The provider returned no value or requested pattern."
+            }
+          },
+          "msaa": {
+            "result": "OBSERVED",
+            "name": "Clear selected edition",
+            "role": 43,
+            "state": 1048576,
+            "value_observation": {
+              "result": "UNAVAILABLE",
+              "method": "IAccessible.accValue(CHILDID_SELF)",
+              "reason": "The provider returned no value or requested pattern."
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "control": "scope",
+          "hwnd": 131742,
+          "language": "en",
+          "expected_name": "Selected edition for search",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "value_pattern": "multiline",
+          "value_required": true,
+          "expected_value": "Однакова назва — Prameň & AT&T\nAuthors: Not specified\nEdition: 2026; language: uk; volume: Not specified",
+          "expected_focus": false,
+          "expected_readonly": true
+        },
+        {
+          "control": "query",
+          "hwnd": 131804,
+          "language": "en",
+          "expected_name": "Search words or phrase in selected edition: Однакова назва — Prameň & AT&T",
+          "expected_uia_role": 50004,
+          "expected_msaa_role": 42,
+          "value_pattern": "value",
+          "value_required": true,
+          "expected_value": "Railway",
+          "expected_focus": true,
+          "expected_readonly": false
+        },
+        {
+          "control": "clear",
+          "hwnd": 131736,
+          "language": "en",
+          "expected_name": "Clear selected edition",
+          "expected_uia_role": 50000,
+          "expected_msaa_role": 43,
+          "value_pattern": "value",
+          "value_required": false,
+          "expected_value": null,
+          "expected_focus": false,
+          "expected_readonly": false
+        }
+      ],
+      "value_normalization": "CRLF to LF for the multiline source summary only; no trimming",
+      "nvda": "NOT_RUN",
+      "manual_keyboard": "NOT_RUN"
+    },
+    "provider_helpers_sha256": {
+      "probe_literature_matrix_providers.py": "0c21c8d6312d542fedb05d13dc832d57da54206cc1c0cc2a55098fdd6b31afbd",
+      "probe_catalog_quality_providers.py": "408802964695522f95c170cfb4c3c1bb29df691c0a069cda7651eee8628f368b"
+    },
+    "probe_sha256": "b0c41f00b0df1bb6ad2a1e61e4f3929410c4ef95e29aedb85140709bc20c3ecb",
+    "source_sha256": {
+      "desktop_app": "0a64fc0a62fa2af0d4f5184aa4b2098b121e3ee8fd8cd214d58e5338262db224",
+      "edition_search": "9c761fc6c1c7983e978be3da5edf441cbd29c956b9d39ca90449a461a14b0123",
+      "search_panel": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e"
+    }
+  },
+  "native_uk": "NOT_RUN: English invocation failed before the next locale",
+  "artifact_metadata": {
+    "artifacts": [
+      {
+        "id": 15703776674,
+        "name": "res11-selected-edition-runtime-1d086c5204eb47d405c037ca39333d9cc2460060",
+        "size_in_bytes": 6029,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15703776674",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15703776674/zip",
+        "expired": false,
+        "created_at": "2026-12-03T09:23:54Z",
+        "expires_at": "2026-12-10T09:23:53Z",
+        "updated_at": "2026-12-03T09:23:54Z",
+        "digest": "sha256:9cdca641004dac5b43013b9d70d8ad750a6674e59418069282fca8dc9dc32c6e",
+        "workflow_run": {
+          "id": 47054062324,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/res11-convergence-finish-literal-20261203",
+          "head_sha": "1d086c5204eb47d405c037ca39333d9cc2460060"
+        }
+      }
+    ]
+  },
+  "artifact_binary_verification": "NOT_RUN: executor unavailable",
+  "nvda": "NOT_RUN",
+  "manual_keyboard": "NOT_RUN",
+  "installed_package": "NOT_RUN"
+}
