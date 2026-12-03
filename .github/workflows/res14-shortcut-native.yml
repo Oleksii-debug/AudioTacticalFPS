@@ -1,0 +1,111 @@
+name: Focused Windows Unicode shortcut qualification
+
+on:
+  push:
+    branches: ['qualification/res14-shortcut-native-20261203']
+    paths:
+      - qualification/shortcut_native/probe.py
+      - .github/workflows/res14-shortcut-native.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-shortcut-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-shortcut:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/qualification/res14-shortcut-native-20261203'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Preserve canonical Git bytes before both checkouts
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Canonical checkout configuration failed.' }
+
+      - name: Check out the exact qualification controller
+        id: controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+
+      - name: Check out the frozen diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '129e52fc16df1382660f80e934ced8bdfb8f4670'
+          path: source
+          persist-credentials: false
+
+      - name: Select the available x64 controller Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Admit exact source, native creator, and owned-process origins
+        id: admission
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $source = Join-Path $env:GITHUB_WORKSPACE 'source'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'
+          & python -I -B -X utf8 $probe admit --source-root $source --report-dir $report
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen source admission failed.' }
+
+      - name: Install only the pinned source-test prerequisites
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & python -m pip install --disable-pip-version-check --only-binary=:all: pytest==9.0.2 filelock==3.29.0 packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'Source-test prerequisites failed.' }
+          & python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source-test dependency check failed.' }
+
+      - name: Run both complete native-setup and first-use handoff source modules
+        shell: pwsh
+        working-directory: source/carr-library
+        timeout-minutes: 21
+        env:
+          PYTHONUTF8: '1'
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $source = Join-Path $env:GITHUB_WORKSPACE 'source'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'
+          & python -B -X utf8 scripts/ci_check.py --jobs 1 tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_handoff.py 2>&1 | Tee-Object -FilePath (Join-Path $report 'source-tests.log')
+          $testExit = $LASTEXITCODE
+          & python -I -B -X utf8 $probe source-tests --source-root $source --report-dir $report
+          $reportExit = $LASTEXITCODE
+          if ($testExit -ne 0 -or $reportExit -ne 0) { throw 'Both full source modules must pass before native execution.' }
+
+      - name: Create and read the real Unicode shortcut and preserve both collision destinations
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $source = Join-Path $env:GITHUB_WORKSPACE 'source'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'
+          & python -I -B -X utf8 $probe native --source-root $source --report-dir $report
+          if ($LASTEXITCODE -ne 0) { throw 'Actual native shortcut qualification failed; inspect the bounded primary report.' }
+
+      - name: Preserve bounded primary source and native reports even on failure
+        if: always() && steps.controller.outcome == 'success' && steps.python.outcome == 'success'
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = Join-Path $env:RUNNER_TEMP ('res14-shortcut-native-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          $source = Join-Path $env:GITHUB_WORKSPACE 'source'
+          $probe = Join-Path $env:GITHUB_WORKSPACE 'controller/qualification/shortcut_native/probe.py'
+          & python -I -B -X utf8 $probe emit --source-root $source --report-dir $report
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded primary evidence collection failed.' }
