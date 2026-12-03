@@ -146,6 +146,13 @@ jobs:
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_batch_observations.py -k real_mov_pcm_video_batch
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'real_video_repeatability or video_corrupt_bytes_rejected'
 
+      - name: Independently qualify 12-speaker DER and anonymous-label stability
+        run: |
+          python -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0
+          python -c "import numpy, scipy; print('numpy', numpy.__version__, 'scipy', scipy.__version__)"
+          python -m pip check
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_der_capacity_oracle.py
+
   production-source:
     strategy:
       fail-fast: false
