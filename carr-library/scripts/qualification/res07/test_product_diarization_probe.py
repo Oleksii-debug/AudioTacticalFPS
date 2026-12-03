@@ -178,6 +178,21 @@ class ProductProbeContracts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'differ from'):
                 probe.source_identity('a' * 40)
 
+    def test_failed_native_attempt_retains_attempt_state_and_firewall_scope(self):
+        reviewed = self.reviewed()
+        with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \
+                mock.patch.object(probe.admitted, 'review_pack', return_value={}), \
+                mock.patch.object(probe.native, 'inspect_runtime', return_value=reviewed), \
+                mock.patch.object(probe.admitted, 'observe_firewall', return_value={'enforced': False}), \
+                mock.patch.object(probe, 'observe_cases', side_effect=RuntimeError('observed failure')):
+            with self.assertRaisesRegex(RuntimeError, 'observed failure'):
+                probe.qualify(self.root, self.evidence, '1' * 64, '2' * 64, 'a' * 40)
+        report = json.loads((self.evidence / 'product-report.json').read_text('utf-8'))
+        self.assertEqual(report['status'], 'FAIL')
+        self.assertEqual(report['native_inference'], 'ATTEMPTED')
+        self.assertEqual(report['os_network_isolation_scope'], 'ADMITTED_PRIMARY_EXECUTABLE_ONLY')
+        self.assertFalse(report['os_network_isolation'])
+
     def test_primary_native_failure_survives_report_write_failure(self):
         reviewed = self.reviewed()
         with mock.patch.object(probe, 'source_identity', return_value={'mode': 'source'}), \

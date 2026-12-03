@@ -217,6 +217,7 @@ def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, fire
     report = dict(schema=SCHEMA, status='FAIL', phase='preflight', source_commit=source_commit,
         mode='source', synthetic_timed_text=True, asr_inference='NOT_RUN',
         native_inference='NOT_RUN', listening='NOT_RUN', ukrainian_quality='NOT_RUN',
+        os_network_isolation=False, os_network_isolation_scope='ADMITTED_PRIMARY_EXECUTABLE_ONLY',
         quality_gate='NOT_DEFINED', general_acceptance='NOT_CERTIFIED', cases=[])
     started = time.monotonic()
     try:
@@ -227,6 +228,7 @@ def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, fire
         before = admitted.inventory(reviewed.manifest.root)
         report['firewall_before'] = admitted.observe_firewall(firewall_rule, reviewed.executable)
         report['phase'] = 'actual_product_operations'
+        report['native_inference'] = 'ATTEMPTED'
         report['cases'] = observe_cases(reviewed, work / 'pack' / admitted.PCM_FILE,
             work / 'product-library', evidence / 'product')
         reviewed.manifest.verify(require_complete=True, require_unlinked=True)
