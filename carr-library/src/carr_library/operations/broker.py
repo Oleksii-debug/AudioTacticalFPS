@@ -199,7 +199,8 @@ class ResourceBroker:
                 raise ResourceStateError('The retained admission root or native lock changed.')
             yield
             return
-        lock = NativeLock(path)
+        # This one fixed gate is reused across admissions; never unlink it on release.
+        lock = NativeLock(path, retain_path=True)
         attempted = False
         while True:
             if cancelled():
