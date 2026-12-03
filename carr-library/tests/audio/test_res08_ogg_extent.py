@@ -15,8 +15,19 @@ def pages(raw):
         start = end
 
 
+def with_crc(raw):
+    # Independent MSB-first reference (not zlib/reflection).
+    data = raw[:22] + bytes(4) + raw[26:]
+    crc = 0
+    for value in data:
+        crc ^= value << 24
+        for _ in range(8):
+            crc = ((crc << 1) ^ (0x04c11db7 if crc & 0x80000000 else 0)) & 0xffffffff
+    return data[:22] + crc.to_bytes(4, 'little') + data[26:]
+
+
 def page(serial, sequence, flags, payload=b'x'):
-    return (b'OggS\x00' + bytes([flags]) + bytes(8)
+    return with_crc(b'OggS\x00' + bytes([flags]) + bytes(8)
             + serial.to_bytes(4, 'little') + sequence.to_bytes(4, 'little')
             + bytes(4) + b'\x01' + bytes([len(payload)]) + payload)
 
@@ -107,3 +118,41 @@ def test_real_chained_and_multiplexed(tmp_path):
                     '-map', '0:a', '-map', '0:a', '-c:a', 'libopus', str(multi)],
                    check=True, capture_output=True)
     validate(tmp_path, multi.read_bytes())
+
+
+
+@pytest.mark.parametrize('offset', [6, 22, 23, 24, 25, 28])
+def test_ogg_crc_rejects_mutated_header_or_payload(tmp_path, offset):
+    raw = bytearray(page(1, 0, 6))
+    raw[offset] ^= 1
+    with pytest.raises(AudioError, match='CRC mismatch'):
+        validate(tmp_path, raw)
+
+
+@pytest.mark.parametrize('codec', ['libopus', 'libvorbis'])
+def test_real_ogg_crc_rejects_payload_mutation(tmp_path, codec):
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg:
+        pytest.skip('local FFmpeg unavailable')
+    source = tmp_path / 'original.ogg'
+    subprocess.run([ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
+        'sine=frequency=440:sample_rate=48000:duration=4', '-c:a', codec,
+        str(source)], check=True, capture_output=True)
+    blocks = list(pages(source.read_bytes()))
+    validate(tmp_path, b''.join(blocks))
+    broken = bytearray(blocks[2]); broken[-1] ^= 1
+    blocks[2] = bytes(broken)
+    raw = b''.join(blocks)
+    damaged = tmp_path / 'damaged.ogg'
+    damaged.write_bytes(raw)
+    result = subprocess.run([ffmpeg, '-v', 'error', '-xerror', '-i', str(damaged),
+        '-f', 'null', '-'], capture_output=True)
+    print(codec, 'damaged page ffmpeg exit', result.returncode)
+    with pytest.raises(AudioError, match='CRC mismatch'):
+        validate(tmp_path, raw)
+
+
+def test_maximum_page_payload(tmp_path):
+    raw = (b'OggS\x00\x06' + bytes(8) + (1).to_bytes(4, 'little')
+           + bytes(8) + b'\xff' + bytes([255])*254 + b'\xfe' + bytes(255*254+254))
+    validate(tmp_path, with_crc(raw))
