@@ -101,6 +101,8 @@ class ProfileBindingTests(unittest.TestCase):
             r"endpoint\id,# [] & literal": '[audio]\noutputDevice = "endpoint\\id,# [] & literal"\n',
             'endpoint"quoted': "[audio]\noutputDevice = 'endpoint\"quoted'\n",
             "endpoint'\"quoted": '[audio]\noutputDevice = """endpoint\'"quoted"""\n',
+            "ordinary % and %% remain literal": '[audio]\noutputDevice = "ordinary % and %% remain literal"\n',
+            "endpoint%20id %(incomplete) %(other)t": '[audio]\noutputDevice = "endpoint%20id %(incomplete) %(other)t"\n',
         }
         for value, expected in values.items():
             with self.subTest(value=value):
@@ -114,6 +116,32 @@ class ProfileBindingTests(unittest.TestCase):
                 continue  # None is the explicit absence of WASAPI selection.
             with self.subTest(value=value), self.assertRaises((AssertionError, UnicodeError)):
                 binding.profile_audio_section(value)
+
+        # Exact tokens recognized by NVDA's pinned ConfigObj interpolation
+        # engine must fail in both actual profile writers before owned launch.
+        values = ("literal %(missing)s endpoint", "%(outputDevice)s",
+                  "unicode %(пристрій)s output", "%()s", "prefix %%((nested)s suffix")
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            portable = root / "portable"
+            portable.mkdir()
+            (portable / "nvda.exe").write_bytes(b"unexecuted profile fixture")
+            with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
+                 patch.object(research.subprocess, "Popen") as launch:
+                for index, value in enumerate(values):
+                    with self.subTest(value=value):
+                        with self.assertRaisesRegex(AssertionError, "ConfigObj interpolation token"):
+                            binding.profile_audio_section(value)
+                        private = root / ("reader-" + str(index))
+                        with self.assertRaisesRegex(AssertionError, "ConfigObj interpolation token"):
+                            reader.isolated_profile(private, private / "events.jsonl", output_device=value)
+                        self.assertFalse((private / "nvda-profile/nvda.ini").exists())
+                        profile = root / ("research-" + str(index))
+                        with self.assertRaisesRegex(AssertionError, "ConfigObj interpolation token"):
+                            research.start_nvda(portable, profile, root / "nvda.log", "espeak",
+                                                output_device=value)
+                        self.assertFalse((profile / "nvda.ini").exists())
+                launch.assert_not_called()
 
     def test_reader_profile_contains_exact_device_without_modifying_existing_location(self):
         with TemporaryDirectory() as temporary:

@@ -10,6 +10,7 @@ from __future__ import annotations
 from hashlib import sha256
 import importlib.util
 from pathlib import Path
+import re
 import sys
 
 
@@ -67,6 +68,10 @@ def profile_audio_section(endpoint_id):
         return ""
     _identifier(endpoint_id)
     require(endpoint_id != "default", "WASAPI acceptance must not select a default device.")
+    # NVDA's ConfigObj loader retains interpolation even for quoted strings.
+    # Reject its recognized token instead of escaping or retargeting an opaque ID.
+    require(re.search(r"%\([^)]*\)s", endpoint_id) is None,
+            "The literal endpoint contains a ConfigObj interpolation token.")
     for quote in ('"', "'", '"""', "'''"):
         if quote not in endpoint_id:
             return "[audio]\noutputDevice = " + quote + endpoint_id + quote + "\n"

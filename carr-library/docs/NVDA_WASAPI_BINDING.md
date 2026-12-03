@@ -43,6 +43,11 @@ plugins read the actual NVDA configuration at startup and shutdown. They do not
 write configuration, change speech, or intercept sample buffers. Both observed
 settings must equal the selected ID.
 
+NVDA's pinned ConfigObj loader enables interpolation for quoted strings too.
+An ID containing its recognized `%(...)s` token is therefore rejected before
+launch; it is never escaped, normalized or replaced. Ordinary percent signs,
+backslashes, Unicode and representable literal punctuation remain unchanged.
+
 The real WASAPI adapter captures the selected endpoint for at most 180 seconds
 and 64 MiB, retaining its negotiated format, complete packet records, sample
 counts, discontinuity flags and hashes. At least ten signal packets are required.
@@ -73,7 +78,8 @@ The pinned upstream contract is NVDA `release-2026.3.2`:
 - [audio.outputDevice configuration](https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/config/configSpec.py)
 - [unchanged normal WavePlayer](https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/nvwave.py)
 - [native MMDevice endpoint selection and fallback](https://github.com/nvaccess/nvda/blob/release-2026.3.2/nvdaHelper/local/wasapi.cpp)
-- [ConfigObj literal quote rules](https://github.com/DiffSK/configobj/blob/v5.0.9/src/configobj/__init__.py)
+- [NVDA ConfigManager profile loader](https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/config/__init__.py)
+- [Pinned ConfigObj quote and interpolation rules](https://github.com/DiffSK/configobj/blob/9c8a0a80c767bf8a3d6493ed01df6c351bddca42/src/configobj/__init__.py)
 
 This document defines the acceptance contract. Actual Windows endpoint capture
 and actual NVDA output remain `NOT_RUN` until the exact source is executed and
