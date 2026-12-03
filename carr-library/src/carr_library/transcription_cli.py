@@ -261,6 +261,8 @@ def _parser():
             command.add_argument('--reviewed-sha256', required=True,
                 help='Exact manifest SHA-256 from inspect-diarization-runtime')
             command.add_argument('--timeout', type=float, default=3600)
+            command.add_argument('--ffmpeg', type=Path,
+                help='Selected local FFmpeg executable with its companion FFprobe for compressed media')
         else:
             command.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
     return parser
@@ -414,7 +416,7 @@ def main(argv=None):
                             _write(dict(phase=phase), stream=sys.stderr)
                         project = diarize_project(project, args.media, args.manifest,
                             expected_manifest_sha256=args.reviewed_sha256, private_root=root,
-                            cancelled=cancelled, timeout=args.timeout, progress=progress)
+                            cancelled=cancelled, timeout=args.timeout, progress=progress, ffmpeg=args.ffmpeg)
                         if subtitles.load_project(args.project, cancelled=cancelled)[1] != opened_sha256:
                             raise ValueError('The saved subtitle project changed during speaker detection. Open its current version.')
                     elif args.command in ('subtitle-update', 'subtitle-split', 'subtitle-merge'):

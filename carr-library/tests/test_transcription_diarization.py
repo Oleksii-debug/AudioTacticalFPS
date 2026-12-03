@@ -380,18 +380,27 @@ def test_native_provenance_corruption_is_refused(environment, field):
         subtitles.validate_project(revised)
 
 
-def test_cli_review_diarize_save_and_export_uses_current_service(environment, tmp_path, capsys):
+@pytest.mark.parametrize('selected', [False, True])
+def test_cli_review_diarize_save_and_export_uses_current_service(environment, tmp_path, capsys, monkeypatch, selected):
     env = environment
     source = tmp_path / 'source-project.json'
     output = tmp_path / 'detected-project.json'
     subtitles.save_project(env['project'], source, private_root=env['root'])
     prefix = ['--data-dir', str(env['root'])]
+    ffmpeg = tmp_path / 'selected ffmpeg' / 'ffmpeg.exe' if selected else None
+    actual, dispatched = native.diarize_project, []
+    def record(*args, **kwargs):
+        dispatched.append(kwargs.get('ffmpeg'))
+        return actual(*args, **kwargs)
+    monkeypatch.setattr(native, 'diarize_project', record)
     assert cli.main([*prefix, 'inspect-diarization-runtime', '--manifest', str(env['manifest'])]) == 0
     inspected = json.loads(capsys.readouterr().out)
     assert inspected['executed'] is False and inspected['manifest_sha256'] == env['pin']
     assert cli.main([*prefix, 'subtitle-diarize', '--project', str(source),
         '--media', str(env['media']), '--manifest', str(env['manifest']),
-        '--reviewed-sha256', env['pin'], '--output', str(output)]) == 0
+        '--reviewed-sha256', env['pin'], '--output', str(output),
+        *(['--ffmpeg', str(ffmpeg)] if selected else [])]) == 0
+    assert dispatched == [ffmpeg]
     result = json.loads(capsys.readouterr().out)
     assert result['inference_performed'] is True
     revised, _ = subtitles.load_project(output)
@@ -471,8 +480,9 @@ def test_no_native_launch_when_cpu_capability_is_unavailable(environment, monkey
     assert env['calls'] == []
 
 
+@pytest.mark.parametrize('selected', [False, True])
 def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options(
-        environment, tmp_path, monkeypatch):
+        environment, tmp_path, monkeypatch, selected):
     """Synthetic decoder exercises the actual two-process product control flow."""
     from types import SimpleNamespace
     env = environment
@@ -490,8 +500,10 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
         "    out.setsampwidth(2)\n"
         "    out.setframerate(16000)\n"
         "    out.writeframes(b'\\0\\0' * 80000)\n", encoding='utf-8')
+    selected_path = decoder if selected else None
     @contextmanager
     def processors(**kwargs):
+        assert kwargs['selected'] == selected_path
         yield decoder, probe, ('1' * 64, '2' * 64)
     monkeypatch.setattr(native.media_worker, 'processors', processors)
     monkeypatch.setattr(native.media_worker, 'probe_media',
@@ -504,7 +516,7 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
             return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **python_child_options(kwargs))
         return native_runner(args, **kwargs)
     monkeypatch.setattr(native.capture_process, 'run_process', routed)
-    revised = env['run']()
+    revised = env['run'](ffmpeg=selected_path)
     args = decoded_calls[0]
     assert args[args.index('-protocol_whitelist') + 1] == 'file'
     assert args[args.index('-enable_drefs') + 1] == '0'
@@ -627,4 +639,15 @@ def test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization
     assert attempted and len(env['calls']) == 1
     assert auxiliary.read_bytes() == original
     assert all(not cue['speakers'] for cue in env['project']['cues'])
+    assert_clean(env)
+
+
+def test_pcm_direct_route_does_not_resolve_optional_ffmpeg(environment, monkeypatch):
+    env = environment
+    def forbidden(*args, **kwargs):
+        raise AssertionError('PCM16 input must not need a media decoder.')
+    monkeypatch.setattr(native.media_worker, 'processors', forbidden)
+    revised = env['run'](ffmpeg=env['root'] / 'not-installed-ffmpeg.exe')
+    assert revised['speaker_annotation']['mode'] == 'native_intervals'
+    assert len(env['calls']) == 1
     assert_clean(env)
