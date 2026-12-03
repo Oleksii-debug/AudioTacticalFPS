@@ -233,6 +233,15 @@ def current_menu_map(manager):
         if not part or '/' in part:
             raise ValueError('The current native menu has an ambiguous root path.')
         visit(bar.GetMenu(index), (part,))
+    from .ui.builtin_keyboard_commands import LEGACY_MAIN_COMMAND_PATHS
+    for old_path, identity in LEGACY_MAIN_COMMAND_PATHS:
+        live = [target for target in result.values() if target[0] == identity]
+        if not live:
+            continue
+        alias = '/'.join(menu_part(part) for part in old_path.split('/'))
+        if len(live) != 1 or alias in result and result[alias] != live[0]:
+            raise ValueError('A historical command path has no unique live command.')
+        result[alias] = live[0]
     return result
 
 
