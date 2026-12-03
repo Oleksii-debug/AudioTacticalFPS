@@ -2,7 +2,7 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, the 18-package core lock, or the 55-package semantic lock.
 
 After installing the application, open **Audio Studio → Production → Set up
 local audio** or run **SetupLocalAudio.cmd** in the application folder. Review

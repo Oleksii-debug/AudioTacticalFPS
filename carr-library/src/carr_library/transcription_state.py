@@ -27,6 +27,45 @@ JOB_ID = re.compile('[0-9a-f]{32}\\Z')
 _CONTENT_HASH = re.compile('[0-9a-f]{64}\\Z')
 
 
+def validate_termination(value, *, state, exit_code):
+    """Validate bounded supervisor facts without retaining child output.
+
+    The observation says when the exit code was obtained, not why a native
+    process exited. In particular, a negative code is not an OOM diagnosis,
+    and an exit first observed after cleanup need not have been caused by it.
+    """
+    reasons = {
+        'prelaunch_error': ('prelaunch',),
+        'launch_error': ('launch',),
+        'supervisor_error': ('running',),
+        'finalization_error': ('finalizing',),
+        'deadline_exceeded': ('running',),
+        'diagnostic_limit': ('running',),
+        'worker_exit': ('running',),
+        'worker_stopped': ('running',),
+        'cancel_requested': ('prelaunch', 'launch', 'running', 'finalizing'),
+    }
+    if (type(value) is not dict or set(value) != {'phase', 'reason', 'exit_observation'}
+            or any(type(item) is not str for item in value.values())
+            or value['reason'] not in reasons or value['phase'] not in reasons[value['reason']]
+            or value['exit_observation'] not in ('unavailable', 'before_cleanup', 'after_cleanup')):
+        raise ValueError('Invalid transcription termination diagnostics.')
+    cancelled = value['reason'] in ('cancel_requested', 'worker_stopped')
+    if state != ('cancelled' if cancelled else 'failed'):
+        raise ValueError('Transcription termination does not match its terminal state.')
+    if exit_code is not None and (type(exit_code) is not int or not -(2**31) <= exit_code <= 2**32 - 1):
+        raise ValueError('Invalid observed transcription exit code.')
+    if (exit_code is None) != (value['exit_observation'] == 'unavailable'):
+        raise ValueError('Transcription exit code does not match its observation.')
+    if value['phase'] in ('prelaunch', 'launch') and exit_code is not None:
+        raise ValueError('A transcription exit was not observed before launch completed.')
+    if value['reason'] in ('worker_exit', 'worker_stopped'):
+        if (value['exit_observation'] != 'before_cleanup' or exit_code in (None, 0)
+                or value['reason'] == 'worker_stopped' and exit_code != 130):
+            raise ValueError('Invalid observed transcription worker termination.')
+    return value
+
+
 def check_cancelled(cancelled):
     if cancelled():
         raise InterruptedError('Transcription stopped. Retained inputs and sealed checkpoints remain available.')

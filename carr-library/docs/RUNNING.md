@@ -71,14 +71,24 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+The transfer archive excludes the FFmpeg runtime. Open **Audio Studio →
+Production → Set up local audio** or run **SetupLocalAudio.cmd** to review the
+current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new external
+destination. Only explicit confirmation starts preparation. This flow keeps the
+installation seal and library unchanged and downloads no voices or models.
+After verification, the normal desktop and CMD flows remember the runtime for
+future launches. Reopen Audio Studio or restart the application to use it, and
+retain the whole runtime directory with its notices. If saving the selection
+fails, or the Python helper was run without `--activate`, use **Choose FFmpeg
+executable** to select the reported executable for the current session.
+See [local audio setup](LOCAL_AUDIO_SETUP.md).
+
+For Ukrainian speech, first select your library, then open **Audio Studio →
+Script → Set up Ukrainian voices**. The separate setup window shows the exact
+library, downloads and new voice directory before asking for **YES**. The same
+flow is available through **SetupUkrainianVoices.cmd**. After completion, refresh
+the available voices and explicitly select Lada, Mykyta or Tetiana. The installed
+files support subsequent offline reading. See [Ukrainian voices](UKRAINIAN_VOICES.md).
 
 ## Installation from a source checkout
 

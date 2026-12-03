@@ -1834,7 +1834,7 @@ jobs:
           retention-days: 7
 
   native-local-preinstall:
-    name: Windows x64 / local native preparation before first install
+    name: Windows x64 / semantic and OCR delivery with local native preparation
     runs-on: windows-2022
     timeout-minutes: 60
     defaults:
@@ -1860,7 +1860,7 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
-      - name: Assemble the sealed transferable core and pinned OCR sources
+      - name: Assemble the sealed FULL dependency profile, MiniLM and pinned OCR sources
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force ci-results | Out-Null
@@ -1870,7 +1870,15 @@ jobs:
           $wheelhouse = Join-Path $work 'wheelhouse'
           $firstParty = Join-Path $work 'application'
           New-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null
-          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Reuse the same reviewed build-time model client as the integrated
+          # FULL lane. No package or model acquisition occurs on application startup.
+          python -m pip --isolated --disable-pip-version-check install --no-index --no-deps --require-hashes --find-links $wheelhouse -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testWheels = Join-Path $work 'test-wheels'
+          New-Item -ItemType Directory -Force $testWheels | Out-Null
+          python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1881,7 +1889,7 @@ jobs:
           Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive
           if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }
           # Build-only decompression uses the exact already reviewed setup wheel.
-          # It never enters the application's 18-pin dependency inventory.
+          # It never enters the application's 55-pin dependency inventory.
           $setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json
           $buildLock = Join-Path $work 'ocr-build-decompressor.lock'
           "zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii
@@ -1891,10 +1899,38 @@ jobs:
           $ocrSource = Join-Path $work 'ocr-corresponding-source.tar'
           python -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $model = Join-Path $work 'model/minilm'
+          $modelManifest = Join-Path $work 'model/minilm-manifest.json'
+          $acquire = @'
+          import importlib.util, json, pathlib, shutil, sys
+          from huggingface_hub import hf_hub_download
+          spec = importlib.util.spec_from_file_location('model_build', pathlib.Path('packaging/model_bundle.py').resolve())
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper.FILES):
+              source = hf_hub_download(helper.REPO, name, revision=helper.REVISION,
+                                       cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper.seal(target)
+          with manifest.open('x', encoding='utf-8', newline='\n') as stream:
+              json.dump(proof, stream, sort_keys=True)
+          print(json.dumps({'status': 'PASS', 'revision': helper.REVISION,
+                            'files': len(proof['hashes']), 'license': proof['license']}))
+          '@
+          $env:HF_HUB_OFFLINE = '0'
+          $env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'
+          try {
+            $acquire | python -I -B -X utf8 - $model $modelManifest 2>&1 | Tee-Object ci-results/native-model-acquisition.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:HF_HUB_OFFLINE = '1'
+          }
           $core = Join-Path $work 'core'
           $source = (git rev-parse HEAD).Trim()
           $applicationWheel = $app[0].FullName
-          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
+          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $archive --model-dir $model --model-manifest $modelManifest --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Prepare with the shipped bootstrap before any application environment exists
@@ -1916,7 +1952,7 @@ jobs:
           if (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }
           if (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }
           if (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }
-      - name: Install prepared core offline and load actual native dependencies
+      - name: Install the prepared FULL profile offline and execute semantic and OCR models
         run: |
           $ErrorActionPreference = 'Stop'
           $bundle = Join-Path $env:CARR_NATIVE_SETUP_WORK 'prepared'
@@ -1950,7 +1986,15 @@ jobs:
             $commit = (git rev-parse HEAD).Trim()
             & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $commit --report ci-results/native-installed-desktop.json 2>&1 | Tee-Object ci-results/native-installed-desktop.txt
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; desktop='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
+            # Add test tools only after the actual production install, dependency
+            # checks, launchers and desktop pass. They stay outside the transfer ZIP.
+            $testWheels = Join-Path $env:CARR_NATIVE_SETUP_WORK 'test-wheels'
+            & $installed -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 tests/e2e/test_semantic_runtime.py tests/extract/test_ocr_language_detection.py tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object ci-results/native-installed-models.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; desktop='PASS'; semantic_inference='PASS'; ocr_language_detection='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
           } finally {
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) {
@@ -1968,7 +2012,7 @@ jobs:
           & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $evidence --installed-program $prepared 2>&1 | Tee-Object 'ci-results/ukrainian-voice-installed.log'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Create the verified transferable core and OCR delivery
+      - name: Create the verified semantic and OCR delivery
         timeout-minutes: 15
         run: |
           $ErrorActionPreference = 'Stop'
@@ -2001,11 +2045,18 @@ jobs:
                   'Core, prepared installation and checkout must share one exact source commit.')
           require(source_manifest['source_tree'] == local_manifest['source_tree'],
                   'Prepared installation changed the source tree.')
-          require(source_manifest.get('bundled_python') is True and source_manifest.get('bundled_ocr') is True,
-                  'Transfer requires the tested Python/OCR core and its corresponding sources.')
+          require(all(source_manifest.get(name) is True and local_manifest.get(name) is True
+                      for name in ('bundled_python', 'bundled_model', 'bundled_ocr')),
+                  'Transfer requires the tested Python, MiniLM and OCR profile with its corresponding sources.')
           require(all(source_manifest.get(name, False) is False for name in
-                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_model', 'bundled_launcher')),
-                  'This delivery profile excludes supplemental native/audio/model/launcher payloads.')
+                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_launcher')),
+                  'This delivery profile excludes supplemental native/audio/launcher payloads.')
+          # Reuse the exact-profile preservation rule reviewed in PR1424: local
+          # preparation may add the native supplement, never change the core selection.
+          ignored = {'files', 'bundled_native_runtime'}
+          require({key: value for key, value in source_manifest.items() if key not in ignored} ==
+                  {key: value for key, value in local_manifest.items() if key not in ignored},
+                  'Local native preparation changed the source or selected transferable profile.')
           publisher._require_transferable_runtime_inventory(source_manifest)
           verifier.verify(core, manifest_bytes=raw)
           verifier.verify(prepared, manifest_bytes=local_raw)
@@ -2027,8 +2078,9 @@ jobs:
                   'The shipped Ukrainian setup must pass actual registration, three voices and reader cursor checks.')
           require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
                   all(qualification.get(name) == 'PASS' for name in
-                      ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
-                  'The actual pre-install, offline installation and native launch gates must pass first.')
+                      ('offline_install', 'native_dependencies', 'self_test', 'launchers',
+                       'semantic_inference', 'ocr_language_detection')),
+                  'Actual installation, native launch, semantic inference and OCR detector gates must pass first.')
           require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
                   desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
                   'The actual Ukrainian desktop qualification must match this prepared manifest.')
@@ -2036,11 +2088,18 @@ jobs:
                   'The prepared installation is incomplete.')
           require(not (core / '.venv').exists(), 'The transferred core must remain uninstalled.')
           builder = load('build_windows_bundle')
-          pins = builder.read_lock(project / 'packaging/windows-cp311.lock')
-          require(len(pins) == 18, 'The transferable core requires its reviewed 18-pin inventory.')
+          pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
+          require(len(pins) == 55 and pins['numpy'][0] == '2.3.5' and pins['py3langid'][0] == '0.4.0',
+                  'The transferable FULL profile requires its reviewed 55-pin inventory.')
           require(original_files.get('runtime-sbom.cdx.json') ==
-                  hashlib.sha256((project / 'packaging/windows-sbom.cdx.json').read_bytes()).hexdigest(),
-                  'The core must retain the exact matching SBOM.')
+                  hashlib.sha256((project / 'packaging/windows-semantic-sbom.cdx.json').read_bytes()).hexdigest(),
+                  'The FULL profile must retain the exact matching SBOM.')
+          require(original_files.get('models/MODEL_LICENSE.txt') ==
+                  hashlib.sha256((project / 'packaging/MODEL_LICENSE.txt').read_bytes()).hexdigest(),
+                  'The model must retain the current reviewed attribution and complete license.')
+          sys.path.insert(0, str(project / 'src'))
+          from carr_library.semantic import APPROVED_MANIFEST, verify_model_bundle
+          verify_model_bundle(core / 'models/minilm', core / 'models/minilm-manifest.json')
           apps = [name for name in original_files
                   if name.startswith('wheelhouse/universal_research_library-') and name.endswith('-py3-none-any.whl')]
           require(len(apps) == 1, 'Expected one exact source-qualified first-party wheel.')
@@ -2059,7 +2118,7 @@ jobs:
                           for key in ('sha256', 'bytes', 'entries', 'payload_bytes')),
                       'Published archives differ from their exact delivery verification.')
           receipt = dict(
-              schema=1, status='PASS', scope='Windows core and OCR with explicit local native preparation',
+              schema=1, status='PASS', scope='Windows FULL dependencies, semantic MiniLM and OCR with explicit local native preparation',
               source_commit=commit, source_tree=source_manifest['source_tree'],
               transferred_manifest_sha256=core_digest,
               locally_prepared_manifest_sha256=prepared_digest,
@@ -2073,7 +2132,8 @@ jobs:
               ukrainian_voice_setup='PASS', ukrainian_voices=3,
               ukrainian_voice_physical_listening='NOT_RUN',
               nvda='NOT_RUN', signed_release='NOT_RUN',
-              semantic_model='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
+              semantic_model='INCLUDED_AND_EXECUTED', semantic_model_identity=APPROVED_MANIFEST,
+              semantic_inference='PASS', ocr_language_detection='PASS', ffmpeg_payload='NOT_INCLUDED',
               supplemental_native_payload='NOT_INCLUDED',
               archives={name: {key: archives[name][key]
                                for key in ('path', 'sha256', 'bytes', 'entries', 'payload_bytes')}
@@ -2090,10 +2150,10 @@ jobs:
           $deliver | python -I -B -X utf8 - $core $prepared $destination $source 2>&1 | Tee-Object ci-results/transferable-core-delivery.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Make the verified core and OCR package available to download
+      - name: Make the verified semantic and OCR package available to download
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-core-ocr-${{ github.sha }}
+          name: Resonance-Windows-semantic-ocr-${{ github.sha }}
           path: |
             ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Application-*.zip
             ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Sources-*.zip
