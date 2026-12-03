@@ -7,6 +7,9 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import subprocess
+import sys
+import re
 import tarfile
 from types import SimpleNamespace
 import urllib.error
@@ -450,3 +453,25 @@ def test_native_diagnostic_invalid_receipt_is_not_readiness(core):
     path.write_text('{}')
     assert setup.main(['--bundle', str(core.root), '--native-launcher', 'launcher-check']) == 5
     assert path.read_text() == '{}'
+
+
+@pytest.mark.parametrize('launcher', ['Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd', 'SetupLocalAudio.cmd'])
+def test_shipped_loader_rejects_an_unsealed_extra_helper_before_its_first_instruction(core, launcher):
+    # The generic verifier intentionally tolerates extra non-runtime files.
+    # A launcher must explicitly admit its executable helper, not just verify
+    # every listed file and then execute an additional unlisted path.
+    relative = 'tools/native-setup/setup_local_native.py'
+    value = json.loads(core.raw)
+    value['files'].pop(relative)
+    (core.root / 'bundle-manifest.json').write_text(json.dumps(value), encoding='utf-8')
+    witness = core.tmp / ('must-not-execute-' + launcher + '.txt')
+    (core.root / relative).write_text(
+        'from pathlib import Path\nPath(' + repr(str(witness)) + ').write_text("UNSEALED CODE RAN")\n',
+        encoding='utf-8')
+    verifier.verify(core.root)
+    cmd = (ROOT / 'packaging' / launcher).read_text(encoding='utf-8')
+    code = re.search(r'-c "([^"]+)" "%~dp0\."', cmd).group(1)
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(core.root), '--download'],
+                            input='', capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0, (result.stdout, result.stderr)
+    assert not witness.exists()
