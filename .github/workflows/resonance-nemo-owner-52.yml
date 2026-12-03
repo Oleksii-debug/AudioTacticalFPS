@@ -1,0 +1,251 @@
+name: NeMo installed owner companion on CORE52
+on:
+  workflow_dispatch:
+  push:
+    branches: ['resonance/nemo-owner-52-20261203-764ac38']
+permissions:
+  contents: read
+concurrency:
+  group: nemo-owner-52-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  owner-companion:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      NEMO_CORE: ${{ runner.temp }}/nemo-owner-core52
+      NEMO_CORE_EVIDENCE: ${{ runner.temp }}/nemo-owner-core52-evidence
+      NEMO_QA: ${{ runner.temp }}/nemo-owner-qa52
+      NEMO_PACK: ${{ runner.temp }}/nemo-owner-pack52
+      NEMO_EVIDENCE: ${{ runner.temp }}/nemo-owner-evidence52
+      NEMO_HANDOFF: ${{ runner.temp }}/nemo-owner-private-handoff52
+    steps:
+      - name: Preserve exact committed bytes before both checkouts
+        run: |
+          git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          path: application
+          ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+      - name: Check every source pin and Python and PowerShell syntax
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          qualification = root / 'qualification'
+          application = root / 'application'
+          evidence = pathlib.Path(os.environ['NEMO_EVIDENCE'])
+          evidence.mkdir(exist_ok=False)
+          expected = {
+              "carr-library/packaging/build_nemo_owner_pack.py": "ef0dc76ad7b1022ccb0537129bd923fa33df0f2c",
+              "carr-library/tests/packaging/test_nemo_owner_pack.py": "e5253eaf3be500b7a85eba9906a0b51371b7e30b",
+              "carr-library/scripts/qualify_nemo_owner_pack.py": "ffd2a372b08f777071409a0e1d8d69401e6fe457",
+              "carr-library/scripts/qualify_nemo_owner_pack.ps1": "375082546254cd24e0833e4012c5be493e437ad4",
+              "carr-library/scripts/bind_nemo_owner_delivery.py": "e7864c3a6a5005e2d920280967d963e7903d37da",
+              "carr-library/packaging/NEMO_OWNER_SETUP.txt": "cfff5c740c3157b4581843c634941b3b5b27bfe0",
+              "carr-library/scripts/prepare_owner_engine_core.ps1": "18f79042d06839850efa175f5b25b69796d6f143",
+              "carr-library/scripts/qualify_musicgen_owner_kit.py": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+              "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+          }
+          application_pins = {
+              "carr-library/scripts/qualification/res07/native_diarization_probe.py": "fea0a8354f881c96510dd3f14ef1973eaee27b9e",
+              "carr-library/scripts/qualification/res07/test_native_diarization_probe.py": "eab38cc70d102d92cfacbf3a4975ad8519157c97",
+              "carr-library/scripts/qualification/res07/product_diarization_probe.py": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4",
+              "carr-library/scripts/qualification/res07/test_product_diarization_probe.py": "5255c8d874c3dcb0839c81b6af3891711c35c698",
+              "carr-library/scripts/qualification/res07/score_observation.py": "6def34797c7170dc2b1eb417d7d0a3324483d35a",
+              "carr-library/scripts/qualification/res07/observation_file.py": "e21c51115d527e9269957d1342eeeb7dda859b24",
+              "carr-library/packaging/prepare_nemo_diarization.py": "51d5513449150122b776e821a1280ea28fcf7681",
+              "carr-library/src/carr_library/transcription_diarization.py": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+              "carr-library/src/carr_library/transcription_subtitles.py": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+              "carr-library/scripts/ci_check.py": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+              "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651"
+          }
+          def git(directory, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', '-C', str(directory), *args], timeout=20)
+          assert git(qualification, 'rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA']
+          assert git(application, 'rev-parse', 'HEAD').decode().strip() == '52d8e377992ac68c86cf598cdc3f69d15e66c726'
+          assert git(application, 'rev-parse', 'HEAD^{tree}').decode().strip() == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'
+          result = []
+          for directory, commit, selected in ((qualification, os.environ['GITHUB_SHA'], expected), (application, '52d8e377992ac68c86cf598cdc3f69d15e66c726', application_pins)):
+              git(directory, 'diff', '--exit-code', 'HEAD', '--')
+              for relative, wanted in selected.items():
+                  path = directory / relative
+                  raw = path.read_bytes()
+                  blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+                  assert blob == wanted and raw == git(directory, 'show', commit + ':' + relative), relative
+                  if path.suffix == '.py':
+                      tree = ast.parse(raw.decode('utf-8'), filename=str(path), feature_version=(3, 11))
+                      compile(tree, str(path), 'exec')
+                  result.append(dict(root=str(directory), relative=relative, blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+          workflow = qualification / '.github/workflows/resonance-nemo-owner-52.yml'
+          raw = workflow.read_bytes()
+          assert raw == git(qualification, 'show', os.environ['GITHUB_SHA'] + ':.github/workflows/resonance-nemo-owner-52.yml')
+          result.append(dict(root=str(qualification), relative=workflow.relative_to(qualification).as_posix(), bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+          (evidence / 'committed-source-before.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8', newline='\n')
+          print(json.dumps(dict(status='PASS', files=len(result), compile='CPYTHON_3_11', application='52d8e377992ac68c86cf598cdc3f69d15e66c726', native='NOT_RUN')))
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact committed source or Python syntax admission failed.' }
+          foreach ($path in @('carr-library/scripts/prepare_owner_engine_core.ps1','carr-library/scripts/qualify_nemo_owner_pack.ps1')) {
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification') $path),[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors.Count -ne 0) { throw 'A committed PowerShell helper did not parse.' }
+          }
+      - name: Run all twelve pack and thirteen private publisher contracts
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project=Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'
+          $target=Join-Path $env:NEMO_EVIDENCE 'owner-contracts.json'
+          $code = @'
+          import importlib.util, json, pathlib, sys, unittest
+          project, target = map(pathlib.Path, sys.argv[1:3])
+          selected = [('tests/packaging/test_nemo_owner_pack.py',12), ('tests/packaging/test_owner_draft_delivery.py',13)]
+          results=[]
+          for i,(relative, expected) in enumerate(selected):
+              name='nemo_owner_contract_'+str(i)
+              spec=importlib.util.spec_from_file_location(name, project/relative)
+              module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+              suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases()==expected,(relative,suite.countTestCases())
+              result=unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and result.testsRun==expected and not result.skipped
+              results.append(dict(path=relative,passed=result.testsRun,failed=0,skipped=0))
+          target.write_text(json.dumps(dict(status='PASS',modules=results,total=25),indent=2)+'\n',encoding='utf-8',newline='\n')
+          '@
+          $code | python -I -B -X utf8 - $project $target 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'owner-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The full 25 owner data-boundary contracts failed.' }
+      - name: Build and install the unchanged sealed CORE18 with CPython 3.11.18
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'
+          & (Join-Path $qual 'carr-library/scripts/prepare_owner_engine_core.ps1') -ApplicationCheckout $project -Work $env:NEMO_CORE -Evidence $env:NEMO_CORE_EVIDENCE -Stage Prepare
+      - name: Run both complete original synthetic admission modules
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'
+          $installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'
+          $target=Join-Path $env:NEMO_EVIDENCE 'original-source-contracts.json'
+          $code = @'
+          import importlib.util, json, pathlib, sys, unittest
+          project,target=map(pathlib.Path,sys.argv[1:3])
+          directory=project/'scripts/qualification/res07'
+          sys.path.insert(0,str(directory))
+          rows=[]
+          for i,(name,expected) in enumerate((('test_native_diarization_probe.py',21),('test_product_diarization_probe.py',11))):
+              spec=importlib.util.spec_from_file_location('nemo_source_contract_'+str(i),directory/name)
+              module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+              suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+              assert suite.countTestCases()==expected,(name,suite.countTestCases())
+              result=unittest.TextTestRunner(verbosity=2).run(suite)
+              assert result.wasSuccessful() and result.testsRun==expected and not result.skipped
+              rows.append(dict(path=name,passed=result.testsRun,failed=0,skipped=0))
+          target.write_text(json.dumps(dict(status='PASS',modules=rows,total=32,scope='SOURCE_SYNTHETIC_ADMISSION_ONLY'),indent=2)+'\n',encoding='utf-8',newline='\n')
+          '@
+          $code | & $installed -B -X utf8 - $project $target 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'original-source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The unchanged complete 21 plus 11 source contracts failed.' }
+      - name: Acquire only the original pinned native runtime model and attributed reference
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'
+          $installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'
+          $native=Join-Path $project 'scripts/qualification/res07/native_diarization_probe.py'
+          $nativeEvidence=Join-Path $env:NEMO_EVIDENCE 'native'
+          $output=& $installed -B -X utf8 $native prepare --work-dir $env:NEMO_QA --evidence-dir $nativeEvidence --source-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726'
+          if ($LASTEXITCODE -ne 0) { throw 'The original fixed input preparation failed.' }
+          $raw=($output -join [Environment]::NewLine)
+          $prepared=$raw | ConvertFrom-Json
+          if ($prepared.manifest_sha256 -notmatch '^[0-9a-f]{64}$' -or -not (Test-Path -LiteralPath $prepared.executable -PathType Leaf)) { throw 'The original QA preparation identity is incomplete.' }
+          $raw | Set-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Encoding utf8
+      - name: Build verify extract and move the complete owner companion
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $application=Join-Path $env:GITHUB_WORKSPACE 'application'
+          $qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'
+          $prepared=Get-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Raw | ConvertFrom-Json
+          $receipt=Join-Path $env:NEMO_EVIDENCE 'pack.json'
+          & $installed -I -B -X utf8 (Join-Path $qual 'carr-library/packaging/build_nemo_owner_pack.py') --application-checkout $application --source-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726' --qa-work $env:NEMO_QA --qa-manifest-sha256 $prepared.manifest_sha256 --model-card-sha256 '5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd' --output $env:NEMO_PACK --receipt $receipt 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'pack.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete owner companion packaging failed.' }
+      - name: Observe real source reference and installed moved-companion save reopen and export
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $application=Join-Path $env:GITHUB_WORKSPACE 'application'
+          $qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          $prepared=Get-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Raw | ConvertFrom-Json
+          & (Join-Path $qual 'carr-library/scripts/qualify_nemo_owner_pack.ps1') -ApplicationCheckout $application -QualificationRoot $qual -QualificationCommit $env:GITHUB_SHA -CoreWork $env:NEMO_CORE -CoreEvidence $env:NEMO_CORE_EVIDENCE -QAWork $env:NEMO_QA -QAHash $prepared.manifest_sha256 -PackRoot $env:NEMO_PACK -PackReceipt (Join-Path $env:NEMO_EVIDENCE 'pack.json') -Evidence $env:NEMO_EVIDENCE
+      - name: Bind all current installed bytes observations and four private owner assets
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          & python -I -B -X utf8 (Join-Path $qual 'carr-library/scripts/bind_nemo_owner_delivery.py') --qualification-root $qual --qualification-commit $env:GITHUB_SHA --evidence $env:NEMO_EVIDENCE --core-evidence $env:NEMO_CORE_EVIDENCE --pack-root $env:NEMO_PACK --pack-receipt (Join-Path $env:NEMO_EVIDENCE 'pack.json') --output $env:NEMO_HANDOFF 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'bind.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed observation could not be admitted for delivery.' }
+          $code = @'
+          import hashlib,json,os,pathlib,subprocess
+          target=pathlib.Path(os.environ['NEMO_EVIDENCE'])
+          rows=json.loads((target/'committed-source-before.json').read_text(encoding='utf-8'))
+          for row in rows:
+              root=pathlib.Path(row['root']);path=root/row['relative'];raw=path.read_bytes()
+              assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'],row['relative']
+          for name in ('qualification','application'):
+              root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/name
+              subprocess.run(['git','--no-replace-objects','-C',str(root),'diff','--exit-code','HEAD','--'],check=True,timeout=30)
+          (target/'committed-source-after.json').write_text(json.dumps(rows,sort_keys=True,indent=2)+'\n',encoding='utf-8',newline='\n')
+          print(json.dumps(dict(status='PASS',source_files=len(rows),source_unchanged=True)))
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Qualification or application source changed.' }
+      - name: Publish only through the verified owner-private draft boundary
+        timeout-minutes: 6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'
+          & python -I -B -X utf8 (Join-Path $qual 'carr-library/scripts/publish_owner_draft.py') --repository $env:GITHUB_REPOSITORY --application-repository 'Oleksii-debug/AudioTacticalFPS' --application-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726' --artifact-dir $env:NEMO_HANDOFF --manifest (Join-Path $env:NEMO_HANDOFF 'delivery-manifest.json') --receipt (Join-Path $env:NEMO_EVIDENCE 'private-owner-publication.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The owner-private handoff was not completed.' }
+      - name: Retain only bounded source and synthetic observation evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nemo-owner-52-evidence-${{ github.sha }}
+          path: |
+            ${{ env.NEMO_EVIDENCE }}/**/*.json
+            ${{ env.NEMO_EVIDENCE }}/**/*.txt
+            ${{ env.NEMO_EVIDENCE }}/**/*.log
+            ${{ env.NEMO_CORE_EVIDENCE }}/**/*.json
+            ${{ env.NEMO_CORE_EVIDENCE }}/**/*.txt
+            ${{ env.NEMO_CORE_EVIDENCE }}/**/*.log
+          if-no-files-found: warn
+          retention-days: 14

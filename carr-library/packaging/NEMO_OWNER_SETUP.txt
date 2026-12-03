@@ -1,0 +1,30 @@
+NVIDIA Nemotron speaker companion for Resonance — owner installation
+Модуль розрізнення мовців NVIDIA Nemotron для Резонансу — встановлення
+
+УКРАЇНСЬКОЮ
+1. Розпакуйте весь companion ZIP у нову окрему папку. У цій папці має бути runtime-manifest.json поруч із runtime, model, licenses і provenance. Зберігайте всі файли разом. Не копіюйте їх у папку основної програми або Whisper.
+2. У встановленій програмі відкрийте перевірений JSON результат розпізнавання в редакторі субтитрів з часовими мітками. Зберігайте початковий запис: він має відповідати джерелу цього результату.
+3. Відкрийте «Розрізнити мовців». У вікні «Розрізнення мовців» оберіть «Вибрати модель...» і цей runtime-manifest.json. Виконайте «Перевірити модель», прочитайте назву, ревізію та ліцензію.
+4. Через «Вибрати запис...» оберіть той самий початковий запис. Для MP3, відео та WAV, які потребують перетворення, через «Вибрати FFmpeg...» укажіть власний перевірений ffmpeg.exe. Належний PCM WAV не потребує додаткового декодера.
+5. Натисніть «Почати розрізнення». Програма не змінює початковий текст або запис. Після завершення перевірте позначення мовців у редакторі, за потреби виправте їх і збережіть проєкт або експортуйте відредаговані формати.
+6. Якщо потрібно перенести модуль, перенесіть всю папку, а в діалозі знову оберіть її runtime-manifest.json і виконайте перевірку.
+
+Основна програма встановлюється окремо через Setup.cmd. Цей додатковий модуль не запускає інсталяторів і не реєструється автоматично. Потрібна 64-бітна Windows та сумісний із AVX2 процесор. Обробка використовує CPU й локальні файли; до восьми позначень мовців не означає впізнавання особи.
+Для FFmpeg використовуйте наявний SetupLocalAudio.cmd, перегляньте його план і підтвердьте YES лише для цього обраного встановлення. Далі в діалозі мовців оберіть створений runtime/ffmpeg.exe.
+Внутрішній READ-ME.txt збережено без змін. Ліцензія OpenMDW-1.1, картка моделі та вихідні повідомлення runtime містяться в пакеті.
+
+ENGLISH
+1. Extract the complete companion ZIP into a new separate directory. Its root contains runtime-manifest.json beside runtime, model, licenses and provenance. Keep every file together. Do not merge it with the application or Whisper directory.
+2. Open a verified transcription JSON result in the timed subtitle editor. Keep the original recording matching that result.
+3. Open Detect speakers. Choose model... and select this runtime-manifest.json, then Review model. Read the model identity, revision and license.
+4. Choose recording... and select the same original recording. For MP3, video or WAV requiring conversion, Choose FFmpeg... and select your verified ffmpeg.exe. Suitable PCM WAV needs no additional decoder.
+5. Start detection. The original text and recording remain unchanged. Review and, where needed, correct speaker labels in the editor, then save the project or export edited formats.
+6. To relocate the companion, move its complete directory, choose its manifest again and review it.
+
+Install the main application separately using Setup.cmd. This companion performs no automatic installation or registration. It requires 64-bit Windows and an AVX2-capable processor. It uses local CPU inference. Up to eight speaker labels does not mean identification of a person.
+Use the existing SetupLocalAudio.cmd for FFmpeg, review its plan and type YES only for that selected installation. Then choose its runtime/ffmpeg.exe in the speaker dialog.
+The original internal READ-ME.txt, OpenMDW-1.1 license, model card and runtime notices remain in the pack.
+
+QUALIFICATION SCOPE / МЕЖІ ПЕРЕВІРКИ
+The accompanying same-run qualification identifies the exact application, complete moved pack, actual English AMI and synthetic silence observations, native offline boundary, saved/reopened projects and exports. Timed text in those observations is synthetic; they do not perform ASR or certify Ukrainian or general speaker accuracy. Read the measured DER and limitations in that receipt. Do not treat a technical PASS as proof of error-free speaker labels.
+Доданий звіт поточного запуску визначає точну програму, повний перенесений пакет, реальні спостереження на англійському фрагменті AMI й штучній тиші, мережеві обмеження, збережені проєкти та експорти. Текст у цій перевірці штучний: вона не виконує розпізнавання мовлення й не підтверджує якість для української або всіх записів. Враховуйте виміряний DER та обмеження звіту.
