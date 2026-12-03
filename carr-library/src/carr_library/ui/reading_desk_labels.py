@@ -41,6 +41,7 @@ READING_UK = {
     'Enter a reading position from 1 to {total}.': 'Введіть місце читання від 1 до {total}.',
     'Opening reading position': 'Відкриття місця читання',
     'Checking current source location': 'Перевірка поточного місця в джерелі',
+    'Current source location checked.': 'Поточне місце в джерелі перевірено.',
     'Open a reading position first.': 'Спочатку відкрийте місце читання.',
     'Add page bookmark': 'Додавання закладки сторінки',
     'Bookmark name. The bookmark saves this source page or text segment.':
