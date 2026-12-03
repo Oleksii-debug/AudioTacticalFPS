@@ -67,7 +67,7 @@ jobs:
             $tableHashes[$name] = (Get-FileHash -LiteralPath $table -Algorithm SHA256).Hash.ToLowerInvariant()
           }
           [ordered]@{version='2026.3.1';url=$url;archive_sha256=$observed;signer=$signature.SignerCertificate.Subject;dll_sha256=(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash.ToLowerInvariant();tables=$tableHashes;scope='portable runtime extracted into application discovery location on disposable runner; no user NVDA profile'} | ConvertTo-Json -Depth 4 | Set-Content res13-convergence-results/liblouis-identity.json
-          python -B -c "from carr_library.reader.braille_export import _installed_runtime; print(_installed_runtime())"
+          python -B -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('src').resolve())); from carr_library.reader.braille_export import _installed_runtime; print(_installed_runtime())"
           if ($LASTEXITCODE -ne 0) { throw 'Product discovery of actual Liblouis failed.' }
       - name: Strict combined source
         run: |
