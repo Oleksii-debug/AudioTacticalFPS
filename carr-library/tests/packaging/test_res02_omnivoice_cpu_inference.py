@@ -756,11 +756,11 @@ class FileOwnedCommandTests(TempCase):
         from carr_library.audio.capture_types import AudioCleanupPending
         def start(arguments, **kwargs):
             process = capture_process.start_owned_process(arguments, **kwargs)
+            # Register independent emergency cleanup before any test callback.
+            # The shipped command must itself settle the actual family first.
+            self.addCleanup(capture_process.stop_owned_process, process)
             if started is not None:
                 started(process, kwargs)
-            # Independent emergency cleanup still owns any assertion failure
-            # in this test; the shipped command must itself settle first.
-            self.addCleanup(capture_process.stop_owned_process, process)
             return process
         def stop(process):
             if stopped is not None:
