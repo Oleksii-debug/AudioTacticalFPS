@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-managed-update.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/final-product-20261203']
     paths:
       - carr-library/**
       - .github/workflows/carr-managed-update.yml
@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 55-wheel semantic/OCR profile'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 55-wheel semantic/OCR profile; persistent verified Microsoft system prerequisite'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
@@ -95,10 +95,23 @@ jobs:
       - name: Require source recovery, authority and publication regressions without skips
         timeout-minutes: 8
         run: |
-          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
+          & $env:CARR_MANAGED_PYTHON scripts/ci_check.py --jobs 3 tests/security/test_managed_installation.py tests/security/test_managed_registration.py tests/packaging/test_standard_installer.py tests/packaging/test_managed_launch_boundary.py tests/packaging/test_managed_update_native_policy.py tests/packaging/test_native_checks.py tests/packaging/test_windows_bundle.py tests/packaging/test_local_audio_setup.py tests/packaging/test_local_native_setup.py tests/packaging/test_ci_microsoft_runtime.py 2>&1 | Tee-Object 'managed-update-results/strict-managed-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Acquire the existing pinned compilers and original Python/native runtime
+      - name: Prepare the verified system prerequisite on this disposable CI runner
+        timeout-minutes: 12
+        env:
+          CARR_DISPOSABLE_WINDOWS_CI: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:CARR_MANAGED_PRIVATE 'microsoft-prerequisite'
+          & $env:CARR_MANAGED_PYTHON -I -B scripts/ci_prepare_microsoft_runtime.py --output $evidence --source-commit $env:CARR_MANAGED_SOURCE_B
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item $evidence 'managed-update-results/microsoft-prerequisite' -Recurse
+          $verified = Get-Content (Join-Path $evidence 'prerequisite.json') -Raw | ConvertFrom-Json
+          if ($verified.status -ne 'PASS' -or $verified.native_runtime.status -ne 'PASS') { throw 'The persistent system prerequisite is not verified.' }
+
+      - name: Acquire the existing pinned compilers and original Python runtime
         timeout-minutes: 10
         run: |
           $ErrorActionPreference = 'Stop'
@@ -120,12 +133,6 @@ jobs:
           $zig = @(Get-ChildItem $zigRoot -Filter 'zig.exe' -Recurse)
           if ($zig.Count -ne 1) { throw 'Ambiguous native compiler.' }
 
-          $nativeLock = Get-Content packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
-          $nativePackage = Join-Path $private 'native-runtime.conda'
-          Invoke-WebRequest $nativeLock.package.url -OutFile $nativePackage
-          if ((Get-Item $nativePackage).Length -ne $nativeLock.package.size -or (Get-FileHash $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeLock.package.sha256) { throw 'Original native DLL package mismatch.' }
-          & $env:CARR_MANAGED_PYTHON packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $private 'native-runtime') | Tee-Object 'managed-update-results/native-runtime.json'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory (Join-Path $private 'inno')
           "CARR_MANAGED_ZIG=$($zig[0].FullName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           Copy-Item (Join-Path $private 'inno/toolchain-receipt.json') 'managed-update-results/inno-toolchain.json'
@@ -164,14 +171,13 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               & $python packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcher 'ResearchLibrary.exe') --child (Join-Path $launcher 'windows_child_probe.exe') --report (Join-Path $report ('launcher-native-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              $base = Join-Path $build 'core-base'
               $bundle = Join-Path $build 'core-bundle'
               # No model, OCR or audio acquisition: this lane proves the standard
               # core installer transaction. Existing full 55-wheel/OCR/audio
               # acceptance lanes remain independently required and unchanged.
-              & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-              & $python packaging/add_native_runtime.py --bundle $base --native-runtime (Join-Path $private 'native-runtime') --output $bundle | Tee-Object (Join-Path $report ('core-native-' + $label + '.json'))
+              # The separately verified system prerequisite persists outside app;
+              # no owner-local native supplement is hidden in the update target.
+              & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $bundle | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               $manifest = (Get-FileHash (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
               & $python -I -B packaging/windows_installer/build_setup.py --bundle $bundle --bundle-manifest-sha256 $manifest --output (Join-Path $build 'setup') --iscc (Join-Path $private 'inno/tools/ISCC.exe') --toolchain-receipt (Join-Path $private 'inno/toolchain-receipt.json') | Tee-Object (Join-Path $report ('setup-build-' + $label + '.txt'))
@@ -209,6 +215,10 @@ jobs:
             if ($result.$field -ne 'PASS') { throw ('Missing actual native evidence: ' + $field) }
           }
           if ($result.source_a -ne $env:CARR_MANAGED_SOURCE_A -or $result.source_b -ne $env:CARR_MANAGED_SOURCE_B -or $result.production_publisher -ne 'NOT_CONFIGURED' -or $result.authenticode -ne 'NOT_CLAIMED' -or $result.nvda -ne 'NOT_RUN') { throw 'Native acceptance has mismatched identity or unsupported claims.' }
+          # Install, rollback, update, Repair and Uninstall must leave the
+          # verified system prerequisite available at exactly the same locations.
+          & $env:CARR_MANAGED_PYTHON -I -B -c "import importlib.util,json,pathlib,sys; p=pathlib.Path('packaging/setup_local_native.py').resolve(); s=importlib.util.spec_from_file_location('managed_system_prerequisite',p); h=importlib.util.module_from_spec(s); s.loader.exec_module(h); before=json.loads(pathlib.Path(sys.argv[1]).read_bytes()); after=h._native_check(); assert after==before['native_runtime']; print(json.dumps(after,sort_keys=True))" (Join-Path $private 'microsoft-prerequisite/prerequisite.json') | Tee-Object 'managed-update-results/system-prerequisite-after.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve text evidence only
         if: always()
