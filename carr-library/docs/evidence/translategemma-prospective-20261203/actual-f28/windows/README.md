@@ -1,0 +1,11 @@
+# Actual TranslateGemma f28 Windows source/native run
+
+Run [47194059534](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47194059534), job 144567114133, completed successfully on 2026-12-03. The native step followed six receiver oracles, 28 offline contracts and seven real numeric-loopback contracts, all successful. Product `214c15dcb5e4ecf9b13caf9da7e202b013561140`, full tree `a6b46cc28c8939075e6069098698a083ab22c379`, source tree `074e7a959bbdf0bfe2bc428175ab3d50964767ad`; control `f28a53a3d7b69b70e5108eaa3d4a0488ec15acee`. The qualification base is a477, not a claim that this is the later installed product.
+
+The complete connector-decoded primary is 699,551 UTF-8 bytes, SHA256 `c2f0bd1980a9e6c77090a4e26c9beb7b6217354842a5dbb328026d8d197262f7`. Its 96 literal TRANSLATEGEMMA_ORIGINAL_PAIR JSON payloads are retained in original order without JSON reserialization. Their JSONL representation is 226,741 UTF-8 bytes, SHA256 `cc05c411b48d0fa2850939595984eb20d6b4b8df08a163dbdb640acb345ef307`.
+
+Every source, reference, checklist and scope matches the three immutable corpus files included here. Every source/output UTF-8 byte count and SHA256 matches the actual retained provenance file map. Full native HTTP request/response bodies remain in the original Actions artifact; this proof does not claim to have downloaded that ZIP. Artifact 15773048294 is 1,119,542 bytes, SHA256 `dbade7efff0c2ef55754a08211ee97a1916beb5173cc56d2147f8f53e6b157d3`.
+
+The observed protocol result is SOURCE_NATIVE_PROTOCOL_PASS. Both owned server and probe families settled; held input assets were reverified after settlement. The 96 completion calls consumed approximately 3,218.466 seconds in aggregate; the complete probe receipt reports 3,221.719 seconds. These are observed run timings, not a general performance guarantee.
+
+**Linguistic result: NOT_ACCEPTED.** Independent semantic_quality and root reviews agree on eight decisive content changes, plus two blank-paragraph losses. The complete review separates three semantic nuances and eight wording notes from these decisive findings. No installed runtime, provider registration or default activation was tested or approved. All earlier rejected profiles and the original0199 fixture failures retain their own identities.
