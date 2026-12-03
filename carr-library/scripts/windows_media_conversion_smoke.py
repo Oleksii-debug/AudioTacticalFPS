@@ -18,7 +18,18 @@ import traceback
 import wave
 
 
-def run_native(source=None):
+NATIVE_FORMATS = ('flac', 'wav', 'mp3', 'opus', 'm4a')
+
+
+def run_native(source=None, output_format='flac'):
+    if output_format not in NATIVE_FORMATS:
+        raise ValueError('Unsupported native smoke format.')
+    rate = 48000 if output_format == 'opus' else 24000
+    lossless = output_format in ('flac', 'wav')
+    bits = 24 if lossless else 16
+    codec = {'flac': 'flac', 'wav': 'pcm_s24le', 'mp3': 'mp3',
+             'opus': 'opus', 'm4a': 'aac'}[output_format]
+    expected_frames = 6000 * rate // 24000
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
     import wx
@@ -118,7 +129,7 @@ def run_native(source=None):
         frame.run_job = run_job
         app.SetTopWindow(frame)
         frame.Show()
-        state = {'phase': 0, 'active': True, 'view': None, 'complete': False}
+        state = {'phase': 0, 'active': True, 'view': None, 'complete': False, 'output': None}
         deadline = monotonic() + 105
         def press(view, name):
             button = view.buttons[name]
@@ -136,7 +147,7 @@ def run_native(source=None):
             try:
                 if monotonic() >= deadline:
                     raise TimeoutError('Native media flow did not finish within its bound.')
-                if state['phase'] == 4:
+                if state['phase'] == 5:
                     if not waiting.is_set():
                         schedule()
                         return
@@ -175,16 +186,20 @@ def run_native(source=None):
                           Path(view.setup.inspections[0].path).name == original.name and
                           view.setup.inspections[0].streams[0].sample_rate == 24000)
                     check('inspection does not silently prepare or start', not service.jobs())
-                    view.fields['format'].SetSelection(ui._CHOICES['format'].index('flac'))
-                    view.fields['pcm_bits'].SetSelection(1)
-                    view.fields['sample_rate'].SetSelection(ui._CHOICES['sample_rate'].index(24000))
+                    view.fields['format'].SetSelection(ui._CHOICES['format'].index(output_format))
+                    view.fields['pcm_bits'].SetSelection(ui._CHOICES['pcm_bits'].index(bits))
+                    view.fields['sample_rate'].SetSelection(ui._CHOICES['sample_rate'].index(rate))
                     view.fields['channels'].SetSelection(0)
+                    if not lossless:
+                        view.fields['bitrate_kbps'].SetValue(128)
                     view.fields['title'].ChangeValue('Результат Україна Ω')
                     press(view, 'apply')
-                    check('native choices become the exact typed 24-bit FLAC request',
-                          view.setup.frozen_choices()[0].preset.format == 'flac'
-                          and view.setup.frozen_choices()[0].preset.pcm_bits == 24
-                          and view.setup.frozen_choices()[0].preset.title == 'Результат Україна Ω')
+                    preset = view.setup.frozen_choices()[0].preset
+                    check('native choices become the exact typed ' + output_format + ' request',
+                          (preset.format, preset.pcm_bits, preset.sample_rate, preset.channels)
+                          == (output_format, bits, rate, 1)
+                          and (lossless or preset.bitrate_kbps == 128)
+                          and preset.title == 'Результат Україна Ω')
                     state['phase'] = 2
                     press(view, 'prepare')
                 elif state['phase'] == 2:
@@ -198,21 +213,39 @@ def run_native(source=None):
                     state['phase'] = 3
                     press(view, 'start')
                 elif state['phase'] == 3:
-                    check('actual FFmpeg conversion and complete decode accepted one exact output',
+                    check('actual FFmpeg conversion and complete decode accepted one output',
                           view.summary is not None and view.summary['status'] == 'complete'
                           and view.summary['completed'] == 1
-                          and view.summary['outputs'][0]['decoded_frames'] == 6000
-                          and view.summary['outputs'][0]['pcm_bits'] == 24
+                          and len(view.summary['outputs']) == 1
                           and view.buttons['export'].IsEnabled())
+                    row = view.summary['outputs'][0]
+                    check('verified output codec, sample rate, channels and depth match native selection',
+                          (row['codec'], row['sample_rate'], row['channels'], row['pcm_bits'])
+                          == (codec, rate, 1, bits if lossless else 0))
+                    # Lossy codecs can have encoder/decoder padding; dedicated
+                    # codec suites qualify presentation duration separately.
+                    check('verified output contains decoded frames; lossless extent is exact',
+                          row['decoded_frames'] > 0
+                          and (not lossless or row['decoded_frames'] == expected_frames))
                     check('original bytes stay unchanged and native resources are quiescent',
                           original.read_bytes() == original_bytes and not broker.snapshot()['leases'])
+                    state['output'] = dict(row)
+                    state['phase'] = 4
+                    press(view, 'verify')
+                elif state['phase'] == 4:
+                    check('native Verify reopens the exact saved output without changing its receipt',
+                          view.summary is not None and view.summary['status'] == 'complete'
+                          and view.summary['outputs'] == [state['output']]
+                          and view.outputs.GetCount() == 1
+                          and original.read_bytes() == original_bytes
+                          and not broker.snapshot()['leases'])
                     identity = view.current_job
                     press(view, 'new')
                     check('New unlocks controls without changing the saved complete job',
                           view.current_job is None and all(control.IsEnabled() for control in view.fields.values())
                           and service.verify(identity)['completed'] == 1)
                     view.add_paths((original,))
-                    state['phase'] = 4
+                    state['phase'] = 5
                     press(view, 'inspect')
                 schedule()
             except Exception:
@@ -248,6 +281,9 @@ def run_native(source=None):
     return dict(status='PASS', checks=checks, actual_ffmpeg='PASS', physical_audio='NOT_RUN',
                 nvda='NOT_RUN', physical_keyboard='NOT_RUN',
                 execution_mode='installed' if source is None else 'source',
+                output_format=output_format, output=state['output'],
+                expected_source_frames_at_output_rate=expected_frames,
+                exact_lossless_frames='PASS' if lossless else 'NOT_APPLICABLE',
                 scope='Actual Windows media controls, synthetic PCM conversion and lifecycle.')
 
 
@@ -255,6 +291,8 @@ def main():
     parser = ArgumentParser()
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--format', choices=NATIVE_FORMATS, default='flac',
+                        help='Existing output profile for this isolated native round trip.')
     parser.add_argument('--source', type=Path,
                         help='Explicit carr-library checkout; the default tests the installed package.')
     options = parser.parse_args()
@@ -268,7 +306,7 @@ def main():
             parser.error('--source must name the carr-library checkout.')
         sys.path.insert(0, str(source))
     try:
-        result = run_native(source)
+        result = run_native(source, options.format)
     except Exception:
         result = {'status': 'FAIL', 'error': traceback.format_exc(),
                   'physical_audio': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
