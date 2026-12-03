@@ -122,6 +122,25 @@ def test_explicit_existing_archive_needs_no_network_or_registration(prepared, mo
     assert (list(sys.path), sys.dont_write_bytecode) == before
 
 
+
+def test_shipped_setup_remembers_verified_runtime_for_other_audio_windows(prepared, tmp_path, monkeypatch):
+    import platformdirs
+
+    monkeypatch.setattr(platformdirs, 'user_config_path', lambda *a, **k: tmp_path / 'preferences')
+    monkeypatch.setattr('builtins.input', lambda _: 'YES')
+    monkeypatch.delenv('CARR_FFMPEG', raising=False)
+    monkeypatch.setattr(setup.runtime.os, 'get_exec_path', lambda *a, **k: [])
+    monkeypatch.setattr(setup.runtime, 'bundled_ffmpeg', lambda: None)
+    wrapper = (ROOT / 'packaging/SetupLocalAudio.cmd').read_text()
+    # Exercise the actual shipped wrapper's selection intent, rather than a
+    # hand-written environment variable which end users never received.
+    selected = ['--activate'] if '--activate' in wrapper else []
+    assert setup.main(['--interactive', *selected, '--archive', str(prepared['archive']),
+                       '--output', str(prepared['output'])]) == 0
+    assert setup.runtime.resolve_ffmpeg() == (prepared['output'] / 'runtime/ffmpeg.exe').resolve()
+    assert prepared['requests'] == []
+
+
 @pytest.mark.parametrize('case', ['installation-child', 'installation-parent', 'existing', 'changed-plan', 'disk'])
 def test_refusal_precedes_download_or_output_publication(prepared, tmp_path, monkeypatch, case):
     output, record = prepared['output'], setup.inputs()

@@ -17,6 +17,7 @@ _UK = {
     'Remove re&gistration': 'Видалити реєстрацію (&G)',
     'Re&fresh list': 'Оновити список (&F)',
     'Managed &voice references...': 'Керовані голосові референси... (&V)',
+    'Local &audio component...': 'Локальний аудіокомпонент... (&A)',
     '&Close': 'Закрити (&C)',
     'enabled': 'увімкнено',
     'disabled': 'вимкнено',

@@ -1,6 +1,8 @@
 """Pinned optional Windows FFmpeg runtime identity; no downloads at startup."""
 from __future__ import annotations
 
+from contextlib import contextmanager, ExitStack
+
 import hashlib
 import json
 import os
@@ -144,38 +146,98 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_runtime(directory: str | os.PathLike) -> dict:
-    """Verify the manifest and exact reviewed bytes before executing a bundle."""
-    root = trusted_directory(Path(directory))
-    manifest_path = root / "ffmpeg-runtime.json"
-    regular_file(manifest_path)
-    if manifest_path.stat().st_size > 1024 * 1024:
-        raise ValueError("Audio runtime manifest exceeds its read budget.")
-    with manifest_path.open("r", encoding="utf-8") as stream:
-        manifest = json.load(stream)
-    if (not isinstance(manifest, dict) or manifest.get("schema") != 1
-            or manifest.get("archive_sha256") != FFMPEG_ARCHIVE_SHA256
-            or manifest.get("source_commit") != FFMPEG_SOURCE_COMMIT
-            or set(manifest.get("files", {})) != set(ARCHIVE_MEMBERS)):
-        raise ValueError("The audio runtime manifest does not match the reviewed build.")
-    actual = set()
-    for count, entry in enumerate(root.rglob('*'), 1):
-        if count > 1000:
-            raise ValueError('The audio runtime exceeds its fixed inventory budget.')
-        if entry.is_dir():
-            trusted_directory(entry)
-        else:
-            regular_file(entry)
-            actual.add(entry.relative_to(root).as_posix())
-    if actual != set(ARCHIVE_MEMBERS) | {'ffmpeg-runtime.json'}:
-        raise ValueError('The bundled audio runtime failed its integrity check: unexpected or missing file.')
-    for name, (_, size, expected) in ARCHIVE_MEMBERS.items():
-        path = root / name
-        if (manifest["files"][name] != {"sha256": expected, "bytes": size}
-                or path.stat().st_size != size or file_sha256(path) != expected):
-            raise ValueError(f"The bundled audio runtime failed its integrity check: {name}.")
-    return manifest
+def _cancel_verification(cancelled):
+    if cancelled():
+        raise InterruptedError('Local audio verification cancelled.')
 
+
+@contextmanager
+def retained_runtime(directory, *, expected_manifest_sha256=None, cancelled=lambda: False):
+    """Keep the exact reviewed files open through a local selection decision.
+
+    This performs no process execution. The same pinned inventory is checked
+    on read and before return; Windows payload handles exclude writers and
+    replacement while a settings publication still depends on those files.
+    """
+    from .jobs import checked_directory, file_identity, verified_reader
+    from .model_manifest import _unique_object
+
+    _cancel_verification(cancelled)
+    root = trusted_directory(Path(directory))
+
+    def inventory():
+        _cancel_verification(cancelled)
+        info = trusted_directory(root).stat()
+        directories, files = {'.': (info.st_dev, info.st_ino)}, {}
+        for count, entry in enumerate(root.rglob('*'), 1):
+            _cancel_verification(cancelled)
+            if count > 1000:
+                raise ValueError('The audio runtime exceeds its fixed inventory budget.')
+            relative = entry.relative_to(root).as_posix()
+            if entry.is_dir():
+                info = trusted_directory(entry).stat()
+                directories[relative] = (info.st_dev, info.st_ino)
+            else:
+                regular_file(entry)
+                files[relative] = file_identity(entry.stat())
+        if set(files) != set(ARCHIVE_MEMBERS) | {'ffmpeg-runtime.json'}:
+            raise ValueError('The bundled audio runtime failed its integrity check: unexpected or missing file.')
+        return directories, files
+
+    # Read the required manifest first so a missing installation still gives
+    # the existing actionable missing-file error, without a fallback search.
+    manifest_path = root / 'ffmpeg-runtime.json'
+    regular_file(manifest_path)
+    checked_directory(root)  # Also refuse mapped network drives on Windows.
+    before = inventory()
+    with ExitStack() as retained:
+        stream = retained.enter_context(verified_reader(
+            manifest_path, expected_identity=before[1]['ffmpeg-runtime.json']))
+        raw = stream.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError('Audio runtime manifest exceeds its read budget.')
+        digest = hashlib.sha256(raw).hexdigest()
+        if expected_manifest_sha256 is not None and digest != expected_manifest_sha256:
+            raise ValueError('The selected audio runtime manifest changed; review the local component again.')
+        manifest = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_object)
+        if (type(manifest) is not dict or type(manifest.get('schema')) is not int
+                or manifest['schema'] != 1
+                or manifest.get('archive_sha256') != FFMPEG_ARCHIVE_SHA256
+                or manifest.get('source_commit') != FFMPEG_SOURCE_COMMIT
+                or type(manifest.get('files')) is not dict
+                or set(manifest['files']) != set(ARCHIVE_MEMBERS)):
+            raise ValueError('The audio runtime manifest does not match the reviewed build.')
+        for name, (_, size, expected) in ARCHIVE_MEMBERS.items():
+            _cancel_verification(cancelled)
+            stream = retained.enter_context(verified_reader(
+                root / name, expected_identity=before[1][name]))
+            if (manifest['files'][name] != {'sha256': expected, 'bytes': size}
+                    or os.fstat(stream.fileno()).st_size != size):
+                raise ValueError(f'The bundled audio runtime failed its integrity check: {name}.')
+            checksum, remaining = hashlib.sha256(), size
+            while remaining:
+                _cancel_verification(cancelled)
+                block = stream.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise ValueError(f'The bundled audio runtime was truncated: {name}.')
+                checksum.update(block)
+                remaining -= len(block)
+            if checksum.hexdigest() != expected:
+                raise ValueError(f'The bundled audio runtime failed its integrity check: {name}.')
+
+        def recheck():
+            if inventory() != before:
+                raise ValueError('The selected audio runtime changed during verification.')
+
+        recheck()
+        yield manifest, digest, recheck
+        recheck()
+
+
+def verify_runtime(directory: str | os.PathLike, *, cancelled=lambda: False) -> dict:
+    """Verify the manifest and exact reviewed bytes without executing a bundle."""
+    with retained_runtime(directory, cancelled=cancelled) as (manifest, _, _):
+        return manifest
 
 def bundled_ffmpeg() -> Path | None:
     """Use the known install root, never the current working directory."""
@@ -191,8 +253,9 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
     """Find a local runtime without downloads or a current-directory search.
 
     An explicit selection or CARR_FFMPEG is authoritative. An invalid choice
-    fails rather than silently selecting a different executable. A discovered
-    private Windows bundle is verified before its path is returned.
+    fails rather than silently selecting a different executable. A saved local
+    selection is next and is reverified before use. Invalid saved selections
+    never silently fall back to a bundle or PATH.
     """
     selected = explicit if explicit is not None else os.environ.get("CARR_FFMPEG")
     if selected is not None:
@@ -204,6 +267,10 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
         if not candidate.is_file():
             raise ValueError("The selected FFmpeg executable is not a regular file.")
         return candidate
+    from .local_runtime import selected_ffmpeg
+    saved = selected_ffmpeg()
+    if saved is not None:
+        return saved
     if sys.platform == "win32":
         bundled = bundled_ffmpeg()
         if bundled is not None:
