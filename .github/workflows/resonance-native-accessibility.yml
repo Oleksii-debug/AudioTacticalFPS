@@ -1,5 +1,5 @@
 name: Resonance current installed native accessibility
-run-name: Native accessibility / 722c2c0 / ${{ github.sha }}
+run-name: Native accessibility / 4baf6f7 / ${{ github.sha }}
 on:
   push:
     branches: [resonance/native-accessibility-20261203-764ac38]
@@ -47,7 +47,7 @@ jobs:
       - name: Check out the unchanged application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
+          ref: 4baf6f77044a8d543aa19d3d614dc580b2733e49
           path: application
           persist-credentials: false
       - name: Set up native x64 CPython
@@ -58,7 +58,7 @@ jobs:
       - name: Verify the exact application and parse qualification PowerShell
         run: |
           $source = (git --no-replace-objects rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $source -ne '722c2c0e19b601fad39c34cdea9b828ba2fe2dff') { throw 'Application source mismatch.' }
+          if ($LASTEXITCODE -ne 0 -or $source -ne '4baf6f77044a8d543aa19d3d614dc580b2733e49') { throw 'Application source mismatch.' }
           $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
           $script = Join-Path $qualification 'scripts/qualify_native_accessibility.ps1'
           $tokens = $null
@@ -81,6 +81,8 @@ jobs:
               'tests/audio/test_dordiai_native_child.py',
               'scripts/windows_installed_nvda_smoke.py',
               'tests/ui/test_windows_installed_nvda_smoke.py',
+              'src/carr_library/ui/job_control_state.py',
+              'tests/ui/test_res13_job_control_state.py',
           )
           for name in paths:
               source = (root / name).read_text(encoding='utf-8')
@@ -179,6 +181,60 @@ jobs:
           '@
           $checkResearchReadingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-research-reading-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all 271 modal job control state contracts
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testEnvironment = Join-Path $env:RUNNER_TEMP 'native-modal-state-contracts'
+          if (Test-Path -LiteralPath $testEnvironment) { throw 'Source test environment already exists.' }
+          & python -m venv $testEnvironment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testPython = Join-Path $testEnvironment 'Scripts/python.exe'
+          & $testPython -I -B -X utf8 -m pip --isolated --disable-pip-version-check install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testPython -I -B -X utf8 -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $checkModalSources = @'
+          import hashlib, json, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
+          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
+          subprocess.run(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--'], check=True, timeout=10)
+          expected = {
+              'src/carr_library/ui/job_control_state.py': '3fb70317bfde8bbf64145f4a235459a13e1e1fad',
+              'tests/ui/test_res13_job_control_state.py': '1661e6a3fceed90d44d3645bc0f330a9024a78c6',
+              'src/carr_library/ui/desktop_app.py': 'bbf9d76e489d4223727d9ebb87eae1bc2b6937f9',
+              'scripts/ci_check.py': '1dbe916f0a915bc60e405c68296e4f17c41d027b',
+          }
+          rows = {}
+          for relative, wanted in expected.items():
+              raw = (root / relative).read_bytes()
+              observed = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert observed == wanted, (relative, observed)
+              rows[relative] = dict(git_blob=observed, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          assert pathlib.Path(carr_library.__file__).resolve(strict=True) == root / 'src/carr_library/__init__.py'
+          report = dict(status='PASS', source_commit='4baf6f77044a8d543aa19d3d614dc580b2733e49', source_tree='7581182d88e8318c7b8e4c81443e53fe69991da7',
+                        python=sys.executable, package_origin=carr_library.__file__, files=rows,
+                        scope='source contracts; actual native verification remains separately required')
+          target = root / 'ci-results' / ('native-modal-source-' + sys.argv[1] + '.json')
+          with target.open('x', encoding='utf-8', newline='\n') as stream:
+              stream.write(json.dumps(report, indent=2, sort_keys=True) + '\n')
+          if sys.argv[1] == 'after':
+              previous = json.loads((root / 'ci-results/native-modal-source-before.json').read_text(encoding='utf-8'))
+              assert previous == report
+          print(json.dumps(report, sort_keys=True))
+          '@
+          $checkModalSources | & $testPython -I -B -X utf8 - before 2>&1 | Tee-Object ci-results/native-modal-source-before.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $testPython -B -X utf8 scripts/ci_check.py tests/ui/test_res13_job_control_state.py 2>&1 | Tee-Object ci-results/native-modal-contracts.txt
+          $contractExit = $LASTEXITCODE
+          $checkModalSources | & $testPython -I -B -X utf8 - after 2>&1 | Tee-Object ci-results/native-modal-source-after.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($contractExit -ne 0) { exit $contractExit }
+          $summary = Select-String -LiteralPath ci-results/native-modal-contracts.txt -Pattern '^PASS: tests/ui/test_res13_job_control_state\.py: junit_passed=271, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$'
+          if (@($summary).Count -ne 1) { throw 'The complete 271-case modal state contract gate did not pass.' }
       - name: Assemble the existing sealed core and pinned OCR sources
         timeout-minutes: 20
         run: |
@@ -256,7 +312,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-native-accessibility-722c2c0-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-native-accessibility-4baf6f7-${{ github.run_id }}-${{ github.run_attempt }}
           path: application/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7

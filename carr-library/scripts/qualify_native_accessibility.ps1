@@ -1,7 +1,7 @@
-# This file is qualification tooling. The application checkout remains exact 722c2c0.
+# This file is qualification tooling. The application checkout remains exact 4baf6f7.
 $ErrorActionPreference = 'Stop'
 $source = (git --no-replace-objects rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or $source -ne '722c2c0e19b601fad39c34cdea9b828ba2fe2dff') { throw 'Use the exact 722c2c0 application checkout.' }
+if ($LASTEXITCODE -ne 0 -or $source -ne '4baf6f77044a8d543aa19d3d614dc580b2733e49') { throw 'Use the exact 4baf6f7 application checkout.' }
 $applicationCheckout = (Get-Location).Path
 $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
 $qualificationCommit = (git --no-replace-objects -C $qualification rev-parse HEAD).Trim()
@@ -29,9 +29,9 @@ commit = sys.argv[2]
 target = pathlib.Path(sys.argv[3]).resolve()
 assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecode
 assert sys.version_info[:2] == (3, 11)
-assert commit == '722c2c0e19b601fad39c34cdea9b828ba2fe2dff'
+assert commit == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
 assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
-assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '07860520e6ab3ad580480344d11a06e462a701d4'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
 manifest_bytes = (bundle / 'bundle-manifest.json').read_bytes()
 manifest = json.loads(manifest_bytes)
 assert manifest['source_commit'] == commit
@@ -43,7 +43,7 @@ verifier = project / 'packaging/source_wheel.py'
 proof = runpy.run_path(str(verifier))['verify_application_wheel'](wheel, project.parent, commit)
 assert proof['source_commit'] == commit
 assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
-assert proof['source_tree'] == manifest['source_tree'] == '07860520e6ab3ad580480344d11a06e462a701d4'
+assert proof['source_tree'] == manifest['source_tree'] == '7581182d88e8318c7b8e4c81443e53fe69991da7'
 proof.update(status='PASS', wheel_relative=wheels[0],
              manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
              verifier_sha256=hashlib.sha256(verifier.read_bytes()).hexdigest())
@@ -65,9 +65,9 @@ assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecod
 assert pathlib.Path(sys.prefix).resolve(strict=True) == (bundle / '.venv').resolve(strict=True)
 assert pathlib.Path(sys.executable).resolve(strict=True) == (bundle / '.venv/Scripts/python.exe').resolve(strict=True)
 assert (bundle / '.venv/.installation-complete').is_file()
-assert commit == '722c2c0e19b601fad39c34cdea9b828ba2fe2dff'
+assert commit == '4baf6f77044a8d543aa19d3d614dc580b2733e49'
 assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
-assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '07860520e6ab3ad580480344d11a06e462a701d4'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '7581182d88e8318c7b8e4c81443e53fe69991da7'
 import carr_library, bootstrap
 site = (bundle / '.venv/Lib/site-packages').resolve(strict=True)
 origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
@@ -91,7 +91,7 @@ assert proof['wheel_relative'] == wheels[0]
 assert proof['manifest_sha256'] == hashlib.sha256(manifest_bytes).hexdigest()
 assert proof['verifier_sha256'] == hashlib.sha256((project / 'packaging/source_wheel.py').read_bytes()).hexdigest()
 assert proof['wheel_sha256'] == hashlib.sha256(wheel.read_bytes()).hexdigest() == manifest['files'][wheels[0]]
-assert proof['source_tree'] == manifest['source_tree'] == '07860520e6ab3ad580480344d11a06e462a701d4'
+assert proof['source_tree'] == manifest['source_tree'] == '7581182d88e8318c7b8e4c81443e53fe69991da7'
 distribution = importlib.metadata.distribution('universal-research-library')
 assert pathlib.Path(distribution.locate_file('')).resolve(strict=True) == site
 count = 0
@@ -187,7 +187,7 @@ if (subprocess.check_output(['git', '--no-replace-objects', '-C', str(qualificat
                              'rev-parse', 'HEAD'], text=True, timeout=10).strip() != qualification_commit
         or subprocess.check_output(['git', '--no-replace-objects', '-C', str(project),
                                     'rev-parse', 'HEAD'], text=True, timeout=10).strip() != commit
-        or commit != '722c2c0e19b601fad39c34cdea9b828ba2fe2dff'):
+        or commit != '4baf6f77044a8d543aa19d3d614dc580b2733e49'):
     raise ValueError('Native qualification checkout identities changed.')
 modes = {'native_res11_academic_edition_smoke.py': 'academic_edition',
          'native_nvda_research_smoke.py': 'nvda_research'}
