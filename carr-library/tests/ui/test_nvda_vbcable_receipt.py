@@ -337,7 +337,10 @@ class VbCableReceiptTests(unittest.TestCase):
 class VbCableActualFileTests(unittest.TestCase):
     def test_real_file_change_and_link_cannot_reuse_an_old_file_observation(self):
         with TemporaryDirectory() as temporary:
-            target = Path(temporary) / "original.sys"
+            # The positive fixture must satisfy the canonical-path contract;
+            # the explicit ".." alias below remains deliberately unnormalized.
+            root = Path(temporary).resolve(strict=True)
+            target = root / "original.sys"
             target.write_bytes(b"synthetic current-file fixture")
             observation = dict(path=str(target), bytes=target.stat().st_size,
                                sha256=sha256(target.read_bytes()).hexdigest())
@@ -345,7 +348,7 @@ class VbCableActualFileTests(unittest.TestCase):
             target.write_bytes(b"changed current-file fixture")
             with self.assertRaisesRegex(AssertionError, "bytes differ"):
                 cable.actual_file(observation)
-            nested = Path(temporary) / "nested"
+            nested = root / "nested"
             nested.mkdir()
             alias = nested / ".." / "original.sys"
             changed = dict(path=str(alias), bytes=target.stat().st_size, sha256=sha256(target.read_bytes()).hexdigest())
