@@ -153,7 +153,7 @@ def main():
             and "auto_map" not in config and "auto_map" not in tokenizer
             and tokenizer.get("tokenizer_class") == "NllbTokenizer",
             "Official stock model/tokenizer contract changed.")
-    require(re.search(r"(?m)^license:\s*cc-by-nc-4\.0\s*$",
+    require(re.search(r'(?m)^license:\s*"cc-by-nc-4\.0"\s*$',
                       content["README.md"].decode("utf-8")) is not None,
             "The original model card does not retain its exact declared license.")
     for name, raw in (("official-revision.json", identity_raw), ("official-tree.json", tree_raw)):
