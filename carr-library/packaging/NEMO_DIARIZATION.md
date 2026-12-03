@@ -65,3 +65,53 @@ The final app uses its existing Setup.cmd and official prerequisite flow.
 This companion preparer does not change generic application transfer guards,
 native-runtime clearance, FFmpeg packaging, or system DLL installation.
 
+
+## Consistent private Windows delivery
+
+The existing Setup.cmd route supports the complete application plus separately
+selected ASR and speaker companions. Keep their manifest roots distinct.
+
+| Delivered part | Extraction and use |
+| --- | --- |
+| Application ZIP and matching Sources ZIP | Extract both into the same new parent. Their existing common prefix must produce one Universal-Research-Library folder containing Setup.cmd, Install.cmd, and ocr-corresponding-source.tar. Leave the TAR intact. |
+| Reviewed MiniLM model | The packager includes the verified model in models/minilm inside that new Application ZIP. The old recovery ZIP has a different root name and is a build input, not an extra archive to overlay on the user's installation. |
+| Private Whisper runtime ZIP and its matching Small-model ZIP | Extract both into the same separate new parent, preserving their common internal prefix. Together they reconstruct one complete runtime-manifest.json root with runtime/ and models/small/. |
+| Prepared NVIDIA Nemotron companion ZIP | Extract into its own new parent. Preserve its root with runtime-manifest.json, runtime/, model/, licenses/, and provenance/. Select this manifest only in the speaker dialog. |
+
+All parts form one owner delivery, but the three installed roots remain separate.
+Do not copy a companion's runtime/ or runtime-manifest.json into the application
+or the other companion. Neither companion is registered automatically by Setup.
+The caller supplies only the independently verified private assets already
+authorized for that owner; this layout does not change transfer guards.
+
+The application ZIP retains the existing Ukrainian startup instructions. The
+short sequence for the owner is:
+
+1. Wait for both application archives to finish extracting. In their common
+   Universal-Research-Library folder, open Setup.cmd with Enter.
+2. If Microsoft prerequisites are needed, Setup displays its plan and asks for
+   YES before acquiring the official installer. Review that installer's license
+   and Windows permission prompt. If it requests a restart, restart Windows and
+   run Setup.cmd again. The later application dependency installation uses the
+   bundled local files.
+3. After successful setup, open ResearchLibrary.cmd. The verified native
+   ResearchLibrary.exe may also be included; use the named startup instruction
+   supplied with the final app. CheckInstallation.cmd checks that installation.
+4. In Локальне розпізнавання мовлення, use Вибрати маніфест середовища to
+   select the Whisper companion's runtime-manifest.json. For this Small package,
+   set Назва папки локальної моделі to small, Пристрій локальної обробки to CPU,
+   and Тип обчислень to INT8. Select the reviewed recording language
+   (Українська (uk), English (en), or Визначити мову автоматично).
+   Enable Зберігати розпізнаний текст у JSON for the timed editor, then use
+   Підготувати збережені джерела and Запустити підготовлене завдання as separate
+   actions. After completion, use Перевірити результати before opening the editor.
+5. Select a verified JSON result and open Редагувати субтитри з часовими мітками.
+   Use Розрізнити мовців, Вибрати модель, then Перевірити модель to admit the
+   Nemotron manifest. Select the same original recording and only then use
+   Почати розрізнення. Review labels in the editor and save the project or
+   export edited formats outside all three installation roots.
+
+The generated Ukrainian READ-ME.txt names these exact existing speaker controls,
+including the mandatory review before Start. It uses keyboard actions and text
+status rather than location, colour, or a screenshot. This instruction review
+does not claim a manual NVDA or target-Windows product execution result.
