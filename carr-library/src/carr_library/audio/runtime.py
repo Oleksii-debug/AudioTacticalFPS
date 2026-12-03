@@ -187,6 +187,34 @@ def bundled_ffmpeg() -> Path | None:
     return binary
 
 
+
+def owner_runtime_directory() -> Path | None:
+    """Return the one explicit per-user setup location, without creating it."""
+    base = os.environ.get("LOCALAPPDATA")
+    if not base:
+        return None
+    candidate = Path(base)
+    if not candidate.is_absolute() or ".." in candidate.parts:
+        raise ValueError("LOCALAPPDATA must identify an absolute local directory.")
+    from .model_manifest import local_path
+    return local_path(candidate / "Resonance" / "runtimes" /
+                      ("ffmpeg-full-" + FFMPEG_ARCHIVE_SHA256) / "runtime",
+                      must_exist=False)
+
+
+def owner_ffmpeg() -> Path | None:
+    """Admit only the complete pinned runtime prepared by explicit local setup."""
+    root = owner_runtime_directory()
+    if root is None:
+        return None
+    if not os.path.lexists(root):
+        if os.path.lexists(root.parent):
+            raise ValueError("The prepared owner audio runtime is incomplete; run SetupLocalAudio.cmd for details.")
+        return None
+    verify_runtime(root)
+    return root / "ffmpeg.exe"
+
+
 def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
     """Find a local runtime without downloads or a current-directory search.
 
@@ -208,6 +236,9 @@ def resolve_ffmpeg(explicit: str | os.PathLike | None = None) -> Path | None:
         bundled = bundled_ffmpeg()
         if bundled is not None:
             return bundled
+        owned = owner_ffmpeg()
+        if owned is not None:
+            return owned
     # Passing only a name to shutil.which may search the current directory on
     # Windows. Inspect explicit absolute PATH entries instead; empty/relative
     # entries are not application runtime locations.

@@ -25,7 +25,7 @@ After the prerequisite check, Setup runs the included offline installer.
 The application environment is created inside the extracted program folder
 using only the included, hash-checked wheels. This application installation
 does not contact a package index or need administrator access. Later use is
-offline. See **LOCAL_NATIVE_SETUP.txt** for the setup steps in Ukrainian and
+offline after the explicitly offered component downloads. See **LOCAL_NATIVE_SETUP.txt** for the setup steps in Ukrainian and
 English; `Setup.cmd --language en` selects English setup prompts.
 
 The smaller developer wheel-only variant requires CPython 3.11 through the
@@ -73,14 +73,19 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+After installing the application, **Setup.cmd** offers the reviewed FFmpeg 9.1
+FULL audio component. Type **YES** or **ТАК** to download and prepare it; Enter
+skips this step. If skipped or interrupted, open **SetupLocalAudio.cmd** in the
+same folder later. Its approximately 252 MiB download is separate from the
+offline core installation and starts only after confirmation.
+
+After verification, Studio, playback and conversion find the local runtime
+automatically, including after restarting the application. Keep its entire
+external folder with the original licenses and documentation. No executable
+path needs to be copied into Studio. Explicit existing executable selections
+remain authoritative. This flow preserves the package seal and research data,
+downloads no voices or models, and does not add FFmpeg to transferable archives.
+See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
 ## Installation from a source checkout
 

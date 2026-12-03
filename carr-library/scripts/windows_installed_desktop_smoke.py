@@ -1,6 +1,6 @@
 """Start the real installed Ukrainian desktop, observe its loop, and close it.
 
-Run with the bundled installed Python -I -B. No wx application or DesktopFrame
+Run with the bundled installed Python -I -B -X utf8. No wx application or DesktopFrame
 is replaced. A thread only queues an observer with wx.CallAfter; all window
 operations run in the actual application loop. Preferences and data are private
 to this probe. The parent bounds the owned child process to 90 seconds.
@@ -237,7 +237,7 @@ def main(argv=None):
                                    APPDATA=str(private / 'roaming'))
                 (private / 'local').mkdir()
                 (private / 'roaming').mkdir()
-                command = [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+                command = [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
                            '--bundle', str(bundle), '--source-commit', args.source_commit,
                            '--report', str(child_report), '--probe-root', str(private)]
                 with log.open('wb') as stream:
