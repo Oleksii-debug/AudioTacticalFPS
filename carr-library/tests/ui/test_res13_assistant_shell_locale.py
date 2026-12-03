@@ -177,3 +177,29 @@ def test_reopen_new_language_without_rewriting_goal(tmp_path):
     assert en['instruction'].name != uk['instruction'].name
     assert en['instruction'].value == uk['instruction'].value
     assert en['frame'].ui_language == 'en' and uk['frame'].ui_language == 'uk'
+
+
+@pytest.mark.parametrize('language,title,body', [
+    ('en', 'Request a local proposal',
+     'Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.'),
+    ('uk', 'Запитати локальну пропозицію',
+     'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
+])
+def test_local_model_consent_preserves_literal_values(language, title, body):
+    path = UI / 'assistant_dialog.py'
+    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    mapping = next((ast.literal_eval(node.value) for node in tree.body
+                    if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name)
+                    and t.id == '_UK' for t in node.targets)), {})
+    helper = runpy.run_path(str(UI / 'studio_dialog_language.py'))
+    translate = helper['dialog_translator'](SimpleNamespace(ui_language=language), mapping)
+    calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+             and isinstance(node.func, ast.Attribute) and node.func.attr == 'MessageDialog']
+    assert len(calls) == 1
+    profile = SimpleNamespace(endpoint='http://127.0.0.1:8080/{literal}', model='model & {version}')
+    wx = SimpleNamespace(YES_NO=1, NO_DEFAULT=2, ICON_QUESTION=4,
+                         MessageDialog=lambda *args: args)
+    args = eval(compile(ast.Expression(calls[0]), str(path), 'eval'),
+                dict(wx=wx, dialog=object(), profile=profile, _=translate))
+    assert args[1] == body.format(endpoint=profile.endpoint, model=profile.model)
+    assert args[2:] == (title, 7)
