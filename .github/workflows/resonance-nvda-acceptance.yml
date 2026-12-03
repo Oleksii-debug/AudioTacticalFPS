@@ -102,7 +102,7 @@ jobs:
               $rules += $rule
             }
             foreach ($language in @('en', 'uk')) {
-              python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
+              python -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
             git diff --exit-code HEAD -- .
