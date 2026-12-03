@@ -61,7 +61,7 @@ def sha_file(path):
 
 
 def _repository(root, package, build, *, target_name='managed-update.zip',
-                product='carr-managed-native-probe'):
+                product='carr-managed-native-probe', successor=None):
     """Synthetic publisher exists only in this probe's fresh isolated directory."""
     from securesystemslib.signer import CryptoSigner
     from tuf.api.metadata import Metadata, MetaFile, Root, Snapshot, TargetFile, Targets, Timestamp
@@ -95,6 +95,22 @@ def _repository(root, package, build, *, target_name='managed-update.zip',
     shutil.copyfile(package, destination)
     if sha_file(destination) != target.hashes['sha256']:
         raise RuntimeError('The native fixture target changed while copying.')
+    if successor is not None:
+        successor_package, successor_build, successor_name = successor
+        if (Path(successor_name).name != successor_name or successor_name == target_name
+                or successor_build['source_commit'] == build['source_commit']):
+            raise RuntimeError('The synthetic successor requires a distinct exact target and source.')
+        following = TargetFile.from_file(successor_name, str(successor_package), ['sha256'])
+        following.unrecognized_fields['custom'] = dict(
+            schema=1, kind='carr-application', product=product,
+            channel='synthetic', version=successor_build['application_version'], build=3,
+            source_commit=successor_build['source_commit'], data_schema=max(SCHEMAS),
+            notes='Synthetic isolated native successor; the same ephemeral signing root.')
+        metadata['targets'].signed.targets[successor_name] = following
+        destination = root / 'targets' / (following.hashes['sha256'] + '.' + successor_name)
+        shutil.copyfile(successor_package, destination)
+        if sha_file(destination) != following.hashes['sha256']:
+            raise RuntimeError('The native successor target changed while copying.')
     targets = encode('targets')
     (root / 'metadata/1.targets.json').write_bytes(targets)
     metadata['snapshot'].signed.meta = {'targets.json': MetaFile.from_data(1, targets, ['sha256'])}

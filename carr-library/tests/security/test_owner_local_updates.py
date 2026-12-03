@@ -1229,3 +1229,38 @@ def test_changed_published_audio_proof_blocks_launch_and_recovery(audio_owner_ca
     assert inventory(case.tx.installed) == before and case.adapter.processes == processes
     assert case.audio_receipt.read_bytes() == case.audio_original
     assert_preserved(case.data)
+
+
+
+def test_native_probe_signs_distinct_b_and_c_with_one_ephemeral_root(owner_case, tmp_path):
+    case = owner_case
+    path = ROOT / 'scripts/windows_managed_update_smoke.py'
+    spec = importlib.util.spec_from_file_location('owner_audio_two_target_fixture', path)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    core_c = tmp_path / 'native-probe-core-C'
+    core_fixture(core_c, '0.3.0', '3' * 40, case.catalog, proposed=True)
+    archive_c = tmp_path / 'native-probe-C.zip'
+    archive_c.write_bytes(archive(core_c))
+    repository_root = tmp_path / 'native-probe-two-targets'
+    policy = helper._repository(repository_root, case.package.path,
+        dict(application_version='0.2.0', source_commit='2' * 40),
+        target_name='B.zip', successor=(archive_c,
+            dict(application_version='0.3.0', source_commit='3' * 40), 'C.zip'))
+    client = LocalRepositoryClient(tmp_path / 'native-probe-B-cache', policy)
+    reviewed_b = client.check(repository_root, 'B.zip')
+    downloaded_b = client.download(repository_root, 'B.zip',
+        reviewed_sha256=reviewed_b.sha256, reviewed_release=reviewed_b)
+    assert downloaded_b.path.read_bytes() == case.archive_raw
+    assert reviewed_b.build == 2 and reviewed_b.source_commit == '2' * 40
+    current_policy = replace(policy, current_build=2)
+    successor_client = LocalRepositoryClient(tmp_path / 'native-probe-C-cache', current_policy)
+    reviewed_c = successor_client.check(repository_root, 'C.zip')
+    downloaded_c = successor_client.download(repository_root, 'C.zip',
+        reviewed_sha256=reviewed_c.sha256, reviewed_release=reviewed_c)
+    assert downloaded_c.path.read_bytes() == archive_c.read_bytes()
+    assert reviewed_c.build == 3 and reviewed_c.source_commit == '3' * 40
+    assert current_policy.bootstrap == policy.bootstrap
+    assert current_policy.bootstrap_sha256 == policy.bootstrap_sha256
+    with pytest.raises(TrustError, match='rollback|newer|build|version'):
+        successor_client.check(repository_root, 'B.zip')

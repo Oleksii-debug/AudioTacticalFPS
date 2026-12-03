@@ -48,6 +48,7 @@ jobs:
           git rev-parse HEAD > owner-audio-results/source.txt
           python -m pip install setuptools==84.2.1 wheel==0.48.0
           python -m pip install --no-build-isolation '.[test,trusted-client]'
+          python -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text(encoding='utf-8'), filename=p) for p in ('scripts/windows_owner_local_update_smoke.py', 'scripts/windows_managed_update_smoke.py')]"
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_local_setup_runtime.py tests/security/test_owner_local_updates.py 2>&1 | tee owner-audio-results/contracts.txt
       - name: Retain exact source-contract execution evidence
         if: always()
@@ -61,7 +62,7 @@ jobs:
   installed-ocr-package:
     needs: owner-audio-contracts
     runs-on: windows-2022
-    timeout-minutes: 110
+    timeout-minutes: 180
     defaults:
       run:
         shell: pwsh
@@ -269,6 +270,74 @@ jobs:
             foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
           }
 
+      - name: Assemble distinct original audio A and successor-capable B from exact sources
+        timeout-minutes: 45
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $sources = @(
+            @{ Name='audio-A'; Commit='26e812883ec7062a570c5d9ecd07f6daeac26969' },
+            @{ Name='audio-B'; Commit='2a21128fc8f261ba42eb3b1fca545a5af95172b3' }
+          )
+          foreach ($source in $sources) {
+            $checkout = Join-Path $work ($source.Name + '-source')
+            $build = Join-Path $work ($source.Name + '-build')
+            git fetch --no-tags --depth=1 origin $source.Commit
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git worktree add --detach $checkout $source.Commit
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $observed = git -C $checkout rev-parse HEAD
+            if ($LASTEXITCODE -ne 0 -or $observed.Trim() -ne $source.Commit) { throw 'Audio lifecycle source checkout differs.' }
+            New-Item -ItemType Directory $build | Out-Null
+            Copy-Item -LiteralPath (Join-Path $work 'cache') -Destination (Join-Path $build 'cache') -Recurse
+            Copy-Item -LiteralPath (Join-Path $work 'wheelhouse') -Destination (Join-Path $build 'wheelhouse') -Recurse
+            Push-Location (Join-Path $checkout 'carr-library')
+            try {
+              python -B packaging/res10_private_package.py assemble --transfer-core --work $build --source-commit $source.Commit 2>&1 | Tee-Object (Join-Path $work ($source.Name + '-assembly.txt'))
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+          }
+
+      - name: Install original A with actual owner-selected pinned FFmpeg
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $core = Join-Path $work 'audio-A-build/bundle'
+          $output = Join-Path $work 'Резонанс audio lifecycle Україна'
+          & (Join-Path $core 'runtime/python.exe') -I -B -X utf8 (Join-Path $core 'tools/install-setup/setup_local_install.py') --download --with-audio --output $output 2>&1 | Tee-Object (Join-Path $work 'public-evidence/audio-original-setup.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $receiptPath = Join-Path $output 'local-install-receipt.json'
+          $receipt = Get-Content -Raw -Encoding utf8 $receiptPath | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.installation -ne 'PASS' -or $receipt.audio -ne 'PASS' -or $receipt.source_commit -ne '26e812883ec7062a570c5d9ecd07f6daeac26969') { throw 'Actual original audio A setup did not complete.' }
+          Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $work 'public-evidence/audio-original-receipt.json')
+          "RES10_AUDIO_LIFECYCLE=$output" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require actual pinned audio after rollback, interrupted publication and A-to-B-to-C
+        timeout-minutes: 45
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $program = Join-Path $env:RES10_AUDIO_LIFECYCLE 'bundle'
+          $audio = Join-Path $env:RES10_AUDIO_LIFECYCLE 'audio/runtime'
+          $hostPython = (Get-Command python).Source
+          $ruleNames = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Audio update qualification requires enabled firewall profiles.' }
+            foreach ($path in @($hostPython, (Join-Path $program 'runtime/python.exe'), (Join-Path $program '.venv/Scripts/python.exe'), (Join-Path $program 'ocr/tesseract.exe'), (Join-Path $audio 'ffmpeg.exe'), (Join-Path $audio 'ffprobe.exe'), (Join-Path $audio 'ffplay.exe'))) {
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'A required actual audio update executable is absent.' }
+              $ruleName = 'res10-owner-audio-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Program $path -Profile Any -ErrorAction Stop | Out-Null
+              $ruleNames += $ruleName
+            }
+            python -I -B -X utf8 scripts/windows_owner_local_update_smoke.py --require-audio --installed-a $program --core-b (Join-Path $work 'audio-B-build/bundle') --source-a 26e812883ec7062a570c5d9ecd07f6daeac26969 --source-b 2a21128fc8f261ba42eb3b1fca545a5af95172b3 --core-c (Join-Path $work 'bundle') --source-c $env:GITHUB_SHA --work (Join-Path $work 'owner-audio-update-work') --report (Join-Path $work 'public-evidence/owner-audio-update') 2>&1 | Tee-Object (Join-Path $work 'public-evidence/owner-audio-update.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $proof = Get-Content -Raw -Encoding utf8 (Join-Path $work 'public-evidence/owner-audio-update/owner-local-update.json') | ConvertFrom-Json
+            if ($proof.status -ne 'PASS' -or $proof.audio_lifecycle -ne 'PASS' -or $proof.audio_publication_recovery -ne 'PASS' -or $proof.audio_second_update.status -ne 'PASS' -or $proof.audio_second_update.source_c -ne $env:GITHUB_SHA) { throw 'The complete actual audio successor lifecycle did not pass.' }
+          } finally {
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+          }
+
       - name: Publish only the eligible core and independently verify every archived byte
         timeout-minutes: 10
         run: |
@@ -340,6 +409,7 @@ jobs:
             ${{ runner.temp }}/res10-private-package/preflight-evidence/*.txt
             ${{ runner.temp }}/res10-private-package/source-contracts.txt
             ${{ runner.temp }}/res10-private-package/previous-assembly.txt
+            ${{ runner.temp }}/res10-private-package/audio-*-assembly.txt
             ${{ runner.temp }}/res10-private-package/owner-inputs.json
             ${{ runner.temp }}/res10-private-package/core-evidence/
             ${{ runner.temp }}/res10-private-package/delivery/delivery-verification.json
@@ -348,6 +418,7 @@ jobs:
             ${{ runner.temp }}/res10-private-package/public-evidence/*.json
             ${{ runner.temp }}/res10-private-package/public-evidence/*.txt
             ${{ runner.temp }}/res10-private-package/public-evidence/owner-local-update/
+            ${{ runner.temp }}/res10-private-package/public-evidence/owner-audio-update/
             ${{ runner.temp }}/res10-private-package/public-evidence/ocr/ocr-manifest.json
             ${{ runner.temp }}/res10-private-package/public-evidence/native-runtime/native-manifest.json
             ${{ runner.temp }}/res10-private-package/public-evidence/notices/wheels/SOURCES.json
