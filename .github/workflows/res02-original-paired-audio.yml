@@ -22,7 +22,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Check four inert original-artifact contracts
+      - name: Check five inert original-artifact contracts
         run: |
           set -euo pipefail
           python3 -I -B -X utf8 carr-library/tests/ui/test_read_original_paired_audio_artifact.py

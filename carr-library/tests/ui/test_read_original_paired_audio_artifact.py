@@ -100,9 +100,43 @@ class OriginalArtifactContracts(unittest.TestCase):
         self.assertEqual(COLLECTOR.pair_differences(before, before)["changes"], [])
 
 
+    def test_literal_property_keys_separate_added_values_from_shifted_positions(self):
+        def prop(pid, value):
+            return dict(key=dict(fmtid="12345678-1234-1234-1234-123456789abc", pid=pid),
+                        status="OBSERVED", vartype=19, value=value)
+        def pair(properties):
+            rows = [dict(endpoint=dict(endpoint_id="OPAQUE & owned endpoint", data_flow="eCapture"),
+                         connected_connector_id="OPAQUE connector", properties=properties)]
+            return dict(status="OBSERVED", pair_policy="same-original-policy",
+                        property_observations=[rows, rows])
+        before = pair([prop(2, 20), prop(3, 30)])
+        after = pair([prop(1, 10), prop(2, 20), prop(3, 31)])
+        observed = COLLECTOR.pair_differences(COLLECTOR.keyed_pair_observation(before),
+                                              COLLECTOR.keyed_pair_observation(after))
+        self.assertEqual(observed["changed_operands"], 2)
+        paths = {tuple(row["path"]): row for row in observed["changes"]}
+        base = ("property_observations_by_endpoint", "OPAQUE & owned endpoint", "properties")
+        self.assertFalse(paths[base + ("12345678-1234-1234-1234-123456789abc/1",)]["before_present"])
+        self.assertEqual(paths[base + ("12345678-1234-1234-1234-123456789abc/3", "value")]["before"], 30)
+        self.assertEqual(paths[base + ("12345678-1234-1234-1234-123456789abc/3", "value")]["after"], 31)
+        self.assertFalse(any("pair" == row["path"][0] for row in observed["changes"]))
+        # Property order itself is preserved in the raw authenticated report;
+        # the second view only explains values by their actual literal keys.
+        reordered = pair([prop(3, 30), prop(2, 20)])
+        self.assertNotEqual(before, reordered)
+        self.assertEqual(COLLECTOR.keyed_pair_observation(before),
+                         COLLECTOR.keyed_pair_observation(reordered))
+        with self.assertRaisesRegex(ValueError, "property key is duplicated"):
+            COLLECTOR.keyed_pair_observation(pair([prop(2, 20), prop(2, 20)]))
+        changed_pass = json.loads(json.dumps(before))
+        changed_pass["property_observations"][1][0]["properties"][0]["value"] = 21
+        with self.assertRaisesRegex(ValueError, "two equal complete property passes"):
+            COLLECTOR.keyed_pair_observation(changed_pass)
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(OriginalArtifactContracts)
-    if suite.countTestCases() != 4:
+    if suite.countTestCases() != 5:
         raise SystemExit("Unexpected original-collector contract inventory.")
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     raise SystemExit(0 if result.wasSuccessful() and not result.skipped

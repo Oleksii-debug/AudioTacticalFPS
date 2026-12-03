@@ -182,6 +182,46 @@ def pair_differences(before, after):
                 printed_operands=len(found), omitted_operands=total-len(found), changes=found)
 
 
+def keyed_pair_observation(pair):
+    """Index authenticated native properties by their literal keys for diagnosis."""
+    require(type(pair) is dict, "The original paired observation must be an object.")
+    passes = pair.get("property_observations")
+    require(type(passes) is list and len(passes) == 2
+            and type(passes[0]) is list and passes[0] == passes[1],
+            "The original pair must retain two equal complete property passes.")
+    require(1 <= len(passes[0]) <= 64, "The original owned endpoint count exceeds its bound.")
+    endpoints = {}
+    for item in passes[0]:
+        require(type(item) is dict and set(item) ==
+                {"endpoint", "connected_connector_id", "properties"},
+                "The original endpoint observation has an unexpected shape.")
+        endpoint = item["endpoint"]
+        identifier = endpoint.get("endpoint_id") if type(endpoint) is dict else None
+        require(type(identifier) is str and 0 < len(identifier) <= 4096
+                and identifier not in endpoints,
+                "The original endpoint identity is missing or duplicated.")
+        properties = item["properties"]
+        require(type(properties) is list and len(properties) <= 256,
+                "The original property count exceeds its bound.")
+        keyed = {}
+        for value in properties:
+            require(type(value) is dict and type(value.get("key")) is dict
+                    and set(value["key"]) == {"fmtid", "pid"},
+                    "The original property key is incomplete.")
+            key = value["key"]
+            require(type(key["fmtid"]) is str and len(key["fmtid"]) == 36
+                    and type(key["pid"]) is int and 0 <= key["pid"] <= 0xFFFFFFFF,
+                    "The original property key has an unexpected type.")
+            literal = key["fmtid"] + "/" + str(key["pid"])
+            require(literal not in keyed, "The original property key is duplicated.")
+            keyed[literal] = value
+        endpoints[identifier] = dict(endpoint=endpoint,
+            connected_connector_id=item["connected_connector_id"], properties=keyed)
+    return dict(pair={key: value for key, value in pair.items()
+                      if key != "property_observations"},
+                property_observations_by_endpoint=endpoints)
+
+
 def validate_originals(selected):
     raw = selected["paired/report.json"]
     require(len(raw) == REPORT_BYTES and hashlib.sha256(raw).hexdigest() == REPORT_SHA256,
@@ -273,6 +313,14 @@ def main():
         result["pair_difference"] = {key: value for key, value in difference.items() if key != "changes"}
         for row in difference["changes"]:
             emit("ORIGINAL_PAIRED_PROPERTY_DIFFERENCE", row)
+        keyed_difference = pair_differences(
+            keyed_pair_observation(report["pair_before"]),
+            keyed_pair_observation(report["pair_after"]))
+        result["keyed_pair_difference"] = {
+            key: value for key, value in keyed_difference.items() if key != "changes"}
+        for row in keyed_difference["changes"]:
+            emit("ORIGINAL_KEYED_PAIRED_DIFFERENCE", row)
+        emit("ORIGINAL_KEYED_PAIRED_SUMMARY", result["keyed_pair_difference"])
         emit("ORIGINAL_PAIRED_CAPTURE", {
             key: report.get(key) for key in ("status", "source_commit", "error", "owned_nvda_pid",
                 "nvda_startup", "nvda_shutdown", "capture_cleanup_wait", "profile_sha256",
