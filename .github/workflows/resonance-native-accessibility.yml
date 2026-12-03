@@ -1,0 +1,170 @@
+name: Resonance current installed native accessibility
+run-name: Native accessibility / f16b777 / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/native-accessibility-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-native-accessibility.yml
+      - carr-library/scripts/qualify_native_accessibility.ps1
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-accessibility:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: application/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out qualification tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+      - name: Check out the unchanged application candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f16b7772f0e573c315e709bb9557de4efbf745be
+          path: application
+          persist-credentials: false
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify the exact application and parse qualification PowerShell
+        run: |
+          $source = (git --no-replace-objects rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne 'f16b7772f0e573c315e709bb9557de4efbf745be') { throw 'Application source mismatch.' }
+          $script = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1'
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if (@($parseErrors).Count -ne 0) { $parseErrors | Format-List; throw 'Qualification PowerShell parse failed.' }
+          New-Item -ItemType Directory -Force ci-results | Out-Null
+          $verifyPython = @'
+          import ast, json, pathlib, sys
+          assert sys.version_info[:2] == (3, 11)
+          root = pathlib.Path.cwd()
+          paths = (
+              'src/carr_library/ui/voice_corpus_dialog.py',
+              'src/carr_library/ui/speech_preparation.py',
+              'tests/ui/test_voice_corpus_dialog_language.py',
+              'scripts/windows_dialog_locale_smoke.py',
+              'tests/ui/probe_catalog_quality_providers.py',
+              'tests/ui/test_audio_native_probe_policy.py',
+          )
+          for name in paths:
+              source = (root / name).read_text(encoding='utf-8')
+              ast.parse(source, filename=name, feature_version=(3, 11))
+              compile(source, name, 'exec', dont_inherit=True)
+          powershell = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
+          for name in ('checkInstalled', 'runInstalledResearch'):
+              marker = '$' + name + " = @'\n"
+              assert powershell.count(marker) == 1
+              embedded = powershell.split(marker, 1)[1].split("\n'@", 1)[0]
+              ast.parse(embedded, filename=name, feature_version=(3, 11))
+              compile(embedded, name, 'exec', dont_inherit=True)
+          print(json.dumps(dict(status='PASS', python=sys.version, source_files=len(paths),
+                                embedded_python_blocks=2, execution='syntax only')))
+          '@
+          $verifyPython | & python -I -B -X utf8 - $script 2>&1 | Tee-Object ci-results/native-python-syntax.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Assemble the existing sealed core and pinned OCR sources
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-results | Out-Null
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Join-Path $env:RUNNER_TEMP 'native-preinstall-acceptance'
+          $wheelhouse = Join-Path $work 'wheelhouse'
+          $firstParty = Join-Path $work 'application'
+          New-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected exactly one first-party wheel.' }
+          $pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $work 'python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }
+          # Build-only decompression uses the exact already reviewed setup wheel.
+          # It never enters the application's 18-pin dependency inventory.
+          $setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json
+          $buildLock = Join-Path $work 'ocr-build-decompressor.lock'
+          "zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii
+          python -m pip --isolated --disable-pip-version-check install --only-binary=:all: --no-deps --require-hashes -r $buildLock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $work 'ocr'
+          $ocrSource = Join-Path $work 'ocr-corresponding-source.tar'
+          python -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $core = Join-Path $work 'core'
+          $source = (git rev-parse HEAD).Trim()
+          $applicationWheel = $app[0].FullName
+          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the existing shipped native route before installation
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $python = Join-Path $core 'runtime/python.exe'
+          $helper = Join-Path $core 'tools/native-copy/setup_local_native_copy.py'
+          $sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
+          if (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }
+          & $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path $prepared) { throw 'Plan-only setup wrote an output.' }
+          & $python -I -B -X utf8 $helper --download --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-prepare.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $sourceManifest) { throw 'The source bundle changed.' }
+          if (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }
+          if (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }
+          if (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }
+      - name: Acquire the unchanged exact NVDA installer before offline execution
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $nvdaPin = python -I -B -X utf8 -c "import importlib.util,json; s=importlib.util.spec_from_file_location('nvda_probe','scripts/windows_installed_nvda_smoke.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(json.dumps(m.NVDA))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nvdaInstaller = Join-Path $work $nvdaPin.filename
+          Invoke-WebRequest -Uri $nvdaPin.url -OutFile $nvdaInstaller
+          if ((Get-Item -LiteralPath $nvdaInstaller).Length -ne $nvdaPin.bytes -or (Get-FileHash -LiteralPath $nvdaInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nvdaPin.sha256) { throw 'The NVDA installer differs from the existing exact pin.' }
+      - name: Require actual installed controls and generated NVDA speech
+        timeout-minutes: 25
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve all original native observations and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-native-accessibility-f16b777-${{ github.run_id }}-${{ github.run_attempt }}
+          path: application/carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
