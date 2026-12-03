@@ -10,11 +10,15 @@ import pytest
 
 
 class Control:
-    def __init__(self, enabled):
+    def __init__(self, enabled, parent=None):
         self.enabled = enabled
+        self.parent = parent
+
+    def IsThisEnabled(self):
+        return self.enabled
 
     def IsEnabled(self):
-        return self.enabled
+        return self.enabled and (self.parent is None or self.parent.IsEnabled())
 
     def Enable(self):
         self.enabled = True
@@ -154,3 +158,121 @@ def test_submit_error_restores_disabled_controls_and_menu(frame):
     assert value.menu_bar.enabled == dict(zip(menus, enabled))
     assert not value.choice.enabled and not value.book.enabled and not value.cancel_button.enabled
     assert failed == [error] and not done
+
+
+@pytest.mark.parametrize('book_enabled', [False, True])
+@pytest.mark.parametrize('outcome', ['success', 'failure', 'cancel', 'submit-failure'])
+def test_modal_job_preserves_intrinsic_control_state_without_enabling_owner(frame, book_enabled, outcome):
+    """Exercise real run_job/Future settlement with wx's documented ancestor semantics."""
+    value, queued, future, _, done, failed = frame
+    menus, enabled = setup(value, 15, False)
+    modal_owner = Control(True)
+    value.choice = Control(True, modal_owner)
+    value.book = Control(book_enabled, modal_owner)
+    value.cancel_button = Control(False, modal_owner)
+    note = Control(True, value.book)
+    note.value = 'Незбережена нотатка & exact source'
+    original_note = note.value
+    modal_owner.Disable()
+    assert value.choice.IsThisEnabled() and not value.choice.IsEnabled()
+    assert value.book.IsThisEnabled() is book_enabled and not note.IsEnabled()
+    error = (InterruptedError('cancelled') if outcome == 'cancel'
+             else OSError('synthetic failure'))
+    if outcome == 'submit-failure':
+        def reject(operation):
+            raise error
+        value.executor.submit = reject
+    value.run_job('Modal search operation', lambda: 'exact result', done.append, failed.append)
+    if outcome != 'submit-failure':
+        assert value.working and value.busy
+        assert not value.choice.IsThisEnabled() and not value.book.IsThisEnabled()
+        assert value.cancel_button.IsThisEnabled() and not value.cancel_button.IsEnabled()
+        if outcome == 'cancel':
+            value.cancel_event.set()
+        if outcome == 'success':
+            future.set_result('exact result')
+        else:
+            future.set_exception(error)
+        queued.pop()()
+    assert not value.working and not value.busy
+    assert not modal_owner.IsThisEnabled()
+    assert value.choice.IsThisEnabled()
+    assert value.book.IsThisEnabled() is book_enabled
+    assert not value.cancel_button.IsThisEnabled()
+    assert not value.choice.IsEnabled() and not note.IsEnabled()
+    modal_owner.Enable()
+    assert value.choice.IsEnabled() and note.IsEnabled() is book_enabled
+    assert value.menu_bar.enabled == dict(zip(menus, enabled))
+    assert note.value == original_note
+    assert done == (['exact result'] if outcome == 'success' else [])
+    assert failed == ([] if outcome == 'success' else [error])
+
+
+@pytest.mark.parametrize('outcome', ['success', 'failure', 'cancel', 'submit-failure'])
+def test_real_search_action_can_return_to_unsaved_note_after_modal_job(frame, monkeypatch, outcome):
+    """Actual Search Center action + desktop job; native dialog/control behavior is modeled."""
+    import sys
+    from carr_library.ui import federated_search
+
+    value, queued, future, _, done, failed = frame
+    setup(value, 15, False)
+    owner = Control(True)
+    value.choice = Control(True, owner)
+    value.book = Control(True, owner)
+    value.cancel_button = Control(False, owner)
+    actual_focus = []
+
+    class Editor(Control):
+        def SetValue(self, value):
+            self.value = value
+
+        def SetFocus(self):
+            # Native disabled descendants cannot accept focus.
+            if self.IsEnabled():
+                actual_focus[:] = [self]
+
+    note = Editor(True, value.book)
+    note.value = 'Original unsaved research — not committed'
+    value.status = Editor(True, owner)
+    value.library = SimpleNamespace(workspaces=lambda: ('retained-library',))
+    value.active = ('retained-library', 'retained-topic')
+    original_library, original_scope, original_note = value.library, value.active, note.value
+    actual_focus[:] = [note]
+    monkeypatch.setitem(sys.modules, 'wx',
+                        SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: actual_focus[0])))
+    error = InterruptedError('cancelled') if outcome == 'cancel' else OSError('synthetic failure')
+
+    class Modal:
+        def __init__(self, actual_frame, libraries):
+            assert actual_frame is value and libraries == ('retained-library',)
+
+        def show(self):
+            owner.Disable()
+            actual_focus[:] = [self]
+            if outcome == 'submit-failure':
+                def reject(operation):
+                    raise error
+                value.executor.submit = reject
+            value.run_job('Search result operation', lambda: 'exact result', done.append, failed.append)
+            if outcome != 'submit-failure':
+                if outcome == 'cancel':
+                    value.cancel_event.set()
+                if outcome == 'success':
+                    future.set_result('exact result')
+                else:
+                    future.set_exception(error)
+                queued.pop()()
+            # This models normal modal return: the parent is re-enabled,
+            # but explicitly disabled children remain disabled in wxMSW.
+            owner.Enable()
+            actual_focus[:] = [owner]
+
+    monkeypatch.setattr(federated_search, 'NativeSearchCenter', Modal)
+    federated_search.FederatedSearchActions(value).open()
+    assert actual_focus == [note]
+    assert value.library is original_library and value.active == original_scope
+    assert note.value == original_note
+    assert value.choice.IsEnabled() and value.book.IsEnabled()
+    assert not value.cancel_button.IsThisEnabled() and not value.working and not value.busy
+    assert done == (['exact result'] if outcome == 'success' else [])
+    assert failed == ([] if outcome == 'success' else [error])
