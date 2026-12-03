@@ -13,3 +13,5 @@ This observer makes no filesystem or native API calls, retries no update handle,
 The existing exact-resource test method now distinguishes actual synthetic PE codepage-only and byte-only failures, reconstructs all three byte streams, rejects version/language changes as before, proves the 64 KiB frame bound and preserves the first refusal when output fails or is interrupted. The complete 18-method helper module, nine-method controller module and all 157 selected source cases remain unchanged in count.
 
 No new parse, source execution, native observation or Unicode acceptance is claimed by this source candidate. Existing workflow, upstream archive/model/runtime pins and all acceptance conditions remain unchanged. The next diagnostic run is still a strict failure until the original operands support a separately reviewed correction.
+
+The controller's fixed HELPER_BLOB is rebound from the exact prior helper 52fc37ca41db4cce8cf90a2f1fc138ade081b709 to this reviewed observer 28ea0b5bb047352d6da245e5a0cc577948884b9a. This single literal is required before the unchanged source gate; no identity rule or other controller byte changes.
