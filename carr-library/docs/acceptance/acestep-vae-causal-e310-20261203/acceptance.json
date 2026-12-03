@@ -1,0 +1,251 @@
+{
+  "schema": "resonance-original-vae-causal-evidence/1",
+  "status": "OBSERVED",
+  "recorded_date": "2026-12-03",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "diagnostic_commit": "e3102d0c182aee3864aeb77cca8c4b66a2c6c787",
+    "diagnostic_tree": "b579113dacbdda9038d06cff762bf70539f0b4ea",
+    "product_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+    "product_tree": "a6251f000dc59b0acb5873bf5fdfd40048a9c731"
+  },
+  "run": {
+    "id": 47194786552,
+    "job_id": 144569762302,
+    "conclusion": "success",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47194786552"
+  },
+  "raw_receipts": {
+    "vae-native.json": {
+      "bytes": 147952,
+      "sha256": "950841b6e3fa51e8aca5b811359b3615d01a7be470b5d2223b932f0d3cfe56b4"
+    },
+    "owned-process.json": {
+      "bytes": 4202,
+      "sha256": "a1347174c155b3ef5fbd6bc3df1908a1c3474cc3a57d0cf8a803721b7d73014a"
+    },
+    "independent_inline_readback": "All17 complete ASCII JSON rows independently rehashed from the original job log."
+  },
+  "artifact": {
+    "id": 15770416806,
+    "name": "ace-original-vae-authored-e3102d0c182aee3864aeb77cca8c4b66a2c6c787-1",
+    "size_in_bytes": 6508270,
+    "digest": "sha256:538bfcdfb3e0eb5c6b3fd6f83b5d35cc02619160213e933043135976f8288b02",
+    "expires_at": "2026-12-10T20:27:09Z",
+    "original_audio_members": [
+      "vae-authored/authored-sine-roundtrip.wav",
+      "vae-authored/authored-sine.wav",
+      "vae-authored/original-silence-decoded.wav"
+    ]
+  },
+  "source_contracts": {
+    "vae": 28,
+    "original_latent": 13,
+    "passive_silence": 22,
+    "original_builder": 54,
+    "native_pcm": 10,
+    "native_tensor": 8,
+    "skipped": 0
+  },
+  "inputs": {
+    "acestep-v15-turbo/silence_latent.pt": {
+      "bytes": 3841215,
+      "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+    },
+    "vae/config.json": {
+      "bytes": 425,
+      "sha256": "14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2"
+    },
+    "vae/diffusion_pytorch_model.safetensors": {
+      "bytes": 337431388,
+      "sha256": "da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0"
+    }
+  },
+  "model": {
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "hop_length": 1920,
+    "latent_sampling": "MODE_NO_RANDOM_SAMPLE",
+    "parameters": 168695426,
+    "slicing": false,
+    "tensors": 365,
+    "training": false
+  },
+  "loading_info": {
+    "error_msgs": [],
+    "mismatched_keys": [],
+    "missing_keys": [],
+    "unexpected_keys": []
+  },
+  "execution": {
+    "actual_encode_calls": 1,
+    "actual_decode_calls": 2,
+    "elapsed_seconds": 57.73400000000015,
+    "child": {
+      "elapsed": 58.718999999999824,
+      "owned_family_joined": true,
+      "returncode": 0
+    },
+    "original_inputs_unchanged": true,
+    "prepared_runtime_unchanged": true
+  },
+  "signals": {
+    "silence_latents": {
+      "sha256": "d3dc2f3fe57f01917624cab1da7f44b4017032eea9981a95342d0c5ac633d5cf",
+      "shape": [
+        1,
+        250,
+        64
+      ],
+      "overall": {
+        "ac_rms": 0.9637249724984795,
+        "elements": 16000,
+        "maximum": 1.6209475994110107,
+        "mean": -0.20513064837966521,
+        "minimum": -6.726634979248047,
+        "nonzero_elements": 16000,
+        "peak": 6.726634979248047,
+        "rms": 0.9853143688802356
+      },
+      "channel_ac_rms_range": [
+        0.0029850274762694543,
+        0.1275909290672453
+      ]
+    },
+    "sine_latents": {
+      "sha256": "ac6a94430378e59d86ffedbc3d683ceac89c0de975bc4ace7ddf926740eccf8d",
+      "shape": [
+        1,
+        250,
+        64
+      ],
+      "overall": {
+        "ac_rms": 1.0538570167179857,
+        "elements": 16000,
+        "maximum": 4.152461051940918,
+        "mean": -0.044467360069786084,
+        "minimum": -2.8928115367889404,
+        "nonzero_elements": 16000,
+        "peak": 4.152461051940918,
+        "rms": 1.054794746762283
+      },
+      "channel_ac_rms_range": [
+        0.07084874249814092,
+        1.5305940261086335
+      ]
+    },
+    "silence_output": {
+      "sha256": "1113f02a9a9b56c792591ca28c46b8723a79a6f8e0969c1c30a9a09f234a74ce",
+      "per_channel": [
+        {
+          "ac_rms": 0.000007112214907768141,
+          "elements": 480000,
+          "maximum": 0.0012816408416256309,
+          "mean": 0.0011346901395067272,
+          "minimum": -0.000709189975168556,
+          "nonzero_elements": 480000,
+          "peak": 0.0012816408416256309,
+          "rms": 0.0011347124288975997
+        },
+        {
+          "ac_rms": 0.000005671204658133499,
+          "elements": 480000,
+          "maximum": 0.0006224014796316624,
+          "mean": 0.0005134696798472969,
+          "minimum": -0.0011416198685765266,
+          "nonzero_elements": 480000,
+          "peak": 0.0011416198685765266,
+          "rms": 0.0005135009977446587
+        }
+      ]
+    },
+    "sine_roundtrip": {
+      "sha256": "cecbff77ba97d410517e4e4fd503a654c5e3c05db3f08211246cb5691ce2190f",
+      "per_channel": [
+        {
+          "ac_rms": 0.07074821644345156,
+          "elements": 480000,
+          "maximum": 0.11381615698337555,
+          "mean": 0.000666307739578987,
+          "minimum": -0.10931678861379623,
+          "nonzero_elements": 480000,
+          "peak": 0.11381615698337555,
+          "rms": 0.07075135402190753
+        },
+        {
+          "ac_rms": 0.0720122548842122,
+          "elements": 480000,
+          "maximum": 0.11141867935657501,
+          "mean": 0.0001284699566083199,
+          "minimum": -0.11068397015333176,
+          "nonzero_elements": 480000,
+          "peak": 0.11141867935657501,
+          "rms": 0.07201236947940606
+        }
+      ],
+      "comparison": [
+        {
+          "channel": 0,
+          "correlation": 0.9981371008326108,
+          "input_ac_rms": 0.07071067833555651,
+          "output_ac_rms": 0.07074821644344323,
+          "output_to_input_ac_rms_ratio": 1.0005308690111638,
+          "rmse": 0.0043685531307281625,
+          "sample_shift_or_gain_applied": false
+        },
+        {
+          "channel": 1,
+          "correlation": 0.9983539785149456,
+          "input_ac_rms": 0.07071067826429825,
+          "output_ac_rms": 0.07201225488420797,
+          "output_to_input_ac_rms_ratio": 1.0184070730455272,
+          "rmse": 0.004298116508884551,
+          "sample_shift_or_gain_applied": false
+        }
+      ]
+    }
+  },
+  "audio": {
+    "authored-sine-roundtrip.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "cecbff77ba97d410517e4e4fd503a654c5e3c05db3f08211246cb5691ce2190f",
+      "sample_rate": 48000,
+      "sha256": "f9ad4c1581e790a1071e24f52ecc1bcd629cd322b4e4613751e4c2e6912056d1",
+      "subtype": "IEEE_FLOAT_32"
+    },
+    "authored-sine.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "b5ff04770ffb0d7149550378532769d573b43e077754449b93b972c5cec78ed1",
+      "sample_rate": 48000,
+      "sha256": "364ea472f9f8ec7b519cd9802c943bcdcd3518522113c30455dc5a85263e53a5",
+      "subtype": "IEEE_FLOAT_32"
+    },
+    "original-silence-decoded.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "1113f02a9a9b56c792591ca28c46b8723a79a6f8e0969c1c30a9a09f234a74ce",
+      "sample_rate": 48000,
+      "sha256": "e9d8e79a899fd2b94a9c8907adfa339bc34e3268b0c3d4d0d7bf236bf9f849b6",
+      "subtype": "IEEE_FLOAT_32"
+    }
+  },
+  "interpretation": [
+    "The pinned VAE and unchanged CPUfloat32 runtime reconstructed the authored sine at its original scale without sample alignment or gain adjustment.",
+    "The original silence latent decoded to near-DC output whose per-channel means and AC RMS are close to the earlier quiet generated-music decode.",
+    "This narrows the next causal investigation toward generated latents and upstream conditioning. It does not prove an exact silence-latent copy or certify generated music."
+  ],
+  "limits": {
+    "prior_full_music_run": 47171021658,
+    "prior_terminal_result": "FAIL",
+    "full_music_rerun": "NOT_RUN",
+    "quality": "NOT_ATTESTED",
+    "listening": "NOT_RUN",
+    "distribution": "NOT_CLEARED",
+    "model_assets_transferred": false
+  }
+}

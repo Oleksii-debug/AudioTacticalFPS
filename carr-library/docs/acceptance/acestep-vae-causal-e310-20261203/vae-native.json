@@ -1,0 +1,3984 @@
+{
+  "actual_decode_calls": 2,
+  "actual_encode_calls": 1,
+  "audio": {
+    "authored-sine-roundtrip.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "cecbff77ba97d410517e4e4fd503a654c5e3c05db3f08211246cb5691ce2190f",
+      "sample_rate": 48000,
+      "sha256": "f9ad4c1581e790a1071e24f52ecc1bcd629cd322b4e4613751e4c2e6912056d1",
+      "subtype": "IEEE_FLOAT_32"
+    },
+    "authored-sine.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "b5ff04770ffb0d7149550378532769d573b43e077754449b93b972c5cec78ed1",
+      "sample_rate": 48000,
+      "sha256": "364ea472f9f8ec7b519cd9802c943bcdcd3518522113c30455dc5a85263e53a5",
+      "subtype": "IEEE_FLOAT_32"
+    },
+    "original-silence-decoded.wav": {
+      "bytes": 3840056,
+      "channels": 2,
+      "frames": 480000,
+      "raw_planar_sha256": "1113f02a9a9b56c792591ca28c46b8723a79a6f8e0969c1c30a9a09f234a74ce",
+      "sample_rate": 48000,
+      "sha256": "e9d8e79a899fd2b94a9c8907adfa339bc34e3268b0c3d4d0d7bf236bf9f849b6",
+      "subtype": "IEEE_FLOAT_32"
+    }
+  },
+  "audio_scope": "AUTHORED_SYNTHETIC_SINE_AND_ORIGINAL_SILENCE_DECODE_ONLY",
+  "cpu_threads": 2,
+  "distribution": "NOT_CLEARED",
+  "dit_or_text_inference": "NOT_RUN",
+  "elapsed_seconds": 57.73400000000015,
+  "errors": [],
+  "external_vc_or_openmp_modules": [],
+  "gain_or_normalization_modified": false,
+  "inputs_after": {
+    "acestep-v15-turbo/silence_latent.pt": {
+      "bytes": 3841215,
+      "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+    },
+    "vae/config.json": {
+      "bytes": 425,
+      "sha256": "14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2"
+    },
+    "vae/diffusion_pytorch_model.safetensors": {
+      "bytes": 337431388,
+      "sha256": "da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0"
+    }
+  },
+  "inputs_before": {
+    "acestep-v15-turbo/silence_latent.pt": {
+      "bytes": 3841215,
+      "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+    },
+    "vae/config.json": {
+      "bytes": 425,
+      "sha256": "14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2"
+    },
+    "vae/diffusion_pytorch_model.safetensors": {
+      "bytes": 337431388,
+      "sha256": "da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0"
+    }
+  },
+  "listening": "NOT_RUN",
+  "loaded_native_modules": [
+    {
+      "in_bundled_runtime": false,
+      "name": "ADVAPI32.dll",
+      "path": "C:\\Windows\\System32\\ADVAPI32.dll",
+      "sha256": "cb059b6986e8bb6dea28c189c24be1f52435636e36d2616155b775d914e1a9b8",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "bcrypt.dll",
+      "path": "C:\\Windows\\System32\\bcrypt.dll",
+      "sha256": "0e326cfcb99600eedaa8ce4282f76b6b4c239b17726a8e55a821b0e875142e5b",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "bcryptprimitives.dll",
+      "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+      "sha256": "d1367e86521a6688172bc12776c5a404d0f2e9b11e0f97f3c98240970e0a2b8e",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "combase.dll",
+      "path": "C:\\Windows\\System32\\combase.dll",
+      "sha256": "fa9ac17e41a9cb780caf4dc97525f6dd0b1065aeeba737fd7186a4b45502fdc8",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "CRYPT32.dll",
+      "path": "C:\\Windows\\System32\\CRYPT32.dll",
+      "sha256": "50cb56ab9e7f03714861beb45e5f1d18e61e115928d5c34158f1ad312a20f8f6",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "CRYPTBASE.DLL",
+      "path": "C:\\Windows\\SYSTEM32\\CRYPTBASE.DLL",
+      "sha256": "b9516fef35ed70bf118c36974a5b85c5bd54ad492fbb5e1fa9bbfe88f792d963",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "dbghelp.dll",
+      "path": "C:\\Windows\\SYSTEM32\\dbghelp.dll",
+      "sha256": "ee437eaccfe4543ce2ba1dbc4e9b8225c88b48a6b359a4ea4b3553228902874e",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "GDI32.dll",
+      "path": "C:\\Windows\\System32\\GDI32.dll",
+      "sha256": "7df03a110b456cacf2bd0365f758ae2ef9b7d532dcd64682d5e79ff5c223f987",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "gdi32full.dll",
+      "path": "C:\\Windows\\System32\\gdi32full.dll",
+      "sha256": "76e76cae276eb9960a9d952fc7846426095f1c945edf5140758d091d54cabfc1",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "imagehlp.dll",
+      "path": "C:\\Windows\\System32\\imagehlp.dll",
+      "sha256": "eda373a9c1ab0068ed1ea1df83c357d0d966a44d70ce6564ced4b3323b85100e",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "IMM32.DLL",
+      "path": "C:\\Windows\\System32\\IMM32.DLL",
+      "sha256": "32600c90650a6ddfe6f8cb6b81db37e592ecf35410ecbc62bd1bd40c04c1ed96",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "IPHLPAPI.DLL",
+      "path": "C:\\Windows\\SYSTEM32\\IPHLPAPI.DLL",
+      "sha256": "9899ef581e313c241ec93a10e9b50ceeed682d4f7f7b72aebb03f9b3443b7fbe",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "KERNEL32.DLL",
+      "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+      "sha256": "0e4ee4797cf4cf19999be4ee4dd89c1fc928c8641c76db37a3340be57ebede00",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "KERNELBASE.dll",
+      "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "sha256": "45fed3fc0b4073c037e80ff26757138ffd249a6df2000867e234e3bf860d4e8b",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "msvcp_win.dll",
+      "path": "C:\\Windows\\System32\\msvcp_win.dll",
+      "sha256": "fe301645d9dfa975793a3f9fdb7494accb912e6325adf72dc0caee354957b8cb",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": true
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "msvcrt.dll",
+      "path": "C:\\Windows\\System32\\msvcrt.dll",
+      "sha256": "dde047f12a6b954773284e058631d9939ed1ef1d0f853d4343c320774129ab6e",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": true
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "mswsock.dll",
+      "path": "C:\\Windows\\system32\\mswsock.dll",
+      "sha256": "54ace887d3adc9f0a6492fcc1eb80be892999a1a4ef11030d436bbac38d2e5ba",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "ntdll.dll",
+      "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+      "sha256": "a0e40b2c09fc47964f7802bebfcd0b2136bfb80b9f833a62b68651b44b003380",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "ole32.dll",
+      "path": "C:\\Windows\\System32\\ole32.dll",
+      "sha256": "4ba33351f679c8c9147b543b0eefac2a31b59bb9e4603f7c88ad0307c696017c",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "OLEAUT32.dll",
+      "path": "C:\\Windows\\System32\\OLEAUT32.dll",
+      "sha256": "47517ddb02758cd18d3fc37762203c1099426409251d89809b8129a65d65b949",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "PSAPI.DLL",
+      "path": "C:\\Windows\\System32\\PSAPI.DLL",
+      "sha256": "498c0e47fbdf4aaea28b327974b9a481d6186cde83c11b487d7cda8c7482890e",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "RPCRT4.dll",
+      "path": "C:\\Windows\\System32\\RPCRT4.dll",
+      "sha256": "d5a1939f68a42eb012e4e08f71afcb48d76ccee6228eab6b2efb345849eb4ca8",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "sechost.dll",
+      "path": "C:\\Windows\\System32\\sechost.dll",
+      "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "SHLWAPI.dll",
+      "path": "C:\\Windows\\System32\\SHLWAPI.dll",
+      "sha256": "04b82fdbdf4888cfbe152d7a865c30bd150ce96e487d0547b25f1791c42a82cc",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "ucrtbase.dll",
+      "path": "C:\\Windows\\System32\\ucrtbase.dll",
+      "sha256": "d06d0a421398fb663c6c49586e09774143460fdb1dce489aa9844846b9398555",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": true
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "USER32.dll",
+      "path": "C:\\Windows\\System32\\USER32.dll",
+      "sha256": "355ab86c3ce68a093a2d85fbdd40e13dd2813dd63c6b278e543ac0f450aaf968",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "USERENV.dll",
+      "path": "C:\\Windows\\SYSTEM32\\USERENV.dll",
+      "sha256": "3d2980aa5d1b6ea4e28f0da80b49a263ef75b440de25db553c2c515fdba76bb2",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "VERSION.dll",
+      "path": "C:\\Windows\\SYSTEM32\\VERSION.dll",
+      "sha256": "554de4c9c64cba19bb3437ede1d3688f3d020285a182161658779b8b34614306",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "win32u.dll",
+      "path": "C:\\Windows\\System32\\win32u.dll",
+      "sha256": "b7bcece7fd2cf1509b9144a682684cff16beac4d8bd629f3597577c91627290a",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": false,
+      "name": "WS2_32.dll",
+      "path": "C:\\Windows\\System32\\WS2_32.dll",
+      "sha256": "51b6bf808e617f9532459305bc958da43e5b4ce3c1b32ce3cabf7c37fb307ea4",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_asyncio.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_asyncio.pyd",
+      "sha256": "3d67790608e76d62dc4905f1489d81f19bcef9db625aa63f64bbecbfc3062aa3",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_bz2.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_bz2.pyd",
+      "sha256": "e0a419acb186d9e9b8a712c7fc5c3d1e8195da7d4f92378347208aed7bbe393a",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_ctypes.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ctypes.pyd",
+      "sha256": "58d54afed98d6b7a43e890c9b5f653d2116d1c62ba288aae194f3e6b5d5e2ea0",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_decimal.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_decimal.pyd",
+      "sha256": "0bb67013354fea37075e8c00135a082763233ae8a1a3382f5ef8b3a6e36cfc76",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_elementtree.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_elementtree.pyd",
+      "sha256": "93bbff9258c9da146ea1f3cc2a3d31efa5fb9452270d96f92119952151677618",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_hashlib.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_hashlib.pyd",
+      "sha256": "ee3e527512f2f4b59f902750ed37daf78b1273eb251431bd659a325dd771caa3",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_lzma.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_lzma.pyd",
+      "sha256": "20ff32b727be189113541f67a36e0cd4af4e8d008b341f2893d8902ccd2260db",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_multiprocessing.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_multiprocessing.pyd",
+      "sha256": "bfe4c11c2f2515708b7bc0712060d18cdc14ea62ec9770900b1e45e3e406ff21",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_overlapped.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_overlapped.pyd",
+      "sha256": "1c22fc192f7a7259f1d2ea45b6253a0fc278ef392d2013a3bd4735768f9e8d4f",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_queue.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_queue.pyd",
+      "sha256": "008b82b51eb81649c79466283ef86f379e539b7066274a41e2bbcc5f8336b1d1",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_socket.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_socket.pyd",
+      "sha256": "92ec973d6d3e58a0cbb284c9a97b2a47c25f84e75ef7245e1500bf6459a1a9e9",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_ssl.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ssl.pyd",
+      "sha256": "4b2155b7e96f6fd966b2a88aec0ab2925f1f6224b3610b53b95256f279a6b5b1",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_uuid.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_uuid.pyd",
+      "sha256": "6736ae590cfced8d193e3239bde6f89ac1e22c71bd178a83b50fa7a146f92fd0",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libcrypto-3-x64.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libcrypto-3-x64.dll",
+      "sha256": "bf45326fdd9a126669646fa5051c5643534fadfbc1c718c64530b282a777d714",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libffi-8.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libffi-8.dll",
+      "sha256": "5536d4179c1316d472b3be2f55c916fb9ca534852b6a4383dbcf6bf6dca411a1",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libssl-3-x64.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libssl-3-x64.dll",
+      "sha256": "34c6658612ca5735b0324101ef03744998790355b3256a0ac0ef3f88bdaa1cd2",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "pyexpat.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\pyexpat.pyd",
+      "sha256": "343769f9d0a073e785a289a1ebf3dab48c9d2bd48d9151204ab09226b5dba1fe",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "select.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\select.pyd",
+      "sha256": "6ec323a1b9f8bfd5e4db5550fccca64daa1bf23029255eaef1e952ab41d6ed9d",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "unicodedata.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\unicodedata.pyd",
+      "sha256": "eac4ee8612552813cf443d9fac2e9e1bdd33e0afdfef19f9565f4f3583a7154f",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_cffi_backend.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_cffi_backend.cp311-win_amd64.pyd",
+      "sha256": "8100f667a3f64eeb37b9326d0c53a931e0ea3cea4ade5dbdc638c368355c0948",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libsndfile_x64.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_soundfile_data\\libsndfile_x64.dll",
+      "sha256": "22518c16f9d13eda5ae5adf999c4740d7d16cc2d6b178b36dd4ac2f759a38559",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "md.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md.cp311-win_amd64.pyd",
+      "sha256": "4ec4eb6ffb5b9e286897f9ea870561de463421f8312af1e976c045ad6b3f3751",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "md__mypyc.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md__mypyc.cp311-win_amd64.pyd",
+      "sha256": "ce678f5ffa66a0b576796dadf6e1e0fdf3d10a40d056c9a58cb46d4aabb87901",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_speedups.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\markupsafe\\_speedups.cp311-win_amd64.pyd",
+      "sha256": "755b26c10a4ece4acfb14a30201b5a5ff97b930784a0800b1bbc9bd93407a9fd",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+      "sha256": "9e3e5a4229c1ca39f10dc82bba9e2b2bf48037790932566f37aff1a7ccf3588f",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+      "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_multiarray_umath.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\_core\\_multiarray_umath.cp311-win_amd64.pyd",
+      "sha256": "7dd54674b6ca388c08743b0f12ef32d764fc493fca843e59ef20b48e09642dd4",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_pocketfft_umath.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\fft\\_pocketfft_umath.cp311-win_amd64.pyd",
+      "sha256": "57bd107a39bb92d408a6c6249704f842eb12e5915c2bb593302020c549b127e1",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_umath_linalg.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\linalg\\_umath_linalg.cp311-win_amd64.pyd",
+      "sha256": "ff58158f764efe65299a5003a54b614456137d7ee9e1b3ad212f1bd8261628a7",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_bounded_integers.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_bounded_integers.cp311-win_amd64.pyd",
+      "sha256": "507aaf43a428b6a7f066a6a9ee6485361fec4769d7e3ab55782cefd0d8c25826",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_common.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_common.cp311-win_amd64.pyd",
+      "sha256": "0c5e67f63e030cff8ed4cd489ff53c51ac690ced29dbdc10fe65851eeec6407a",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_generator.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_generator.cp311-win_amd64.pyd",
+      "sha256": "0779206e59a5c33b5e4d41e21df485397b4fff3eb83accd1611a16d89e45d7e9",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_mt19937.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_mt19937.cp311-win_amd64.pyd",
+      "sha256": "c3c482a593a94e4f5fd9db289055ff262cdf746ed93bf6c7f8067f6b95428e92",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_pcg64.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_pcg64.cp311-win_amd64.pyd",
+      "sha256": "96f882788238cb072e32b1b3e35d0f152aebf7a04003d52d513c40a15b60c4d4",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_philox.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_philox.cp311-win_amd64.pyd",
+      "sha256": "86fb41ffeafb39a6859ccaf7db3720c073c5dc7e772f1452d6f846c85c048626",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_sfc64.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_sfc64.cp311-win_amd64.pyd",
+      "sha256": "eda2c9fd8e151aa63ec05c57bdd47c6c90c2e9fb4278021b4e71d3fa7369140f",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "bit_generator.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\bit_generator.cp311-win_amd64.pyd",
+      "sha256": "b28a1a9cf48f52c0bdf5e299896e35a297c91712244a6a04a1cb2a21bcc34ebf",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "mtrand.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\mtrand.cp311-win_amd64.pyd",
+      "sha256": "0310637564402c052885c7df5c328e5d2deeee3876d878364454e4fb68214346",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_imaging.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\PIL\\_imaging.cp311-win_amd64.pyd",
+      "sha256": "495f7b8cf1ec6c8894e7ff174be06622351f2c2edc8fa0b8ed03cd39c932a578",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_regex.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\regex\\_regex.cp311-win_amd64.pyd",
+      "sha256": "f2570852d2dbe615e57a0e5118acc421b0b4d8fe06f090ce287ec3473df36898",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_safetensors_rust.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\safetensors\\_safetensors_rust.pyd",
+      "sha256": "f203cb23bd0e572173eb37bc53faa5487d500f9bc2540901d0da466c5abadaf0",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "tokenizers.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\tokenizers\\tokenizers.pyd",
+      "sha256": "7acb83f5b89136597e0d14b788d82917bf2870df94575bf77e12731c4e49c4df",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_C.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\_C.cp311-win_amd64.pyd",
+      "sha256": "cf07699c8e47b444617333e22185e836a9eb62571f9162a6e95df1ca39e9f606",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "asmjit.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\asmjit.dll",
+      "sha256": "3d529471a993b26d8d78eaf7cdcd8eff67528fdc373312d4e0e96d6247a2b939",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "c10.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\c10.dll",
+      "sha256": "367249c1a0e573b853229e13efffbe06ea742b0c67361b7246c4f924b53651d2",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "fbgemm.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\fbgemm.dll",
+      "sha256": "b154950774a9f734e1f834e8cd789353d2d9e646ba88be850dd4dc84f846f18d",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libiomp5md.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+      "sha256": "15e6f874a53cb54a8e266099c8da92484c6f50301d117f9a5443846e9ece90b5",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "libiompstubs5md.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll",
+      "sha256": "92be85f03b359588d69d68b090880551c222e4a3837b1d2dedede767c3b6be2f",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "shm.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\shm.dll",
+      "sha256": "80ba9dfa6d100e1720406c1a022d3b3a7771fb8e759816deba1780c9b87c7cb3",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "torch.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch.dll",
+      "sha256": "f4c5fad08cbcfd5ef8bbc7f16715450a7fad64111352facd9881e495d4942283",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "torch_cpu.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+      "sha256": "da228bef51a19027e60dfbc44ae99170a563804cbf238e8c5d26f974c5d9ba61",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "torch_global_deps.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_global_deps.dll",
+      "sha256": "4f8aa9250b1bb0a8a4c677ef2193af7042fc86e513b4e8bcbe0692f1e4ef980f",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "torch_python.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_python.dll",
+      "sha256": "6d22a056164f3e61ce7b461ecd21adb3ae1700c72cf898ec075e81eca93a63a9",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "uv.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\uv.dll",
+      "sha256": "d6e517084425092066d4b26678320eb60edf2c79ade855bd67b829113f999da6",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "_yaml.cp311-win_amd64.pyd",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\yaml\\_yaml.cp311-win_amd64.pyd",
+      "sha256": "ee7df83fa5dca1467bfd841dc08189b10361f31700cf57a6aacddaf0c05706f4",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "msvcp140.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\msvcp140.dll",
+      "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "python.exe",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python.exe",
+      "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "python3.DLL",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python3.DLL",
+      "sha256": "b739741a0ea81c8bc71575bd1fbbfb35b85ea5ae829439eba90126b842421e55",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "python311.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python311.dll",
+      "sha256": "e96245f1ad6b7d33b297844280165c617f4399215b7d30ac7af78c5833df8196",
+      "vc_or_openmp": false,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "VCRUNTIME140.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140.dll",
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    },
+    {
+      "in_bundled_runtime": true,
+      "name": "VCRUNTIME140_1.dll",
+      "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140_1.dll",
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+      "vc_or_openmp": true,
+      "windows_baseline_crt": false
+    }
+  ],
+  "loaded_vc_or_openmp_all_bundled": true,
+  "loading_info": {
+    "error_msgs": [],
+    "mismatched_keys": [],
+    "missing_keys": [],
+    "unexpected_keys": []
+  },
+  "model": {
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "hop_length": 1920,
+    "latent_sampling": "MODE_NO_RANDOM_SAMPLE",
+    "parameters": 168695426,
+    "slicing": false,
+    "tensors": 365,
+    "training": false
+  },
+  "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "module_sources": {
+    "diffusers": {
+      "bytes": 58322,
+      "path": "runtime/Lib/site-packages/diffusers/__init__.py",
+      "sha256": "aaf8bdd83aab808537605e47b68461dd61a538d12f66091941b877d634d8132b"
+    },
+    "diffusers.models.autoencoders.autoencoder_oobleck": {
+      "bytes": 16516,
+      "path": "runtime/Lib/site-packages/diffusers/models/autoencoders/autoencoder_oobleck.py",
+      "sha256": "a8c1afeefcf23d8d3ebd7eb6f74a8822f30fa894affb21d9bc0e23176b1b64b4"
+    },
+    "diffusers.models.modeling_utils": {
+      "bytes": 95474,
+      "path": "runtime/Lib/site-packages/diffusers/models/modeling_utils.py",
+      "sha256": "efa49a2151c168c9d549aa6ec72760dbc1627b226d39d6ea595899d6c86910f5"
+    },
+    "safetensors": {
+      "bytes": 204,
+      "path": "runtime/Lib/site-packages/safetensors/__init__.py",
+      "sha256": "1d8639555b1bddbf9cc61641c21371e7764aa92201e0cd789c85cb4ce00cd567"
+    },
+    "soundfile": {
+      "bytes": 64864,
+      "path": "runtime/Lib/site-packages/soundfile.py",
+      "sha256": "e349c3858d6a0481fe8078d7a0132603261e7bef2b0facfb9596aeb44c51c563"
+    },
+    "torch": {
+      "bytes": 103670,
+      "path": "runtime/Lib/site-packages/torch/__init__.py",
+      "sha256": "9e46616b9d27c3553ae7587381510cc5a42e8b6fa1c37694c7dc9ea829b11c9b"
+    }
+  },
+  "native_closure_observations": [
+    {
+      "external_vc_or_openmp_modules": [],
+      "loaded_native_modules": [
+        {
+          "in_bundled_runtime": false,
+          "name": "ADVAPI32.dll",
+          "path": "C:\\Windows\\System32\\ADVAPI32.dll",
+          "sha256": "cb059b6986e8bb6dea28c189c24be1f52435636e36d2616155b775d914e1a9b8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "bcrypt.dll",
+          "path": "C:\\Windows\\System32\\bcrypt.dll",
+          "sha256": "0e326cfcb99600eedaa8ce4282f76b6b4c239b17726a8e55a821b0e875142e5b",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "bcryptprimitives.dll",
+          "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+          "sha256": "d1367e86521a6688172bc12776c5a404d0f2e9b11e0f97f3c98240970e0a2b8e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "combase.dll",
+          "path": "C:\\Windows\\System32\\combase.dll",
+          "sha256": "fa9ac17e41a9cb780caf4dc97525f6dd0b1065aeeba737fd7186a4b45502fdc8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "CRYPT32.dll",
+          "path": "C:\\Windows\\System32\\CRYPT32.dll",
+          "sha256": "50cb56ab9e7f03714861beb45e5f1d18e61e115928d5c34158f1ad312a20f8f6",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "CRYPTBASE.DLL",
+          "path": "C:\\Windows\\SYSTEM32\\CRYPTBASE.DLL",
+          "sha256": "b9516fef35ed70bf118c36974a5b85c5bd54ad492fbb5e1fa9bbfe88f792d963",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "dbghelp.dll",
+          "path": "C:\\Windows\\SYSTEM32\\dbghelp.dll",
+          "sha256": "ee437eaccfe4543ce2ba1dbc4e9b8225c88b48a6b359a4ea4b3553228902874e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "GDI32.dll",
+          "path": "C:\\Windows\\System32\\GDI32.dll",
+          "sha256": "7df03a110b456cacf2bd0365f758ae2ef9b7d532dcd64682d5e79ff5c223f987",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "gdi32full.dll",
+          "path": "C:\\Windows\\System32\\gdi32full.dll",
+          "sha256": "76e76cae276eb9960a9d952fc7846426095f1c945edf5140758d091d54cabfc1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "imagehlp.dll",
+          "path": "C:\\Windows\\System32\\imagehlp.dll",
+          "sha256": "eda373a9c1ab0068ed1ea1df83c357d0d966a44d70ce6564ced4b3323b85100e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "IMM32.DLL",
+          "path": "C:\\Windows\\System32\\IMM32.DLL",
+          "sha256": "32600c90650a6ddfe6f8cb6b81db37e592ecf35410ecbc62bd1bd40c04c1ed96",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "IPHLPAPI.DLL",
+          "path": "C:\\Windows\\SYSTEM32\\IPHLPAPI.DLL",
+          "sha256": "9899ef581e313c241ec93a10e9b50ceeed682d4f7f7b72aebb03f9b3443b7fbe",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "KERNEL32.DLL",
+          "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "sha256": "0e4ee4797cf4cf19999be4ee4dd89c1fc928c8641c76db37a3340be57ebede00",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "KERNELBASE.dll",
+          "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "sha256": "45fed3fc0b4073c037e80ff26757138ffd249a6df2000867e234e3bf860d4e8b",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "msvcp_win.dll",
+          "path": "C:\\Windows\\System32\\msvcp_win.dll",
+          "sha256": "fe301645d9dfa975793a3f9fdb7494accb912e6325adf72dc0caee354957b8cb",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "msvcrt.dll",
+          "path": "C:\\Windows\\System32\\msvcrt.dll",
+          "sha256": "dde047f12a6b954773284e058631d9939ed1ef1d0f853d4343c320774129ab6e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "mswsock.dll",
+          "path": "C:\\Windows\\system32\\mswsock.dll",
+          "sha256": "54ace887d3adc9f0a6492fcc1eb80be892999a1a4ef11030d436bbac38d2e5ba",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ntdll.dll",
+          "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+          "sha256": "a0e40b2c09fc47964f7802bebfcd0b2136bfb80b9f833a62b68651b44b003380",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ole32.dll",
+          "path": "C:\\Windows\\System32\\ole32.dll",
+          "sha256": "4ba33351f679c8c9147b543b0eefac2a31b59bb9e4603f7c88ad0307c696017c",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "OLEAUT32.dll",
+          "path": "C:\\Windows\\System32\\OLEAUT32.dll",
+          "sha256": "47517ddb02758cd18d3fc37762203c1099426409251d89809b8129a65d65b949",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "PSAPI.DLL",
+          "path": "C:\\Windows\\System32\\PSAPI.DLL",
+          "sha256": "498c0e47fbdf4aaea28b327974b9a481d6186cde83c11b487d7cda8c7482890e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "RPCRT4.dll",
+          "path": "C:\\Windows\\System32\\RPCRT4.dll",
+          "sha256": "d5a1939f68a42eb012e4e08f71afcb48d76ccee6228eab6b2efb345849eb4ca8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "sechost.dll",
+          "path": "C:\\Windows\\System32\\sechost.dll",
+          "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "SHLWAPI.dll",
+          "path": "C:\\Windows\\System32\\SHLWAPI.dll",
+          "sha256": "04b82fdbdf4888cfbe152d7a865c30bd150ce96e487d0547b25f1791c42a82cc",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ucrtbase.dll",
+          "path": "C:\\Windows\\System32\\ucrtbase.dll",
+          "sha256": "d06d0a421398fb663c6c49586e09774143460fdb1dce489aa9844846b9398555",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "USER32.dll",
+          "path": "C:\\Windows\\System32\\USER32.dll",
+          "sha256": "355ab86c3ce68a093a2d85fbdd40e13dd2813dd63c6b278e543ac0f450aaf968",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "USERENV.dll",
+          "path": "C:\\Windows\\SYSTEM32\\USERENV.dll",
+          "sha256": "3d2980aa5d1b6ea4e28f0da80b49a263ef75b440de25db553c2c515fdba76bb2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "VERSION.dll",
+          "path": "C:\\Windows\\SYSTEM32\\VERSION.dll",
+          "sha256": "554de4c9c64cba19bb3437ede1d3688f3d020285a182161658779b8b34614306",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "win32u.dll",
+          "path": "C:\\Windows\\System32\\win32u.dll",
+          "sha256": "b7bcece7fd2cf1509b9144a682684cff16beac4d8bd629f3597577c91627290a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "WS2_32.dll",
+          "path": "C:\\Windows\\System32\\WS2_32.dll",
+          "sha256": "51b6bf808e617f9532459305bc958da43e5b4ce3c1b32ce3cabf7c37fb307ea4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_asyncio.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_asyncio.pyd",
+          "sha256": "3d67790608e76d62dc4905f1489d81f19bcef9db625aa63f64bbecbfc3062aa3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_bz2.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_bz2.pyd",
+          "sha256": "e0a419acb186d9e9b8a712c7fc5c3d1e8195da7d4f92378347208aed7bbe393a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_ctypes.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ctypes.pyd",
+          "sha256": "58d54afed98d6b7a43e890c9b5f653d2116d1c62ba288aae194f3e6b5d5e2ea0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_decimal.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_decimal.pyd",
+          "sha256": "0bb67013354fea37075e8c00135a082763233ae8a1a3382f5ef8b3a6e36cfc76",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_elementtree.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_elementtree.pyd",
+          "sha256": "93bbff9258c9da146ea1f3cc2a3d31efa5fb9452270d96f92119952151677618",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_hashlib.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_hashlib.pyd",
+          "sha256": "ee3e527512f2f4b59f902750ed37daf78b1273eb251431bd659a325dd771caa3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_lzma.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_lzma.pyd",
+          "sha256": "20ff32b727be189113541f67a36e0cd4af4e8d008b341f2893d8902ccd2260db",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_multiprocessing.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_multiprocessing.pyd",
+          "sha256": "bfe4c11c2f2515708b7bc0712060d18cdc14ea62ec9770900b1e45e3e406ff21",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_overlapped.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_overlapped.pyd",
+          "sha256": "1c22fc192f7a7259f1d2ea45b6253a0fc278ef392d2013a3bd4735768f9e8d4f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_queue.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_queue.pyd",
+          "sha256": "008b82b51eb81649c79466283ef86f379e539b7066274a41e2bbcc5f8336b1d1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_socket.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_socket.pyd",
+          "sha256": "92ec973d6d3e58a0cbb284c9a97b2a47c25f84e75ef7245e1500bf6459a1a9e9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_ssl.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ssl.pyd",
+          "sha256": "4b2155b7e96f6fd966b2a88aec0ab2925f1f6224b3610b53b95256f279a6b5b1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_uuid.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_uuid.pyd",
+          "sha256": "6736ae590cfced8d193e3239bde6f89ac1e22c71bd178a83b50fa7a146f92fd0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libcrypto-3-x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libcrypto-3-x64.dll",
+          "sha256": "bf45326fdd9a126669646fa5051c5643534fadfbc1c718c64530b282a777d714",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libffi-8.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libffi-8.dll",
+          "sha256": "5536d4179c1316d472b3be2f55c916fb9ca534852b6a4383dbcf6bf6dca411a1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libssl-3-x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libssl-3-x64.dll",
+          "sha256": "34c6658612ca5735b0324101ef03744998790355b3256a0ac0ef3f88bdaa1cd2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "pyexpat.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\pyexpat.pyd",
+          "sha256": "343769f9d0a073e785a289a1ebf3dab48c9d2bd48d9151204ab09226b5dba1fe",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "select.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\select.pyd",
+          "sha256": "6ec323a1b9f8bfd5e4db5550fccca64daa1bf23029255eaef1e952ab41d6ed9d",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "unicodedata.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\unicodedata.pyd",
+          "sha256": "eac4ee8612552813cf443d9fac2e9e1bdd33e0afdfef19f9565f4f3583a7154f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_cffi_backend.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_cffi_backend.cp311-win_amd64.pyd",
+          "sha256": "8100f667a3f64eeb37b9326d0c53a931e0ea3cea4ade5dbdc638c368355c0948",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libsndfile_x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_soundfile_data\\libsndfile_x64.dll",
+          "sha256": "22518c16f9d13eda5ae5adf999c4740d7d16cc2d6b178b36dd4ac2f759a38559",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "md.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md.cp311-win_amd64.pyd",
+          "sha256": "4ec4eb6ffb5b9e286897f9ea870561de463421f8312af1e976c045ad6b3f3751",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "md__mypyc.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md__mypyc.cp311-win_amd64.pyd",
+          "sha256": "ce678f5ffa66a0b576796dadf6e1e0fdf3d10a40d056c9a58cb46d4aabb87901",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_speedups.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\markupsafe\\_speedups.cp311-win_amd64.pyd",
+          "sha256": "755b26c10a4ece4acfb14a30201b5a5ff97b930784a0800b1bbc9bd93407a9fd",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+          "sha256": "9e3e5a4229c1ca39f10dc82bba9e2b2bf48037790932566f37aff1a7ccf3588f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+          "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_multiarray_umath.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\_core\\_multiarray_umath.cp311-win_amd64.pyd",
+          "sha256": "7dd54674b6ca388c08743b0f12ef32d764fc493fca843e59ef20b48e09642dd4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_pocketfft_umath.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\fft\\_pocketfft_umath.cp311-win_amd64.pyd",
+          "sha256": "57bd107a39bb92d408a6c6249704f842eb12e5915c2bb593302020c549b127e1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_umath_linalg.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\linalg\\_umath_linalg.cp311-win_amd64.pyd",
+          "sha256": "ff58158f764efe65299a5003a54b614456137d7ee9e1b3ad212f1bd8261628a7",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_bounded_integers.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_bounded_integers.cp311-win_amd64.pyd",
+          "sha256": "507aaf43a428b6a7f066a6a9ee6485361fec4769d7e3ab55782cefd0d8c25826",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_common.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_common.cp311-win_amd64.pyd",
+          "sha256": "0c5e67f63e030cff8ed4cd489ff53c51ac690ced29dbdc10fe65851eeec6407a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_generator.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_generator.cp311-win_amd64.pyd",
+          "sha256": "0779206e59a5c33b5e4d41e21df485397b4fff3eb83accd1611a16d89e45d7e9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_mt19937.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_mt19937.cp311-win_amd64.pyd",
+          "sha256": "c3c482a593a94e4f5fd9db289055ff262cdf746ed93bf6c7f8067f6b95428e92",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_pcg64.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_pcg64.cp311-win_amd64.pyd",
+          "sha256": "96f882788238cb072e32b1b3e35d0f152aebf7a04003d52d513c40a15b60c4d4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_philox.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_philox.cp311-win_amd64.pyd",
+          "sha256": "86fb41ffeafb39a6859ccaf7db3720c073c5dc7e772f1452d6f846c85c048626",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_sfc64.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_sfc64.cp311-win_amd64.pyd",
+          "sha256": "eda2c9fd8e151aa63ec05c57bdd47c6c90c2e9fb4278021b4e71d3fa7369140f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "bit_generator.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\bit_generator.cp311-win_amd64.pyd",
+          "sha256": "b28a1a9cf48f52c0bdf5e299896e35a297c91712244a6a04a1cb2a21bcc34ebf",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "mtrand.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\mtrand.cp311-win_amd64.pyd",
+          "sha256": "0310637564402c052885c7df5c328e5d2deeee3876d878364454e4fb68214346",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_imaging.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\PIL\\_imaging.cp311-win_amd64.pyd",
+          "sha256": "495f7b8cf1ec6c8894e7ff174be06622351f2c2edc8fa0b8ed03cd39c932a578",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_regex.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\regex\\_regex.cp311-win_amd64.pyd",
+          "sha256": "f2570852d2dbe615e57a0e5118acc421b0b4d8fe06f090ce287ec3473df36898",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_safetensors_rust.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\safetensors\\_safetensors_rust.pyd",
+          "sha256": "f203cb23bd0e572173eb37bc53faa5487d500f9bc2540901d0da466c5abadaf0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "tokenizers.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\tokenizers\\tokenizers.pyd",
+          "sha256": "7acb83f5b89136597e0d14b788d82917bf2870df94575bf77e12731c4e49c4df",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_C.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\_C.cp311-win_amd64.pyd",
+          "sha256": "cf07699c8e47b444617333e22185e836a9eb62571f9162a6e95df1ca39e9f606",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "asmjit.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\asmjit.dll",
+          "sha256": "3d529471a993b26d8d78eaf7cdcd8eff67528fdc373312d4e0e96d6247a2b939",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "c10.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\c10.dll",
+          "sha256": "367249c1a0e573b853229e13efffbe06ea742b0c67361b7246c4f924b53651d2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "fbgemm.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\fbgemm.dll",
+          "sha256": "b154950774a9f734e1f834e8cd789353d2d9e646ba88be850dd4dc84f846f18d",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libiomp5md.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+          "sha256": "15e6f874a53cb54a8e266099c8da92484c6f50301d117f9a5443846e9ece90b5",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libiompstubs5md.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll",
+          "sha256": "92be85f03b359588d69d68b090880551c222e4a3837b1d2dedede767c3b6be2f",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "shm.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\shm.dll",
+          "sha256": "80ba9dfa6d100e1720406c1a022d3b3a7771fb8e759816deba1780c9b87c7cb3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch.dll",
+          "sha256": "f4c5fad08cbcfd5ef8bbc7f16715450a7fad64111352facd9881e495d4942283",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_cpu.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+          "sha256": "da228bef51a19027e60dfbc44ae99170a563804cbf238e8c5d26f974c5d9ba61",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_global_deps.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_global_deps.dll",
+          "sha256": "4f8aa9250b1bb0a8a4c677ef2193af7042fc86e513b4e8bcbe0692f1e4ef980f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_python.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_python.dll",
+          "sha256": "6d22a056164f3e61ce7b461ecd21adb3ae1700c72cf898ec075e81eca93a63a9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "uv.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\uv.dll",
+          "sha256": "d6e517084425092066d4b26678320eb60edf2c79ade855bd67b829113f999da6",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_yaml.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\yaml\\_yaml.cp311-win_amd64.pyd",
+          "sha256": "ee7df83fa5dca1467bfd841dc08189b10361f31700cf57a6aacddaf0c05706f4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "msvcp140.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\msvcp140.dll",
+          "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python.exe",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python.exe",
+          "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python3.DLL",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python3.DLL",
+          "sha256": "b739741a0ea81c8bc71575bd1fbbfb35b85ea5ae829439eba90126b842421e55",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python311.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python311.dll",
+          "sha256": "e96245f1ad6b7d33b297844280165c617f4399215b7d30ac7af78c5833df8196",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "VCRUNTIME140.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140.dll",
+          "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "VCRUNTIME140_1.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140_1.dll",
+          "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        }
+      ],
+      "loaded_vc_or_openmp_all_bundled": true,
+      "phase": "VAE causal before",
+      "policy": "versioned VC/OpenMP prerequisites must load from the acquired runtime; OS DLLs remain external"
+    },
+    {
+      "external_vc_or_openmp_modules": [],
+      "loaded_native_modules": [
+        {
+          "in_bundled_runtime": false,
+          "name": "ADVAPI32.dll",
+          "path": "C:\\Windows\\System32\\ADVAPI32.dll",
+          "sha256": "cb059b6986e8bb6dea28c189c24be1f52435636e36d2616155b775d914e1a9b8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "bcrypt.dll",
+          "path": "C:\\Windows\\System32\\bcrypt.dll",
+          "sha256": "0e326cfcb99600eedaa8ce4282f76b6b4c239b17726a8e55a821b0e875142e5b",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "bcryptprimitives.dll",
+          "path": "C:\\Windows\\System32\\bcryptprimitives.dll",
+          "sha256": "d1367e86521a6688172bc12776c5a404d0f2e9b11e0f97f3c98240970e0a2b8e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "combase.dll",
+          "path": "C:\\Windows\\System32\\combase.dll",
+          "sha256": "fa9ac17e41a9cb780caf4dc97525f6dd0b1065aeeba737fd7186a4b45502fdc8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "CRYPT32.dll",
+          "path": "C:\\Windows\\System32\\CRYPT32.dll",
+          "sha256": "50cb56ab9e7f03714861beb45e5f1d18e61e115928d5c34158f1ad312a20f8f6",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "CRYPTBASE.DLL",
+          "path": "C:\\Windows\\SYSTEM32\\CRYPTBASE.DLL",
+          "sha256": "b9516fef35ed70bf118c36974a5b85c5bd54ad492fbb5e1fa9bbfe88f792d963",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "dbghelp.dll",
+          "path": "C:\\Windows\\SYSTEM32\\dbghelp.dll",
+          "sha256": "ee437eaccfe4543ce2ba1dbc4e9b8225c88b48a6b359a4ea4b3553228902874e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "GDI32.dll",
+          "path": "C:\\Windows\\System32\\GDI32.dll",
+          "sha256": "7df03a110b456cacf2bd0365f758ae2ef9b7d532dcd64682d5e79ff5c223f987",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "gdi32full.dll",
+          "path": "C:\\Windows\\System32\\gdi32full.dll",
+          "sha256": "76e76cae276eb9960a9d952fc7846426095f1c945edf5140758d091d54cabfc1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "imagehlp.dll",
+          "path": "C:\\Windows\\System32\\imagehlp.dll",
+          "sha256": "eda373a9c1ab0068ed1ea1df83c357d0d966a44d70ce6564ced4b3323b85100e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "IMM32.DLL",
+          "path": "C:\\Windows\\System32\\IMM32.DLL",
+          "sha256": "32600c90650a6ddfe6f8cb6b81db37e592ecf35410ecbc62bd1bd40c04c1ed96",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "IPHLPAPI.DLL",
+          "path": "C:\\Windows\\SYSTEM32\\IPHLPAPI.DLL",
+          "sha256": "9899ef581e313c241ec93a10e9b50ceeed682d4f7f7b72aebb03f9b3443b7fbe",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "KERNEL32.DLL",
+          "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "sha256": "0e4ee4797cf4cf19999be4ee4dd89c1fc928c8641c76db37a3340be57ebede00",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "KERNELBASE.dll",
+          "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "sha256": "45fed3fc0b4073c037e80ff26757138ffd249a6df2000867e234e3bf860d4e8b",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "msvcp_win.dll",
+          "path": "C:\\Windows\\System32\\msvcp_win.dll",
+          "sha256": "fe301645d9dfa975793a3f9fdb7494accb912e6325adf72dc0caee354957b8cb",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "msvcrt.dll",
+          "path": "C:\\Windows\\System32\\msvcrt.dll",
+          "sha256": "dde047f12a6b954773284e058631d9939ed1ef1d0f853d4343c320774129ab6e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "mswsock.dll",
+          "path": "C:\\Windows\\system32\\mswsock.dll",
+          "sha256": "54ace887d3adc9f0a6492fcc1eb80be892999a1a4ef11030d436bbac38d2e5ba",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ntdll.dll",
+          "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+          "sha256": "a0e40b2c09fc47964f7802bebfcd0b2136bfb80b9f833a62b68651b44b003380",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ole32.dll",
+          "path": "C:\\Windows\\System32\\ole32.dll",
+          "sha256": "4ba33351f679c8c9147b543b0eefac2a31b59bb9e4603f7c88ad0307c696017c",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "OLEAUT32.dll",
+          "path": "C:\\Windows\\System32\\OLEAUT32.dll",
+          "sha256": "47517ddb02758cd18d3fc37762203c1099426409251d89809b8129a65d65b949",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "PSAPI.DLL",
+          "path": "C:\\Windows\\System32\\PSAPI.DLL",
+          "sha256": "498c0e47fbdf4aaea28b327974b9a481d6186cde83c11b487d7cda8c7482890e",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "RPCRT4.dll",
+          "path": "C:\\Windows\\System32\\RPCRT4.dll",
+          "sha256": "d5a1939f68a42eb012e4e08f71afcb48d76ccee6228eab6b2efb345849eb4ca8",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "sechost.dll",
+          "path": "C:\\Windows\\System32\\sechost.dll",
+          "sha256": "6758dbbde6b79d55e76943764dc051302f1effcd56bef158bcbc55cd2dcd2978",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "SHLWAPI.dll",
+          "path": "C:\\Windows\\System32\\SHLWAPI.dll",
+          "sha256": "04b82fdbdf4888cfbe152d7a865c30bd150ce96e487d0547b25f1791c42a82cc",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "ucrtbase.dll",
+          "path": "C:\\Windows\\System32\\ucrtbase.dll",
+          "sha256": "d06d0a421398fb663c6c49586e09774143460fdb1dce489aa9844846b9398555",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": true
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "USER32.dll",
+          "path": "C:\\Windows\\System32\\USER32.dll",
+          "sha256": "355ab86c3ce68a093a2d85fbdd40e13dd2813dd63c6b278e543ac0f450aaf968",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "USERENV.dll",
+          "path": "C:\\Windows\\SYSTEM32\\USERENV.dll",
+          "sha256": "3d2980aa5d1b6ea4e28f0da80b49a263ef75b440de25db553c2c515fdba76bb2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "VERSION.dll",
+          "path": "C:\\Windows\\SYSTEM32\\VERSION.dll",
+          "sha256": "554de4c9c64cba19bb3437ede1d3688f3d020285a182161658779b8b34614306",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "win32u.dll",
+          "path": "C:\\Windows\\System32\\win32u.dll",
+          "sha256": "b7bcece7fd2cf1509b9144a682684cff16beac4d8bd629f3597577c91627290a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": false,
+          "name": "WS2_32.dll",
+          "path": "C:\\Windows\\System32\\WS2_32.dll",
+          "sha256": "51b6bf808e617f9532459305bc958da43e5b4ce3c1b32ce3cabf7c37fb307ea4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_asyncio.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_asyncio.pyd",
+          "sha256": "3d67790608e76d62dc4905f1489d81f19bcef9db625aa63f64bbecbfc3062aa3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_bz2.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_bz2.pyd",
+          "sha256": "e0a419acb186d9e9b8a712c7fc5c3d1e8195da7d4f92378347208aed7bbe393a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_ctypes.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ctypes.pyd",
+          "sha256": "58d54afed98d6b7a43e890c9b5f653d2116d1c62ba288aae194f3e6b5d5e2ea0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_decimal.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_decimal.pyd",
+          "sha256": "0bb67013354fea37075e8c00135a082763233ae8a1a3382f5ef8b3a6e36cfc76",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_elementtree.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_elementtree.pyd",
+          "sha256": "93bbff9258c9da146ea1f3cc2a3d31efa5fb9452270d96f92119952151677618",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_hashlib.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_hashlib.pyd",
+          "sha256": "ee3e527512f2f4b59f902750ed37daf78b1273eb251431bd659a325dd771caa3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_lzma.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_lzma.pyd",
+          "sha256": "20ff32b727be189113541f67a36e0cd4af4e8d008b341f2893d8902ccd2260db",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_multiprocessing.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_multiprocessing.pyd",
+          "sha256": "bfe4c11c2f2515708b7bc0712060d18cdc14ea62ec9770900b1e45e3e406ff21",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_overlapped.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_overlapped.pyd",
+          "sha256": "1c22fc192f7a7259f1d2ea45b6253a0fc278ef392d2013a3bd4735768f9e8d4f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_queue.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_queue.pyd",
+          "sha256": "008b82b51eb81649c79466283ef86f379e539b7066274a41e2bbcc5f8336b1d1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_socket.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_socket.pyd",
+          "sha256": "92ec973d6d3e58a0cbb284c9a97b2a47c25f84e75ef7245e1500bf6459a1a9e9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_ssl.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_ssl.pyd",
+          "sha256": "4b2155b7e96f6fd966b2a88aec0ab2925f1f6224b3610b53b95256f279a6b5b1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_uuid.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\_uuid.pyd",
+          "sha256": "6736ae590cfced8d193e3239bde6f89ac1e22c71bd178a83b50fa7a146f92fd0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libcrypto-3-x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libcrypto-3-x64.dll",
+          "sha256": "bf45326fdd9a126669646fa5051c5643534fadfbc1c718c64530b282a777d714",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libffi-8.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libffi-8.dll",
+          "sha256": "5536d4179c1316d472b3be2f55c916fb9ca534852b6a4383dbcf6bf6dca411a1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libssl-3-x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\libssl-3-x64.dll",
+          "sha256": "34c6658612ca5735b0324101ef03744998790355b3256a0ac0ef3f88bdaa1cd2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "pyexpat.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\pyexpat.pyd",
+          "sha256": "343769f9d0a073e785a289a1ebf3dab48c9d2bd48d9151204ab09226b5dba1fe",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "select.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\select.pyd",
+          "sha256": "6ec323a1b9f8bfd5e4db5550fccca64daa1bf23029255eaef1e952ab41d6ed9d",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "unicodedata.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\DLLs\\unicodedata.pyd",
+          "sha256": "eac4ee8612552813cf443d9fac2e9e1bdd33e0afdfef19f9565f4f3583a7154f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_cffi_backend.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_cffi_backend.cp311-win_amd64.pyd",
+          "sha256": "8100f667a3f64eeb37b9326d0c53a931e0ea3cea4ade5dbdc638c368355c0948",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libsndfile_x64.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\_soundfile_data\\libsndfile_x64.dll",
+          "sha256": "22518c16f9d13eda5ae5adf999c4740d7d16cc2d6b178b36dd4ac2f759a38559",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "md.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md.cp311-win_amd64.pyd",
+          "sha256": "4ec4eb6ffb5b9e286897f9ea870561de463421f8312af1e976c045ad6b3f3751",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "md__mypyc.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\charset_normalizer\\md__mypyc.cp311-win_amd64.pyd",
+          "sha256": "ce678f5ffa66a0b576796dadf6e1e0fdf3d10a40d056c9a58cb46d4aabb87901",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_speedups.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\markupsafe\\_speedups.cp311-win_amd64.pyd",
+          "sha256": "755b26c10a4ece4acfb14a30201b5a5ff97b930784a0800b1bbc9bd93407a9fd",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-9e3e5a4229c1ca39f10dc82bba9e2b2b.dll",
+          "sha256": "9e3e5a4229c1ca39f10dc82bba9e2b2bf48037790932566f37aff1a7ccf3588f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy.libs\\msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll",
+          "sha256": "a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_multiarray_umath.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\_core\\_multiarray_umath.cp311-win_amd64.pyd",
+          "sha256": "7dd54674b6ca388c08743b0f12ef32d764fc493fca843e59ef20b48e09642dd4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_pocketfft_umath.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\fft\\_pocketfft_umath.cp311-win_amd64.pyd",
+          "sha256": "57bd107a39bb92d408a6c6249704f842eb12e5915c2bb593302020c549b127e1",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_umath_linalg.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\linalg\\_umath_linalg.cp311-win_amd64.pyd",
+          "sha256": "ff58158f764efe65299a5003a54b614456137d7ee9e1b3ad212f1bd8261628a7",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_bounded_integers.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_bounded_integers.cp311-win_amd64.pyd",
+          "sha256": "507aaf43a428b6a7f066a6a9ee6485361fec4769d7e3ab55782cefd0d8c25826",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_common.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_common.cp311-win_amd64.pyd",
+          "sha256": "0c5e67f63e030cff8ed4cd489ff53c51ac690ced29dbdc10fe65851eeec6407a",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_generator.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_generator.cp311-win_amd64.pyd",
+          "sha256": "0779206e59a5c33b5e4d41e21df485397b4fff3eb83accd1611a16d89e45d7e9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_mt19937.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_mt19937.cp311-win_amd64.pyd",
+          "sha256": "c3c482a593a94e4f5fd9db289055ff262cdf746ed93bf6c7f8067f6b95428e92",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_pcg64.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_pcg64.cp311-win_amd64.pyd",
+          "sha256": "96f882788238cb072e32b1b3e35d0f152aebf7a04003d52d513c40a15b60c4d4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_philox.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_philox.cp311-win_amd64.pyd",
+          "sha256": "86fb41ffeafb39a6859ccaf7db3720c073c5dc7e772f1452d6f846c85c048626",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_sfc64.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\_sfc64.cp311-win_amd64.pyd",
+          "sha256": "eda2c9fd8e151aa63ec05c57bdd47c6c90c2e9fb4278021b4e71d3fa7369140f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "bit_generator.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\bit_generator.cp311-win_amd64.pyd",
+          "sha256": "b28a1a9cf48f52c0bdf5e299896e35a297c91712244a6a04a1cb2a21bcc34ebf",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "mtrand.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\numpy\\random\\mtrand.cp311-win_amd64.pyd",
+          "sha256": "0310637564402c052885c7df5c328e5d2deeee3876d878364454e4fb68214346",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_imaging.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\PIL\\_imaging.cp311-win_amd64.pyd",
+          "sha256": "495f7b8cf1ec6c8894e7ff174be06622351f2c2edc8fa0b8ed03cd39c932a578",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_regex.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\regex\\_regex.cp311-win_amd64.pyd",
+          "sha256": "f2570852d2dbe615e57a0e5118acc421b0b4d8fe06f090ce287ec3473df36898",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_safetensors_rust.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\safetensors\\_safetensors_rust.pyd",
+          "sha256": "f203cb23bd0e572173eb37bc53faa5487d500f9bc2540901d0da466c5abadaf0",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "tokenizers.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\tokenizers\\tokenizers.pyd",
+          "sha256": "7acb83f5b89136597e0d14b788d82917bf2870df94575bf77e12731c4e49c4df",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_C.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\_C.cp311-win_amd64.pyd",
+          "sha256": "cf07699c8e47b444617333e22185e836a9eb62571f9162a6e95df1ca39e9f606",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "asmjit.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\asmjit.dll",
+          "sha256": "3d529471a993b26d8d78eaf7cdcd8eff67528fdc373312d4e0e96d6247a2b939",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "c10.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\c10.dll",
+          "sha256": "367249c1a0e573b853229e13efffbe06ea742b0c67361b7246c4f924b53651d2",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "fbgemm.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\fbgemm.dll",
+          "sha256": "b154950774a9f734e1f834e8cd789353d2d9e646ba88be850dd4dc84f846f18d",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libiomp5md.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+          "sha256": "15e6f874a53cb54a8e266099c8da92484c6f50301d117f9a5443846e9ece90b5",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "libiompstubs5md.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll",
+          "sha256": "92be85f03b359588d69d68b090880551c222e4a3837b1d2dedede767c3b6be2f",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "shm.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\shm.dll",
+          "sha256": "80ba9dfa6d100e1720406c1a022d3b3a7771fb8e759816deba1780c9b87c7cb3",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch.dll",
+          "sha256": "f4c5fad08cbcfd5ef8bbc7f16715450a7fad64111352facd9881e495d4942283",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_cpu.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+          "sha256": "da228bef51a19027e60dfbc44ae99170a563804cbf238e8c5d26f974c5d9ba61",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_global_deps.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_global_deps.dll",
+          "sha256": "4f8aa9250b1bb0a8a4c677ef2193af7042fc86e513b4e8bcbe0692f1e4ef980f",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "torch_python.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\torch_python.dll",
+          "sha256": "6d22a056164f3e61ce7b461ecd21adb3ae1700c72cf898ec075e81eca93a63a9",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "uv.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\torch\\lib\\uv.dll",
+          "sha256": "d6e517084425092066d4b26678320eb60edf2c79ade855bd67b829113f999da6",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "_yaml.cp311-win_amd64.pyd",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\Lib\\site-packages\\yaml\\_yaml.cp311-win_amd64.pyd",
+          "sha256": "ee7df83fa5dca1467bfd841dc08189b10361f31700cf57a6aacddaf0c05706f4",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "msvcp140.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\msvcp140.dll",
+          "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python.exe",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python.exe",
+          "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python3.DLL",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python3.DLL",
+          "sha256": "b739741a0ea81c8bc71575bd1fbbfb35b85ea5ae829439eba90126b842421e55",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "python311.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\python311.dll",
+          "sha256": "e96245f1ad6b7d33b297844280165c617f4399215b7d30ac7af78c5833df8196",
+          "vc_or_openmp": false,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "VCRUNTIME140.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140.dll",
+          "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        },
+        {
+          "in_bundled_runtime": true,
+          "name": "VCRUNTIME140_1.dll",
+          "path": "D:\\a\\_temp\\ace-vae-owned-work\\companion\\runtime\\VCRUNTIME140_1.dll",
+          "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+          "vc_or_openmp": true,
+          "windows_baseline_crt": false
+        }
+      ],
+      "loaded_vc_or_openmp_all_bundled": true,
+      "phase": "VAE causal after",
+      "policy": "versioned VC/OpenMP prerequisites must load from the acquired runtime; OS DLLs remain external"
+    }
+  ],
+  "original_config": {
+    "_class_name": "AutoencoderOobleck",
+    "_diffusers_version": "0.34.0",
+    "_name_or_path": "/root/data/repo/gongjunmin/ACE-Step-1.5/checkpoints/vae/",
+    "audio_channels": 2,
+    "channel_multiples": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "decoder_channels": 128,
+    "decoder_input_channels": 64,
+    "downsampling_ratios": [
+      2,
+      4,
+      4,
+      6,
+      10
+    ],
+    "encoder_hidden_size": 128,
+    "sampling_rate": 48000
+  },
+  "original_full_music_run": {
+    "job_id": 144484092936,
+    "run_id": 47171021658,
+    "terminal_result": "FAIL"
+  },
+  "original_inputs_unchanged": true,
+  "phase": "complete",
+  "preparation_sha256": "6971061547e155950b9c2a7b98dcaa05629f502a5b60524a8dcbfe5038a5d934",
+  "product_sha": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "product_tree": "a6251f000dc59b0acb5873bf5fdfd40048a9c731",
+  "quality": "NOT_ATTESTED",
+  "schema": "resonance-original-vae-causal-observation/1",
+  "scope": "VAE_ONLY_CAUSAL_DIAGNOSTIC",
+  "silence_latents": {
+    "bytes": 64000,
+    "bytes_unchanged_during_observation": true,
+    "channel_correlation": null,
+    "channels": 64,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "frames": 250,
+    "layout": "BTC",
+    "maximum_new_buffer_bytes": 33554432,
+    "overall": {
+      "ac_rms": 0.9637249724984795,
+      "elements": 16000,
+      "maximum": 1.6209475994110107,
+      "mean": -0.20513064837966521,
+      "minimum": -6.726634979248047,
+      "nonzero_elements": 16000,
+      "peak": 6.726634979248047,
+      "rms": 0.9853143688802356
+    },
+    "per_channel": [
+      {
+        "ac_rms": 0.05406116823569421,
+        "elements": 250,
+        "maximum": 0.5706896781921387,
+        "mean": -0.12988866344094277,
+        "minimum": -0.1369534730911255,
+        "nonzero_elements": 250,
+        "peak": 0.5706896781921387,
+        "rms": 0.140689995385182
+      },
+      {
+        "ac_rms": 0.01639069799879845,
+        "elements": 250,
+        "maximum": 0.09821417927742004,
+        "mean": -0.15727094542980194,
+        "minimum": -0.17533767223358154,
+        "nonzero_elements": 250,
+        "peak": 0.17533767223358154,
+        "rms": 0.15812275376197935
+      },
+      {
+        "ac_rms": 0.007613730145627087,
+        "elements": 250,
+        "maximum": 0.6909199357032776,
+        "mean": 0.5866780681610108,
+        "minimum": 0.5444298386573792,
+        "nonzero_elements": 250,
+        "peak": 0.6909199357032776,
+        "rms": 0.5867274704220572
+      },
+      {
+        "ac_rms": 0.04140059112568,
+        "elements": 250,
+        "maximum": 0.06652954965829849,
+        "mean": -0.5708443722426891,
+        "minimum": -0.5982097387313843,
+        "nonzero_elements": 250,
+        "peak": 0.5982097387313843,
+        "rms": 0.5723436959264123
+      },
+      {
+        "ac_rms": 0.03831085482279257,
+        "elements": 250,
+        "maximum": 0.6265923380851746,
+        "mean": 0.03132488860376179,
+        "minimum": -0.06417105346918106,
+        "nonzero_elements": 250,
+        "peak": 0.6265923380851746,
+        "rms": 0.04948707147620653
+      },
+      {
+        "ac_rms": 0.02962639655631099,
+        "elements": 250,
+        "maximum": 0.6996229887008667,
+        "mean": 0.28207777321338656,
+        "minimum": 0.26632729172706604,
+        "nonzero_elements": 250,
+        "peak": 0.6996229887008667,
+        "rms": 0.2836293241432108
+      },
+      {
+        "ac_rms": 0.011730620937301416,
+        "elements": 250,
+        "maximum": -0.0012529154773801565,
+        "mean": -0.003312637952156365,
+        "minimum": -0.13645343482494354,
+        "nonzero_elements": 250,
+        "peak": 0.13645343482494354,
+        "rms": 0.012189382173708439
+      },
+      {
+        "ac_rms": 0.011857019516340262,
+        "elements": 250,
+        "maximum": -0.04403548687696457,
+        "mean": -0.20525946471095086,
+        "minimum": -0.20871374011039734,
+        "nonzero_elements": 250,
+        "peak": 0.20871374011039734,
+        "rms": 0.20560164582326904
+      },
+      {
+        "ac_rms": 0.02934375260996784,
+        "elements": 250,
+        "maximum": 0.2941182255744934,
+        "mean": -0.15898600965738297,
+        "minimum": -0.16315409541130066,
+        "nonzero_elements": 250,
+        "peak": 0.2941182255744934,
+        "rms": 0.16167129332077623
+      },
+      {
+        "ac_rms": 0.008369812752607961,
+        "elements": 250,
+        "maximum": -0.11713951081037521,
+        "mean": -0.14834292593598367,
+        "minimum": -0.275302529335022,
+        "nonzero_elements": 250,
+        "peak": 0.275302529335022,
+        "rms": 0.14857885933322565
+      },
+      {
+        "ac_rms": 0.016607952768634863,
+        "elements": 250,
+        "maximum": 0.017261061817407608,
+        "mean": -0.029184705659747123,
+        "minimum": -0.2743196189403534,
+        "nonzero_elements": 250,
+        "peak": 0.2743196189403534,
+        "rms": 0.033579326074405995
+      },
+      {
+        "ac_rms": 0.04188878583894962,
+        "elements": 250,
+        "maximum": -0.17940497398376465,
+        "mean": -0.18482246977090835,
+        "minimum": -0.8421565890312195,
+        "nonzero_elements": 250,
+        "peak": 0.8421565890312195,
+        "rms": 0.18950993565319924
+      },
+      {
+        "ac_rms": 0.021413937601616802,
+        "elements": 250,
+        "maximum": -0.014734247699379921,
+        "mean": -0.2944905852749944,
+        "minimum": -0.32779690623283386,
+        "nonzero_elements": 250,
+        "peak": 0.32779690623283386,
+        "rms": 0.295268118054108
+      },
+      {
+        "ac_rms": 0.007624961390654026,
+        "elements": 250,
+        "maximum": 1.6209475994110107,
+        "mean": 1.598776930809021,
+        "minimum": 1.514219045639038,
+        "nonzero_elements": 250,
+        "peak": 1.6209475994110107,
+        "rms": 1.5987951133661005
+      },
+      {
+        "ac_rms": 0.1275909290672453,
+        "elements": 250,
+        "maximum": -2.6101040840148926,
+        "mean": -2.6819271078109743,
+        "minimum": -4.693612575531006,
+        "nonzero_elements": 250,
+        "peak": 4.693612575531006,
+        "rms": 2.6849604199674117
+      },
+      {
+        "ac_rms": 0.013701806686901082,
+        "elements": 250,
+        "maximum": 0.7907360792160034,
+        "mean": 0.7768169810771942,
+        "minimum": 0.5869752764701843,
+        "nonzero_elements": 250,
+        "peak": 0.7907360792160034,
+        "rms": 0.7769378106363283
+      },
+      {
+        "ac_rms": 0.02718987532071929,
+        "elements": 250,
+        "maximum": -0.9736466407775879,
+        "mean": -1.3466714653968812,
+        "minimum": -1.3519043922424316,
+        "nonzero_elements": 250,
+        "peak": 1.3519043922424316,
+        "rms": 1.3469459250594062
+      },
+      {
+        "ac_rms": 0.009807339110886293,
+        "elements": 250,
+        "maximum": -0.0681614875793457,
+        "mean": -0.19413714474439622,
+        "minimum": -0.2637457549571991,
+        "nonzero_elements": 250,
+        "peak": 0.2637457549571991,
+        "rms": 0.19438470842620972
+      },
+      {
+        "ac_rms": 0.049959412255753455,
+        "elements": 250,
+        "maximum": 0.6932810544967651,
+        "mean": -0.06659546145051717,
+        "minimum": -0.07269397377967834,
+        "nonzero_elements": 250,
+        "peak": 0.6932810544967651,
+        "rms": 0.08325201714521785
+      },
+      {
+        "ac_rms": 0.10367009811355468,
+        "elements": 250,
+        "maximum": -5.050619602203369,
+        "mean": -5.091246929168701,
+        "minimum": -6.726634979248047,
+        "nonzero_elements": 250,
+        "peak": 6.726634979248047,
+        "rms": 5.092302306718701
+      },
+      {
+        "ac_rms": 0.031627177723312694,
+        "elements": 250,
+        "maximum": 0.2563967704772949,
+        "mean": 0.2398813733756542,
+        "minimum": -0.2167077511548996,
+        "nonzero_elements": 250,
+        "peak": 0.2563967704772949,
+        "rms": 0.24195733438631703
+      },
+      {
+        "ac_rms": 0.0386312533368809,
+        "elements": 250,
+        "maximum": 0.5010942816734314,
+        "mean": 0.4693907626867294,
+        "minimum": -0.11870664358139038,
+        "nonzero_elements": 250,
+        "peak": 0.5010942816734314,
+        "rms": 0.4709777721188207
+      },
+      {
+        "ac_rms": 0.028206945915318023,
+        "elements": 250,
+        "maximum": 0.047383058816194534,
+        "mean": 0.042277100706472996,
+        "minimum": -0.35009077191352844,
+        "nonzero_elements": 250,
+        "peak": 0.35009077191352844,
+        "rms": 0.05082307588108905
+      },
+      {
+        "ac_rms": 0.033415434690088966,
+        "elements": 250,
+        "maximum": -0.6646552085876465,
+        "mean": -0.6679025592803955,
+        "minimum": -1.1735821962356567,
+        "nonzero_elements": 250,
+        "peak": 1.1735821962356567,
+        "rms": 0.6687379307089062
+      },
+      {
+        "ac_rms": 0.021415186147225627,
+        "elements": 250,
+        "maximum": 0.058723334223032,
+        "mean": -0.21970131967961787,
+        "minimum": -0.3894338309764862,
+        "nonzero_elements": 250,
+        "peak": 0.3894338309764862,
+        "rms": 0.22074256514475402
+      },
+      {
+        "ac_rms": 0.09051284726397127,
+        "elements": 250,
+        "maximum": -0.2883886694908142,
+        "mean": -0.6779760849475861,
+        "minimum": -2.051673650741577,
+        "nonzero_elements": 250,
+        "peak": 2.051673650741577,
+        "rms": 0.6839913356766206
+      },
+      {
+        "ac_rms": 0.07689189649085783,
+        "elements": 250,
+        "maximum": -0.12958739697933197,
+        "mean": -0.16236836218833922,
+        "minimum": -1.3650753498077393,
+        "nonzero_elements": 250,
+        "peak": 1.3650753498077393,
+        "rms": 0.17965480451600646
+      },
+      {
+        "ac_rms": 0.016255026926147664,
+        "elements": 250,
+        "maximum": 0.9557331204414368,
+        "mean": 0.9528465795516968,
+        "minimum": 0.7507954835891724,
+        "nonzero_elements": 250,
+        "peak": 0.9557331204414368,
+        "rms": 0.9529852202756021
+      },
+      {
+        "ac_rms": 0.012049345112863902,
+        "elements": 250,
+        "maximum": -0.1898663491010666,
+        "mean": -0.20082719254493714,
+        "minimum": -0.38165053725242615,
+        "nonzero_elements": 250,
+        "peak": 0.38165053725242615,
+        "rms": 0.20118833958042934
+      },
+      {
+        "ac_rms": 0.022411338278160314,
+        "elements": 250,
+        "maximum": -1.3547602891921997,
+        "mean": -1.7062157111167908,
+        "minimum": -1.7266954183578491,
+        "nonzero_elements": 250,
+        "peak": 1.7266954183578491,
+        "rms": 1.7063628925129597
+      },
+      {
+        "ac_rms": 0.04552269899138639,
+        "elements": 250,
+        "maximum": 0.5903733372688293,
+        "mean": 0.5855512329339981,
+        "minimum": -0.12904545664787292,
+        "nonzero_elements": 250,
+        "peak": 0.5903733372688293,
+        "rms": 0.5873181101532505
+      },
+      {
+        "ac_rms": 0.012516790556691415,
+        "elements": 250,
+        "maximum": -0.48403629660606384,
+        "mean": -0.5721234806776047,
+        "minimum": -0.7261165976524353,
+        "nonzero_elements": 250,
+        "peak": 0.7261165976524353,
+        "rms": 0.5722603840809685
+      },
+      {
+        "ac_rms": 0.03974952718967348,
+        "elements": 250,
+        "maximum": 1.1132241487503052,
+        "mean": 0.5168662090301513,
+        "minimum": 0.44953471422195435,
+        "nonzero_elements": 250,
+        "peak": 1.1132241487503052,
+        "rms": 0.5183924217704217
+      },
+      {
+        "ac_rms": 0.0390573145538463,
+        "elements": 250,
+        "maximum": 0.3083917200565338,
+        "mean": 0.28257264631986617,
+        "minimum": -0.3248969614505768,
+        "nonzero_elements": 250,
+        "peak": 0.3248969614505768,
+        "rms": 0.28525913529345603
+      },
+      {
+        "ac_rms": 0.007243337513454344,
+        "elements": 250,
+        "maximum": 0.2337147444486618,
+        "mean": 0.14498162096738815,
+        "minimum": 0.08305162191390991,
+        "nonzero_elements": 250,
+        "peak": 0.2337147444486618,
+        "rms": 0.14516244816296403
+      },
+      {
+        "ac_rms": 0.04453616456190236,
+        "elements": 250,
+        "maximum": 0.3081287741661072,
+        "mean": -0.18333516927063465,
+        "minimum": -0.209427148103714,
+        "nonzero_elements": 250,
+        "peak": 0.3081287741661072,
+        "rms": 0.18866704599737896
+      },
+      {
+        "ac_rms": 0.0460823798229067,
+        "elements": 250,
+        "maximum": 0.6605494022369385,
+        "mean": -0.05690628174692392,
+        "minimum": -0.11347965151071548,
+        "nonzero_elements": 250,
+        "peak": 0.6605494022369385,
+        "rms": 0.07322506833320762
+      },
+      {
+        "ac_rms": 0.029140004872889865,
+        "elements": 250,
+        "maximum": 0.37469708919525146,
+        "mean": 0.36367405600100755,
+        "minimum": -0.029779328033328056,
+        "nonzero_elements": 250,
+        "peak": 0.37469708919525146,
+        "rms": 0.3648396344864631
+      },
+      {
+        "ac_rms": 0.007306461302383194,
+        "elements": 250,
+        "maximum": -0.07536429911851883,
+        "mean": -0.10095655992627144,
+        "minimum": -0.19893021881580353,
+        "nonzero_elements": 250,
+        "peak": 0.19893021881580353,
+        "rms": 0.1012206074320346
+      },
+      {
+        "ac_rms": 0.01646231226348971,
+        "elements": 250,
+        "maximum": -0.1006048396229744,
+        "mean": -0.157514672011137,
+        "minimum": -0.40406328439712524,
+        "nonzero_elements": 250,
+        "peak": 0.40406328439712524,
+        "rms": 0.15837259745245297
+      },
+      {
+        "ac_rms": 0.007293880017216567,
+        "elements": 250,
+        "maximum": 0.28426432609558105,
+        "mean": 0.2053471024632454,
+        "minimum": 0.1251048892736435,
+        "nonzero_elements": 250,
+        "peak": 0.28426432609558105,
+        "rms": 0.2054766000686116
+      },
+      {
+        "ac_rms": 0.045851882059306875,
+        "elements": 250,
+        "maximum": -0.15784069895744324,
+        "mean": -0.434998269200325,
+        "minimum": -1.0963047742843628,
+        "nonzero_elements": 250,
+        "peak": 1.0963047742843628,
+        "rms": 0.4374081495533194
+      },
+      {
+        "ac_rms": 0.027925680639719255,
+        "elements": 250,
+        "maximum": -0.49678340554237366,
+        "mean": -0.8256988183259965,
+        "minimum": -0.8299487233161926,
+        "nonzero_elements": 250,
+        "peak": 0.8299487233161926,
+        "rms": 0.8261709158667705
+      },
+      {
+        "ac_rms": 0.016936858406556354,
+        "elements": 250,
+        "maximum": 0.2639433443546295,
+        "mean": 0.045510209798812866,
+        "minimum": -0.10516082495450974,
+        "nonzero_elements": 250,
+        "peak": 0.2639433443546295,
+        "rms": 0.04855961664403562
+      },
+      {
+        "ac_rms": 0.02950111976100961,
+        "elements": 250,
+        "maximum": -0.4554321765899658,
+        "mean": -0.659982691526413,
+        "minimum": -1.0436407327651978,
+        "nonzero_elements": 250,
+        "peak": 1.0436407327651978,
+        "rms": 0.660641710143707
+      },
+      {
+        "ac_rms": 0.02113872120580308,
+        "elements": 250,
+        "maximum": 0.2397671639919281,
+        "mean": 0.14634392213821412,
+        "minimum": -0.11829951405525208,
+        "nonzero_elements": 250,
+        "peak": 0.2397671639919281,
+        "rms": 0.14786273729717148
+      },
+      {
+        "ac_rms": 0.0029850274762694543,
+        "elements": 250,
+        "maximum": 0.1283864974975586,
+        "mean": 0.09470176839828491,
+        "minimum": 0.06396573781967163,
+        "nonzero_elements": 250,
+        "peak": 0.1283864974975586,
+        "rms": 0.0947488011892313
+      },
+      {
+        "ac_rms": 0.008592800645285156,
+        "elements": 250,
+        "maximum": 0.49737387895584106,
+        "mean": 0.3861586530208588,
+        "minimum": 0.33877426385879517,
+        "nonzero_elements": 250,
+        "peak": 0.49737387895584106,
+        "rms": 0.3862542446702866
+      },
+      {
+        "ac_rms": 0.011616585830418252,
+        "elements": 250,
+        "maximum": -1.1001380681991577,
+        "mean": -1.2528422346115113,
+        "minimum": -1.2683871984481812,
+        "nonzero_elements": 250,
+        "peak": 1.2683871984481812,
+        "rms": 1.2528960890244334
+      },
+      {
+        "ac_rms": 0.026082537855604333,
+        "elements": 250,
+        "maximum": -0.03443898260593414,
+        "mean": -0.33284850817918776,
+        "minimum": -0.617150604724884,
+        "nonzero_elements": 250,
+        "peak": 0.617150604724884,
+        "rms": 0.33386887872052384
+      },
+      {
+        "ac_rms": 0.030966925498024715,
+        "elements": 250,
+        "maximum": -0.7270746231079102,
+        "mean": -0.8567482550144195,
+        "minimum": -1.3241069316864014,
+        "nonzero_elements": 250,
+        "peak": 1.3241069316864014,
+        "rms": 0.8573077177682779
+      },
+      {
+        "ac_rms": 0.04638503886755426,
+        "elements": 250,
+        "maximum": 1.1379203796386719,
+        "mean": 0.4347889984846115,
+        "minimum": 0.294763445854187,
+        "nonzero_elements": 250,
+        "peak": 1.1379203796386719,
+        "rms": 0.4372562692906713
+      },
+      {
+        "ac_rms": 0.011692760896999296,
+        "elements": 250,
+        "maximum": 0.5622805953025818,
+        "mean": 0.42504387652873993,
+        "minimum": 0.4068966209888458,
+        "nonzero_elements": 250,
+        "peak": 0.5622805953025818,
+        "rms": 0.4252046773401877
+      },
+      {
+        "ac_rms": 0.050089697205235144,
+        "elements": 250,
+        "maximum": -0.15065108239650726,
+        "mean": -0.8892652480006218,
+        "minimum": -0.8952572345733643,
+        "nonzero_elements": 250,
+        "peak": 0.8952572345733643,
+        "rms": 0.8906748335210328
+      },
+      {
+        "ac_rms": 0.029635031942438463,
+        "elements": 250,
+        "maximum": -0.15954264998435974,
+        "mean": -0.49883210092782976,
+        "minimum": -0.5031687021255493,
+        "nonzero_elements": 250,
+        "peak": 0.5031687021255493,
+        "rms": 0.4997116168694719
+      },
+      {
+        "ac_rms": 0.026639085631829436,
+        "elements": 250,
+        "maximum": -0.017545461654663086,
+        "mean": -0.05711347508430481,
+        "minimum": -0.4741955101490021,
+        "nonzero_elements": 250,
+        "peak": 0.4741955101490021,
+        "rms": 0.06302055156459238
+      },
+      {
+        "ac_rms": 0.031757324162531506,
+        "elements": 250,
+        "maximum": -2.4697155952453613,
+        "mean": -2.9191174850463866,
+        "minimum": -3.141233205795288,
+        "nonzero_elements": 250,
+        "peak": 3.141233205795288,
+        "rms": 2.919290225233097
+      },
+      {
+        "ac_rms": 0.035772760449603355,
+        "elements": 250,
+        "maximum": 0.5302098393440247,
+        "mean": -0.021525744764134287,
+        "minimum": -0.02593226730823517,
+        "nonzero_elements": 250,
+        "peak": 0.5302098393440247,
+        "rms": 0.04174982727910812
+      },
+      {
+        "ac_rms": 0.007380595906898675,
+        "elements": 250,
+        "maximum": 0.539450466632843,
+        "mean": 0.5039573913812637,
+        "minimum": 0.4152814745903015,
+        "nonzero_elements": 250,
+        "peak": 0.539450466632843,
+        "rms": 0.5040114339216414
+      },
+      {
+        "ac_rms": 0.034811419674926056,
+        "elements": 250,
+        "maximum": 0.9969649910926819,
+        "mean": 0.9823849704265595,
+        "minimum": 0.463586688041687,
+        "nonzero_elements": 250,
+        "peak": 0.9969649910926819,
+        "rms": 0.9830015590322204
+      },
+      {
+        "ac_rms": 0.021328450040351093,
+        "elements": 250,
+        "maximum": 0.0757705494761467,
+        "mean": 0.0709649012684822,
+        "minimum": -0.17817120254039764,
+        "nonzero_elements": 250,
+        "peak": 0.17817120254039764,
+        "rms": 0.0741007421904071
+      },
+      {
+        "ac_rms": 0.01629896044852389,
+        "elements": 250,
+        "maximum": -0.06254947185516357,
+        "mean": -0.21391798317432403,
+        "minimum": -0.22320972383022308,
+        "nonzero_elements": 250,
+        "peak": 0.22320972383022308,
+        "rms": 0.21453801443350995
+      },
+      {
+        "ac_rms": 0.025871418604442347,
+        "elements": 250,
+        "maximum": 1.0333342552185059,
+        "mean": 0.6379738745689392,
+        "minimum": 0.5365733504295349,
+        "nonzero_elements": 250,
+        "peak": 1.0333342552185059,
+        "rms": 0.6384982340876996
+      },
+      {
+        "ac_rms": 0.03860456701354978,
+        "elements": 250,
+        "maximum": 1.0155771970748901,
+        "mean": 0.9964457076787948,
+        "minimum": 0.42015549540519714,
+        "nonzero_elements": 250,
+        "peak": 1.0155771970748901,
+        "rms": 0.9971932415263342
+      }
+    ],
+    "sha256": "d3dc2f3fe57f01917624cab1da7f44b4017032eea9981a95342d0c5ac633d5cf",
+    "shape": [
+      1,
+      250,
+      64
+    ],
+    "strides": [
+      16000,
+      1,
+      250
+    ]
+  },
+  "silence_output": {
+    "bytes": 3840000,
+    "bytes_unchanged_during_observation": true,
+    "channel_correlation": 0.7911101729152432,
+    "channels": 2,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "frames": 480000,
+    "layout": "BCT",
+    "maximum_new_buffer_bytes": 33554432,
+    "overall": {
+      "ac_rms": 0.00031067682236772347,
+      "elements": 960000,
+      "maximum": 0.0012816408416256309,
+      "mean": 0.000824079909677012,
+      "minimum": -0.0011416198685765266,
+      "nonzero_elements": 960000,
+      "peak": 0.0012816408416256309,
+      "rms": 0.0008806973291033523
+    },
+    "per_channel": [
+      {
+        "ac_rms": 7.112214907768141e-06,
+        "elements": 480000,
+        "maximum": 0.0012816408416256309,
+        "mean": 0.0011346901395067272,
+        "minimum": -0.000709189975168556,
+        "nonzero_elements": 480000,
+        "peak": 0.0012816408416256309,
+        "rms": 0.0011347124288975997
+      },
+      {
+        "ac_rms": 5.671204658133499e-06,
+        "elements": 480000,
+        "maximum": 0.0006224014796316624,
+        "mean": 0.0005134696798472969,
+        "minimum": -0.0011416198685765266,
+        "nonzero_elements": 480000,
+        "peak": 0.0011416198685765266,
+        "rms": 0.0005135009977446587
+      }
+    ],
+    "sha256": "1113f02a9a9b56c792591ca28c46b8723a79a6f8e0969c1c30a9a09f234a74ce",
+    "shape": [
+      1,
+      2,
+      480000
+    ],
+    "strides": [
+      960000,
+      480000,
+      1
+    ]
+  },
+  "sine_comparison": [
+    {
+      "channel": 0,
+      "correlation": 0.9981371008326108,
+      "input_ac_rms": 0.07071067833555651,
+      "output_ac_rms": 0.07074821644344323,
+      "output_to_input_ac_rms_ratio": 1.0005308690111638,
+      "rmse": 0.0043685531307281625,
+      "sample_shift_or_gain_applied": false
+    },
+    {
+      "channel": 1,
+      "correlation": 0.9983539785149456,
+      "input_ac_rms": 0.07071067826429825,
+      "output_ac_rms": 0.07201225488420797,
+      "output_to_input_ac_rms_ratio": 1.0184070730455272,
+      "rmse": 0.004298116508884551,
+      "sample_shift_or_gain_applied": false
+    }
+  ],
+  "sine_input": {
+    "bytes": 3840000,
+    "bytes_unchanged_during_observation": true,
+    "channel_correlation": 5.214132073346378e-17,
+    "channels": 2,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "frames": 480000,
+    "layout": "BCT",
+    "maximum_new_buffer_bytes": 33554432,
+    "overall": {
+      "ac_rms": 0.07071067829989776,
+      "elements": 960000,
+      "maximum": 0.10000000149011612,
+      "mean": 1.5238273605907202e-17,
+      "minimum": -0.10000000149011612,
+      "nonzero_elements": 959998,
+      "peak": 0.10000000149011612,
+      "rms": 0.07071067829989776
+    },
+    "per_channel": [
+      {
+        "ac_rms": 0.07071067833555676,
+        "elements": 480000,
+        "maximum": 0.10000000149011612,
+        "mean": 2.829865971184139e-17,
+        "minimum": -0.10000000149011612,
+        "nonzero_elements": 479999,
+        "peak": 0.10000000149011612,
+        "rms": 0.07071067833555676
+      },
+      {
+        "ac_rms": 0.07071067826428001,
+        "elements": 480000,
+        "maximum": 0.10000000149011612,
+        "mean": 2.1788126858268697e-18,
+        "minimum": -0.10000000149011612,
+        "nonzero_elements": 479999,
+        "peak": 0.10000000149011612,
+        "rms": 0.07071067826428001
+      }
+    ],
+    "sha256": "b5ff04770ffb0d7149550378532769d573b43e077754449b93b972c5cec78ed1",
+    "shape": [
+      1,
+      2,
+      480000
+    ],
+    "strides": [
+      960000,
+      480000,
+      1
+    ]
+  },
+  "sine_latents": {
+    "bytes": 64000,
+    "bytes_unchanged_during_observation": true,
+    "channel_correlation": null,
+    "channels": 64,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "frames": 250,
+    "layout": "BTC",
+    "maximum_new_buffer_bytes": 33554432,
+    "overall": {
+      "ac_rms": 1.0538570167179857,
+      "elements": 16000,
+      "maximum": 4.152461051940918,
+      "mean": -0.044467360069786084,
+      "minimum": -2.8928115367889404,
+      "nonzero_elements": 16000,
+      "peak": 4.152461051940918,
+      "rms": 1.054794746762283
+    },
+    "per_channel": [
+      {
+        "ac_rms": 0.32805238416070653,
+        "elements": 250,
+        "maximum": 0.24228204786777496,
+        "mean": -0.669167470999062,
+        "minimum": -1.0655540227890015,
+        "nonzero_elements": 250,
+        "peak": 1.0655540227890015,
+        "rms": 0.7452539640933179
+      },
+      {
+        "ac_rms": 0.8838789588137265,
+        "elements": 250,
+        "maximum": 1.2329730987548828,
+        "mean": 0.007525076746940613,
+        "minimum": -1.2671804428100586,
+        "nonzero_elements": 250,
+        "peak": 1.2671804428100586,
+        "rms": 0.8839109913411444
+      },
+      {
+        "ac_rms": 0.2884808032692291,
+        "elements": 250,
+        "maximum": 1.061579942703247,
+        "mean": 0.5656227774620056,
+        "minimum": 0.17942292988300323,
+        "nonzero_elements": 250,
+        "peak": 1.061579942703247,
+        "rms": 0.6349411785659308
+      },
+      {
+        "ac_rms": 1.129948806591383,
+        "elements": 250,
+        "maximum": 0.9658600687980652,
+        "mean": -0.40765254259109496,
+        "minimum": -2.075632095336914,
+        "nonzero_elements": 250,
+        "peak": 2.075632095336914,
+        "rms": 1.2012347401729084
+      },
+      {
+        "ac_rms": 0.8335100020313256,
+        "elements": 250,
+        "maximum": 1.3644890785217285,
+        "mean": 0.07475252621620894,
+        "minimum": -1.1867719888687134,
+        "nonzero_elements": 250,
+        "peak": 1.3644890785217285,
+        "rms": 0.8368553421362414
+      },
+      {
+        "ac_rms": 0.3082643407924909,
+        "elements": 250,
+        "maximum": -0.1703040599822998,
+        "mean": -0.9151811680793762,
+        "minimum": -1.3434725999832153,
+        "nonzero_elements": 250,
+        "peak": 1.3434725999832153,
+        "rms": 0.9657036161324863
+      },
+      {
+        "ac_rms": 0.891649668232862,
+        "elements": 250,
+        "maximum": 0.9481106996536255,
+        "mean": -0.4958274175524712,
+        "minimum": -1.664667010307312,
+        "nonzero_elements": 250,
+        "peak": 1.664667010307312,
+        "rms": 1.020237207151614
+      },
+      {
+        "ac_rms": 0.5009317265815059,
+        "elements": 250,
+        "maximum": 0.6224912405014038,
+        "mean": -0.11215835059434176,
+        "minimum": -0.8812809586524963,
+        "nonzero_elements": 250,
+        "peak": 0.8812809586524963,
+        "rms": 0.5133342870917272
+      },
+      {
+        "ac_rms": 1.0051845811290496,
+        "elements": 250,
+        "maximum": 1.1901178359985352,
+        "mean": -0.25507361702620984,
+        "minimum": -1.6706161499023438,
+        "nonzero_elements": 250,
+        "peak": 1.6706161499023438,
+        "rms": 1.0370431969028178
+      },
+      {
+        "ac_rms": 0.25961769220925257,
+        "elements": 250,
+        "maximum": -0.367654025554657,
+        "mean": -0.667329440355301,
+        "minimum": -1.6255159378051758,
+        "nonzero_elements": 250,
+        "peak": 1.6255159378051758,
+        "rms": 0.7160516238882343
+      },
+      {
+        "ac_rms": 0.13380140780699198,
+        "elements": 250,
+        "maximum": 0.8338116407394409,
+        "mean": 0.6077386468648911,
+        "minimum": 0.31443214416503906,
+        "nonzero_elements": 250,
+        "peak": 0.8338116407394409,
+        "rms": 0.6222934031663053
+      },
+      {
+        "ac_rms": 0.1495769573478208,
+        "elements": 250,
+        "maximum": -0.547355055809021,
+        "mean": -0.755075801372528,
+        "minimum": -1.7104425430297852,
+        "nonzero_elements": 250,
+        "peak": 1.7104425430297852,
+        "rms": 0.7697484861874021
+      },
+      {
+        "ac_rms": 0.2985794330545205,
+        "elements": 250,
+        "maximum": 0.7853613495826721,
+        "mean": -0.06617868036031722,
+        "minimum": -0.5267229676246643,
+        "nonzero_elements": 250,
+        "peak": 0.7853613495826721,
+        "rms": 0.30582559666808784
+      },
+      {
+        "ac_rms": 0.1813816839414055,
+        "elements": 250,
+        "maximum": 4.152461051940918,
+        "mean": 3.5195960111618043,
+        "minimum": 3.113734006881714,
+        "nonzero_elements": 250,
+        "peak": 4.152461051940918,
+        "rms": 3.524266646701907
+      },
+      {
+        "ac_rms": 0.10470351099853827,
+        "elements": 250,
+        "maximum": -1.4639579057693481,
+        "mean": -1.5672394742965698,
+        "minimum": -2.493746280670166,
+        "nonzero_elements": 250,
+        "peak": 2.493746280670166,
+        "rms": 1.5707330756716145
+      },
+      {
+        "ac_rms": 0.44530751808655566,
+        "elements": 250,
+        "maximum": 0.6068605184555054,
+        "mean": -0.2770436417460442,
+        "minimum": -1.0410652160644531,
+        "nonzero_elements": 250,
+        "peak": 1.0410652160644531,
+        "rms": 0.5244539685199442
+      },
+      {
+        "ac_rms": 0.3192151011429605,
+        "elements": 250,
+        "maximum": 0.7989416718482971,
+        "mean": -0.07189567704498769,
+        "minimum": -0.49635010957717896,
+        "nonzero_elements": 250,
+        "peak": 0.7989416718482971,
+        "rms": 0.32721135245505717
+      },
+      {
+        "ac_rms": 0.6960237908099884,
+        "elements": 250,
+        "maximum": 1.2770171165466309,
+        "mean": 0.3428801158070564,
+        "minimum": -0.683441162109375,
+        "nonzero_elements": 250,
+        "peak": 1.2770171165466309,
+        "rms": 0.7758968302483049
+      },
+      {
+        "ac_rms": 0.22676837819350495,
+        "elements": 250,
+        "maximum": 0.4003673195838928,
+        "mean": -0.15746861128509046,
+        "minimum": -0.5025612115859985,
+        "nonzero_elements": 250,
+        "peak": 0.5025612115859985,
+        "rms": 0.2760801711252864
+      },
+      {
+        "ac_rms": 0.08758885218587477,
+        "elements": 250,
+        "maximum": -2.025421380996704,
+        "mean": -2.133939616203308,
+        "minimum": -2.8928115367889404,
+        "nonzero_elements": 250,
+        "peak": 2.8928115367889404,
+        "rms": 2.1357364286421583
+      },
+      {
+        "ac_rms": 0.34712721176306055,
+        "elements": 250,
+        "maximum": 0.9920102953910828,
+        "mean": -0.01362971456348896,
+        "minimum": -0.5020344257354736,
+        "nonzero_elements": 250,
+        "peak": 0.9920102953910828,
+        "rms": 0.3473946894606751
+      },
+      {
+        "ac_rms": 1.1638722349278696,
+        "elements": 250,
+        "maximum": 1.2259141206741333,
+        "mean": -0.3291667758263648,
+        "minimum": -2.6352248191833496,
+        "nonzero_elements": 250,
+        "peak": 2.6352248191833496,
+        "rms": 1.209524429494468
+      },
+      {
+        "ac_rms": 1.3570397274027033,
+        "elements": 250,
+        "maximum": 1.9733314514160156,
+        "mean": 0.06953103744983673,
+        "minimum": -1.771544337272644,
+        "nonzero_elements": 250,
+        "peak": 1.9733314514160156,
+        "rms": 1.3588198507962908
+      },
+      {
+        "ac_rms": 0.16811947701259483,
+        "elements": 250,
+        "maximum": 2.519240617752075,
+        "mean": 1.5500977602005004,
+        "minimum": 1.171889066696167,
+        "nonzero_elements": 250,
+        "peak": 2.519240617752075,
+        "rms": 1.5591880017270516
+      },
+      {
+        "ac_rms": 0.6131949941034691,
+        "elements": 250,
+        "maximum": 1.5783811807632446,
+        "mean": 0.476560854524374,
+        "minimum": -0.32008862495422363,
+        "nonzero_elements": 250,
+        "peak": 1.5783811807632446,
+        "rms": 0.7766069461822724
+      },
+      {
+        "ac_rms": 0.4585311796271114,
+        "elements": 250,
+        "maximum": 0.6570489406585693,
+        "mean": -0.00860130137205124,
+        "minimum": -0.7522300481796265,
+        "nonzero_elements": 250,
+        "peak": 0.7522300481796265,
+        "rms": 0.4586118457645017
+      },
+      {
+        "ac_rms": 0.31099009403857647,
+        "elements": 250,
+        "maximum": -1.366401195526123,
+        "mean": -1.8868092956542968,
+        "minimum": -2.6361045837402344,
+        "nonzero_elements": 250,
+        "peak": 2.6361045837402344,
+        "rms": 1.9122667587859143
+      },
+      {
+        "ac_rms": 0.07084874249814092,
+        "elements": 250,
+        "maximum": 2.5128555297851562,
+        "mean": 1.906930335521698,
+        "minimum": 1.8595249652862549,
+        "nonzero_elements": 250,
+        "peak": 2.5128555297851562,
+        "rms": 1.908246013711666
+      },
+      {
+        "ac_rms": 0.3541483772370891,
+        "elements": 250,
+        "maximum": 1.3692978620529175,
+        "mean": 0.9026592571735382,
+        "minimum": 0.4493485987186432,
+        "nonzero_elements": 250,
+        "peak": 1.3692978620529175,
+        "rms": 0.9696467437478183
+      },
+      {
+        "ac_rms": 0.12244418178816391,
+        "elements": 250,
+        "maximum": 1.6379410028457642,
+        "mean": 1.1074210155010222,
+        "minimum": 0.9117199778556824,
+        "nonzero_elements": 250,
+        "peak": 1.6379410028457642,
+        "rms": 1.114169593566028
+      },
+      {
+        "ac_rms": 0.6098783675148159,
+        "elements": 250,
+        "maximum": 0.7720896601676941,
+        "mean": -0.11896608299016953,
+        "minimum": -1.2495428323745728,
+        "nonzero_elements": 250,
+        "peak": 1.2495428323745728,
+        "rms": 0.6213731182345763
+      },
+      {
+        "ac_rms": 0.9042784173223796,
+        "elements": 250,
+        "maximum": 1.3506959676742554,
+        "mean": 0.0482540615350008,
+        "minimum": -1.5567528009414673,
+        "nonzero_elements": 250,
+        "peak": 1.5567528009414673,
+        "rms": 0.905564967569799
+      },
+      {
+        "ac_rms": 0.2428376143747625,
+        "elements": 250,
+        "maximum": 1.4919064044952393,
+        "mean": 0.8402257978916168,
+        "minimum": 0.5334668755531311,
+        "nonzero_elements": 250,
+        "peak": 1.4919064044952393,
+        "rms": 0.8746139139059188
+      },
+      {
+        "ac_rms": 0.8590855793358735,
+        "elements": 250,
+        "maximum": 1.8706246614456177,
+        "mean": 0.5618005652427673,
+        "minimum": -0.7940983772277832,
+        "nonzero_elements": 250,
+        "peak": 1.8706246614456177,
+        "rms": 1.0264735299704257
+      },
+      {
+        "ac_rms": 0.25498528865032216,
+        "elements": 250,
+        "maximum": 0.31185317039489746,
+        "mean": -0.5429689410924912,
+        "minimum": -0.9991366863250732,
+        "nonzero_elements": 250,
+        "peak": 0.9991366863250732,
+        "rms": 0.599860624161304
+      },
+      {
+        "ac_rms": 0.9232277754658474,
+        "elements": 250,
+        "maximum": 0.1226557046175003,
+        "mean": -0.9527753647044301,
+        "minimum": -2.3325164318084717,
+        "nonzero_elements": 250,
+        "peak": 2.3325164318084717,
+        "rms": 1.326699069487605
+      },
+      {
+        "ac_rms": 0.31513149764599296,
+        "elements": 250,
+        "maximum": 1.0865867137908936,
+        "mean": 0.19348867075913587,
+        "minimum": -0.18426504731178284,
+        "nonzero_elements": 250,
+        "peak": 1.0865867137908936,
+        "rms": 0.36979146355850856
+      },
+      {
+        "ac_rms": 0.8803588470778934,
+        "elements": 250,
+        "maximum": 1.7486374378204346,
+        "mean": 0.3908027939796448,
+        "minimum": -0.7823322415351868,
+        "nonzero_elements": 250,
+        "peak": 1.7486374378204346,
+        "rms": 0.9632022235286909
+      },
+      {
+        "ac_rms": 0.29008001023865526,
+        "elements": 250,
+        "maximum": 0.6989820003509521,
+        "mean": -0.1918692827373743,
+        "minimum": -0.566920280456543,
+        "nonzero_elements": 250,
+        "peak": 0.6989820003509521,
+        "rms": 0.3477933783127747
+      },
+      {
+        "ac_rms": 0.5028312920547048,
+        "elements": 250,
+        "maximum": 0.6437881588935852,
+        "mean": -0.11211249740421772,
+        "minimum": -0.8970426917076111,
+        "nonzero_elements": 250,
+        "peak": 0.8970426917076111,
+        "rms": 0.5151781442798351
+      },
+      {
+        "ac_rms": 1.527930065066254,
+        "elements": 250,
+        "maximum": 2.4095170497894287,
+        "mean": 0.26872742575407027,
+        "minimum": -1.9046214818954468,
+        "nonzero_elements": 250,
+        "peak": 2.4095170497894287,
+        "rms": 1.5513815498083559
+      },
+      {
+        "ac_rms": 0.21587075403546413,
+        "elements": 250,
+        "maximum": 0.22656774520874023,
+        "mean": -0.19304575441405178,
+        "minimum": -0.6171314716339111,
+        "nonzero_elements": 250,
+        "peak": 0.6171314716339111,
+        "rms": 0.2895977309046641
+      },
+      {
+        "ac_rms": 0.5910253665790465,
+        "elements": 250,
+        "maximum": -0.07696232944726944,
+        "mean": -0.9515210599005223,
+        "minimum": -1.7249335050582886,
+        "nonzero_elements": 250,
+        "peak": 1.7249335050582886,
+        "rms": 1.120135398679155
+      },
+      {
+        "ac_rms": 0.5853732543171261,
+        "elements": 250,
+        "maximum": 0.6080965399742126,
+        "mean": -0.20628277784585952,
+        "minimum": -1.1740169525146484,
+        "nonzero_elements": 250,
+        "peak": 1.1740169525146484,
+        "rms": 0.620656451916539
+      },
+      {
+        "ac_rms": 0.08866645616650146,
+        "elements": 250,
+        "maximum": 0.4806050956249237,
+        "mean": 0.06786085890303366,
+        "minimum": -0.06620138883590698,
+        "nonzero_elements": 250,
+        "peak": 0.4806050956249237,
+        "rms": 0.1116549892310396
+      },
+      {
+        "ac_rms": 0.37345161155043816,
+        "elements": 250,
+        "maximum": 0.4798043370246887,
+        "mean": -0.16860526594519615,
+        "minimum": -0.988338828086853,
+        "nonzero_elements": 250,
+        "peak": 0.988338828086853,
+        "rms": 0.40974851052086775
+      },
+      {
+        "ac_rms": 0.4760988986882017,
+        "elements": 250,
+        "maximum": 0.4927078187465668,
+        "mean": -0.28501830181479454,
+        "minimum": -1.1305383443832397,
+        "nonzero_elements": 250,
+        "peak": 1.1305383443832397,
+        "rms": 0.5548924163308666
+      },
+      {
+        "ac_rms": 0.8146435078697923,
+        "elements": 250,
+        "maximum": 1.5654054880142212,
+        "mean": 0.3716868675649166,
+        "minimum": -0.6591031551361084,
+        "nonzero_elements": 250,
+        "peak": 1.5654054880142212,
+        "rms": 0.8954301605567127
+      },
+      {
+        "ac_rms": 1.5305940261086335,
+        "elements": 250,
+        "maximum": 1.8833738565444946,
+        "mean": -0.17044617438316345,
+        "minimum": -2.0922820568084717,
+        "nonzero_elements": 250,
+        "peak": 2.0922820568084717,
+        "rms": 1.54005518444025
+      },
+      {
+        "ac_rms": 0.8132066719144856,
+        "elements": 250,
+        "maximum": 0.8747564554214478,
+        "mean": -0.2314598546922207,
+        "minimum": -1.3052769899368286,
+        "nonzero_elements": 250,
+        "peak": 1.3052769899368286,
+        "rms": 0.845505029896557
+      },
+      {
+        "ac_rms": 0.8484636879495348,
+        "elements": 250,
+        "maximum": 1.3068526983261108,
+        "mean": 0.1265264936387539,
+        "minimum": -1.202506422996521,
+        "nonzero_elements": 250,
+        "peak": 1.3068526983261108,
+        "rms": 0.8578458972108237
+      },
+      {
+        "ac_rms": 0.46651653729592685,
+        "elements": 250,
+        "maximum": 0.26086920499801636,
+        "mean": -0.49944898098707197,
+        "minimum": -1.120553970336914,
+        "nonzero_elements": 250,
+        "peak": 1.120553970336914,
+        "rms": 0.6834376081103575
+      },
+      {
+        "ac_rms": 0.935995471504529,
+        "elements": 250,
+        "maximum": 1.551153540611267,
+        "mean": 0.4302340743765235,
+        "minimum": -0.9304337501525879,
+        "nonzero_elements": 250,
+        "peak": 1.551153540611267,
+        "rms": 1.030140224159609
+      },
+      {
+        "ac_rms": 0.45206782651408867,
+        "elements": 250,
+        "maximum": -0.5849080681800842,
+        "mean": -1.1925326714515685,
+        "minimum": -1.7544665336608887,
+        "nonzero_elements": 250,
+        "peak": 1.7544665336608887,
+        "rms": 1.2753428920288796
+      },
+      {
+        "ac_rms": 0.5703685910452679,
+        "elements": 250,
+        "maximum": 0.7356968522071838,
+        "mean": -0.1262616354227066,
+        "minimum": -1.146350383758545,
+        "nonzero_elements": 250,
+        "peak": 1.146350383758545,
+        "rms": 0.5841766258851688
+      },
+      {
+        "ac_rms": 0.719988720661639,
+        "elements": 250,
+        "maximum": 0.16666612029075623,
+        "mean": -0.7708532488048077,
+        "minimum": -1.9014310836791992,
+        "nonzero_elements": 250,
+        "peak": 1.9014310836791992,
+        "rms": 1.054797842751354
+      },
+      {
+        "ac_rms": 0.15149238583808353,
+        "elements": 250,
+        "maximum": 0.07621969282627106,
+        "mean": -0.7366650184988975,
+        "minimum": -0.9421806335449219,
+        "nonzero_elements": 250,
+        "peak": 0.9421806335449219,
+        "rms": 0.7520806422498161
+      },
+      {
+        "ac_rms": 0.9004871416315151,
+        "elements": 250,
+        "maximum": 1.5634533166885376,
+        "mean": 0.1782770298719406,
+        "minimum": -1.1299960613250732,
+        "nonzero_elements": 250,
+        "peak": 1.5634533166885376,
+        "rms": 0.9179650274512952
+      },
+      {
+        "ac_rms": 0.6699750042181363,
+        "elements": 250,
+        "maximum": 1.327121376991272,
+        "mean": 0.3488266164958477,
+        "minimum": -0.5467312932014465,
+        "nonzero_elements": 250,
+        "peak": 1.327121376991272,
+        "rms": 0.7553452949830514
+      },
+      {
+        "ac_rms": 0.7608951944481854,
+        "elements": 250,
+        "maximum": 1.0048002004623413,
+        "mean": 0.07111329819262027,
+        "minimum": -1.0370306968688965,
+        "nonzero_elements": 250,
+        "peak": 1.0370306968688965,
+        "rms": 0.7642110952571772
+      },
+      {
+        "ac_rms": 1.1163785222095348,
+        "elements": 250,
+        "maximum": 2.033478021621704,
+        "mean": 0.026704377233982085,
+        "minimum": -1.309053659439087,
+        "nonzero_elements": 250,
+        "peak": 2.033478021621704,
+        "rms": 1.1166978680978126
+      },
+      {
+        "ac_rms": 0.7468567379334574,
+        "elements": 250,
+        "maximum": 0.9429977536201477,
+        "mean": -0.008092040002346038,
+        "minimum": -1.1145634651184082,
+        "nonzero_elements": 250,
+        "peak": 1.1145634651184082,
+        "rms": 0.7469005744461606
+      },
+      {
+        "ac_rms": 0.2889284582460635,
+        "elements": 250,
+        "maximum": 1.0081483125686646,
+        "mean": 0.4167552993297577,
+        "minimum": -0.7106420993804932,
+        "nonzero_elements": 250,
+        "peak": 1.0081483125686646,
+        "rms": 0.5071140241640761
+      },
+      {
+        "ac_rms": 0.826678582460828,
+        "elements": 250,
+        "maximum": 1.1198748350143433,
+        "mean": -0.07014713985100389,
+        "minimum": -1.457803726196289,
+        "nonzero_elements": 250,
+        "peak": 1.457803726196289,
+        "rms": 0.8296493837331047
+      }
+    ],
+    "sha256": "ac6a94430378e59d86ffedbc3d683ceac89c0de975bc4ace7ddf926740eccf8d",
+    "shape": [
+      1,
+      250,
+      64
+    ],
+    "strides": [
+      32000,
+      1,
+      250
+    ]
+  },
+  "sine_output": {
+    "bytes": 3840000,
+    "bytes_unchanged_during_observation": true,
+    "channel_correlation": -0.06400044122216329,
+    "channels": 2,
+    "device": "cpu",
+    "dtype": "torch.float32",
+    "frames": 480000,
+    "layout": "BCT",
+    "maximum_new_buffer_bytes": 33554432,
+    "overall": {
+      "ac_rms": 0.07138354018322517,
+      "elements": 960000,
+      "maximum": 0.11381615698337555,
+      "mean": 0.00039738884809365345,
+      "minimum": -0.11068397015333176,
+      "nonzero_elements": 960000,
+      "peak": 0.11381615698337555,
+      "rms": 0.07138464629727258
+    },
+    "per_channel": [
+      {
+        "ac_rms": 0.07074821644345156,
+        "elements": 480000,
+        "maximum": 0.11381615698337555,
+        "mean": 0.000666307739578987,
+        "minimum": -0.10931678861379623,
+        "nonzero_elements": 480000,
+        "peak": 0.11381615698337555,
+        "rms": 0.07075135402190753
+      },
+      {
+        "ac_rms": 0.0720122548842122,
+        "elements": 480000,
+        "maximum": 0.11141867935657501,
+        "mean": 0.0001284699566083199,
+        "minimum": -0.11068397015333176,
+        "nonzero_elements": 480000,
+        "peak": 0.11141867935657501,
+        "rms": 0.07201236947940606
+      }
+    ],
+    "sha256": "cecbff77ba97d410517e4e4fd503a654c5e3c05db3f08211246cb5691ce2190f",
+    "shape": [
+      1,
+      2,
+      480000
+    ],
+    "strides": [
+      960000,
+      480000,
+      1
+    ]
+  },
+  "sine_recipe": {
+    "amplitude": 0.1,
+    "channels": 2,
+    "dtype": "float32",
+    "frames": 480000,
+    "frequencies_hz": [
+      440,
+      660
+    ],
+    "gain_after_authorship": "NONE",
+    "initial_phase_radians": 0,
+    "sample_rate": 48000
+  },
+  "sources": {
+    ".github/scripts/inspect_acestep_silence_latent.py": {
+      "bytes": 36392,
+      "git_blob": "93b374510fe07c2ed0e2da9f3c5d57e7149db49b",
+      "sha256": "57f70cceb416e03dd56c94d45fdb9a29c6c0f6b5ce56ab7bb4cdfb218e8df9c7"
+    },
+    ".github/scripts/observe_acestep_latents.py": {
+      "bytes": 38600,
+      "git_blob": "b80b3bc82d6251706878b839600bc9bfbf9ed1f8",
+      "sha256": "30ce371c84bd733e05ed04877349ec97d5e6d751e2e95cad3a81a46deaf5e8b5"
+    },
+    "carr-library/packaging/acestep-cpu-inputs.json": {
+      "bytes": 28811,
+      "git_blob": "a8f2676d9368fabef8f0d921cc4f8ea2815104a7",
+      "sha256": "c65d79a7591d2e216557c51c5604acad057af303f41f005e29f2d6d137caac15"
+    },
+    "carr-library/packaging/build_acestep_companion.py": {
+      "bytes": 28161,
+      "git_blob": "d583eb7821f675d7aa4782621b9f2a8cface2aca",
+      "sha256": "e740bd1845ba6a6ed69ec8ae2eeb7f7d4ddbdee7d4de82a803f18b3eaecb4b0d"
+    },
+    "carr-library/packaging/windows-acestep-cpu-cp311.lock": {
+      "bytes": 4229,
+      "git_blob": "d190a542f04558a576edd07f5db0a01958e7cf02",
+      "sha256": "ccdbd1924ed4ae32fb4948d292f18adb52751fc4fa89cf64c8eddd92b9a6f753"
+    },
+    "carr-library/scripts/windows_acestep_qualification.py": {
+      "bytes": 13271,
+      "git_blob": "003752b33de575d855e14c5f7cf5626338a5f418",
+      "sha256": "a9284c7d7c89471f8e21e84c9f2b212a404e25649b33704d9be4de7a3552cb51"
+    }
+  },
+  "status": "OBSERVED",
+  "upstream_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "versions": {
+    "accelerate": "1.12.0",
+    "anyio": "4.12.1",
+    "certifi": "2026.1.4",
+    "cffi": "2.0.0",
+    "charset-normalizer": "3.4.4",
+    "colorama": "0.4.6",
+    "diffusers": "0.37.1",
+    "einops": "0.8.2",
+    "einx": "0.3.0",
+    "filelock": "3.20.3",
+    "frozendict": "2.4.7",
+    "fsspec": "2026.1.0",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.28.1",
+    "huggingface-hub": "0.36.0",
+    "idna": "3.11",
+    "importlib-metadata": "8.7.1",
+    "jinja2": "3.1.6",
+    "loguru": "0.7.3",
+    "markupsafe": "3.0.3",
+    "mpmath": "1.3.0",
+    "networkx": "3.6.1",
+    "numpy": "2.3.5",
+    "packaging": "26.0",
+    "pillow": "12.1.0",
+    "psutil": "7.2.1",
+    "pycparser": "3.0",
+    "pyyaml": "6.0.3",
+    "regex": "2026.1.15",
+    "requests": "2.32.5",
+    "safetensors": "0.7.0",
+    "soundfile": "0.13.1",
+    "sympy": "1.14.0",
+    "tokenizers": "0.22.2",
+    "torch": "2.7.1+cpu",
+    "torchaudio": "2.7.1+cpu",
+    "tqdm": "4.67.1",
+    "transformers": "4.57.6",
+    "typing-extensions": "4.15.0",
+    "urllib3": "2.6.3",
+    "vector-quantize-pytorch": "1.27.20",
+    "win32-setctime": "1.2.0",
+    "zipp": "3.23.0"
+  }
+}
