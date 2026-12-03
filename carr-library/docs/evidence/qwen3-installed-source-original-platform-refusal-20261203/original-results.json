@@ -1,0 +1,448 @@
+[
+  {
+    "job_id": 144406066701,
+    "platform": "linux",
+    "run_id": 47149325921,
+    "log": {
+      "bytes": 128121,
+      "sha256": "4aa5eabadafe7c9d6f6c799fe5c271b3d945d0c88a7e20866cea9bef11c26a2e"
+    },
+    "rows": [
+      {
+        "status": "PASS",
+        "suite": "tests/test_installed_setup.py",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.45
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.49
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/ui/test_keyboard_labels.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 1,
+        "exit": 0,
+        "seconds": 0.27
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/ui/test_main_menu_language.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 1,
+        "exit": 0,
+        "seconds": 0.26
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_engine_settings.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.65
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.25
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_local_model_setup.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.32
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_local_qwen3_setup.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.47
+      }
+    ],
+    "verdict": {
+      "schema": 1,
+      "kind": "qwen3-installed-source-qualification",
+      "status": "FAIL",
+      "product_expected": {
+        "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+        "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+        "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+      },
+      "modules_expected": {
+        "common": [
+          "tests/packaging/test_windows_bundle.py",
+          "tests/test_installed_setup.py",
+          "tests/ui/test_engine_settings.py",
+          "tests/ui/test_keyboard_labels.py",
+          "tests/ui/test_main_menu_language.py",
+          "tests/ui/test_res13_main_menu_caption_coverage.py"
+        ],
+        "loopback": [
+          "tests/packaging/test_local_model_setup.py",
+          "tests/packaging/test_local_qwen3_setup.py"
+        ]
+      },
+      "groups": {
+        "common": {
+          "status": "FAIL",
+          "required_modules": [
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_keyboard_labels.py",
+            "tests/ui/test_main_menu_language.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "command": [
+            "/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+            "--jobs",
+            "2",
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_keyboard_labels.py",
+            "tests/ui/test_main_menu_language.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "log": {
+            "path": "common.log",
+            "bytes": 32726,
+            "sha256": "5747bc1b282164c846bdaf8eed816dcf7121bfaa0e5694a37aecd7fd8ba653fb"
+          },
+          "exit_code": 1,
+          "error": "ValueError: All complete modules must pass without failures or skips."
+        },
+        "loopback": {
+          "status": "PASS",
+          "required_modules": [
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "command": [
+            "/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+            "--jobs",
+            "2",
+            "--allow-loopback",
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "log": {
+            "path": "loopback.log",
+            "bytes": 11767,
+            "sha256": "2a3955efc8eb537ee9977f04e85b0fd722c9b7773ea00ab6f643c41a9d70e627"
+          },
+          "exit_code": 0,
+          "results": [
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_model_setup.py",
+              "passed": 35,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 1.32
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_qwen3_setup.py",
+              "passed": 40,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 1.47
+            }
+          ]
+        }
+      },
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "quality_acceptance": "NOT_ACCEPTED",
+      "identity_before": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "152c215bff42c0098851208bdd0606818183105a",
+        "control_tree": "b4190444869d68acfb8660147266884123472081"
+      },
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "identity_after": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "152c215bff42c0098851208bdd0606818183105a",
+        "control_tree": "b4190444869d68acfb8660147266884123472081"
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "All complete modules must pass without failures or skips.",
+        "notes": []
+      }
+    }
+  },
+  {
+    "job_id": 144406067385,
+    "platform": "windows",
+    "run_id": 47149325921,
+    "log": {
+      "bytes": 124289,
+      "sha256": "278dc08bc288f48e8712efb4ef22a0bbe0411092072f159330201db8ad4f9d46"
+    },
+    "rows": [
+      {
+        "status": "PASS",
+        "suite": "tests/test_installed_setup.py",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 6.39
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 6.41
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/ui/test_keyboard_labels.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 1,
+        "exit": 0,
+        "seconds": 0.78
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_engine_settings.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 1.28
+      },
+      {
+        "status": "FAIL",
+        "suite": "tests/ui/test_main_menu_language.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 1,
+        "exit": 0,
+        "seconds": 0.78
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 0.69
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_local_model_setup.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.23
+      },
+      {
+        "status": "PASS",
+        "suite": "tests/packaging/test_local_qwen3_setup.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 3.62
+      }
+    ],
+    "verdict": {
+      "schema": 1,
+      "kind": "qwen3-installed-source-qualification",
+      "status": "FAIL",
+      "product_expected": {
+        "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+        "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+        "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+        "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+        "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+      },
+      "modules_expected": {
+        "common": [
+          "tests/packaging/test_windows_bundle.py",
+          "tests/test_installed_setup.py",
+          "tests/ui/test_engine_settings.py",
+          "tests/ui/test_keyboard_labels.py",
+          "tests/ui/test_main_menu_language.py",
+          "tests/ui/test_res13_main_menu_caption_coverage.py"
+        ],
+        "loopback": [
+          "tests/packaging/test_local_model_setup.py",
+          "tests/packaging/test_local_qwen3_setup.py"
+        ]
+      },
+      "groups": {
+        "common": {
+          "status": "FAIL",
+          "required_modules": [
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_keyboard_labels.py",
+            "tests/ui/test_main_menu_language.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "command": [
+            "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+            "--jobs",
+            "2",
+            "tests/packaging/test_windows_bundle.py",
+            "tests/test_installed_setup.py",
+            "tests/ui/test_engine_settings.py",
+            "tests/ui/test_keyboard_labels.py",
+            "tests/ui/test_main_menu_language.py",
+            "tests/ui/test_res13_main_menu_caption_coverage.py"
+          ],
+          "log": {
+            "path": "common.log",
+            "bytes": 32424,
+            "sha256": "a44d82228d040e3a273c1dd61b308f9f0a418c71c336446975cc4d1d44a3b9ce"
+          },
+          "exit_code": 1,
+          "error": "ValueError: All complete modules must pass without failures or skips."
+        },
+        "loopback": {
+          "status": "PASS",
+          "required_modules": [
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "command": [
+            "D:\\a\\_temp\\res09-qwen3-installed-source-python\\environment\\Scripts\\python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+            "--jobs",
+            "2",
+            "--allow-loopback",
+            "tests/packaging/test_local_model_setup.py",
+            "tests/packaging/test_local_qwen3_setup.py"
+          ],
+          "log": {
+            "path": "loopback.log",
+            "bytes": 11904,
+            "sha256": "64a7545f3ccc868cb823207c14f50b8ade8748d30c797ddbefc2001b5d295429"
+          },
+          "exit_code": 0,
+          "results": [
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_model_setup.py",
+              "passed": 35,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 3.23
+            },
+            {
+              "status": "PASS",
+              "suite": "tests/packaging/test_local_qwen3_setup.py",
+              "passed": 40,
+              "failed": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "seconds": 3.62
+            }
+          ]
+        }
+      },
+      "application_build_install": "NOT_RUN",
+      "model_download": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "quality_acceptance": "NOT_ACCEPTED",
+      "identity_before": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "152c215bff42c0098851208bdd0606818183105a",
+        "control_tree": "b4190444869d68acfb8660147266884123472081"
+      },
+      "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "identity_after": {
+        "product": {
+          "commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f",
+          "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d",
+          "source_tree": "61ec275a0345288eab99e6610eda2311896acddb",
+          "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+          "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"
+        },
+        "control_commit": "152c215bff42c0098851208bdd0606818183105a",
+        "control_tree": "b4190444869d68acfb8660147266884123472081"
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "All complete modules must pass without failures or skips.",
+        "notes": []
+      }
+    }
+  }
+]
