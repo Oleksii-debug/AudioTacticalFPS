@@ -115,6 +115,28 @@ class ActualFileCases(unittest.TestCase):
         with wave.open(str(self.output), "rb") as converted:
             self.assertEqual(converted.readframes(receipt["frames"]), samples.tobytes())
 
+    def test_pcm16_does_not_require_optional_codecs(self):
+        import builtins
+        from unittest.mock import patch
+
+        with wave.open(str(self.source), "wb") as original:
+            original.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            original.writeframes(b"\x00\x10\x00\xe0" * 31)
+        source_bytes = self.source.read_bytes()
+        original_import = builtins.__import__
+
+        def without_optional_codec(name, *args, **kwargs):
+            if name.split(".")[0] in {"numpy", "soundfile"}:
+                raise AssertionError("The existing PCM16 path must not import an optional codec")
+            return original_import(name, *args, **kwargs)
+
+        with patch("builtins.__import__", without_optional_codec):
+            receipt = self.convert(self.source, self.output)
+        self.assertEqual(receipt, {"engine": "ace-step", "frames": 31,
+                                   "sample_rate": 48000, "channels": 2})
+        self.assertEqual(self.source.read_bytes(), source_bytes)
+        self.assertEqual(self.output.read_bytes(), source_bytes)
+
     def test_nonfinite_and_out_of_range_audio_is_not_clipped(self):
         for value in (math.nan, math.inf, -math.inf, 1.0001, -1.0001):
             with self.subTest(value=value):
