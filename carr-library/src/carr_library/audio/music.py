@@ -392,13 +392,21 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not isinstance(python_path, str):
         raise ModelManifestError('Select the manifest-listed Python executable for local MusicGen.')
     executable = _binary(manifest.asset(python_path))
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before cache validation.')
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    # Build the inventory index once: rebuilding it for every cache file is quadratic.
+    listed = dict(manifest.files)
     for file in cache.rglob('*'):
-        if file.is_file() and file.relative_to(manifest.root).as_posix() not in dict(manifest.files):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled during cache validation.')
+        if file.is_file() and file.relative_to(manifest.root).as_posix() not in listed:
             raise ModelManifestError('Every text-encoder cache asset must be listed in the verified manifest.')
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before worker preparation.')
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
