@@ -218,15 +218,25 @@ def test_process_death_mixed_corpus(tmp_path):
         assert app.browse(scope) == ()
         second = run_child(app, scope, batch, 'after', CRASH_AFTER)
         app = LibraryApp(app.root)
-        interrupted = app.import_batch(scope, batch)
+        # The durable journal is still running, while the public read
+        # reconciles a committed worker receipt without rewriting the journal.
+        from carr_library.ingest.batches import ImportBatchStore
+        store = ImportBatchStore(app)
+        interrupted = store._load(batch)
         same, = [r for r in interrupted['rows'] if r['state'] == 'running']
         assert same['row_id'] == running['row_id'] and same['request_id'] == running['request_id']
+        reconciled = app.import_batch(scope, batch)
+        recovered, = [r for r in reconciled['rows'] if r['state'] == 'complete']
+        assert recovered['row_id'] == same['row_id']
+        assert recovered['request_id'] == same['request_id']
+        assert store._load(batch) == interrupted
         receipt = load_request(app.root, same['request_id'])
         assert receipt['state'] == 'complete'
         revision = receipt['result']['id']
         assert second['boundary'] == 'CRASH_AFTER ' + same['request_id'] + ' ' + revision
         assert publication_ids(app, scope) == {revision}
         assert interrupted['counts']['complete'] == 0
+        assert recovered['result']['id'] == revision
         stopped = False
 
         def progress(record):
