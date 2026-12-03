@@ -1,0 +1,1149 @@
+﻿2026-12-03T16:39:42.4184492Z Current runner version: '2.338.2'
+2026-12-03T16:39:42.4205729Z ##[group]Runner Image Provisioner
+2026-12-03T16:39:42.4206531Z Hosted Compute Agent
+2026-12-03T16:39:42.4207076Z Version: 20261111.635
+2026-12-03T16:39:42.4207645Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T16:39:42.4208245Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T16:39:42.4208849Z Worker ID: {b3a70483-810d-4995-ae5a-d092d0c5bb52}
+2026-12-03T16:39:42.4209435Z Region: westus2
+2026-12-03T16:39:42.4209916Z Cloud: Azure
+2026-12-03T16:39:42.4210432Z ##[endgroup]
+2026-12-03T16:39:42.4211536Z ##[group]Operating System
+2026-12-03T16:39:42.4212097Z Ubuntu
+2026-12-03T16:39:42.4212632Z 24.04.5
+2026-12-03T16:39:42.4213049Z LTS
+2026-12-03T16:39:42.4213715Z ##[endgroup]
+2026-12-03T16:39:42.4214178Z ##[group]Runner Image
+2026-12-03T16:39:42.4214692Z Image: ubuntu-24.04
+2026-12-03T16:39:42.4215183Z Version: 20261129.29.1
+2026-12-03T16:39:42.4216293Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T16:39:42.4217518Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T16:39:42.4218326Z ##[endgroup]
+2026-12-03T16:39:42.4219313Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T16:39:42.4220904Z Contents: read
+2026-12-03T16:39:42.4221417Z Metadata: read
+2026-12-03T16:39:42.4221893Z ##[endgroup]
+2026-12-03T16:39:42.4223793Z Secret source: Actions
+2026-12-03T16:39:42.4224629Z Cache mode: write
+2026-12-03T16:39:42.4225281Z Prepare workflow directory
+2026-12-03T16:39:42.4561795Z Prepare all required actions
+2026-12-03T16:39:42.4641384Z Getting action download info
+2026-12-03T16:39:42.9162259Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T16:39:43.0499337Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T16:39:43.2047591Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T16:39:43.3953740Z Complete job name: source (linux, ubuntu-24.04, 3.11.18)
+2026-12-03T16:39:43.4581312Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T16:39:43.4582024Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T16:39:43.4616520Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T16:39:43.4617354Z env:
+2026-12-03T16:39:43.4617806Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:43.4618365Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:43.4618794Z   PYTHONUTF8: 1
+2026-12-03T16:39:43.4619194Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:43.4619659Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:43.4620065Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:43.4620501Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:43.4620892Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:43.4621283Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:43.4621711Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:43.4622165Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:43.4622537Z ##[endgroup]
+2026-12-03T16:39:44.7900942Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T16:39:44.7902243Z with:
+2026-12-03T16:39:44.7902996Z   ref: 0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:39:44.7904136Z   path: control
+2026-12-03T16:39:44.7904893Z   persist-credentials: false
+2026-12-03T16:39:44.7905843Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:44.7913663Z   token: ***
+2026-12-03T16:39:44.7914378Z   ssh-strict: true
+2026-12-03T16:39:44.7915095Z   ssh-user: git
+2026-12-03T16:39:44.7915800Z   clean: true
+2026-12-03T16:39:44.7916577Z   sparse-checkout-cone-mode: true
+2026-12-03T16:39:44.7917460Z   fetch-depth: 1
+2026-12-03T16:39:44.7918178Z   fetch-tags: false
+2026-12-03T16:39:44.7918926Z   show-progress: true
+2026-12-03T16:39:44.7919684Z   lfs: false
+2026-12-03T16:39:44.7920372Z   submodules: false
+2026-12-03T16:39:44.7921120Z   set-safe-directory: true
+2026-12-03T16:39:44.7922184Z   allow-unsafe-pr-checkout: false
+2026-12-03T16:39:44.7923047Z env:
+2026-12-03T16:39:44.7923965Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:44.7925106Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:44.7925943Z   PYTHONUTF8: 1
+2026-12-03T16:39:44.7926688Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:44.7927575Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:44.7928327Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:44.7929116Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:44.7929840Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:44.7930581Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:44.7931390Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:44.7932216Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:44.7932919Z ##[endgroup]
+2026-12-03T16:39:45.1499765Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:45.1502915Z ##[group]Getting Git version info
+2026-12-03T16:39:45.1519869Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control'
+2026-12-03T16:39:45.1522775Z [command]/usr/bin/git version
+2026-12-03T16:39:45.1524130Z git version 2.56.1
+2026-12-03T16:39:45.1528544Z ##[endgroup]
+2026-12-03T16:39:45.1534697Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/53b7e762-9844-4869-a21b-9fed787022ae/.gitconfig'
+2026-12-03T16:39:45.1538197Z Temporarily overriding HOME='/home/runner/work/_temp/53b7e762-9844-4869-a21b-9fed787022ae' before making global git config changes
+2026-12-03T16:39:45.1541526Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:39:45.1544143Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T16:39:45.1547624Z ##[group]Determining repository object format
+2026-12-03T16:39:45.1549110Z ##[endgroup]
+2026-12-03T16:39:45.1550343Z ##[group]Initializing the repository
+2026-12-03T16:39:45.1551761Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T16:39:45.2048162Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T16:39:45.2051211Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T16:39:45.2054501Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T16:39:45.2056580Z hint: call:
+2026-12-03T16:39:45.2057537Z hint:
+2026-12-03T16:39:45.2058723Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T16:39:45.2060212Z hint:
+2026-12-03T16:39:45.2061617Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T16:39:45.2064046Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T16:39:45.2065920Z hint:
+2026-12-03T16:39:45.2066918Z hint: 	git branch -m <name>
+2026-12-03T16:39:45.2068052Z hint:
+2026-12-03T16:39:45.2069593Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T16:39:45.2072581Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T16:39:45.2078126Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:45.2126683Z ##[endgroup]
+2026-12-03T16:39:45.2128660Z ##[group]Disabling automatic garbage collection
+2026-12-03T16:39:45.2130897Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T16:39:45.2173593Z ##[endgroup]
+2026-12-03T16:39:45.2175453Z ##[group]Setting up auth
+2026-12-03T16:39:45.2176548Z Removing SSH command configuration
+2026-12-03T16:39:45.2179456Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:39:45.2225026Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:39:45.2655223Z Removing HTTP extra header
+2026-12-03T16:39:45.2660399Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:39:45.2701400Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:39:45.2902292Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:39:45.2906734Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:39:45.2945530Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:39:45.3150919Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T16:39:45.3195253Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path /home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:45.3235112Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:45.3273556Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:45.3310632Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:45.3346350Z ##[endgroup]
+2026-12-03T16:39:45.3347570Z ##[group]Fetching the repository
+2026-12-03T16:39:45.3351100Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:39:48.1130140Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:48.1130963Z  * branch            0d276df1b8b37702483b6695471255473f26cc0f -> FETCH_HEAD
+2026-12-03T16:39:48.1138825Z [command]/usr/bin/git rev-parse --verify --quiet 0d276df1b8b37702483b6695471255473f26cc0f^{object}
+2026-12-03T16:39:48.1175290Z 0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:39:48.1179546Z ##[endgroup]
+2026-12-03T16:39:48.1180069Z ##[group]Determining the checkout info
+2026-12-03T16:39:48.1180686Z ##[endgroup]
+2026-12-03T16:39:48.1184904Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T16:39:48.1324638Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T16:39:48.1364082Z ##[group]Checking out the ref
+2026-12-03T16:39:48.1368194Z [command]/usr/bin/git checkout --progress --force 0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:39:48.4051116Z Note: switching to '0d276df1b8b37702483b6695471255473f26cc0f'.
+2026-12-03T16:39:48.4051451Z 
+2026-12-03T16:39:48.4051707Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T16:39:48.4052443Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T16:39:48.4052853Z state without impacting any branches by switching back to a branch.
+2026-12-03T16:39:48.4053075Z 
+2026-12-03T16:39:48.4053222Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T16:39:48.4053877Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T16:39:48.4054090Z 
+2026-12-03T16:39:48.4054188Z   git switch -c <new-branch-name>
+2026-12-03T16:39:48.4054736Z 
+2026-12-03T16:39:48.4054839Z Or undo this operation with:
+2026-12-03T16:39:48.4054969Z 
+2026-12-03T16:39:48.4055050Z   git switch -
+2026-12-03T16:39:48.4055149Z 
+2026-12-03T16:39:48.4055326Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T16:39:48.4055566Z 
+2026-12-03T16:39:48.4055835Z HEAD is now at 0d276df ci: require complete Qwen3 installed UI platform obligations with native Windows dependencies
+2026-12-03T16:39:48.4084419Z ##[endgroup]
+2026-12-03T16:39:48.4128878Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T16:39:48.4164076Z 0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:39:48.4173556Z ##[group]Removing auth
+2026-12-03T16:39:48.4174010Z Removing SSH command configuration
+2026-12-03T16:39:48.4177659Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:39:48.4218290Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:39:48.4438072Z Removing HTTP extra header
+2026-12-03T16:39:48.4450679Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:39:48.4485577Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:39:48.4714079Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:39:48.4717592Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:39:48.4751925Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T16:39:48.4752712Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T16:39:48.4753452Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T16:39:48.4753925Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T16:39:48.4765483Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T16:39:48.4797217Z /home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:48.4812542Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d0d79aa5\-a7c8\-43cf\-b59e\-96d3c4fea37d\.config
+2026-12-03T16:39:48.4855200Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T16:39:48.4895638Z /home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:48.4903510Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d0d79aa5\-a7c8\-43cf\-b59e\-96d3c4fea37d\.config
+2026-12-03T16:39:48.4954229Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T16:39:48.4977250Z /github/runner_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:48.4983545Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-d0d79aa5\-a7c8\-43cf\-b59e\-96d3c4fea37d\.config
+2026-12-03T16:39:48.5023663Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T16:39:48.5052899Z /github/runner_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config
+2026-12-03T16:39:48.5059053Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d0d79aa5\-a7c8\-43cf\-b59e\-96d3c4fea37d\.config
+2026-12-03T16:39:48.5099992Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:39:48.5312651Z Removing credentials config '/home/runner/work/_temp/git-credentials-d0d79aa5-a7c8-43cf-b59e-96d3c4fea37d.config'
+2026-12-03T16:39:48.5321171Z ##[endgroup]
+2026-12-03T16:39:48.5488212Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T16:39:48.5488513Z with:
+2026-12-03T16:39:48.5488700Z   ref: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:48.5488927Z   path: product
+2026-12-03T16:39:48.5489106Z   persist-credentials: false
+2026-12-03T16:39:48.5489323Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:48.5491268Z   token: ***
+2026-12-03T16:39:48.5491437Z   ssh-strict: true
+2026-12-03T16:39:48.5491606Z   ssh-user: git
+2026-12-03T16:39:48.5491764Z   clean: true
+2026-12-03T16:39:48.5491936Z   sparse-checkout-cone-mode: true
+2026-12-03T16:39:48.5492144Z   fetch-depth: 1
+2026-12-03T16:39:48.5492308Z   fetch-tags: false
+2026-12-03T16:39:48.5492482Z   show-progress: true
+2026-12-03T16:39:48.5492650Z   lfs: false
+2026-12-03T16:39:48.5492822Z   submodules: false
+2026-12-03T16:39:48.5492998Z   set-safe-directory: true
+2026-12-03T16:39:48.5493210Z   allow-unsafe-pr-checkout: false
+2026-12-03T16:39:48.5493640Z env:
+2026-12-03T16:39:48.5493891Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:48.5494151Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:48.5494348Z   PYTHONUTF8: 1
+2026-12-03T16:39:48.5494527Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:48.5494737Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:48.5494916Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:48.5495099Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:48.5495262Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:48.5495441Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:48.5495625Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:48.5495819Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:48.5495980Z ##[endgroup]
+2026-12-03T16:39:48.6189074Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:48.6189889Z ##[group]Getting Git version info
+2026-12-03T16:39:48.6197739Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T16:39:48.6233589Z [command]/usr/bin/git version
+2026-12-03T16:39:48.6273641Z git version 2.56.1
+2026-12-03T16:39:48.6291359Z ##[endgroup]
+2026-12-03T16:39:48.6296569Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/d774bb8f-eec9-46da-b38f-fd120a556bb3/.gitconfig'
+2026-12-03T16:39:48.6304766Z Temporarily overriding HOME='/home/runner/work/_temp/d774bb8f-eec9-46da-b38f-fd120a556bb3' before making global git config changes
+2026-12-03T16:39:48.6305656Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:39:48.6310188Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T16:39:48.6379773Z ##[group]Determining repository object format
+2026-12-03T16:39:48.6381646Z ##[endgroup]
+2026-12-03T16:39:48.6382107Z ##[group]Initializing the repository
+2026-12-03T16:39:48.6386176Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T16:39:48.6428568Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T16:39:48.6429435Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T16:39:48.6430322Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T16:39:48.6431063Z hint: call:
+2026-12-03T16:39:48.6431412Z hint:
+2026-12-03T16:39:48.6431839Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T16:39:48.6432306Z hint:
+2026-12-03T16:39:48.6432790Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T16:39:48.6433832Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T16:39:48.6434423Z hint:
+2026-12-03T16:39:48.6434784Z hint: 	git branch -m <name>
+2026-12-03T16:39:48.6435072Z hint:
+2026-12-03T16:39:48.6435464Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T16:39:48.6436081Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T16:39:48.6439758Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:48.6490131Z ##[endgroup]
+2026-12-03T16:39:48.6490581Z ##[group]Disabling automatic garbage collection
+2026-12-03T16:39:48.6495012Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T16:39:48.6532248Z ##[endgroup]
+2026-12-03T16:39:48.6532720Z ##[group]Setting up auth
+2026-12-03T16:39:48.6534122Z Removing SSH command configuration
+2026-12-03T16:39:48.6538903Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:39:48.6574699Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:39:48.6800929Z Removing HTTP extra header
+2026-12-03T16:39:48.6802394Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:39:48.6844102Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:39:48.7086029Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:39:48.7092227Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:39:48.7132037Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:39:48.7345688Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T16:39:48.7392589Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:48.7431907Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:48.7473465Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:48.7511928Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:48.7550053Z ##[endgroup]
+2026-12-03T16:39:48.7550518Z ##[group]Fetching the repository
+2026-12-03T16:39:48.7556239Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.0158084Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T16:39:51.0158522Z  * branch            6cf0458934c856c0bd3d58b5414b0bf4c8645c8f -> FETCH_HEAD
+2026-12-03T16:39:51.0166672Z [command]/usr/bin/git rev-parse --verify --quiet 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f^{object}
+2026-12-03T16:39:51.0200121Z 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.0204483Z ##[endgroup]
+2026-12-03T16:39:51.0204842Z ##[group]Determining the checkout info
+2026-12-03T16:39:51.0205208Z ##[endgroup]
+2026-12-03T16:39:51.0209121Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T16:39:51.0256864Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T16:39:51.0293983Z ##[group]Checking out the ref
+2026-12-03T16:39:51.0297885Z [command]/usr/bin/git checkout --progress --force 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.2968311Z Note: switching to '6cf0458934c856c0bd3d58b5414b0bf4c8645c8f'.
+2026-12-03T16:39:51.2968702Z 
+2026-12-03T16:39:51.2968944Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T16:39:51.2969827Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T16:39:51.2970600Z state without impacting any branches by switching back to a branch.
+2026-12-03T16:39:51.2970940Z 
+2026-12-03T16:39:51.2971170Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T16:39:51.2971705Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T16:39:51.2972011Z 
+2026-12-03T16:39:51.2972130Z   git switch -c <new-branch-name>
+2026-12-03T16:39:51.2972338Z 
+2026-12-03T16:39:51.2972454Z Or undo this operation with:
+2026-12-03T16:39:51.2972632Z 
+2026-12-03T16:39:51.2972731Z   git switch -
+2026-12-03T16:39:51.2972877Z 
+2026-12-03T16:39:51.2973140Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T16:39:51.2973680Z 
+2026-12-03T16:39:51.2974021Z HEAD is now at 6cf0458 Wire pinned Qwen3 setup into verified Windows bundle and bilingual tools
+2026-12-03T16:39:51.2988124Z ##[endgroup]
+2026-12-03T16:39:51.3036158Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T16:39:51.3068683Z 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.3076377Z ##[group]Removing auth
+2026-12-03T16:39:51.3076677Z Removing SSH command configuration
+2026-12-03T16:39:51.3079690Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:39:51.3118782Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:39:51.3333057Z Removing HTTP extra header
+2026-12-03T16:39:51.3337257Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:39:51.3377590Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:39:51.3592709Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:39:51.3596778Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:39:51.3628860Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T16:39:51.3629634Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T16:39:51.3630440Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T16:39:51.3631036Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T16:39:51.3638939Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T16:39:51.3673421Z /home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:51.3689791Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4179c7af\-2619\-452c\-acc9\-184339d9e26c\.config
+2026-12-03T16:39:51.3732028Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T16:39:51.3765101Z /home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:51.3772337Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4179c7af\-2619\-452c\-acc9\-184339d9e26c\.config
+2026-12-03T16:39:51.3811029Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T16:39:51.3841714Z /github/runner_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:51.3849052Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-4179c7af\-2619\-452c\-acc9\-184339d9e26c\.config
+2026-12-03T16:39:51.3889426Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T16:39:51.3919778Z /github/runner_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config
+2026-12-03T16:39:51.3926538Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4179c7af\-2619\-452c\-acc9\-184339d9e26c\.config
+2026-12-03T16:39:51.3967902Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:39:51.4184430Z Removing credentials config '/home/runner/work/_temp/git-credentials-4179c7af-2619-452c-acc9-184339d9e26c.config'
+2026-12-03T16:39:51.4193033Z ##[endgroup]
+2026-12-03T16:39:51.4342071Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T16:39:51.4342387Z with:
+2026-12-03T16:39:51.4342573Z   python-version: 3.11.18
+2026-12-03T16:39:51.4342761Z   architecture: x64
+2026-12-03T16:39:51.4342933Z   check-latest: false
+2026-12-03T16:39:51.4345132Z   token: ***
+2026-12-03T16:39:51.4345390Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T16:39:51.4345701Z   update-environment: true
+2026-12-03T16:39:51.4345902Z   allow-prereleases: false
+2026-12-03T16:39:51.4346083Z   freethreaded: false
+2026-12-03T16:39:51.4346258Z env:
+2026-12-03T16:39:51.4346451Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.4346710Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:51.4346904Z   PYTHONUTF8: 1
+2026-12-03T16:39:51.4347083Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:51.4347292Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:51.4347468Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:51.4347676Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:51.4347844Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:51.4348017Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:51.4348208Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:51.4348395Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:51.4348556Z ##[endgroup]
+2026-12-03T16:39:51.5357711Z ##[group]Installed versions
+2026-12-03T16:39:51.5380820Z Successfully set up CPython (3.11.18)
+2026-12-03T16:39:51.5381357Z ##[endgroup]
+2026-12-03T16:39:51.5517101Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T16:39:51.5517625Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T16:39:51.5518315Z [36;1mif ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }[0m
+2026-12-03T16:39:51.5519265Z [36;1mif ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }[0m
+2026-12-03T16:39:51.5520316Z [36;1mif ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'ea05cd5d766f4890828bd5425b9eecd074634f8d') { throw 'Product tree mismatch.' }[0m
+2026-12-03T16:39:51.5521136Z [36;1mforeach ($source in @('product', 'control')) {[0m
+2026-12-03T16:39:51.5522403Z [36;1m  $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml[0m
+2026-12-03T16:39:51.5524087Z [36;1m  if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }[0m
+2026-12-03T16:39:51.5524701Z [36;1m}[0m
+2026-12-03T16:39:51.5525139Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'res09-qwen3-installed-source-evidence'[0m
+2026-12-03T16:39:51.5525839Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'res09-qwen3-installed-source-python'[0m
+2026-12-03T16:39:51.5526779Z [36;1mif ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Source qualification directories already exist.' }[0m
+2026-12-03T16:39:51.5527651Z [36;1mNew-Item -ItemType Directory -Path $stage | Out-Null[0m
+2026-12-03T16:39:51.5528175Z [36;1mNew-Item -ItemType Directory -Path $evidence | Out-Null[0m
+2026-12-03T16:39:51.5529144Z [36;1m"QWEN3_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T16:39:51.5529736Z [36;1mif ($IsWindows) {[0m
+2026-12-03T16:39:51.5530028Z [36;1m  $extract = @'[0m
+2026-12-03T16:39:51.5530463Z [36;1mimport hashlib, json, pathlib, shutil, sys, tarfile, urllib.request[0m
+2026-12-03T16:39:51.5531024Z [36;1mstage, product = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T16:39:51.5531615Z [36;1mraw = (product / 'carr-library/packaging/windows-python.json').read_bytes()[0m
+2026-12-03T16:39:51.5532487Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':[0m
+2026-12-03T16:39:51.5533428Z [36;1m    raise SystemExit('Controller lock source bytes changed.')[0m
+2026-12-03T16:39:51.5533889Z [36;1mlock = json.loads(raw)[0m
+2026-12-03T16:39:51.5534201Z [36;1mrow = lock['download'][0m
+2026-12-03T16:39:51.5534770Z [36;1mif (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):[0m
+2026-12-03T16:39:51.5535472Z [36;1m    raise SystemExit('Wrong pinned controller identity.')[0m
+2026-12-03T16:39:51.5536150Z [36;1mif row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-03T16:39:51.5536820Z [36;1m    raise SystemExit('The reviewed controller pin changed.')[0m
+2026-12-03T16:39:51.5537325Z [36;1mif shutil.disk_usage(stage).free < 2 * 1024**3:[0m
+2026-12-03T16:39:51.5537892Z [36;1m    raise SystemExit('Source qualification requires at least 2 GiB free disk.')[0m
+2026-12-03T16:39:51.5538446Z [36;1marchive = stage / 'python.tar.gz'[0m
+2026-12-03T16:39:51.5538819Z [36;1mtotal, hashed = 0, hashlib.sha256()[0m
+2026-12-03T16:39:51.5539416Z [36;1mwith urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:[0m
+2026-12-03T16:39:51.5540047Z [36;1m    while chunk := source.read(1024**2):[0m
+2026-12-03T16:39:51.5540419Z [36;1m        total += len(chunk)[0m
+2026-12-03T16:39:51.5540745Z [36;1m        if total > 128 * 1024**2:[0m
+2026-12-03T16:39:51.5541273Z [36;1m            raise SystemExit('The pinned controller archive exceeded its byte bound.')[0m
+2026-12-03T16:39:51.5542004Z [36;1m        output.write(chunk)[0m
+2026-12-03T16:39:51.5542331Z [36;1m        hashed.update(chunk)[0m
+2026-12-03T16:39:51.5542691Z [36;1mif hashed.hexdigest() != row['sha256']:[0m
+2026-12-03T16:39:51.5543200Z [36;1m    raise SystemExit('Pinned controller archive checksum mismatch.')[0m
+2026-12-03T16:39:51.5543958Z [36;1mwith tarfile.open(archive, 'r:gz') as source:[0m
+2026-12-03T16:39:51.5544381Z [36;1m    members = source.getmembers()[0m
+2026-12-03T16:39:51.5544887Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:[0m
+2026-12-03T16:39:51.5545540Z [36;1m        raise SystemExit('Pinned controller inventory exceeds its bound.')[0m
+2026-12-03T16:39:51.5546038Z [36;1m    for item in members:[0m
+2026-12-03T16:39:51.5546428Z [36;1m        path = pathlib.PurePosixPath(item.name)[0m
+2026-12-03T16:39:51.5546955Z [36;1m        if (not path.parts or path.parts[0] != 'python' or path.is_absolute()[0m
+2026-12-03T16:39:51.5547552Z [36;1m            or '..' in path.parts or '\\' in item.name or ':' in item.name[0m
+2026-12-03T16:39:51.5548057Z [36;1m            or not (item.isfile() or item.isdir())):[0m
+2026-12-03T16:39:51.5548622Z [36;1m            raise SystemExit('Pinned controller archive contains an unsafe member.')[0m
+2026-12-03T16:39:51.5549245Z [36;1m    source.extractall(stage / 'expanded', filter='data')[0m
+2026-12-03T16:39:51.5549978Z [36;1mprint(json.dumps(dict(lock=lock, archive_bytes=total, archive_sha256=hashed.hexdigest()), sort_keys=True))[0m
+2026-12-03T16:39:51.5550611Z [36;1m'@[0m
+2026-12-03T16:39:51.5551284Z [36;1m  $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'product') | Tee-Object (Join-Path $evidence 'windows-runtime-acquisition.json')[0m
+2026-12-03T16:39:51.5552267Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:51.5552777Z [36;1m  $basePython = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T16:39:51.5553217Z [36;1m} else {[0m
+2026-12-03T16:39:51.5553744Z [36;1m  $basePython = (Get-Command python).Source[0m
+2026-12-03T16:39:51.5554115Z [36;1m}[0m
+2026-12-03T16:39:51.5555462Z [36;1m& $basePython -I -B -X utf8 -c "import json, struct, sys; assert sys.implementation.name == 'cpython'; assert sys.version_info[:3] == (3,11,18); assert struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version, executable=sys.executable)))" | Tee-Object (Join-Path $evidence 'base-runtime.json')[0m
+2026-12-03T16:39:51.5556956Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:51.5557490Z [36;1m& $basePython -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T16:39:51.5558021Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:51.5558604Z [36;1m$relativePython = if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' }[0m
+2026-12-03T16:39:51.5559308Z [36;1m$controller = Join-Path (Join-Path $stage 'environment') $relativePython[0m
+2026-12-03T16:39:51.5560062Z [36;1m"QWEN3_SOURCE_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T16:39:51.5667790Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T16:39:51.5668050Z env:
+2026-12-03T16:39:51.5668283Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:51.5668550Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:51.5668748Z   PYTHONUTF8: 1
+2026-12-03T16:39:51.5668920Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:51.5669126Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:51.5669304Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:51.5669485Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:51.5669652Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:51.5669819Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:51.5670006Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:51.5670208Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:51.5670423Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:51.5670774Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T16:39:51.5671391Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:51.5671693Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:51.5671983Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:51.5672277Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T16:39:51.5672528Z ##[endgroup]
+2026-12-03T16:39:53.2161481Z {"python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "executable": "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python"}
+2026-12-03T16:39:58.4160130Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T16:39:58.4160465Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T16:39:58.4161178Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt[0m
+2026-12-03T16:39:58.4161878Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4162692Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-sync-test-cp311.lock -r product/carr-library/packaging/trusted-client.lock[0m
+2026-12-03T16:39:58.4163684Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4163935Z [36;1mif ($IsWindows) {[0m
+2026-12-03T16:39:58.4164284Z [36;1m  $nativeLock = Join-Path $env:RUNNER_TEMP 'res09-qwen3-installed-native.lock'[0m
+2026-12-03T16:39:58.4164610Z [36;1m  $select = @'[0m
+2026-12-03T16:39:58.4164815Z [36;1mimport hashlib, pathlib, re, sys[0m
+2026-12-03T16:39:58.4165084Z [36;1msource, output = map(pathlib.Path, sys.argv[1:])[0m
+2026-12-03T16:39:58.4165503Z [36;1mraw = source.read_bytes()[0m
+2026-12-03T16:39:58.4165918Z [36;1mif hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '1179b719c5e61dd8098ffe353d3160ddc5599b8e':[0m
+2026-12-03T16:39:58.4166408Z [36;1m    raise SystemExit('The reviewed native dependency lock changed.')[0m
+2026-12-03T16:39:58.4166817Z [36;1mselected = {'wxpython': '4.2.4', 'numpy': '2.3.5', 'pillow': '13.0.0', 'comtypes': '1.5.0'}[0m
+2026-12-03T16:39:58.4167145Z [36;1mblocks, active = {}, None[0m
+2026-12-03T16:39:58.4167417Z [36;1mfor line in raw.decode('utf-8').splitlines(keepends=True):[0m
+2026-12-03T16:39:58.4167739Z [36;1m    match = re.match(r'([A-Za-z0-9_.-]+)==([^\s\\]+)', line)[0m
+2026-12-03T16:39:58.4167999Z [36;1m    if match:[0m
+2026-12-03T16:39:58.4168226Z [36;1m        active = match[1] if match[1] in selected else None[0m
+2026-12-03T16:39:58.4168488Z [36;1m        if active is not None:[0m
+2026-12-03T16:39:58.4168757Z [36;1m            if active in blocks or match[2] != selected[active]:[0m
+2026-12-03T16:39:58.4169121Z [36;1m                raise SystemExit('The exact native dependency selection changed.')[0m
+2026-12-03T16:39:58.4169445Z [36;1m            blocks[active] = [line][0m
+2026-12-03T16:39:58.4169758Z [36;1m    elif active is not None and line.lstrip().startswith('--hash=sha256:'):[0m
+2026-12-03T16:39:58.4170072Z [36;1m        blocks[active].append(line)[0m
+2026-12-03T16:39:58.4170285Z [36;1m    else:[0m
+2026-12-03T16:39:58.4170460Z [36;1m        active = None[0m
+2026-12-03T16:39:58.4170765Z [36;1mif set(blocks) != set(selected) or any(len(value) < 2 for value in blocks.values()):[0m
+2026-12-03T16:39:58.4171192Z [36;1m    raise SystemExit('A native dependency or its reviewed hashes are absent.')[0m
+2026-12-03T16:39:58.4171580Z [36;1mwith output.open('x', encoding='utf-8', newline='\n') as stream:[0m
+2026-12-03T16:39:58.4171936Z [36;1m    stream.write(''.join(''.join(blocks[name]) for name in selected))[0m
+2026-12-03T16:39:58.4172388Z [36;1mprint('Exact existing wxPython/NumPy/Pillow/comtypes lock rows selected; no model dependency.')[0m
+2026-12-03T16:39:58.4172750Z [36;1m'@[0m
+2026-12-03T16:39:58.4173132Z [36;1m  $select | & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 - product/carr-library/packaging/windows-semantic-cp311.lock $nativeLock[0m
+2026-12-03T16:39:58.4173771Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4174350Z [36;1m  & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r $nativeLock[0m
+2026-12-03T16:39:58.4174936Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4175848Z [36;1m  & $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, wx, numpy, comtypes; assert m.version('wxPython') == '4.2.4'; assert m.version('numpy') == '2.3.5'; assert m.version('Pillow') == '13.0.0'; assert m.version('comtypes') == '1.5.0'; print(wx.version())"[0m
+2026-12-03T16:39:58.4176619Z [36;1m  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4176861Z [36;1m}[0m
+2026-12-03T16:39:58.4177072Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip check[0m
+2026-12-03T16:39:58.4177365Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4178240Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"[0m
+2026-12-03T16:39:58.4179096Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4179647Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:QWEN3_SOURCE_EVIDENCE 'dependencies.json') -Encoding utf8[0m
+2026-12-03T16:39:58.4180194Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:39:58.4211650Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T16:39:58.4211876Z env:
+2026-12-03T16:39:58.4212074Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:39:58.4212333Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:39:58.4212530Z   PYTHONUTF8: 1
+2026-12-03T16:39:58.4212713Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:39:58.4212918Z   OMP_NUM_THREADS: 1
+2026-12-03T16:39:58.4213097Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:39:58.4213446Z   MKL_NUM_THREADS: 1
+2026-12-03T16:39:58.4213612Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:39:58.4213782Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:39:58.4213963Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:39:58.4214152Z   DO_NOT_TRACK: 1
+2026-12-03T16:39:58.4214372Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:58.4214708Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T16:39:58.4215035Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:58.4215336Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:58.4215631Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:39:58.4215926Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T16:39:58.4216312Z   QWEN3_SOURCE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-installed-source-evidence
+2026-12-03T16:39:58.4216813Z   QWEN3_SOURCE_PYTHON: /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:39:58.4217180Z ##[endgroup]
+2026-12-03T16:39:58.9137149Z Collecting pypdf==7.1.1 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 5))
+2026-12-03T16:39:58.9549016Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T16:39:59.0491828Z Collecting pypdfium2==5.13.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 6))
+2026-12-03T16:39:59.0565648Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T16:39:59.0792237Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.5/66.5 kB 2.8 MB/s eta 0:00:00
+2026-12-03T16:39:59.1035646Z Collecting python-docx==1.2.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 7))
+2026-12-03T16:39:59.1106600Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T16:39:59.1441592Z Collecting platformdirs==4.10.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 8))
+2026-12-03T16:39:59.1513769Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T16:39:59.1815535Z Collecting filelock==3.29.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 9))
+2026-12-03T16:39:59.1901555Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T16:39:59.3460918Z Collecting Pillow==13.0.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 10))
+2026-12-03T16:39:59.3580466Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T16:39:59.3756398Z Collecting defusedxml==0.7.1 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 11))
+2026-12-03T16:39:59.3828612Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T16:39:59.4092619Z Collecting bibtexparser==2.1.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 12))
+2026-12-03T16:39:59.4176713Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T16:39:59.4388443Z Collecting pylatexenc==2.11 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 13))
+2026-12-03T16:39:59.4458755Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T16:39:59.4748091Z Collecting quickjs-ng==0.18.0.2 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 14))
+2026-12-03T16:39:59.4879233Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T16:39:59.7231478Z Collecting lxml==6.1.3 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 15))
+2026-12-03T16:39:59.7300262Z   Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-03T16:39:59.7519720Z Collecting typing-extensions==4.16.0 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 16))
+2026-12-03T16:39:59.7588271Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T16:39:59.8696525Z Collecting reportlab==4.4.9 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 17))
+2026-12-03T16:39:59.8768438Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T16:40:00.0320117Z Collecting charset-normalizer==3.5.3 (from -r control/carr-library/packaging/qwen3-public80-source-test-requirements.txt (line 18))
+2026-12-03T16:40:00.0392370Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T16:40:00.0427327Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.3/43.3 kB 18.5 MB/s eta 0:00:00
+2026-12-03T16:40:00.0670586Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T16:40:00.0806887Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 421.0/421.0 kB 34.1 MB/s eta 0:00:00
+2026-12-03T16:40:00.0876958Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T16:40:00.1215375Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 115.6 MB/s eta 0:00:00
+2026-12-03T16:40:00.1288889Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T16:40:00.1330606Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.0/253.0 kB 97.2 MB/s eta 0:00:00
+2026-12-03T16:40:00.1398293Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T16:40:00.1480383Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T16:40:00.1563135Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T16:40:00.2341738Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 93.7 MB/s eta 0:00:00
+2026-12-03T16:40:00.2410673Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T16:40:00.2532517Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T16:40:00.2564147Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.1/50.1 kB 24.0 MB/s eta 0:00:00
+2026-12-03T16:40:00.2637187Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T16:40:00.2671857Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.5/137.5 kB 64.4 MB/s eta 0:00:00
+2026-12-03T16:40:00.2783591Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T16:40:00.3031240Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 110.2 MB/s eta 0:00:00
+2026-12-03T16:40:00.3103734Z Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+2026-12-03T16:40:00.3578305Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 113.4 MB/s eta 0:00:00
+2026-12-03T16:40:00.3656899Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T16:40:00.3688627Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 19.5 MB/s eta 0:00:00
+2026-12-03T16:40:00.3759170Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T16:40:00.4148662Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 53.5 MB/s eta 0:00:00
+2026-12-03T16:40:00.4216825Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T16:40:00.4261784Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 263.4/263.4 kB 79.1 MB/s eta 0:00:00
+2026-12-03T16:40:00.4570035Z Installing collected packages: pylatexenc, typing-extensions, reportlab, quickjs-ng, python-docx, pypdfium2, pypdf, platformdirs, Pillow, lxml, filelock, defusedxml, charset-normalizer, bibtexparser
+2026-12-03T16:40:01.8872250Z Successfully installed Pillow-13.0.0 bibtexparser-2.1.0 charset-normalizer-3.5.3 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 platformdirs-4.10.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 reportlab-4.4.9 typing-extensions-4.16.0
+2026-12-03T16:40:01.9828659Z 
+2026-12-03T16:40:01.9829216Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T16:40:01.9829750Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T16:40:02.5161094Z Collecting pytest==9.0.2 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T16:40:02.5579958Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T16:40:02.5952205Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 374.8/374.8 kB 10.4 MB/s eta 0:00:00
+2026-12-03T16:40:02.6139091Z Collecting pluggy==1.7.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T16:40:02.6255488Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T16:40:02.6415161Z Collecting iniconfig==2.3.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T16:40:02.6488054Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T16:40:02.6718377Z Collecting Pygments==2.21.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T16:40:02.6793898Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T16:40:02.7470101Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 18.9 MB/s eta 0:00:00
+2026-12-03T16:40:02.7664354Z Collecting colorama==0.4.6 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T16:40:02.7839735Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T16:40:02.8829013Z Collecting setuptools==84.2.1 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T16:40:02.8905785Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T16:40:02.9226389Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 28.6 MB/s eta 0:00:00
+2026-12-03T16:40:02.9471949Z Collecting wheel==0.48.0 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T16:40:02.9546055Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T16:40:02.9867837Z Collecting packaging==26.4 (from -r product/carr-library/packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T16:40:02.9938879Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T16:40:02.9985805Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 42.6 MB/s eta 0:00:00
+2026-12-03T16:40:03.0961159Z Collecting cffi==2.1.1 (from -r product/carr-library/packaging/trusted-client.lock (line 4))
+2026-12-03T16:40:03.1035868Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T16:40:03.1119476Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 31.0 MB/s eta 0:00:00
+2026-12-03T16:40:03.3279054Z Collecting cryptography==50.0.2 (from -r product/carr-library/packaging/trusted-client.lock (line 104))
+2026-12-03T16:40:03.3352879Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T16:40:03.4459764Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 43.6 MB/s eta 0:00:00
+2026-12-03T16:40:03.4650610Z Collecting pycparser==3.12 (from -r product/carr-library/packaging/trusted-client.lock (line 163))
+2026-12-03T16:40:03.4721652Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T16:40:03.4845453Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 4.9 MB/s eta 0:00:00
+2026-12-03T16:40:03.5047510Z Collecting securesystemslib==1.6.0 (from -r product/carr-library/packaging/trusted-client.lock (line 165))
+2026-12-03T16:40:03.5121628Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T16:40:03.5270108Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 66.2 MB/s eta 0:00:00
+2026-12-03T16:40:03.5532226Z Collecting tuf==7.0.1 (from -r product/carr-library/packaging/trusted-client.lock (line 167))
+2026-12-03T16:40:03.5604268Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T16:40:03.5644616Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 kB 18.2 MB/s eta 0:00:00
+2026-12-03T16:40:03.5913524Z Collecting urllib3==2.8.0 (from -r product/carr-library/packaging/trusted-client.lock (line 169))
+2026-12-03T16:40:03.5989907Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T16:40:03.6034685Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 63.3 MB/s eta 0:00:00
+2026-12-03T16:40:03.6200530Z Installing collected packages: wheel, urllib3, tuf, setuptools, securesystemslib, pytest, Pygments, pycparser, pluggy, packaging, iniconfig, cryptography, colorama, cffi
+2026-12-03T16:40:03.7245447Z   Attempting uninstall: setuptools
+2026-12-03T16:40:03.7274973Z     Found existing installation: setuptools 79.0.1
+2026-12-03T16:40:03.7504321Z     Uninstalling setuptools-79.0.1:
+2026-12-03T16:40:03.7665564Z       Successfully uninstalled setuptools-79.0.1
+2026-12-03T16:40:05.2142154Z Successfully installed Pygments-2.21.0 cffi-2.1.1 colorama-0.4.6 cryptography-50.0.2 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pycparser-3.12 pytest-9.0.2 securesystemslib-1.6.0 setuptools-84.2.1 tuf-7.0.1 urllib3-2.8.0 wheel-0.48.0
+2026-12-03T16:40:05.2402680Z 
+2026-12-03T16:40:05.2403237Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T16:40:05.2403889Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T16:40:05.6646436Z No broken requirements found.
+2026-12-03T16:40:06.5246574Z 
+2026-12-03T16:40:06.5247225Z [notice] A new release of pip is available: 24.0 -> 26.3
+2026-12-03T16:40:06.5247755Z [notice] To update, run: python -m pip install --upgrade pip
+2026-12-03T16:40:06.6187909Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T16:40:06.6188224Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T16:40:06.6188758Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 -m unittest discover -s control/carr-library/tests/packaging -p test_qwen3_installed_platform_obligations.py -v[0m
+2026-12-03T16:40:06.6189290Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:40:06.6219811Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T16:40:06.6220044Z env:
+2026-12-03T16:40:06.6220241Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:40:06.6220501Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:40:06.6220698Z   PYTHONUTF8: 1
+2026-12-03T16:40:06.6220891Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:40:06.6221096Z   OMP_NUM_THREADS: 1
+2026-12-03T16:40:06.6221272Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:40:06.6221451Z   MKL_NUM_THREADS: 1
+2026-12-03T16:40:06.6221610Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:40:06.6221807Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:40:06.6222139Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:40:06.6222328Z   DO_NOT_TRACK: 1
+2026-12-03T16:40:06.6222538Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:06.6222868Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T16:40:06.6223192Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:06.6223600Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:06.6223899Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:06.6224193Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T16:40:06.6224564Z   QWEN3_SOURCE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-installed-source-evidence
+2026-12-03T16:40:06.6225077Z   QWEN3_SOURCE_PYTHON: /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:06.6225449Z ##[endgroup]
+2026-12-03T16:40:07.0940781Z test_absent_malformed_and_oversized_junit_are_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_absent_malformed_and_oversized_junit_are_refused) ... ok
+2026-12-03T16:40:07.0954345Z test_actual_skip_reasons_must_match_both_literal_source_guards (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_actual_skip_reasons_must_match_both_literal_source_guards) ... ok
+2026-12-03T16:40:07.0962499Z test_complete_original_node_inventory_both_platforms (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_complete_original_node_inventory_both_platforms) ... ok
+2026-12-03T16:40:07.0966398Z test_equal_skip_count_on_wrong_node_is_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_equal_skip_count_on_wrong_node_is_refused) ... ok
+2026-12-03T16:40:07.0974751Z test_failure_error_xfail_and_duplicate_skip_are_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_failure_error_xfail_and_duplicate_skip_are_refused) ... ok
+2026-12-03T16:40:07.0981621Z test_missing_duplicate_and_substituted_nodes_are_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_missing_duplicate_and_substituted_nodes_are_refused) ... ok
+2026-12-03T16:40:07.0986881Z test_no_strict_module_or_unreviewed_platform_can_borrow_the_exception (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_no_strict_module_or_unreviewed_platform_can_borrow_the_exception) ... ok
+2026-12-03T16:40:07.0996371Z test_nonzero_and_noninteger_child_exit_are_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_nonzero_and_noninteger_child_exit_are_refused) ... ok
+2026-12-03T16:40:07.0999738Z test_same_names_from_another_module_are_refused (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_same_names_from_another_module_are_refused) ... ok
+2026-12-03T16:40:07.1005539Z test_windows_must_execute_every_native_case (test_qwen3_installed_platform_obligations.InstalledPlatformObligations.test_windows_must_execute_every_native_case) ... ok
+2026-12-03T16:40:07.1006075Z 
+2026-12-03T16:40:07.1006206Z ----------------------------------------------------------------------
+2026-12-03T16:40:07.1006488Z Ran 10 tests in 0.007s
+2026-12-03T16:40:07.1006612Z 
+2026-12-03T16:40:07.1006675Z OK
+2026-12-03T16:40:07.6159137Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T16:40:07.6159596Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T16:40:07.6160807Z [36;1m& $env:QWEN3_SOURCE_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_qwen3_installed_source.py --product (Join-Path $PWD 'product') --control-commit $env:GITHUB_SHA --evidence $env:QWEN3_SOURCE_EVIDENCE[0m
+2026-12-03T16:40:07.6162229Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T16:40:07.6204283Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T16:40:07.6204806Z env:
+2026-12-03T16:40:07.6205328Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:40:07.6205884Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:40:07.6206607Z   PYTHONUTF8: 1
+2026-12-03T16:40:07.6207053Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:40:07.6256222Z   OMP_NUM_THREADS: 1
+2026-12-03T16:40:07.6256505Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:40:07.6256754Z   MKL_NUM_THREADS: 1
+2026-12-03T16:40:07.6257027Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:40:07.6257255Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:40:07.6257524Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:40:07.6257778Z   DO_NOT_TRACK: 1
+2026-12-03T16:40:07.6258090Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:07.6258613Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T16:40:07.6259121Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:07.6259585Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:07.6260048Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:07.6260517Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T16:40:07.6261131Z   QWEN3_SOURCE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-installed-source-evidence
+2026-12-03T16:40:07.6261951Z   QWEN3_SOURCE_PYTHON: /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:07.6262580Z ##[endgroup]
+2026-12-03T16:40:10.6391558Z RUN: required suite: tests/packaging/test_windows_bundle.py
+2026-12-03T16:40:10.6392039Z RUN: required suite: tests/test_installed_setup.py
+2026-12-03T16:40:10.6392451Z ============================= test session starts ==============================
+2026-12-03T16:40:10.6393414Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:10.6394163Z cachedir: .pytest_cache
+2026-12-03T16:40:10.6394644Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:10.6395177Z configfile: pyproject.toml
+2026-12-03T16:40:10.6395493Z collecting ... collected 60 items
+2026-12-03T16:40:10.6395752Z 
+2026-12-03T16:40:10.6396264Z tests/test_installed_setup.py::test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held PASSED [  1%]
+2026-12-03T16:40:10.6397244Z tests/test_installed_setup.py::test_existing_maintenance_owner_prevents_setup_dispatch PASSED [  3%]
+2026-12-03T16:40:10.6398091Z tests/test_installed_setup.py::test_portable_installed_copy_keeps_the_existing_launcher_path PASSED [  5%]
+2026-12-03T16:40:10.6398866Z tests/test_installed_setup.py::test_changed_setup_is_never_opened[launcher] PASSED [  6%]
+2026-12-03T16:40:10.6399496Z tests/test_installed_setup.py::test_changed_setup_is_never_opened[helper] PASSED [  8%]
+2026-12-03T16:40:10.6399957Z tests/test_installed_setup.py::test_changed_setup_is_never_opened[unlisted] PASSED [ 10%]
+2026-12-03T16:40:10.6400457Z tests/test_installed_setup.py::test_changed_setup_is_never_opened[linked] PASSED [ 11%]
+2026-12-03T16:40:10.6401323Z tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[setup_local_piper.py] PASSED [ 13%]
+2026-12-03T16:40:10.6402375Z tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[native-runtime/pe-compatibility.json] PASSED [ 15%]
+2026-12-03T16:40:10.6403971Z tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[native-runtime/README.txt] PASSED [ 16%]
+2026-12-03T16:40:10.6405183Z tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[source] PASSED [ 18%]
+2026-12-03T16:40:10.6406261Z tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[interpreter] PASSED [ 20%]
+2026-12-03T16:40:10.6407359Z tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[base_runtime] PASSED [ 21%]
+2026-12-03T16:40:10.6408449Z tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[platform] PASSED [ 23%]
+2026-12-03T16:40:10.6409677Z tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[incomplete] PASSED [ 25%]
+2026-12-03T16:40:10.6410649Z tests/test_installed_setup.py::test_rejected_native_open_does_not_report_setup_as_started PASSED [ 26%]
+2026-12-03T16:40:10.6411521Z tests/test_installed_setup.py::test_fixed_setup_byte_budget_is_checked_before_payload_read PASSED [ 28%]
+2026-12-03T16:40:10.6412622Z tests/test_installed_setup.py::test_model_command_keeps_fixed_dispatch_and_actual_application_lease[open_local_model_setup-SetupLocalModel.cmd] PASSED [ 30%]
+2026-12-03T16:40:10.6414106Z tests/test_installed_setup.py::test_model_command_keeps_fixed_dispatch_and_actual_application_lease[open_local_model_start-StartLocalModel.cmd] PASSED [ 31%]
+2026-12-03T16:40:10.6415347Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[SetupLocalModel.cmd] PASSED [ 33%]
+2026-12-03T16:40:10.6416427Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[StartLocalModel.cmd] PASSED [ 35%]
+2026-12-03T16:40:10.6417690Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/setup_local_model.py] PASSED [ 36%]
+2026-12-03T16:40:10.6418897Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/source-lock.json] PASSED [ 38%]
+2026-12-03T16:40:10.6419655Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/LLAMA_LICENSE.txt] PASSED [ 40%]
+2026-12-03T16:40:10.6420451Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/LLVM_LICENSE.txt] PASSED [ 41%]
+2026-12-03T16:40:10.6421205Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_LICENSE.txt] PASSED [ 43%]
+2026-12-03T16:40:10.6421953Z tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_MODEL_CARD.md] PASSED [ 45%]
+2026-12-03T16:40:10.6422671Z tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[StartLocalModel.cmd] PASSED [ 46%]
+2026-12-03T16:40:10.6423693Z tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[tools/qwen-setup/source-lock.json] PASSED [ 48%]
+2026-12-03T16:40:10.6424690Z tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[tools/qwen-setup/unlisted.py] PASSED [ 50%]
+2026-12-03T16:40:10.6425655Z tests/test_installed_setup.py::test_model_commands_explain_an_unsupported_source_copy[open_local_model_setup] PASSED [ 51%]
+2026-12-03T16:40:10.6426639Z tests/test_installed_setup.py::test_model_commands_explain_an_unsupported_source_copy[open_local_model_start] PASSED [ 53%]
+2026-12-03T16:40:10.6427616Z tests/test_installed_setup.py::test_model_start_never_dispatches_under_an_existing_maintenance_owner PASSED [ 55%]
+2026-12-03T16:40:10.6428485Z tests/test_installed_setup.py::test_rejected_model_open_retains_an_explicit_failure PASSED [ 56%]
+2026-12-03T16:40:10.6429327Z tests/test_installed_setup.py::test_audio_command_keeps_fixed_dispatch_and_actual_application_lease PASSED [ 58%]
+2026-12-03T16:40:10.6430459Z tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[SetupLocalAudio.cmd] PASSED [ 60%]
+2026-12-03T16:40:10.6431214Z tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/setup_local_audio.py] PASSED [ 61%]
+2026-12-03T16:40:10.6431975Z tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/prepare_ffmpeg_runtime.py] PASSED [ 63%]
+2026-12-03T16:40:10.6432757Z tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/audio-runtime/source-lock.json] PASSED [ 65%]
+2026-12-03T16:40:10.6433701Z tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[preparer] PASSED [ 66%]
+2026-12-03T16:40:10.6434392Z tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[unlisted] PASSED [ 68%]
+2026-12-03T16:40:10.6434960Z tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[linked] PASSED [ 70%]
+2026-12-03T16:40:10.6435516Z tests/test_installed_setup.py::test_audio_setup_never_overlaps_an_existing_maintenance_owner PASSED [ 71%]
+2026-12-03T16:40:10.6436059Z tests/test_installed_setup.py::test_audio_command_explains_an_unsupported_copy[source] PASSED [ 73%]
+2026-12-03T16:40:10.6436599Z tests/test_installed_setup.py::test_audio_command_explains_an_unsupported_copy[platform] PASSED [ 75%]
+2026-12-03T16:40:10.6437121Z tests/test_installed_setup.py::test_audio_open_failure_is_not_reported_as_started PASSED [ 76%]
+2026-12-03T16:40:10.6437849Z tests/test_installed_setup.py::test_qwen3_handoff_uses_its_own_fixed_files_and_retains_maintenance_lease[open_local_translation_setup-SetupLocalTranslation.cmd] PASSED [ 78%]
+2026-12-03T16:40:10.6438763Z tests/test_installed_setup.py::test_qwen3_handoff_uses_its_own_fixed_files_and_retains_maintenance_lease[open_local_translation_start-StartLocalTranslation.cmd] PASSED [ 80%]
+2026-12-03T16:40:10.6439576Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[SetupLocalTranslation.cmd] PASSED [ 81%]
+2026-12-03T16:40:10.6440305Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[StartLocalTranslation.cmd] PASSED [ 83%]
+2026-12-03T16:40:10.6441041Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/setup_local_qwen3.py] PASSED [ 85%]
+2026-12-03T16:40:10.6441799Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/source-lock.json] PASSED [ 86%]
+2026-12-03T16:40:10.6442539Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/LLAMA_LICENSE.txt] PASSED [ 88%]
+2026-12-03T16:40:10.6443421Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/LLVM_LICENSE.txt] PASSED [ 90%]
+2026-12-03T16:40:10.6444175Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/QWEN3_LICENSE.txt] PASSED [ 91%]
+2026-12-03T16:40:10.6444921Z tests/test_installed_setup.py::test_qwen3_handoff_requires_each_fixed_original_support_file[tools/qwen3-setup/QWEN3_MODEL_CARD.md] PASSED [ 93%]
+2026-12-03T16:40:10.6445656Z tests/test_installed_setup.py::test_qwen3_handoff_refuses_changed_companion_and_unlisted_files[StartLocalTranslation.cmd] PASSED [ 95%]
+2026-12-03T16:40:10.6446408Z tests/test_installed_setup.py::test_qwen3_handoff_refuses_changed_companion_and_unlisted_files[tools/qwen3-setup/source-lock.json] PASSED [ 96%]
+2026-12-03T16:40:10.6447148Z tests/test_installed_setup.py::test_qwen3_handoff_refuses_changed_companion_and_unlisted_files[tools/qwen3-setup/unlisted.py] PASSED [ 98%]
+2026-12-03T16:40:10.6447792Z tests/test_installed_setup.py::test_legacy_qwen_installation_cannot_supply_qwen3_commands PASSED [100%]
+2026-12-03T16:40:10.6448109Z 
+2026-12-03T16:40:10.6448536Z ------------- generated xml file: /tmp/carr-ci-0shmgn_q/junit.xml --------------
+2026-12-03T16:40:10.6449054Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:10.6449856Z 0.11s setup    tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_MODEL_CARD.md]
+2026-12-03T16:40:10.6450892Z 0.02s setup    tests/test_installed_setup.py::test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held
+2026-12-03T16:40:10.6451927Z 0.02s call     tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_MODEL_CARD.md]
+2026-12-03T16:40:10.6453002Z 0.01s call     tests/test_installed_setup.py::test_model_command_keeps_fixed_dispatch_and_actual_application_lease[open_local_model_start-StartLocalModel.cmd]
+2026-12-03T16:40:10.6454052Z 0.01s call     tests/test_installed_setup.py::test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held
+2026-12-03T16:40:10.6454510Z ============================== 60 passed in 0.58s ==============================
+2026-12-03T16:40:10.6454957Z PASS: tests/test_installed_setup.py: junit_passed=60, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.26
+2026-12-03T16:40:10.6455414Z RUN: required suite: tests/ui/test_engine_settings.py
+2026-12-03T16:40:10.6455714Z ============================= test session starts ==============================
+2026-12-03T16:40:10.6456258Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:10.6456738Z cachedir: .pytest_cache
+2026-12-03T16:40:10.6457058Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:10.6457408Z configfile: pyproject.toml
+2026-12-03T16:40:10.6457615Z collecting ... collected 27 items
+2026-12-03T16:40:10.6457763Z 
+2026-12-03T16:40:10.6458450Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks PASSED [  3%]
+2026-12-03T16:40:10.6459631Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle 
+2026-12-03T16:40:10.6460748Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle PASSED [  7%]
+2026-12-03T16:40:10.6461955Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_replaced_after_source_verification_is_rejected PASSED [ 11%]
+2026-12-03T16:40:10.6463138Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_without_entrypoint_rejected PASSED [ 14%]
+2026-12-03T16:40:10.6464373Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_changed_wheel_rejected_before_output PASSED [ 18%]
+2026-12-03T16:40:10.6465445Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network PASSED [ 22%]
+2026-12-03T16:40:10.6466679Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate PASSED [ 25%]
+2026-12-03T16:40:10.6467825Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_duplicate_sbom_component_rejected PASSED [ 29%]
+2026-12-03T16:40:10.6468671Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle PASSED [ 33%]
+2026-12-03T16:40:10.6469323Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_existing_installation_preserved PASSED [ 37%]
+2026-12-03T16:40:10.6469986Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap PASSED [ 40%]
+2026-12-03T16:40:10.6470688Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_installer_detects_tampering_and_extra_wheels PASSED [ 44%]
+2026-12-03T16:40:10.6471570Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_model_setup_and_start_have_complete_sealed_source_closure PASSED [ 48%]
+2026-12-03T16:40:10.6472299Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_lock_rejects_network_options_and_missing_hashes PASSED [ 51%]
+2026-12-03T16:40:10.6472935Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected PASSED [ 55%]
+2026-12-03T16:40:10.6473830Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_or_extra_wheel_rejected PASSED [ 59%]
+2026-12-03T16:40:10.6474512Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_piper_setup_closure_is_sealed_without_model_or_runtime_payload PASSED [ 62%]
+2026-12-03T16:40:10.6475220Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_platform_and_dependency_contracts_rejected PASSED [ 66%]
+2026-12-03T16:40:10.6476061Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_qwen3_translation_commands_ship_the_complete_distinct_source_family PASSED [ 70%]
+2026-12-03T16:40:10.6476835Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected PASSED [ 74%]
+2026-12-03T16:40:10.6477491Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_initial_mismatch_rejected PASSED [ 77%]
+2026-12-03T16:40:10.6478153Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_replaced_after_validation_cannot_change_sealed_bytes PASSED [ 81%]
+2026-12-03T16:40:10.6478888Z tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel PASSED [ 85%]
+2026-12-03T16:40:10.6479650Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features 
+2026-12-03T16:40:10.6480460Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features PASSED [ 88%]
+2026-12-03T16:40:10.6481230Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots 
+2026-12-03T16:40:10.6481952Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots PASSED [ 92%]
+2026-12-03T16:40:10.6482722Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph 
+2026-12-03T16:40:10.6483742Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph PASSED [ 96%]
+2026-12-03T16:40:10.6484558Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer 
+2026-12-03T16:40:10.6485432Z tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer PASSED [100%]
+2026-12-03T16:40:10.6485886Z 
+2026-12-03T16:40:10.6486066Z ------------- generated xml file: /tmp/carr-ci-xflme_u2/junit.xml --------------
+2026-12-03T16:40:10.6486433Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:10.6486973Z 0.13s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate
+2026-12-03T16:40:10.6487691Z 0.09s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle
+2026-12-03T16:40:10.6488410Z 0.06s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks
+2026-12-03T16:40:10.6489139Z 0.05s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+2026-12-03T16:40:10.6489812Z 0.03s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network
+2026-12-03T16:40:10.6490422Z ==================== 27 passed, 48 subtests passed in 0.73s ====================
+2026-12-03T16:40:10.6490917Z PASS: tests/packaging/test_windows_bundle.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+2026-12-03T16:40:10.6491420Z RUN: required suite: tests/ui/test_res13_main_menu_caption_coverage.py
+2026-12-03T16:40:10.6491764Z ============================= test session starts ==============================
+2026-12-03T16:40:10.6492374Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:10.6493127Z cachedir: .pytest_cache
+2026-12-03T16:40:10.6493824Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:10.6494450Z configfile: pyproject.toml
+2026-12-03T16:40:10.6494756Z collecting ... collected 1 item
+2026-12-03T16:40:10.6494974Z 
+2026-12-03T16:40:10.6495471Z tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption PASSED [100%]
+2026-12-03T16:40:10.6496093Z 
+2026-12-03T16:40:10.6496353Z ------------- generated xml file: /tmp/carr-ci-m0677u8a/junit.xml --------------
+2026-12-03T16:40:10.6496752Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:10.6497219Z 0.02s call     tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T16:40:10.6497832Z 0.00s setup    tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T16:40:10.6498459Z 0.00s teardown tests/ui/test_res13_main_menu_caption_coverage.py::test_all_declared_core_menu_actions_have_ukrainian_caption
+2026-12-03T16:40:10.6498924Z ============================== 1 passed in 0.05s ===============================
+2026-12-03T16:40:10.6499420Z PASS: tests/ui/test_res13_main_menu_caption_coverage.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28
+2026-12-03T16:40:10.6499897Z ============================= test session starts ==============================
+2026-12-03T16:40:10.6500425Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:10.6500901Z cachedir: .pytest_cache
+2026-12-03T16:40:10.6501210Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:10.6501546Z configfile: pyproject.toml
+2026-12-03T16:40:10.6501752Z collecting ... collected 24 items
+2026-12-03T16:40:10.6501895Z 
+2026-12-03T16:40:10.6502193Z tests/ui/test_engine_settings.py::test_selecting_another_profile_clears_previous_registration_authority PASSED [  4%]
+2026-12-03T16:40:10.6502813Z tests/ui/test_engine_settings.py::test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker PASSED [  8%]
+2026-12-03T16:40:10.6503653Z tests/ui/test_engine_settings.py::test_changed_manifest_error_preserves_registration_review_and_never_reports_success PASSED [ 12%]
+2026-12-03T16:40:10.6504316Z tests/ui/test_engine_settings.py::test_close_waits_for_cancelled_verification_before_releasing_modal PASSED [ 16%]
+2026-12-03T16:40:10.6504949Z tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install PASSED [ 20%]
+2026-12-03T16:40:10.6505604Z tests/ui/test_engine_settings.py::test_ukrainian_setup_action_keeps_explicit_native_open_and_localized_outcome PASSED [ 25%]
+2026-12-03T16:40:10.6506246Z tests/ui/test_engine_settings.py::test_unavailable_setup_is_explained_without_auto_download_or_registration PASSED [ 29%]
+2026-12-03T16:40:10.6506870Z tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog PASSED [ 33%]
+2026-12-03T16:40:10.6507484Z tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles PASSED [ 37%]
+2026-12-03T16:40:10.6509301Z tests/ui/test_engine_settings.py::test_model_actions_use_fixed_native_handoff_and_localized_command_search[setup-engines.local_model_setup-Set up local model-\u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u0442\u0438 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0443 \u043c\u043e\u0434\u0435\u043b\u044c-Opening local model setup.-\u0412\u0456\u0434\u043a\u0440\u0438\u0432\u0430\u0454\u043c\u043e \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043c\u043e\u0434\u0435\u043b\u0456.-en] PASSED [ 41%]
+2026-12-03T16:40:10.6512018Z tests/ui/test_engine_settings.py::test_model_actions_use_fixed_native_handoff_and_localized_command_search[setup-engines.local_model_setup-Set up local model-\u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u0442\u0438 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0443 \u043c\u043e\u0434\u0435\u043b\u044c-Opening local model setup.-\u0412\u0456\u0434\u043a\u0440\u0438\u0432\u0430\u0454\u043c\u043e \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043c\u043e\u0434\u0435\u043b\u0456.-uk] PASSED [ 45%]
+2026-12-03T16:40:10.6515227Z tests/ui/test_engine_settings.py::test_model_actions_use_fixed_native_handoff_and_localized_command_search[start-engines.local_model_start-Start local model-\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0443 \u043c\u043e\u0434\u0435\u043b\u044c-Opening local model start.-\u0412\u0456\u0434\u043a\u0440\u0438\u0432\u0430\u0454\u043c\u043e \u0437\u0430\u043f\u0443\u0441\u043a \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043c\u043e\u0434\u0435\u043b\u0456.-en] PASSED [ 50%]
+2026-12-03T16:40:10.6517741Z tests/ui/test_engine_settings.py::test_model_actions_use_fixed_native_handoff_and_localized_command_search[start-engines.local_model_start-Start local model-\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0443 \u043c\u043e\u0434\u0435\u043b\u044c-Opening local model start.-\u0412\u0456\u0434\u043a\u0440\u0438\u0432\u0430\u0454\u043c\u043e \u0437\u0430\u043f\u0443\u0441\u043a \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043c\u043e\u0434\u0435\u043b\u0456.-uk] PASSED [ 54%]
+2026-12-03T16:40:10.6519301Z tests/ui/test_engine_settings.py::test_model_action_keeps_unavailable_busy_and_closing_states_explicit[setup] PASSED [ 58%]
+2026-12-03T16:40:10.6519981Z tests/ui/test_engine_settings.py::test_model_action_keeps_unavailable_busy_and_closing_states_explicit[start] PASSED [ 62%]
+2026-12-03T16:40:10.6520629Z tests/ui/test_engine_settings.py::test_audio_action_has_localized_menu_search_and_explicit_setup_handoff[en] PASSED [ 66%]
+2026-12-03T16:40:10.6521267Z tests/ui/test_engine_settings.py::test_audio_action_has_localized_menu_search_and_explicit_setup_handoff[uk] PASSED [ 70%]
+2026-12-03T16:40:10.6522227Z tests/ui/test_engine_settings.py::test_audio_action_preserves_unavailable_busy_and_closing_states PASSED [ 75%]
+2026-12-03T16:40:10.6523888Z tests/ui/test_engine_settings.py::test_qwen3_actions_are_distinct_localized_fixed_handoffs[setup-Set up Qwen3 translation-\u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0430\u0447 Qwen3-en] PASSED [ 79%]
+2026-12-03T16:40:10.6525966Z tests/ui/test_engine_settings.py::test_qwen3_actions_are_distinct_localized_fixed_handoffs[setup-Set up Qwen3 translation-\u041d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u0442\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0430\u0447 Qwen3-uk] PASSED [ 83%]
+2026-12-03T16:40:10.6528015Z tests/ui/test_engine_settings.py::test_qwen3_actions_are_distinct_localized_fixed_handoffs[start-Start Qwen3 translation-\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0430\u0447 Qwen3-en] PASSED [ 87%]
+2026-12-03T16:40:10.6530165Z tests/ui/test_engine_settings.py::test_qwen3_actions_are_distinct_localized_fixed_handoffs[start-Start Qwen3 translation-\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0438 \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0434\u0430\u0447 Qwen3-uk] PASSED [ 91%]
+2026-12-03T16:40:10.6531671Z tests/ui/test_engine_settings.py::test_qwen3_handoff_reports_unavailable_and_respects_busy_or_closing[setup] PASSED [ 95%]
+2026-12-03T16:40:10.6532669Z tests/ui/test_engine_settings.py::test_qwen3_handoff_reports_unavailable_and_respects_busy_or_closing[start] PASSED [100%]
+2026-12-03T16:40:10.6533233Z 
+2026-12-03T16:40:10.6533577Z ------------- generated xml file: /tmp/carr-ci-0ew321mv/junit.xml --------------
+2026-12-03T16:40:10.6534067Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:10.6534724Z 0.13s call     tests/ui/test_engine_settings.py::test_voice_references_use_the_active_library_and_parent_dialog
+2026-12-03T16:40:10.6535842Z 0.08s call     tests/ui/test_engine_settings.py::test_studio_default_pipeline_resolves_music_only_through_local_profiles
+2026-12-03T16:40:10.6536874Z 0.02s call     tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install
+2026-12-03T16:40:10.6537836Z 0.00s call     tests/ui/test_engine_settings.py::test_ukrainian_setup_action_keeps_explicit_native_open_and_localized_outcome
+2026-12-03T16:40:10.6538466Z 0.00s setup    tests/ui/test_engine_settings.py::test_selecting_another_profile_clears_previous_registration_authority
+2026-12-03T16:40:10.6538920Z ============================== 24 passed in 0.60s ==============================
+2026-12-03T16:40:10.6539372Z PASS: tests/ui/test_engine_settings.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.85
+2026-12-03T16:40:10.6539827Z Required suites complete: 4; passed=4; failed=0
+2026-12-03T16:40:12.5511354Z RUN: required suite: tests/packaging/test_local_model_setup.py
+2026-12-03T16:40:12.5511938Z RUN: required suite: tests/packaging/test_local_qwen3_setup.py
+2026-12-03T16:40:12.5512397Z ============================= test session starts ==============================
+2026-12-03T16:40:12.5512982Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:12.5513655Z cachedir: .pytest_cache
+2026-12-03T16:40:12.5513967Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:12.5514306Z configfile: pyproject.toml
+2026-12-03T16:40:12.5514506Z collecting ... collected 35 items
+2026-12-03T16:40:12.5514649Z 
+2026-12-03T16:40:12.5514880Z tests/packaging/test_local_model_setup.py::test_real_reviewed_plan_is_inert PASSED [  2%]
+2026-12-03T16:40:12.5515410Z tests/packaging/test_local_model_setup.py::test_old_windows_controller_is_refused_before_touching_assets PASSED [  5%]
+2026-12-03T16:40:12.5515989Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[] PASSED [  8%]
+2026-12-03T16:40:12.5516539Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[NO] PASSED [ 11%]
+2026-12-03T16:40:12.5517083Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[yes] PASSED [ 14%]
+2026-12-03T16:40:12.5517643Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[reply3] PASSED [ 17%]
+2026-12-03T16:40:12.5518184Z tests/packaging/test_local_model_setup.py::test_unattended_download_requires_license_consent PASSED [ 20%]
+2026-12-03T16:40:12.5518777Z tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory PASSED [ 22%]
+2026-12-03T16:40:12.5519399Z tests/packaging/test_local_model_setup.py::test_existing_or_installation_target_is_preserved_before_consent PASSED [ 25%]
+2026-12-03T16:40:12.5519994Z tests/packaging/test_local_model_setup.py::test_bad_download_never_publishes_or_replaces_destination PASSED [ 28%]
+2026-12-03T16:40:12.5520538Z tests/packaging/test_local_model_setup.py::test_cancel_after_download_cleans_only_owned_stage PASSED [ 31%]
+2026-12-03T16:40:12.5521456Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] PASSED [ 34%]
+2026-12-03T16:40:12.5522107Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] PASSED [ 37%]
+2026-12-03T16:40:12.5522736Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] PASSED [ 40%]
+2026-12-03T16:40:12.5523517Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] PASSED [ 42%]
+2026-12-03T16:40:12.5524169Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] PASSED [ 45%]
+2026-12-03T16:40:12.5524945Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] PASSED [ 48%]
+2026-12-03T16:40:12.5525521Z tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused PASSED [ 51%]
+2026-12-03T16:40:12.5526021Z tests/packaging/test_local_model_setup.py::test_links_are_not_accepted_as_model_identity PASSED [ 54%]
+2026-12-03T16:40:12.5526543Z tests/packaging/test_local_model_setup.py::test_changed_license_blocks_plan_before_any_download PASSED [ 57%]
+2026-12-03T16:40:12.5527083Z tests/packaging/test_local_model_setup.py::test_start_decline_is_inert_and_does_not_hash_or_launch PASSED [ 60%]
+2026-12-03T16:40:12.5527653Z tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting PASSED [ 62%]
+2026-12-03T16:40:12.5528195Z tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process PASSED [ 65%]
+2026-12-03T16:40:12.5528747Z tests/packaging/test_local_model_setup.py::test_fixed_argv_and_environment_never_inherit_model_or_credentials PASSED [ 68%]
+2026-12-03T16:40:12.5529387Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 71%]
+2026-12-03T16:40:12.5530045Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 74%]
+2026-12-03T16:40:12.5530646Z tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready PASSED [ 77%]
+2026-12-03T16:40:12.5531177Z tests/packaging/test_local_model_setup.py::test_exit_during_http_readiness_is_not_announced PASSED [ 80%]
+2026-12-03T16:40:12.5531690Z tests/packaging/test_local_model_setup.py::test_loading_http_server_is_not_a_ready_model PASSED [ 82%]
+2026-12-03T16:40:12.5532239Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] PASSED [ 85%]
+2026-12-03T16:40:12.5532849Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] PASSED [ 88%]
+2026-12-03T16:40:12.5533678Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] PASSED [ 91%]
+2026-12-03T16:40:12.5534264Z tests/packaging/test_local_model_setup.py::test_healthy_http_does_not_weaken_exact_model_admission PASSED [ 94%]
+2026-12-03T16:40:12.5534834Z tests/packaging/test_local_model_setup.py::test_output_capture_is_bounded_and_has_no_persistent_prompt_log PASSED [ 97%]
+2026-12-03T16:40:12.5535439Z tests/packaging/test_local_model_setup.py::test_pinned_archive_metadata_path_escape_is_refused PASSED [100%]
+2026-12-03T16:40:12.5535744Z 
+2026-12-03T16:40:12.5535919Z ------------- generated xml file: /tmp/carr-ci-5wuxfyj0/junit.xml --------------
+2026-12-03T16:40:12.5536256Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:12.5536737Z 0.36s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]
+2026-12-03T16:40:12.5537506Z 0.25s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]
+2026-12-03T16:40:12.5538110Z 0.10s call     tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready
+2026-12-03T16:40:12.5538663Z 0.04s call     tests/packaging/test_local_model_setup.py::test_bad_download_never_publishes_or_replaces_destination
+2026-12-03T16:40:12.5539257Z 0.03s call     tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory
+2026-12-03T16:40:12.5539711Z ============================== 35 passed in 1.21s ==============================
+2026-12-03T16:40:12.5540161Z PASS: tests/packaging/test_local_model_setup.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.48
+2026-12-03T16:40:12.5540703Z ============================= test session starts ==============================
+2026-12-03T16:40:12.5541227Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:12.5541685Z cachedir: .pytest_cache
+2026-12-03T16:40:12.5541994Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:12.5542322Z configfile: pyproject.toml
+2026-12-03T16:40:12.5542522Z collecting ... collected 40 items
+2026-12-03T16:40:12.5542650Z 
+2026-12-03T16:40:12.5542857Z tests/packaging/test_local_qwen3_setup.py::test_real_reviewed_plan_is_inert PASSED [  2%]
+2026-12-03T16:40:12.5543585Z tests/packaging/test_local_qwen3_setup.py::test_old_windows_controller_is_refused_before_touching_assets PASSED [  5%]
+2026-12-03T16:40:12.5544200Z tests/packaging/test_local_qwen3_setup.py::test_declining_never_downloads_or_creates_output[] PASSED [  7%]
+2026-12-03T16:40:12.5544746Z tests/packaging/test_local_qwen3_setup.py::test_declining_never_downloads_or_creates_output[NO] PASSED [ 10%]
+2026-12-03T16:40:12.5545285Z tests/packaging/test_local_qwen3_setup.py::test_declining_never_downloads_or_creates_output[yes] PASSED [ 12%]
+2026-12-03T16:40:12.5545851Z tests/packaging/test_local_qwen3_setup.py::test_declining_never_downloads_or_creates_output[reply3] PASSED [ 15%]
+2026-12-03T16:40:12.5546396Z tests/packaging/test_local_qwen3_setup.py::test_unattended_download_requires_license_consent PASSED [ 17%]
+2026-12-03T16:40:12.5546985Z tests/packaging/test_local_qwen3_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory PASSED [ 20%]
+2026-12-03T16:40:12.5547604Z tests/packaging/test_local_qwen3_setup.py::test_existing_or_installation_target_is_preserved_before_consent PASSED [ 22%]
+2026-12-03T16:40:12.5548181Z tests/packaging/test_local_qwen3_setup.py::test_bad_download_never_publishes_or_replaces_destination PASSED [ 25%]
+2026-12-03T16:40:12.5548732Z tests/packaging/test_local_qwen3_setup.py::test_cancel_after_download_cleans_only_owned_stage PASSED [ 27%]
+2026-12-03T16:40:12.5549318Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] PASSED [ 30%]
+2026-12-03T16:40:12.5549956Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] PASSED [ 32%]
+2026-12-03T16:40:12.5550581Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] PASSED [ 35%]
+2026-12-03T16:40:12.5551195Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] PASSED [ 37%]
+2026-12-03T16:40:12.5551820Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] PASSED [ 40%]
+2026-12-03T16:40:12.5552447Z tests/packaging/test_local_qwen3_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] PASSED [ 42%]
+2026-12-03T16:40:12.5553020Z tests/packaging/test_local_qwen3_setup.py::test_manifest_duplicate_fields_are_refused PASSED [ 45%]
+2026-12-03T16:40:12.5553868Z tests/packaging/test_local_qwen3_setup.py::test_links_are_not_accepted_as_model_identity PASSED [ 47%]
+2026-12-03T16:40:12.5554409Z tests/packaging/test_local_qwen3_setup.py::test_changed_license_blocks_plan_before_any_download PASSED [ 50%]
+2026-12-03T16:40:12.5554954Z tests/packaging/test_local_qwen3_setup.py::test_start_decline_is_inert_and_does_not_hash_or_launch PASSED [ 52%]
+2026-12-03T16:40:12.5555521Z tests/packaging/test_local_qwen3_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting PASSED [ 55%]
+2026-12-03T16:40:12.5556053Z tests/packaging/test_local_qwen3_setup.py::test_cancelled_start_never_creates_process PASSED [ 57%]
+2026-12-03T16:40:12.5556605Z tests/packaging/test_local_qwen3_setup.py::test_fixed_argv_and_environment_never_inherit_model_or_credentials PASSED [ 60%]
+2026-12-03T16:40:12.5557349Z tests/packaging/test_local_qwen3_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 62%]
+2026-12-03T16:40:12.5558017Z tests/packaging/test_local_qwen3_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 65%]
+2026-12-03T16:40:12.5558618Z tests/packaging/test_local_qwen3_setup.py::test_immediate_owned_process_exit_never_announces_ready PASSED [ 67%]
+2026-12-03T16:40:12.5559156Z tests/packaging/test_local_qwen3_setup.py::test_exit_during_http_readiness_is_not_announced PASSED [ 70%]
+2026-12-03T16:40:12.5559663Z tests/packaging/test_local_qwen3_setup.py::test_loading_http_server_is_not_a_ready_model PASSED [ 72%]
+2026-12-03T16:40:12.5560209Z tests/packaging/test_local_qwen3_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] PASSED [ 75%]
+2026-12-03T16:40:12.5560796Z tests/packaging/test_local_qwen3_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] PASSED [ 77%]
+2026-12-03T16:40:12.5561389Z tests/packaging/test_local_qwen3_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] PASSED [ 80%]
+2026-12-03T16:40:12.5561955Z tests/packaging/test_local_qwen3_setup.py::test_healthy_http_does_not_weaken_exact_model_admission PASSED [ 82%]
+2026-12-03T16:40:12.5562520Z tests/packaging/test_local_qwen3_setup.py::test_output_capture_is_bounded_and_has_no_persistent_prompt_log PASSED [ 85%]
+2026-12-03T16:40:12.5563075Z tests/packaging/test_local_qwen3_setup.py::test_pinned_archive_metadata_path_escape_is_refused PASSED [ 87%]
+2026-12-03T16:40:12.5563874Z tests/packaging/test_local_qwen3_setup.py::test_old_family_manifest_is_never_adopted[schema-resonance-local-qwen/1] PASSED [ 90%]
+2026-12-03T16:40:12.5564535Z tests/packaging/test_local_qwen3_setup.py::test_old_family_manifest_is_never_adopted[model_alias-qwen2.5-7b-instruct-q4_k_m] PASSED [ 92%]
+2026-12-03T16:40:12.5565282Z tests/packaging/test_local_qwen3_setup.py::test_old_family_manifest_is_never_adopted[endpoint-http://127.0.0.1:18089] PASSED [ 95%]
+2026-12-03T16:40:12.5565968Z tests/packaging/test_local_qwen3_setup.py::test_original_notices_exist_and_are_verified_before_any_download PASSED [ 97%]
+2026-12-03T16:40:12.5566628Z tests/packaging/test_local_qwen3_setup.py::test_actual_child_settles_and_primary_error_survives_diagnostic_failure PASSED [100%]
+2026-12-03T16:40:12.5566999Z 
+2026-12-03T16:40:12.5567178Z ------------- generated xml file: /tmp/carr-ci-1kc6upzu/junit.xml --------------
+2026-12-03T16:40:12.5567524Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:12.5568030Z 0.36s call     tests/packaging/test_local_qwen3_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]
+2026-12-03T16:40:12.5568729Z 0.25s call     tests/packaging/test_local_qwen3_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]
+2026-12-03T16:40:12.5569399Z 0.10s call     tests/packaging/test_local_qwen3_setup.py::test_actual_child_settles_and_primary_error_survives_diagnostic_failure
+2026-12-03T16:40:12.5570009Z 0.10s call     tests/packaging/test_local_qwen3_setup.py::test_immediate_owned_process_exit_never_announces_ready
+2026-12-03T16:40:12.5570694Z 0.05s call     tests/packaging/test_local_qwen3_setup.py::test_bad_download_never_publishes_or_replaces_destination
+2026-12-03T16:40:12.5571165Z ============================== 40 passed in 1.40s ==============================
+2026-12-03T16:40:12.5571658Z PASS: tests/packaging/test_local_qwen3_setup.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.65
+2026-12-03T16:40:12.5572116Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T16:40:13.3290575Z ============================= test session starts ==============================
+2026-12-03T16:40:13.3291491Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:13.3292319Z cachedir: .pytest_cache
+2026-12-03T16:40:13.3292644Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:13.3292984Z configfile: pyproject.toml
+2026-12-03T16:40:13.3293191Z collecting ... collected 21 items
+2026-12-03T16:40:13.3293493Z 
+2026-12-03T16:40:13.3293729Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk] PASSED [  4%]
+2026-12-03T16:40:13.3294169Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en] PASSED [  9%]
+2026-12-03T16:40:13.3294585Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en] PASSED [ 14%]
+2026-12-03T16:40:13.3295019Z tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en] PASSED [ 19%]
+2026-12-03T16:40:13.3295490Z tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english PASSED [ 23%]
+2026-12-03T16:40:13.3296134Z tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430] PASSED [ 28%]
+2026-12-03T16:40:13.3296798Z tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library] PASSED [ 33%]
+2026-12-03T16:40:13.3297335Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\u043d\u043e\u0432\u0430] PASSED [ 38%]
+2026-12-03T16:40:13.3297851Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB] PASSED [ 42%]
+2026-12-03T16:40:13.3298321Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ] PASSED [ 47%]
+2026-12-03T16:40:13.3298772Z tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[] PASSED [ 52%]
+2026-12-03T16:40:13.3299225Z tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command PASSED [ 57%]
+2026-12-03T16:40:13.3299664Z tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback PASSED [ 61%]
+2026-12-03T16:40:13.3300279Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\u041a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043a\u043e\u043c\u0430\u043d\u0434\u0438] PASSED [ 66%]
+2026-12-03T16:40:13.3300978Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\u0421\u043a\u0430\u0441\u0443\u0432\u0430\u0442\u0438] PASSED [ 71%]
+2026-12-03T16:40:13.3301625Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\u041d\u0435 \u043f\u0440\u0438\u0437\u043d\u0430\u0447\u0435\u043d\u043e] PASSED [ 76%]
+2026-12-03T16:40:13.3302424Z tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u0456\u0441\u0442\u044c \u043a\u043e\u043c\u0430\u043d\u0434\u0438] PASSED [ 80%]
+2026-12-03T16:40:13.3303424Z tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\u0412\u0438\u043a\u043e\u043d\u0430\u0442\u0438 \u043a\u043e\u043c\u0430\u043d\u0434\u0443 (&R)] PASSED [ 85%]
+2026-12-03T16:40:13.3304162Z tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e] PASSED [ 90%]
+2026-12-03T16:40:13.3304722Z tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded PASSED [ 95%]
+2026-12-03T16:40:13.3305338Z tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher SKIPPED [100%]
+2026-12-03T16:40:13.3305622Z 
+2026-12-03T16:40:13.3305878Z - generated xml file: /home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-0-junit.xml -
+2026-12-03T16:40:13.3306305Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:13.3306704Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher
+2026-12-03T16:40:13.3307151Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]
+2026-12-03T16:40:13.3307774Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\u041a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u043a\u043e\u043c\u0430\u043d\u0434\u0438]
+2026-12-03T16:40:13.3308481Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]
+2026-12-03T16:40:13.3308894Z 0.00s setup    tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en]
+2026-12-03T16:40:13.3309258Z ======================== 20 passed, 1 skipped in 0.07s =========================
+2026-12-03T16:40:13.3336736Z QWEN3_INSTALLED_MIXED_WORKER {"schema": 1, "phase": "mixed-worker", "status": "PASS", "index": 0, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "identity_before": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}, "required_suites": ["tests/ui/test_keyboard_labels.py"], "network_scope": "OFFLINE", "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-B", "-X", "utf8", "-c", "REQUIRE_ALL_COLLECTED = True\n\nimport sys\nimport socket\n\nnetwork_mode = sys.argv.pop(1)\nif network_mode not in ('offline', 'numeric-loopback'):\n    raise SystemExit('Invalid required-test network policy')\n\ndef offline_network(*args, **kwargs):\n    raise OSError('Network access is disabled during offline verification')\n\ndef local_address(address):\n    return (isinstance(address, tuple) and len(address) in (2, 4)\n            and address[0] in ('127.0.0.1', '::1')\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\n\ndef checked_network(event, args):\n    if event == 'socket.getaddrinfo':\n        if network_mode != 'numeric-loopback' or args[0] not in ('127.0.0.1', '::1'):\n            offline_network()\n    elif event in ('socket.connect', 'socket.bind', 'socket.sendto', 'socket.sendmsg'):\n        if (network_mode != 'numeric-loopback' or not local_address(args[1])\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\n                or args[0].type != socket.SOCK_STREAM):\n            offline_network()\n    elif event in ('socket.gethostbyname', 'socket.gethostbyaddr', 'socket.getnameinfo'):\n        offline_network()\n\nsys.addaudithook(checked_network)\nif network_mode == 'offline':\n    socket.socket.connect = offline_network\n    socket.socket.connect_ex = offline_network\n    socket.create_connection = offline_network\n    socket.getaddrinfo = offline_network\n\n\ndef verify_packaged_python(source_checkout, selected_packages):\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / 'pyproject.toml').read_text(encoding='utf-8'))\n    declared = configuration['tool']['setuptools']['packages']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split('.'))\n                   for name in declared)):\n        raise SystemExit('Installed acceptance requires the explicit package inventory')\n    if set(selected_packages) != {'carr_library', 'bootstrap'}:\n        raise SystemExit('Installed acceptance requires both application package roots')\n    total = 0\n    for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit('Installed acceptance refused a missing source or source-shadowed package: ' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + '.'):\n                continue\n            directory = source.joinpath(*package.split('.')[1:])\n            if not directory.is_dir():\n                raise SystemExit('Declared source package is missing: ' + package)\n            for original in directory.glob('*.py'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob('*.py')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit('Installed Python inventory differs for ' + name +\n                             ': missing=' + repr(missing) + '; unexpected=' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit('Installed package differs from the tested source: ' + relative_path)\n        total += len(expected)\n    return total\n\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\nif execution_mode not in ('source', 'installed'):\n    raise SystemExit('Invalid required-test package origin')\nif execution_mode == 'installed':\n    import importlib\n    from pathlib import Path\n    selected = {}\n    for name in ('carr_library', 'bootstrap'):\n        package = importlib.import_module(name)\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\n    checked = verify_packaged_python(source_checkout, selected)\n    print('PASS: isolated installed package bytes match this exact source checkout; '\n          + str(checked) + ' declared Python files', flush=True)\n\ntry:\n    import onnxruntime\nexcept ImportError:\n    pass\nelse:\n    onnxruntime.disable_telemetry_events()\n\nimport pytest\n\nclass RejectExpectedFailures:\n    seen = False\n\n    def pytest_runtest_logreport(self, report):\n        if hasattr(report, 'wasxfail'):\n            self.seen = True\n\n    def pytest_deselected(self, items):\n        if items and globals().get('REQUIRE_ALL_COLLECTED', False):\n            self.seen = True\n\npolicy = RejectExpectedFailures()\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\nif policy.seen:\n    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)\n    if status == pytest.ExitCode.OK:\n        status = pytest.ExitCode.TESTS_FAILED\nraise SystemExit(status)\n", "offline", "source", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library", "-o", "addopts=", "-o", "xfail_strict=true", "-o", "faulthandler_timeout=120", "-o", "junit_family=xunit2", "-vv", "--durations=5", "--junitxml", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-0-junit.xml", "--basetemp", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-0-pytest", "--", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/tests/ui/test_keyboard_labels.py"], "pytest_exit": 0, "junit": {"path": "mixed-0-junit.xml", "bytes": 3551, "sha256": "63c2ed748a41fa673fc2227253f0538fce5206db2863aaf94875be97832545cf"}, "module_results": [{"status": "PASS", "suite": "tests/ui/test_keyboard_labels.py", "passed": 20, "failed": 0, "skipped": 1, "pytest_exit": 0, "node_results": [{"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\\u043d\\u043e\\u0432\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\\u041a\\u043e\\u043d\\u0442\\u0435\\u043a\\u0441\\u0442 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\\u0421\\u043a\\u0430\\u0441\\u0443\\u0432\\u0430\\u0442\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\\u041d\\u0435 \\u043f\\u0440\\u0438\\u0437\\u043d\\u0430\\u0447\\u0435\\u043d\\u043e]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\\u0414\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u0456\\u0441\\u0442\\u044c \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\\u0412\\u0438\\u043a\\u043e\\u043d\\u0430\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443 (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\\u043d\\u0435\\u0434\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u043e]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher", "status": "SKIPPED", "skip_reason": "Requires native Windows controls; NVDA is separate."}]}], "modules": 1, "passed": 20, "failed": 0, "skipped": 1, "identity_after": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}}
+2026-12-03T16:40:14.1081420Z ============================= test session starts ==============================
+2026-12-03T16:40:14.1082399Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:14.1083105Z cachedir: .pytest_cache
+2026-12-03T16:40:14.1083769Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+2026-12-03T16:40:14.1084288Z configfile: pyproject.toml
+2026-12-03T16:40:14.1084613Z collecting ... collected 18 items
+2026-12-03T16:40:14.1084815Z 
+2026-12-03T16:40:14.1085266Z tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts SKIPPED [  5%]
+2026-12-03T16:40:14.1086875Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u043f\u043e\u0442\u043e\u0447\u043d\u0456 \u0437\u043c\u0456\u043d\u0438 (&S)] PASSED [ 11%]
+2026-12-03T16:40:14.1088589Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u0432\u0441\u0456 \u0437\u043c\u0456\u043d\u0438 (&A)] PASSED [ 16%]
+2026-12-03T16:40:14.1090301Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\u041d\u043e\u0432\u0430 \u043a\u043e\u043f\u0456\u044f \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f... (&N)] PASSED [ 22%]
+2026-12-03T16:40:14.1092389Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\u0406\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u0435\u043a\u0441\u0442 \u044f\u043a \u043a\u043e\u043f\u0456\u044e \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f... (&I)] PASSED [ 27%]
+2026-12-03T16:40:14.1094050Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Open saved reading copy...-\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0443 \u043a\u043e\u043f\u0456\u044e \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f... (&O)] PASSED [ 33%]
+2026-12-03T16:40:14.1095700Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Read selected book...-\u0427\u0438\u0442\u0430\u0442\u0438 \u0432\u0438\u0431\u0440\u0430\u043d\u0443 \u043a\u043d\u0438\u0436\u043a\u0443... (&R)] PASSED [ 38%]
+2026-12-03T16:40:14.1097034Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Export reading positions and bookmarks...-\u0415\u043a\u0441\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u043f\u043e\u0437\u0438\u0446\u0456\u0457 \u0447\u0438\u0442\u0430\u043d\u043d\u044f \u0439 \u0437\u0430\u043a\u043b\u0430\u0434\u043a\u0438... (&E)] PASSED [ 44%]
+2026-12-03T16:40:14.1098606Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import reading positions and bookmarks...-\u0406\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u043f\u043e\u0437\u0438\u0446\u0456\u0457 \u0447\u0438\u0442\u0430\u043d\u043d\u044f \u0439 \u0437\u0430\u043a\u043b\u0430\u0434\u043a\u0438... (&I)] PASSED [ 50%]
+2026-12-03T16:40:14.1099871Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Tasks and &resources...-\u0417\u0430\u0432\u0434\u0430\u043d\u043d\u044f \u0439 \u0440\u0435\u0441\u0443\u0440\u0441\u0438... (&R)] PASSED [ 55%]
+2026-12-03T16:40:14.1100795Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Find a command...-\u0417\u043d\u0430\u0439\u0442\u0438 \u043a\u043e\u043c\u0430\u043d\u0434\u0443... (&F)] PASSED [ 61%]
+2026-12-03T16:40:14.1101768Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Keyboard shortcuts...-\u041a\u043b\u0430\u0432\u0456\u0430\u0442\u0443\u0440\u043d\u0456 \u0441\u043a\u043e\u0440\u043e\u0447\u0435\u043d\u043d\u044f... (&K)] PASSED [ 66%]
+2026-12-03T16:40:14.1102926Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Interface language...-\u041c\u043e\u0432\u0430 \u0456\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0443... (&I)] PASSED [ 72%]
+2026-12-03T16:40:14.1103995Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[New library-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430] PASSED [ 77%]
+2026-12-03T16:40:14.1104876Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Unknown &command-Unknown &command] PASSED [ 83%]
+2026-12-03T16:40:14.1105427Z tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[A && B-A && B] PASSED [ 88%]
+2026-12-03T16:40:14.1106245Z tests/ui/test_main_menu_language.py::test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut PASSED [ 94%]
+2026-12-03T16:40:14.1107394Z tests/ui/test_main_menu_language.py::test_menu_language_rejects_unsupported_locale PASSED [100%]
+2026-12-03T16:40:14.1107865Z 
+2026-12-03T16:40:14.1108292Z - generated xml file: /home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-1-junit.xml -
+2026-12-03T16:40:14.1109017Z ============================= slowest 5 durations ==============================
+2026-12-03T16:40:14.1109896Z 0.00s call     tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u043f\u043e\u0442\u043e\u0447\u043d\u0456 \u0437\u043c\u0456\u043d\u0438 (&S)]
+2026-12-03T16:40:14.1111156Z 0.00s setup    tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u043f\u043e\u0442\u043e\u0447\u043d\u0456 \u0437\u043c\u0456\u043d\u0438 (&S)]
+2026-12-03T16:40:14.1112211Z 0.00s setup    tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\u0417\u0431\u0435\u0440\u0435\u0433\u0442\u0438 \u0432\u0441\u0456 \u0437\u043c\u0456\u043d\u0438 (&A)]
+2026-12-03T16:40:14.1113579Z 0.00s setup    tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\u0406\u043c\u043f\u043e\u0440\u0442\u0443\u0432\u0430\u0442\u0438 \u0442\u0435\u043a\u0441\u0442 \u044f\u043a \u043a\u043e\u043f\u0456\u044e \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f... (&I)]
+2026-12-03T16:40:14.1114807Z 0.00s setup    tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\u041d\u043e\u0432\u0430 \u043a\u043e\u043f\u0456\u044f \u0434\u043b\u044f \u0447\u0438\u0442\u0430\u043d\u043d\u044f... (&N)]
+2026-12-03T16:40:14.1115476Z ======================== 17 passed, 1 skipped in 0.06s =========================
+2026-12-03T16:40:14.1148545Z QWEN3_INSTALLED_MIXED_WORKER {"schema": 1, "phase": "mixed-worker", "status": "PASS", "index": 1, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "identity_before": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}, "required_suites": ["tests/ui/test_main_menu_language.py"], "network_scope": "OFFLINE", "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-B", "-X", "utf8", "-c", "REQUIRE_ALL_COLLECTED = True\n\nimport sys\nimport socket\n\nnetwork_mode = sys.argv.pop(1)\nif network_mode not in ('offline', 'numeric-loopback'):\n    raise SystemExit('Invalid required-test network policy')\n\ndef offline_network(*args, **kwargs):\n    raise OSError('Network access is disabled during offline verification')\n\ndef local_address(address):\n    return (isinstance(address, tuple) and len(address) in (2, 4)\n            and address[0] in ('127.0.0.1', '::1')\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\n\ndef checked_network(event, args):\n    if event == 'socket.getaddrinfo':\n        if network_mode != 'numeric-loopback' or args[0] not in ('127.0.0.1', '::1'):\n            offline_network()\n    elif event in ('socket.connect', 'socket.bind', 'socket.sendto', 'socket.sendmsg'):\n        if (network_mode != 'numeric-loopback' or not local_address(args[1])\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\n                or args[0].type != socket.SOCK_STREAM):\n            offline_network()\n    elif event in ('socket.gethostbyname', 'socket.gethostbyaddr', 'socket.getnameinfo'):\n        offline_network()\n\nsys.addaudithook(checked_network)\nif network_mode == 'offline':\n    socket.socket.connect = offline_network\n    socket.socket.connect_ex = offline_network\n    socket.create_connection = offline_network\n    socket.getaddrinfo = offline_network\n\n\ndef verify_packaged_python(source_checkout, selected_packages):\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\n    import hashlib\n    import tomllib\n    from pathlib import Path\n    source_checkout = Path(source_checkout).resolve(strict=True)\n    configuration = tomllib.loads((source_checkout / 'pyproject.toml').read_text(encoding='utf-8'))\n    declared = configuration['tool']['setuptools']['packages']\n    if (type(declared) is not list or not declared\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split('.'))\n                   for name in declared)):\n        raise SystemExit('Installed acceptance requires the explicit package inventory')\n    if set(selected_packages) != {'carr_library', 'bootstrap'}:\n        raise SystemExit('Installed acceptance requires both application package roots')\n    total = 0\n    for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):\n        source = source_checkout / relative\n        selected = Path(selected_packages[name]).resolve(strict=True)\n        if not source.is_dir() or selected == source.resolve():\n            raise SystemExit('Installed acceptance refused a missing source or source-shadowed package: ' + name)\n        expected = {}\n        for package in declared:\n            if package != name and not package.startswith(name + '.'):\n                continue\n            directory = source.joinpath(*package.split('.')[1:])\n            if not directory.is_dir():\n                raise SystemExit('Declared source package is missing: ' + package)\n            for original in directory.glob('*.py'):\n                expected[original.relative_to(source).as_posix()] = original\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob('*.py')}\n        if not expected or set(expected) != set(actual):\n            missing = sorted(set(expected) - set(actual))\n            extra = sorted(set(actual) - set(expected))\n            raise SystemExit('Installed Python inventory differs for ' + name +\n                             ': missing=' + repr(missing) + '; unexpected=' + repr(extra))\n        for relative_path, original in expected.items():\n            if (hashlib.sha256(original.read_bytes()).digest() !=\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\n                raise SystemExit('Installed package differs from the tested source: ' + relative_path)\n        total += len(expected)\n    return total\n\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\nif execution_mode not in ('source', 'installed'):\n    raise SystemExit('Invalid required-test package origin')\nif execution_mode == 'installed':\n    import importlib\n    from pathlib import Path\n    selected = {}\n    for name in ('carr_library', 'bootstrap'):\n        package = importlib.import_module(name)\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\n    checked = verify_packaged_python(source_checkout, selected)\n    print('PASS: isolated installed package bytes match this exact source checkout; '\n          + str(checked) + ' declared Python files', flush=True)\n\ntry:\n    import onnxruntime\nexcept ImportError:\n    pass\nelse:\n    onnxruntime.disable_telemetry_events()\n\nimport pytest\n\nclass RejectExpectedFailures:\n    seen = False\n\n    def pytest_runtest_logreport(self, report):\n        if hasattr(report, 'wasxfail'):\n            self.seen = True\n\n    def pytest_deselected(self, items):\n        if items and globals().get('REQUIRE_ALL_COLLECTED', False):\n            self.seen = True\n\npolicy = RejectExpectedFailures()\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\nif policy.seen:\n    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)\n    if status == pytest.ExitCode.OK:\n        status = pytest.ExitCode.TESTS_FAILED\nraise SystemExit(status)\n", "offline", "source", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library", "-o", "addopts=", "-o", "xfail_strict=true", "-o", "faulthandler_timeout=120", "-o", "junit_family=xunit2", "-vv", "--durations=5", "--junitxml", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-1-junit.xml", "--basetemp", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence/mixed-1-pytest", "--", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/tests/ui/test_main_menu_language.py"], "pytest_exit": 0, "junit": {"path": "mixed-1-junit.xml", "bytes": 4939, "sha256": "6cabadaf4500d433a1c37ecf3b4143428efc7c8955782b52b4fcef6c750384e8"}, "module_results": [{"status": "PASS", "suite": "tests/ui/test_main_menu_language.py", "passed": 17, "failed": 0, "skipped": 1, "pytest_exit": 0, "node_results": [{"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts", "status": "SKIPPED", "skip_reason": "Requires a native Windows desktop"}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u043f\\u043e\\u0442\\u043e\\u0447\\u043d\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&S)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u0432\\u0441\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&A)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\\u041d\\u043e\\u0432\\u0430 \\u043a\\u043e\\u043f\\u0456\\u044f \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&N)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u0442\\u0435\\u043a\\u0441\\u0442 \\u044f\\u043a \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Open saved reading copy...-\\u0412\\u0456\\u0434\\u043a\\u0440\\u0438\\u0442\\u0438 \\u0437\\u0431\\u0435\\u0440\\u0435\\u0436\\u0435\\u043d\\u0443 \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&O)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Read selected book...-\\u0427\\u0438\\u0442\\u0430\\u0442\\u0438 \\u0432\\u0438\\u0431\\u0440\\u0430\\u043d\\u0443 \\u043a\\u043d\\u0438\\u0436\\u043a\\u0443... (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Export reading positions and bookmarks...-\\u0415\\u043a\\u0441\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&E)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import reading positions and bookmarks...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Tasks and &resources...-\\u0417\\u0430\\u0432\\u0434\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0440\\u0435\\u0441\\u0443\\u0440\\u0441\\u0438... (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Find a command...-\\u0417\\u043d\\u0430\\u0439\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443... (&F)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Keyboard shortcuts...-\\u041a\\u043b\\u0430\\u0432\\u0456\\u0430\\u0442\\u0443\\u0440\\u043d\\u0456 \\u0441\\u043a\\u043e\\u0440\\u043e\\u0447\\u0435\\u043d\\u043d\\u044f... (&K)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Interface language...-\\u041c\\u043e\\u0432\\u0430 \\u0456\\u043d\\u0442\\u0435\\u0440\\u0444\\u0435\\u0439\\u0441\\u0443... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[New library-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Unknown &command-Unknown &command]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[A && B-A && B]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_menu_language_rejects_unsupported_locale", "status": "PASSED", "skip_reason": null}]}], "modules": 1, "passed": 17, "failed": 0, "skipped": 1, "identity_after": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}}
+2026-12-03T16:40:14.3158049Z QWEN3_INSTALLED_SOURCE_VERDICT {"schema": 1, "kind": "qwen3-installed-source-qualification", "status": "PASS", "product_expected": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "modules_expected": {"common": ["tests/packaging/test_windows_bundle.py", "tests/test_installed_setup.py", "tests/ui/test_engine_settings.py", "tests/ui/test_res13_main_menu_caption_coverage.py"], "loopback": ["tests/packaging/test_local_model_setup.py", "tests/packaging/test_local_qwen3_setup.py"], "mixed": ["tests/ui/test_keyboard_labels.py", "tests/ui/test_main_menu_language.py"]}, "groups": {"common": {"status": "PASS", "required_modules": ["tests/packaging/test_windows_bundle.py", "tests/test_installed_setup.py", "tests/ui/test_engine_settings.py", "tests/ui/test_res13_main_menu_caption_coverage.py"], "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py", "--jobs", "2", "tests/packaging/test_windows_bundle.py", "tests/test_installed_setup.py", "tests/ui/test_engine_settings.py", "tests/ui/test_res13_main_menu_caption_coverage.py"], "log": {"path": "common.log", "bytes": 22928, "sha256": "4e0069f0a70bfdc94d0cbac1d0b33e9f43d05b5245cf85ece6323c4af3d83c30"}, "exit_code": 0, "results": [{"status": "PASS", "suite": "tests/test_installed_setup.py", "passed": 60, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.26}, {"status": "PASS", "suite": "tests/packaging/test_windows_bundle.py", "passed": 27, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.36}, {"status": "PASS", "suite": "tests/ui/test_res13_main_menu_caption_coverage.py", "passed": 1, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 0.28}, {"status": "PASS", "suite": "tests/ui/test_engine_settings.py", "passed": 24, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 0.85}]}, "loopback": {"status": "PASS", "required_modules": ["tests/packaging/test_local_model_setup.py", "tests/packaging/test_local_qwen3_setup.py"], "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py", "--jobs", "2", "--allow-loopback", "tests/packaging/test_local_model_setup.py", "tests/packaging/test_local_qwen3_setup.py"], "log": {"path": "loopback.log", "bytes": 11791, "sha256": "7c802116b6fc0821999d4625048c2647f5881547a97106690b134d15711e68de"}, "exit_code": 0, "results": [{"status": "PASS", "suite": "tests/packaging/test_local_model_setup.py", "passed": 35, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.48}, {"status": "PASS", "suite": "tests/packaging/test_local_qwen3_setup.py", "passed": 40, "failed": 0, "skipped": 0, "pytest_exit": 0, "seconds": 1.65}]}, "mixed": {"status": "PASS", "required_modules": ["tests/ui/test_keyboard_labels.py", "tests/ui/test_main_menu_language.py"], "network_scope": "OFFLINE", "workers": [{"index": 0, "suite": "tests/ui/test_keyboard_labels.py", "status": "PASS", "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_installed_source.py", "--product", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product", "--control-commit", "0d276df1b8b37702483b6695471255473f26cc0f", "--evidence", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence", "--mixed-suite", "0"], "exit_code": 0, "log": {"path": "mixed-0.log", "bytes": 14835, "sha256": "93fb5304be40fe31b3507b8d219f2f5b6210ab84dae922e5c5442a694b5852fe"}, "receipt": {"path": "mixed-0-worker.json", "bytes": 12463, "sha256": "7f0b87ff751e5ec812e8cdd0b4d0b3dd7ea5009525faac63b71f62d66261627a"}}, {"index": 1, "suite": "tests/ui/test_main_menu_language.py", "status": "PASS", "command": ["/home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python", "-I", "-B", "-X", "utf8", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_res09_qwen3_installed_source.py", "--product", "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product", "--control-commit", "0d276df1b8b37702483b6695471255473f26cc0f", "--evidence", "/home/runner/work/_temp/res09-qwen3-installed-source-evidence", "--mixed-suite", "1"], "exit_code": 0, "log": {"path": "mixed-1.log", "bytes": 18371, "sha256": "1e1fffcb32680831f0313b5ad519b8c7f2cc1521023ba969d738b1e2a8b8a9c3"}, "receipt": {"path": "mixed-1-worker.json", "bytes": 13761, "sha256": "6cfc89a460ac43f3aeade1ccaec805df14013568fc8a23495e2d71990dfd5d20"}}], "results": [{"status": "PASS", "suite": "tests/ui/test_keyboard_labels.py", "passed": 20, "failed": 0, "skipped": 1, "pytest_exit": 0, "node_results": [{"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[uk-uk]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[en-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[sk-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_language_uses_current_frame[None-en]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_standalone_manager_defaults_to_english", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[uk-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_main_label_reuses_menu_translation[en-New library]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[\\u043d\\u043e\\u0432\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[NEW LIB]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[ ctrl+n ]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_both_languages_and_shortcut[]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_search_does_not_return_unrelated_command", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_reader_command_and_unknown_fallback", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command context-\\u041a\\u043e\\u043d\\u0442\\u0435\\u043a\\u0441\\u0442 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Cancel-\\u0421\\u043a\\u0430\\u0441\\u0443\\u0432\\u0430\\u0442\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Not assigned-\\u041d\\u0435 \\u043f\\u0440\\u0438\\u0437\\u043d\\u0430\\u0447\\u0435\\u043d\\u043e]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[Command availability-\\u0414\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u0456\\u0441\\u0442\\u044c \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0438]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[&Run command-\\u0412\\u0438\\u043a\\u043e\\u043d\\u0430\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443 (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_dialog_labels[unavailable-\\u043d\\u0435\\u0434\\u043e\\u0441\\u0442\\u0443\\u043f\\u043d\\u043e]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_unknown_diagnostic_is_not_discarded", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher", "status": "SKIPPED", "skip_reason": "Requires native Windows controls; NVDA is separate."}]}, {"status": "PASS", "suite": "tests/ui/test_main_menu_language.py", "passed": 17, "failed": 0, "skipped": 1, "pytest_exit": 0, "node_results": [{"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts", "status": "SKIPPED", "skip_reason": "Requires a native Windows desktop"}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Save current changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u043f\\u043e\\u0442\\u043e\\u0447\\u043d\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&S)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Save &all changes-\\u0417\\u0431\\u0435\\u0440\\u0435\\u0433\\u0442\\u0438 \\u0432\\u0441\\u0456 \\u0437\\u043c\\u0456\\u043d\\u0438 (&A)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&New reading copy...-\\u041d\\u043e\\u0432\\u0430 \\u043a\\u043e\\u043f\\u0456\\u044f \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&N)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import text as a reading copy...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u0442\\u0435\\u043a\\u0441\\u0442 \\u044f\\u043a \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Open saved reading copy...-\\u0412\\u0456\\u0434\\u043a\\u0440\\u0438\\u0442\\u0438 \\u0437\\u0431\\u0435\\u0440\\u0435\\u0436\\u0435\\u043d\\u0443 \\u043a\\u043e\\u043f\\u0456\\u044e \\u0434\\u043b\\u044f \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f... (&O)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Read selected book...-\\u0427\\u0438\\u0442\\u0430\\u0442\\u0438 \\u0432\\u0438\\u0431\\u0440\\u0430\\u043d\\u0443 \\u043a\\u043d\\u0438\\u0436\\u043a\\u0443... (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Export reading positions and bookmarks...-\\u0415\\u043a\\u0441\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&E)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Import reading positions and bookmarks...-\\u0406\\u043c\\u043f\\u043e\\u0440\\u0442\\u0443\\u0432\\u0430\\u0442\\u0438 \\u043f\\u043e\\u0437\\u0438\\u0446\\u0456\\u0457 \\u0447\\u0438\\u0442\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0437\\u0430\\u043a\\u043b\\u0430\\u0434\\u043a\\u0438... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Tasks and &resources...-\\u0417\\u0430\\u0432\\u0434\\u0430\\u043d\\u043d\\u044f \\u0439 \\u0440\\u0435\\u0441\\u0443\\u0440\\u0441\\u0438... (&R)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Find a command...-\\u0417\\u043d\\u0430\\u0439\\u0442\\u0438 \\u043a\\u043e\\u043c\\u0430\\u043d\\u0434\\u0443... (&F)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Keyboard shortcuts...-\\u041a\\u043b\\u0430\\u0432\\u0456\\u0430\\u0442\\u0443\\u0440\\u043d\\u0456 \\u0441\\u043a\\u043e\\u0440\\u043e\\u0447\\u0435\\u043d\\u043d\\u044f... (&K)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[&Interface language...-\\u041c\\u043e\\u0432\\u0430 \\u0456\\u043d\\u0442\\u0435\\u0440\\u0444\\u0435\\u0439\\u0441\\u0443... (&I)]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[New library-\\u041d\\u043e\\u0432\\u0430 \\u0431\\u0456\\u0431\\u043b\\u0456\\u043e\\u0442\\u0435\\u043a\\u0430]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[Unknown &command-Unknown &command]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_ukrainian_action_access_keys[A && B-A && B]", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut", "status": "PASSED", "skip_reason": null}, {"nodeid": "tests/ui/test_main_menu_language.py::test_menu_language_rejects_unsupported_locale", "status": "PASSED", "skip_reason": null}]}], "passed": 37, "skipped": 2, "expected_skip_ids": ["tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher", "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts"], "expected_skip_reasons": {"tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher": "Requires native Windows controls; NVDA is separate.", "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts": "Requires a native Windows desktop"}}}, "application_build_install": "NOT_RUN", "model_download": "NOT_RUN", "model_inference": "NOT_RUN", "quality_acceptance": "NOT_ACCEPTED", "identity_before": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}, "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]", "modules": 8, "passed": 224, "failed": 0, "skipped": 2, "platform_skip_obligations": {"expected_skip_ids": ["tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher", "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts"], "expected_skip_reasons": {"tests/ui/test_keyboard_labels.py::test_native_ukrainian_keyboard_dialog_and_launcher": "Requires native Windows controls; NVDA is separate.", "tests/ui/test_main_menu_language.py::test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts": "Requires a native Windows desktop"}, "expected_passed": 37, "expected_skipped": 2}, "strict_groups_skipped": 0, "identity_after": {"product": {"commit": "6cf0458934c856c0bd3d58b5414b0bf4c8645c8f", "tree": "ea05cd5d766f4890828bd5425b9eecd074634f8d", "source_tree": "61ec275a0345288eab99e6610eda2311896acddb", "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212", "ci_check_blob": "07e93045143508fd8b3a6cb39c17913b98573daa"}, "control_commit": "0d276df1b8b37702483b6695471255473f26cc0f", "control_tree": "1707041e208194dde65239ea86c1fc556ed32277"}}
+2026-12-03T16:40:14.3695644Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T16:40:14.3695989Z with:
+2026-12-03T16:40:14.3696286Z   name: res09-qwen3-installed-source-linux-0d276df1b8b37702483b6695471255473f26cc0f
+2026-12-03T16:40:14.3697078Z   path: /home/runner/work/_temp/res09-qwen3-installed-source-evidence/*.log
+/home/runner/work/_temp/res09-qwen3-installed-source-evidence/*.json
+/home/runner/work/_temp/res09-qwen3-installed-source-evidence/*.xml
+
+2026-12-03T16:40:14.3697729Z   if-no-files-found: error
+2026-12-03T16:40:14.3697917Z   retention-days: 14
+2026-12-03T16:40:14.3698094Z   compression-level: 6
+2026-12-03T16:40:14.3698271Z   overwrite: false
+2026-12-03T16:40:14.3698445Z   include-hidden-files: false
+2026-12-03T16:40:14.3698636Z   archive: true
+2026-12-03T16:40:14.3698799Z env:
+2026-12-03T16:40:14.3698992Z   PRODUCT_SHA: 6cf0458934c856c0bd3d58b5414b0bf4c8645c8f
+2026-12-03T16:40:14.3699246Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T16:40:14.3699467Z   PYTHONUTF8: 1
+2026-12-03T16:40:14.3699649Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T16:40:14.3699858Z   OMP_NUM_THREADS: 1
+2026-12-03T16:40:14.3700028Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T16:40:14.3700206Z   MKL_NUM_THREADS: 1
+2026-12-03T16:40:14.3700368Z   HF_HUB_OFFLINE: 1
+2026-12-03T16:40:14.3700542Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T16:40:14.3700730Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T16:40:14.3700911Z   DO_NOT_TRACK: 1
+2026-12-03T16:40:14.3701123Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:14.3701453Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T16:40:14.3701778Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:14.3702084Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:14.3702369Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T16:40:14.3702669Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T16:40:14.3703041Z   QWEN3_SOURCE_EVIDENCE: /home/runner/work/_temp/res09-qwen3-installed-source-evidence
+2026-12-03T16:40:14.3703938Z   QWEN3_SOURCE_PYTHON: /home/runner/work/_temp/res09-qwen3-installed-source-python/environment/bin/python
+2026-12-03T16:40:14.3704310Z ##[endgroup]
+2026-12-03T16:40:14.4950603Z With the provided path, there will be 11 files uploaded
+2026-12-03T16:40:14.4955746Z Artifact name is valid!
+2026-12-03T16:40:14.4956225Z Root directory input is valid!
+2026-12-03T16:40:14.9052554Z Uploading artifact: res09-qwen3-installed-source-linux-0d276df1b8b37702483b6695471255473f26cc0f.zip
+2026-12-03T16:40:14.9082038Z Beginning upload of artifact content to blob storage
+2026-12-03T16:40:15.3563794Z Uploaded bytes 26747
+2026-12-03T16:40:15.4357000Z Finished uploading artifact content to blob storage!
+2026-12-03T16:40:15.4357900Z SHA256 digest of uploaded artifact is 8414f2e79cdb0ab7da29d9311e1147b7a04746f7e252c58715eea1000b0157f0
+2026-12-03T16:40:15.4358614Z Finalizing artifact upload
+2026-12-03T16:40:16.0274521Z Artifact res09-qwen3-installed-source-linux-0d276df1b8b37702483b6695471255473f26cc0f successfully finalized. Artifact ID 15749838552
+2026-12-03T16:40:16.0275641Z Artifact res09-qwen3-installed-source-linux-0d276df1b8b37702483b6695471255473f26cc0f has been successfully uploaded! Final size is 26747 bytes. Artifact ID is 15749838552
+2026-12-03T16:40:16.0276485Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151605816/artifacts/15749838552
+2026-12-03T16:40:16.0456382Z Post job cleanup.
+2026-12-03T16:40:16.1570828Z Post job cleanup.
+2026-12-03T16:40:16.2305351Z [command]/usr/bin/git version
+2026-12-03T16:40:16.2344794Z git version 2.56.1
+2026-12-03T16:40:16.2368152Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/2e7493df-5580-400d-b940-630627518230/.gitconfig'
+2026-12-03T16:40:16.2377398Z Temporarily overriding HOME='/home/runner/work/_temp/2e7493df-5580-400d-b940-630627518230' before making global git config changes
+2026-12-03T16:40:16.2378387Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:40:16.2381527Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T16:40:16.2425086Z Removing SSH command configuration
+2026-12-03T16:40:16.2427762Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:40:16.2475493Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:40:16.2773129Z Removing HTTP extra header
+2026-12-03T16:40:16.2786210Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:40:16.2834277Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:40:16.3091888Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:40:16.3092559Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:40:16.3134385Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:40:16.3551102Z Post job cleanup.
+2026-12-03T16:40:16.4284077Z [command]/usr/bin/git version
+2026-12-03T16:40:16.4350655Z git version 2.56.1
+2026-12-03T16:40:16.4386964Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/460e37da-d050-459a-9668-45761f5ff2f8/.gitconfig'
+2026-12-03T16:40:16.4395060Z Temporarily overriding HOME='/home/runner/work/_temp/460e37da-d050-459a-9668-45761f5ff2f8' before making global git config changes
+2026-12-03T16:40:16.4396023Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T16:40:16.4399569Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T16:40:16.4435394Z Removing SSH command configuration
+2026-12-03T16:40:16.4440951Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T16:40:16.4477310Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T16:40:16.4828289Z Removing HTTP extra header
+2026-12-03T16:40:16.4835004Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T16:40:16.4874344Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T16:40:16.5118621Z Removing includeIf entries pointing to credentials config files
+2026-12-03T16:40:16.5124888Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T16:40:16.5165859Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T16:40:16.5510503Z Cleaning up orphan processes
