@@ -52,6 +52,15 @@ class PlaybackConfiguration:
     sleep_deadline: object
 
 
+def _finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _snapshot_item(path, *, cancelled=lambda: False):
     from .jobs import file_identity, regular_file, sha256_file, verified_reader
     from ..native_file_metadata import stream_change_time
@@ -279,7 +288,7 @@ class WavePlayer:
             raise ValueError('A queued recording changed. Review the playlist before opening playback controls.')
         current = _snapshot_item(path, cancelled=cancelled) if path is not None else None
         if index is not None and (not 0 <= index < len(states)
-                or current is None or states[index][0] != current[0]):
+                or current is None or states[index] != current):
             raise ValueError('The current playback selection changed.')
         check_cancelled(cancelled)
         return PlaybackConfiguration(self, states, current, index, loop, segments, device, sleep_deadline)
@@ -308,18 +317,17 @@ class WavePlayer:
             raise ValueError('The saved current recording changed while playback controls were open.')
         if saved.index is not None and (type(saved.index) is not int
                 or not 0 <= saved.index < len(checked) or current is None
-                or checked[saved.index][0] != current[0]):
+                or checked[saved.index] != current):
             raise ValueError('Invalid saved playback selection.')
         duration = current[0].duration if current is not None else 0
         if saved.loop is not None and (not isinstance(saved.loop, tuple) or len(saved.loop) != 2
-                or any(type(v) not in (int, float) or not math.isfinite(v) for v in saved.loop)
+                or any(not _finite_number(v) for v in saved.loop)
                 or not 0 <= saved.loop[0] < saved.loop[1] <= duration
                 or saved.loop[1] - saved.loop[0] < .05):
             raise ValueError('Invalid saved A–B range.')
         if (type(saved.segments) is not tuple or len(saved.segments) > self.MAX_SEGMENTS
                 or saved.sleep_deadline is not None and (
-                    type(saved.sleep_deadline) not in (int, float)
-                    or not math.isfinite(saved.sleep_deadline))):
+                    not _finite_number(saved.sleep_deadline))):
             raise ValueError('Invalid saved playback navigation.')
         if current is None:
             if saved.segments:
@@ -428,7 +436,7 @@ class WavePlayer:
             if not isinstance(row, (list, tuple)) or len(row) != 2:
                 raise ValueError('Each segment needs a start time and readable title.')
             start, title = row
-            if (type(start) not in (int, float) or not math.isfinite(start)
+            if (not _finite_number(start)
                     or not 0 <= start < info.seconds
                     or not isinstance(title, str) or not title.strip() or len(title) > 500 or '\x00' in title):
                 raise ValueError('Segments need strictly ordered in-range times and bounded titles.')
