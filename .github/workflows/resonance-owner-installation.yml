@@ -133,7 +133,7 @@ jobs:
           helper.verify(target, manifest_bytes=result)
           assert json.loads(result)['source_commit'] == sys.argv[3]
           assert json.loads(result)['bundled_native_runtime'] is True
-          assert json.loads(before)['bundled_native_runtime'] is False
+          assert json.loads(before).get('bundled_native_runtime', False) is False
           assert not (core / '.venv').exists()
           assert not list(target.parent.glob('resonance-native-*'))
           print(json.dumps(dict(status='PASS', source_commit=sys.argv[3], actual_owner_setup=True,

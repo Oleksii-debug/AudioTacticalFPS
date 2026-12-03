@@ -231,3 +231,31 @@ def test_zero_exit_without_completion_marker_is_not_installation(tmp_path, monke
     monkeypatch.setattr(setup, "_run_owned", lambda *a: SimpleNamespace(returncode=0))
     with pytest.raises(RuntimeError, match="completion marker"):
         setup._run_installer(tmp_path)
+
+
+def test_launch_requires_completed_installation_mode():
+    with pytest.raises(SystemExit) as result:
+        setup.main(["--launch"])
+    assert result.value.code == 2
+
+
+def test_explicit_launch_occurs_after_installation_returns(core, tmp_path, monkeypatch, capsys):
+    target = tmp_path / "new"
+    events = []
+    def prepare(root, output, **kwargs):
+        assert kwargs["install"] is True
+        events.append("installed and cleaned")
+        return {"status": "INSTALLED", "output": str(output)}
+    def startfile(path):
+        assert events == ["installed and cleaned"]
+        events.append(path)
+    monkeypatch.setattr("builtins.input", lambda prompt: "ТАК")
+    monkeypatch.setattr(setup, "prepare", prepare)
+    monkeypatch.setattr(setup.os, "startfile", startfile, raising=False)
+    assert setup.main(["--interactive", "--install", "--launch", "--output", str(target)]) == 0
+    assert events == ["installed and cleaned", str(target / "ResearchLibrary.cmd")]
+    text = capsys.readouterr().out
+    assert "Microsoft C++ Runtime" in text
+    assert setup.BOOTSTRAP["sha256"] not in text
+    assert "https://" not in text
+    assert '"status"' not in text

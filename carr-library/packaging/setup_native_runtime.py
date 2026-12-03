@@ -326,10 +326,13 @@ def main(argv=None):
     parser.add_argument("--package", type=Path, help="Previously downloaded exact native archive.")
     parser.add_argument("--bootstrap-wheel", type=Path, help="Previously downloaded exact zstandard bootstrap wheel.")
     parser.add_argument("--install", action="store_true", help="Run the existing offline installer after preparation.")
+    parser.add_argument("--launch", action="store_true", help="Open the installed application after successful verification.")
     consent = parser.add_mutually_exclusive_group()
     consent.add_argument("--interactive", action="store_true")
     consent.add_argument("--download", action="store_true", help="Explicit unattended preparation of the fixed inputs.")
     args = parser.parse_args(arguments)
+    if args.launch and not args.install:
+        parser.error("--launch requires --install.")
     try:
         root = installation_root()
         _verifier, manifest, _raw, _application, record = inputs(root)
@@ -343,9 +346,18 @@ def main(argv=None):
             output = _absolute(args.output)
         print("Резонанс: встановлення програми / Resonance installation")
         print("Нова папка програми / New application folder: " + str(output))
-        for item, selected in ((record, args.package), (BOOTSTRAP, args.bootstrap_wheel)):
-            print(("Local input: " + str(selected)) if selected else ("Download: " + item["url"]))
-            print("Size: " + str(item["size"]) + " bytes; SHA-256: " + item["sha256"])
+        selected_inputs = ((record, args.package), (BOOTSTRAP, args.bootstrap_wheel))
+        if args.interactive:
+            pending = sum(item["size"] for item, selected in selected_inputs if selected is None)
+            print("Компоненти: Microsoft C++ Runtime і тимчасовий розпаковувач.")
+            print("Components: Microsoft C++ Runtime and a temporary unpacker.")
+            print("Завантаження / Download: " + str(pending) + " bytes.")
+            if pending:
+                print("Джерела / Sources: conda.anaconda.org, files.pythonhosted.org.")
+        else:
+            for item, selected in selected_inputs:
+                print(("Local input: " + str(selected)) if selected else ("Download: " + item["url"]))
+                print("Size: " + str(item["size"]) + " bytes; SHA-256: " + item["sha256"])
         print("Допоміжні компоненти будуть підготовлені на цьому комп'ютері разом з оригінальними ліцензіями.")
         print("The fixed components are prepared locally with their original licenses.")
         print("Бібліотеки й документи залишаться на своїх місцях. / Research data stays in its current location.")
@@ -359,8 +371,18 @@ def main(argv=None):
         print("Підготовка та перевірка програми. Зачекайте. / Preparing and checking the application. Please wait.", flush=True)
         result = prepare(root, output, package=args.package, bootstrap_wheel=args.bootstrap_wheel,
                          install=args.install)
-        print(json.dumps(result, indent=2))
-        print("Відкрийте / Open " + str(output / ("ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd")))
+        if not args.interactive:
+            print(json.dumps(result, indent=2))
+        launcher = output / ("ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd")
+        print("Встановлення завершено. / Installation complete." if args.install else "Підготовку завершено. / Preparation complete.")
+        print("Відкрийте / Open " + str(launcher))
+        if args.launch:
+            print("Відкриваємо програму. / Opening the application.", flush=True)
+            try:
+                os.startfile(str(launcher))
+            except OSError as error:
+                print("Програму встановлено, але автоматичний запуск не вдався. Відкрийте наведений вище шлях.")
+                print("The installation is complete; automatic launch failed: " + str(error))
         return 0
     except EOFError:
         print("Cancelled before confirmation.")
