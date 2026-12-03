@@ -1,0 +1,354 @@
+﻿2026-12-03T19:00:02.7384125Z Current runner version: '2.338.2'
+2026-12-03T19:00:02.7400756Z ##[group]Runner Image Provisioner
+2026-12-03T19:00:02.7401486Z Hosted Compute Agent
+2026-12-03T19:00:02.7401917Z Version: 20261111.635
+2026-12-03T19:00:02.7402379Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:00:02.7402913Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:00:02.7403383Z Worker ID: {201e2bad-3c19-4f75-b98d-8ff8ccf412d1}
+2026-12-03T19:00:02.7403909Z Region: us-west-2
+2026-12-03T19:00:02.7404288Z Cloud: AWS
+2026-12-03T19:00:02.7404649Z ##[endgroup]
+2026-12-03T19:00:02.7405510Z ##[group]Operating System
+2026-12-03T19:00:02.7405939Z Ubuntu
+2026-12-03T19:00:02.7406312Z 24.04.5
+2026-12-03T19:00:02.7406698Z LTS
+2026-12-03T19:00:02.7407371Z ##[endgroup]
+2026-12-03T19:00:02.7407789Z ##[group]Runner Image
+2026-12-03T19:00:02.7408191Z Image: ubuntu-24.04
+2026-12-03T19:00:02.7408586Z Version: 20261129.29.1
+2026-12-03T19:00:02.7409470Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T19:00:02.7410562Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T19:00:02.7411221Z ##[endgroup]
+2026-12-03T19:00:02.7412003Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:00:02.7413459Z Contents: read
+2026-12-03T19:00:02.7413891Z Metadata: read
+2026-12-03T19:00:02.7414268Z ##[endgroup]
+2026-12-03T19:00:02.7415842Z Secret source: Actions
+2026-12-03T19:00:02.7416512Z Cache mode: write
+2026-12-03T19:00:02.7417391Z Prepare workflow directory
+2026-12-03T19:00:02.7689218Z Prepare all required actions
+2026-12-03T19:00:02.7739123Z Getting action download info
+2026-12-03T19:00:03.2269662Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T19:00:04.5915727Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T19:00:04.7788637Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T19:00:05.0259405Z Complete job name: Producer contracts / ubuntu-24.04
+2026-12-03T19:00:05.0842777Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T19:00:05.0844143Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T19:00:05.7840216Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:00:05.7840913Z env:
+2026-12-03T19:00:05.7841198Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:05.7841532Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:05.7841834Z ##[endgroup]
+2026-12-03T19:00:06.0921687Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T19:00:06.0922132Z with:
+2026-12-03T19:00:06.0922419Z   ref: 681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:06.0922737Z   path: control
+2026-12-03T19:00:06.0923050Z   persist-credentials: false
+2026-12-03T19:00:06.0923372Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:06.0925548Z   token: ***
+2026-12-03T19:00:06.0925801Z   ssh-strict: true
+2026-12-03T19:00:06.0926057Z   ssh-user: git
+2026-12-03T19:00:06.0926347Z   clean: true
+2026-12-03T19:00:06.0926605Z   sparse-checkout-cone-mode: true
+2026-12-03T19:00:06.0927181Z   fetch-depth: 1
+2026-12-03T19:00:06.0927455Z   fetch-tags: false
+2026-12-03T19:00:06.0927718Z   show-progress: true
+2026-12-03T19:00:06.0927988Z   lfs: false
+2026-12-03T19:00:06.0928240Z   submodules: false
+2026-12-03T19:00:06.0928483Z   set-safe-directory: true
+2026-12-03T19:00:06.0928790Z   allow-unsafe-pr-checkout: false
+2026-12-03T19:00:06.0929081Z env:
+2026-12-03T19:00:06.0929452Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:06.0929759Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:06.0930278Z ##[endgroup]
+2026-12-03T19:00:08.9880043Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:08.9881588Z ##[group]Getting Git version info
+2026-12-03T19:00:08.9882015Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control'
+2026-12-03T19:00:08.9882899Z [command]/usr/bin/git version
+2026-12-03T19:00:08.9905389Z git version 2.56.1
+2026-12-03T19:00:08.9919470Z ##[endgroup]
+2026-12-03T19:00:08.9924327Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/35c0eb8b-e330-44be-966b-9b7163fe15ea/.gitconfig'
+2026-12-03T19:00:08.9929376Z Temporarily overriding HOME='/home/runner/work/_temp/35c0eb8b-e330-44be-966b-9b7163fe15ea' before making global git config changes
+2026-12-03T19:00:08.9930340Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:00:08.9933374Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T19:00:08.9961769Z ##[group]Determining repository object format
+2026-12-03T19:00:08.9962948Z ##[endgroup]
+2026-12-03T19:00:08.9963501Z ##[group]Initializing the repository
+2026-12-03T19:00:08.9966195Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T19:00:09.0482923Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T19:00:09.0483574Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T19:00:09.0484120Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T19:00:09.0484454Z hint: call:
+2026-12-03T19:00:09.0484691Z hint:
+2026-12-03T19:00:09.0485000Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T19:00:09.0485282Z hint:
+2026-12-03T19:00:09.0485590Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T19:00:09.0486049Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T19:00:09.0486369Z hint:
+2026-12-03T19:00:09.0486625Z hint: 	git branch -m <name>
+2026-12-03T19:00:09.0487123Z hint:
+2026-12-03T19:00:09.0487491Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T19:00:09.0503748Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T19:00:09.0511400Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:09.0584789Z ##[endgroup]
+2026-12-03T19:00:09.0585384Z ##[group]Disabling automatic garbage collection
+2026-12-03T19:00:09.0588231Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T19:00:09.0611968Z ##[endgroup]
+2026-12-03T19:00:09.0612732Z ##[group]Setting up auth
+2026-12-03T19:00:09.0613326Z Removing SSH command configuration
+2026-12-03T19:00:09.0615389Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:09.0645279Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:00:09.3059883Z Removing HTTP extra header
+2026-12-03T19:00:09.3065254Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:09.3093908Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:00:09.3238043Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:09.3245526Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:09.3274968Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:00:09.3428591Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T19:00:09.3451801Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path /home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:09.3474275Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:09.3496590Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:09.3520183Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:09.3539556Z ##[endgroup]
+2026-12-03T19:00:09.3540145Z ##[group]Fetching the repository
+2026-12-03T19:00:09.3543777Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:11.5461558Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T19:00:11.5462021Z  * branch            681cb9cbe8cd6f577a69ed70f2888e07efa15835 -> FETCH_HEAD
+2026-12-03T19:00:11.5469945Z [command]/usr/bin/git rev-parse --verify --quiet 681cb9cbe8cd6f577a69ed70f2888e07efa15835^{object}
+2026-12-03T19:00:11.5497556Z 681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:11.5508581Z ##[endgroup]
+2026-12-03T19:00:11.5509210Z ##[group]Determining the checkout info
+2026-12-03T19:00:11.5510313Z ##[endgroup]
+2026-12-03T19:00:11.5510866Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T19:00:11.5569906Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T19:00:11.5591504Z ##[group]Checking out the ref
+2026-12-03T19:00:11.5595238Z [command]/usr/bin/git checkout --progress --force 681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:11.7771679Z Note: switching to '681cb9cbe8cd6f577a69ed70f2888e07efa15835'.
+2026-12-03T19:00:11.7772111Z 
+2026-12-03T19:00:11.7772358Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T19:00:11.7772914Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T19:00:11.7773318Z state without impacting any branches by switching back to a branch.
+2026-12-03T19:00:11.7773554Z 
+2026-12-03T19:00:11.7773714Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T19:00:11.7774107Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T19:00:11.7774330Z 
+2026-12-03T19:00:11.7774436Z   git switch -c <new-branch-name>
+2026-12-03T19:00:11.7774857Z 
+2026-12-03T19:00:11.7774984Z Or undo this operation with:
+2026-12-03T19:00:11.7775134Z 
+2026-12-03T19:00:11.7775252Z   git switch -
+2026-12-03T19:00:11.7775386Z 
+2026-12-03T19:00:11.7775696Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T19:00:11.7776048Z 
+2026-12-03T19:00:11.7776315Z HEAD is now at 681cb9c Admit exact sibling helpers in the isolated native count child
+2026-12-03T19:00:11.7787115Z ##[endgroup]
+2026-12-03T19:00:11.7826573Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T19:00:11.7847281Z 681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:11.7852843Z ##[group]Removing auth
+2026-12-03T19:00:11.7853176Z Removing SSH command configuration
+2026-12-03T19:00:11.7855823Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:11.7880347Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:00:11.8031271Z Removing HTTP extra header
+2026-12-03T19:00:11.8034159Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:11.8059648Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:00:11.8205363Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:11.8207301Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:11.8230106Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T19:00:11.8231034Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T19:00:11.8231599Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T19:00:11.8237530Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T19:00:11.8238945Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T19:00:11.8254013Z /home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:11.8261547Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e12489bd\-a577\-4f83\-9d72\-876f93f5db12\.config
+2026-12-03T19:00:11.8285033Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T19:00:11.8308160Z /home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:11.8313861Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e12489bd\-a577\-4f83\-9d72\-876f93f5db12\.config
+2026-12-03T19:00:11.8337382Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T19:00:11.8354222Z /github/runner_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:11.8358364Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-e12489bd\-a577\-4f83\-9d72\-876f93f5db12\.config
+2026-12-03T19:00:11.8382228Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T19:00:11.8399274Z /github/runner_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config
+2026-12-03T19:00:11.8404550Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e12489bd\-a577\-4f83\-9d72\-876f93f5db12\.config
+2026-12-03T19:00:11.8428361Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:00:11.8572216Z Removing credentials config '/home/runner/work/_temp/git-credentials-e12489bd-a577-4f83-9d72-876f93f5db12.config'
+2026-12-03T19:00:11.8578020Z ##[endgroup]
+2026-12-03T19:00:11.8731278Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T19:00:11.8731615Z with:
+2026-12-03T19:00:11.8731808Z   python-version: 3.11.18
+2026-12-03T19:00:11.8732318Z   architecture: x64
+2026-12-03T19:00:11.8732539Z   check-latest: false
+2026-12-03T19:00:11.8734565Z   token: ***
+2026-12-03T19:00:11.8734860Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T19:00:11.8735190Z   update-environment: true
+2026-12-03T19:00:11.8735450Z   allow-prereleases: false
+2026-12-03T19:00:11.8735785Z   freethreaded: false
+2026-12-03T19:00:11.8736033Z env:
+2026-12-03T19:00:11.8736255Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:11.8736511Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:11.8736787Z ##[endgroup]
+2026-12-03T19:00:11.9618479Z ##[group]Installed versions
+2026-12-03T19:00:12.0488956Z Successfully set up CPython (3.11.18)
+2026-12-03T19:00:12.0490097Z ##[endgroup]
+2026-12-03T19:00:12.0574762Z ##[group]Run python -I -B -X utf8 - <<'PY'
+2026-12-03T19:00:12.0575372Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-03T19:00:12.0575910Z [36;1mimport importlib.metadata, os, pathlib, sys, venv[0m
+2026-12-03T19:00:12.0576429Z [36;1mexpected = (3, 11, 9) if os.name == 'nt' else (3, 11, 18)[0m
+2026-12-03T19:00:12.0577669Z [36;1massert sys.version_info[:3] == expected[0m
+2026-12-03T19:00:12.0578292Z [36;1mroot = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contract-python'[0m
+2026-12-03T19:00:12.0579030Z [36;1mevidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'omnivoice-cpu-contracts'[0m
+2026-12-03T19:00:12.0579671Z [36;1mif root.exists() or evidence.exists():[0m
+2026-12-03T19:00:12.0580208Z [36;1m    raise SystemExit('Choose fresh source-qualification directories.')[0m
+2026-12-03T19:00:12.0580819Z [36;1mvenv.EnvBuilder(with_pip=False).create(root)[0m
+2026-12-03T19:00:12.0581256Z [36;1mevidence.mkdir()[0m
+2026-12-03T19:00:12.0581876Z [36;1mexecutable = root / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')[0m
+2026-12-03T19:00:12.0582578Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as output:[0m
+2026-12-03T19:00:12.0583186Z [36;1m    output.write('OMNI_CPU_PYTHON=' + executable.as_posix() + '\n')[0m
+2026-12-03T19:00:12.0583793Z [36;1m    output.write('OMNI_CPU_CONTRACTS=' + evidence.as_posix() + '\n')[0m
+2026-12-03T19:00:12.0584265Z [36;1mPY[0m
+2026-12-03T19:00:12.1020078Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:00:12.1020417Z env:
+2026-12-03T19:00:12.1020770Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:12.1021029Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:12.1021345Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:12.1021752Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T19:00:12.1022124Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:12.1022487Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:12.1022829Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:12.1023190Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T19:00:12.1023509Z ##[endgroup]
+2026-12-03T19:00:13.9569274Z ##[group]Run set -euo pipefail
+2026-12-03T19:00:13.9569587Z [36;1mset -euo pipefail[0m
+2026-12-03T19:00:13.9570075Z [36;1m"$OMNI_CPU_PYTHON" -I -B -X utf8 -c "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"[0m
+2026-12-03T19:00:13.9571042Z [36;1m"$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_producer.py --output "$OMNI_CPU_CONTRACTS/qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/contracts.log"[0m
+2026-12-03T19:00:13.9572085Z [36;1m"$OMNI_CPU_PYTHON" -I -B -X utf8 control/carr-library/tests/packaging/test_res02_omnivoice_cpu_affinity.py --output "$OMNI_CPU_CONTRACTS/affinity-qualification.json" 2>&1 | tee "$OMNI_CPU_CONTRACTS/affinity-contracts.log"[0m
+2026-12-03T19:00:13.9573277Z [36;1mstate=$(git -C control status --porcelain=v1 --untracked-files=all --ignored -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml)[0m
+2026-12-03T19:00:13.9573934Z [36;1mtest -z "$state"[0m
+2026-12-03T19:00:13.9602420Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:00:13.9602810Z env:
+2026-12-03T19:00:13.9603044Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:13.9603370Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:13.9603737Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:13.9604107Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T19:00:13.9604481Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:13.9604814Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:13.9605144Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:13.9605607Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T19:00:13.9606039Z   OMNI_CPU_PYTHON: /home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python
+2026-12-03T19:00:13.9606486Z   OMNI_CPU_CONTRACTS: /home/runner/work/_temp/omnivoice-cpu-contracts
+2026-12-03T19:00:13.9606802Z ##[endgroup]
+2026-12-03T19:00:14.8509319Z test_added_empty_directory_invalidates_extracted_inventory (__main__.Boundaries.test_added_empty_directory_invalidates_extracted_inventory) ... ok
+2026-12-03T19:00:14.8725754Z test_assume_unchanged_does_not_hide_changed_source_bytes (__main__.Boundaries.test_assume_unchanged_does_not_hide_changed_source_bytes) ... ok
+2026-12-03T19:00:14.8731920Z test_case_colliding_members_are_refused (__main__.Boundaries.test_case_colliding_members_are_refused) ... ok
+2026-12-03T19:00:14.8765991Z test_clock_exception_after_spawn_is_inside_retaining_finally (__main__.Boundaries.test_clock_exception_after_spawn_is_inside_retaining_finally) ... OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["/home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python"], "cwd": "/tmp/tmpcn9zantk", "elapsed_seconds": 0.0, "error": "RuntimeError: clock failed after spawn", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T19:00:14.873556+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T19:00:14.8770053Z ok
+2026-12-03T19:00:14.8846039Z test_cpu_configuration_disables_discovery_downloads_and_host_isa (__main__.Boundaries.test_cpu_configuration_disables_discovery_downloads_and_host_isa) ... ok
+2026-12-03T19:00:14.8853376Z test_dependency_graph_visits_transitive_system_edges_and_cycles (__main__.Boundaries.test_dependency_graph_visits_transitive_system_edges_and_cycles) ... ok
+2026-12-03T19:00:14.8855650Z test_download_does_not_accept_cross_host_redirect (__main__.Boundaries.test_download_does_not_accept_cross_host_redirect) ... ok
+2026-12-03T19:00:14.8870997Z test_download_requires_exact_length_and_hash (__main__.Boundaries.test_download_requires_exact_length_and_hash) ... ok
+2026-12-03T19:00:14.8884374Z test_exact_archive_and_all_extracted_bytes_are_checked (__main__.Boundaries.test_exact_archive_and_all_extracted_bytes_are_checked) ... ok
+2026-12-03T19:00:14.8894692Z test_exception_after_actual_spawn_boundary_still_settles_owner (__main__.Boundaries.test_exception_after_actual_spawn_boundary_still_settles_owner) ... OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["/home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python"], "cwd": "/tmp/tmprmc8_17z", "elapsed_seconds": 4.424899998412002e-05, "error": "RuntimeError: post-spawn observation failed", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T19:00:14.888520+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T19:00:14.8899464Z ok
+2026-12-03T19:00:14.8900039Z test_expired_deadline_cannot_spawn (__main__.Boundaries.test_expired_deadline_cannot_spawn) ... ok
+2026-12-03T19:00:14.8900927Z test_forwarded_runtime_export_is_rejected (__main__.Boundaries.test_forwarded_runtime_export_is_rejected) ... ok
+2026-12-03T19:00:14.9015403Z test_ignored_executable_extra_is_rejected (__main__.Boundaries.test_ignored_executable_extra_is_rejected) ... ok
+2026-12-03T19:00:14.9017177Z test_import_path_instead_of_basename_is_rejected (__main__.Boundaries.test_import_path_instead_of_basename_is_rejected) ... ok
+2026-12-03T19:00:14.9018891Z test_independent_x64_layout_oracle_covers_tail_and_callbacks (__main__.Boundaries.test_independent_x64_layout_oracle_covers_tail_and_callbacks) ... ok
+2026-12-03T19:00:14.9024010Z test_linked_zip_member_is_not_extracted (__main__.Boundaries.test_linked_zip_member_is_not_extracted) ... ok
+2026-12-03T19:00:14.9035127Z test_log_bound_failure_still_settles_process (__main__.Boundaries.test_log_bound_failure_still_settles_process) ... OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["/home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python"], "cwd": "/tmp/tmpw8w24p91", "elapsed_seconds": 4.647299999760435e-05, "error": "RuntimeError: The command exceeded its full-log byte bound.", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T19:00:14.902474+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"content_status": "OBSERVATION_FAILED", "error": "The original command diagnostic exceeds its full-log bound.", "error_type": "ValueError", "path": "00-synthetic.stdout.log"}}}
+2026-12-03T19:00:14.9039196Z ok
+2026-12-03T19:00:14.9039797Z test_missing_import_terminator_is_rejected (__main__.Boundaries.test_missing_import_terminator_is_rejected) ... ok
+2026-12-03T19:00:14.9060074Z test_missing_required_export_cannot_admit_runtime (__main__.Boundaries.test_missing_required_export_cannot_admit_runtime) ... ok
+2026-12-03T19:00:14.9062483Z test_new_output_cannot_overlap_or_mutate_source_tree (__main__.Boundaries.test_new_output_cannot_overlap_or_mutate_source_tree) ... ok
+2026-12-03T19:00:14.9076141Z test_nonzero_exit_retains_original_full_log_and_cannot_pass (__main__.Boundaries.test_nonzero_exit_retains_original_full_log_and_cannot_pass) ... ok
+2026-12-03T19:00:14.9077840Z test_one_compiled_offset_mismatch_is_rejected (__main__.Boundaries.test_one_compiled_offset_mismatch_is_rejected) ... ok
+2026-12-03T19:00:14.9087082Z test_pending_cleanup_is_settled_before_stream_release_and_still_fails (__main__.Boundaries.test_pending_cleanup_is_settled_before_stream_release_and_still_fails) ... OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["/home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python"], "cwd": "/tmp/tmpkrost05o", "elapsed_seconds": 4.911600001378247e-05, "error": "Pending: owned cleanup pending", "exit_code": 0, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T19:00:14.907878+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T19:00:14.9089745Z ok
+2026-12-03T19:00:14.9114834Z test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization (__main__.Boundaries.test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization) ... ok
+2026-12-03T19:00:14.9115656Z test_plan_cannot_download_or_build (__main__.Boundaries.test_plan_cannot_download_or_build) ... ok
+2026-12-03T19:00:14.9116533Z test_primary_download_read_error_survives_response_close_error (__main__.Boundaries.test_primary_download_read_error_survives_response_close_error) ... ok
+2026-12-03T19:00:14.9117971Z test_primary_failure_survives_cleanup_and_receipt_failures (__main__.Boundaries.test_primary_failure_survives_cleanup_and_receipt_failures) ... ok
+2026-12-03T19:00:14.9119010Z test_primary_writer_failure_survives_close_failure (__main__.Boundaries.test_primary_writer_failure_survives_close_failure) ... ok
+2026-12-03T19:00:14.9238035Z test_real_git_source_identity_is_admitted (__main__.Boundaries.test_real_git_source_identity_is_admitted) ... ok
+2026-12-03T19:00:14.9244625Z test_runtime_pe_imports_and_all_exports_are_observed (__main__.Boundaries.test_runtime_pe_imports_and_all_exports_are_observed) ... ok
+2026-12-03T19:00:14.9257405Z test_secondary_timing_failure_cannot_mask_the_primary_operation_error (__main__.Boundaries.test_secondary_timing_failure_cannot_mask_the_primary_operation_error) ... OMNIVOICE_FAILED_COMMAND_DIAGNOSTIC {"command": {"argv": ["/home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python"], "cwd": "/tmp/tmp92o5n43w", "elapsed_seconds": null, "error": "ValueError: original operation failure", "exit_code": null, "label": "synthetic", "pid": 12345, "started_utc": "2026-12-03T19:00:14.924784+00:00", "status": "FAIL", "stderr": "00-synthetic.stderr.log", "stdout": "00-synthetic.stdout.log"}, "schema": "res02-omnivoice-command-diagnostic/1", "streams": {"stderr": {"bytes": 0, "content_status": "FULL_UTF8", "path": "00-synthetic.stderr.log", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "text": ""}, "stdout": {"bytes": 21, "content_status": "FULL_UTF8", "path": "00-synthetic.stdout.log", "sha256": "b4bbfe87fc0fa88ab4afa72e3f9940b213e52be6c801336d93660c90d34ae5ba", "text": "full original output\n"}}}
+2026-12-03T19:00:14.9260063Z ok
+2026-12-03T19:00:14.9264622Z test_success_settles_family_before_log_streams_close (__main__.Boundaries.test_success_settles_family_before_log_streams_close) ... ok
+2026-12-03T19:00:14.9265754Z test_successful_body_does_not_hide_close_failure (__main__.Boundaries.test_successful_body_does_not_hide_close_failure) ... ok
+2026-12-03T19:00:14.9268451Z test_traversal_ads_reserved_names_and_windows_aliases_are_rejected (__main__.Boundaries.test_traversal_ads_reserved_names_and_windows_aliases_are_rejected) ... ok
+2026-12-03T19:00:14.9270125Z test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected (__main__.Boundaries.test_truncated_wrong_arch_and_overlapping_pe_sections_are_rejected) ... ok
+2026-12-03T19:00:14.9298653Z test_unresolved_system_dependency_is_not_reclassified_as_complete (__main__.Boundaries.test_unresolved_system_dependency_is_not_reclassified_as_complete) ... ok
+2026-12-03T19:00:14.9300537Z test_voice_reference_uses_the_exact_public_header_member_names (__main__.Boundaries.test_voice_reference_uses_the_exact_public_header_member_names) ... ok
+2026-12-03T19:00:14.9303585Z test_wrong_archive_digest_is_rejected_before_extraction (__main__.Boundaries.test_wrong_archive_digest_is_rejected_before_extraction) ... ok
+2026-12-03T19:00:14.9406560Z test_wrong_source_tree_is_rejected (__main__.Boundaries.test_wrong_source_tree_is_rejected) ... ok
+2026-12-03T19:00:14.9407151Z 
+2026-12-03T19:00:14.9407334Z ----------------------------------------------------------------------
+2026-12-03T19:00:14.9407746Z Ran 39 tests in 0.093s
+2026-12-03T19:00:14.9407909Z 
+2026-12-03T19:00:14.9408017Z OK
+2026-12-03T19:00:15.0759748Z test_actual_callback_path_observes_both_masks_and_restores_ownership (__main__.AffinityContracts.test_actual_callback_path_observes_both_masks_and_restores_ownership) ... ok
+2026-12-03T19:00:15.0760831Z test_count_cap_preserves_heuristic_and_requires_real_integer_mask (__main__.AffinityContracts.test_count_cap_preserves_heuristic_and_requires_real_integer_mask) ... ok
+2026-12-03T19:00:15.1586261Z test_exact_header_definition_and_real_git_patch_agree (__main__.AffinityContracts.test_exact_header_definition_and_real_git_patch_agree) ... ok
+2026-12-03T19:00:15.1588879Z test_native_count_parser_refuses_ambiguous_unbounded_or_foreign_messages (__main__.AffinityContracts.test_native_count_parser_refuses_ambiguous_unbounded_or_foreign_messages) ... ok
+2026-12-03T19:00:15.1604859Z test_original_count_is_observation_only_and_cannot_satisfy_derivative (__main__.AffinityContracts.test_original_count_is_observation_only_and_cannot_satisfy_derivative) ... ok
+2026-12-03T19:00:15.1614455Z test_source_definition_and_hardlinks_cannot_be_resealed (__main__.AffinityContracts.test_source_definition_and_hardlinks_cannot_be_resealed) ... ok
+2026-12-03T19:00:15.1618196Z test_source_write_preserves_original_error_and_closes_once (__main__.AffinityContracts.test_source_write_preserves_original_error_and_closes_once) ... ok
+2026-12-03T19:00:15.1628286Z test_unexpected_context_cleanup_error_keeps_original_refusal (__main__.AffinityContracts.test_unexpected_context_cleanup_error_keeps_original_refusal) ... ok
+2026-12-03T19:00:15.2885077Z test_unknown_worktree_index_and_ignored_changes_are_refused (__main__.AffinityContracts.test_unknown_worktree_index_and_ignored_changes_are_refused) ... ok
+2026-12-03T19:00:15.3346114Z test_wrong_original_and_metadata_refuse_before_source_replacement (__main__.AffinityContracts.test_wrong_original_and_metadata_refuse_before_source_replacement) ... ok
+2026-12-03T19:00:15.3347237Z 
+2026-12-03T19:00:15.3347784Z ----------------------------------------------------------------------
+2026-12-03T19:00:15.3348254Z Ran 10 tests in 0.275s
+2026-12-03T19:00:15.3348377Z 
+2026-12-03T19:00:15.3348479Z OK
+2026-12-03T19:00:15.4880351Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T19:00:15.4880721Z with:
+2026-12-03T19:00:15.4881127Z   name: res02-omnivoice-cpu-contracts-ubuntu-24.04-681cb9cbe8cd6f577a69ed70f2888e07efa15835
+2026-12-03T19:00:15.4881604Z   path: /home/runner/work/_temp/omnivoice-cpu-contracts/
+2026-12-03T19:00:15.4881897Z   if-no-files-found: error
+2026-12-03T19:00:15.4882163Z   retention-days: 14
+2026-12-03T19:00:15.4882389Z   compression-level: 6
+2026-12-03T19:00:15.4882632Z   overwrite: false
+2026-12-03T19:00:15.4882935Z   include-hidden-files: false
+2026-12-03T19:00:15.4883191Z   archive: true
+2026-12-03T19:00:15.4883412Z env:
+2026-12-03T19:00:15.4883654Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T19:00:15.4883914Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T19:00:15.4884243Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:15.4884610Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T19:00:15.4885068Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:15.4885408Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:15.4885754Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T19:00:15.4886104Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T19:00:15.4886494Z   OMNI_CPU_PYTHON: /home/runner/work/_temp/omnivoice-cpu-contract-python/bin/python
+2026-12-03T19:00:15.4887195Z   OMNI_CPU_CONTRACTS: /home/runner/work/_temp/omnivoice-cpu-contracts
+2026-12-03T19:00:15.4887511Z ##[endgroup]
+2026-12-03T19:00:15.5978982Z With the provided path, there will be 4 files uploaded
+2026-12-03T19:00:15.5983162Z Artifact name is valid!
+2026-12-03T19:00:15.5983480Z Root directory input is valid!
+2026-12-03T19:00:16.2341497Z Uploading artifact: res02-omnivoice-cpu-contracts-ubuntu-24.04-681cb9cbe8cd6f577a69ed70f2888e07efa15835.zip
+2026-12-03T19:00:16.2368459Z Beginning upload of artifact content to blob storage
+2026-12-03T19:00:16.6032321Z Uploaded bytes 3432
+2026-12-03T19:00:16.6933188Z Finished uploading artifact content to blob storage!
+2026-12-03T19:00:16.6934002Z SHA256 digest of uploaded artifact is d9994a0a8c0f9d81eea16adfa0962c33807ca8c74ce5fce142a34d4c93dd2bbf
+2026-12-03T19:00:16.6934582Z Finalizing artifact upload
+2026-12-03T19:00:17.3238288Z Artifact res02-omnivoice-cpu-contracts-ubuntu-24.04-681cb9cbe8cd6f577a69ed70f2888e07efa15835 successfully finalized. Artifact ID 15762268371
+2026-12-03T19:00:17.3239242Z Artifact res02-omnivoice-cpu-contracts-ubuntu-24.04-681cb9cbe8cd6f577a69ed70f2888e07efa15835 has been successfully uploaded! Final size is 3432 bytes. Artifact ID is 15762268371
+2026-12-03T19:00:17.3241644Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47179611532/artifacts/15762268371
+2026-12-03T19:00:17.3372055Z Post job cleanup.
+2026-12-03T19:00:17.4339038Z Post job cleanup.
+2026-12-03T19:00:17.4957713Z [command]/usr/bin/git version
+2026-12-03T19:00:17.4985094Z git version 2.56.1
+2026-12-03T19:00:17.5003918Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/c3cc35f5-4226-40b9-93f3-dc883ad9706a/.gitconfig'
+2026-12-03T19:00:17.5010010Z Temporarily overriding HOME='/home/runner/work/_temp/c3cc35f5-4226-40b9-93f3-dc883ad9706a' before making global git config changes
+2026-12-03T19:00:17.5010999Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T19:00:17.5012620Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T19:00:17.5034689Z Removing SSH command configuration
+2026-12-03T19:00:17.5039339Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T19:00:17.5061667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T19:00:17.5213680Z Removing HTTP extra header
+2026-12-03T19:00:17.5217412Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T19:00:17.5238262Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T19:00:17.5404570Z Removing includeIf entries pointing to credentials config files
+2026-12-03T19:00:17.5409121Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T19:00:17.5431412Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T19:00:17.5709552Z Cleaning up orphan processes
