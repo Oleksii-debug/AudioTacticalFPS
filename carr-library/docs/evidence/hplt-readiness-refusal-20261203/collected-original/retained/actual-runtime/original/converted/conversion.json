@@ -1,0 +1,216 @@
+{
+  "schema": "res09-hplt-conversion/1",
+  "status": "CONVERSION_COMPLETE",
+  "family": "hplt-v2-opus-en-uk-ct2-float32-1",
+  "source_lock_sha256": "71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf",
+  "runtime": {
+    "packages": {
+      "ctranslate2": "4.9.1",
+      "sentencepiece": "0.2.3",
+      "numpy": "2.2.6",
+      "PyYAML": "6.0.3"
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "python_version": "3.11.18",
+    "python_implementation": "cpython",
+    "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+    "executable_observation": {
+      "bytes": 262144,
+      "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+    },
+    "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+    "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62",
+    "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae",
+    "converter_line_endings": "CRLF",
+    "quantization": "float32",
+    "device": "cpu",
+    "compute_type": "float32"
+  },
+  "source_assets": {
+    "en-uk.npz": {
+      "bytes": 307935566,
+      "sha256": "175586ed42c3f52ab8a62d2c334ead615cde02ab3332c544fdb32a651f5f3c08"
+    },
+    "uk-en.npz": {
+      "bytes": 307935566,
+      "sha256": "da505c6a4d31db8f73598962f4cb9942f8b55657811912c70523b028e1f5c28b"
+    },
+    "shared.spm": {
+      "bytes": 1642012,
+      "sha256": "a57065267cdc1d75d64780a5286cd4d1279b4a037bab11540f61ed3989155238"
+    }
+  },
+  "inspected": {
+    "en-uk": {
+      "config": {
+        "bert-train-type-embeddings": true,
+        "bert-type-vocab-size": 2,
+        "dec-cell": "gru",
+        "dec-cell-base-depth": 2,
+        "dec-cell-high-depth": 1,
+        "dec-depth": 6,
+        "dim-emb": 512,
+        "dim-rnn": 1024,
+        "dim-vocabs": [
+          64000,
+          64000
+        ],
+        "enc-cell": "gru",
+        "enc-cell-depth": 1,
+        "enc-depth": 6,
+        "enc-type": "bidirectional",
+        "factors-combine": "sum",
+        "factors-dim-emb": 0,
+        "input-types": [],
+        "layer-normalization": false,
+        "lemma-dependency": "",
+        "lemma-dim-emb": 0,
+        "output-omit-bias": false,
+        "right-left": false,
+        "skip": false,
+        "tied-embeddings": false,
+        "tied-embeddings-all": true,
+        "tied-embeddings-src": false,
+        "transformer-aan-activation": "swish",
+        "transformer-aan-depth": 2,
+        "transformer-aan-nogate": false,
+        "transformer-decoder-autoreg": "self-attention",
+        "transformer-decoder-dim-ffn": 0,
+        "transformer-decoder-ffn-depth": 0,
+        "transformer-dim-aan": 2048,
+        "transformer-dim-ffn": 2048,
+        "transformer-ffn-activation": "relu",
+        "transformer-ffn-depth": 2,
+        "transformer-guided-alignment-layer": "last",
+        "transformer-heads": 8,
+        "transformer-no-projection": false,
+        "transformer-pool": false,
+        "transformer-postprocess": "dan",
+        "transformer-postprocess-emb": "d",
+        "transformer-postprocess-top": "",
+        "transformer-preprocess": "",
+        "transformer-rnn-projection": false,
+        "transformer-tied-layers": [],
+        "transformer-train-position-embeddings": false,
+        "type": "transformer",
+        "ulr": false,
+        "ulr-dim-emb": 0,
+        "ulr-trainable-transformation": false,
+        "version": "v1.11.13 fde3d3c8 2023-12-04 18:04:48 +0200"
+      },
+      "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+      "vocabulary_size": 64000,
+      "special_ids": {
+        "eos": 0,
+        "unknown": 1,
+        "bos": -1
+      },
+      "vocabulary_sha256": "94569924ea702155d976b7854eecee58243f3918eb3a4f073fc4ceb2b2ae77aa",
+      "arrays": 255,
+      "tensor_payload_bytes": 307883282
+    },
+    "uk-en": {
+      "config": {
+        "bert-train-type-embeddings": true,
+        "bert-type-vocab-size": 2,
+        "dec-cell": "gru",
+        "dec-cell-base-depth": 2,
+        "dec-cell-high-depth": 1,
+        "dec-depth": 6,
+        "dim-emb": 512,
+        "dim-rnn": 1024,
+        "dim-vocabs": [
+          64000,
+          64000
+        ],
+        "enc-cell": "gru",
+        "enc-cell-depth": 1,
+        "enc-depth": 6,
+        "enc-type": "bidirectional",
+        "factors-combine": "sum",
+        "factors-dim-emb": 0,
+        "input-types": [],
+        "layer-normalization": false,
+        "lemma-dependency": "",
+        "lemma-dim-emb": 0,
+        "output-omit-bias": false,
+        "right-left": false,
+        "skip": false,
+        "tied-embeddings": false,
+        "tied-embeddings-all": true,
+        "tied-embeddings-src": false,
+        "transformer-aan-activation": "swish",
+        "transformer-aan-depth": 2,
+        "transformer-aan-nogate": false,
+        "transformer-decoder-autoreg": "self-attention",
+        "transformer-decoder-dim-ffn": 0,
+        "transformer-decoder-ffn-depth": 0,
+        "transformer-dim-aan": 2048,
+        "transformer-dim-ffn": 2048,
+        "transformer-ffn-activation": "relu",
+        "transformer-ffn-depth": 2,
+        "transformer-guided-alignment-layer": "last",
+        "transformer-heads": 8,
+        "transformer-no-projection": false,
+        "transformer-pool": false,
+        "transformer-postprocess": "dan",
+        "transformer-postprocess-emb": "d",
+        "transformer-postprocess-top": "",
+        "transformer-preprocess": "",
+        "transformer-rnn-projection": false,
+        "transformer-tied-layers": [],
+        "transformer-train-position-embeddings": false,
+        "type": "transformer",
+        "ulr": false,
+        "ulr-dim-emb": 0,
+        "ulr-trainable-transformation": false,
+        "version": "v1.11.13 fde3d3c8 2023-12-04 18:04:48 +0200"
+      },
+      "config_sha256": "bc5585b2e35df4df3db6dce53dcde1bdb66c2ea468fbabc6c4d254403b336ab6",
+      "vocabulary_size": 64000,
+      "special_ids": {
+        "eos": 0,
+        "unknown": 1,
+        "bos": -1
+      },
+      "vocabulary_sha256": "94569924ea702155d976b7854eecee58243f3918eb3a4f073fc4ceb2b2ae77aa",
+      "arrays": 255,
+      "tensor_payload_bytes": 307883282
+    }
+  },
+  "converted": {
+    "en-uk": {
+      "config.json": {
+        "bytes": 231,
+        "sha256": "95dabd564e6abdb470e95f9106766647d8dc59e1bc2a1517d292c0cee5ca5812"
+      },
+      "model.bin": {
+        "bytes": 312087617,
+        "sha256": "10a896c410da14e835826114ad122a1b202cb87ea8d0e73daff0dd2d2c57a5c6"
+      },
+      "shared_vocabulary.json": {
+        "bytes": 2450722,
+        "sha256": "f311ace701144cf8732399385e8be0b7072f75c7134cd30e3364b254ecf79e10"
+      }
+    },
+    "uk-en": {
+      "config.json": {
+        "bytes": 231,
+        "sha256": "95dabd564e6abdb470e95f9106766647d8dc59e1bc2a1517d292c0cee5ca5812"
+      },
+      "model.bin": {
+        "bytes": 312087617,
+        "sha256": "dff2a3185007fec726721d7ba8c1178e92379829b4edda9ad54bc0898a3555fd"
+      },
+      "shared_vocabulary.json": {
+        "bytes": 2450722,
+        "sha256": "f311ace701144cf8732399385e8be0b7072f75c7134cd30e3364b254ecf79e10"
+      }
+    }
+  },
+  "vocabulary": {
+    "bytes": 1456484,
+    "sha256": "726931bd0b06e51cf65322073bc4b77333ba44c632f467bc6f4fc43bc2044b81"
+  },
+  "linguistic_quality": "NOT_REVIEWED"
+}

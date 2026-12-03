@@ -1,0 +1,448 @@
+{
+  "schema": "res09-hplt-source-contracts/1",
+  "status": "PASS",
+  "source_only": true,
+  "identity_before": {
+    "product": {
+      "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+      "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "executable_inventory": "CLEAN"
+    },
+    "control": {
+      "commit": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
+      "tree": "ef598dc4dbeacd114343eeaecd46160f08526647",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "executable_inventory": "CLEAN"
+    }
+  },
+  "source_files": {
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a",
+      "bytes": 18030,
+      "sha256": "3a36edf75133859ddb4af99047fa9cfef1c65ae0b9d622634ebc88aa9df5b8b0"
+    },
+    "carr-library/scripts/res09_hplt_models.py": {
+      "git_blob": "32e1fac7d060ba2765506a2b5b3afda631048e88",
+      "bytes": 23453,
+      "sha256": "f5fbc796720ac8838bff34c5247a3459018676978bd00b276be928f02167af36"
+    },
+    "carr-library/scripts/qualify_res09_hplt_source.py": {
+      "git_blob": "1ef9e2aea22fd06be15cba0c808875772179989f",
+      "bytes": 19484,
+      "sha256": "b6b8a3f867e209cc9d39448fd77e3cf63cd2474bfced55ad0c0261a0a9cc62c1"
+    },
+    "carr-library/packaging/hplt-qualification/source-lock.json": {
+      "git_blob": "aa5226c7daae2f6ec49d76acd76901b9b8fc0a58",
+      "bytes": 2855,
+      "sha256": "71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf"
+    },
+    "carr-library/packaging/hplt-qualification/runtime-cp311.lock": {
+      "git_blob": "4909a732d42a2121a4919d83b82ccd8243895e60",
+      "bytes": 931,
+      "sha256": "db34089deb2556b93552564fd7ef83e5d3e01603e7d9f838b288599b256869e2"
+    },
+    "carr-library/tests/packaging/test_res09_hplt_models.py": {
+      "git_blob": "c5b4d3fe9c4249b7086f5ed2fae1f0150cea9a4d",
+      "bytes": 14012,
+      "sha256": "5248c5a66fb2c7dbbf676213e0b65078b26c99fbef1b5c2df3f03262f2e29df6"
+    },
+    "carr-library/tests/assistant/test_res09_hplt_worker.py": {
+      "git_blob": "1395aaed86e4872f649059b69d5758d52114beb1",
+      "bytes": 4607,
+      "sha256": "e0bd2342ba120758db0d740a6aca46e19534b20a7c52ba1f257f20f530d707f8"
+    },
+    "carr-library/tests/packaging/test_res09_hplt_source_qualification.py": {
+      "git_blob": "bbe4d4649523acbe5f291bfdf8302fb33bccc57a",
+      "bytes": 8860,
+      "sha256": "c0cd6088860d5fcc6a8dc835b4d2b421c2fbb60d032a29ca2f73e9ea1773be57"
+    },
+    "carr-library/tests/assistant/test_res09_hplt_application_probe.py": {
+      "git_blob": "baad2cd0f959a28634c12d123156f9908e6d246d",
+      "bytes": 5204,
+      "sha256": "f528feedef3b8dc989a6e99be3242b08e6988d17ddea5bd86f60fdfdea19aa30"
+    }
+  },
+  "model_download": "NOT_RUN",
+  "conversion": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "application_build_install": "NOT_RUN",
+  "runtime": {
+    "packages": {
+      "ctranslate2": "4.9.1",
+      "sentencepiece": "0.2.3",
+      "numpy": "2.2.6",
+      "PyYAML": "6.0.3"
+    },
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "python_version": "3.11.18",
+    "python_implementation": "cpython",
+    "executable": "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+    "executable_observation": {
+      "bytes": 262144,
+      "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+    },
+    "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+    "converter_raw_git_blob": "54a55a33e418dd37cf267e7c23e40fe780d0ba62",
+    "converter_sha256": "d7fecfdc46c80cf39dc896ed6ff2e9f8b0813c16fd03c13d3a1ce8c85c136fae",
+    "converter_line_endings": "CRLF",
+    "quantization": "float32",
+    "device": "cpu",
+    "compute_type": "float32"
+  },
+  "dependencies": [
+    {
+      "name": "bibtexparser",
+      "version": "2.1.0"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2"
+    },
+    {
+      "name": "ctranslate2",
+      "version": "4.9.1"
+    },
+    {
+      "name": "defusedxml",
+      "version": "0.7.1"
+    },
+    {
+      "name": "filelock",
+      "version": "3.29.0"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1"
+    },
+    {
+      "name": "lxml",
+      "version": "6.1.3"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0"
+    },
+    {
+      "name": "pip",
+      "version": "26.3"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.10.0"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0"
+    },
+    {
+      "name": "pylatexenc",
+      "version": "2.11"
+    },
+    {
+      "name": "pypdf",
+      "version": "7.1.1"
+    },
+    {
+      "name": "pypdfium2",
+      "version": "5.13.0"
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.2"
+    },
+    {
+      "name": "python-docx",
+      "version": "1.2.0"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.3"
+    },
+    {
+      "name": "quickjs-ng",
+      "version": "0.18.0.2"
+    },
+    {
+      "name": "reportlab",
+      "version": "4.4.9"
+    },
+    {
+      "name": "securesystemslib",
+      "version": "1.6.0"
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "name": "tuf",
+      "version": "7.0.1"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0"
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0"
+    }
+  ],
+  "invocation": {
+    "command": [
+      "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+      "--jobs",
+      "2",
+      "tests/packaging/test_res09_hplt_models.py",
+      "tests/assistant/test_res09_hplt_worker.py",
+      "tests/packaging/test_res09_hplt_source_qualification.py",
+      "tests/assistant/test_res09_hplt_application_probe.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONUTF8": "1",
+      "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+    },
+    "per_suite_seconds": 600,
+    "whole_runner_seconds": 1350
+  },
+  "process": {
+    "command": [
+      "D:\\a\\_temp\\res09-hplt-runtime-python\\environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+      "--jobs",
+      "2",
+      "tests/packaging/test_res09_hplt_models.py",
+      "tests/assistant/test_res09_hplt_worker.py",
+      "tests/packaging/test_res09_hplt_source_qualification.py",
+      "tests/assistant/test_res09_hplt_application_probe.py"
+    ],
+    "pid": 6300,
+    "returncode": 0,
+    "seconds": 14.797000000000025,
+    "owned_family_settled": true,
+    "stdout": {
+      "bytes": 11913,
+      "sha256": "370ee12c423f17e4bf7cf1c2c81090bf7c75b20ec8d3f7db0ee2546e6c6a1ba7"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "raw_stdout": {
+    "bytes": 11913,
+    "sha256": "370ee12c423f17e4bf7cf1c2c81090bf7c75b20ec8d3f7db0ee2546e6c6a1ba7"
+  },
+  "module_results": [
+    {
+      "status": "PASS",
+      "suite": "tests/assistant/test_res09_hplt_worker.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.8
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res09_hplt_models.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.98
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res09_hplt_source_qualification.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 1.05
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/assistant/test_res09_hplt_application_probe.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 13.45
+    }
+  ],
+  "totals": {
+    "modules": 4,
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0
+  },
+  "identity_after": {
+    "product": {
+      "commit": "e132e4c99a66b2941668d6d960fcfe0a83be4fb6",
+      "tree": "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "executable_inventory": "CLEAN"
+    },
+    "control": {
+      "commit": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
+      "tree": "ef598dc4dbeacd114343eeaecd46160f08526647",
+      "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "executable_inventory": "CLEAN"
+    }
+  },
+  "loaded_product_origins": {
+    "carr_library.offline_policy": {
+      "path": "carr-library/src/carr_library/offline_policy.py",
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+    },
+    "carr_library": {
+      "path": "carr-library/src/carr_library/__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.assistant.models": {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+    },
+    "carr_library.assistant.planner": {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+    },
+    "carr_library.native_file_metadata": {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+    },
+    "carr_library.assistant.schedule_model": {
+      "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.validation": {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+    },
+    "carr_library.ingest": {
+      "namespace": "carr-library/src/carr_library/ingest"
+    },
+    "carr_library.ingest.writer_guard": {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.audio": {
+      "path": "carr-library/src/carr_library/audio/__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.paths": {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.jobs": {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha256": "c8369db261dd4cdd4ba868747e94e89e407d9e27609d6ddbf5edbde39ae3ffdb"
+    },
+    "carr_library.assistant.state": {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+    },
+    "carr_library.assistant.service": {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+    },
+    "carr_library.assistant": {
+      "path": "carr-library/src/carr_library/assistant/__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.translation_qwen": {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"
+    },
+    "carr_library.audio.capture_types": {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "carr_library.audio.capture_process": {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "carr_library.audio.model_manifest": {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+    },
+    "carr_library.file_publication": {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+    },
+    "carr_library.installation_lease": {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.audio.windows_job": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  }
+}
