@@ -158,8 +158,11 @@ def test_cancellation_between_companion_publications_cleans_only_new_links(tmp_p
     assert contents(staged.parent) == before
     monkeypatch.setattr(jobs, 'publish_new', publish)
     resumed = ChunkCache(cache.root)
+    assert resumed.used == 0
+    assert resumed.get(key()) is None
     resumed.seal(key(), staged, companions=('.mid', '.music.json'))
     assert resumed.get(key()) is not None
+    assert contents(staged.parent) == before
 
 
 def test_failed_companion_publication_does_not_charge_or_leave_partial_payload(tmp_path, monkeypatch):
