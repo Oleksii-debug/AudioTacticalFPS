@@ -180,7 +180,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_runner_receipt_structure.py tests/language_qualification/test_catalog.py tests/language_qualification/test_ui.py tests/language_qualification/test_res15_language_boundary.py 2>&1 | Tee-Object res15-source-results/language-receipt.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current OmniVoice profile and PCM source boundaries
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -505,7 +505,7 @@ jobs:
       - name: Direct receipt gate and POSIX storage recheck
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/res15_check_junit.py --pytest --noconftest -q tests/packaging/test_res15_check_junit.py tests/packaging/test_res15_required_execution.py tests/packaging/test_res15_runner_receipt_structure.py --junitxml=res15-linux-results/receipt-gate.xml 2>&1 | tee res15-linux-results/receipt-gate.txt
           python -B scripts/res15_check_junit.py res15-linux-results/receipt-gate.xml
           python -B scripts/ci_check.py tests/audio/test_res12_storage_recheck.py 2>&1 | tee res15-linux-results/storage-recheck.txt
       - name: Linux publication mutation cases including Windows-inapplicable open-stage replacement
