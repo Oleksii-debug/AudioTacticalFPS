@@ -30,6 +30,8 @@ on:
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res03-source-audio.yml'
   pull_request:
@@ -55,6 +57,8 @@ on:
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
+      - 'carr-library/tests/audio/test_res03_dialogue_pcm_binding.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
@@ -66,7 +70,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -137,6 +141,28 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/ui/test_res03_dialogue_cursor_boundaries.py --junitxml=res03-source-results/cursor.xml 2>&1 | tee res03-source-results/cursor.txt
+      - name: Stop final measured dialogue lookup
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_range_cancel.py --junitxml=res03-source-results/dialogue-range.xml 2>&1 | tee res03-source-results/dialogue-range.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-range.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 18, suites
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Bind dialogue PCM bytes to exact master receipt
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_dialogue_pcm_binding.py --junitxml=res03-source-results/dialogue-pcm-binding.xml 2>&1 | tee res03-source-results/dialogue-pcm-binding.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/dialogue-pcm-binding.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 34, suites
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
       - name: Native render cancellation preserves accepted book exports
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
@@ -167,7 +193,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/receipt-provenance.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 130
+          assert sum(int(x.get('tests', '0')) for x in suites) == 178
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Combined stem routing and completion receipt contracts

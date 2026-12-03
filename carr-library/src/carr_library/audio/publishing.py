@@ -865,7 +865,12 @@ class PublicationService:
         from ..progress import report_progress
         _, timeline, paths, _, info = self._source(
             run_key, check, lambda phase: report_progress(phase=phase))
-        matches = [row for row in timeline['lines'] if row.get('event_id') == line_id]
+        matches = []
+        for row in timeline['lines']:
+            check()
+            if row.get('event_id') == line_id:
+                matches.append(row)
+        check()
         if len(matches) != 1:
             raise ValueError('The completed timeline does not identify this exact spoken line.')
         row = matches[0]
@@ -901,23 +906,41 @@ class PublicationService:
             width, frames = info.channels * 2, end - start
             if frames * width > 32 * 1024**2:
                 raise ValueError('Choose a dialogue line with at most 32 MiB of PCM.')
-            with verified_reader(path) as stream, wave.open(payload, 'wb') as writer:
-                # Hold the exact native reader across the checksum and frame copy.
-                if sha256_file(path, cancelled=cancelled) != receipt['sha256']:
-                    raise ValueError('The rendered master changed before the line could be exported.')
-                stream.seek(info.data_offset + start * width)
-                writer.setparams((info.channels, 2, info.rate, frames, 'NONE', 'not compressed'))
-                for remaining in range(frames, 0, -32768):
+            with verified_reader(path) as stream:
+                # Revalidate geometry against the held file, including the data
+                # offset: equal duration/rate/channels alone do not identify it.
+                check()
+                stat = os.fstat(stream.fileno())
+                if (stat.st_size != receipt['size'] or
+                        audio.wav_info(path, expected_identity=file_identity(stat)) != info):
+                    raise ValueError('The rendered master geometry changed before dialogue export.')
+                # Hash the very bytes from which the excerpt is copied. A second
+                # pathname read or a later seek/copy would not bind those bytes.
+                begin = info.data_offset + start * width
+                finish = begin + frames * width
+                hashed, total, copied = sha256(), 0, 0
+                with wave.open(payload, 'wb') as writer:
+                    writer.setparams((info.channels, 2, info.rate, frames, 'NONE', 'not compressed'))
+                    while total < receipt['size']:
+                        check()
+                        block = stream.read(min(1024 * 1024, receipt['size'] - total))
+                        if not block:
+                            raise ValueError('The rendered master ended before its recorded size.')
+                        hashed.update(block)
+                        low, high = max(begin, total), min(finish, total + len(block))
+                        if low < high:
+                            writer.writeframesraw(block[low - total:high - total])
+                            copied += high - low
+                        total += len(block)
                     check()
-                    count = min(remaining, 32768) * width
-                    block = stream.read(count)
-                    if len(block) != count:
-                        raise ValueError('The rendered master ended before the line boundary.')
-                    writer.writeframesraw(block)
+                    if (stream.read(1) or copied != frames * width or
+                            hashed.hexdigest() != receipt['sha256']):
+                        raise ValueError('The rendered master changed before the line could be exported.')
             write_binary_export(destination, payload.getvalue(), private_root=self.private_root,
                                 require_absent=new_only, approval=approval, cancelled=cancelled)
             return {'path': str(destination), 'frames': frames, 'sample_rate': info.rate,
                     'source_sha256': receipt['sha256']}
+
 
     def export_pcm_parts(self, run_key, output, *, book_plan, part_index, maximum_ms,
                          review_sha256, name_template='{index:04d} - {book} - {part}',
