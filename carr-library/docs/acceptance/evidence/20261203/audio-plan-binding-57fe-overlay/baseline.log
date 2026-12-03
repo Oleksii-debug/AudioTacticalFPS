@@ -1,0 +1,11 @@
+Kernel network-deny filter active: socket, connect, bind, listen, accept, accept4, sendto, sendmsg, sendmmsg, io_uring_setup, io_uring_enter, io_uring_register, socketpair except AF_UNIX
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_conflicting_complete_plan_binding_is_never_silently_repaired _______
+tests/audio/test_publication.py:144: in test_conflicting_complete_plan_binding_is_never_silently_repaired
+    with pytest.raises(ValueError, match='different typed-plan'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired
+1 failed in 1.64s

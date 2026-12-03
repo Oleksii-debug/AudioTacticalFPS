@@ -1,0 +1,89 @@
+{
+  "schema": "res03-explicit-plan-conflict-source-result/1",
+  "status": "PASS",
+  "scope": "Exact reviewed audio fix: all receipt admission cases and the original actual-FFmpeg regression; no installed-application or model qualification.",
+  "base_commit": "57feab9e1e78955c53b49cbb626f9d591ee885de",
+  "overlay": [
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "preimage": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551",
+      "sha": "e0964c95feae6458a80645e031ef10525d70b5eb"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "preimage": "556770178c4f9928abb7afffcfd4b654846047ab",
+      "sha": "92efda6894c954e95ef51bfd83b05562e075a99c"
+    }
+  ],
+  "checkout": "/tmp/audio-binding-57fe-review",
+  "runtime": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "cpu_affinity": [
+      8
+    ],
+    "kernel_network_deny": "PASS"
+  },
+  "baseline": {
+    "test": "tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "exit_code": 1,
+    "error": "DID NOT RAISE ValueError",
+    "production_blob": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551"
+  },
+  "fixed": {
+    "modules": [
+      {
+        "path": "tests/audio/test_res03_receipt_provenance.py",
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "path": "tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "passed": 142,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "evidence": {
+    "baseline.log": {
+      "blob": "962d443b8a09c0e032017d700e04af71771ca521",
+      "bytes": 918,
+      "sha256": "aa37cdddb9100b01557a9c14f344d9a9dcffdaaebbc282a50c09290d11d01526"
+    },
+    "baseline.xml": {
+      "blob": "b3b1c18c7d32888c351a75e1a2495a88ffb58641",
+      "bytes": 763,
+      "sha256": "4788143840574d9a2c38f52aa931721411e13dfe6eb9bb419993d93befb3182e"
+    },
+    "fixed.log": {
+      "blob": "f74aa76030517aa0af65256d0483464a1eb18e1c",
+      "bytes": 367,
+      "sha256": "90d33987a0d57210492ac01ffc6249817735de1ecf0ef71cf5ca380c4fd96b9a"
+    },
+    "fixed.xml": {
+      "blob": "9e8486d2f049e15d32c22fc6be56b754bbc857b7",
+      "bytes": 22295,
+      "sha256": "2a18ae6fb85957173dd9a7e45b25edfb0d0cdff5f9f5bc51017e1aa54ab1e3af"
+    }
+  },
+  "commands": {
+    "baseline": "PYTHONDONTWRITEBYTECODE=1 CARR_FFMPEG=/usr/bin/ffmpeg taskset -c 8 /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python -B scripts/verify_offline.py tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired -p no:cacheprovider --junitxml=/workspace/scratch/ecbf381a1df3/verification/audio-plan-binding-57fe/baseline.xml",
+    "fixed": "PYTHONDONTWRITEBYTECODE=1 CARR_FFMPEG=/usr/bin/ffmpeg taskset -c 8 /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python -B scripts/verify_offline.py tests/audio/test_res03_receipt_provenance.py tests/audio/test_publication.py::test_conflicting_complete_plan_binding_is_never_silently_repaired -p no:cacheprovider --junitxml=/workspace/scratch/ecbf381a1df3/verification/audio-plan-binding-57fe/fixed.xml"
+  },
+  "historical_ci_failure_record": "55c76de6a15037292af2a7200c6d3a0591e5492a",
+  "windows_actual_after": "NOT_RUN",
+  "installed_application": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "independent_source_review": "ACCEPT"
+}
