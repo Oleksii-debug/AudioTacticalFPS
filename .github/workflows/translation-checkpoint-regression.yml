@@ -1,0 +1,302 @@
+name: Translation checkpoint Windows ordinary regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - review/translation-checkpoint-regression-20261203
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PRODUCT_SHA: 'a1bbc9613aa5587544a5038feded8b6cacaab4e9'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONUTF8: '1'
+  PYTHONNOUSERSITE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+
+jobs:
+  source:
+    name: Composed source / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: windows-2022
+            bootstrap_python: '3.11.9'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - name: Check out the exact qualification controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out the immutable composed product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'a1bbc9613aa5587544a5038feded8b6cacaab4e9'
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.bootstrap_python }}
+          architecture: x64
+      - name: Prepare the exact CPython source-test controller
+        id: controller
+        timeout-minutes: 12
+        env:
+          BOOTSTRAP_VERSION: ${{ matrix.bootstrap_python }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, platform, shutil, subprocess, sys, tarfile, urllib.request
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'composed-source-evidence'
+          stage = pathlib.Path(os.environ['RUNNER_TEMP']) / 'composed-source-runtime'
+          if evidence.exists() or stage.exists():
+              raise SystemExit('Controller and evidence directories must be fresh.')
+          evidence.mkdir()
+          stage.mkdir()
+          if platform.python_version() != os.environ['BOOTSTRAP_VERSION']:
+              raise SystemExit('Bootstrap interpreter does not match the explicit OS pin.')
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root,
+                                             timeout=30, text=True, encoding='utf-8').strip()
+          manifest = json.loads((control / 'carr-library/tests/composed_source_cases.json').read_text(encoding='utf-8'))
+          if git(control, 'rev-parse', 'HEAD') != os.environ['GITHUB_SHA']:
+              raise SystemExit('Qualification controller identity mismatch.')
+          expected = manifest['product']
+          if (git(product, 'rev-parse', 'HEAD') != os.environ['PRODUCT_SHA']
+              or os.environ['PRODUCT_SHA'] != expected['commit']
+              or git(product, 'rev-parse', 'HEAD^{tree}') != expected['tree']):
+              raise SystemExit('Composed product identity mismatch.')
+          for root in (product, control):
+              paths = ['carr-library/' + x for x in
+                       ('src', 'bootstrap', 'packaging', 'scripts', 'tests', 'pyproject.toml',
+                        'docs/reference/kx47/studio-fixture')]
+              if git(root, 'status', '--porcelain=v1', '--untracked-files=all',
+                     '--ignored=matching', '--', *paths):
+                  raise SystemExit('Executable source inventory contains changed or extra files.')
+          observed = dict(bootstrap=sys.version, product=expected,
+                          control_commit=os.environ['GITHUB_SHA'], application_build='NOT_RUN',
+                          application_install='NOT_RUN')
+          base_python = pathlib.Path(sys.executable)
+          if os.name == 'nt':
+              raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
+              if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+                  raise SystemExit('Product controller lock bytes changed.')
+              lock = json.loads(raw)
+              row = lock['download']
+              if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+                  raise SystemExit('Wrong pinned controller identity.')
+              if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+                  raise SystemExit('The reviewed controller archive pin changed.')
+              if shutil.disk_usage(stage).free < 8 * 1024**3:
+                  raise SystemExit('The source qualification requires at least 8 GiB free disk.')
+              archive = stage / 'python.tar.gz'
+              total, hashed = 0, hashlib.sha256()
+              with urllib.request.urlopen(row['url'], timeout=60) as source, archive.open('xb') as output:
+                  while chunk := source.read(1024**2):
+                      total += len(chunk)
+                      if total > 128 * 1024**2:
+                          raise SystemExit('Pinned controller archive exceeded its byte bound.')
+                      output.write(chunk)
+                      hashed.update(chunk)
+              if hashed.hexdigest() != row['sha256']:
+                  raise SystemExit('Pinned controller archive checksum mismatch.')
+              with tarfile.open(archive, 'r:gz') as source:
+                  members = source.getmembers()
+                  if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                      raise SystemExit('Pinned controller inventory exceeds its bound.')
+                  for item in members:
+                      path = pathlib.PurePosixPath(item.name)
+                      if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                          or '..' in path.parts or '\\' in item.name or ':' in item.name
+                          or not (item.isfile() or item.isdir())):
+                          raise SystemExit('Pinned controller archive contains an unsafe member.')
+                  source.extractall(stage / 'expanded', filter='data')
+              base_python = stage / 'expanded/python/python.exe'
+              observed['pinned_windows_controller'] = dict(lock=lock, archive_bytes=total,
+                                                           archive_sha256=hashed.hexdigest())
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-c',
+                          'import sys; assert sys.version_info[:3] == (3, 11, 18); assert sys.maxsize > 2**32; print(sys.version)'],
+                         timeout=60, check=True)
+          environment = stage / 'environment'
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-m', 'venv', str(environment)],
+                         timeout=180, check=True)
+          python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          (evidence / 'controller.json').write_text(json.dumps(observed, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              for name, value in dict(COMPOSED_PYTHON=python, COMPOSED_EVIDENCE=evidence,
+                                      COMPOSED_PROJECT=product / 'carr-library',
+                                      COMPOSED_RUNTIME_ROOT=stage).items():
+                  stream.write(name + '=' + str(value) + '\n')
+          print(json.dumps(observed, ensure_ascii=True), flush=True)
+          PY
+      - name: Install only pinned third-party source-test dependencies
+        id: dependencies
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+              --only-binary=:all: --no-deps --require-hashes \
+              -r product/carr-library/packaging/windows-semantic-cp311.lock
+          fi
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps --require-hashes \
+            -r product/carr-library/packaging/windows-sync-test-cp311.lock \
+            -r product/carr-library/packaging/trusted-client.lock
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated install --index-url https://pypi.org/simple \
+            --only-binary=:all: --no-deps \
+            -r control/carr-library/packaging/composed-source-test-requirements.txt
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated check
+          "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated list --format=json > "$COMPOSED_EVIDENCE/dependencies.json"
+      - name: Require exact uninstalled product and source origins
+        id: runtime
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_composed_source.py \
+            --phase identity --project "$COMPOSED_PROJECT" --evidence "$COMPOSED_EVIDENCE" \
+            --control-commit "$GITHUB_SHA"
+      - name: Require all fourteen fresh checkpoint validation regressions offline
+        id: checkpoint
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          set +e
+          "$COMPOSED_PYTHON" -I -B -X utf8 "$COMPOSED_PROJECT/scripts/ci_check.py" --jobs 1 \
+            tests/assistant/test_translation_checkpoint_validation.py 2>&1 | tee "$COMPOSED_EVIDENCE/checkpoint-validation.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > "$COMPOSED_EVIDENCE/checkpoint-validation.exit"
+          if [ "${statuses[0]}" -ne 0 ] || [ "${statuses[1]}" -ne 0 ]; then exit 1; fi
+      - name: Require all thirty-eight unchanged Qwen numeric-loopback cases
+        id: qwen
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          set +e
+          "$COMPOSED_PYTHON" -I -B -X utf8 "$COMPOSED_PROJECT/scripts/ci_check.py" --jobs 1 --allow-loopback \
+            tests/loopback/test_translation_qwen_adapter.py 2>&1 | tee "$COMPOSED_EVIDENCE/qwen-checkpoint-module.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > "$COMPOSED_EVIDENCE/qwen-checkpoint-module.exit"
+          if [ "${statuses[0]}" -ne 0 ] || [ "${statuses[1]}" -ne 0 ]; then exit 1; fi
+      - name: Bind both ordinary verdicts and the original checkpoint duration
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        env:
+          CHECKPOINT_OUTCOME: ${{ steps.checkpoint.outcome }}
+          QWEN_OUTCOME: ${{ steps.qwen.outcome }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, re, sys, traceback
+          evidence = pathlib.Path(os.environ['COMPOSED_EVIDENCE']).resolve(strict=True)
+          project = pathlib.Path(os.environ['COMPOSED_PROJECT']).resolve(strict=True)
+          control = pathlib.Path('control/carr-library').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('source_identity', control / 'scripts/qualify_composed_source.py')
+          identity = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(identity)
+          report = dict(schema=1, status='FAIL', kind='translation-checkpoint-ordinary-windows-regression',
+              control_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],
+              run_attempt=os.environ['GITHUB_RUN_ATTEMPT'], modules=[], python=sys.version,
+              faulthandler_timeout_seconds=120, suite_process_timeout_seconds=600,
+              instrumentation='NONE', application_install='NOT_RUN', actual_models='NOT_RUN',
+              translation_quality='NOT_ASSESSED', native_nvda='NOT_RUN')
+          error = None
+          try:
+              manifest = identity.inventory()
+              report['identity_after'] = identity.identity(project, manifest, os.environ['GITHUB_SHA'])
+              before = json.loads((evidence / 'identity.json').read_text(encoding='utf-8'))
+              if (before.get('status') != 'PASS'
+                  or before['identity_before'] != report['identity_after']
+                  or before['identity_after'] != report['identity_after']):
+                  raise AssertionError('The complete immutable source identity changed after ordinary testing.')
+              report['runtime'] = before['runtime']
+              suites = (
+                  ('checkpoint-validation', 'tests/assistant/test_translation_checkpoint_validation.py', 14, 'CHECKPOINT_OUTCOME', 'OFFLINE'),
+                  ('qwen-checkpoint-module', 'tests/loopback/test_translation_qwen_adapter.py', 38, 'QWEN_OUTCOME', 'NUMERIC_LOOPBACK_ONLY'),
+              )
+              texts = {}
+              for stem, suite, expected, outcome, network in suites:
+                  path = evidence / (stem + '.log')
+                  if path.stat().st_size > 64 * 1024**2:
+                      raise AssertionError('An original ordinary source log exceeded its finite read bound.')
+                  raw = path.read_bytes()
+                  text = raw.decode('utf-8', errors='strict')
+                  texts[stem] = text
+                  exit_path = evidence / (stem + '.exit')
+                  if exit_path.stat().st_size > 16:
+                      raise AssertionError('Malformed ordinary controller exit record.')
+                  code = int(exit_path.read_text(encoding='ascii').strip())
+                  rows = identity.VERDICT.findall(text)
+                  row = dict(suite=suite, expected_cases=expected, exit_code=code,
+                      workflow_step=os.environ[outcome], network_scope=network,
+                      original_log=dict(path=path.name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()),
+                      verdicts=rows)
+                  report['modules'].append(row)
+                  if (code != 0 or os.environ[outcome] != 'success' or len(rows) != 1
+                      or rows[0][:6] != ('PASS', suite, str(expected), '0', '0', '0')
+                      or text.count('Required suites complete: 1; passed=1; failed=0') != 1):
+                      raise AssertionError('Every complete unchanged ordinary module must pass its exact case count: ' + suite)
+              duration = re.findall(
+                  r'^([0-9.]+)s call [^\r\n]*::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source\r?$',
+                  texts['qwen-checkpoint-module'], re.MULTILINE)
+              if len(duration) != 1:
+                  raise AssertionError('The unchanged original checkpoint duration is missing or ambiguous.')
+              report['original_checkpoint_call_seconds'] = float(duration[0])
+              report['historical_observations'] = dict(
+                  prior_d3_ordinary_call_seconds=108.06,
+                  instrumented_8d4_pytest_session_seconds=131.99,
+                  comparisons_are_separate_runs=True)
+              report['totals'] = dict(modules=2, passed=52, failed=0, skipped=0)
+              report['status'] = 'PASS'
+          except BaseException as exc:
+              error = exc
+              report['error'] = type(exc).__name__ + ': ' + str(exc)
+              traceback.print_exc()
+          finally:
+              output = evidence / 'ordinary-regression.json'
+              with output.open('x', encoding='utf-8', newline='\n') as stream:
+                  json.dump(report, stream, ensure_ascii=True, indent=2)
+                  stream.write('\n')
+              print('TRANSLATION_CHECKPOINT_REGRESSION_JSON=' + json.dumps(report, ensure_ascii=True), flush=True)
+          if error is not None:
+              raise SystemExit(1)
+          PY
+      - name: Preserve bounded ordinary source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: translation-checkpoint-regression-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/composed-source-evidence
+          if-no-files-found: error
+          retention-days: 14
