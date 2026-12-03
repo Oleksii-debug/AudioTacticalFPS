@@ -845,7 +845,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "SetupNativeRuntime.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -857,6 +857,12 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        native_setup = staged / "tools" / "native-setup"
+        (native_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_native_runtime.py", "prepare_native_runtime.py", "add_native_runtime.py", "install_windows.py"):
+            shutil.copyfile(regular(HERE / name), native_setup / name)
+        for name in ("source-lock.json", "pe-compatibility.json", "README.txt"):
+            shutil.copyfile(regular(HERE / "native-runtime" / name), native_setup / "native-runtime" / name)
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

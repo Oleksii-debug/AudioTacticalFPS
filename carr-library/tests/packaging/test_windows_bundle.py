@@ -124,6 +124,14 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/audio-setup/prepare_ffmpeg_runtime.py": ROOT / "packaging" / "prepare_ffmpeg_runtime.py",
             "tools/audio-setup/audio-runtime/source-lock.json": ROOT / "packaging" / "audio-runtime" / "source-lock.json",
             "LOCAL_AUDIO_SETUP.txt": ROOT / "docs" / "LOCAL_AUDIO_SETUP.md",
+            "SetupNativeRuntime.cmd": ROOT / "packaging" / "SetupNativeRuntime.cmd",
+            "tools/native-setup/setup_native_runtime.py": ROOT / "packaging" / "setup_native_runtime.py",
+            "tools/native-setup/prepare_native_runtime.py": ROOT / "packaging" / "prepare_native_runtime.py",
+            "tools/native-setup/add_native_runtime.py": ROOT / "packaging" / "add_native_runtime.py",
+            "tools/native-setup/install_windows.py": ROOT / "packaging" / "install_windows.py",
+            "tools/native-setup/native-runtime/source-lock.json": ROOT / "packaging" / "native-runtime/source-lock.json",
+            "tools/native-setup/native-runtime/pe-compatibility.json": ROOT / "packaging" / "native-runtime/pe-compatibility.json",
+            "tools/native-setup/native-runtime/README.txt": ROOT / "packaging" / "native-runtime/README.txt",
         }
         for relative, source in expected.items():
             actual = (self.output / relative).read_bytes()

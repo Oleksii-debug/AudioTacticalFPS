@@ -13,6 +13,32 @@ requires the applicable Microsoft redistribution grant.
 
 ## Windows offline package
 
+### Install with one command
+
+Open `Install.cmd` in the extracted complete Windows package. If the private
+Microsoft C++ runtime supplement is already included, installation stays offline.
+A transferable core package prepares that supplement directly on your computer:
+read the displayed destination, then type **YES** or **ТАК** once. Setup downloads
+only the fixed 836,810-byte Microsoft runtime archive and the 506,183-byte
+temporary decompressor from their pinned public sources. Their checksums and
+original licenses are retained and verified.
+
+This first preparation needs an internet connection unless the exact two inputs
+are supplied locally. It creates a new program folder under
+`%LOCALAPPDATA%\Programs\Resonance-<date-and-time>`, runs the existing offline
+installer, and checks the actual native components before reporting success.
+Open the **ResearchLibrary.cmd** or **ResearchLibrary.exe** path printed at the
+end. The extracted source package and existing research data remain unchanged.
+Subsequent application use is offline. A failed installation retains the new
+folder for inspection and never reports it as complete.
+
+`SetupNativeRuntime.cmd` opens the same explicit preparation. There is no global
+Python installation, administrator request, package-index resolution, or change
+to the Windows system directories. Local preparation does not grant permission
+to redistribute Microsoft or audio runtime binaries.
+
+### Already prepared private package
+
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
 `Install.cmd`. Installation creates a local

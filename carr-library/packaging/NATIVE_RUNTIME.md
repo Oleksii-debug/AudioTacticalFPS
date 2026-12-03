@@ -88,3 +88,36 @@ The result records the exact Windows manifest and qualification hashes.
 Local reconstruction does not create transfer archives. The separate `deliver`
 command retains the canonical redistribution checks and refuses the unapproved
 Microsoft supplement. A local Windows PASS does not override those checks.
+
+## Owner-side setup of a transferable core
+
+`Install.cmd` routes a complete core without a native supplement to the sealed
+`tools/native-setup/setup_native_runtime.py` helper. Its Ukrainian/English
+confirmation shows the fixed input identities and a new local program folder.
+The helper downloads the original pinned conda archive and the exact CPython
+3.11 Windows x64 `zstandard==0.25.0` wheel. The latter is a temporary setup
+dependency, not an addition to the application's 55-pin runtime profile.
+
+The bootstrap wheel is pinned to SHA-256
+`daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2`
+and 506,183 bytes from
+[the original PyPI 0.25.0 release](https://pypi.org/project/zstandard/0.25.0/).
+It is unpacked with its own license files in a private temporary directory.
+An owned child performs preparation; all loaded native files are released
+before the parent removes that temporary directory.
+
+The existing native preparer, bundle attachment verifier and offline installer
+remain the only owners of their respective formats. The source bundle is
+reverified before helper execution and after installation. No existing program
+folder is replaced and no private documents are copied.
+
+For explicit unattended qualification with both inputs already downloaded:
+
+```console
+runtime\python.exe -I -B -X utf8 tools\native-setup\setup_native_runtime.py --download --install --output C:\NewResonance --package C:\Inputs\vc14_runtime-14.52.37029-hfcedb63_45.conda --bootstrap-wheel C:\Inputs\zstandard-0.25.0-cp311-cp311-win_amd64.whl
+```
+
+With those local inputs, setup makes no download request. The command still
+validates both exact hashes, uses the native owned process tree, and requires
+the normal installation-complete marker. The newly prepared private runtime
+continues to fail the public transfer gate.
