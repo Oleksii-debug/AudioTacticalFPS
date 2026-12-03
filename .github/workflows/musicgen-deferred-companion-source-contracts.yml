@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      PRODUCT_COMMIT: '70f36f67e8cae9dd59ebbcf8411e9c624ed9326f'
-      PRODUCT_TREE: 'bdfe84cb0a1cf36f17900adc416ef655a4c4c49a'
+      PRODUCT_COMMIT: 'afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba'
+      PRODUCT_TREE: '6f1c7115385af9f27ef7308ecc9145020630f1ae'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
@@ -33,7 +33,7 @@ jobs:
       - name: Check out the exact final source composition
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '70f36f67e8cae9dd59ebbcf8411e9c624ed9326f'
+          ref: 'afdfebd8a2c3a1e6ed517feed4a5fd202f11dfba'
           path: product
           persist-credentials: false
       - name: Select exact source-test Python
@@ -65,7 +65,7 @@ jobs:
               'packaging/musicgen-setup/native-acquisitions.json': '75aa639241c08507c93daf448477364563c91c0b',
               'scripts/check_musicgen_model_setup.py': 'edf1764c36a2beaba7a0eeb75fe40005fb3b4f5a',
               'scripts/check_musicgen_native_acquisitions.py': '0800760700f60ae30cad8779ef9c85ad582d919a',
-              'scripts/check_musicgen_companion_package.py': '3d91f76fb92df486d0103fea169e0c377496e11f',
+              'scripts/check_musicgen_companion_package.py': 'a034085d2dedca729054136624aef30397dba56b',
           }
           files = {}
           for relative in (*fixed, 'scripts/ci_check.py', 'src/carr_library/audio/jobs.py',
@@ -193,7 +193,7 @@ jobs:
                   row['log_bytes'] = len(raw)
                   row['step_outcome'] = os.environ[name.upper() + '_OUTCOME']
                   row['exit_code'] = int((evidence / (name + '.exit')).read_text(encoding='ascii').strip())
-                  collected = re.findall(r'^collected (\d+) items?\s*$', text, flags=re.MULTILINE)
+                  collected = re.findall(r'^(?:collecting \.\.\. )?collected (\d+) items?[ \t]*\r?$', text, flags=re.MULTILINE)
                   match = re.findall(r'^PASS: ' + re.escape(suite) + r': junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=\d+\.\d+$', text, flags=re.MULTILINE)
                   if row['step_outcome'] != 'success' or row['exit_code'] != 0 or collected != [str(count)] or len(match) != 1 or int(match[0]) < count:
                       raise ValueError('Required exact collection or strict runner PASS is absent.')
