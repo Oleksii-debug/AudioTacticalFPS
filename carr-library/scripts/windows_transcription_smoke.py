@@ -433,15 +433,17 @@ def run_native(*, source=False):
 
             editor.open_subtitle_editor(frame, project, frame=frame,
                 private_root=root, on_ready=editor_ready)
+            if errors:
+                raise AssertionError('\n'.join(errors))
             check('native timed subtitle workflow completed', subtitle_state['complete'])
 
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
             state['active'] = False
-            check('native close completed after the synthetic operation acknowledged cancellation',
-                  state['complete'] and service.stopped.is_set())
             if errors:
                 raise AssertionError('\n'.join(errors))
+            check('native close completed after the synthetic operation acknowledged cancellation',
+                  state['complete'] and service.stopped.is_set())
             subtitle_probe()
             if errors:
                 raise AssertionError('\n'.join(errors))
