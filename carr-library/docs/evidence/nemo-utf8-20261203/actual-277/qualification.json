@@ -1,0 +1,397 @@
+{
+  "schema": 1,
+  "scope": "Actual Unicode-path diagnostic on exact20e product with277 helper/control; not later pack integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "277df095556bb301d578a1277a1205df15087159",
+  "control_tree": "c0612aae759d68c443f6b5ed8db1352b2138ee5e",
+  "run_id": 47179551152,
+  "job_id": 144514654969,
+  "job_conclusion": "success",
+  "product": {
+    "commit": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+    "tree": "3512ea2ad0080d59eabb94cf373f2784c94b915b",
+    "source": "30e029bea71d26bc43bd3e03874da152b1003208",
+    "bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+  },
+  "source": {
+    "status": "PASS",
+    "passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      {
+        "suite": "tests/packaging/test_nemo_utf8_diagnostic.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.22
+      },
+      {
+        "suite": "tests/packaging/test_nemo_utf8_manifest.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.26
+      },
+      {
+        "suite": "scripts/qualification/res07/test_native_diarization_probe.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 1.47
+      },
+      {
+        "suite": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 2.78
+      },
+      {
+        "suite": "tests/packaging/test_nemo_diarization_package.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 3.39
+      },
+      {
+        "suite": "tests/test_transcription_diarization.py",
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "elapsed_seconds": 21.81
+      }
+    ],
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "native": {
+    "status": "PASS",
+    "phase": "complete",
+    "derived": {
+      "bytes": 1867264,
+      "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30",
+      "two_independent_copies_equal": true
+    },
+    "original_signature": {
+      "signature_type": "None",
+      "path": "D:\\a\\_temp\\res07-nemo-utf8-owned-work\\public-original\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+      "timestamp_present": false,
+      "signer_present": false,
+      "status": "NotSigned"
+    },
+    "derived_signatures": [
+      {
+        "observed": {
+          "signature_type": "None",
+          "path": "D:\\a\\_temp\\res07-nemo-utf8-owned-work\\Українська-бібліотека-😀\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+          "timestamp_present": false,
+          "signer_present": false,
+          "status": "NotSigned"
+        },
+        "file": {
+          "bytes": 1867264,
+          "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30"
+        }
+      },
+      {
+        "observed": {
+          "signature_type": "None",
+          "path": "D:\\a\\_temp\\res07-nemo-utf8-owned-work\\Українська-бібліотека-😀\\Незалежна-копія-😀\\nemo-speech.exe",
+          "timestamp_present": false,
+          "signer_present": false,
+          "status": "NotSigned"
+        },
+        "file": {
+          "bytes": 1867264,
+          "sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30"
+        }
+      }
+    ],
+    "cases": [
+      {
+        "name": "ami-public",
+        "status": "PASS",
+        "functional_execution": "PASS",
+        "duration_ms": 30000,
+        "elapsed_seconds": 2.4529999999999745,
+        "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+        "project_sha256": "81c04ece9fa0c9c9d894297edc27f2b3dceaab67955b76eb105248329da90513",
+        "native_observation_sha256": "332f1af759273c809e7c936f18dd22a5cb8c05ad7e7fb5f7867730701f66c84e",
+        "runtime": {
+          "engine": "nemo-diarization",
+          "protocol": "nemo-speech-diarize/1",
+          "model_id": "nvidia/Nemotron-3-Diarization",
+          "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+          "manifest_sha256": "ff2f1a0f72d931974e8d192e99cf03fcd11866bc112f742eee33132848026555",
+          "executable_sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30",
+          "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+          "decoded_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+          "rttm_sha256": "cbcbc789c80d88a9bb13d9dade59a3d5df64ee75fa66ce5b7a4fa0ad1a58c244"
+        },
+        "intervals": 15,
+        "speakers": [
+          "speaker_1",
+          "speaker_2",
+          "speaker_3"
+        ],
+        "export_files": 6,
+        "input_project_unchanged": true,
+        "media_unchanged": true,
+        "save_reopen_export": "PASS",
+        "synthetic_timed_text": true,
+        "asr_inference": "NOT_RUN",
+        "silence_control": false,
+        "silence_no_intervals": null
+      },
+      {
+        "name": "silence-control",
+        "status": "PASS",
+        "functional_execution": "PASS",
+        "duration_ms": 5000,
+        "elapsed_seconds": 1.3910000000000764,
+        "media_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+        "project_sha256": "e4f30f1591385ef2e478c7aa0415e673f4c59d22f0f13598bbce0a093b5e8e81",
+        "native_observation_sha256": "c78962e6fb7ebb44ebf97772e4ffad6863abdb5034fc5f56428c07282e619d3e",
+        "runtime": {
+          "engine": "nemo-diarization",
+          "protocol": "nemo-speech-diarize/1",
+          "model_id": "nvidia/Nemotron-3-Diarization",
+          "model_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+          "manifest_sha256": "ff2f1a0f72d931974e8d192e99cf03fcd11866bc112f742eee33132848026555",
+          "executable_sha256": "6c187c825ddfc6d477081ac70874b3f1c3f531beb59c4418a7932cbfd7be4a30",
+          "model_sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1",
+          "decoded_sha256": "262d1f34f300560a4c82ba8127ddea9e1d72946f187fdbd3e8f70ee096077aec",
+          "rttm_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "intervals": 0,
+        "speakers": [],
+        "export_files": 6,
+        "input_project_unchanged": true,
+        "media_unchanged": true,
+        "save_reopen_export": "PASS",
+        "synthetic_timed_text": true,
+        "asr_inference": "NOT_RUN",
+        "silence_control": true,
+        "silence_no_intervals": true
+      }
+    ],
+    "unicode_model_media_library_paths": "OBSERVED",
+    "owned_family_settled": true,
+    "original_public_pack_unchanged": true,
+    "derived_runtime_unchanged": true,
+    "os_network_isolation": false,
+    "os_network_isolation_scope": "EXACT_PRIMARY_DERIVED_EXECUTABLE_ONLY",
+    "firewall_cleanup": {
+      "name": "RES07-Native-af716d2fadf14af58bfa557f5b884c73",
+      "absent": true
+    },
+    "application_build_install": "NOT_RUN",
+    "production_runtime_admission": "NOT_GRANTED",
+    "general_quality": "NOT_CERTIFIED",
+    "listening": "NOT_RUN",
+    "der": {
+      "status": "MEASURED",
+      "result": {
+        "duration_ms": 30000,
+        "reference_speaker_ms": 24970,
+        "hypothesis_speaker_ms": 26330,
+        "reference_overlap_ms": 1210,
+        "missed_speaker_ms": 2088,
+        "false_alarm_speaker_ms": 3448,
+        "confusion_speaker_ms": 2880,
+        "correct_speaker_ms": 20002,
+        "error_speaker_ms": 8416,
+        "der": 0.33704445334401284,
+        "hypothesis_to_reference": {
+          "speaker_1": "FEO070",
+          "speaker_2": "MEE073",
+          "speaker_3": "MEE071"
+        },
+        "reference_speakers": 3,
+        "hypothesis_speakers": 3,
+        "collar_ms": 0,
+        "overlap_scored": true
+      }
+    },
+    "quality_gate": "NOT_DEFINED"
+  },
+  "artifact_api_metadata": [
+    {
+      "id": 15763325695,
+      "name": "res07-nemo-utf8-277df095556bb301d578a1277a1205df15087159",
+      "size_in_bytes": 628574,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15763325695",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15763325695/zip",
+      "expired": false,
+      "created_at": "2026-12-03T19:01:41Z",
+      "expires_at": "2026-12-17T19:01:40Z",
+      "updated_at": "2026-12-03T19:01:41Z",
+      "digest": "sha256:49863faa0cbb93d80c4f7615722665a0ed60252cdac3b7787c2bba0585cb77b4",
+      "workflow_run": {
+        "id": 47179551152,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res07-nemo-utf8-20261203",
+        "head_sha": "277df095556bb301d578a1277a1205df15087159"
+      }
+    }
+  ],
+  "artifact_zip_downloaded": false,
+  "not_retrieved_original_members": {
+    "derived_a": {
+      "bytes": 6190,
+      "sha256": "8dd33160dd23a1cdc3213a9fb235c05dc66c3e1e2dcd44d5ccfd72e36765e22a"
+    },
+    "derived_b": {
+      "bytes": 6232,
+      "sha256": "d2dad26604530d0340977f8bbce56801e5dd4093362459818b4ec893a523a3db"
+    }
+  },
+  "qualification_limit": "The two complete derivation audit files are hash-listed by the primary report but not downloaded here. No numeric GetACP observation is reconstructed from their hashes. The actual guarded resource update and two-copy equality passed; source code required its real measurements. All later package behavior needs separate source/runtime admission.",
+  "originals": [
+    {
+      "path": "primary.log",
+      "bytes": 253325,
+      "sha256": "ec356277c95f8ddc829b21fdd60d7e5a708cf68024418af92221972b007ecbd8",
+      "kind": "original decoded completed Actions log"
+    },
+    {
+      "path": "source-report-emitted.json",
+      "bytes": 12555,
+      "sha256": "272d46471ac80832df304a7284a80896b3edae640a429f3424249346c11380ce",
+      "kind": "literal original primary/owned-worker JSON frame"
+    },
+    {
+      "path": "qualification-emitted.json",
+      "bytes": 62129,
+      "sha256": "c411e5d1a37a04029aba4011ffe4843c9a63787094ff0fa0640ad8bb43e72aa6",
+      "kind": "literal original primary/owned-worker JSON frame"
+    },
+    {
+      "path": "native-report-emitted.json",
+      "bytes": 40463,
+      "sha256": "4bcfe7b7d8a60ebe70d157ac549fdcc65124f2f7d4c6f2ffcf74b2f943b5fc07",
+      "kind": "literal original primary/owned-worker JSON frame"
+    },
+    {
+      "path": "source-stdout.log",
+      "bytes": 44075,
+      "sha256": "abfc434c0046fc96bfd394d84b30ca9a9948b585471094796325c290fc419667",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "source-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "owned-worker-stdout.log",
+      "bytes": 57690,
+      "sha256": "e2c7bd546abe8bcbed6296206929203f72724b2d8caa19226c794e8b7ba239a2",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "owned-worker-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "original-signature-stdout.log",
+      "bytes": 239,
+      "sha256": "6898fa45c32c93039ee32ee6eb8ff3a7244af7b1c745d0e023cf18c280b997c6",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "original-signature-stderr.log",
+      "bytes": 659,
+      "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-a-signature-stdout.log",
+      "bytes": 270,
+      "sha256": "5b5960ef3b6e267b816b5abf54707a991e4f140d21ca936744226b2bd9269836",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-a-signature-stderr.log",
+      "bytes": 659,
+      "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-b-signature-stdout.log",
+      "bytes": 248,
+      "sha256": "879c300170ced774ac3f04ad66dc01045c46f56956119f11f602380be28992ca",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-b-signature-stderr.log",
+      "bytes": 659,
+      "sha256": "9b6fed36b9ddf838445475e30938ef6691f3be18938b3be62fa679a7e0483451",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-absence-stdout.log",
+      "bytes": 72,
+      "sha256": "123cc0a50a4c6ec74ad62cdfada68217925224c744b378b00405d83e2a18a9e6",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-absence-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-create-stdout.log",
+      "bytes": 249,
+      "sha256": "ad86fa6ec191461918fef35d6f634abbd1a256e28099fb578042c36be37ff629",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-create-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-native-stdout.log",
+      "bytes": 1091,
+      "sha256": "de5cacf945eb6b5e7c4bc5fca021829e3eb80509fdb45d7bcaf678d3ac734f17",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "derived-native-stderr.log",
+      "bytes": 79,
+      "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-remove-stdout.log",
+      "bytes": 72,
+      "sha256": "123cc0a50a4c6ec74ad62cdfada68217925224c744b378b00405d83e2a18a9e6",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "firewall-remove-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "kind": "original child stream reconstructed from retained primary frame and independently byte/hash checked"
+    },
+    {
+      "path": "hypothesis.rttm",
+      "bytes": 1091,
+      "sha256": "de5cacf945eb6b5e7c4bc5fca021829e3eb80509fdb45d7bcaf678d3ac734f17",
+      "kind": "exact raw native RTTM; output hash matches original hypothesis.rttm inventory"
+    }
+  ]
+}
