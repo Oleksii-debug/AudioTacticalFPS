@@ -1,0 +1,88 @@
+{
+  "schema": "res02-private-omnivoice-derivative-scope-review/1",
+  "status": "READ_ONLY_CODE_PRIMARY_LOG_AND_API_REVIEW",
+  "reviewed_repository": "Oleksii-debug/kx-47",
+  "commit": "5d7c51e2952b020bb8f4935628c6fd2819dd3c35",
+  "tree": "6d465b1dcf7df0526380337508b93a9230c4e544",
+  "run": 47110842340,
+  "job": 144268894813,
+  "observed_run_conclusion": "success",
+  "primary_log": {
+    "url": "https://github.com/Oleksii-debug/kx-47/actions/runs/47110842340/job/144268894813",
+    "bytes": 86362,
+    "sha256": "4e261e2241e603c183f6a12395dcb3ba39e3a90e73d29dbeca810e9d0df69c90"
+  },
+  "reviewed_code": [
+    {
+      "path": ".github/workflows/resonance-omnivoice-native-recovery.yml",
+      "blob": "0d9a93a577d90fd4fd6cd2d20cf9624feaecd726"
+    },
+    {
+      "path": "delivery/omnivoice-native-recovery/native_recovery.py",
+      "blob": "b8689d2b87684be43f6c5dc6c7303c19268bc06f"
+    },
+    {
+      "path": "delivery/omnivoice-native-recovery/native-inputs.json",
+      "blob": "8bd5afd1c25dc7dd394beb6cd95855a2968ea153"
+    }
+  ],
+  "application_source": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+  "upstream": "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4",
+  "ggml_original": "0d403add5cb6329935290f02462e1072045aacd2",
+  "ggml_derivative": {
+    "path": "src/ggml-cpu/arch/x86/repack.cpp",
+    "original_blob": "af1cebad131d17118c26634faccb9a6e0c08a6f9",
+    "original_sha256": "c69735f83caf854172cac78eed2cbc022ef81c077e5f6aca55a49d3404a02331",
+    "derived_sha256": "971c5e716189fd945d7a2a74b3a2fa22453461606ecd97801617f633ae5b580b",
+    "change": "Two read-only AVX FP16 helper inputs gain const; upstream official correction NOT_OBSERVED."
+  },
+  "profile": "same-source-cpu-avx2-fma",
+  "compiler": {
+    "version": "llvm-mingw-20261104-ucrt-x86_64",
+    "archive_bytes": 191037046,
+    "archive_sha256": "552191b5754c49a5a20723276a6fc56541ea1922c4c50b7b669022333fc1b40f"
+  },
+  "support": {
+    "libc++.dll": {
+      "bytes": 2000384,
+      "sha256": "a0f7544c848fd671657423163220de50c2cd3ade55344a30846679759a795d0e"
+    },
+    "libunwind.dll": {
+      "bytes": 183808,
+      "sha256": "609c7eec28fb7e53c49b6d9affd5c0332c2997824a1eb8ba064dbaf2013140c4"
+    }
+  },
+  "models": {
+    "repository": "Serveurperso/OmniVoice-GGUF",
+    "revision": "361609388ae572a820d085185bbbe2a2aac4b30e",
+    "base_sha256": "4836ba5affcb83c04d08b3e96b6e48ac839947ee3864188739807b68e0e159c6",
+    "tokenizer_sha256": "988fc32bc699bce361c44e9af8383be9811960441f293eb5ab4ec6bf6386378d"
+  },
+  "scope": {
+    "native_binary_builds": 1,
+    "real_c_abi": 4,
+    "required_actual_model_inferences": 2,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "reference": "Synthetic installed Windows SAPI; no owner recording",
+    "independent_binary_reproducibility": "NOT_QUALIFIED_BY_THIS_RUN",
+    "product_admission": "NOT_ADMITTED",
+    "human_listening": "NOT_RUN",
+    "legacy_binary_identity": "NOT_CLAIMED",
+    "source_interpreter": "CPython3.11.9 Windows x64 C-ABI carrier"
+  },
+  "retained_draft": {
+    "release": 467758483,
+    "asset": 827233824,
+    "name": "Resonance-OmniVoice-same-source-CPU-private-evidence.zip",
+    "bytes": 2538834,
+    "api_and_primary_sha256": "2d28a4d60c13d062bbdfde8cb6b57fc12ea1cbe466c2710c7d4915e9b127d5de",
+    "downloaded": false,
+    "archive_members_read": false,
+    "binary_hashes_independently_measured": false
+  },
+  "reuse": "Candidate and textual evidence are retained and can support a separately admitted AVX2 derivative family after exact member qualification. They cannot replace the unchanged-ggml Zig baseline source lock or its two-independent-build equality. Current original product pins/voice profiles remain unchanged.",
+  "access": "Only explicit workflow/code/lock, primary job log and release metadata read. No audio, voice profile, local configuration or private archive member read."
+}
