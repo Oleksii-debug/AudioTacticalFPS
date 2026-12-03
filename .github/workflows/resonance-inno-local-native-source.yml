@@ -1,0 +1,142 @@
+name: Resonance local native installer source contracts
+on:
+  push:
+    branches: ['resonance/inno-local-native-repair-source-f20f57f-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-inno-local-native-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: f20f57fbbf8c4bcd16f0626898350c3f2a5e849f
+      PRODUCT_TREE: 8d03e3ccee4e6709239d8d33f245065ea5451217
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the complete implementation and unchanged authorities before dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          root=pathlib.Path.cwd()
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['PRODUCT_SHA']
+          assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['PRODUCT_TREE']
+          pins={
+              'packaging/windows_installer/local_native_bootstrap.py':'e415837e9d60c5779fcd7bd73e8666f270e888f6',
+              'packaging/windows_installer/build_setup.py':'9e49fa36cfce6f0a4d71d0042e06a6286f05d2c3',
+              'packaging/windows_installer/setup.iss.in':'7e7d2699df77e99b702ff7905d8b92d08b55f9d7',
+              'packaging/windows_installer/local_native.iss.in':'f0682234dfac988f1e69c19c769b8456e9ab5911',
+              'tests/packaging/test_local_native_installer.py':'61dd0b756eb05287aae90a6ca2f7d81234b02a6c',
+              'packaging/windows_installer/maintenance.py':'3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90',
+              'packaging/create_delivery.py':'64452f1c7d127b5565a7204381a5431aa28d76f5',
+              'packaging/setup_local_native.py':'25a1236883bdc7a707f8c89a596d20fbc6534be2',
+              'tests/packaging/test_standard_installer.py':'2d89adb0efec328f81c914d4e3f2ca3965ea0eb4',
+              'scripts/ci_check.py':'23cb8be8e56e5500c5041ca88226249f08737878',
+          }
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              assert actual==expected,(name,actual)
+              if name.endswith('.py'): compile(raw,str(root/name),'exec')
+          evidence=root/'ci-results/local-native-installer'
+          evidence.mkdir(parents=True,exist_ok=False)
+          (evidence/'source.json').write_text(json.dumps({
+              'source_commit':os.environ['PRODUCT_SHA'],'source_tree':os.environ['PRODUCT_TREE'],
+              'fixed_blobs':pins,'native_installation':'NOT_RUN','inno_compilation':'NOT_RUN',
+              'native_download':'NONE','transfer_policy':'UNCHANGED'},sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print('PASS: exact source and syntax; no native compilation or installation claimed.')
+          PY
+      - name: Install only current source-test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip --isolated install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0
+          python -I -B -X utf8 -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','--isolated','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['sync']])"
+          python -m pip check
+          python -m pip freeze --all > ci-results/local-native-installer/dependencies.txt
+      - name: Require real file and owned-child contracts with original installer regressions
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py \
+            tests/packaging/test_local_native_installer.py \
+            tests/packaging/test_standard_installer.py \
+            | tee ci-results/local-native-installer/contracts.txt
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,pathlib,re
+          raw=pathlib.Path('ci-results/local-native-installer/contracts.txt').read_bytes()
+          assert len(raw)<=2*1024**2
+          text=raw.decode('utf-8')
+          rows=re.findall(r'^PASS: (tests/packaging/test_[a-z_]+\.py): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',text,re.M)
+          expected=[('tests/packaging/test_local_native_installer.py','28','0','0','0'),
+                    ('tests/packaging/test_standard_installer.py','98','0','0','0')]
+          assert rows==expected,rows
+          assert 'Required suites complete: 2; passed=2; failed=0' in text
+          print(json.dumps({'status':'PASS','source_cases':126,'native_installer_cases':28,
+                            'standard_installer_cases':98,'failed':0,'skipped':0,
+                            'log_bytes':len(raw),'log_sha256':hashlib.sha256(raw).hexdigest(),
+                            'native_installation':'NOT_RUN','inno_compilation':'NOT_RUN'},sort_keys=True))
+          PY
+          git diff --exit-code HEAD -- .
+      - name: Retain bounded exact source evidence without binaries
+        if: always()
+        env:
+          PRIOR_JOB_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path.cwd()/'ci-results/local-native-installer'
+          total=0
+          for name in ('source.json','dependencies.txt','contracts.txt'):
+              path=root/name
+              if not path.exists():
+                  if os.environ['PRIOR_JOB_STATUS']=='success': raise RuntimeError('Missing actual evidence: '+name)
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not getattr(before,'st_file_attributes',0)&1024
+              assert before.st_size<=1024**2
+              with path.open('rb') as stream:
+                  raw=stream.read(1024**2+1)
+                  held=os.fstat(stream.fileno())
+              current=path.lstat()
+              stamp=lambda info:(info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns)
+              assert stamp(before)==stamp(held)==stamp(current) and len(raw)==before.st_size
+              total+=len(raw)
+              assert total<=2*1024**2
+              print(json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'text':raw.decode('utf-8',errors='backslashreplace'),'complete':True},ensure_ascii=True))
+          PY
