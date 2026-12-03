@@ -3,6 +3,7 @@ name: RES-15 integrated source qualification
 on:
   push:
     branches:
+      - resonance/res15-pr-b875ad3-required-call
       - resonance/res15-res11-res13-909-6a400ab
       - resonance/res15-957-939-vault-ebae42e
       - resonance/res15-reconcile-50c9fc8
@@ -135,7 +136,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py 2>&1 | Tee-Object res15-source-results/academic.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py tests/search/test_thematic_catalog_handoff.py 2>&1 | Tee-Object res15-source-results/academic.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Translation and UI projection
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
@@ -186,7 +187,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_dordiai_output_identity.py 2>&1 | Tee-Object res15-source-results/voice-receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current restore admission and localized search
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
