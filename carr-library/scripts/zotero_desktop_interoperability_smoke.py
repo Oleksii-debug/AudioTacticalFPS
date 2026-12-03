@@ -329,6 +329,7 @@ def main():
                             "The source export disclosed an unselected source or private research note.")
                     (output / ("resonance-export." + format)).write_text(payload, encoding="utf-8")
                     imported, status = client.request("/connector/import", payload=payload)
+                    (output / ("desktop-import-" + format + ".json")).write_text(imported, encoding="utf-8")
                     require(status == 201, "Desktop connector import did not create real items.")
                     items = json.loads(imported)
                     require(isinstance(items, list) and len(items) == 2,
@@ -338,7 +339,6 @@ def main():
                             "Desktop import merged editions or reused an unrelated item.")
                     imported_keys.update(keys)
                     keys_by_format[format] = keys
-                    (output / ("desktop-import-" + format + ".json")).write_text(imported, encoding="utf-8")
                     return_format = "ris" if format == "bibtex" else "csl-json"
                     api_format = "ris" if return_format == "ris" else "csljson"
                     extension = ".ris" if return_format == "ris" else ".json"
