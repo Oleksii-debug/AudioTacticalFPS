@@ -516,3 +516,18 @@ IN_PROGRESS: integrated Windows144529213975 іstandard installer144529214104 уC
 Попередній 90e integrated був superseded штатною concurrency після db4 publication: actual cancellation о 21:38:09 UTC, step 47 перерваний. До цього завершені 95 main modules / 1831 JUnit PASS, 0 FAIL/SKIP; наступний module не має result/exit/counts. Повний source suite не пройдений. [Точний cancellation outcome](acceptance/whole-product-20261203-0f16/carr-90e-integrated-cancelled.json), [повний original](acceptance/whole-product-20261203-0f16/carr-90e-integrated-original.log). Попередній 0ed integrated збережений на іншій гілці й продовжується.
 
 **Поточний release scope:** усі чотири public gates db4 та новий installed MusicGen acceptance виконуються заново. Попередні PASS не перенесені. Final nine-file artifact, verified CORE M, private join 77/15 та owner ZIP із 17 файлами ще не прийняті; повний продукт IN_PROGRESS. Усі 18 напрямів, попередні DONE/FAIL та оригінальні докази збережені.
+
+
+## 3 грудня 2026 — exact db4: п’ять завершених перевірок DONE
+
+| Статус | Фактично завершений обсяг exact db4, attempt 1 | Оригінальні докази |
+|---|---|---|
+| DONE | NVDA EN/UK: обидва jobs SUCCESS, 144 actual NVDA observations та окремо 68 LiveReader checks. У кожній мові 390 source cases / 14 modules; unique union 390. | [Outcome](acceptance/whole-product-20261203-0f16/nvda-db4-actual.json), [EN original](acceptance/whole-product-20261203-0f16/nvda-db4-original-en.log), [UK original](acceptance/whole-product-20261203-0f16/nvda-db4-original-uk.log). |
+| DONE | Українські голоси: 96 cases / 4 modules, 15 actual phases з усіма трьома Piper speakers. | [Outcome](acceptance/whole-product-20261203-0f16/voices-db4-actual.json), [original](acceptance/whole-product-20261203-0f16/voices-db4-original.log). |
+| DONE | Бібліографічні видання: 74 cases / 4 modules, 31 EN та 31 UK native checks. | [Outcome](acceptance/whole-product-20261203-0f16/editions-db4-actual.json), [original](acceptance/whole-product-20261203-0f16/editions-db4-original.log). |
+| DONE | Native commands / draft recovery: 317 cases / 10 modules, 16 native PASS reports; 13 reports мають 554 пораховані checks, три інші не дають aggregate. | [Outcome](acceptance/whole-product-20261203-0f16/native-commands-db4-actual.json), [original](acceptance/whole-product-20261203-0f16/native-commands-db4-original.log). |
+| DONE | Portable: 7407 unique main PASS / 265 whole modules, 0 failed/skipped. Основна частина 6500 / 255, HTTP/CLI 138 / 4, runner 26 / 1, mixed 743 / 5. Subtests не додані. Apt step 34 с, увесь job 456 с; повторного запуску не було. | [Outcome](acceptance/whole-product-20261203-0f16/portable-db4-actual.json), [original](acceptance/whole-product-20261203-0f16/portable-db4-original.log). |
+
+[Повний індекс п’яти результатів, шести raw logs і точних artifact identities](acceptance/whole-product-20261203-0f16/final-db4-bounded-gates-index.json). Усі результати отримано для source `db4b882a6962107161ed6bfa4c7ad1ffe6775e39`; історичні PASS не успадковані й повторені cohorts не підсумовані. [Незалежна перевірка всіх 3189 leaves, 15 source pins, 4 workflow pins та 8 job registrations](acceptance/whole-product-20261203-0f16/final-db4-tree-receiver-independent-review.json) також завершена.
+
+**Ще виконуються:** db4 integrated Windows job `144620061684` та standard installer/MusicGen job `144620061532`. Повний CARR run, дев’ятифайловий final artifact, verified CORE M, same-CORE private join 77/15 та owner ZIP залишаються незавершеними. Receiver bindings None; повний product acceptance відкритий.

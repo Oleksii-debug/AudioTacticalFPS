@@ -1,0 +1,4431 @@
+{
+  "schema": "res02-final-bilingual-nvda-outcome/1",
+  "status": "PASS",
+  "scope": "Actual bilingual NVDA source and installed-wheel observations with separate native LiveReader proof",
+  "source": {
+    "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+    "root_tree": "571f9b0ba28b9fa0c6c12b9218dad0703fc916b0",
+    "product_tree": "5016617b7c9103f840161f0f2b047c3a60bafcda",
+    "branch": "resonance/res02-complete-final-20261203-0f16"
+  },
+  "workflow_blob": "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+  "run": {
+    "id": 47208709424,
+    "path": ".github/workflows/res02-actual-nvda.yml",
+    "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+    "head_branch": "resonance/res02-complete-final-20261203-0f16",
+    "event": "push",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-03T21:38:08Z",
+    "updated_at": "2026-12-03T21:42:06Z",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424"
+  },
+  "jobs": [
+    {
+      "id": 144619991912,
+      "run_id": 47208709424,
+      "workflow_name": "RES-02 actual NVDA keyboard and speech acceptance",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOT_nmzs8AAAAhrAXzaA",
+      "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144619991912",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424/job/144619991912",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T21:38:09Z",
+      "started_at": "2026-12-03T21:38:38Z",
+      "completed_at": "2026-12-03T21:41:21Z",
+      "name": "Actual NVDA with en application",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T21:38:38Z",
+          "completed_at": "2026-12-03T21:38:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T21:38:39Z",
+          "completed_at": "2026-12-03T21:38:47Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T21:38:47Z",
+          "completed_at": "2026-12-03T21:38:47Z"
+        },
+        {
+          "name": "Install exact desktop dependency lock",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T21:38:47Z",
+          "completed_at": "2026-12-03T21:39:16Z"
+        },
+        {
+          "name": "Require desktop persistence, reader and audio activation contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T21:39:17Z",
+          "completed_at": "2026-12-03T21:39:57Z"
+        },
+        {
+          "name": "Prepare the reviewed FFmpeg runtime for live-reader processing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T21:39:57Z",
+          "completed_at": "2026-12-03T21:40:09Z"
+        },
+        {
+          "name": "Exercise actual native live reader and SAPI in the selected interface language",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T21:40:09Z",
+          "completed_at": "2026-12-03T21:40:18Z"
+        },
+        {
+          "name": "Prepare official hash-pinned portable NVDA in an isolated directory",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T21:40:18Z",
+          "completed_at": "2026-12-03T21:40:36Z"
+        },
+        {
+          "name": "Observe source and installed NVDA announcements from native application keyboard input",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-03T21:40:36Z",
+          "completed_at": "2026-12-03T21:41:16Z"
+        },
+        {
+          "name": "Preserve original observations and logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-03T21:41:16Z",
+          "completed_at": "2026-12-03T21:41:17Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-03T21:41:17Z",
+          "completed_at": "2026-12-03T21:41:18Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-03T21:41:18Z",
+          "completed_at": "2026-12-03T21:41:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-03T21:41:19Z",
+          "completed_at": "2026-12-03T21:41:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144619991912",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000501832,
+      "runner_name": "GitHub Actions 1000501832",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 144619992631,
+      "run_id": 47208709424,
+      "workflow_name": "RES-02 actual NVDA keyboard and speech acceptance",
+      "head_branch": "resonance/res02-complete-final-20261203-0f16",
+      "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOT_nmzs8AAAAhrAX2Nw",
+      "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144619992631",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424/job/144619992631",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-03T21:38:09Z",
+      "started_at": "2026-12-03T21:39:22Z",
+      "completed_at": "2026-12-03T21:42:05Z",
+      "name": "Actual NVDA with uk application",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-03T21:39:22Z",
+          "completed_at": "2026-12-03T21:39:23Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-03T21:39:23Z",
+          "completed_at": "2026-12-03T21:39:31Z"
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-03T21:39:31Z",
+          "completed_at": "2026-12-03T21:39:32Z"
+        },
+        {
+          "name": "Install exact desktop dependency lock",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-03T21:39:32Z",
+          "completed_at": "2026-12-03T21:40:04Z"
+        },
+        {
+          "name": "Require desktop persistence, reader and audio activation contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-03T21:40:04Z",
+          "completed_at": "2026-12-03T21:40:39Z"
+        },
+        {
+          "name": "Prepare the reviewed FFmpeg runtime for live-reader processing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-03T21:40:39Z",
+          "completed_at": "2026-12-03T21:40:52Z"
+        },
+        {
+          "name": "Exercise actual native live reader and SAPI in the selected interface language",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-03T21:40:52Z",
+          "completed_at": "2026-12-03T21:41:01Z"
+        },
+        {
+          "name": "Prepare official hash-pinned portable NVDA in an isolated directory",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-03T21:41:01Z",
+          "completed_at": "2026-12-03T21:41:20Z"
+        },
+        {
+          "name": "Observe source and installed NVDA announcements from native application keyboard input",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-03T21:41:20Z",
+          "completed_at": "2026-12-03T21:42:02Z"
+        },
+        {
+          "name": "Preserve original observations and logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-03T21:42:02Z",
+          "completed_at": "2026-12-03T21:42:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-03T21:42:03Z",
+          "completed_at": "2026-12-03T21:42:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-03T21:42:03Z",
+          "completed_at": "2026-12-03T21:42:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-03T21:42:04Z",
+          "completed_at": "2026-12-03T21:42:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144619992631",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000501834,
+      "runner_name": "GitHub Actions 1000501834",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15776673479,
+      "node_id": "MDg6QXJ0aWZhY3QxNTc3NjY3MzQ3OQ==",
+      "name": "res02-actual-nvda-en-db4b882a6962107161ed6bfa4c7ad1ffe6775e39-1",
+      "size_in_bytes": 104080,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15776673479",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15776673479/zip",
+      "expired": false,
+      "digest": "sha256:46bea634babbc8dce0ee555715e2ae98634be7fd0dd9b843793a69b9d3fe8477",
+      "created_at": "2026-12-03T21:41:17Z",
+      "updated_at": "2026-12-03T21:41:17Z",
+      "expires_at": "2026-12-10T21:41:16Z",
+      "workflow_run": {
+        "id": 47208709424,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-final-20261203-0f16",
+        "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39"
+      }
+    },
+    {
+      "id": 15774758247,
+      "node_id": "MDg6QXJ0aWZhY3QxNTc3NDc1ODI0Nw==",
+      "name": "res02-actual-nvda-uk-db4b882a6962107161ed6bfa4c7ad1ffe6775e39-1",
+      "size_in_bytes": 113117,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774758247",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15774758247/zip",
+      "expired": false,
+      "digest": "sha256:e51b79bfda8902817788cf60811a515b1550707f40b8f2a4185957052e1559f6",
+      "created_at": "2026-12-03T21:42:03Z",
+      "updated_at": "2026-12-03T21:42:03Z",
+      "expires_at": "2026-12-10T21:42:02Z",
+      "workflow_run": {
+        "id": 47208709424,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-final-20261203-0f16",
+        "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39"
+      }
+    }
+  ],
+  "locales": [
+    {
+      "ui_language": "en",
+      "job": {
+        "id": 144619991912,
+        "run_id": 47208709424,
+        "workflow_name": "RES-02 actual NVDA keyboard and speech acceptance",
+        "head_branch": "resonance/res02-complete-final-20261203-0f16",
+        "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOT_nmzs8AAAAhrAXzaA",
+        "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144619991912",
+        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424/job/144619991912",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T21:38:09Z",
+        "started_at": "2026-12-03T21:38:38Z",
+        "completed_at": "2026-12-03T21:41:21Z",
+        "name": "Actual NVDA with en application",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T21:38:38Z",
+            "completed_at": "2026-12-03T21:38:39Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T21:38:39Z",
+            "completed_at": "2026-12-03T21:38:47Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T21:38:47Z",
+            "completed_at": "2026-12-03T21:38:47Z"
+          },
+          {
+            "name": "Install exact desktop dependency lock",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T21:38:47Z",
+            "completed_at": "2026-12-03T21:39:16Z"
+          },
+          {
+            "name": "Require desktop persistence, reader and audio activation contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T21:39:17Z",
+            "completed_at": "2026-12-03T21:39:57Z"
+          },
+          {
+            "name": "Prepare the reviewed FFmpeg runtime for live-reader processing",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T21:39:57Z",
+            "completed_at": "2026-12-03T21:40:09Z"
+          },
+          {
+            "name": "Exercise actual native live reader and SAPI in the selected interface language",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-03T21:40:09Z",
+            "completed_at": "2026-12-03T21:40:18Z"
+          },
+          {
+            "name": "Prepare official hash-pinned portable NVDA in an isolated directory",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-03T21:40:18Z",
+            "completed_at": "2026-12-03T21:40:36Z"
+          },
+          {
+            "name": "Observe source and installed NVDA announcements from native application keyboard input",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T21:40:36Z",
+            "completed_at": "2026-12-03T21:41:16Z"
+          },
+          {
+            "name": "Preserve original observations and logs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T21:41:16Z",
+            "completed_at": "2026-12-03T21:41:17Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-03T21:41:17Z",
+            "completed_at": "2026-12-03T21:41:18Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-12-03T21:41:18Z",
+            "completed_at": "2026-12-03T21:41:19Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-03T21:41:19Z",
+            "completed_at": "2026-12-03T21:41:19Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144619991912",
+        "labels": [
+          "windows-2022"
+        ],
+        "runner_id": 1000501832,
+        "runner_name": "GitHub Actions 1000501832",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      "complete_raw_log": {
+        "blob": "2bd98071fa0e578c8e98fde36f2d22fc09916204",
+        "bytes": 194199,
+        "sha256": "a7425c813564ea2285bf987047b52a6dc07750ab6f8ed67ffee10c23c0d31d86"
+      },
+      "source_tests": {
+        "unique_passed_cases": 390,
+        "whole_modules": 14,
+        "failed": 0,
+        "skipped": 0,
+        "per_module": {
+          "tests/audio/test_audio_runtime.py": 7,
+          "tests/audio/test_publication_alias.py": 11,
+          "tests/e2e/test_desktop_preferences.py": 20,
+          "tests/packaging/test_local_audio_setup.py": 33,
+          "tests/packaging/test_windows_bundle.py": 29,
+          "tests/reader/test_reading_desk.py": 32,
+          "tests/ui/test_live_reading.py": 38,
+          "tests/ui/test_live_reading_locale.py": 18,
+          "tests/ui/test_local_component_setup.py": 20,
+          "tests/ui/test_nvda_observation_contract.py": 31,
+          "tests/ui/test_reader_command_dispatch.py": 32,
+          "tests/ui/test_reading_desk_actions.py": 33,
+          "tests/ui/test_res13_interface_language_dialog.py": 28,
+          "tests/ui/test_search_panel_accessibility.py": 58
+        },
+        "strict_junit_rows": [
+          {
+            "line": 377,
+            "module": "tests/e2e/test_desktop_preferences.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 2.2,
+            "text": "PASS: tests/e2e/test_desktop_preferences.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.20"
+          },
+          {
+            "line": 423,
+            "module": "tests/ui/test_res13_interface_language_dialog.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 2.41,
+            "text": "PASS: tests/ui/test_res13_interface_language_dialog.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.41"
+          },
+          {
+            "line": 459,
+            "module": "tests/ui/test_live_reading_locale.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.03,
+            "text": "PASS: tests/ui/test_live_reading_locale.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.03"
+          },
+          {
+            "line": 488,
+            "module": "tests/audio/test_publication_alias.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.64,
+            "text": "PASS: tests/audio/test_publication_alias.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64"
+          },
+          {
+            "line": 539,
+            "module": "tests/packaging/test_local_audio_setup.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.69,
+            "text": "PASS: tests/packaging/test_local_audio_setup.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.69"
+          },
+          {
+            "line": 564,
+            "module": "tests/audio/test_audio_runtime.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.48,
+            "text": "PASS: tests/audio/test_audio_runtime.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48"
+          },
+          {
+            "line": 620,
+            "module": "tests/ui/test_live_reading.py",
+            "passed": 38,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 5.14,
+            "text": "PASS: tests/ui/test_live_reading.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.14"
+          },
+          {
+            "line": 670,
+            "module": "tests/ui/test_reader_command_dispatch.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 11.12,
+            "text": "PASS: tests/ui/test_reader_command_dispatch.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.12"
+          },
+          {
+            "line": 721,
+            "module": "tests/ui/test_reading_desk_actions.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 14.55,
+            "text": "PASS: tests/ui/test_reading_desk_actions.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.55"
+          },
+          {
+            "line": 782,
+            "module": "tests/ui/test_nvda_observation_contract.py",
+            "passed": 31,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.51,
+            "text": "PASS: tests/ui/test_nvda_observation_contract.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51"
+          },
+          {
+            "line": 858,
+            "module": "tests/ui/test_search_panel_accessibility.py",
+            "passed": 58,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.94,
+            "text": "PASS: tests/ui/test_search_panel_accessibility.py: junit_passed=58, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94"
+          },
+          {
+            "line": 896,
+            "module": "tests/ui/test_local_component_setup.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.03,
+            "text": "PASS: tests/ui/test_local_component_setup.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.03"
+          },
+          {
+            "line": 948,
+            "module": "tests/packaging/test_windows_bundle.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 3.31,
+            "text": "PASS: tests/packaging/test_windows_bundle.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.31"
+          },
+          {
+            "line": 997,
+            "module": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 23.22,
+            "text": "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=23.22"
+          }
+        ],
+        "canonical_sorted_unique_nodes_utf8_sha256": "a292a5bf5cb7327b8e4e7a19f3284f597a98dc02ca81e0d7f576de733d62da93",
+        "derivation": "Unique verbose PASSED node IDs, excluding subtests; cross-checked against each unchanged strict ci_check JUnit receipt. No result inherited from another source."
+      },
+      "actual_nvda": {
+        "checks": 72,
+        "original_reports": [
+          {
+            "line_start": 1179,
+            "line_end": 1179,
+            "value": {
+              "schema": "resonance-actual-nvda/1",
+              "status": "PASS",
+              "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+              "ui_language": "en",
+              "mode": "source",
+              "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+              "platform": "Windows-10-10.0.20348-SP0",
+              "product_version": "0.2.0.dev3",
+              "nvda_version": "2026.3.1",
+              "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+              "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+              "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+              "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+              "keyboard_input": "native wx.UIActionSimulator",
+              "observation": "NVDA pre_speechQueued and gainFocus events",
+              "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+              "automatic_page_narration": "NOT_RUN",
+              "manual_nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "physical_audio": "NOT_RUN",
+              "braille": "NOT_RUN",
+              "nvda_synthesized_audio": "NOT_RUN",
+              "application_installation": "NOT_RUN",
+              "installation_kind": "source",
+              "complete_windows_bundle_acceptance": "NOT_RUN",
+              "checks": [
+                {
+                  "name": "NVDA observes the initial search field",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 3,
+                  "last_sequence": 7,
+                  "expected_speech": [
+                    "Search words or phrase"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Tab reaches advanced-query button",
+                  "result": "PASS",
+                  "focus": "Build advanced query",
+                  "first_sequence": 8,
+                  "last_sequence": 9,
+                  "expected_speech": [
+                    "Build advanced query",
+                    "button"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Build advanced query   button   Alt plus   a"
+                  ]
+                },
+                {
+                  "name": "Shift+Tab returns to the search edit",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 10,
+                  "last_sequence": 11,
+                  "expected_speech": [
+                    "Search words or phrase",
+                    "edit"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "F1 opens the main keyboard guide",
+                  "result": "PASS",
+                  "focus": "Keyboard guide",
+                  "first_sequence": 12,
+                  "last_sequence": 18,
+                  "expected_speech": [
+                    "Keyboard guide"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Keyboard guide   dialog  ",
+                    "edit   read only   multi line   Alt opens the native menus. Alt plus O opens Options. Tab and Shift plus Tab move between controls.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes the main guide",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 19,
+                  "last_sequence": 23,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+R opens the selected source reader",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 24,
+                  "last_sequence": 29,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageDown opens the next exact source",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 30,
+                  "last_sequence": 34,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": []
+                },
+                {
+                  "name": "Native Ctrl+Home reads the next exact source through NVDA",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 35,
+                  "last_sequence": 35,
+                  "expected_speech": [
+                    "Second exact source",
+                    "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Second exact source 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Slovenská citácia.  "
+                  ]
+                },
+                {
+                  "name": "Where am I exposes the current source location",
+                  "result": "PASS",
+                  "focus": "Current source location and verification status",
+                  "first_sequence": 36,
+                  "last_sequence": 40,
+                  "expected_speech": [
+                    "Current source location and verification status"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Current source location and verification status   edit   read only   multi line   Resonance fixture; author Synthetic acceptance.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageUp returns to the first exact source",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 41,
+                  "last_sequence": 47,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G opens reading position",
+                  "result": "PASS",
+                  "focus": "Position from 1 to 2 in source order. This is not an asserted printed page number.",
+                  "first_sequence": 48,
+                  "last_sequence": 56,
+                  "expected_speech": [
+                    "Go to reading position"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Go to reading position   dialog  ",
+                    "Position from 1 to 2 in source order. This is not an asserted printed page number.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "Invalid reading position remains accessible",
+                  "result": "PASS",
+                  "focus": "Reading operation status",
+                  "first_sequence": 57,
+                  "last_sequence": 63,
+                  "expected_speech": [
+                    "Reading operation status"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "0  ",
+                    "0",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Reading operation status   edit   read only   multi line   Enter a reading position from 1 to 2.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G can recover after validation",
+                  "result": "PASS",
+                  "focus": "Position from 1 to 2 in source order. This is not an asserted printed page number.",
+                  "first_sequence": 64,
+                  "last_sequence": 72,
+                  "expected_speech": [
+                    "Go to reading position"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Go to reading position   dialog  ",
+                    "Position from 1 to 2 in source order. This is not an asserted printed page number.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "A valid position returns to original text",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 73,
+                  "last_sequence": 84,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "1",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Reading operation status   edit   read only   multi line   Source location loaded. Page-level resume saved. Use F 1 for reader shortcuts.  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+B opens named bookmark",
+                  "result": "PASS",
+                  "focus": "Bookmark name. The bookmark saves this source page or text segment.",
+                  "first_sequence": 85,
+                  "last_sequence": 93,
+                  "expected_speech": [
+                    "Add page bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Add page bookmark   dialog  ",
+                    "Bookmark name. The bookmark saves this source page or text segment.   edit   Segment 1 (unpaginated)  "
+                  ]
+                },
+                {
+                  "name": "Bookmark saves through real keyboard input",
+                  "result": "PASS",
+                  "focus": "Reading operation status",
+                  "first_sequence": 94,
+                  "last_sequence": 125,
+                  "expected_speech": [
+                    "Page bookmark saved"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "N  ",
+                    "N",
+                    "V",
+                    "D",
+                    "A",
+                    "space  ",
+                    "k",
+                    "e",
+                    "y",
+                    "b",
+                    "o",
+                    "a",
+                    "r",
+                    "d",
+                    "space  ",
+                    "b",
+                    "o",
+                    "o",
+                    "k",
+                    "m",
+                    "a",
+                    "r",
+                    "k",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  ",
+                    "Reading operation status   edit   read only   multi line   Page bookmark saved.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+Shift+B reads the saved bookmark",
+                  "result": "PASS",
+                  "focus": "listBox",
+                  "first_sequence": 126,
+                  "last_sequence": 133,
+                  "expected_speech": [
+                    "Page bookmarks",
+                    "NVDA keyboard bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Page bookmarks   dialog  ",
+                    "Choose a bookmark.   list  ",
+                    "NVDA keyboard bookmark; logical segment 1; source revision ca 70ec 987726  "
+                  ]
+                },
+                {
+                  "name": "Escape from bookmarks restores source focus",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 134,
+                  "last_sequence": 137,
+                  "expected_speech": [
+                    "Full source page or text segment"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "F1 opens contextual reader keyboard guide",
+                  "result": "PASS",
+                  "focus": "Reader keyboard guide",
+                  "first_sequence": 138,
+                  "last_sequence": 143,
+                  "expected_speech": [
+                    "Reader keyboard guide"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Reader keyboard guide   dialog  ",
+                    "edit   read only   multi line   Tab and Shift plus Tab move among named native controls.  "
+                  ]
+                },
+                {
+                  "name": "Escape from reader guide restores source focus",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 144,
+                  "last_sequence": 147,
+                  "expected_speech": [
+                    "Full source page or text segment"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text 0fa 6b 0834de 25e 624d 50196cc 415ffa 2774d 4acd 42db 32d 9. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes reader and returns to main desktop",
+                  "result": "PASS",
+                  "focus": "Books and editions",
+                  "first_sequence": 148,
+                  "last_sequence": 153,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Books and editions   list  ",
+                    "1. Resonance fixture; author Synthetic acceptance; language unknown; edition unknown; volume unknown  "
+                  ]
+                },
+                {
+                  "name": "NVDA names the actual Search Center query",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 154,
+                  "last_sequence": 162,
+                  "expected_speech": [
+                    "Search query (Enter starts search)",
+                    "Research Search Center"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA identifies the initially checked source library",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 163,
+                  "last_sequence": 167,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Libraries to search (Space selects)   list  ",
+                    "NVDA keyboard acceptance   check box   checked  ",
+                    "NVDA keyboard acceptance   check box   checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space unchecks the source and NVDA announces not checked",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 168,
+                  "last_sequence": 169,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "not checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space rechecks the source and NVDA announces checked",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 170,
+                  "last_sequence": 170,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "checked  "
+                  ]
+                },
+                {
+                  "name": "Tab restores the spoken query after checking the source",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 171,
+                  "last_sequence": 172,
+                  "expected_speech": [
+                    "Search query (Enter starts search)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Retrieval method",
+                  "result": "PASS",
+                  "focus": "Retrieval method",
+                  "first_sequence": 173,
+                  "last_sequence": 174,
+                  "expected_speech": [
+                    "Retrieval method"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Retrieval method   combo box   Exact phrase   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Result presentation",
+                  "result": "PASS",
+                  "focus": "Result presentation",
+                  "first_sequence": 175,
+                  "last_sequence": 176,
+                  "expected_speech": [
+                    "Result presentation"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Result presentation   combo box   Short quotations   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Maximum results per library",
+                  "result": "PASS",
+                  "focus": "Maximum results per library",
+                  "first_sequence": 177,
+                  "last_sequence": 178,
+                  "expected_speech": [
+                    "Maximum results per library"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Maximum results per library   combo box   50   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Author contains",
+                  "result": "PASS",
+                  "focus": "Author contains",
+                  "first_sequence": 179,
+                  "last_sequence": 180,
+                  "expected_speech": [
+                    "Author contains"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Author contains   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Title contains",
+                  "result": "PASS",
+                  "focus": "Title contains",
+                  "first_sequence": 181,
+                  "last_sequence": 182,
+                  "expected_speech": [
+                    "Title contains"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Title contains   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Language code (exact)",
+                  "result": "PASS",
+                  "focus": "Language code (exact)",
+                  "first_sequence": 183,
+                  "last_sequence": 184,
+                  "expected_speech": [
+                    "Language code (exact)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Language code (exact)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Edition (exact)",
+                  "result": "PASS",
+                  "focus": "Edition (exact)",
+                  "first_sequence": 185,
+                  "last_sequence": 186,
+                  "expected_speech": [
+                    "Edition (exact)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Edition (exact)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Shift+Tab restores the spoken Search Center query",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 187,
+                  "last_sequence": 188,
+                  "expected_speech": [
+                    "Search query (Enter starts search)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Native Enter searches the selected library and announces its source",
+                  "result": "PASS",
+                  "focus": "Search results with library and verification status",
+                  "first_sequence": 189,
+                  "last_sequence": 217,
+                  "expected_speech": [
+                    "Resonance fixture"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "R  ",
+                    "R",
+                    "e",
+                    "s",
+                    "o",
+                    "n",
+                    "a",
+                    "n",
+                    "c",
+                    "e",
+                    "space  ",
+                    "f",
+                    "i",
+                    "x",
+                    "t",
+                    "u",
+                    "r",
+                    "e",
+                    "Search Center status   edit   read only   multi line   1 results. NVDA keyboard acceptance: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 2 segments in 1 of  ",
+                    "Results — grouped by source library   list  ",
+                    "1. NVDA keyboard acceptance   Resonance fixture   Synthetic acceptance   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+                  ]
+                },
+                {
+                  "name": "Escape closes Search Center and restores the desktop",
+                  "result": "PASS",
+                  "focus": "Books and editions",
+                  "first_sequence": 218,
+                  "last_sequence": 223,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Books and editions   list  ",
+                    "1. Resonance fixture; author Synthetic acceptance; language unknown; edition unknown; volume unknown  "
+                  ]
+                }
+              ],
+              "nvda_startup": {
+                "sequence": 2,
+                "kind": "startup_complete",
+                "nonce": "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9",
+                "monotonic": 330.9520789,
+                "nvda_version": "2026.3.1",
+                "synthesizer": "oneCore",
+                "nvda_pid": 4272,
+                "target_pid": 6136,
+                "config_path": "D:\\a\\_temp\\resonance-nvda-sb6vy1qj\\nvda-profile",
+                "observer_path": "D:\\a\\_temp\\resonance-nvda-sb6vy1qj\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+              },
+              "nvda_synthesis_driver": "oneCore",
+              "nvda_espeak_driver": "UNAVAILABLE",
+              "nvda_automated_speech_and_focus": "PASS",
+              "source_sha256": "fb9193f7fdc789805d20ef7a11e55735fa1213acf2f1531982ba8828b8d35a8b",
+              "source_nonce": "0fa6b0834de25e624d50196cc415ffa2774d4acd42db32d9",
+              "source_unchanged": true,
+              "resume_persisted": true,
+              "bookmark_persisted": true,
+              "errors": [],
+              "foreground_input_checks": [
+                {
+                  "window": 197214,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197214,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197214,
+                  "process_id": 6136
+                },
+                {
+                  "window": 66336,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197214,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 66382,
+                  "process_id": 6136
+                },
+                {
+                  "window": 66382,
+                  "process_id": 6136
+                },
+                {
+                  "window": 66382,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131918,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131918,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131918,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197454,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197454,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197454,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 262990,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 328526,
+                  "process_id": 6136
+                },
+                {
+                  "window": 131872,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197214,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                },
+                {
+                  "window": 197408,
+                  "process_id": 6136
+                }
+              ],
+              "observations_sha256": "fbf74e297413bfd2a3cbafc775339cbeca07fbeac7e2f7591f2b022785eacdcb"
+            }
+          },
+          {
+            "line_start": 1180,
+            "line_end": 1180,
+            "value": {
+              "schema": "resonance-actual-nvda/1",
+              "status": "PASS",
+              "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+              "ui_language": "en",
+              "mode": "installed",
+              "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+              "platform": "Windows-10-10.0.20348-SP0",
+              "product_version": "0.2.0.dev3",
+              "nvda_version": "2026.3.1",
+              "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+              "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+              "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+              "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+              "keyboard_input": "native wx.UIActionSimulator",
+              "observation": "NVDA pre_speechQueued and gainFocus events",
+              "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+              "automatic_page_narration": "NOT_RUN",
+              "manual_nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "physical_audio": "NOT_RUN",
+              "braille": "NOT_RUN",
+              "nvda_synthesized_audio": "NOT_RUN",
+              "application_installation": "EXECUTED",
+              "installation_kind": "wheel",
+              "complete_windows_bundle_acceptance": "NOT_RUN",
+              "checks": [
+                {
+                  "name": "NVDA observes the initial search field",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 3,
+                  "last_sequence": 7,
+                  "expected_speech": [
+                    "Search words or phrase"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Tab reaches advanced-query button",
+                  "result": "PASS",
+                  "focus": "Build advanced query",
+                  "first_sequence": 8,
+                  "last_sequence": 9,
+                  "expected_speech": [
+                    "Build advanced query",
+                    "button"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Build advanced query   button   Alt plus   a"
+                  ]
+                },
+                {
+                  "name": "Shift+Tab returns to the search edit",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 10,
+                  "last_sequence": 11,
+                  "expected_speech": [
+                    "Search words or phrase",
+                    "edit"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "F1 opens the main keyboard guide",
+                  "result": "PASS",
+                  "focus": "Keyboard guide",
+                  "first_sequence": 12,
+                  "last_sequence": 18,
+                  "expected_speech": [
+                    "Keyboard guide"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Keyboard guide   dialog  ",
+                    "edit   read only   multi line   Alt opens the native menus. Alt plus O opens Options. Tab and Shift plus Tab move between controls.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes the main guide",
+                  "result": "PASS",
+                  "focus": "Search words or phrase",
+                  "first_sequence": 19,
+                  "last_sequence": 23,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Search words or phrase   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+R opens the selected source reader",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 24,
+                  "last_sequence": 29,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageDown opens the next exact source",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 30,
+                  "last_sequence": 34,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": []
+                },
+                {
+                  "name": "Native Ctrl+Home reads the next exact source through NVDA",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 35,
+                  "last_sequence": 35,
+                  "expected_speech": [
+                    "Second exact source",
+                    "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Second exact source ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Slovenská citácia.  "
+                  ]
+                },
+                {
+                  "name": "Where am I exposes the current source location",
+                  "result": "PASS",
+                  "focus": "Current source location and verification status",
+                  "first_sequence": 36,
+                  "last_sequence": 40,
+                  "expected_speech": [
+                    "Current source location and verification status"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Current source location and verification status   edit   read only   multi line   Resonance fixture; author Synthetic acceptance.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageUp returns to the first exact source",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 41,
+                  "last_sequence": 47,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G opens reading position",
+                  "result": "PASS",
+                  "focus": "Position from 1 to 2 in source order. This is not an asserted printed page number.",
+                  "first_sequence": 48,
+                  "last_sequence": 56,
+                  "expected_speech": [
+                    "Go to reading position"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Go to reading position   dialog  ",
+                    "Position from 1 to 2 in source order. This is not an asserted printed page number.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "Invalid reading position remains accessible",
+                  "result": "PASS",
+                  "focus": "Reading operation status",
+                  "first_sequence": 57,
+                  "last_sequence": 63,
+                  "expected_speech": [
+                    "Reading operation status"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "0  ",
+                    "0",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Reading operation status   edit   read only   multi line   Enter a reading position from 1 to 2.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G can recover after validation",
+                  "result": "PASS",
+                  "focus": "Position from 1 to 2 in source order. This is not an asserted printed page number.",
+                  "first_sequence": 64,
+                  "last_sequence": 72,
+                  "expected_speech": [
+                    "Go to reading position"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Go to reading position   dialog  ",
+                    "Position from 1 to 2 in source order. This is not an asserted printed page number.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "A valid position returns to original text",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 73,
+                  "last_sequence": 85,
+                  "expected_speech": [
+                    "Full source page or text segment",
+                    "Resonance fixture text",
+                    "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "1  ",
+                    "1",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Reading operation status   edit   read only   multi line   Source location loaded. Page-level resume saved. Use F 1 for reader shortcuts.  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+B opens named bookmark",
+                  "result": "PASS",
+                  "focus": "Bookmark name. The bookmark saves this source page or text segment.",
+                  "first_sequence": 86,
+                  "last_sequence": 94,
+                  "expected_speech": [
+                    "Add page bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Add page bookmark   dialog  ",
+                    "Bookmark name. The bookmark saves this source page or text segment.   edit   Segment 1 (unpaginated)  "
+                  ]
+                },
+                {
+                  "name": "Bookmark saves through real keyboard input",
+                  "result": "PASS",
+                  "focus": "Reading operation status",
+                  "first_sequence": 95,
+                  "last_sequence": 126,
+                  "expected_speech": [
+                    "Page bookmark saved"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "N  ",
+                    "N",
+                    "V",
+                    "D",
+                    "A",
+                    "space  ",
+                    "k",
+                    "e",
+                    "y",
+                    "b",
+                    "o",
+                    "a",
+                    "r",
+                    "d",
+                    "space  ",
+                    "b",
+                    "o",
+                    "o",
+                    "k",
+                    "m",
+                    "a",
+                    "r",
+                    "k",
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  ",
+                    "Reading operation status   edit   read only   multi line   Page bookmark saved.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+Shift+B reads the saved bookmark",
+                  "result": "PASS",
+                  "focus": "listBox",
+                  "first_sequence": 127,
+                  "last_sequence": 134,
+                  "expected_speech": [
+                    "Page bookmarks",
+                    "NVDA keyboard bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Page bookmarks   dialog  ",
+                    "Choose a bookmark.   list  ",
+                    "NVDA keyboard bookmark; logical segment 1; source revision b 52572c 357fd  "
+                  ]
+                },
+                {
+                  "name": "Escape from bookmarks restores source focus",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 135,
+                  "last_sequence": 138,
+                  "expected_speech": [
+                    "Full source page or text segment"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "F1 opens contextual reader keyboard guide",
+                  "result": "PASS",
+                  "focus": "Reader keyboard guide",
+                  "first_sequence": 139,
+                  "last_sequence": 144,
+                  "expected_speech": [
+                    "Reader keyboard guide"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Reader keyboard guide   dialog  ",
+                    "edit   read only   multi line   Tab and Shift plus Tab move among named native controls.  "
+                  ]
+                },
+                {
+                  "name": "Escape from reader guide restores source focus",
+                  "result": "PASS",
+                  "focus": "Full source page or text segment",
+                  "first_sequence": 145,
+                  "last_sequence": 148,
+                  "expected_speech": [
+                    "Full source page or text segment"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Read book — Resonance fixture   dialog  ",
+                    "Full source page or text segment   edit   read only   multi line   Resonance fixture text ecd 803661f 0cd 25b 3e 3133780af 947ec 526beb 01675d 27ec. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes reader and returns to main desktop",
+                  "result": "PASS",
+                  "focus": "Books and editions",
+                  "first_sequence": 149,
+                  "last_sequence": 154,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Books and editions   list  ",
+                    "1. Resonance fixture; author Synthetic acceptance; language unknown; edition unknown; volume unknown  "
+                  ]
+                },
+                {
+                  "name": "NVDA names the actual Search Center query",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 155,
+                  "last_sequence": 163,
+                  "expected_speech": [
+                    "Search query (Enter starts search)",
+                    "Research Search Center"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Research Search Center   dialog   Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.  ",
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA identifies the initially checked source library",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 164,
+                  "last_sequence": 166,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Libraries to search (Space selects)   list  ",
+                    "NVDA keyboard acceptance   check box   checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space unchecks the source and NVDA announces not checked",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 167,
+                  "last_sequence": 168,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "not checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space rechecks the source and NVDA announces checked",
+                  "result": "PASS",
+                  "focus": "Libraries to search (Space selects)",
+                  "first_sequence": 169,
+                  "last_sequence": 169,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "checked  "
+                  ]
+                },
+                {
+                  "name": "Tab restores the spoken query after checking the source",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 170,
+                  "last_sequence": 171,
+                  "expected_speech": [
+                    "Search query (Enter starts search)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Retrieval method",
+                  "result": "PASS",
+                  "focus": "Retrieval method",
+                  "first_sequence": 172,
+                  "last_sequence": 173,
+                  "expected_speech": [
+                    "Retrieval method"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Retrieval method   combo box   Exact phrase   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Result presentation",
+                  "result": "PASS",
+                  "focus": "Result presentation",
+                  "first_sequence": 174,
+                  "last_sequence": 175,
+                  "expected_speech": [
+                    "Result presentation"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Result presentation   combo box   Short quotations   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Maximum results per library",
+                  "result": "PASS",
+                  "focus": "Maximum results per library",
+                  "first_sequence": 176,
+                  "last_sequence": 177,
+                  "expected_speech": [
+                    "Maximum results per library"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Maximum results per library   combo box   50   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Author contains",
+                  "result": "PASS",
+                  "focus": "Author contains",
+                  "first_sequence": 178,
+                  "last_sequence": 179,
+                  "expected_speech": [
+                    "Author contains"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Author contains   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Title contains",
+                  "result": "PASS",
+                  "focus": "Title contains",
+                  "first_sequence": 180,
+                  "last_sequence": 181,
+                  "expected_speech": [
+                    "Title contains"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Title contains   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Language code (exact)",
+                  "result": "PASS",
+                  "focus": "Language code (exact)",
+                  "first_sequence": 182,
+                  "last_sequence": 183,
+                  "expected_speech": [
+                    "Language code (exact)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Language code (exact)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Edition (exact)",
+                  "result": "PASS",
+                  "focus": "Edition (exact)",
+                  "first_sequence": 184,
+                  "last_sequence": 185,
+                  "expected_speech": [
+                    "Edition (exact)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Edition (exact)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Shift+Tab restores the spoken Search Center query",
+                  "result": "PASS",
+                  "focus": "Search query (Enter starts search)",
+                  "first_sequence": 186,
+                  "last_sequence": 187,
+                  "expected_speech": [
+                    "Search query (Enter starts search)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Search query (Enter starts search)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Native Enter searches the selected library and announces its source",
+                  "result": "PASS",
+                  "focus": "Search results with library and verification status",
+                  "first_sequence": 188,
+                  "last_sequence": 212,
+                  "expected_speech": [
+                    "Resonance fixture"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "R  ",
+                    "R",
+                    "e",
+                    "s",
+                    "o",
+                    "n",
+                    "a",
+                    "n",
+                    "c",
+                    "e",
+                    "space  ",
+                    "f",
+                    "i",
+                    "x",
+                    "t",
+                    "u",
+                    "r",
+                    "e",
+                    "Results — grouped by source library   list  ",
+                    "1. NVDA keyboard acceptance   Resonance fixture   Synthetic acceptance   Unknown edition   Segment 1 (unpaginated)   Verified source  "
+                  ]
+                },
+                {
+                  "name": "Escape closes Search Center and restores the desktop",
+                  "result": "PASS",
+                  "focus": "Books and editions",
+                  "first_sequence": 213,
+                  "last_sequence": 218,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Resonance  ",
+                    "tab control  ",
+                    "Books and editions   list  ",
+                    "1. Resonance fixture; author Synthetic acceptance; language unknown; edition unknown; volume unknown  "
+                  ]
+                }
+              ],
+              "nvda_startup": {
+                "sequence": 2,
+                "kind": "startup_complete",
+                "nonce": "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec",
+                "monotonic": 350.7286696,
+                "nvda_version": "2026.3.1",
+                "synthesizer": "oneCore",
+                "nvda_pid": 3192,
+                "target_pid": 3556,
+                "config_path": "D:\\a\\_temp\\resonance-nvda-cyw5iz6m\\nvda-profile",
+                "observer_path": "D:\\a\\_temp\\resonance-nvda-cyw5iz6m\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+              },
+              "nvda_synthesis_driver": "oneCore",
+              "nvda_espeak_driver": "UNAVAILABLE",
+              "nvda_automated_speech_and_focus": "PASS",
+              "source_sha256": "73ac9872b04bc9ffdba97b7f7fa47dc77b08900b49b49ae16756b457144ea7ef",
+              "source_nonce": "ecd803661f0cd25b3e3133780af947ec526beb01675d27ec",
+              "source_unchanged": true,
+              "resume_persisted": true,
+              "bookmark_persisted": true,
+              "errors": [],
+              "foreground_input_checks": [
+                {
+                  "window": 589978,
+                  "process_id": 3556
+                },
+                {
+                  "window": 589978,
+                  "process_id": 3556
+                },
+                {
+                  "window": 589978,
+                  "process_id": 3556
+                },
+                {
+                  "window": 131946,
+                  "process_id": 3556
+                },
+                {
+                  "window": 589978,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197424,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197424,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197424,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262960,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262960,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262960,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 328496,
+                  "process_id": 3556
+                },
+                {
+                  "window": 328496,
+                  "process_id": 3556
+                },
+                {
+                  "window": 328496,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 394032,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 459568,
+                  "process_id": 3556
+                },
+                {
+                  "window": 197372,
+                  "process_id": 3556
+                },
+                {
+                  "window": 589978,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                },
+                {
+                  "window": 262908,
+                  "process_id": 3556
+                }
+              ],
+              "observations_sha256": "47c8fc610b3e50ee43afda386ac7f18431c18f2252708ab88e01941ad297bb7c"
+            }
+          }
+        ]
+      },
+      "actual_live_reader": {
+        "checks": 34,
+        "original_report": {
+          "line_start": 1089,
+          "line_end": 1089,
+          "value": {
+            "status": "PASS",
+            "ui_language": "en",
+            "checks": [
+              "named read-only native source control",
+              "required live reading actions are present and all buttons have native names",
+              "reader keyboard mnemonics are unique in the selected UI language",
+              "selected UI language reaches source, settings and action accessible names",
+              "native emoji and newline selection identifies exact source",
+              "native Unicode cursor roundtrip 0",
+              "native Unicode cursor roundtrip 7",
+              "native Unicode cursor roundtrip 8",
+              "native Unicode cursor roundtrip 11",
+              "native Unicode cursor roundtrip 38",
+              "native Unicode cursor roundtrip 78",
+              "native reading range includes whole book",
+              "actual installed English SAPI voice enumerated",
+              "voice enumeration requires explicit selection",
+              "unsupported SAPI pitch control stays disabled",
+              "independent playback pitch remains available for SAPI",
+              "actual native keyboard focus reaches selected voice",
+              "actual SAPI utterance became prepared PCM",
+              "actual prepared SAPI voice and requested English locale agree",
+              "measured PCM and exact spoken source digest",
+              "prepared excerpt highlights exact native source range",
+              "preparing does not start a device or advance cursor",
+              "actual SAPI PCM receives independent FFmpeg playback controls",
+              "stretched reader labels original-time mapping as estimated",
+              "preparation retains controlled PCM and keeps exact original source",
+              "stop retains only the last completed text cursor",
+              "stop releases private utterance PCM",
+              "stop releases independent playback PCM",
+              "book resume is exact source-bound",
+              "speech resource reservation is released",
+              "restored cursor uses exact native character position",
+              "where-am-I is exposed through named native status",
+              "native modal exits only after reader owners settle",
+              "immutable source remains byte-identical after the native workflow"
+            ],
+            "actual_sapi_pcm": {
+              "voice": {
+                "engine": "sapi5",
+                "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+                "voice_name": "Microsoft David Desktop",
+                "language": "en-US",
+                "advertised_languages": [
+                  "en-US"
+                ]
+              },
+              "frames": 59988,
+              "sample_rate": 24000,
+              "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+              "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+              "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+              "controlled_frames": 39992
+            },
+            "failure_diagnostics": [],
+            "preferences": "isolated synthetic Windows configuration directory",
+            "native_controls": "EXECUTED",
+            "physical_playback": "NOT_RUN",
+            "physical_keyboard": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "word_alignment": "NOT_CLAIMED",
+            "language_quality": "NOT_CLAIMED"
+          }
+        }
+      }
+    },
+    {
+      "ui_language": "uk",
+      "job": {
+        "id": 144619992631,
+        "run_id": 47208709424,
+        "workflow_name": "RES-02 actual NVDA keyboard and speech acceptance",
+        "head_branch": "resonance/res02-complete-final-20261203-0f16",
+        "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOT_nmzs8AAAAhrAX2Nw",
+        "head_sha": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/144619992631",
+        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47208709424/job/144619992631",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T21:38:09Z",
+        "started_at": "2026-12-03T21:39:22Z",
+        "completed_at": "2026-12-03T21:42:05Z",
+        "name": "Actual NVDA with uk application",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-03T21:39:22Z",
+            "completed_at": "2026-12-03T21:39:23Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-03T21:39:23Z",
+            "completed_at": "2026-12-03T21:39:31Z"
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-03T21:39:31Z",
+            "completed_at": "2026-12-03T21:39:32Z"
+          },
+          {
+            "name": "Install exact desktop dependency lock",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-03T21:39:32Z",
+            "completed_at": "2026-12-03T21:40:04Z"
+          },
+          {
+            "name": "Require desktop persistence, reader and audio activation contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-03T21:40:04Z",
+            "completed_at": "2026-12-03T21:40:39Z"
+          },
+          {
+            "name": "Prepare the reviewed FFmpeg runtime for live-reader processing",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-03T21:40:39Z",
+            "completed_at": "2026-12-03T21:40:52Z"
+          },
+          {
+            "name": "Exercise actual native live reader and SAPI in the selected interface language",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-03T21:40:52Z",
+            "completed_at": "2026-12-03T21:41:01Z"
+          },
+          {
+            "name": "Prepare official hash-pinned portable NVDA in an isolated directory",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-03T21:41:01Z",
+            "completed_at": "2026-12-03T21:41:20Z"
+          },
+          {
+            "name": "Observe source and installed NVDA announcements from native application keyboard input",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-03T21:41:20Z",
+            "completed_at": "2026-12-03T21:42:02Z"
+          },
+          {
+            "name": "Preserve original observations and logs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-03T21:42:02Z",
+            "completed_at": "2026-12-03T21:42:03Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-03T21:42:03Z",
+            "completed_at": "2026-12-03T21:42:03Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-12-03T21:42:03Z",
+            "completed_at": "2026-12-03T21:42:04Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-03T21:42:04Z",
+            "completed_at": "2026-12-03T21:42:05Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/144619992631",
+        "labels": [
+          "windows-2022"
+        ],
+        "runner_id": 1000501834,
+        "runner_name": "GitHub Actions 1000501834",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      "complete_raw_log": {
+        "blob": "d34e15642a6de2b5f5a6f0b5fdc3bd2cf158bdb3",
+        "bytes": 202671,
+        "sha256": "4677252ad9f5e196744447d1e74cd51048134aa82db4223165c1f8083817ff0f"
+      },
+      "source_tests": {
+        "unique_passed_cases": 390,
+        "whole_modules": 14,
+        "failed": 0,
+        "skipped": 0,
+        "per_module": {
+          "tests/audio/test_audio_runtime.py": 7,
+          "tests/audio/test_publication_alias.py": 11,
+          "tests/e2e/test_desktop_preferences.py": 20,
+          "tests/packaging/test_local_audio_setup.py": 33,
+          "tests/packaging/test_windows_bundle.py": 29,
+          "tests/reader/test_reading_desk.py": 32,
+          "tests/ui/test_live_reading.py": 38,
+          "tests/ui/test_live_reading_locale.py": 18,
+          "tests/ui/test_local_component_setup.py": 20,
+          "tests/ui/test_nvda_observation_contract.py": 31,
+          "tests/ui/test_reader_command_dispatch.py": 32,
+          "tests/ui/test_reading_desk_actions.py": 33,
+          "tests/ui/test_res13_interface_language_dialog.py": 28,
+          "tests/ui/test_search_panel_accessibility.py": 58
+        },
+        "strict_junit_rows": [
+          {
+            "line": 385,
+            "module": "tests/ui/test_res13_interface_language_dialog.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.8,
+            "text": "PASS: tests/ui/test_res13_interface_language_dialog.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.80"
+          },
+          {
+            "line": 423,
+            "module": "tests/e2e/test_desktop_preferences.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.98,
+            "text": "PASS: tests/e2e/test_desktop_preferences.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.98"
+          },
+          {
+            "line": 459,
+            "module": "tests/ui/test_live_reading_locale.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.81,
+            "text": "PASS: tests/ui/test_live_reading_locale.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81"
+          },
+          {
+            "line": 488,
+            "module": "tests/audio/test_publication_alias.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.73,
+            "text": "PASS: tests/audio/test_publication_alias.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73"
+          },
+          {
+            "line": 539,
+            "module": "tests/packaging/test_local_audio_setup.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 1.56,
+            "text": "PASS: tests/packaging/test_local_audio_setup.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56"
+          },
+          {
+            "line": 564,
+            "module": "tests/audio/test_audio_runtime.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.5,
+            "text": "PASS: tests/audio/test_audio_runtime.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50"
+          },
+          {
+            "line": 620,
+            "module": "tests/ui/test_live_reading.py",
+            "passed": 38,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 5.62,
+            "text": "PASS: tests/ui/test_live_reading.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.62"
+          },
+          {
+            "line": 670,
+            "module": "tests/ui/test_reader_command_dispatch.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 10.73,
+            "text": "PASS: tests/ui/test_reader_command_dispatch.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.73"
+          },
+          {
+            "line": 721,
+            "module": "tests/ui/test_reading_desk_actions.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 17.23,
+            "text": "PASS: tests/ui/test_reading_desk_actions.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.23"
+          },
+          {
+            "line": 782,
+            "module": "tests/ui/test_nvda_observation_contract.py",
+            "passed": 31,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.53,
+            "text": "PASS: tests/ui/test_nvda_observation_contract.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53"
+          },
+          {
+            "line": 858,
+            "module": "tests/ui/test_search_panel_accessibility.py",
+            "passed": 58,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.99,
+            "text": "PASS: tests/ui/test_search_panel_accessibility.py: junit_passed=58, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99"
+          },
+          {
+            "line": 896,
+            "module": "tests/ui/test_local_component_setup.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 0.98,
+            "text": "PASS: tests/ui/test_local_component_setup.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.98"
+          },
+          {
+            "line": 948,
+            "module": "tests/packaging/test_windows_bundle.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 3.05,
+            "text": "PASS: tests/packaging/test_windows_bundle.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.05"
+          },
+          {
+            "line": 997,
+            "module": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0,
+            "elapsed_seconds": 17.99,
+            "text": "PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.99"
+          }
+        ],
+        "canonical_sorted_unique_nodes_utf8_sha256": "a292a5bf5cb7327b8e4e7a19f3284f597a98dc02ca81e0d7f576de733d62da93",
+        "derivation": "Unique verbose PASSED node IDs, excluding subtests; cross-checked against each unchanged strict ci_check JUnit receipt. No result inherited from another source."
+      },
+      "actual_nvda": {
+        "checks": 72,
+        "original_reports": [
+          {
+            "line_start": 1179,
+            "line_end": 1179,
+            "value": {
+              "schema": "resonance-actual-nvda/1",
+              "status": "PASS",
+              "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+              "ui_language": "uk",
+              "mode": "source",
+              "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+              "platform": "Windows-10-10.0.20348-SP0",
+              "product_version": "0.2.0.dev3",
+              "nvda_version": "2026.3.1",
+              "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+              "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+              "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+              "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+              "keyboard_input": "native wx.UIActionSimulator",
+              "observation": "NVDA pre_speechQueued and gainFocus events",
+              "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+              "automatic_page_narration": "NOT_RUN",
+              "manual_nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "physical_audio": "NOT_RUN",
+              "braille": "NOT_RUN",
+              "nvda_synthesized_audio": "NOT_RUN",
+              "application_installation": "NOT_RUN",
+              "installation_kind": "source",
+              "complete_windows_bundle_acceptance": "NOT_RUN",
+              "checks": [
+                {
+                  "name": "NVDA observes the initial search field",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 3,
+                  "last_sequence": 7,
+                  "expected_speech": [
+                    "Пошукові слова або фраза"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Tab reaches advanced-query button",
+                  "result": "PASS",
+                  "focus": "Створити розширений запит",
+                  "first_sequence": 8,
+                  "last_sequence": 9,
+                  "expected_speech": [
+                    "Створити розширений запит",
+                    "button"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Створити розширений запит (A)   button   Alt plus   a"
+                  ]
+                },
+                {
+                  "name": "Shift+Tab returns to the search edit",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 10,
+                  "last_sequence": 11,
+                  "expected_speech": [
+                    "Пошукові слова або фраза",
+                    "edit"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "F1 opens the main keyboard guide",
+                  "result": "PASS",
+                  "focus": "Посібник з керування клавіатурою",
+                  "first_sequence": 12,
+                  "last_sequence": 18,
+                  "expected_speech": [
+                    "Посібник з керування клавіатурою"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Посібник з керування клавіатурою   dialog  ",
+                    "edit   read only   multi line   Alt відкриває системні меню програми. Alt plus O відкриває Параметри. Tab і Shift plus Tab переміщують між елементами керування.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes the main guide",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 19,
+                  "last_sequence": 23,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+R opens the selected source reader",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 24,
+                  "last_sequence": 30,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageDown opens the next exact source",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 31,
+                  "last_sequence": 35,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": []
+                },
+                {
+                  "name": "Native Ctrl+Home reads the next exact source through NVDA",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 36,
+                  "last_sequence": 36,
+                  "expected_speech": [
+                    "Second exact source",
+                    "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Second exact source 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Slovenská citácia.  "
+                  ]
+                },
+                {
+                  "name": "Where am I exposes the current source location",
+                  "result": "PASS",
+                  "focus": "Поточне місце в джерелі та стан перевірки",
+                  "first_sequence": 37,
+                  "last_sequence": 41,
+                  "expected_speech": [
+                    "Поточне місце в джерелі та стан перевірки"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Поточне місце в джерелі та стан перевірки   edit   read only   multi line   Resonance fixture; автор Synthetic acceptance.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageUp returns to the first exact source",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 42,
+                  "last_sequence": 48,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G opens reading position",
+                  "result": "PASS",
+                  "focus": "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.",
+                  "first_sequence": 49,
+                  "last_sequence": 57,
+                  "expected_speech": [
+                    "Перехід до місця читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Перехід до місця читання   dialog  ",
+                    "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "Invalid reading position remains accessible",
+                  "result": "PASS",
+                  "focus": "Стан операції читання",
+                  "first_sequence": 58,
+                  "last_sequence": 64,
+                  "expected_speech": [
+                    "Стан операції читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "0  ",
+                    "0",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Стан операції читання   edit   read only   multi line   Введіть місце читання від 1 до 2.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G can recover after validation",
+                  "result": "PASS",
+                  "focus": "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.",
+                  "first_sequence": 65,
+                  "last_sequence": 73,
+                  "expected_speech": [
+                    "Перехід до місця читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Перехід до місця читання   dialog  ",
+                    "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "A valid position returns to original text",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 74,
+                  "last_sequence": 86,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "1  ",
+                    "1",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Стан операції читання   edit   read only   multi line   Місце в джерелі відкрито. Позицію сторінки для продовження збережено. Натисніть F 1, щоб переглянути скорочення читача.  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+B opens named bookmark",
+                  "result": "PASS",
+                  "focus": "Назва закладки. Закладка зберігає цю сторінку або фрагмент тексту джерела.",
+                  "first_sequence": 87,
+                  "last_sequence": 95,
+                  "expected_speech": [
+                    "Додавання закладки сторінки"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Додавання закладки сторінки   dialog  ",
+                    "Назва закладки. Закладка зберігає цю сторінку або фрагмент тексту джерела.   edit   Фрагмент 1 (без поділу на сторінки)  "
+                  ]
+                },
+                {
+                  "name": "Bookmark saves through real keyboard input",
+                  "result": "PASS",
+                  "focus": "Стан операції читання",
+                  "first_sequence": 96,
+                  "last_sequence": 126,
+                  "expected_speech": [
+                    "Закладку сторінки збережено"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "N  ",
+                    "N",
+                    "V",
+                    "D",
+                    "A",
+                    "space  ",
+                    "k",
+                    "e",
+                    "y",
+                    "b",
+                    "o",
+                    "a",
+                    "r",
+                    "d",
+                    "space  ",
+                    "b",
+                    "o",
+                    "o",
+                    "k",
+                    "m",
+                    "a",
+                    "r",
+                    "k",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  ",
+                    "Стан операції читання   edit   read only   multi line   Закладку сторінки збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+Shift+B reads the saved bookmark",
+                  "result": "PASS",
+                  "focus": "listBox",
+                  "first_sequence": 127,
+                  "last_sequence": 134,
+                  "expected_speech": [
+                    "Закладки сторінок",
+                    "NVDA keyboard bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Закладки сторінок   dialog  ",
+                    "Виберіть закладку.   list  ",
+                    "NVDA keyboard bookmark; logical segment 1; версія джерела f 54450ac 6e 24  "
+                  ]
+                },
+                {
+                  "name": "Escape from bookmarks restores source focus",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 135,
+                  "last_sequence": 138,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "F1 opens contextual reader keyboard guide",
+                  "result": "PASS",
+                  "focus": "Посібник з клавіатури читача",
+                  "first_sequence": 139,
+                  "last_sequence": 144,
+                  "expected_speech": [
+                    "Посібник з клавіатури читача"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Посібник з клавіатури читача   dialog  ",
+                    "edit   read only   multi line   Tab і Shift plus Tab переміщують між підписаними системними елементами керування.  "
+                  ]
+                },
+                {
+                  "name": "Escape from reader guide restores source focus",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 145,
+                  "last_sequence": 148,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 4ea 68bc 9458c 53e 6df 64a 313b 880ca 247483fcbdd 27cae 5c. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes reader and returns to main desktop",
+                  "result": "PASS",
+                  "focus": "Книжки й видання",
+                  "first_sequence": 149,
+                  "last_sequence": 154,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Книжки й видання   list  ",
+                    "1. Resonance fixture; автори Synthetic acceptance; мова невідомо; видання невідомо; том невідомо  "
+                  ]
+                },
+                {
+                  "name": "NVDA names the actual Search Center query",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 155,
+                  "last_sequence": 163,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)",
+                    "Центр наукового пошуку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA identifies the initially checked source library",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 164,
+                  "last_sequence": 166,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Бібліотеки для пошуку (пробіл позначає)   list  ",
+                    "NVDA keyboard acceptance   check box   checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space unchecks the source and NVDA announces not checked",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 167,
+                  "last_sequence": 168,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "not checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space rechecks the source and NVDA announces checked",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 169,
+                  "last_sequence": 169,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "checked  "
+                  ]
+                },
+                {
+                  "name": "Tab restores the spoken query after checking the source",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 170,
+                  "last_sequence": 171,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Retrieval method",
+                  "result": "PASS",
+                  "focus": "Метод пошуку",
+                  "first_sequence": 172,
+                  "last_sequence": 173,
+                  "expected_speech": [
+                    "Метод пошуку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Метод пошуку   combo box   Точна фраза   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Result presentation",
+                  "result": "PASS",
+                  "focus": "Подання результатів",
+                  "first_sequence": 174,
+                  "last_sequence": 175,
+                  "expected_speech": [
+                    "Подання результатів"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Подання результатів   combo box   Короткі цитати   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Maximum results per library",
+                  "result": "PASS",
+                  "focus": "Максимум результатів на бібліотеку",
+                  "first_sequence": 176,
+                  "last_sequence": 177,
+                  "expected_speech": [
+                    "Максимум результатів на бібліотеку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Максимум результатів на бібліотеку   combo box   50   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Author contains",
+                  "result": "PASS",
+                  "focus": "Автор містить",
+                  "first_sequence": 178,
+                  "last_sequence": 179,
+                  "expected_speech": [
+                    "Автор містить"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Автор містить   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Title contains",
+                  "result": "PASS",
+                  "focus": "Назва містить",
+                  "first_sequence": 180,
+                  "last_sequence": 181,
+                  "expected_speech": [
+                    "Назва містить"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Назва містить   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Language code (exact)",
+                  "result": "PASS",
+                  "focus": "Код мови (точний)",
+                  "first_sequence": 182,
+                  "last_sequence": 183,
+                  "expected_speech": [
+                    "Код мови (точний)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Код мови (точний)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Edition (exact)",
+                  "result": "PASS",
+                  "focus": "Видання (точне)",
+                  "first_sequence": 184,
+                  "last_sequence": 185,
+                  "expected_speech": [
+                    "Видання (точне)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Видання (точне)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Shift+Tab restores the spoken Search Center query",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 186,
+                  "last_sequence": 187,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Native Enter searches the selected library and announces its source",
+                  "result": "PASS",
+                  "focus": "Результати пошуку з бібліотекою та станом перевірки",
+                  "first_sequence": 188,
+                  "last_sequence": 216,
+                  "expected_speech": [
+                    "Resonance fixture"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "R  ",
+                    "R",
+                    "e",
+                    "s",
+                    "o",
+                    "n",
+                    "a",
+                    "n",
+                    "c",
+                    "e",
+                    "space  ",
+                    "f",
+                    "i",
+                    "x",
+                    "t",
+                    "u",
+                    "r",
+                    "e",
+                    "Стан центру пошуку   edit   read only   multi line   Результатів: 1. NVDA keyboard acceptance: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит  ",
+                    "Результати — згруповано за джерельною бібліотекою   list  ",
+                    "1. NVDA keyboard acceptance   Resonance fixture   Synthetic acceptance   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+                  ]
+                },
+                {
+                  "name": "Escape closes Search Center and restores the desktop",
+                  "result": "PASS",
+                  "focus": "Книжки й видання",
+                  "first_sequence": 217,
+                  "last_sequence": 222,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Книжки й видання   list  ",
+                    "1. Resonance fixture; автори Synthetic acceptance; мова невідомо; видання невідомо; том невідомо  "
+                  ]
+                }
+              ],
+              "nvda_startup": {
+                "sequence": 2,
+                "kind": "startup_complete",
+                "nonce": "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c",
+                "monotonic": 251.8546785,
+                "nvda_version": "2026.3.1",
+                "synthesizer": "oneCore",
+                "nvda_pid": 7372,
+                "target_pid": 3784,
+                "config_path": "D:\\a\\_temp\\resonance-nvda-scsj25h9\\nvda-profile",
+                "observer_path": "D:\\a\\_temp\\resonance-nvda-scsj25h9\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+              },
+              "nvda_synthesis_driver": "oneCore",
+              "nvda_espeak_driver": "UNAVAILABLE",
+              "nvda_automated_speech_and_focus": "PASS",
+              "source_sha256": "1d175c7747ae07d2688f961a12f6cef83f02e5db3ee6618cd3d724a2541913b0",
+              "source_nonce": "4ea68bc9458c53e6df64a313b880ca247483fcbdd27cae5c",
+              "source_unchanged": true,
+              "resume_persisted": true,
+              "bookmark_persisted": true,
+              "errors": [],
+              "foreground_input_checks": [
+                {
+                  "window": 197216,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197216,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197216,
+                  "process_id": 3784
+                },
+                {
+                  "window": 66334,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197216,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131580,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131580,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131580,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197116,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197116,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197116,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 262652,
+                  "process_id": 3784
+                },
+                {
+                  "window": 262652,
+                  "process_id": 3784
+                },
+                {
+                  "window": 262652,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 328188,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 393724,
+                  "process_id": 3784
+                },
+                {
+                  "window": 131870,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197216,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                },
+                {
+                  "window": 197406,
+                  "process_id": 3784
+                }
+              ],
+              "observations_sha256": "df4b3a375b039e7cb68d15594c1c5f30687c6cd682664fb27385434fbffc1fce"
+            }
+          },
+          {
+            "line_start": 1180,
+            "line_end": 1180,
+            "value": {
+              "schema": "resonance-actual-nvda/1",
+              "status": "PASS",
+              "commit": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+              "ui_language": "uk",
+              "mode": "installed",
+              "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+              "platform": "Windows-10-10.0.20348-SP0",
+              "product_version": "0.2.0.dev3",
+              "nvda_version": "2026.3.1",
+              "nvda_source": "08788e99cd9db570966063b549d2cd1f7496493a",
+              "installer_sha256": "6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052",
+              "executable_sha256": "b3442f222cb677141138dab33a08f9baeae1b3b24b06e2cd9c1bf56083bd15a1",
+              "observer_sha256": "0683dcd49e403987ca350bce22198f0f0fd5c40ad6f4861d98357dd1c1200ead",
+              "keyboard_input": "native wx.UIActionSimulator",
+              "observation": "NVDA pre_speechQueued and gainFocus events",
+              "page_navigation_scope": "ordinary NVDA text navigation after native page selection",
+              "automatic_page_narration": "NOT_RUN",
+              "manual_nvda": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN",
+              "physical_audio": "NOT_RUN",
+              "braille": "NOT_RUN",
+              "nvda_synthesized_audio": "NOT_RUN",
+              "application_installation": "EXECUTED",
+              "installation_kind": "wheel",
+              "complete_windows_bundle_acceptance": "NOT_RUN",
+              "checks": [
+                {
+                  "name": "NVDA observes the initial search field",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 3,
+                  "last_sequence": 7,
+                  "expected_speech": [
+                    "Пошукові слова або фраза"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Tab reaches advanced-query button",
+                  "result": "PASS",
+                  "focus": "Створити розширений запит",
+                  "first_sequence": 8,
+                  "last_sequence": 9,
+                  "expected_speech": [
+                    "Створити розширений запит",
+                    "button"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Створити розширений запит (A)   button   Alt plus   a"
+                  ]
+                },
+                {
+                  "name": "Shift+Tab returns to the search edit",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 10,
+                  "last_sequence": 11,
+                  "expected_speech": [
+                    "Пошукові слова або фраза",
+                    "edit"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "F1 opens the main keyboard guide",
+                  "result": "PASS",
+                  "focus": "Посібник з керування клавіатурою",
+                  "first_sequence": 12,
+                  "last_sequence": 18,
+                  "expected_speech": [
+                    "Посібник з керування клавіатурою"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Посібник з керування клавіатурою   dialog  ",
+                    "edit   read only   multi line   Alt відкриває системні меню програми. Alt plus O відкриває Параметри. Tab і Shift plus Tab переміщують між елементами керування.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes the main guide",
+                  "result": "PASS",
+                  "focus": "Пошукові слова або фраза",
+                  "first_sequence": 19,
+                  "last_sequence": 23,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Пошукові слова або фраза   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+R opens the selected source reader",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 24,
+                  "last_sequence": 29,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageDown opens the next exact source",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 30,
+                  "last_sequence": 34,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": []
+                },
+                {
+                  "name": "Native Ctrl+Home reads the next exact source through NVDA",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 35,
+                  "last_sequence": 35,
+                  "expected_speech": [
+                    "Second exact source",
+                    "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Second exact source 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Slovenská citácia.  "
+                  ]
+                },
+                {
+                  "name": "Where am I exposes the current source location",
+                  "result": "PASS",
+                  "focus": "Поточне місце в джерелі та стан перевірки",
+                  "first_sequence": 36,
+                  "last_sequence": 40,
+                  "expected_speech": [
+                    "Поточне місце в джерелі та стан перевірки"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Поточне місце в джерелі та стан перевірки   edit   read only   multi line   Resonance fixture; автор Synthetic acceptance.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+PageUp returns to the first exact source",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 41,
+                  "last_sequence": 47,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G opens reading position",
+                  "result": "PASS",
+                  "focus": "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.",
+                  "first_sequence": 48,
+                  "last_sequence": 56,
+                  "expected_speech": [
+                    "Перехід до місця читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Перехід до місця читання   dialog  ",
+                    "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "Invalid reading position remains accessible",
+                  "result": "PASS",
+                  "focus": "Стан операції читання",
+                  "first_sequence": 57,
+                  "last_sequence": 63,
+                  "expected_speech": [
+                    "Стан операції читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "0  ",
+                    "0",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Стан операції читання   edit   read only   multi line   Введіть місце читання від 1 до 2.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+G can recover after validation",
+                  "result": "PASS",
+                  "focus": "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.",
+                  "first_sequence": 64,
+                  "last_sequence": 72,
+                  "expected_speech": [
+                    "Перехід до місця читання"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Перехід до місця читання   dialog  ",
+                    "Місце від 1 до 2 за порядком джерела. Це не підтверджений номер друкованої сторінки.   edit   1  "
+                  ]
+                },
+                {
+                  "name": "A valid position returns to original text",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 73,
+                  "last_sequence": 85,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела",
+                    "Resonance fixture text",
+                    "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437"
+                  ],
+                  "native_text_verified": true,
+                  "observed_speech": [
+                    "1  ",
+                    "1",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Стан операції читання   edit   read only   multi line   Місце в джерелі відкрито. Позицію сторінки для продовження збережено. Натисніть F 1, щоб переглянути скорочення читача.  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+B opens named bookmark",
+                  "result": "PASS",
+                  "focus": "Назва закладки. Закладка зберігає цю сторінку або фрагмент тексту джерела.",
+                  "first_sequence": 86,
+                  "last_sequence": 94,
+                  "expected_speech": [
+                    "Додавання закладки сторінки"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Додавання закладки сторінки   dialog  ",
+                    "Назва закладки. Закладка зберігає цю сторінку або фрагмент тексту джерела.   edit   Фрагмент 1 (без поділу на сторінки)  "
+                  ]
+                },
+                {
+                  "name": "Bookmark saves through real keyboard input",
+                  "result": "PASS",
+                  "focus": "Стан операції читання",
+                  "first_sequence": 95,
+                  "last_sequence": 125,
+                  "expected_speech": [
+                    "Закладку сторінки збережено"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "N  ",
+                    "N",
+                    "V",
+                    "D",
+                    "A",
+                    "space  ",
+                    "k",
+                    "e",
+                    "y",
+                    "b",
+                    "o",
+                    "a",
+                    "r",
+                    "d",
+                    "space  ",
+                    "b",
+                    "o",
+                    "o",
+                    "k",
+                    "m",
+                    "a",
+                    "r",
+                    "k",
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  ",
+                    "Стан операції читання   edit   read only   multi line   Закладку сторінки збережено.  "
+                  ]
+                },
+                {
+                  "name": "Ctrl+Shift+B reads the saved bookmark",
+                  "result": "PASS",
+                  "focus": "listBox",
+                  "first_sequence": 126,
+                  "last_sequence": 133,
+                  "expected_speech": [
+                    "Закладки сторінок",
+                    "NVDA keyboard bookmark"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Закладки сторінок   dialog  ",
+                    "Виберіть закладку.   list  ",
+                    "NVDA keyboard bookmark; logical segment 1; версія джерела de 0d 84d 564ef  "
+                  ]
+                },
+                {
+                  "name": "Escape from bookmarks restores source focus",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 134,
+                  "last_sequence": 137,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "F1 opens contextual reader keyboard guide",
+                  "result": "PASS",
+                  "focus": "Посібник з клавіатури читача",
+                  "first_sequence": 138,
+                  "last_sequence": 143,
+                  "expected_speech": [
+                    "Посібник з клавіатури читача"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Посібник з клавіатури читача   dialog  ",
+                    "edit   read only   multi line   Tab і Shift plus Tab переміщують між підписаними системними елементами керування.  "
+                  ]
+                },
+                {
+                  "name": "Escape from reader guide restores source focus",
+                  "result": "PASS",
+                  "focus": "Повна сторінка або фрагмент тексту джерела",
+                  "first_sequence": 144,
+                  "last_sequence": 147,
+                  "expected_speech": [
+                    "Повна сторінка або фрагмент тексту джерела"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Читання книжки — Resonance fixture   dialog  ",
+                    "Повна сторінка або фрагмент тексту джерела   edit   read only   multi line   Resonance fixture text 3f 6547b 25a 3ab 336cd 5adb 7208ffaf 487dc 0911c 5b 7ac 437. Український оригінал збережено.  "
+                  ]
+                },
+                {
+                  "name": "Escape closes reader and returns to main desktop",
+                  "result": "PASS",
+                  "focus": "Книжки й видання",
+                  "first_sequence": 148,
+                  "last_sequence": 153,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Книжки й видання   list  ",
+                    "1. Resonance fixture; автори Synthetic acceptance; мова невідомо; видання невідомо; том невідомо  "
+                  ]
+                },
+                {
+                  "name": "NVDA names the actual Search Center query",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 154,
+                  "last_sequence": 162,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)",
+                    "Центр наукового пошуку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Центр наукового пошуку   dialog   Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати можна зберігати лише в її темах.  ",
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA identifies the initially checked source library",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 163,
+                  "last_sequence": 165,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Бібліотеки для пошуку (пробіл позначає)   list  ",
+                    "NVDA keyboard acceptance   check box   checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space unchecks the source and NVDA announces not checked",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 166,
+                  "last_sequence": 167,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "not checked  "
+                  ]
+                },
+                {
+                  "name": "Native Space rechecks the source and NVDA announces checked",
+                  "result": "PASS",
+                  "focus": "Бібліотеки для пошуку (пробіл позначає)",
+                  "first_sequence": 168,
+                  "last_sequence": 168,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "checked  "
+                  ]
+                },
+                {
+                  "name": "Tab restores the spoken query after checking the source",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 169,
+                  "last_sequence": 170,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Retrieval method",
+                  "result": "PASS",
+                  "focus": "Метод пошуку",
+                  "first_sequence": 171,
+                  "last_sequence": 172,
+                  "expected_speech": [
+                    "Метод пошуку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Метод пошуку   combo box   Точна фраза   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Result presentation",
+                  "result": "PASS",
+                  "focus": "Подання результатів",
+                  "first_sequence": 173,
+                  "last_sequence": 174,
+                  "expected_speech": [
+                    "Подання результатів"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Подання результатів   combo box   Короткі цитати   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Maximum results per library",
+                  "result": "PASS",
+                  "focus": "Максимум результатів на бібліотеку",
+                  "first_sequence": 175,
+                  "last_sequence": 176,
+                  "expected_speech": [
+                    "Максимум результатів на бібліотеку"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Максимум результатів на бібліотеку   combo box   50   collapsed  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Author contains",
+                  "result": "PASS",
+                  "focus": "Автор містить",
+                  "first_sequence": 177,
+                  "last_sequence": 178,
+                  "expected_speech": [
+                    "Автор містить"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Автор містить   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Title contains",
+                  "result": "PASS",
+                  "focus": "Назва містить",
+                  "first_sequence": 179,
+                  "last_sequence": 180,
+                  "expected_speech": [
+                    "Назва містить"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Назва містить   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Language code (exact)",
+                  "result": "PASS",
+                  "focus": "Код мови (точний)",
+                  "first_sequence": 181,
+                  "last_sequence": 182,
+                  "expected_speech": [
+                    "Код мови (точний)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Код мови (точний)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "NVDA names Search Center field: Edition (exact)",
+                  "result": "PASS",
+                  "focus": "Видання (точне)",
+                  "first_sequence": 183,
+                  "last_sequence": 184,
+                  "expected_speech": [
+                    "Видання (точне)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Видання (точне)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Shift+Tab restores the spoken Search Center query",
+                  "result": "PASS",
+                  "focus": "Пошуковий запит (Enter запускає пошук)",
+                  "first_sequence": 185,
+                  "last_sequence": 186,
+                  "expected_speech": [
+                    "Пошуковий запит (Enter запускає пошук)"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Пошуковий запит (Enter запускає пошук)   edit   blank  "
+                  ]
+                },
+                {
+                  "name": "Native Enter searches the selected library and announces its source",
+                  "result": "PASS",
+                  "focus": "Результати пошуку з бібліотекою та станом перевірки",
+                  "first_sequence": 187,
+                  "last_sequence": 211,
+                  "expected_speech": [
+                    "Resonance fixture"
+                  ],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Re  ",
+                    "R",
+                    "e",
+                    "s",
+                    "o",
+                    "n",
+                    "a",
+                    "n",
+                    "c",
+                    "e",
+                    "space  ",
+                    "f",
+                    "i",
+                    "x",
+                    "t",
+                    "u",
+                    "r",
+                    "e",
+                    "Результати — згруповано за джерельною бібліотекою   list  ",
+                    "1. NVDA keyboard acceptance   Resonance fixture   Synthetic acceptance   Невідоме видання   Segment 1 (unpaginated)   Перевірене джерело  "
+                  ]
+                },
+                {
+                  "name": "Escape closes Search Center and restores the desktop",
+                  "result": "PASS",
+                  "focus": "Книжки й видання",
+                  "first_sequence": 212,
+                  "last_sequence": 217,
+                  "expected_speech": [],
+                  "native_text_verified": false,
+                  "observed_speech": [
+                    "Резонанс  ",
+                    "tab control  ",
+                    "Книжки й видання   list  ",
+                    "1. Resonance fixture; автори Synthetic acceptance; мова невідомо; видання невідомо; том невідомо  "
+                  ]
+                }
+              ],
+              "nvda_startup": {
+                "sequence": 2,
+                "kind": "startup_complete",
+                "nonce": "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437",
+                "monotonic": 272.4137239,
+                "nvda_version": "2026.3.1",
+                "synthesizer": "oneCore",
+                "nvda_pid": 6124,
+                "target_pid": 6828,
+                "config_path": "D:\\a\\_temp\\resonance-nvda-1d63spzf\\nvda-profile",
+                "observer_path": "D:\\a\\_temp\\resonance-nvda-1d63spzf\\nvda-profile\\scratchpad\\globalPlugins\\resonanceObserver.py"
+              },
+              "nvda_synthesis_driver": "oneCore",
+              "nvda_espeak_driver": "UNAVAILABLE",
+              "nvda_automated_speech_and_focus": "PASS",
+              "source_sha256": "a1978755f432aaeb268302106d6da86396dfc00cc92b2bf875960bf4ac78797f",
+              "source_nonce": "3f6547b25a3ab336cd5adb7208ffaf487dc0911c5b7ac437",
+              "source_unchanged": true,
+              "resume_persisted": true,
+              "bookmark_persisted": true,
+              "errors": [],
+              "foreground_input_checks": [
+                {
+                  "window": 327904,
+                  "process_id": 6828
+                },
+                {
+                  "window": 327904,
+                  "process_id": 6828
+                },
+                {
+                  "window": 327904,
+                  "process_id": 6828
+                },
+                {
+                  "window": 197370,
+                  "process_id": 6828
+                },
+                {
+                  "window": 327904,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 197422,
+                  "process_id": 6828
+                },
+                {
+                  "window": 197422,
+                  "process_id": 6828
+                },
+                {
+                  "window": 197422,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262958,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262958,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262958,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328494,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328494,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328494,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 394030,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 459566,
+                  "process_id": 6828
+                },
+                {
+                  "window": 262906,
+                  "process_id": 6828
+                },
+                {
+                  "window": 327904,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                },
+                {
+                  "window": 328442,
+                  "process_id": 6828
+                }
+              ],
+              "observations_sha256": "bba28df9aa6c5ca389808765b95aa5fd1a7d7abe418fb9e840d3f97572cc96d7"
+            }
+          }
+        ]
+      },
+      "actual_live_reader": {
+        "checks": 34,
+        "original_report": {
+          "line_start": 1089,
+          "line_end": 1089,
+          "value": {
+            "status": "PASS",
+            "ui_language": "uk",
+            "checks": [
+              "named read-only native source control",
+              "required live reading actions are present and all buttons have native names",
+              "reader keyboard mnemonics are unique in the selected UI language",
+              "selected UI language reaches source, settings and action accessible names",
+              "native emoji and newline selection identifies exact source",
+              "native Unicode cursor roundtrip 0",
+              "native Unicode cursor roundtrip 7",
+              "native Unicode cursor roundtrip 8",
+              "native Unicode cursor roundtrip 11",
+              "native Unicode cursor roundtrip 38",
+              "native Unicode cursor roundtrip 78",
+              "native reading range includes whole book",
+              "actual installed English SAPI voice enumerated",
+              "voice enumeration requires explicit selection",
+              "unsupported SAPI pitch control stays disabled",
+              "independent playback pitch remains available for SAPI",
+              "actual native keyboard focus reaches selected voice",
+              "actual SAPI utterance became prepared PCM",
+              "actual prepared SAPI voice and requested English locale agree",
+              "measured PCM and exact spoken source digest",
+              "prepared excerpt highlights exact native source range",
+              "preparing does not start a device or advance cursor",
+              "actual SAPI PCM receives independent FFmpeg playback controls",
+              "stretched reader labels original-time mapping as estimated",
+              "preparation retains controlled PCM and keeps exact original source",
+              "stop retains only the last completed text cursor",
+              "stop releases private utterance PCM",
+              "stop releases independent playback PCM",
+              "book resume is exact source-bound",
+              "speech resource reservation is released",
+              "restored cursor uses exact native character position",
+              "where-am-I is exposed through named native status",
+              "native modal exits only after reader owners settle",
+              "immutable source remains byte-identical after the native workflow"
+            ],
+            "actual_sapi_pcm": {
+              "voice": {
+                "engine": "sapi5",
+                "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+                "voice_name": "Microsoft David Desktop",
+                "language": "en-US",
+                "advertised_languages": [
+                  "en-US"
+                ]
+              },
+              "frames": 59988,
+              "sample_rate": 24000,
+              "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+              "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+              "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+              "controlled_frames": 39992
+            },
+            "failure_diagnostics": [],
+            "preferences": "isolated synthetic Windows configuration directory",
+            "native_controls": "EXECUTED",
+            "physical_playback": "NOT_RUN",
+            "physical_keyboard": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "word_alignment": "NOT_CLAIMED",
+            "language_quality": "NOT_CLAIMED"
+          }
+        }
+      }
+    }
+  ],
+  "totals": {
+    "actual_nvda_checks": 144,
+    "actual_live_reader_checks": 68,
+    "source_unique_union": 390,
+    "source_passed_each_locale": [
+      {
+        "locale": "en",
+        "passed": 390
+      },
+      {
+        "locale": "uk",
+        "passed": 390
+      }
+    ],
+    "source_module_union": 14,
+    "source_union_is_not_sum_of_locale_executions": true
+  },
+  "limitations": {
+    "standard_exe_and_complete_bundle": "NOT_PROVEN_BY_THIS_GATE",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "braille": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "live_reader_nvda": "NOT_RUN; separate NVDA observer reports provide the NVDA evidence",
+    "whole_product": "PENDING_OTHER_REQUIRED_GATES",
+    "historical_results": "NOT_INHERITED",
+    "artifact_binary_readback": "NOT_RUN; actual producer API identities preserved"
+  }
+}
