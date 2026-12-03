@@ -136,6 +136,8 @@ def _method(pointer, index, result, arguments, *values):
 class _Native:
     """One-thread owner; the injectable DLL is only for portable ABI contracts."""
 
+    data_flow = 0  # Default inventory remains eRender only.
+
     def __init__(self, library, *, timeout=MAX_SECONDS, clock=time.monotonic):
         require(type(timeout) in (int, float) and math.isfinite(timeout)
                 and 0 < timeout <= MAX_SECONDS, "Choose a finite inventory deadline of at most ten seconds.")
@@ -226,7 +228,8 @@ class _Native:
                                       C.byref(IID_ENDPOINT), out)) as endpoint:
             flow = HRESULT()
             _hr(self.call(endpoint, 3, [C.POINTER(HRESULT)], C.byref(flow)), "IMMEndpoint.GetDataFlow")
-            require(flow.value == 0, "An enumerated endpoint is not eRender.")
+            require(flow.value in (0, 1) and (self.data_flow == 2 or flow.value == self.data_flow),
+                    "An enumerated endpoint has a different native data flow.")
         with self.pointer("IMMDevice.Activate(IDeviceTopology)",
                 lambda out: self.call(device, 3, [C.POINTER(_GUID), DWORD, PVOID, C.POINTER(PVOID)],
                                       C.byref(IID_TOPOLOGY), 23, None, out)) as topology:
@@ -247,12 +250,13 @@ class _Native:
                 instance_id = self.instance_id(properties)
         require(self.state(device) == state, "The endpoint state changed during observation.")
         return dict(endpoint_id=endpoint_id, adapter_device_id=adapter_id,
-                    adapter_instance_id=instance_id, state=state, data_flow="eRender", connector_count=1)
+                    adapter_instance_id=instance_id, state=state,
+                    data_flow="eRender" if flow.value == 0 else "eCapture", connector_count=1)
 
     def snapshot(self, enumerator):
         rows = []
         with self.pointer("IMMDeviceEnumerator.EnumAudioEndpoints",
-                lambda out: self.call(enumerator, 3, [HRESULT, DWORD, C.POINTER(PVOID)], 0, 1, out)) as collection:
+                lambda out: self.call(enumerator, 3, [HRESULT, DWORD, C.POINTER(PVOID)], self.data_flow, 1, out)) as collection:
             count = DWORD()
             _hr(self.call(collection, 3, [C.POINTER(DWORD)], C.byref(count)), "IMMDeviceCollection.GetCount")
             require(count.value <= MAX_ENDPOINTS, "The active render inventory exceeds its endpoint bound.")
@@ -481,7 +485,12 @@ def _system_library():
     return C.WinDLL("ole32.dll", winmode=0x0800)
 
 
-def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None):
+class _AllEndpointDiagnosticNative(_PropertyDiagnosticNative):
+    """Read both real data flows without changing the render-only default."""
+    data_flow = 2  # EDataFlow.eAll; row() retains each observed 0/1 value.
+
+
+def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None, all_flows=False):
     """Observe on one fresh MTA worker, even when the caller already owns an STA.
 
     The deadline bounds native discovery; at most two additional seconds allow
@@ -496,6 +505,8 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None):
             "The native Windows property ABI differs from the reviewed layout.")
     require(type(timeout) in (int, float) and math.isfinite(timeout)
             and 0 < timeout <= MAX_SECONDS, "Choose a finite inventory deadline of at most ten seconds.")
+    require(type(all_flows) is bool and (not all_flows or diagnostic_adapter is not None),
+            "Both-flow diagnostics require an explicit owned adapter.")
     deadline, outcome = time.monotonic() + timeout, {}
     def run():
         try:
@@ -507,7 +518,8 @@ def _observe_worker(*, timeout=MAX_SECONDS, diagnostic_adapter=None):
             if diagnostic_adapter is None:
                 observer = _Native(library, timeout=remaining)
             else:
-                observer = _PropertyDiagnosticNative(library, timeout=remaining,
+                observer_type = _AllEndpointDiagnosticNative if all_flows else _PropertyDiagnosticNative
+                observer = observer_type(library, timeout=remaining,
                     adapter_instance_id=diagnostic_adapter)
             outcome["rows"] = observer.observe()
             if diagnostic_adapter is not None:
@@ -623,6 +635,103 @@ def observe_selected_endpoint(adapter_instance_id, *, selection_policy, timeout=
         # The worker has already settled. Retain its complete topology and any
         # typed property observations without converting a refusal to success.
         error.endpoint_selection_observation = evidence
+        raise
+
+
+
+# This diagnostic policy admits no new playback route. It pairs the already
+# admitted speaker with exactly one active capture endpoint of the same native
+# adapter. A shared container (including the system container) is corroboration.
+PAIRED_CAPTURE_POLICY = "owned-speakers-and-single-capture-v1"
+CONTAINER_PROPERTY = dict(fmtid="8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", pid=2)
+SYSTEM_CONTAINER = UUID("00000000-0000-0000-ffff-ffffffffffff")
+
+
+def _capture_pair(outcome, expected_render):
+    rows, observations = outcome.get("rows"), outcome.get("property_observations")
+    require(type(rows) is list and len(rows) <= MAX_ENDPOINTS
+            and type(observations) is list and len(observations) == 2,
+            "Paired capture requires two complete native topology/property observations.")
+    fields = {"endpoint_id", "adapter_device_id", "adapter_instance_id",
+              "state", "data_flow", "connector_count"}
+    require(type(expected_render) is dict and set(expected_render) == fields,
+            "Paired capture requires the previously admitted complete render row.")
+    adapter = _text(expected_render.get("adapter_instance_id"), "The exact paired adapter")
+    identifiers = []
+    for row in rows:
+        require(type(row) is dict and set(row) == fields
+                and type(row["state"]) is int and row["state"] == 1
+                and row["data_flow"] in ("eRender", "eCapture")
+                and type(row["connector_count"]) is int and row["connector_count"] == 1,
+                "The paired native topology row is incomplete or inactive.")
+        for key in ("endpoint_id", "adapter_device_id", "adapter_instance_id"):
+            _text(row[key], "The literal paired " + key)
+        identifiers.append(row["endpoint_id"])
+    require(len(set(identifiers)) == len(identifiers), "Paired endpoint IDs must remain unique.")
+    owned = sorted((row for row in rows if row["adapter_instance_id"] == adapter),
+                   key=lambda row: row["endpoint_id"])
+    require(owned and all(type(items) is list and
+            [item.get("endpoint") for item in items if type(item) is dict] == owned
+            and len(items) == len(owned) for items in observations),
+            "Both property passes must cover every exact owned endpoint.")
+    require(observations[0] == observations[1],
+            "The complete paired endpoint properties or connector identity changed.")
+    render_rows = [row for row in rows if row["data_flow"] == "eRender"]
+    render_properties = [item for item in observations[0]
+                         if item["endpoint"]["data_flow"] == "eRender"]
+    semantics = _speaker_rows(render_rows, render_properties, adapter)
+    speakers = [item["endpoint"] for item in semantics if item["form_factor"]["value"] == 1
+                and UUID(item["jack_subtype"]["value"]) == KSNODETYPE_SPEAKER]
+    require(len(speakers) == 1 and speakers[0] == expected_render,
+            "The actual speaker differs from the exact prepared render selection.")
+    captures = [row for row in owned if row["data_flow"] == "eCapture"]
+    require(len(captures) == 1,
+            "Exactly one active capture endpoint must match the complete owned adapter; found "
+            + str(len(captures)) + ".")
+    capture = captures[0]
+    containers = {}
+    for endpoint in (expected_render, capture):
+        item, = [item for item in observations[0] if item["endpoint"] == endpoint]
+        _text(item.get("connected_connector_id"), "Opaque paired connector ID")
+        properties = item.get("properties")
+        require(type(properties) is list and len(properties) <= MAX_PROPERTIES,
+                "The paired endpoint property inventory is incomplete.")
+        found = [value for value in properties if type(value) is dict
+                 and value.get("key") == CONTAINER_PROPERTY]
+        require(len(found) == 1 and found[0].get("status") == "OBSERVED"
+                and type(found[0].get("vartype")) is int and found[0]["vartype"] == 72,
+                "The paired container ID must be an actual VT_CLSID property.")
+        literal = _text(found[0].get("value"), "The native paired container GUID")
+        try:
+            identifier = UUID(literal)
+        except (ValueError, AttributeError) as error:
+            raise InventoryError("The paired native container ID is not a GUID.") from error
+        require(identifier.int != 0, "The paired container ID is invalid.")
+        containers[endpoint["data_flow"]] = dict(vartype=72, value=literal,
+                                                 system_container=identifier == SYSTEM_CONTAINER)
+    require(UUID(containers["eRender"]["value"]) == UUID(containers["eCapture"]["value"]),
+            "The exact owned render and capture endpoints have different native container IDs.")
+    return dict(status="OBSERVED", pair_policy=PAIRED_CAPTURE_POLICY,
+                authority="EXACT_NATIVE_ADAPTER_INSTANCE_AND_DATA_FLOW",
+                container_scope="CORROBORATION_ONLY", containers=containers,
+                render_endpoint=dict(expected_render), capture_endpoint=dict(capture),
+                endpoints=rows, observation_passes=2, property_observations=observations)
+
+
+def observe_capture_pair(expected_render, *, selection_policy, timeout=MAX_SECONDS):
+    """Diagnostic-only eAll inventory; retain all real native operands on refusal."""
+    require(type(selection_policy) is str and selection_policy == OWNED_SPEAKERS_POLICY,
+            "Paired capture requires the existing explicit owned-speaker policy.")
+    require(type(expected_render) is dict, "The prepared render row is required.")
+    adapter = _text(expected_render.get("adapter_instance_id"), "The exact paired adapter")
+    outcome = _observe_worker(timeout=timeout, diagnostic_adapter=adapter, all_flows=True)
+    try:
+        result = _capture_pair(outcome, expected_render)
+        require(len(json.dumps(result, ensure_ascii=True).encode("ascii")) <= MAX_REPORT_BYTES,
+                "The paired endpoint observation exceeds its report bound.")
+        return result
+    except BaseException as error:
+        error.paired_endpoint_observation = outcome
         raise
 
 

@@ -168,7 +168,11 @@ def _guid(value):
 class _NativeWasapi:
     """One COM apartment and only this capture's counted native references."""
 
-    def __init__(self, endpoint_id):
+    def __init__(self, endpoint_id, *, data_flow=0):
+        require(type(data_flow) is int and data_flow in (0, 1),
+                "Capture requires one explicit eRender or eCapture flow.")
+        self.data_flow = data_flow
+        self.cleanup_complete = False
         self.endpoint_id = endpoint_id
         self.references = []
         self.initialized = self.started = False
@@ -393,16 +397,18 @@ class _NativeWasapi:
             self.endpoint = self._interface(self.device, 0, (ctypes.POINTER(GUID),),
                                             (ctypes.byref(iid),), "IMMDevice.QueryInterface(IMMEndpoint)")
             state = self.snapshot()
-            _same_endpoint(state, self.endpoint_id)
+            _same_endpoint(state, self.endpoint_id, data_flow=self.data_flow)
             iid = _guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2")
             self.client = self._interface(self.device, 3,
                 (ctypes.POINTER(GUID), U32, PTR), (ctypes.byref(iid), 1, None),
                 "IMMDevice.Activate(IAudioClient)")
             self.format = MixFormat.parse(self._mix())
             native_format = ctypes.create_string_buffer(self.format.raw, len(self.format.raw))
+            flags = 0x00020000 if self.data_flow == 0 else 0
             self._call(self.client, 3, (I32, U32, I64, I64, PTR, PTR),
-                (0, 0x00020000, 10_000_000, 0, ctypes.cast(native_format, PTR), None),
-                "IAudioClient.Initialize(shared LOOPBACK)")
+                (0, flags, 10_000_000, 0, ctypes.cast(native_format, PTR), None),
+                "IAudioClient.Initialize(shared LOOPBACK)" if flags else
+                "IAudioClient.Initialize(shared eCapture)")
             frames = U32()
             self._call(self.client, 4, (ctypes.POINTER(U32),),
                        (ctypes.byref(frames),), "IAudioClient.GetBufferSize")
@@ -489,6 +495,7 @@ class _NativeWasapi:
             self.initialized = False
         if errors:
             raise CaptureError("Owned WASAPI cleanup failed: " + "; ".join(str(x) for x in errors))
+        self.cleanup_complete = True
 
     def __exit__(self, kind, primary, tb):
         try:
@@ -500,17 +507,20 @@ class _NativeWasapi:
         return False
 
 
-def _same_endpoint(snapshot, endpoint_id):
+def _same_endpoint(snapshot, endpoint_id, *, data_flow=0):
+    require(type(data_flow) is int and data_flow in (0, 1),
+            "The capture flow must be the explicit native eRender or eCapture value.")
     require(snapshot["endpoint_id"] == endpoint_id,
             "The returned endpoint ID differs from the explicitly requested ID.")
-    require(snapshot["state"] == 1 and snapshot["flow"] == 0,
-            "The explicit endpoint is not an active render endpoint.")
+    require(snapshot["state"] == 1 and snapshot["flow"] == data_flow,
+            "The explicit endpoint is inactive or has a different native data flow.")
 
 
 class _WaveSink:
     def __init__(self, path, fmt):
         self.path, self.format = Path(path), fmt
         self.stream = None
+        self.closed = self.finalized = False
         self.audio_bytes = 0
         self.digest = hashlib.sha256()
 
@@ -573,6 +583,7 @@ class _WaveSink:
                 digest.update(b"\0")
             require(self.stream.read(1) == b"", "The owned WAV grew beyond its admitted payload.")
             self.wav_bytes, self.wav_sha256 = expected_size, digest.hexdigest()
+            self.finalized = True
         except BaseException as cleanup:
             if primary is None:
                 pending = cleanup
@@ -581,6 +592,7 @@ class _WaveSink:
         finally:
             try:
                 self.stream.close()
+                self.closed = True
             except BaseException as cleanup:
                 if pending is None:
                     raise
@@ -590,13 +602,18 @@ class _WaveSink:
 
 def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                      stop=None, ready=None, clock=time.monotonic, wait=time.sleep,
-                     observed_process_id=None):
+                     observed_process_id=None, data_flow=0):
     """Protocol core; fake backend tests exercise this without native PASS claims."""
+    require(type(data_flow) is int and data_flow in (0, 1),
+            "The protocol requires one explicit native data flow.")
     _limits(endpoint_id, seconds, max_bytes)
     require(observed_process_id is None or (type(observed_process_id) is int
             and 0 < observed_process_id <= 0xFFFFFFFF),
             "The diagnostic process ID must be one positive DWORD.")
-    evidence = dict(status="FAIL", capture_api="WASAPI IAudioCaptureClient LOOPBACK",
+    evidence = dict(status="FAIL", capture_api=("WASAPI IAudioCaptureClient LOOPBACK"
+                    if data_flow == 0 else "WASAPI IAudioCaptureClient eCapture"),
+        data_flow="eRender" if data_flow == 0 else "eCapture",
+        stream_flags=0x00020000 if data_flow == 0 else 0,
         endpoint_id=endpoint_id, output=str(output), maximum_seconds=seconds,
         maximum_audio_bytes=max_bytes, actual_native="NOT_ASSERTED_BY_PROTOCOL_CORE",
         physical_hearing="NOT_RUN", speaker_or_process_identity="NOT_ESTABLISHED",
@@ -608,9 +625,13 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
             fmt = backend.format
             require(type(fmt) is MixFormat, "The native backend did not supply a parsed format.")
             snapshot = backend.snapshot()
-            _same_endpoint(snapshot, endpoint_id)
+            _same_endpoint(snapshot, endpoint_id, data_flow=data_flow)
             require(snapshot["format_bytes"] == fmt.raw, "The endpoint format changed before capture.")
             evidence["format"] = fmt.record()
+            if hasattr(backend, "buffer_frames"):
+                require(type(backend.buffer_frames) is int and 0 < backend.buffer_frames <= 2 * fmt.sample_rate,
+                        "The observed native buffer size exceeds its existing frame bound.")
+                evidence["native_buffer_frames"] = backend.buffer_frames
             with _WaveSink(output, fmt) as sink:
                 backend.start()
                 started = clock()
@@ -653,7 +674,7 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                         next_audio_observation = now + 1.0
                     if now >= next_check:
                         current = backend.snapshot()
-                        _same_endpoint(current, endpoint_id)
+                        _same_endpoint(current, endpoint_id, data_flow=data_flow)
                         require(current["format_bytes"] == fmt.raw, "The endpoint format changed during capture.")
                         next_check = now + .25
                     packet = backend.packet(max_bytes - sink.audio_bytes)
@@ -687,16 +708,21 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                         nonzero_samples=nonzero, peak_normalized=peak,
                         payload_sha256=hashlib.sha256(packet.data).hexdigest()))
                 final = backend.snapshot()
-                _same_endpoint(final, endpoint_id)
+                _same_endpoint(final, endpoint_id, data_flow=data_flow)
                 require(final["format_bytes"] == fmt.raw, "The endpoint format changed at capture completion.")
                 evidence["capture_seconds"] = clock() - started
                 observe_audio("capture_finishing")
-                require(evidence["signal_packets"] > 0 and evidence["nonzero_samples"] > 0,
-                        "The endpoint produced no non-silent sample evidence.")
                 evidence["audio_sha256"] = sink.digest.hexdigest()
+                evidence["observation_completed"] = True
+                evidence["signal_requirement_met"] = bool(
+                    evidence["signal_packets"] > 0 and evidence["nonzero_samples"] > 0)
+                require(evidence["signal_requirement_met"],
+                        "The endpoint produced no non-silent sample evidence.")
         # PASS is deliberately not assigned by this testable protocol core.
         evidence["status"] = "CAPTURED"
         evidence["cleanup"] = "OWNED_RESOURCES_CLOSED"
+        evidence["native_cleanup_complete"] = getattr(backend, "cleanup_complete", False) is True
+        evidence["wav_finalized_and_closed"] = sink.finalized and sink.closed
         evidence["wav_bytes"] = sink.wav_bytes
         evidence["wav_sha256"] = sink.wav_sha256
         return evidence
@@ -704,8 +730,14 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
         evidence["status"] = "FAIL"
         evidence["error"] = "%s: %s" % (type(exc).__name__, exc)
         evidence["error_notes"] = list(getattr(exc, "__notes__", ()))
+        evidence["native_cleanup_complete"] = getattr(backend, "cleanup_complete", False) is True
+        evidence["wav_finalized_and_closed"] = bool(sink is not None and sink.finalized and sink.closed)
         if sink is not None:
             evidence["partial_audio_bytes"] = sink.audio_bytes
+            if sink.finalized and sink.closed:
+                evidence["wav_bytes"], evidence["wav_sha256"] = sink.wav_bytes, sink.wav_sha256
+        if evidence["native_cleanup_complete"] and evidence["wav_finalized_and_closed"]:
+            evidence["cleanup"] = "OWNED_RESOURCES_CLOSED"
         if isinstance(exc, (KeyboardInterrupt, SystemExit)):
             raise
         raise CaptureError("WASAPI capture did not qualify: " + str(exc), evidence) from exc
