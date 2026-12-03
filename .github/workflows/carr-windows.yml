@@ -15,7 +15,7 @@ env:
   PRODUCT_SOURCE_COMMIT: '578a9091d3faf6b6f04ff3ed11699261656d0014'
   PRODUCT_SOURCE_TREE: '45f81b51ac136be54258ed519e510659b3fd3675'
 
-# A separate runner lane retains every gate against the same frozen product.
+# A separate runner lane retains every gate against unchanged production objects.
 concurrency:
   group: carr-integrated-windows2025-${{ github.sha }}
   cancel-in-progress: false
@@ -41,10 +41,11 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the frozen final product commit
+      - name: Check out the reviewed qualification commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
+          ref: ${{ github.sha }}
+          fetch-depth: 3
           persist-credentials: false
 
       - name: Set up native x64 CPython
@@ -53,19 +54,39 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
-      - name: Verify the frozen product and record the actual runner
+      - name: Prove unchanged production objects and record the qualification runner
         run: |
           $ErrorActionPreference = 'Stop'
-          $sourceCommit = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:PRODUCT_SOURCE_COMMIT) { throw 'Wrong product checkout.' }
-          $productTree = (git rev-parse HEAD:carr-library).Trim()
-          if ($LASTEXITCODE -ne 0 -or $productTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong product tree.' }
+          $qualificationCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $qualificationCommit -cne $env:GITHUB_SHA) { throw 'Wrong qualification checkout.' }
+          $frozenTree = (git rev-parse ($env:PRODUCT_SOURCE_COMMIT + ':carr-library')).Trim()
+          if ($LASTEXITCODE -ne 0 -or $frozenTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong frozen product identity.' }
+          $qualificationTree = (git rev-parse HEAD:carr-library).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the qualification tree.' }
+          $allowed = @('.github/workflows/carr-windows.yml', 'carr-library/tests/ui/test_search_panel_accessibility.py')
+          $changes = @(git diff --name-only --no-renames $env:PRODUCT_SOURCE_COMMIT HEAD)
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot compare qualification with the frozen product.' }
+          $unexpected = @($changes | Where-Object { $_ -cnotin $allowed })
+          $missing = @($allowed | Where-Object { $_ -cnotin $changes })
+          if ($unexpected.Count -ne 0 -or $missing.Count -ne 0) { throw 'Qualification changes exceed the exact reviewed workflow and fixture.' }
+          $objects = @()
+          foreach ($path in @('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging', 'carr-library/scripts', 'carr-library/docs', 'carr-library/pyproject.toml')) {
+            $original = (git rev-parse ($env:PRODUCT_SOURCE_COMMIT + ':' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve a frozen production object.' }
+            $candidate = (git rev-parse ('HEAD:' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $candidate -cne $original) { throw 'A production object changed in qualification.' }
+            $objects += [ordered]@{ path = $path; frozen_object = $original; qualification_object = $candidate }
+          }
           New-Item -ItemType Directory -Force 'ci-results' | Out-Null
           $platform = Get-CimInstance -ClassName Win32_OperatingSystem
           [ordered]@{
-            schema = 'carr-source-and-runner/1'
-            source_commit = $sourceCommit
-            source_product_tree = $productTree
+            schema = 'carr-production-equivalence-and-runner/1'
+            product_source_commit = $env:PRODUCT_SOURCE_COMMIT
+            frozen_product_tree = $frozenTree
+            qualification_commit = $qualificationCommit
+            qualification_product_tree = $qualificationTree
+            unchanged_production_objects = $objects
+            changed_qualification_paths = $changes
             workflow_commit = $env:GITHUB_SHA
             workflow_job = $env:GITHUB_JOB
             runner_label = 'windows-2025'
@@ -76,7 +97,7 @@ jobs:
             operating_system = $platform.Caption
             operating_system_version = $platform.Version
             operating_system_build = $platform.BuildNumber
-          } | ConvertTo-Json | Out-File 'ci-results/product-source-and-runner.json' -Encoding utf8
+          } | ConvertTo-Json -Depth 6 | Out-File 'ci-results/product-source-and-runner.json' -Encoding utf8
 
       - name: Compile the exact source and regression entrypoints
         run: |
@@ -1462,10 +1483,11 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the frozen final product commit
+      - name: Check out the reviewed qualification commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
+          ref: ${{ github.sha }}
+          fetch-depth: 3
           persist-credentials: false
 
       - name: Set up native x64 CPython
@@ -1474,19 +1496,39 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
-      - name: Verify the frozen product and record the actual runner
+      - name: Prove unchanged production objects and record the qualification runner
         run: |
           $ErrorActionPreference = 'Stop'
-          $sourceCommit = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:PRODUCT_SOURCE_COMMIT) { throw 'Wrong product checkout.' }
-          $productTree = (git rev-parse HEAD:carr-library).Trim()
-          if ($LASTEXITCODE -ne 0 -or $productTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong product tree.' }
+          $qualificationCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $qualificationCommit -cne $env:GITHUB_SHA) { throw 'Wrong qualification checkout.' }
+          $frozenTree = (git rev-parse ($env:PRODUCT_SOURCE_COMMIT + ':carr-library')).Trim()
+          if ($LASTEXITCODE -ne 0 -or $frozenTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong frozen product identity.' }
+          $qualificationTree = (git rev-parse HEAD:carr-library).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the qualification tree.' }
+          $allowed = @('.github/workflows/carr-windows.yml', 'carr-library/tests/ui/test_search_panel_accessibility.py')
+          $changes = @(git diff --name-only --no-renames $env:PRODUCT_SOURCE_COMMIT HEAD)
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot compare qualification with the frozen product.' }
+          $unexpected = @($changes | Where-Object { $_ -cnotin $allowed })
+          $missing = @($allowed | Where-Object { $_ -cnotin $changes })
+          if ($unexpected.Count -ne 0 -or $missing.Count -ne 0) { throw 'Qualification changes exceed the exact reviewed workflow and fixture.' }
+          $objects = @()
+          foreach ($path in @('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging', 'carr-library/scripts', 'carr-library/docs', 'carr-library/pyproject.toml')) {
+            $original = (git rev-parse ($env:PRODUCT_SOURCE_COMMIT + ':' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve a frozen production object.' }
+            $candidate = (git rev-parse ('HEAD:' + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $candidate -cne $original) { throw 'A production object changed in qualification.' }
+            $objects += [ordered]@{ path = $path; frozen_object = $original; qualification_object = $candidate }
+          }
           New-Item -ItemType Directory -Force 'keyboard-results' | Out-Null
           $platform = Get-CimInstance -ClassName Win32_OperatingSystem
           [ordered]@{
-            schema = 'carr-source-and-runner/1'
-            source_commit = $sourceCommit
-            source_product_tree = $productTree
+            schema = 'carr-production-equivalence-and-runner/1'
+            product_source_commit = $env:PRODUCT_SOURCE_COMMIT
+            frozen_product_tree = $frozenTree
+            qualification_commit = $qualificationCommit
+            qualification_product_tree = $qualificationTree
+            unchanged_production_objects = $objects
+            changed_qualification_paths = $changes
             workflow_commit = $env:GITHUB_SHA
             workflow_job = $env:GITHUB_JOB
             runner_label = 'windows-2025'
@@ -1497,7 +1539,7 @@ jobs:
             operating_system = $platform.Caption
             operating_system_version = $platform.Version
             operating_system_build = $platform.BuildNumber
-          } | ConvertTo-Json | Out-File 'keyboard-results/product-source-and-runner.json' -Encoding utf8
+          } | ConvertTo-Json -Depth 6 | Out-File 'keyboard-results/product-source-and-runner.json' -Encoding utf8
 
       - name: Install the pinned desktop and record the tested source
         run: |
@@ -1636,16 +1678,17 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the frozen final product commit
+      - name: Check out the reviewed qualification commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
+          ref: ${{ github.sha }}
+          fetch-depth: 3
           persist-credentials: false
       - name: Set up CPython
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Verify the frozen product and record the actual runner
+      - name: Prove unchanged production objects and record the qualification runner
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1654,26 +1697,42 @@ jobs:
           import platform
           from pathlib import Path
           import subprocess
-          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip()
-          if source != os.environ['PRODUCT_SOURCE_COMMIT'] or tree != os.environ['PRODUCT_SOURCE_TREE']:
-              raise SystemExit('The product checkout or tree differs from the frozen final product.')
+          def git(*arguments):
+              return subprocess.check_output(['git', *arguments], text=True).strip()
+          product = os.environ['PRODUCT_SOURCE_COMMIT']
+          qualification = git('rev-parse', 'HEAD')
+          frozen_tree = git('rev-parse', product + ':carr-library')
+          qualification_tree = git('rev-parse', 'HEAD:carr-library')
+          if qualification != os.environ['GITHUB_SHA'] or frozen_tree != os.environ['PRODUCT_SOURCE_TREE']:
+              raise SystemExit('The qualification or frozen product identity differs.')
+          allowed = {'.github/workflows/carr-windows.yml', 'carr-library/tests/ui/test_search_panel_accessibility.py'}
+          changes = git('diff', '--name-only', '--no-renames', product, 'HEAD').splitlines()
+          if len(changes) != len(allowed) or set(changes) != allowed:
+              raise SystemExit('Qualification changes exceed the exact reviewed workflow and fixture.')
+          objects = []
+          for path in ('carr-library/src', 'carr-library/bootstrap', 'carr-library/packaging',
+                       'carr-library/scripts', 'carr-library/docs', 'carr-library/pyproject.toml'):
+              original = git('rev-parse', product + ':' + path)
+              candidate = git('rev-parse', 'HEAD:' + path)
+              if candidate != original:
+                  raise SystemExit('A production object changed in qualification: ' + path)
+              objects.append(dict(path=path, frozen_object=original, qualification_object=candidate))
           report = dict(
-              schema='carr-source-and-runner/1',
-              source_commit=source, source_product_tree=tree,
+              schema='carr-production-equivalence-and-runner/1',
+              product_source_commit=product, frozen_product_tree=frozen_tree,
+              qualification_commit=qualification, qualification_product_tree=qualification_tree,
+              unchanged_production_objects=objects, changed_qualification_paths=changes,
               workflow_commit=os.environ['GITHUB_SHA'], workflow_job=os.environ['GITHUB_JOB'],
-              runner_label='ubuntu-24.04', runner_os=os.environ['RUNNER_OS'],
-              runner_arch=os.environ['RUNNER_ARCH'],
-              image_os=os.environ.get('ImageOS'), image_version=os.environ.get('ImageVersion'),
-              operating_system=platform.platform(),
-              operating_system_version=platform.version(),
-              operating_system_release=platform.release(),
-              operating_system_distribution=platform.freedesktop_os_release())
+              runner_label='ubuntu-24.04', runner_os=os.environ.get('RUNNER_OS'),
+              runner_arch=os.environ.get('RUNNER_ARCH'), image_os=os.environ.get('ImageOS'),
+              image_version=os.environ.get('ImageVersion'), operating_system=platform.platform(),
+              os_release=platform.freedesktop_os_release())
           output = Path('portable-shared-results')
           output.mkdir(exist_ok=True)
           (output / 'product-source-and-runner.json').write_text(
               json.dumps(report, indent=2) + '\n', encoding='utf-8')
           PY
+
       - name: Install the actual local speech and conversion tools required by portable acceptance
         run: |
           set -euo pipefail

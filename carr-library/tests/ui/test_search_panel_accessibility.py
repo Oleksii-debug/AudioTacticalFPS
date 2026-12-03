@@ -232,7 +232,21 @@ def test_more_return_refreshes_details_without_selection_event(panel, monkeypatc
     p.frame = SimpleNamespace(ui_language=language)
     wx = p.on_more.__func__.__globals__['wx']
     dialog, reader = Mock(), Mock()
-    for name, value in dict(Dialog=Mock(return_value=dialog), TextCtrl=Mock(return_value=reader),
+    created_widgets = []
+
+    def static_text(parent, *, label):
+        widget = Mock()
+        widget.GetLabel.return_value = label
+        created_widgets.append(widget)
+        return widget
+
+    def text_control(*args, **kwargs):
+        created_widgets.append(reader)
+        return reader
+
+    for name, value in dict(Dialog=Mock(return_value=dialog),
+                            StaticText=Mock(side_effect=static_text),
+                            TextCtrl=Mock(side_effect=text_control),
                             BoxSizer=Mock(), Button=Mock(), VERTICAL=1, TE_READONLY=2,
                             TE_MULTILINE=4, EXPAND=8, ALL=16, ID_CANCEL=32).items():
         monkeypatch.setattr(wx, name, value, raising=False)
@@ -247,7 +261,15 @@ def test_more_return_refreshes_details_without_selection_event(panel, monkeypatc
     p.more_service.assert_called_once_with(h.workspace, h.ref, h.revision)
     expected_title = 'Контекст оригінального джерела' if language == 'uk' else 'Original source context'
     assert wx.Dialog.call_args.kwargs['title'] == expected_title
+    wx.StaticText.assert_called_once_with(dialog, label=expected_title)
+    assert len(created_widgets) == 2 and created_widgets[1] is reader
+    assert created_widgets[0].GetLabel() == expected_title
+    assert wx.BoxSizer.return_value.Add.call_args_list[0].args == (
+        created_widgets[0], 0, wx.ALL, 8)
     reader.SetName.assert_called_once_with(expected_title)
+    reader.SetInsertionPoint.assert_called_once_with(0)
+    reader.SetFocus.assert_called_once_with()
+    assert wx.TextCtrl.call_args.kwargs['style'] == wx.TE_READONLY | wx.TE_MULTILINE
     assert wx.TextCtrl.call_args.kwargs['value'] == h.citation + '\n\n' + context
     assert wx.Button.call_args.args[1:] == (wx.ID_CANCEL, 'Назад (&B)' if language == 'uk' else '&Back')
     wx.Button.return_value.SetName.assert_called_once_with('Назад' if language == 'uk' else 'Back')
