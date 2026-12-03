@@ -213,7 +213,10 @@ def run(args):
     native.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
     native.PostMessageW.restype = wintypes.BOOL
     input_checks = []
-    old_locations = {key: os.environ.get(key) for key in ("APPDATA", "LOCALAPPDATA")}
+    # platformdirs 4.10 queries the native shell by default; its explicit
+    # overrides isolate product preferences as well as environment-based caches.
+    old_locations = {key: os.environ.get(key) for key in (
+        "APPDATA", "LOCALAPPDATA", "WIN_PD_OVERRIDE_APPDATA", "WIN_PD_OVERRIDE_LOCAL_APPDATA")}
     for key in old_locations:
         location = private / key.lower()
         location.mkdir()
@@ -294,10 +297,10 @@ def run(args):
             return reader_labels[value] if args.ui_language == "uk" else value
 
         query = frame.book.GetPage(0).query
-        query.SetFocus()  # One initial focus, before all subsequent native input.
-        # The startup check separately verifies the application's labelled edit.
-        yield wait("NVDA observes the initial search field", lambda: focus_name() == query.GetName(),
-                   (query.GetName(),))
+        # Capture the observation boundary before the single initial focus.
+        # A fast external NVDA process may handle SetFocus before it returns.
+        yield do("NVDA observes the initial search field", query.SetFocus,
+                 lambda: focus_name() == query.GetName(), (query.GetName(),))
         yield do("Tab reaches advanced-query button", lambda: keys("TAB"),
                  lambda: focus_name() == frame.book.GetPage(0).advanced_builder.GetName(),
                  (frame.book.GetPage(0).advanced_builder.GetName(), "button"))

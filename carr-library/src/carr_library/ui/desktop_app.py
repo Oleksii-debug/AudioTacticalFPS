@@ -1077,6 +1077,7 @@ class DesktopFrame(WorkspaceFrame):
             self.report('An operation is already running. Wait or choose Cancel current operation.')
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
+        from ..backup_files import optional_present
 
         path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
@@ -1085,6 +1086,8 @@ class DesktopFrame(WorkspaceFrame):
         def selected_identity():
             # Retain the selected objects through validation and the UI handoff.
             root = _private_root(path)
+            if optional_present(root / '.restore-incomplete'):
+                raise ValueError('This restore is incomplete. Restore again to a new directory.')
             catalog = root / 'library.sqlite'
             _regular_if_present(catalog)
             folder_info, catalog_info = root.lstat(), catalog.lstat()
@@ -1130,8 +1133,25 @@ class DesktopFrame(WorkspaceFrame):
                 self.report(cancelled_after_validation)
                 return
             require_selected()
+            preference_notice = ''
             if self.remember_data_dir is not None:
-                self.remember_data_dir(candidate.root)
+                try:
+                    self.remember_data_dir(candidate.root)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    # Remembering the next startup location is optional. Keep
+                    # invalid or busy settings intact and open this validated
+                    # library for the current session.
+                    preference_notice = (
+                        'Папку відкрито для цього сеансу, але зберегти її для наступних запусків не вдалося: '
+                        if getattr(self, 'ui_language', 'en') == 'uk' else
+                        'The folder opened for this session, but its location could not be saved for future launches: '
+                    ) + str(exc)
+            # Preference callbacks must not hide a changed source, an
+            # incomplete restore or a cancellation before the UI handoff.
+            if stopped():
+                self.report(cancelled_after_validation)
+                return
+            require_selected()
             self._drop()
             self.library = candidate
             progress = getattr(self, 'operation_progress', None)
@@ -1146,7 +1166,11 @@ class DesktopFrame(WorkspaceFrame):
             if self.scopes:
                 self.choice.SetSelection(0)
                 self.open_selected()
-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+            message = (f'Відкрито папку бібліотеки: {candidate.root}'
+                       if getattr(self, 'ui_language', 'en') == 'uk' else
+                       f'Opened library folder: {candidate.root}')
+            self.report('\n'.join(part for part in
+                                  (message, keyboard_notice, preference_notice) if part))
 
         return self.run_job('Checking library folder before opening', prepare, opened) is not None
 

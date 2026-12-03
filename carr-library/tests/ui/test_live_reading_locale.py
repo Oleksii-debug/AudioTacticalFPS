@@ -43,6 +43,8 @@ class Control:
 @pytest.fixture
 def form(monkeypatch, tmp_path):
     created, readers = [], []
+    from carr_library import preferences
+    monkeypatch.setattr(preferences, 'preference_file', lambda: tmp_path / 'desktop-settings.json')
     def factory(kind):
         def make(*args, **options):
             value = Control(*args, **options)
@@ -53,7 +55,7 @@ def form(monkeypatch, tmp_path):
     wx = NS(**{kind: factory(kind) for kind in ('Dialog', 'TextCtrl', 'StaticText', 'ScrolledWindow', 'Choice', 'Button')},
         **{key: 1 for key in ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
                             'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY', 'TAB_TRAVERSAL', 'VSCROLL')},
-        ID_CLOSE=9, ID_ANY=-1, NOT_FOUND=-1, EVT_BUTTON=1, EVT_CLOSE=2, EVT_CHOICE=3, EVT_TIMER=4,
+        ID_CLOSE=9, ID_ANY=-1, NOT_FOUND=-1, EVT_BUTTON=1, EVT_CLOSE=2, EVT_CHOICE=3, EVT_TIMER=4, EVT_TEXT=5,
         BoxSizer=lambda *a, **k: NS(Add=Mock()), WrapSizer=lambda *a, **k: NS(Add=Mock()),
         FlexGridSizer=lambda *a, **k: NS(Add=Mock(), AddGrowableCol=Mock()),
         Timer=lambda *a: NS(Start=Mock(), Stop=Mock()))

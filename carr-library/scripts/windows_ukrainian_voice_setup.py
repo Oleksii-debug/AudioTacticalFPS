@@ -10,9 +10,11 @@ import array
 import hashlib
 import importlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 import sys
 import time
 import wave
@@ -40,7 +42,60 @@ def pcm(path):
             'peak': peak, 'rms': rms, 'sha256': digest(path)}
 
 
-def run(source, private, evidence):
+def pe_imports(path):
+    """Read the actual x64 import tables; a runner's system DLLs cannot hide gaps."""
+    raw = path.read_bytes()
+    assert len(raw) >= 64 and raw[:2] == b'MZ'
+    pe = struct.unpack_from('<I', raw, 60)[0]
+    assert raw[pe:pe + 6] == b'PE\0\0\x64\x86'
+    count, optional_size = (struct.unpack_from('<H', raw, pe + offset)[0] for offset in (6, 20))
+    optional = pe + 24
+    assert struct.unpack_from('<H', raw, optional)[0] == 0x20B and count <= 128
+    directories = struct.unpack_from('<I', raw, optional + 108)[0]
+    sections = []
+    for index in range(count):
+        at = optional + optional_size + index * 40
+        virtual_size, address, size, offset = struct.unpack_from('<IIII', raw, at + 8)
+        sections.append((address, max(virtual_size, size), offset, size))
+
+    def position(rva, length=1):
+        for address, extent, offset, size in sections:
+            if address <= rva < address + extent:
+                assert rva - address + length <= size
+                value = offset + rva - address
+                assert value + length <= len(raw)
+                return value
+        raise AssertionError('PE import address is outside a file-backed section.')
+
+    def name(rva):
+        start = position(rva)
+        end = raw.find(b'\0', start, min(start + 261, len(raw)))
+        assert end > start
+        return raw[start:end].decode('ascii').casefold()
+
+    imported = set()
+    for number, stride, name_offset in ((1, 20, 12), (13, 32, 4)):
+        if directories <= number:
+            continue
+        rva, size = struct.unpack_from('<II', raw, optional + 112 + number * 8)
+        if not rva:
+            continue
+        assert stride <= size <= 1024 * 1024
+        for index in range(min(size // stride, 4096)):
+            at = position(rva + index * stride, stride)
+            values = struct.unpack_from('<' + 'I' * (stride // 4), raw, at)
+            if not any(values):
+                break
+            name_rva = struct.unpack_from('<I', raw, at + name_offset)[0]
+            if number == 13:
+                assert values[0] & 1, 'Expected RVA-based x64 delay imports.'
+            imported.add(name(name_rva))
+        else:
+            raise AssertionError('PE import descriptors are not terminated.')
+    return sorted(imported)
+
+
+def run(source, private, evidence, *, installed_program=None):
     assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
     assert sys.flags.isolated and sys.flags.dont_write_bytecode
     source = source.resolve(strict=True)
@@ -75,6 +130,8 @@ def run(source, private, evidence):
             save(receipt, summary)
             print(json.dumps(row, ensure_ascii=False), flush=True)
 
+    original_local_app_data = os.environ.get('WIN_PD_OVERRIDE_LOCAL_APPDATA')
+    os.environ['WIN_PD_OVERRIDE_LOCAL_APPDATA'] = str(private / 'user-profile')
     try:
         # An installed module must match this checkout, without importing it.
         for name in ('carr_library.audio.engines', 'carr_library.audio.model_manifest',
@@ -96,12 +153,20 @@ def run(source, private, evidence):
         other = LibraryApp(private / 'other-library').root
         remember_directory(other)
         before = set(configured_voice_registry(selected).engines)
-        program = private / 'program'
+        program = (installed_program.resolve(strict=True) if installed_program is not None
+                   else private / 'program')
         helper_root = program / 'tools' / 'ukrainian-voices'
-        helper_root.mkdir(parents=True)
         helper_names = ('setup_ukrainian_voices.py', 'prepare_piper_voice.py', 'piper-windows.lock.json')
-        for name in helper_names:
-            shutil.copyfile(source / 'packaging' / name, helper_root / name)
+        if installed_program is None:
+            helper_root.mkdir(parents=True)
+            for name in helper_names:
+                shutil.copyfile(source / 'packaging' / name, helper_root / name)
+            summary['helper_layout'] = 'copied-source-tools-with-installed-package'
+        else:
+            assert Path(sys.prefix).resolve() == (program / '.venv').resolve(strict=True)
+            for name in helper_names:
+                assert digest(helper_root / name) == digest(source / 'packaging' / name), name
+            summary['helper_layout'] = 'actual-prepared-installed-bundle'
         summary['helpers'] = {name: digest(helper_root / name) for name in helper_names}
         destination = private / 'voices'
         command = [sys.executable, '-I', '-B', '-X', 'utf8',
@@ -120,12 +185,33 @@ def run(source, private, evidence):
             assert reviewed.manifest.settings['cli'] == 'standalone'
             assert reviewed.manifest.settings['speaker_ids'] == [0, 1, 2]
             verified = reviewed.manifest.verify(require_complete=True, require_unlinked=True)
-            assert verified['files'] == 366
+            provenance = json.loads((destination / 'runtime/PROVENANCE.json').read_text(encoding='utf-8'))
+            native = provenance.get('native_dependencies')
+            if installed_program is not None:
+                assert native is not None, 'Installed setup must include the admitted private VC dependencies.'
+            assert verified['files'] == (378 if native is not None else 366)
+            if native is not None:
+                assert set(native['dlls']) == {'msvcp140.dll', 'msvcp140_1.dll',
+                                              'vcruntime140.dll', 'vcruntime140_1.dll'}
+                for name, expected in native['dlls'].items():
+                    assert digest(destination / 'runtime' / name) == expected
+                assert (destination / 'runtime/native-notices/PYTHON_LICENSE.txt').is_file()
+            imports = {path.name: pe_imports(path) for path in (destination / 'runtime').iterdir()
+                       if path.suffix.casefold() in ('.exe', '.dll')}
+            required = sorted({name for names in imports.values() for name in names
+                               if name.startswith(('msvcp', 'vcruntime', 'concrt', 'vcomp'))})
+            save(evidence / 'piper-native-imports.json', {
+                'imports': imports, 'required_vc_dlls': required,
+                'private_copies': sorted(native['dlls']) if native is not None else [],
+            })
+            if native is not None:
+                assert set(required).issubset(native['dlls']), ('Uncovered VC dependency', required)
             assert (destination / 'runtime/MODEL_CARD').is_file()
             assert (destination / 'runtime/PIPER_LICENSE').is_file()
             return {'manifest_sha256': reviewed.manifest.manifest_sha256,
                     'files': verified['files'], 'bytes': verified['bytes'],
-                    'explicit_library_registered': True, 'saved_other_library_unchanged': True}
+                    'explicit_library_registered': True, 'saved_other_library_unchanged': True,
+                    'private_native_dependencies': native is not None}
 
         record('installed-helper-download-prepare-register', setup)
         profile = EngineProfileStore(selected).snapshot().profiles[0]
@@ -230,6 +316,10 @@ def run(source, private, evidence):
         raise
     finally:
         save(receipt, summary)
+        if original_local_app_data is None:
+            os.environ.pop('WIN_PD_OVERRIDE_LOCAL_APPDATA', None)
+        else:
+            os.environ['WIN_PD_OVERRIDE_LOCAL_APPDATA'] = original_local_app_data
 
 
 def main():
@@ -237,8 +327,10 @@ def main():
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--private', type=Path, required=True)
     parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--installed-program', type=Path,
+                        help='Prepared bundle app with its actual .venv and tools; no helper copy.')
     args = parser.parse_args()
-    run(args.source, args.private, args.evidence)
+    run(args.source, args.private, args.evidence, installed_program=args.installed_program)
 
 
 if __name__ == '__main__':

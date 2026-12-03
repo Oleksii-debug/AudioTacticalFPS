@@ -80,11 +80,14 @@ def test_non_windows_discloses_both_sapi5_routes(system, monkeypatch):
 class Choice:
     def __init__(self):
         self.items = []
-        self.selection = None
+        self.selection = -1
     def SetItems(self, items):
         self.items = list(items)
     def SetSelection(self, selection):
         self.selection = selection
+
+    def GetSelection(self):
+        return self.selection
 
 
 def refresh(voices, notices, registered):
@@ -94,7 +97,8 @@ def refresh(voices, notices, registered):
     reader = SimpleNamespace(registry=registry, cancelled=Event(), guard=lambda: None,
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
         wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
-        cleanup_pending=False, future=None, session=None)
+        cleanup_pending=False, future=None, session=None, voice_rows=[])
+    reader._restore_choice = lambda previous: live_reading.LiveReadingDialog._restore_choice(reader, previous)
     reader._work = lambda action, done: done(action())
     live_reading.LiveReadingDialog.reload(reader)
     registry.voices.assert_called_once_with(refresh=True, cancelled=reader._stopped)

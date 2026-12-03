@@ -45,6 +45,7 @@ def reader():
     r.device_ids = [None]
     r.voice_rows = ['previous voices']
     r.voice = Mock()
+    r.voice.GetSelection.return_value = -1
     r.wx = SimpleNamespace(NOT_FOUND=-1)
     r.mode = Mock()
     r.modes = ['cursor']

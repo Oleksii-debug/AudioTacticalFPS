@@ -89,7 +89,7 @@ jobs:
 
       - name: Require complete local native setup and unchanged transfer boundaries
         run: |
-          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_ocr_language_detector_inventory.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/ui/test_managed_playback_queue.py tests/ui/test_local_component_setup.py tests/ui/test_desktop_handlers.py tests/packaging/test_local_audio_setup.py tests/packaging/test_setup_ukrainian_voices.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/e2e/test_desktop_preferences.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res03_stem_inventory.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -1038,6 +1038,10 @@ jobs:
           # Test dependencies are installed only after production installation passes.
           & $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The optional OCR detector is qualified in its actual FULL 55-pin profile.
+          # The transferable core deliberately retains its separate NumPy selection.
+          & $installedPython -I -B -X utf8 scripts/ci_check.py --installed tests/packaging/test_ocr_language_detector_inventory.py 2>&1 | Tee-Object 'ci-results/full-bundle-ocr-detector-inventory.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Run the five previously failing cases in this unmasked embedded interpreter.
           $checkEmbeddedFixtures = @'
           import importlib, json, locale, os, pathlib, sys
@@ -1953,6 +1957,17 @@ jobs:
               Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue
             }
           }
+      - name: Verify the shipped Ukrainian voice setup in the actual installed program
+        timeout-minutes: 24
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prepared = Join-Path $env:CARR_NATIVE_SETUP_WORK 'prepared'
+          $installed = Join-Path $prepared '.venv/Scripts/python.exe'
+          $private = Join-Path $env:RUNNER_TEMP 'res02-uk-installed-private'
+          $evidence = Join-Path (Get-Location).Path 'ci-results/ukrainian-voice-installed'
+          & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --private $private --evidence $evidence --installed-program $prepared 2>&1 | Tee-Object 'ci-results/ukrainian-voice-installed.log'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Create the verified transferable core and OCR delivery
         timeout-minutes: 15
         run: |
@@ -2005,6 +2020,11 @@ jobs:
           prepared_digest = hashlib.sha256(local_raw).hexdigest()
           qualification = json.loads((project / 'ci-results/native-preinstall-qualification.json').read_bytes())
           desktop = json.loads((project / 'ci-results/native-installed-desktop.json').read_bytes())
+          voices = json.loads((project / 'ci-results/ukrainian-voice-installed/installed-ukrainian-voices.json').read_bytes())
+          require(voices.get('status') == 'PASS' and voices.get('commit') == commit and
+                  voices.get('helper_layout') == 'actual-prepared-installed-bundle' and
+                  voices.get('results') and all(row.get('status') == 'PASS' for row in voices['results']),
+                  'The shipped Ukrainian setup must pass actual registration, three voices and reader cursor checks.')
           require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
                   all(qualification.get(name) == 'PASS' for name in
                       ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
@@ -2050,6 +2070,8 @@ jobs:
               native_dependencies='PASS', actual_ukrainian_desktop='PASS',
               actual_ukrainian_desktop_checks=len(desktop['checks']),
               launchers='PASS', archive_union_verification='PASS',
+              ukrainian_voice_setup='PASS', ukrainian_voices=3,
+              ukrainian_voice_physical_listening='NOT_RUN',
               nvda='NOT_RUN', signed_release='NOT_RUN',
               semantic_model='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
               supplemental_native_payload='NOT_INCLUDED',

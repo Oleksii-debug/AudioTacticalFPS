@@ -1,6 +1,6 @@
 """Native live reading using current voices, resource admission and WavePlayer."""
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 import threading
 
@@ -128,6 +128,7 @@ class LiveReadingDialog:
         self.source, self.location = text, location
         self.source_loader, self.ordinal, self.total = source_loader, ordinal, total
         self.registry, self.on_ready = registry, on_ready
+        self._configured_registry = registry is None
         self.appearance = None
         self.paced_view = None
         self.dialog = wx.Dialog(parent, title=reading_text(self, 'Read aloud — {title}', title=title),
@@ -142,6 +143,9 @@ class LiveReadingDialog:
         self.pause_requested = False
         self.cleanup_pending = False
         self.warning = ''
+        self._saved_choice = None
+        self._choice_dirty = False
+        self._choice_save_warning = ''
         self.voice_rows, self.device_ids = [], [None]
         self.language_voices = ()
         self.player = WavePlayer()
@@ -236,6 +240,10 @@ class LiveReadingDialog:
         self.dialog.SetEscapeId(wx.ID_CLOSE)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
         self.voice.Bind(wx.EVT_CHOICE, self._voice_controls)
+        for control in (self.language, self.rate, self.pitch, self.volume,
+                        self.playback_speed, self.playback_pitch,
+                        self.playback_volume, self.playback_pan):
+            control.Bind(wx.EVT_TEXT, self._choices_changed)
         self.timer = wx.Timer(self.dialog)
         self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
         self.timer.Start(100)
@@ -256,6 +264,15 @@ class LiveReadingDialog:
             self.dialog.Destroy()
             raise
         self._enable()
+        try:
+            from ..preferences import selected_live_reader
+            self._saved_choice = selected_live_reader()
+        except (OSError, ValueError, RuntimeError) as error:
+            self._choice_save_warning = reading_text(self,
+                'Saved reading choices could not be loaded: {error}', error=str(error))
+            self._say(self._choice_save_warning)
+        if self._saved_choice is not None:
+            self.reload()
 
     def show_pacing(self, event=None):
         if self.closed or self.close_pending:
@@ -304,7 +321,11 @@ class LiveReadingDialog:
 
     def _say(self, message):
         if not self.closed:
-            self.status.ChangeValue(reading_text(self, str(message)))
+            message = reading_text(self, str(message))
+            warning = getattr(self, '_choice_save_warning', '')
+            if warning and warning not in message:
+                message += '\n' + warning
+            self.status.ChangeValue(message)
 
     def _error(self, error):
         if self.session is None and self.future is None:
@@ -364,9 +385,11 @@ class LiveReadingDialog:
                 if not supported:
                     control.ChangeValue(default)
             # An explicit voice choice may supply its sole advertised language.
-            # Refresh and passive control updates never select a voice/language,
-            # and multilingual voices retain an explicit language decision.
-            if event is not None and self.session is None and self.future is None:
+            # Saved choices restore an exact prior language separately. Passive
+            # control updates never infer one for a multilingual voice.
+            if (event is not None and self.session is None and self.future is None
+                    and not getattr(self, 'closed', False) and not getattr(self, 'close_pending', False)):
+                self._choice_dirty = True
                 language = self.language.GetValue().strip()
                 if not any(language_base(language) == language_base(code) for code in voice.languages):
                     if len(voice.languages) == 1:
@@ -378,6 +401,65 @@ class LiveReadingDialog:
                         self._say(reading_text(self,
                             'Selected voice supports {languages}. Choose its reading language explicitly.',
                             languages=', '.join(voice.languages)))
+
+    def _choices_changed(self, event=None):
+        if not self.closed and not self.close_pending and self.session is None and self.future is None:
+            self._choice_dirty = True
+        if event is not None:
+            event.Skip()
+
+    def _remember_choices(self):
+        if not getattr(self, '_choice_dirty', False):
+            return True
+        try:
+            self.guard()
+            speech = self._settings()
+            playback, _ = self._playback_settings()
+            from ..preferences import remember_live_reader
+            remember_live_reader(speech, playback)
+        except (OSError, ValueError, RuntimeError) as error:
+            self._choice_save_warning = reading_text(self,
+                'Reading choices could not be saved: {error}', error=str(error))
+            self._say(self._choice_save_warning)
+            return False
+        self._saved_choice = {'speech': asdict(speech), 'playback': asdict(playback)}
+        self._choice_dirty = False
+        self._choice_save_warning = ''
+        return True
+
+    def _restore_choice(self, previous_voice=None):
+        """Apply only the exact prior choice admitted by this fresh catalogue."""
+        saved = getattr(self, '_saved_choice', None)
+        identity = previous_voice or (saved['speech']['voice'] if saved is not None else None)
+        if identity is None or previous_voice is None and getattr(self, '_choice_dirty', False):
+            return ''
+        index = next((index for index, voice in enumerate(self.voice_rows)
+                      if voice.id == identity and voice.available), None)
+        if index is None:
+            return reading_text(self,
+                'The previously selected voice is unavailable in this library. Choose an available voice; no substitute was selected.')
+        if previous_voice is not None:
+            self.voice.SetSelection(index)
+            return reading_text(self, 'The current explicit voice choice was retained.')
+        try:
+            speech = SpeechSettings(**saved['speech'])
+            speech.check_voice(self.voice_rows[index])
+            playback = PlaybackControls(**saved['playback'])
+        except (TypeError, ValueError) as error:
+            return reading_text(self,
+                'The saved voice settings are no longer supported: {error}. Choose the voice settings again.',
+                error=str(error))
+        self.language.ChangeValue(speech.language)
+        for control, value in ((self.rate, speech.rate), (self.pitch, speech.pitch),
+                               (self.volume, speech.volume),
+                               (self.playback_speed, playback.speed),
+                               (self.playback_pitch, playback.pitch_semitones),
+                               (self.playback_volume, playback.volume),
+                               (self.playback_pan, playback.pan)):
+            control.ChangeValue(format(value, 'g'))
+        self.voice.SetSelection(index)
+        return reading_text(self,
+            'Your explicit voice, language and speed choices were restored. Speech has not started.')
 
     def _work(self, action, done):
         if self.future is not None or self.closed:
@@ -406,11 +488,13 @@ class LiveReadingDialog:
         if (self.closed or self.close_pending or self.cleanup_pending
                 or self.future is not None or self.session is not None):
             return
+        index = self.voice.GetSelection()
+        previous_voice = self.voice_rows[index].id if 0 <= index < len(self.voice_rows) else None
         self.cancelled.clear()
         self._say('Discovering explicitly configured local voices and output devices…')
         def discover():
             self.guard()
-            if self.registry is None:
+            if self.registry is None or getattr(self, '_configured_registry', False):
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
@@ -437,6 +521,7 @@ class LiveReadingDialog:
             self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
                                 for voice in self.voice_rows])
             self.voice.SetSelection(self.wx.NOT_FOUND)
+            choice_notice = self._restore_choice(previous_voice)
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems([reading_text(self, 'System default output')] + [device.name for device in result[1]])
             self.device.SetSelection(0)
@@ -446,6 +531,12 @@ class LiveReadingDialog:
             else:
                 message = reading_text(self, 'No usable local voices found. Install or configure a local voice, then refresh. '
                            'No substitute was used.')
+            if choice_notice:
+                if 0 <= self.voice.GetSelection() < len(self.voice_rows):
+                    message = reading_text(self,
+                        '{count} usable local voices found. Voice controls are independent of playback speed and pitch.',
+                        count=len(self.voice_rows))
+                message = choice_notice + '\n' + message
             if result[2]:
                 message += reading_text(self, '\nUnavailable local routes:\n') + '\n'.join(
                     f'{identity}: {reading_text(self, reason)}' for identity, reason in result[2])
@@ -531,9 +622,11 @@ class LiveReadingDialog:
             self.pause_requested = False
             self.through_book = mode == 'book' and play
             if mode == 'book':
+                self._remember_choices()
                 self._load_page(1, settings, play)
             else:
                 selected = select_range(self.source, mode, cursor=cursor, selection=(first, last))
+                self._remember_choices()
                 self._new_session(settings, selected, play)
         except Exception as exc:
             self._error(exc)
@@ -838,8 +931,8 @@ class LiveReadingDialog:
             return warning
         def released(warning):
             self.session = None
-            self.warning = warning
-            self._say(warning or 'Reading stopped; the current source text is unchanged.')
+            self.warning = '\n'.join(part for part in (warning, getattr(self, '_choice_save_warning', '')) if part)
+            self._say(self.warning or 'Reading stopped; the current source text is unchanged.')
             if self.close_pending:
                 self._close_now()
         self._work(release, released)
@@ -847,6 +940,8 @@ class LiveReadingDialog:
     def close(self, event=None):
         if self.closed:
             return
+        if not self.close_pending and not self._remember_choices():
+            self.warning = self._choice_save_warning
         self.close_pending = True
         self.stop()
 

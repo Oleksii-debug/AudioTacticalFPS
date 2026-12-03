@@ -71,7 +71,7 @@ jobs:
 
       - name: Verify setup consent, input identity, destination and selected library
         run: |
-          & $env:RES02_UK_PYTHON -B -m pytest -q tests/packaging/test_setup_ukrainian_voices.py --junitxml="$env:RES02_UK_EVIDENCE/setup-tests.xml"
+          & $env:RES02_UK_PYTHON -B -m pytest -q tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/e2e/test_desktop_preferences.py --junitxml="$env:RES02_UK_EVIDENCE/setup-tests.xml"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run installed isolated setup and actual standalone Ukrainian Piper reader
