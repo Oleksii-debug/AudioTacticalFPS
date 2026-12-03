@@ -108,6 +108,11 @@ jobs:
               "carr-library/packaging/qwen-retained-support/audio/jobs.py",
               "carr-library/packaging/qwen-retained-support/audio/model_manifest.py",
               "carr-library/packaging/res10_core_delivery.py",
+              "carr-library/packaging/windows_installer/build_setup.py",
+              "carr-library/packaging/windows_installer/local_native.iss.in",
+              "carr-library/packaging/windows_installer/local_native_bootstrap.py",
+              "carr-library/packaging/windows_installer/setup.iss.in",
+              "carr-library/tests/packaging/test_local_native_installer.py",
               "carr-library/packaging/audit_wheel_license_evidence.py",
               "carr-library/packaging/windows-acestep-cpu-cp311.lock",
               "carr-library/packaging/windows-madlad-cp311.lock",
@@ -335,6 +340,8 @@ jobs:
             tests/packaging/test_qwen_companion.py \
             tests/packaging/test_windows_bundle.py \
             tests/packaging/test_res10_core_delivery.py \
+            tests/packaging/test_local_native_installer.py \
+            tests/packaging/test_standard_installer.py \
             tests/packaging/test_res14_wheel_license_evidence.py \
             tests/packaging/test_res14_staged_wheel_runtime.py \
             tests/packaging/test_source_wheel.py \

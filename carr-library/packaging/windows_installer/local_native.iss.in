@@ -1,0 +1,223 @@
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+
+[CustomMessages]
+en.LocalNativeTitle=Windows components
+en.LocalNativeDescription=Prepare the verified Windows components on this computer.
+en.LocalNativeConsent=Download the two Windows setup files (about 1.3 MB)
+en.LocalNativeDetail=The application core is already included. With your approval, setup downloads two fixed files from their original publishers to prepare the required Windows libraries on this computer. Repair reuses the exact existing libraries when available.
+en.LocalNativePreparing=Preparing verified Windows components
+en.LocalNativeWaiting=Please wait. The existing application and your libraries are preserved.
+en.LocalNativeStop=Stop preparation
+en.LocalNativeStopping=Stopping the owned setup processes. Please wait before closing setup.
+en.LocalNativeFailed=Local preparation did not complete. The existing application and your libraries were retained. Review the setup log.
+en.LocalNativeApproval=Select the download checkbox to continue, or cancel setup. A silent first install requires /CARRLOCALNATIVE=YES.
+uk.LocalNativeTitle=Компоненти Windows
+uk.LocalNativeDescription=Підготуйте перевірені компоненти Windows на цьому комп'ютері.
+uk.LocalNativeConsent=Завантажити два файли для Windows (близько 1,3 МБ)
+uk.LocalNativeDetail=Основні файли програми вже включено. За вашою згодою інсталятор завантажить два визначені файли з першоджерел і підготує потрібні бібліотеки Windows на цьому комп'ютері. Відновлення повторно використовує наявні бібліотеки, якщо вони точно відповідають перевіреним.
+uk.LocalNativePreparing=Підготовка перевірених компонентів Windows
+uk.LocalNativeWaiting=Зачекайте. Наявна програма та ваші бібліотеки залишаються збереженими.
+uk.LocalNativeStop=Зупинити підготовку
+uk.LocalNativeStopping=Зупиняємо власні процеси підготовки. Зачекайте перед закриттям інсталятора.
+uk.LocalNativeFailed=Локальну підготовку не завершено. Наявну програму та ваші бібліотеки збережено. Перегляньте журнал встановлення.
+uk.LocalNativeApproval=Позначте згоду на завантаження, щоб продовжити, або скасуйте встановлення. Перше тихе встановлення потребує /CARRLOCALNATIVE=YES.
+
+[Code]
+type
+  TNativeStartupInfo = record
+    cb, Reserved, Desktop, Title: LongWord;
+    X, Y, XSize, YSize, XCountChars, YCountChars, FillAttribute, Flags: LongWord;
+    ShowWindow, ReservedBytes: Word;
+    ReservedData, StdInput, StdOutput, StdError: LongWord;
+  end;
+  TNativeProcessInfo = record
+    ProcessHandle, ThreadHandle: TResonanceHandle;
+    ProcessId, ThreadId: LongWord;
+  end;
+const
+  CoreBundleHash = '@@CORE_BUNDLE_HASH@@';
+  NativeManifestHash = '@@NATIVE_MANIFEST_HASH@@';
+  NativeBootstrapHash = '@@NATIVE_BOOTSTRAP_HASH@@';
+var
+  NativeConsentPage: TInputOptionWizardPage;
+  NativeProgress: TOutputMarqueeProgressWizardPage;
+  NativeStopButton: TNewButton;
+  NativeActive, NativeCancelled: Boolean;
+  NativeCancelPath: String;
+  NativeAttempt: Integer;
+
+function StartNativePreparationW(ApplicationName, CommandLine: String;
+  ProcessSecurity, ThreadSecurity: Integer; InheritHandles: Boolean; CreationFlags: LongWord;
+  Environment: Integer; CurrentDirectory: String; var Startup: TNativeStartupInfo;
+  var ProcessInfo: TNativeProcessInfo): Boolean;
+  external 'CreateProcessW@kernel32.dll stdcall';
+function WaitForNativePreparation(Handle: TResonanceHandle; Milliseconds: LongWord): LongWord;
+  external 'WaitForSingleObject@kernel32.dll stdcall';
+function NativePreparationExitCode(Handle: TResonanceHandle; var Code: LongWord): Boolean;
+  external 'GetExitCodeProcess@kernel32.dll stdcall';
+
+procedure RequestNativeStop;
+begin
+  if NativeActive and not NativeCancelled then begin
+    if not SaveStringToFile(NativeCancelPath, 'cancel' + #10, False) then
+      RaiseException('Cannot write the owned preparation cancellation request.');
+    NativeCancelled := True;
+    NativeStopButton.Enabled := False;
+    NativeProgress.SetText(CustomMessage('LocalNativeStopping'), '');
+  end;
+end;
+
+procedure NativeStopClick(Sender: TObject);
+begin
+  RequestNativeStop;
+end;
+
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if NativeActive then begin
+    Cancel := False;
+    Confirm := False;
+    RequestNativeStop;
+  end;
+end;
+
+procedure InitializeWizard;
+begin
+  NativeConsentPage := CreateInputOptionPage(wpSelectDir, CustomMessage('LocalNativeTitle'),
+    CustomMessage('LocalNativeDescription'), CustomMessage('LocalNativeDetail'), False, False);
+  NativeConsentPage.Add(CustomMessage('LocalNativeConsent'));
+  NativeConsentPage.Values[0] := False;
+  NativeProgress := CreateOutputMarqueeProgressPage(CustomMessage('LocalNativePreparing'),
+    CustomMessage('LocalNativeWaiting'));
+  NativeStopButton := TNewButton.Create(WizardForm);
+  NativeStopButton.Parent := NativeProgress.Surface;
+  NativeStopButton.Caption := CustomMessage('LocalNativeStop');
+  NativeStopButton.SetBounds(ScaleX(0), ScaleY(100), ScaleX(220), ScaleY(30));
+  NativeStopButton.OnClick := @NativeStopClick;
+  NativeStopButton.Cancel := True;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = NativeConsentPage.ID) and not NativeConsentPage.Values[0] and
+      not FileExists(ExpandConstant('{app}\app\native-runtime\native-manifest.json')) then begin
+    MsgBox(CustomMessage('LocalNativeApproval'), mbInformation, MB_OK);
+    Result := False;
+  end;
+end;
+
+function LocalNativeFailureText: String;
+begin
+  Result := CustomMessage('LocalNativeFailed');
+end;
+
+function PrepareLocalNativePayload: Boolean;
+var
+  ControlRoot, Helper, Arguments, ResultPath: String;
+  ResultText: AnsiString;
+  ResultSize: Integer;
+  Startup: TNativeStartupInfo;
+  ProcessInfo: TNativeProcessInfo;
+  ExitCode, WaitResult: LongWord;
+  Started, Finished, ShowProgress: Boolean;
+begin
+  Result := False;
+  NativeActive := False;
+  NativeCancelled := False;
+  Started := False;
+  Finished := False;
+  ExitCode := $FFFFFFFF;
+  if (Lowercase(GetSHA256OfFile(Bootstrap + '\helpers\local_native_bootstrap.py')) <> NativeBootstrapHash) or
+      (Lowercase(GetSHA256OfFile(Bootstrap + '\helpers\local-native-target.json')) <> BundleHash) or
+      (Lowercase(GetSHA256OfFile(Bootstrap + '\helpers\local-native-runtime.json')) <> NativeManifestHash) then
+    RaiseException('The predetermined local preparation source or manifests changed.');
+  repeat
+    NativeAttempt := NativeAttempt + 1;
+    if NativeAttempt > 100 then RaiseException('Too many retained preparation attempts.');
+    ControlRoot := Bootstrap + '\local-native-' + IntToStr(NativeAttempt);
+  until not FileOrDirExists(ControlRoot);
+  if not CreateDir(ControlRoot) then RaiseException('Cannot create a fresh preparation control folder.');
+  NativeCancelPath := ControlRoot + '\cancel.txt';
+  ResultPath := ControlRoot + '\result.json';
+  Helper := Bootstrap + '\helpers\local_native_bootstrap.py';
+  Arguments := Quote(Bootstrap + '\payload\runtime\python.exe') + ' -I -B -X utf8 ' + Quote(Helper) +
+    ' prepare --core ' + Quote(Bootstrap + '\payload') + ' --core-sha256 ' + CoreBundleHash +
+    ' --target-manifest ' + Quote(Bootstrap + '\helpers\local-native-target.json') +
+    ' --target-sha256 ' + BundleHash +
+    ' --native-manifest ' + Quote(Bootstrap + '\helpers\local-native-runtime.json') +
+    ' --native-sha256 ' + NativeManifestHash +
+    ' --output ' + Quote(ControlRoot + '\prepared') + ' --root ' + Quote(ExpandConstant('{app}')) +
+    ' --setup-sha256 ' + SetupHash + ' --lease-owner ' + IntToStr(GetCurrentProcessId) +
+    ' ' + IntToStr(LeaseHandle) + ' --cancel-file ' + Quote(NativeCancelPath) + ' --result ' + Quote(ResultPath);
+  if (WizardSilent and (CompareText(ExpandConstant('{param:CARRLOCALNATIVE|}'), 'YES') = 0)) or
+      (not WizardSilent and NativeConsentPage.Values[0]) then
+    Arguments := Arguments + ' --approve-download';
+  Startup.cb := 68;
+  Startup.Reserved := 0;
+  Startup.Desktop := 0;
+  Startup.Title := 0;
+  Startup.X := 0;
+  Startup.Y := 0;
+  Startup.XSize := 0;
+  Startup.YSize := 0;
+  Startup.XCountChars := 0;
+  Startup.YCountChars := 0;
+  Startup.FillAttribute := 0;
+  Startup.ReservedBytes := 0;
+  Startup.ReservedData := 0;
+  Startup.StdInput := 0;
+  Startup.StdOutput := 0;
+  Startup.StdError := 0;
+  ProcessInfo.ProcessHandle := 0;
+  ProcessInfo.ThreadHandle := 0;
+  ProcessInfo.ProcessId := 0;
+  ProcessInfo.ThreadId := 0;
+  Startup.Flags := 1;
+  Startup.ShowWindow := SW_HIDE;
+  ShowProgress := not WizardSilent;
+  NativeStopButton.Enabled := True;
+  NativeProgress.SetText(CustomMessage('LocalNativeWaiting'), '');
+  if ShowProgress then NativeProgress.Show;
+  try
+    if not StartNativePreparationW(Bootstrap + '\payload\runtime\python.exe', Arguments,
+        0, 0, False, $08000000, 0, Bootstrap, Startup, ProcessInfo) then
+      RaiseException('The owned preparation bootstrap could not start.');
+    Started := True;
+    NativeActive := True;
+    CloseHandle(ProcessInfo.ThreadHandle);
+    ProcessInfo.ThreadHandle := 0;
+    while not Finished do begin
+      if ShowProgress then NativeProgress.Animate;
+      WaitResult := WaitForNativePreparation(ProcessInfo.ProcessHandle, 100);
+      if WaitResult = 0 then Finished := True
+      else if WaitResult <> $102 then RaiseException('Cannot observe the owned preparation handle.');
+    end;
+    if not NativePreparationExitCode(ProcessInfo.ProcessHandle, ExitCode) then
+      RaiseException('Cannot read the actual preparation outcome.');
+    if FileExists(ResultPath) then begin
+      if not FileSize(ResultPath, ResultSize) or (ResultSize > 65536) then
+        RaiseException('Preparation result exceeds its text bound.');
+      if LoadStringFromFile(ResultPath, ResultText) then Log(ResultText);
+    end;
+    if (ExitCode = 0) and not NativeCancelled and FileExists(ResultPath) and
+        (Lowercase(GetSHA256OfFile(ControlRoot + '\prepared\bundle-manifest.json')) = BundleHash) then begin
+      PayloadRoot := ControlRoot + '\prepared';
+      Result := True;
+    end;
+  finally
+    if Started and not Finished then begin
+      RequestNativeStop;
+      repeat
+        if ShowProgress then NativeProgress.Animate;
+        WaitResult := WaitForNativePreparation(ProcessInfo.ProcessHandle, 100);
+        if WaitResult = 0 then Finished := True;
+      until Finished;
+    end;
+    NativeActive := False;
+    if Started then CloseHandle(ProcessInfo.ProcessHandle);
+    if ShowProgress then NativeProgress.Hide;
+  end;
+end;

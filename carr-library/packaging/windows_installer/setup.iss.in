@@ -29,6 +29,7 @@ UninstallFilesDir={app}
 UninstallLogMode=append
 DisableDirPage=no
 
+@@LOCAL_NATIVE_MESSAGES@@
 [Dirs]
 ; The verified maintenance helper creates this fixed directory before [Files].
 ; Inno may remove it only when empty; retained or foreign contents stay intact.
@@ -57,6 +58,7 @@ var
   LeaseHandle: TResonanceHandle;
   SetupHash: String;
   Bootstrap: String;
+  PayloadRoot: String;
   Prepared: Boolean;
   UpgradeProof: String;
   UpgradeProofHash: String;
@@ -123,7 +125,7 @@ begin
   Arguments := '-I -B -X utf8 ' + Quote(Bootstrap + '\helpers\maintenance.py') +
     ' ' + Operation + ' --root ' + Quote(ExpandConstant('{app}')) +
     ' --bundle-sha256 ' + BundleHash + ' --setup-sha256 ' + SetupHash;
-  if (Operation = 'install') or (Operation = 'upgrade') or (Operation = 'upgrade-check') then Arguments := Arguments + ' --payload ' + Quote(Bootstrap + '\payload') +
+  if (Operation = 'install') or (Operation = 'upgrade') or (Operation = 'upgrade-check') then Arguments := Arguments + ' --payload ' + Quote(PayloadRoot) +
     ' --setup-source ' + Quote(ExpandConstant('{srcexe}'));
   if UpgradeProof <> '' then Arguments := Arguments + ' --upgrade-proof ' + Quote(UpgradeProof) +
     ' --upgrade-proof-sha256 ' + Quote(UpgradeProofHash);
@@ -153,6 +155,8 @@ begin
     Result := 'The Resonance Start-menu folder already exists without this installation registration. Keep or rename those existing shortcuts before installing; none were replaced.';
 end;
 
+@@LOCAL_NATIVE_CODE@@
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
@@ -160,6 +164,7 @@ begin
   Result := CheckUserWrapperTargets;
   if Result <> '' then Exit;
   Bootstrap := ExpandConstant('{tmp}');
+  PayloadRoot := Bootstrap + '\payload';
   ExtractTemporaryFiles('{tmp}\payload\*');
   ExtractTemporaryFiles('{tmp}\helpers\*');
   SetupHash := Lowercase(GetSHA256OfFile(ExpandConstant('{srcexe}')));
@@ -170,6 +175,11 @@ begin
   if UpgradeProof <> '' then begin
     if (Length(UpgradeProofHash) <> 64) or not AcquireLease then begin
       Result := 'The reviewed update owner no longer holds this installation. No running application was closed.';
+      Exit;
+    end;
+    if not PrepareLocalNativePayload then begin
+      Result := LocalNativeFailureText;
+      ReleaseLease;
       Exit;
     end;
     if not RunHelper('upgrade-check', True) then begin
@@ -196,6 +206,11 @@ begin
   end;
   if not RunHelper('check', True) then begin
     Result := 'The installation identity or maintenance files changed. Existing files were retained; use the original verified setup in a new folder.';
+    ReleaseLease;
+    Exit;
+  end;
+  if not PrepareLocalNativePayload then begin
+    Result := LocalNativeFailureText;
     ReleaseLease;
     Exit;
   end;
@@ -233,6 +248,7 @@ end;
 procedure PrepareUninstallBootstrap;
 begin
   Bootstrap := ExpandConstant('{tmp}') + '\resonance-maintenance';
+  PayloadRoot := Bootstrap + '\payload';
 @@UNINSTALL_BOOTSTRAP@@
 end;
 
