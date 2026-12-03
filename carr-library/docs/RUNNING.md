@@ -7,19 +7,30 @@ reference. Unknown printed page numbers remain explicitly unknown.
 
 This is a development build. Windows and NVDA acceptance are recorded separately
 from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+The complete Windows package includes its dependency notices and corresponding
+OCR sources. Additional Microsoft prerequisites are prepared on your computer
+through the official setup described below.
 
-## Windows offline package
+## Windows package
 
-The Windows x64 package targets CPython 3.11. The complete package includes its
-own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+The Windows x64 package includes CPython 3.11 and its application dependencies.
+Extract the complete package into a new folder, then open **Setup.cmd**.
+If the Microsoft Visual C++ prerequisite is missing, Setup asks you to enter
+**YES** before downloading the fixed official installer. The ordinary Microsoft
+window lets you review its license and respond to Windows' administrator
+permission prompt. If it asks for a restart, restart Windows and open Setup.cmd
+again. Setup does not restart the computer automatically.
+
+After the prerequisite check, Setup runs the included offline installer.
+The application environment is created inside the extracted program folder
+using only the included, hash-checked wheels. This application installation
+does not contact a package index or need administrator access. Later use is
+offline. See **LOCAL_NATIVE_SETUP.txt** for the setup steps in Ukrainian and
+English; `Setup.cmd --language en` selects English setup prompts.
+
+The smaller developer wheel-only variant requires CPython 3.11 through the
+Windows `py` launcher and uses Install.cmd directly. Its manifest identifies
+whether Python is included.
 
 After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
@@ -30,7 +41,7 @@ These checks do not change your research data.
 
 The launchers require the installation-complete marker created after all install
 checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
+a fresh program folder and run `Setup.cmd` there. Keep research data in its
 existing separate location; the installer does not overwrite an environment.
 
 A private complete package may include the verified Microsoft C++ runtime
