@@ -101,6 +101,11 @@ An archive URL, archive hash or inferred toolchain build is not invented in plac
 of the missing source. A newly rebuilt DLL would be a separate runtime admission
 change and is outside this receiver.
 
+A separate public-source CPU runtime is feasible for independent qualification;
+its [read-only build and identity assessment](RES02_OMNIVOICE_PUBLIC_RUNTIME_DESIGN.md)
+describes the exact source closure, missing build proof and separate profile
+boundary. It does not change the existing-toolkit receiver or its runtime pins.
+
 ## Reader behavior covered
 
 The fixed two-sentence Ukrainian book includes explicit stress marks and CRLF.
