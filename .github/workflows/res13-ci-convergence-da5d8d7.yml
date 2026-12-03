@@ -1,4 +1,4 @@
-name: RES-13 converged source qualification 607569a
+name: RES-13 converged source qualification 98a6435
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: 607569a40221a82d743e71442a768e076792be7f
+      TESTED_SHA: 98a64355682b59c59c185d2c674df5c66d9e6ee7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 607569a40221a82d743e71442a768e076792be7f
+          ref: 98a64355682b59c59c185d2c674df5c66d9e6ee7
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -93,6 +93,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-convergence-607569a
+          name: res13-convergence-98a6435
           path: carr-library/res13-convergence-results/
           if-no-files-found: warn
