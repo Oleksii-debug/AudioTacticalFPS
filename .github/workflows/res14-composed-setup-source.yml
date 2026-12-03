@@ -107,7 +107,6 @@ jobs:
             tests/e2e/test_desktop_preferences.py \
             tests/e2e/test_import_worker_publication.py \
             tests/packaging/test_res15_local_ocr_reconstruction.py \
-            tests/packaging/test_ci_check.py \
             tests/packaging/test_model_bundle.py \
             tests/packaging/test_res14_model_seal.py \
             tests/search/test_semantic_bundle_integrity.py \
@@ -145,6 +144,14 @@ jobs:
             tests/audio/test_legacy_playlist.py \
             tests/audio/test_res03_receipt_provenance.py \
             2>&1 | tee composed-source-results/offline-contracts.txt
+      - name: Require complete CI runner control contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 \
+            tests/packaging/test_ci_check.py \
+            2>&1 | tee composed-source-results/runner-contracts.txt
+
       - name: Require both real loopback adapters and owned setup boundaries
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
