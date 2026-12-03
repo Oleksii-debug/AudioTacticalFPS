@@ -1,0 +1,128 @@
+{
+  "actual_owned_start_health_inference_stop_restart": "PASS",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "application_origin": "source-checkout",
+  "artifact": {
+    "all_crc": "PASS",
+    "bytes": 289665,
+    "download_byte_verified": true,
+    "id": 15708300001,
+    "sha256": "787df1200cfc0f2dba6b9cc264f29da4f425aee22a63b9944d1b2a9c6f377066",
+    "zip_members": 42
+  },
+  "distribution": "NOT_CLEARED",
+  "firewall": {
+    "cleanup": "PASS",
+    "denied_set": "All IPv4 except 127/8 and all IPv6",
+    "negative_control": "1.1.1.1:443 REFUSED PermissionError",
+    "observed_ipv4_spelling": "dotted contiguous netmask",
+    "programs": 4,
+    "readbacks": 8,
+    "status": "PASS"
+  },
+  "full_fixture_posts": {
+    "en-uk": 40,
+    "uk-en": 40
+  },
+  "human_review": "NOT_RUN",
+  "in_flight_model_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+  "job_id": 144108196674,
+  "known_professional_quality": "FAIL",
+  "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+  "manifest_observation_documents_byte_identical": true,
+  "manifest_observation_note": "The before/after JSON reports are serialized observations, not copies of the original canonical runtime manifest; their raw SHA is recorded separately. Setup/admission/runtime receipt pins agree.",
+  "native_dll_origin": "PASS",
+  "nvda": "NOT_RUN",
+  "primary_log_blob": "e8c7a01d9aa4fb021ec611fb0fd0e5067c40947f",
+  "reports": [
+    {
+      "bytes": 817,
+      "path": "windows-qualification.json",
+      "sha256": "b67a1e12ec64c1d7cd327823eece0cf1711a0cedd4ee056817ae5475801df2b1"
+    },
+    {
+      "bytes": 5558,
+      "path": "managed-setup.json",
+      "sha256": "232f224022a13dc2aa05772a20a32eb4481d938de41799d6a6588e90916aa28f"
+    },
+    {
+      "bytes": 4567,
+      "path": "managed-runtime.json",
+      "sha256": "48da4bd50f0596d5405b6ca99cee837ee7419d67205166e2003a76e5da479004"
+    },
+    {
+      "bytes": 9617,
+      "path": "managed-restart-job.json",
+      "sha256": "7fe5b400e6f22837fcc4f3e484bf8816121d897020f1ccef3db7e56da6025a6e"
+    },
+    {
+      "bytes": 1164,
+      "path": "firewall-before.json",
+      "sha256": "64e68cfcdb66bc9921337c1e5f567f100c705df3c7cb9b76f19c2f4ace95a011"
+    },
+    {
+      "bytes": 1164,
+      "path": "firewall-after.json",
+      "sha256": "1aa89dbccf22d7f3f44cbbcfc081e44f18943821fc4ba56d2aeecdc5c14b21e2"
+    },
+    {
+      "bytes": 323,
+      "path": "firewall-cleanup.json",
+      "sha256": "108248343c16d5f47386194b2aa33b15d57ad98c740eda7860476fb873c9084c"
+    },
+    {
+      "bytes": 82,
+      "path": "outbound-negative-control.json",
+      "sha256": "7916a85c4ef215e68dae88972ca0d74dc94a42e5d54ce1095ab430e301654e49"
+    },
+    {
+      "bytes": 11023,
+      "path": "probe/runtime-evidence.json",
+      "sha256": "f33c71c4cca5360f8b8c3d704cf9ca6010aad415fe0c82d41362fe263ca3d09d"
+    },
+    {
+      "bytes": 1463,
+      "path": "interpreter-fixture.json",
+      "sha256": "ccf31a770a581f158534700e5ce0584619db19d16fcec5f4fb53f05a63343fda"
+    },
+    {
+      "bytes": 1743,
+      "path": "interpreter-fixture-manifest.json",
+      "sha256": "dccbded574529ea776074f42abbbdbbfd93571a6b7f8e6c4056434ad56a8b6b5"
+    },
+    {
+      "bytes": 135993,
+      "path": "runtime-manifest-before.json",
+      "sha256": "f79353c7d7f006a71675c3f7da5380aba1cdabccd31aac9cf42ced4cdd2caf69"
+    },
+    {
+      "bytes": 135993,
+      "path": "runtime-manifest-after.json",
+      "sha256": "f79353c7d7f006a71675c3f7da5380aba1cdabccd31aac9cf42ced4cdd2caf69"
+    },
+    {
+      "bytes": 42,
+      "path": "source-commit.txt",
+      "sha256": "b3489f3f0b2bf22fb947e2c7f2dba04eb968082bf347582db34a87058552ca33"
+    },
+    {
+      "bytes": 42,
+      "path": "source-tree.txt",
+      "sha256": "f4ed19b95d6b4df03ce9bd7416542807d1bdeb0e71952806305d5d0eda12f5a8"
+    }
+  ],
+  "run_id": 47064584328,
+  "runtime_manifest_sha256": "1feb7929b054c90de17a01ceeababbb16b67dd20623e15da2d8e8e03212e0a8d",
+  "runtime_seconds": 883.516,
+  "schema": "res09-managed-windows-primary-result/1",
+  "separate_restart_job_posts": 2,
+  "setup_seconds": 52.578,
+  "source_carr_library_tree": "0b43ccfb037d0e4b7b3ae2834fc98c5d51ffb564",
+  "source_commit": "2198b1514901967de222b8a0cc5cb1bcdabcb09a",
+  "source_root_tree": "b6ad8829bf96647d7e71ab0b490aec54cf124408",
+  "source_scope_note": "Exact 2198 setup/runtime code; final public translation_setup adds separately tested raw-ZIP-name guard. No automatic transfer of this exact native receipt to final installed package.",
+  "source_unittest_cases": 18,
+  "source_unittest_status": "PASS",
+  "status": "DONE_SCOPED_PASS"
+}

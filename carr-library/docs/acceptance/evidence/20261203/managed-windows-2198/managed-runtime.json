@@ -1,0 +1,83 @@
+{
+  "schema": "res09-managed-runtime/1",
+  "status": "MANAGED_RUNTIME_PASS",
+  "source_commit": "2198b1514901967de222b8a0cc5cb1bcdabcb09a",
+  "module_sha256": {
+    "carr_library.assistant.translation_setup": "f62f2965b1f028b090a3bc63c7b13027e6878b2b82d1f2d66f67bcec4b93ad00",
+    "carr_library.assistant.translation_runtime": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3",
+    "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+    "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+    "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+    "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+    "carr_library.runtime_settings": "68878553174159e851929aa2dcc4615ade47c7c2d0707d35e90c8379120604b0",
+    "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+    "res09_managed_runtime_probe": "ee8c955e8b51ce5321e47756c61114465075740097bd053863923b276f00e160"
+  },
+  "runtime_manifest_sha256": "1feb7929b054c90de17a01ceeababbb16b67dd20623e15da2d8e8e03212e0a8d",
+  "profile_id": "38fedaadb90e4ebbb1a7eeec909ae521",
+  "first_start": {
+    "phase": "full-fixture",
+    "pid": 6456,
+    "health": {
+      "status": "running",
+      "endpoint": "http://127.0.0.1:5091",
+      "profile_id": "38fedaadb90e4ebbb1a7eeec909ae521",
+      "manifest_sha256": "1feb7929b054c90de17a01ceeababbb16b67dd20623e15da2d8e8e03212e0a8d",
+      "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+      "quality": "professional-quality-failed"
+    },
+    "native_runtime": {
+      "schema": "res09-windows-worker-modules/1",
+      "status": "PASS",
+      "phase": "full-fixture",
+      "pid": 6456,
+      "observer": "EnumProcessModulesEx/GetModuleFileNameExW",
+      "native_manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+      "native_source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+      "modules": {
+        "msvcp140.dll": {
+          "status": "PRIVATE_PATH_AND_SHA256_PASS",
+          "path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\native-runtime\\bin\\MSVCP140.dll",
+          "expected_path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\native-runtime\\bin\\msvcp140.dll",
+          "bytes": 652136,
+          "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685"
+        },
+        "msvcp140_1.dll": {
+          "status": "NOT_LOADED",
+          "expected_path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\native-runtime\\bin\\msvcp140_1.dll",
+          "expected_sha256": "1c6522f4d005539109aa040f063659704bfda94a224142f50942573cfbcf7ec9"
+        },
+        "vcruntime140.dll": {
+          "status": "PRIVATE_PATH_AND_SHA256_PASS",
+          "path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\runtime\\VCRUNTIME140.dll",
+          "expected_path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\runtime\\vcruntime140.dll",
+          "bytes": 124544,
+          "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+        },
+        "vcruntime140_1.dll": {
+          "status": "PRIVATE_PATH_AND_SHA256_PASS",
+          "path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\runtime\\VCRUNTIME140_1.dll",
+          "expected_path": "D:\\a\\_temp\\res09-managed-47064584328-1\\pinned-interpreter-fixture\\runtime\\vcruntime140_1.dll",
+          "bytes": 49792,
+          "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+        }
+      }
+    }
+  },
+  "restart_job": "managed-restart-job.json",
+  "restart_job_sha256": "7fe5b400e6f22837fcc4f3e484bf8816121d897020f1ccef3db7e56da6025a6e",
+  "full_fixture": "probe/runtime-evidence.json",
+  "full_fixture_sha256": "f33c71c4cca5360f8b8c3d704cf9ca6010aad415fe0c82d41362fe263ca3d09d",
+  "full_fixture_posts": {
+    "en-uk": 40,
+    "uk-en": 40
+  },
+  "separate_restart_job_posts": 2,
+  "elapsed_seconds": 883.516,
+  "in_flight_stop": "SOURCE_PROCESS_TEST_ONLY_UNCERTAIN_NO_REPLAY",
+  "linguistic_quality": "NOT_REVIEWED_THIS_RUN",
+  "known_professional_quality": "FAIL",
+  "human_review": "NOT_RUN",
+  "distribution": "NOT_CLEARED",
+  "nvda": "NOT_RUN"
+}
