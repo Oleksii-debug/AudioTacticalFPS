@@ -78,6 +78,8 @@ librosa==0.10.1
 numba==0.59.1
 llvmlite==0.42.0
 soundfile==0.12.1
+lameenc==1.9.0
+soxr==1.2.0
 gradio==3.50.2
 torchmetrics==1.2.1
 encodec==0.1.1
