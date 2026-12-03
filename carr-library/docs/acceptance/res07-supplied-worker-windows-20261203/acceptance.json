@@ -1,0 +1,104 @@
+{
+  "schema": "resonance.supplied-worker-native-execution/1",
+  "status": "PASS",
+  "scope": "Two completed private Windows component executions; exact current final installation remains a separate gate.",
+  "primary_repository": "Oleksii-debug/kx-47",
+  "primary_evidence_commit": "542899a28ce36b417650ad1bff0bb747f5768302",
+  "primary_jobs": [
+    {
+      "kind": "delivery",
+      "run_id": 47053701345,
+      "job_id": 144071711216,
+      "private_workflow_commit": "b730b735ef13a93ec3f4896414b68f11f0105537",
+      "conclusion": "success",
+      "log_bytes": 127266,
+      "log_sha256": "3ae9133da574cd5e3d0b03b6a4e677028440c09c8bbe89c08138ab43d1735bfd"
+    },
+    {
+      "kind": "runtime",
+      "run_id": 47047289565,
+      "job_id": 144050114846,
+      "private_workflow_commit": "33a7404c6ceb7c3b16376c0e90df4755bb52af32",
+      "conclusion": "success",
+      "log_bytes": 123588,
+      "log_sha256": "64fdde3e8c56cdfe806751b053ada08dae85a8e0e53e2c1b8377346c3e273041"
+    }
+  ],
+  "supplied_worker_execution": {
+    "run_id": 47053701345,
+    "job_id": 144071711216,
+    "attempt": 1,
+    "conclusion": "success",
+    "private_source": "b730b735ef13a93ec3f4896414b68f11f0105537",
+    "public_source": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
+    "controller": "Actual installed wheel;528payload files and457required runtime files matched source.",
+    "early_source_contracts": {
+      "passed": 80,
+      "declared_posix_only_exclusion": 1,
+      "unexpected_skips": false,
+      "claim": "This historical gate excluded the old POSIX-only SIGKILL node; it is not a zero-exclusion final gate. A later separate root gate supplies genuine Windows abrupt termination."
+    },
+    "actual_worker_inferences": 7,
+    "language_groups": {
+      "en": 1,
+      "uk": 3,
+      "auto": 3
+    },
+    "exported_files": 28,
+    "formats": [
+      "txt",
+      "srt",
+      "vtt",
+      "json"
+    ],
+    "complete_runtime_unchanged": true,
+    "original_inputs_unchanged": true,
+    "original_worker_sha256": "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9",
+    "runtime_manifest_sha256": "1b0cf0b09aa47a43792c18826afaa82146378f4fab34f535272f61d23f40e3d1",
+    "archive": {
+      "name": "Resonance-ASR-Windows-0eb9fa057218.zip",
+      "bytes": 560754534,
+      "sha256": "751c0ab7e7cc3a88b10886e164dcfb85a64f345669973b61a81769ebe8bb0548"
+    },
+    "boundaries": {
+      "native_windows": "PASS_FOR_EXACT_0EB_INSTALLED_PRODUCT",
+      "full_acoustic_quality": "NOT_QUALIFIED",
+      "nvda": "NOT_RUN",
+      "diarization": "NOT_RUN",
+      "final_e2_native": "NOT_RUN",
+      "public_distribution": "NOT_CLEARED"
+    }
+  },
+  "separate_recovery_execution": {
+    "run_id": 47047289565,
+    "job_id": 144050114846,
+    "conclusion": "success",
+    "private_source": "33a7404c6ceb7c3b16376c0e90df4755bb52af32",
+    "public_source": "5448c53f614e914f9fdc823474e485779d8d7713",
+    "observed_scope": "Installed original supplied worker on genuine Windows; offline model, normal cancel, resume after deletion of original inputs, four formats, saved result read after detaching external runtime. Exact original log contains the final PASS marker.",
+    "current_e2_claim": false
+  },
+  "current_source_correspondence": {
+    "source": "e2ee417af104d3f093dddfe13a25642a1d8f1de6",
+    "tree": "68614c23500158b71b9d5c189b5f67a54affd8e6",
+    "compared_paths": 28,
+    "identical_blobs": 22,
+    "service_semantic_change": "Only one formatting newline differs; explicit -B -I -X utf8 was already executed in the qualified producer.",
+    "changed_paths_must_not_inherit_native_pass": true,
+    "exact_current_native_execution": "NOT_RUN"
+  },
+  "independent_readback": {
+    "original_run_heads_and_success": "VERIFIED",
+    "original_decoded_log_sha256": "VERIFIED_FROM_DIRECT_JOB_LOGS",
+    "all_28_old_and_current_tree_entries": "VERIFIED",
+    "public_payloads_or_original_private_logs": "NOT_INCLUDED"
+  },
+  "boundaries": {
+    "full_product_acceptance": "NOT_INFERRED",
+    "current_installed_recipient": "PENDING_SEPARATE_EXECUTION",
+    "professional_acoustic_quality": "NOT_QUALIFIED",
+    "nvda": "NOT_RUN",
+    "diarization": "NOT_RUN",
+    "public_component_distribution": "NOT_CLEARED"
+  }
+}

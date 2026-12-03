@@ -40,8 +40,8 @@ def _wav(path, frames, rate, channels=2):
         stream.writeframes(b'\x01\x00' * frames * channels)
 
 
-def _receipt(root, rate=8000, lengths=(3, 5, 7)):
-    plan, chapters, frames, expected = _project(rate, lengths)
+def _receipt(root, rate=8000, lengths=(3, 5, 7), *, with_markers=True):
+    plan, chapters, frames, expected = _project(rate, lengths, with_markers=with_markers)
     files = ['master.wav'] + [f'chapter-{n:06d}.wav' for n in range(1, len(chapters)+1)]
     _wav(root / files[0], frames, rate)
     for name, length in zip(files[1:], lengths, strict=True):
@@ -54,12 +54,13 @@ def _receipt(root, rate=8000, lengths=(3, 5, 7)):
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
 @pytest.mark.parametrize('lengths', [(1,), (2, 1), (3, 5, 7), (15, 16, 17),
                                      (63, 64, 65), (101, 2, 1)])
-def test_exact_projection_and_receipt(tmp_path, rate, lengths):
-    plan, receipt = _receipt(tmp_path, rate, lengths)
+@pytest.mark.parametrize('with_markers', [True, False])
+def test_exact_projection_and_receipt(tmp_path, rate, lengths, with_markers):
+    plan, receipt = _receipt(tmp_path, rate, lengths, with_markers=with_markers)
     assert markers.playback_markers(plan, receipt['chapters'], receipt['frames'], lambda: False) == receipt['playback_markers']
     assert markers.retained_markers_match(tmp_path, plan, receipt, lambda: False)
     # Projection preserves the typed saved markers, including out-of-range ones.
-    assert len(plan.markers) == len(lengths) * 5
+    assert len(plan.markers) == (len(lengths) * 5 if with_markers else 0)
     assert ProductionPlan.from_dict(plan.to_dict()) == plan
 
 
@@ -86,8 +87,9 @@ def test_reject_marker_mutations(tmp_path, mutation):
 @pytest.mark.parametrize('mutation', ['missing','extra','reverse','id','title','rate','rate-float',
                                       'gap','overlap','zero','negative','bool-start','float-end',
                                       'total','total-bool','total-float','sample-rate','duration'])
-def test_reject_chapter_mutations(tmp_path, mutation):
-    plan, receipt = _receipt(tmp_path)
+@pytest.mark.parametrize('with_markers', [True, False])
+def test_reject_chapter_mutations(tmp_path, mutation, with_markers):
+    plan, receipt = _receipt(tmp_path, with_markers=with_markers)
     chapters = receipt['chapters']
     if mutation == 'missing': chapters.pop()
     elif mutation == 'extra': chapters.append(deepcopy(chapters[0]))
@@ -113,8 +115,9 @@ def test_reject_chapter_mutations(tmp_path, mutation):
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
 @pytest.mark.parametrize('target', ['master.wav', 'chapter-000001.wav', 'chapter-000002.wav'])
 @pytest.mark.parametrize('mutation', ['frames','rate','mono','truncated','missing-file','missing-record'])
-def test_reject_actual_pcm_mismatch(tmp_path, rate, target, mutation):
-    plan, receipt = _receipt(tmp_path, rate)
+@pytest.mark.parametrize('with_markers', [True, False])
+def test_reject_actual_pcm_mismatch(tmp_path, rate, target, mutation, with_markers):
+    plan, receipt = _receipt(tmp_path, rate, with_markers=with_markers)
     path = tmp_path / target
     info = markers.audio.wav_info(path)
     if mutation == 'frames': _wav(path, info.frames+1, rate)
@@ -127,8 +130,9 @@ def test_reject_actual_pcm_mismatch(tmp_path, rate, target, mutation):
 
 
 @pytest.mark.parametrize('rate', SAMPLE_RATES)
-def test_compensating_chapter_error(tmp_path, rate):
-    plan, receipt = _receipt(tmp_path, rate)
+@pytest.mark.parametrize('with_markers', [True, False])
+def test_compensating_chapter_error(tmp_path, rate, with_markers):
+    plan, receipt = _receipt(tmp_path, rate, with_markers=with_markers)
     # Fabricate a self-consistent receipt with unchanged total duration and
     # recomputed markers. Physical chapter PCM still disagrees.
     chapters = receipt['chapters']
@@ -179,3 +183,28 @@ def test_native_read_interruption_propagates(tmp_path, monkeypatch):
     monkeypatch.setattr(markers.audio, 'wav_info', interrupted)
     with pytest.raises(InterruptedError):
         markers.retained_markers_match(tmp_path, plan, receipt, lambda: False)
+
+
+@pytest.mark.parametrize('mutation', ['null', 'dict', 'empty', 'valid'])
+def test_unmarked_declared_chapters_without_marker_field(tmp_path, mutation):
+    plan, receipt = _receipt(tmp_path, with_markers=False)
+    del receipt['playback_markers']
+    if mutation != 'valid':
+        receipt['chapters'] = {'null': None, 'dict': {}, 'empty': []}[mutation]
+    assert markers.retained_markers_match(tmp_path, plan, receipt, lambda: False) == (mutation == 'valid')
+
+
+@pytest.mark.parametrize('stop_at', range(2, 20))
+def test_cancel_each_unmarked_chapter_boundary(tmp_path, stop_at):
+    plan, receipt = _receipt(tmp_path, with_markers=False)
+    del receipt['playback_markers']
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= stop_at
+
+    with pytest.raises(RenderCancelled):
+        markers.retained_markers_match(tmp_path, plan, receipt, stop)
+    assert calls == stop_at

@@ -1,7 +1,9 @@
 """Independent multi-chapter Studio acceptance probe; synthetic PCM, never speech."""
 import hashlib
+from fractions import Fraction
 import json
 import math
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -104,6 +106,53 @@ def verify_synthesis_requests(calls, expected):
     require(list(calls) == list(expected), 'Voice/language/text routing mismatch')
 
 
+def verify_line_timing(timeline):
+    """Independently join line cues to the measured per-scene event intervals."""
+    chapters, scenes, lines = timeline['chapters'], timeline['scenes'], timeline['lines']
+    require(len(chapters) == len(scenes), 'Timeline scene/chapter count mismatch')
+    expected = []
+    for chapter, scene in zip(chapters, scenes):
+        require(chapter['id'] == scene['scene_id'], 'Timeline scene/chapter identity mismatch')
+        for event in scene['events']:
+            if event['kind'] != 'line':
+                continue
+            start = chapter['start_frame'] + event['start_frame']
+            end = start + event['frames']
+            require(chapter['start_frame'] <= start < end <= chapter['end_frame'],
+                    'Line event interval outside its measured chapter')
+            expected.append((event['event_id'], start, end))
+    actual = [(line['event_id'], line['start_frame'], line['end_frame']) for line in lines]
+    require(actual == expected, 'Subtitle cue is not bound to its measured line event')
+
+
+def verify_srt_cues(document, lines, rate):
+    """Check every serialized cue, not just substring presence or arrow count."""
+    blocks = document.rstrip('\n').split('\n\n') if document else []
+    require(len(blocks) == len(lines), 'SRT cue count mismatch')
+
+    def millis(value):
+        match = re.fullmatch(r'([0-9]{2,}):([0-5][0-9]):([0-5][0-9]),([0-9]{3})', value)
+        require(match is not None, 'Invalid SRT timestamp')
+        hours, minutes, seconds, fraction = map(int, match.groups())
+        return ((hours * 60 + minutes) * 60 + seconds) * 1000 + fraction
+
+    for number, (block, line) in enumerate(zip(blocks, lines), 1):
+        rows = block.split('\n')
+        require(len(rows) == 3 and rows[0] == str(number), 'SRT cue numbering or structure mismatch')
+        times = rows[1].split(' --> ')
+        require(len(times) == 2, 'SRT cue timing structure mismatch')
+        actual = tuple(map(millis, times))
+        start = Fraction(line['start_frame'] * 1000, rate)
+        end = Fraction(line['end_frame'] * 1000, rate)
+        require(0 <= start < end, 'SRT source interval is not positive')
+        expected = (round(start), round(end))
+        if expected[0] == expected[1]:
+            expected = (start.__floor__(), end.__ceil__())
+        require(actual == expected and actual[0] < actual[1], 'SRT measured timing mismatch')
+        payload = ' '.join((line['role'] + ': ' + line['text']).splitlines())
+        require(rows[2] == payload, 'SRT role or spoken text mismatch')
+
+
 def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                   profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES):
     folder = Path(result['output']).parent
@@ -141,8 +190,8 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
     require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
             'Unexpected overlapping dialogue')
     srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
-    require(srt.count(' --> ') == len(lines), 'SRT cue count mismatch')
-    require(all(text in srt for text in expected_text), 'SRT omitted spoken text')
+    verify_line_timing(timeline)
+    verify_srt_cues(srt, lines, RATE)
     verify_delivery_events(line_events(timeline), profiles, language_overrides)
     require(len(timeline['scenes'][0]['clips']) == 1, 'Reaction clip missing')
     require(timeline['scenes'][0]['clips'][0]['source_sha256'] ==
