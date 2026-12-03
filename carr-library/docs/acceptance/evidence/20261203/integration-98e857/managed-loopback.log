@@ -1,0 +1,67 @@
+RUN: required suite: tests/loopback/test_managed_translation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/audio-integrated-98e857-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 48 items
+
+tests/loopback/test_managed_translation.py::test_owned_server_starts_health_checks_and_releases_actual_port_and_resources PASSED [  2%]
+tests/loopback/test_managed_translation.py::test_owned_worker_pid_is_the_verified_base_interpreter_even_from_a_venv PASSED [  4%]
+tests/loopback/test_managed_translation.py::test_resealed_base_interpreter_binding_cannot_choose_another_process[worker_interpreter] PASSED [  6%]
+tests/loopback/test_managed_translation.py::test_resealed_base_interpreter_binding_cannot_choose_another_process[worker_interpreter_sha256] PASSED [  8%]
+tests/loopback/test_managed_translation.py::test_restart_preserves_original_profile_approval_receipts_and_completed_no_replay PASSED [ 10%]
+tests/loopback/test_managed_translation.py::test_stop_during_owned_inference_is_bounded_and_keeps_uncertain_no_replay PASSED [ 12%]
+tests/loopback/test_managed_translation.py::test_occupied_real_port_never_attaches_to_foreign_listener PASSED [ 14%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[model/model.bin] PASSED [ 16%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[site/ctranslate2.py] PASSED [ 18%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[worker.py] PASSED [ 20%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[madlad_core.py] PASSED [ 22%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[native_runtime.py] PASSED [ 25%]
+tests/loopback/test_managed_translation.py::test_changed_runtime_fails_before_process_creation[native_file_metadata.py] PASSED [ 27%]
+tests/loopback/test_managed_translation.py::test_manifest_cannot_redeclare_unreviewed_site_bytes_as_trusted PASSED [ 29%]
+tests/loopback/test_managed_translation.py::test_changed_provider_is_not_overwritten_or_used_by_start PASSED [ 31%]
+tests/loopback/test_managed_translation.py::test_second_runtime_registration_keeps_both_profiles_and_exact_re_registration PASSED [ 33%]
+tests/loopback/test_managed_translation.py::test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it PASSED [ 35%]
+tests/loopback/test_managed_translation.py::test_close_during_startup_never_blocks_the_caller_and_cleans_owned_process PASSED [ 37%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[False] PASSED [ 39%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[None] PASSED [ 41%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[1] PASSED [ 43%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[yes] PASSED [ 45%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[approval4] PASSED [ 47%]
+tests/loopback/test_managed_translation.py::test_setup_requires_exact_explicit_consent_before_any_io[approval5] PASSED [ 50%]
+tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[url] PASSED [ 52%]
+tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[hash] PASSED [ 54%]
+tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[count] PASSED [ 56%]
+tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[port] PASSED [ 58%]
+tests/loopback/test_managed_translation.py::test_changed_download_plan_is_rejected_before_network[quality] PASSED [ 60%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[../escape] PASSED [ 62%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[/absolute] PASSED [ 64%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[C:/escape] PASSED [ 66%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a\\escape] PASSED [ 68%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a/../escape] PASSED [ 70%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[a//b] PASSED [ 72%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[NUL] PASSED [ 75%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[x.data/purelib/a.py] PASSED [ 77%]
+tests/loopback/test_managed_translation.py::test_wheel_paths_are_refused_without_writing_outside_stage[nul-truncation] PASSED [ 79%]
+tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[case-alias] PASSED [ 81%]
+tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[symlink] PASSED [ 83%]
+tests/loopback/test_managed_translation.py::test_wheel_alias_links_and_extraction_budgets_are_refused[oversize] PASSED [ 85%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[none] PASSED [ 87%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[oversize] PASSED [ 89%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[truncated] PASSED [ 91%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[hash] PASSED [ 93%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[redirect] PASSED [ 95%]
+tests/loopback/test_managed_translation.py::test_download_checks_exact_bytes_hash_redirect_and_stop[cancel] PASSED [ 97%]
+tests/loopback/test_managed_translation.py::test_new_browser_origin_cannot_submit_model_work PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4az92_xb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.52s call     tests/loopback/test_managed_translation.py::test_explicit_setup_publishes_complete_pinned_runtime_and_registers_it
+0.52s call     tests/loopback/test_managed_translation.py::test_second_runtime_registration_keeps_both_profiles_and_exact_re_registration
+0.38s call     tests/loopback/test_managed_translation.py::test_restart_preserves_original_profile_approval_receipts_and_completed_no_replay
+0.37s call     tests/loopback/test_managed_translation.py::test_stop_during_owned_inference_is_bounded_and_keeps_uncertain_no_replay
+0.23s setup    tests/loopback/test_managed_translation.py::test_owned_server_starts_health_checks_and_releases_actual_port_and_resources
+============================== 48 passed in 6.62s ==============================
+PASS: tests/loopback/test_managed_translation.py: junit_passed=48, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.96
+Required suites complete: 1; passed=1; failed=0

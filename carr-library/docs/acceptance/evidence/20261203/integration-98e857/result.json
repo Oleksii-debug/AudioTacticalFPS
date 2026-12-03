@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 CARR_FFMPEG=/usr/bin/ffmpeg taskset -c 8 /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python -B scripts/verify_offline.py tests/audio/test_publication.py tests/audio/test_legacy_playlist.py tests/ingest/test_publication_config_compatibility.py -p no:cacheprovider --junitxml=/workspace/scratch/ecbf381a1df3/verification/audio-integrated-98e857/three-modules.xml",
+      "errors": 0,
+      "failures": 0,
+      "modules": {
+        "tests.audio.test_legacy_playlist": 21,
+        "tests.audio.test_publication": 23,
+        "tests.ingest.test_publication_config_compatibility": 14
+      },
+      "name": "Three complete previously failing integrated modules",
+      "network_policy": "Kernel network deny via unchanged scripts/verify_offline.py",
+      "passed": 58,
+      "seconds": 21.02,
+      "skipped": 0,
+      "verdict": "PASS",
+      "verdict_source": "Complete JUnit case inventory plus primary pytest log; expired process session was not re-run."
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 taskset -c 8 /workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python -B scripts/ci_check.py --jobs 1 --allow-loopback tests/loopback/test_managed_translation.py",
+      "errors": 0,
+      "failures": 0,
+      "name": "Full managed translation module",
+      "network_policy": "Existing ci_check numeric-loopback policy; no deny-all wrapper",
+      "passed": 48,
+      "pytest_exit": 0,
+      "runner_exit": 0,
+      "runner_seconds": 6.96,
+      "seconds": 6.62,
+      "skipped": 0,
+      "verdict": "PASS",
+      "verdict_source": "Strict ci_check JUnit counts and runner final completion in primary log; temporary runner report cleaned by existing runner."
+    }
+  ],
+  "evidence": [
+    {
+      "bytes": 287,
+      "name": "three-modules.log",
+      "sha256": "97428aac6dd51d7b487df9403e9907b489a091ae4ae62f37de0675d5509a4c6a"
+    },
+    {
+      "bytes": 9341,
+      "name": "three-modules.xml",
+      "sha256": "df6d55a3596409bb6370cd36ed864464f43c21772870686ccff78334ec537124"
+    },
+    {
+      "bytes": 7569,
+      "name": "managed-loopback.log",
+      "sha256": "6686ac9308e55427587bfa4e3cdb961b6b8af0bff0a569ce38e803af877b234f"
+    }
+  ],
+  "limitations": [
+    "Linux source tests only; native Windows/inference qualification remains separately tracked."
+  ],
+  "observed_at_utc": "2026-12-03T09:15:45.323867+00:00",
+  "prior_receipt_141_repeated": false,
+  "runtime": {
+    "cpu_affinity": [
+      8
+    ],
+    "executable": "/workspace/scratch/ecbf381a1df3/ocr-test-runtime/bin/python",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]"
+  },
+  "schema": "resonance-source-regression-result/1",
+  "scope": "Source execution of the four complete modules requested after observed C401 failures. No installed-app or native Windows acceptance claim.",
+  "source": {
+    "commit": "98e85750045b0f85f1794cb99f73debb040d334e",
+    "dirty": false,
+    "file_git_blobs": {
+      "scripts/ci_check.py": "5dc6c08d9903be0b5523982cd8291008e7acea3a",
+      "scripts/verify_offline.py": "d84f633f904f80edd63650c3b692280487732bf6",
+      "src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+      "src/carr_library/audio/production.py": "e0964c95feae6458a80645e031ef10525d70b5eb",
+      "tests/audio/test_legacy_playlist.py": "60b852ebc23afece697edd87cbb5413ab14fadf2",
+      "tests/audio/test_publication.py": "49f87048069e89d612b607db3b37760fe7cb7d4a",
+      "tests/ingest/test_publication_config_compatibility.py": "ecdb39d26d5456d93f8be525e1c466fdbe8a0915",
+      "tests/loopback/test_managed_translation.py": "a4cafda3c5a759078597f880ba290ec4e0e53096"
+    },
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "tree": "8ee4e01bc12268dd75f266ff819dc1e16e0628df"
+  },
+  "total_distinct_cases": 106
+}
