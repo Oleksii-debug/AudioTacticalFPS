@@ -345,3 +345,86 @@ def test_encoded_recipe_revision(format, title):
     plan = replace(plan_for(title, 0, 22050), output_format=format)
     result = production._chapter_metadata_revision(plan)
     assert result == (2 if format == 'mp3' else 1 if title != 'Title' else None)
+
+
+# Reuse the actual two-chapter local FFmpeg fixture from publication acceptance.
+from tests.audio.test_publication import rendered, _export as export_test_book
+
+
+def test_epub_v2_exact_chapter_navigation_and_smil_graph(rendered, tmp_path, monkeypatch):
+    """Actual exported archive; corrupt only XML hierarchy, not PCM or receipts."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-structure.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    assert len(tone.calls) == 2
+    ns = '{' + publishing.XHTML + '}'
+    smil = '{' + publishing.SMIL + '}'
+    textref = '{' + publishing.OPS + '}textref'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('EPUB/nav.xhtml', 'missing-chapter'),
+        ('EPUB/nav.xhtml', 'reversed-chapters'),
+        ('EPUB/nav.xhtml', 'missing-toc'),
+        ('EPUB/overlay.smil', 'nested-sequence'),
+        ('EPUB/overlay.smil', 'wrong-textref'),
+        ('EPUB/overlay.smil', 'wrong-par-id'),
+        ('EPUB/content.xhtml', 'moved-interval'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    if fault in ('missing-chapter', 'reversed-chapters', 'missing-toc'):
+                        body = root.find(ns + 'body')
+                        nav = body.find(ns + 'nav')
+                        listing = nav.find(ns + 'ol')
+                        assert len(listing) >= 3
+                        if fault == 'missing-chapter':
+                            listing.remove(listing[0])
+                        elif fault == 'reversed-chapters':
+                            first = listing[0]
+                            listing.remove(first)
+                            listing.insert(1, first)
+                        else:
+                            body.remove(nav)
+                    elif fault in ('nested-sequence', 'wrong-textref', 'wrong-par-id'):
+                        body = root.find(smil + 'body')
+                        assert len(body) >= 2
+                        if fault == 'nested-sequence':
+                            second = body[1]
+                            body.remove(second)
+                            body[0].append(second)
+                        elif fault == 'wrong-textref':
+                            body[0].set(textref, body[1].get(textref))
+                        else:
+                            body[0][0].set('id', 'wrong-interval')
+                    else:
+                        body = root.find(ns + 'body')
+                        first, second = body.findall(ns + 'section')[:2]
+                        paragraph = next(p for p in first.findall(ns + 'p')
+                                         if any(span.get('id') for span in p.iter(ns + 'span')))
+                        first.remove(paragraph)
+                        second.insert(1, paragraph)
+                    raw = ET.tostring(root, encoding='utf-8', xml_declaration=True)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        # The previous verifier is exactly the current path with the new
+        # v2 structural check removed. Prove the old false acceptance on disk.
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_structure', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted
+        with pytest.raises(ValueError, match='EPUB (navigation|overlay|chapter) structure'):
+            publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
