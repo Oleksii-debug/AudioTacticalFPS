@@ -1006,3 +1006,141 @@ def test_qualified_source_has_one_selected_digest(monkeypatch, source, mutation)
     else:
         with pytest.raises(ValueError, match="selected digest"):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])
+
+
+_TRUSTED_SOURCE = "reviewed-wheel:trusted-client-dependencies.json"
+
+
+def test_trusted_client_reviews_match_the_original_review_and_both_complete_sboms():
+    from hashlib import sha1
+    packaging = Path(audit.__file__).parent
+    raw = (packaging / "trusted-client-dependencies.json").read_bytes()
+    assert sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == \
+        "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+    source = json.loads(raw)
+    rows = {row["name"]: row for row in source["dependencies"] if row["name"] in ("securesystemslib", "tuf")}
+    assert len(audit._REVIEWED_TRUSTED_CLIENT_LICENSES) == 2
+    for prefix in ("windows-trusted-client", "windows-semantic-trusted-client"):
+        components = {row["name"]: row for row in json.loads((packaging / (prefix + "-sbom.cdx.json")).read_bytes())["components"]}
+        for name, row in rows.items():
+            identity = name, row["version"], row["sha256"]
+            expression, vendored, files, metadata = audit._REVIEWED_TRUSTED_CLIENT_LICENSES[identity]
+            assert (expression, vendored, files) == (
+                row["license_expression"], row.get("vendored_license_expression"),
+                tuple(sorted(tuple(item) for item in row["license_files"])))
+            assert metadata is not None
+            component = components[name]
+            assert component["licenses"] == [{"expression": expression}]
+            assert {"name": "carr:license-source", "value": _TRUSTED_SOURCE} in component["properties"]
+
+
+@pytest.mark.parametrize("name", ["securesystemslib", "tuf"])
+@pytest.mark.parametrize("damage", [
+    "exact", "different-version", "different-wheel", "metadata-injection", "duplicate-metadata",
+    "missing-source", "substituted-source", "different-license", "missing-member", "extra-member",
+    "different-member-hash", "different-member-size", "opaque-member", "conflicting-notice",
+    "missing-declared-member", "wrong-vendored", "missing-digest", "duplicate-digest",
+])
+def test_exact_trusted_client_source_cannot_borrow_a_different_wheel_or_notice(name, damage):
+    from copy import deepcopy
+    from email.parser import BytesParser
+    identity, reviewed = next((key, value) for key, value in audit._REVIEWED_TRUSTED_CLIENT_LICENSES.items()
+                              if key[0] == name)
+    expression, vendored, members, fields = reviewed
+    assert fields is not None
+    header = "".join(key + ": " + item + "\n"
+                     for key, values in zip(("License-Expression", "License", "License-File"), fields)
+                     for item in values)
+    if damage == "metadata-injection":
+        header += "License: invented unrelated declaration\n"
+    elif damage == "duplicate-metadata":
+        key = "License-Expression" if fields[0] else "License"
+        value = (fields[0] or fields[1] or ("MIT",))[0]
+        header += key + ": " + value + "\n"
+    metadata = BytesParser().parsebytes((header + "\n").encode("utf-8"))
+    component = {"name": name, "version": identity[1], "licenses": [{"expression": expression}],
+        "properties": [{"name": "carr:license-source", "value": _TRUSTED_SOURCE}],
+        "hashes": [{"alg": "SHA-256", "content": identity[2]}]}
+    if vendored is not None:
+        component["properties"].append({"name": "carr:vendored-license-expression", "value": vendored})
+    files = [{"path": path, "sha256": checksum, "bytes": size, "text_candidate": True, "nonblank": True}
+             for path, checksum, size in members]
+    digest, notices, missing = identity[2], [], []
+    if damage == "different-version":
+        component["version"] = "0.0"
+    elif damage == "different-wheel":
+        digest = component["hashes"][0]["content"] = "f" * 64
+    elif damage == "missing-source":
+        component["properties"] = [row for row in component["properties"] if row["name"] != "carr:license-source"]
+        component["licenses"] = []
+    elif damage == "substituted-source":
+        component["properties"][0]["value"] = "wheel-metadata:License-Expression"
+    elif damage == "different-license":
+        component["licenses"] = [{"expression": "BSD-3-Clause"}]
+    elif damage == "missing-member":
+        files.pop()
+    elif damage == "extra-member":
+        files.append(dict(files[0], path="unexpected/LICENSE"))
+    elif damage == "different-member-hash":
+        files[0]["sha256"] = "0" * 64
+    elif damage == "different-member-size":
+        files[0]["bytes"] += 1
+    elif damage == "opaque-member":
+        files[0]["text_candidate"] = False
+    elif damage == "conflicting-notice":
+        notices = [{"file": "unrelated-supplement.txt"}]
+    elif damage == "missing-declared-member":
+        missing = ["LICENSE"]
+    elif damage == "wrong-vendored":
+        component["properties"].append({"name": "carr:vendored-license-expression", "value": "MIT"})
+    elif damage == "missing-digest":
+        component["hashes"] = []
+    elif damage == "duplicate-digest":
+        component["hashes"].append(dict(component["hashes"][0]))
+    if damage == "exact":
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, missing)
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, missing)
+
+
+@pytest.mark.parametrize("change", ["exact", "changed-wheel", "missing-source"])
+def test_real_selected_zip_trusted_client_audit_keeps_original_transfer_boundary(fixture, monkeypatch, change):
+    lock, sbom, wheels, wheel = fixture
+    prefix = "example_fixture-1.0.dist-info/"
+    notice = b"Independently authored synthetic MIT notice for a parser test."
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr(prefix + "METADATA",
+            "Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\n"
+            "License-Expression: MIT\nLicense-File: LICENSE\n\n")
+        archive.writestr(prefix + "licenses/LICENSE", notice)
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    monkeypatch.setitem(audit._REVIEWED_TRUSTED_CLIENT_LICENSES, ("example-fixture", "1.0", digest),
+        ("MIT", None, ((prefix + "licenses/LICENSE", sha256(notice).hexdigest(), len(notice)),),
+         (("MIT",), (), ("LICENSE",))))
+    if change == "changed-wheel":
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr("example_fixture/new.py", b"# A different selected wheel")
+        digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component.update(hashes=[{"alg": "SHA-256", "content": digest}], licenses=[{"expression": "MIT"}],
+                     properties=[{"name": "carr:license-source", "value": _TRUSTED_SOURCE}])
+    if change == "missing-source":
+        component["properties"] = []
+        component["licenses"] = []
+    sbom.write_text(json.dumps(data))
+    before = wheel.read_bytes()
+    if change != "exact":
+        with pytest.raises(ValueError):
+            audit.audit(lock, sbom, wheels)
+    else:
+        result = audit.audit(lock, sbom, wheels)
+        assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+        assert len(result["components"]) == 1
+        assert result["components"][0]["notice_review_required"] is False
+        assert result["components"][0]["license_members"] == [{
+            "path": prefix + "licenses/LICENSE", "bytes": len(notice), "sha256": sha256(notice).hexdigest(),
+            "nonblank": True, "text_candidate": True}]
+    assert wheel.read_bytes() == before
