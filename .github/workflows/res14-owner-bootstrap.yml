@@ -382,6 +382,7 @@ jobs:
           $programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
           if ($shortcut.status -ne 'CREATED' -or $shortcut.source_commit -cne $env:APPLICATION_SHA -or $shortcut.launcher -ine $ownerReceipt.launcher -or $shortcut.launcher_sha256 -cne $ownerReceipt.launcher_sha256) { throw 'The Start Menu receipt differs from this owner installation.' }
           if ([IO.Path]::GetDirectoryName($shortcut.shortcut) -ine $programs -or [IO.Path]::GetExtension($shortcut.shortcut) -ine '.lnk' -or !(Test-Path -LiteralPath $shortcut.shortcut -PathType Leaf)) { throw 'The shortcut is not in the actual per-user Programs folder.' }
+          if ([IO.Path]::GetFileNameWithoutExtension($shortcut.shortcut) -cne 'Резонанс (Resonance)') { throw 'The fresh installation shortcut must have the ordinary product name.' }
           $resolved = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut.shortcut)
           if ($resolved.TargetPath -ine $ownerReceipt.launcher -or $resolved.WorkingDirectory -ine [IO.Path]::GetDirectoryName($ownerReceipt.launcher) -or $resolved.Arguments -ne '') { throw 'The actual Start Menu shortcut does not resolve to the exact model-enabled launcher.' }
           [ordered]@{ status='PASS'; source_commit=$env:APPLICATION_SHA; shortcut=$shortcut.shortcut; target=$resolved.TargetPath; working_directory=$resolved.WorkingDirectory; known_programs=$programs } | ConvertTo-Json | Set-Content bootstrap-results/start-menu-validation.json -Encoding utf8
