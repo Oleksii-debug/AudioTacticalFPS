@@ -299,6 +299,11 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
+    from ..application import LibraryApp
+    # A stopped child may have spilled an unfinished publication transaction
+    # before it saved any candidate hint. Recover its SQLite journal under the
+    # existing writer guard before the caller resumes read-only library access.
+    app = LibraryApp(root)
     candidate = record.get('publication_candidate')
     if candidate is None:
         return None
@@ -312,10 +317,8 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
             or type(candidate.get('completed')) is not int or candidate['completed'] < 1
             or not isinstance(candidate.get('manifest'), dict)):
         raise ValueError('Import publication candidate changed.')
-    from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()

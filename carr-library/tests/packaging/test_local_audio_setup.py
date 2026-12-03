@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 from zipfile import ZIP_STORED, ZipFile
 
 import pytest
@@ -32,6 +33,8 @@ setup = load('setup_local_audio')
 
 @pytest.fixture
 def prepared(tmp_path, monkeypatch):
+    from carr_library import preferences
+    monkeypatch.setattr(preferences, 'preference_file', lambda: tmp_path / 'preferences' / 'settings.json')
     helpers = tmp_path / 'installed' / 'tools' / 'audio-setup'
     (helpers / 'audio-runtime').mkdir(parents=True)
     shutil.copyfile(ROOT / 'packaging' / 'prepare_ffmpeg_runtime.py',
@@ -120,6 +123,62 @@ def test_explicit_existing_archive_needs_no_network_or_registration(prepared, mo
     assert prepared['requests'] == [] and prepared['archive'].read_bytes() == prepared['raw']
     assert setup.runtime.verify_runtime(prepared['output'] / 'runtime')['native_validation']['status'] == 'NOT_RUN'
     assert (list(sys.path), sys.dont_write_bytecode) == before
+
+
+def test_confirmed_activation_persists_verified_runtime_without_executing_it(prepared, monkeypatch):
+    from carr_library import preferences
+    preferences.remember_interface_language('uk')
+    monkeypatch.setattr('builtins.input', lambda _: 'YES')
+    assert setup.main(['--output', str(prepared['output']), '--archive',
+                       str(prepared['archive']), '--interactive', '--activate']) == 0
+    assert preferences.selected_audio_runtime() == prepared['output'] / 'runtime'
+    assert preferences.selected_interface_language() == 'uk'
+    assert prepared['requests'] == []
+    monkeypatch.delenv('CARR_FFMPEG', raising=False)
+    monkeypatch.setattr(setup.runtime, 'sys', SimpleNamespace(platform='win32', prefix=sys.prefix))
+    monkeypatch.setattr(setup.runtime, 'bundled_ffmpeg', lambda: None)
+    assert setup.runtime.resolve_ffmpeg() == prepared['output'] / 'runtime' / 'ffmpeg.exe'
+
+
+@pytest.mark.parametrize('arguments, answer', [([], 'YES'), (['--interactive'], 'NO')])
+def test_plan_or_refused_activation_keeps_existing_desktop_preferences(prepared, monkeypatch, arguments, answer):
+    from carr_library import preferences
+    preferences.remember_interface_language('uk')
+    before = preferences.preference_file().read_bytes()
+    monkeypatch.setattr('builtins.input', lambda _: answer)
+    assert setup.main(['--output', str(prepared['output']), '--activate', *arguments]) == 0
+    assert preferences.preference_file().read_bytes() == before
+    assert not prepared['output'].exists() and prepared['requests'] == []
+
+
+def test_changed_prepared_runtime_is_not_executed_or_replaced_by_path(prepared, monkeypatch):
+    from carr_library import preferences
+    result = setup._prepare(prepared['output'], setup.inputs(), archive=prepared['archive'])
+    preferences.remember_audio_runtime(result['runtime'])
+    (Path(result['runtime']) / 'ffmpeg.exe').write_bytes(b'changed after selection')
+    monkeypatch.delenv('CARR_FFMPEG', raising=False)
+    monkeypatch.setattr(setup.runtime, 'sys', SimpleNamespace(platform='win32', prefix=sys.prefix))
+    monkeypatch.setattr(setup.runtime, 'bundled_ffmpeg', lambda: None)
+    monkeypatch.setattr(setup.runtime.os, 'get_exec_path', lambda: pytest.fail('A changed selected runtime must not fall back.'))
+    with pytest.raises(ValueError, match='integrity'):
+        setup.runtime.resolve_ffmpeg()
+
+
+def test_activation_write_failure_retains_prepared_files_and_previous_settings(prepared, monkeypatch, capsys):
+    from carr_library import preferences
+    preferences.remember_interface_language('uk')
+    before = preferences.preference_file().read_bytes()
+    monkeypatch.setattr('builtins.input', lambda _: 'YES')
+    def failed(*args):
+        raise OSError('Synthetic settings disk failure')
+    monkeypatch.setattr(preferences, 'remember_audio_runtime', failed)
+    assert setup.main(['--output', str(prepared['output']), '--archive',
+                       str(prepared['archive']), '--interactive', '--activate']) == 1
+    assert preferences.preference_file().read_bytes() == before
+    assert setup.runtime.verify_runtime(prepared['output'] / 'runtime')
+    output = capsys.readouterr()
+    assert 'Preparation completed' in output.err
+    assert str(prepared['output'] / 'runtime' / 'ffmpeg.exe') in output.out
 
 
 @pytest.mark.parametrize('case', ['installation-child', 'installation-parent', 'existing', 'changed-plan', 'disk'])

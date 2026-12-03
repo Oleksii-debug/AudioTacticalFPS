@@ -18,14 +18,19 @@ def layout(tmp_path, monkeypatch):
     spec.loader.exec_module(mod)
     here = tmp_path / 'fixture' / 'packaging'
     docs = here.parent / 'docs'
-    for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime', docs):
+    for folder in (here / 'wheel-notices', here / 'runtime-notices', here / 'audio-runtime',
+                   here / 'native-runtime', docs):
         folder.mkdir(parents=True, exist_ok=True)
     (here / 'wheel-notices/SOURCES.json').write_text('[]', encoding='utf-8')
     (here / 'audio-runtime/source-lock.json').write_text('{}', encoding='utf-8')
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',
-                 'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py'):
+                 'SetupLocalAudio.cmd', 'setup_local_audio.py', 'prepare_ffmpeg_runtime.py',
+                 'SetupLocalNative.cmd', 'setup_local_native.py', 'prepare_native_runtime.py',
+                 'add_native_runtime.py', 'setup-dependencies.json'):
         (here / name).write_bytes(b'synthetic placeholder\n')
-    for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
+    for name in ('source-lock.json', 'pe-compatibility.json', 'README.txt'):
+        (here / 'native-runtime' / name).write_bytes(b'synthetic placeholder\n')
+    for name in ('LOCAL_AUDIO_SETUP.md', 'LOCAL_NATIVE_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
     monkeypatch.setattr(mod, 'HERE', here)
     wheels = tmp_path / 'Колекція wheels'

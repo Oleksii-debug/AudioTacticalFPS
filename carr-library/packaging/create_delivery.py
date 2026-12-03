@@ -40,7 +40,9 @@ MAX_FILE = 2 * 1024 ** 3
 MAX_TOTAL = 2 * 1024 ** 3 - 1
 INSTRUCTIONS = ("Extract both archives into the same destination so their shared "
                 "Universal-Research-Library folder contains the complete manifest inventory. "
-                "Only then run Install.cmd. The application ZIP alone is incomplete.")
+                "If SetupLocalNative.cmd is included and native-runtime is absent, run that setup "
+                "first and use Install.cmd in its reported new local folder. Otherwise run Install.cmd "
+                "in the extracted folder. The application ZIP alone is incomplete.")
 
 
 def _check(cancelled):
@@ -386,9 +388,13 @@ def _start_here(application_name, source_name, reused):
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
             "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "Самого архіву програми недостатньо. Якщо є SetupLocalNative.cmd, а теки "
+            "native-runtime немає, запустіть SetupLocalNative.cmd. Перегляньте план, "
+            "для підготовки введіть YES і натисніть Enter. Програма назве нову локальну "
+            "теку та повний шлях до її Install.cmd. Початкова папка збережеться.\n\n"
+            "4. Запустіть Install.cmd у новій підготовленій теці або в початковій теці, "
+            "якщо додаткова підготовка не потрібна. Дочекайтеся успішного завершення.\n\n"
+            "5. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
             "використовуйте CheckInstallation.cmd.\n\n"
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")

@@ -2,13 +2,18 @@
 
 The source-only setup flow reuses this application's existing pinned FULL
 runtime and archive preparer. It does not replace the audio engine, its identity
-checks, the 17-package core lock, or the 53-package semantic lock.
+checks, or the application's reviewed dependency locks.
 
 After installing the core application, run **SetupLocalAudio.cmd**. Review the
 archive URL, exact SHA-256, download size and new external output directory.
 Only the exact confirmation **YES** starts preparation. Closing the prompt,
 entering any other answer, or running the Python helper without an action flag
 leaves the runtime unprepared.
+
+After preparation and verification succeed, the command saves the external
+audio runtime selection for future application launches. Reopen Audio Studio
+or restart the application to use that selection. Keep the whole runtime
+directory, including its original licenses and documentation.
 
 The fixed runtime is FFmpeg 9.1 FULL. The archive is 264,268,459 bytes, with
 SHA-256
@@ -24,8 +29,10 @@ From an installed application directory:
     .venv\Scripts\python.exe -I -B -X utf8 tools\audio-setup\setup_local_audio.py --output C:\LocalRuntimes\FFmpeg-Reviewed
 
 This prints a plan. Add --interactive to require YES or --download to explicitly
-download and prepare without a prompt. SetupLocalAudio.cmd uses the interactive
-form and accepts --output and --archive arguments.
+download and prepare without a prompt. Add --activate if the Python helper
+should also save the verified runtime selection after preparation.
+SetupLocalAudio.cmd already passes --interactive and --activate; it accepts
+--output and --archive arguments.
 
 To reuse the exact already-downloaded archive without any network access:
 
@@ -37,11 +44,13 @@ LOCALAPPDATA\Resonance\runtimes. It checks the space needed for the archive,
 independent preparation, final retained files and a free-space reserve.
 
 Setup creates no model or voice registrations and never changes a library.
-When byte verification succeeds, open **Audio Studio → Production → Choose
-FFmpeg executable** and choose runtime\ffmpeg.exe in the reported directory.
-FFprobe remains beside it; retain the whole directory, including licenses and
-documentation. Existing application runtime checks still apply when audio is
-actually used.
+It downloads no speech or music weights, language dictionaries or voices.
+FFmpeg is at runtime\ffmpeg.exe in the reported directory, with FFprobe beside
+it. Existing application runtime checks still apply when audio is actually used.
+
+If you ran the Python helper without --activate, choose the reported executable
+through **Audio Studio → Production → Choose FFmpeg executable**. This action
+also lets you select an existing local runtime.
 
 ## Boundaries and failure recovery
 
@@ -51,10 +60,14 @@ settings are not used. The desktop does not invoke this downloader. No user
 document, recording, credential or API profile is sent.
 
 Setup does not execute FFmpeg or claim native audio qualification. It does not
-download speech/music weights. A failed or interrupted operation does not
-change engine settings or replace an existing destination. Retain any created
-directory for review; an intact downloaded archive can be reused with --archive
-and a new output directory.
+replace an existing destination. Preparation must finish and the runtime must
+pass verification before a new selection can be saved. If preparation succeeds
+but saving the selection fails, the command reports that failure and retains
+the verified runtime. Select its reported FFmpeg executable in Audio Studio.
+Retain any directory created by a failed or interrupted preparation for review;
+an intact downloaded archive can be reused with --archive and a new output
+directory. The extraction and installation steps are in `README.txt` and
+`LOCAL_NATIVE_SETUP.txt` beside this guide in the packaged application.
 
 A managed installation holds its existing application lease while this
 entrypoint runs, so an update cannot replace its executing setup helper.

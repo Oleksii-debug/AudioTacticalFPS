@@ -213,7 +213,8 @@ def run_native(*, source=False):
                         schedule()
                         return
                     check('the public UI fixture operation entered before closing',
-                          service.listing_started.is_set() and view.session.busy)
+                          service.listing_started.is_set() and view.session.busy
+                          and not service.stopped.is_set())
                     press(view, 'close')
                     check('close requests stop and keeps native controls alive until settlement',
                           view.session.close_requested and not view.session.closed and view.dialog.IsModal())

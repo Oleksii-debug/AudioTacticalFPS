@@ -1,4 +1,5 @@
 name: CARR Windows integrated desktop
+run-name: Windows installed acceptance / ${{ github.ref_name }} / ${{ github.sha }}
 
 on:
   pull_request:
@@ -35,6 +36,9 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       ORT_DISABLE_TELEMETRY: '1'
       HF_HUB_OFFLINE: '1'
@@ -81,6 +85,11 @@ jobs:
           & $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require complete local native setup and unchanged transfer boundaries
+        run: |
+          & $env:CARR_PYTHON -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_native_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_res10_private_package.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/ui/test_managed_playback_queue.py 2>&1 | Tee-Object 'ci-results/local-native-setup-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the separate exact code-only spelling component
@@ -147,6 +156,7 @@ jobs:
             'tests/ui/test_paced_reader_hooks.py',
             'tests/storage/test_incremental_backup.py',
             'tests/storage/test_incremental_backup_cli.py',
+            'tests/test_child_package_origin.py',
             'tests/ui/test_incremental_backup_dialog.py',
             'tests/sync/test_vault.py',
             'tests/sync/test_service_commit_boundaries.py',
@@ -518,6 +528,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
             'tests/audio/test_audio_runtime.py',
+            'tests/e2e/test_desktop_preferences.py',
+            'tests/ui/test_res13_interface_language_dialog.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
             'tests/ui/test_audio_playback_controls.py',
@@ -703,6 +715,8 @@ jobs:
             'tests/storage/test_finish_workspace_integrity.py',
             'tests/extract/test_docx_hidden_styles.py',
             'tests/packaging/test_windows_bundle.py',
+            'tests/packaging/test_full_bundle_evidence.py',
+            'tests/packaging/test_installed_desktop_smoke.py',
             'tests/packaging/test_native_checks.py',
             'tests/packaging/test_local_audio_setup.py',
             'tests/ingest/test_txt_replay_registration.py',
@@ -866,8 +880,36 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --audio-dir $env:CARR_CI_AUDIO_DIR --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'ci-results/full-bundle-build.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'ci-results/full-bundle-native-runtime.json'
+          # Exercise the shipped pre-install route with only the bundled Python.
+          # The exact setup-only decompressor is acquired into a disposable
+          # child workspace; it is never part of the application wheel lock.
+          $corePython = Join-Path $baseBundle 'runtime/python.exe'
+          $nativeSetup = Join-Path $baseBundle 'tools/native-setup/setup_local_native.py'
+          & $corePython -I -B -X utf8 $nativeSetup --output $bundle 2>&1 | Tee-Object 'ci-results/local-native-setup-plan.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $bundle) { throw 'The read-only native setup plan created an output.' }
+          & $corePython -I -B -X utf8 $nativeSetup --download --output $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-native-runtime.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Build the transferable profile independently from the same exact
+          # inputs. Never strip or reseal the full private bundle to obtain it.
+          $transferCore = Join-Path $bundleWork 'transfer core'
+          $ownerCore = Join-Path $bundleWork 'owner-local core'
+          $ownerAudio = Join-Path $bundleWork 'owner-local audio'
+          & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $transferCore 2>&1 | Tee-Object 'ci-results/rich-core-build.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $transferPython = Join-Path $transferCore 'runtime/python.exe'
+          $transferSetup = Join-Path $transferCore 'tools/native-setup/setup_local_native.py'
+          & $transferPython -I -B -X utf8 $transferSetup --bundle $transferCore --output $ownerCore 2>&1 | Tee-Object 'ci-results/rich-core-native-plan.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $ownerCore) { throw 'The rich core plan created an output.' }
+          & $transferPython -I -B -X utf8 $transferSetup --bundle $transferCore --package $nativePackage --download --output $ownerCore 2>&1 | Tee-Object 'ci-results/rich-core-local-preparation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Test-Path (Join-Path $transferCore '.venv')) -or (Test-Path (Join-Path $ownerCore '.venv'))) { throw 'Rich core preparation must precede application installation.' }
+          if (@(Get-ChildItem -LiteralPath $bundleWork -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'Local native preparation left its owned worker stage.' }
+          $ownerBootstrap = Join-Path $ownerCore 'runtime/python.exe'
+          $ownerPython = Join-Path $ownerCore '.venv/Scripts/python.exe'
+          $ownerManifestBefore = (Get-FileHash (Join-Path $ownerCore 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $coreManifestBefore = (Get-FileHash (Join-Path $transferCore 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
           $manifest = Join-Path $bundle 'bundle-manifest.json'
           # The selected spelling wheel extends the 55-pin source SBOM.
           $baseSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'packaging/windows-semantic-sbom.cdx.json').Hash.ToLowerInvariant()
@@ -896,15 +938,78 @@ jobs:
           $sbomManifest = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
           if ($actualSbom -ne $expectedSbom -or $sbomManifest.files.'runtime-sbom.cdx.json' -ne $expectedSbom) { throw 'SBOM seal mismatch' }
           @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=55; optional_component='spylls==0.1.7+carr.1'; sealed_components=56 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'
+          # Keep the existing final seal and generated metadata before executing
+          # the installation. These exact bytes are needed to reconstruct the
+          # Windows payload later; hashes alone cannot reproduce CRLF metadata,
+          # native FFmpeg observations or the source-bound launcher receipt.
+          # This fixed metadata allowlist never captures runtime/model binaries,
+          # the installed environment, private inputs or arbitrary JSON files.
+          $captureBundleMetadata = @'
+          import hashlib, importlib.util, json, pathlib, subprocess, sys, tempfile
+          from carr_library.file_publication import publish_directory_no_replace
+
+          def capture_bundle_metadata(bundle, output, commit, *, project=None):
+              project = pathlib.Path.cwd() if project is None else pathlib.Path(project)
+              bundle, output = pathlib.Path(bundle).absolute(), pathlib.Path(output).absolute()
+              spec = importlib.util.spec_from_file_location('trusted_metadata_verifier', project / 'packaging/install_windows.py')
+              verifier = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(verifier)
+              raw = verifier._read_metadata(bundle, bundle / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+              manifest = verifier._manifest(bundle, raw)
+              tree = subprocess.check_output(['git', 'rev-parse', commit + '^{tree}'], cwd=project.parent, text=True).strip()
+              if manifest.get('source_commit') != commit or manifest.get('source_tree') != tree:
+                  raise ValueError('The retained bundle must match the exact selected source and tree.')
+              if any(manifest.get(flag) is not True for flag in verifier._OPTIONAL_FLAGS):
+                  raise ValueError('The complete Windows profile is required for this metadata capture.')
+              metadata = {'bundle-manifest.json': raw}
+              for name in ('application-source.json', 'install.lock', 'runtime-sbom.cdx.json',
+                           'python-provenance.json', 'native-launcher-build.json', 'spelling-component.json',
+                           'models/minilm-manifest.json', 'ocr/ocr-manifest.json',
+                           'native-runtime/native-manifest.json', 'audio-runtime/ffmpeg-runtime.json',
+                           'notices/wheels/SOURCES.json', 'notices/spelling/spellcheck-sbom.json'):
+                  if name not in manifest['files']:
+                      raise ValueError('Missing sealed reconstruction metadata: ' + name)
+                  metadata[name] = verifier._read_metadata(bundle, bundle / name, verifier.MAX_MANIFEST,
+                                                           expected=manifest['files'][name])
+              proof = verifier._decode_metadata(metadata['application-source.json'])
+              wheels = [name for name in manifest['files']
+                        if name.startswith('wheelhouse/universal_research_library-') and name.endswith('.whl')]
+              if (len(wheels) != 1 or type(proof) is not dict or proof.get('source_commit') != commit
+                      or proof.get('source_tree') != tree
+                      or proof.get('wheel_sha256') != manifest['files'][wheels[0]]
+                      or verifier._file_digest(bundle, bundle / wheels[0]) != proof['wheel_sha256']):
+                  raise ValueError('The retained application source and wheel identity differ.')
+              with tempfile.TemporaryDirectory(prefix='bundle-metadata-', dir=output.parent) as temporary:
+                  stage = pathlib.Path(temporary) / 'metadata'
+                  stage.mkdir()
+                  for name, content in metadata.items():
+                      destination = stage / name
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.write_bytes(content)
+                      if destination.read_bytes() != content:
+                          raise ValueError('Retained metadata differs from its sealed bytes: ' + name)
+                  if verifier._read_metadata(bundle, bundle / 'bundle-manifest.json', verifier.MAX_MANIFEST) != raw:
+                      raise ValueError('The bundle manifest changed during metadata capture.')
+                  publish_directory_no_replace(stage, output)
+              return dict(status='SEALED_NOT_INSTALLED', source_commit=commit, source_tree=tree,
+                          manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                          wheel_sha256=proof['wheel_sha256'], metadata_files=len(metadata))
+
+          if __name__ == '__main__':
+              print(json.dumps(capture_bundle_metadata(*sys.argv[1:4]), sort_keys=True))
+          '@
+          $captureBundleMetadata | & $env:CARR_PYTHON -I -B - $bundle 'ci-results/tested-bundle-metadata' $sourceCommit | Tee-Object 'ci-results/sealed-bundle-metadata.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $manifestBefore = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
           $bundledPython = Join-Path $bundle 'runtime/python.exe'
           $installedPython = Join-Path $bundle '.venv/Scripts/python.exe'
           # Finish test-only acquisition before the offline execution boundary.
           $testWheels = Join-Path $env:RUNNER_TEMP 'carr-test-wheels'
           New-Item -ItemType Directory -Force $testWheels | Out-Null
-          & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
+          & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $programs += @($transferPython, (Join-Path $transferCore 'runtime/pythonw.exe'), $ownerBootstrap, (Join-Path $ownerCore 'runtime/pythonw.exe'), $ownerPython, (Join-Path $ownerCore '.venv/Scripts/pythonw.exe'), (Join-Path $ownerCore 'ocr/tesseract.exe'), (Join-Path $ownerAudio 'runtime/ffmpeg.exe'), (Join-Path $ownerAudio 'runtime/ffprobe.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
           $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
           $ruleNames = @()
           $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
@@ -939,6 +1044,8 @@ jobs:
           & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'ci-results/offline-bundle-ocr-catalogue.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'ci-results/installed-launchers.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $sourceCommit --report ci-results/full-bundle-installed-desktop.json 2>&1 | Tee-Object 'ci-results/full-bundle-installed-desktop.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # This probe imports wx first: hold the application's verified DLL
           # directory handle before loading that native extension.
@@ -1200,6 +1307,11 @@ jobs:
                             'tests/ui/test_paced_reader_hooks.py',
                             'tests/storage/test_incremental_backup.py',
                             'tests/storage/test_incremental_backup_cli.py',
+                            'tests/e2e/test_desktop_preferences.py',
+                            'tests/ui/test_res13_interface_language_dialog.py',
+                            'tests/audio/test_audio_runtime.py',
+                            'tests/packaging/test_local_audio_setup.py',
+                            'tests/test_child_package_origin.py',
                             'tests/ui/test_incremental_backup_dialog.py',
                             'tests/sync/test_vault.py',
                             'tests/sync/test_service_commit_boundaries.py',
@@ -1323,7 +1435,7 @@ jobs:
               assert pathlib.Path(actual.value).samefile(root / 'native-runtime' / 'bin' / name), name + ' loaded outside the private bundle'
           print(json.dumps({'status': 'PASS', 'private_native_dll_paths': 'PASS'}), flush=True)
           '@
-          $runInstalledTests | & $python -I -B - $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
+          $runInstalledTests | & $python -I -B - $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B -c "import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))" | Tee-Object 'ci-results/full-bundle-workflows.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -1343,6 +1455,10 @@ jobs:
           tree = subprocess.run(['git', 'rev-parse', sys.argv[2] + '^{tree}'], cwd=project.parent,
                                 check=True, capture_output=True, text=True).stdout.strip()
           assert proof['source_tree'] == tree
+          retained = project / 'ci-results/tested-bundle-metadata'
+          bundle = pathlib.Path(sys.argv[1]).parent.parent
+          assert (bundle / 'bundle-manifest.json').read_bytes() == (retained / 'bundle-manifest.json').read_bytes()
+          assert proof == json.loads((retained / 'application-source.json').read_bytes())
           print(json.dumps(dict(status='PASS', **proof)))
           '@
           $verifyWheel | & $env:CARR_PYTHON -I -B - $sealedWheel $sourceCommit | Tee-Object 'ci-results/source-wheel-proof.json'
@@ -1359,13 +1475,139 @@ jobs:
             throw 'Tested application wheel copy differs.'
           }
           @{ status='PASS'; source_commit=$sourceCommit; source_tree=$wheelProof.source_tree; wheel=$wheels[0].Name; sha256=$wheelProof.wheel_sha256; installed_bundle='PASS' } | ConvertTo-Json | Set-Content 'ci-results/tested-application-wheel.json'
+          # Qualify the exact transferable core through its separately prepared
+          # owner-local installation. The existing full bundle remains sealed.
+          $richEnvironment = @{}
+          foreach ($name in @('CARR_TEST_MODEL_DIR', 'CARR_OCR_DIR', 'CARR_CI_OCR_DIR', 'TESSDATA_PREFIX', 'PATH', 'CARR_FFMPEG', 'WIN_PD_OVERRIDE_LOCAL_APPDATA')) {
+            $richEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+          }
+          try {
+            $env:CARR_TEST_MODEL_DIR = Join-Path $ownerCore 'models/minilm'
+            $env:CARR_OCR_DIR = Join-Path $ownerCore 'ocr'
+            $env:CARR_CI_OCR_DIR = $env:CARR_OCR_DIR
+            $env:TESSDATA_PREFIX = Join-Path $ownerCore 'ocr/tessdata'
+            $env:PATH = $env:CARR_OCR_DIR + [IO.Path]::PathSeparator + $env:PATH
+            $env:CARR_FFMPEG = $null
+            # platformdirs 4.10.0 supports this explicit Windows folder override.
+            # Actual preference writes remain inside this disposable CI profile.
+            $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = Join-Path $bundleWork 'rich-owner-preferences'
+            & $ownerBootstrap -I -B -X utf8 (Join-Path $ownerCore 'install_windows.py') 2>&1 | Tee-Object 'ci-results/rich-core-offline-install.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B -m pip check 2>&1 | Tee-Object 'ci-results/rich-core-production-dependencies.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B -m carr_library.native_checks --bundle-root $ownerCore 2>&1 | Tee-Object 'ci-results/rich-core-production-native.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B -m carr_library --self-test 2>&1 | Tee-Object 'ci-results/rich-core-self-test.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $ownerCore 2>&1 | Tee-Object 'ci-results/rich-core-launchers.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B scripts/windows_installed_desktop_smoke.py --bundle $ownerCore --source-commit $sourceCommit --report ci-results/rich-core-installed-desktop.json 2>&1 | Tee-Object 'ci-results/rich-core-installed-desktop.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Test dependencies stay in the disposable installed environment;
+            # they are never added to either sealed payload or transfer archive.
+            & $ownerPython -I -B -m pip install --no-index --only-binary=:all: --find-links $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $richSuites = @('tests/test_res10_ocr_empty_candidates.py', 'tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/packaging/test_ocr_language_detector_inventory.py', 'tests/e2e/test_semantic_runtime.py', 'tests/spelling/test_component.py', 'tests/spelling/test_spellcheck.py')
+            & $ownerPython -I -B scripts/ci_check.py --installed --jobs 2 @richSuites 2>&1 | Tee-Object 'ci-results/rich-core-installed-contracts.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report ci-results/rich-core-native-ocr.json 2>&1 | Tee-Object 'ci-results/rich-core-native-ocr.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $ownerPython -I -B scripts/windows_spellcheck_smoke.py --native 2>&1 | Tee-Object 'ci-results/rich-core-native-spelling.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Exercise the shipped, explicitly confirmed local audio route with
+            # the already acquired pinned archive. This is not a download test.
+            $audioSetup = Join-Path $ownerCore 'tools/audio-setup/setup_local_audio.py'
+            $audioArchive = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio/ffmpeg-pinned.zip'
+            'YES' | & $ownerPython -I -B -X utf8 $audioSetup --interactive --archive $audioArchive --output $ownerAudio --activate 2>&1 | Tee-Object 'ci-results/rich-core-local-audio-activation.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $checkLocalAudio = @'
+          import json, pathlib, sys
+          import carr_library
+          from carr_library import preferences
+          from carr_library.audio import runtime
+          from carr_library.audio.capture_process import run_process
+          root, external, profile = map(pathlib.Path, sys.argv[1:4])
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root.resolve() / '.venv')
+          assert preferences.preference_file().resolve().is_relative_to(profile.resolve())
+          verified = runtime.verify_runtime(external)
+          assert preferences.selected_audio_runtime().samefile(external)
+          actual = runtime.resolve_ffmpeg()
+          assert actual is not None and actual.samefile(external / 'ffmpeg.exe')
+          execution = run_process([str(actual), '-version'], owned_tree=True)
+          assert execution.returncode == 0 and runtime.FFMPEG_VERSION in execution.stdout.decode('utf-8', 'replace')
+          print(json.dumps(dict(status='PASS', saved_external_selection=True, actual_ffmpeg_execution='PASS',
+                                verified_files=len(verified['files']), acquisition='existing pinned local archive',
+                                download='NOT_RUN', transferred_audio_runtime=False)))
+          '@
+            $checkLocalAudio | & $ownerPython -I -B -X utf8 - $ownerCore (Join-Path $ownerAudio 'runtime') $env:WIN_PD_OVERRIDE_LOCAL_APPDATA 2>&1 | Tee-Object 'ci-results/rich-core-external-audio.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $qualifyRichCore = @'
+          import hashlib, importlib.metadata, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd()
+          core, local, receipt = map(pathlib.Path, sys.argv[1:4])
+          commit, core_before, local_before, expected_sbom = sys.argv[4:8]
+          def load(name):
+              spec = importlib.util.spec_from_file_location('rich_core_' + name, project / 'packaging' / (name + '.py'))
+              value = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(value)
+              return value
+          verifier, builder = load('install_windows'), load('build_windows_bundle')
+          core_raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          local_raw = verifier._read_metadata(local, local / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          assert hashlib.sha256(core_raw).hexdigest() == core_before
+          assert hashlib.sha256(local_raw).hexdigest() == local_before
+          verifier.verify(core, manifest_bytes=core_raw)
+          verifier.verify(local, manifest_bytes=local_raw)
+          original, installed = verifier._manifest(core, core_raw), verifier._manifest(local, local_raw)
+          assert original['source_commit'] == installed['source_commit'] == commit
+          assert original['source_tree'] == installed['source_tree']
+          assert all(original.get(flag) is True and installed.get(flag) is True for flag in
+                     ('bundled_python', 'bundled_model', 'bundled_ocr', 'bundled_launcher'))
+          assert original.get('bundled_native_runtime', False) is False and installed['bundled_native_runtime'] is True
+          assert original.get('bundled_audio_runtime') is False and installed.get('bundled_audio_runtime') is False
+          assert original['files']['runtime-sbom.cdx.json'] == installed['files']['runtime-sbom.cdx.json'] == expected_sbom
+          assert 'spelling-component.json' in original['files']
+          assert not (core / '.venv').exists() and (local / '.venv/.installation-complete').is_file()
+          pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
+          expected = {name: version for name, (version, _hashes) in pins.items()}
+          assert len(expected) == 55 and 'spylls' not in expected
+          expected['spylls'] = '0.1.7+carr.1'
+          assert len(expected) == 56 and {name: importlib.metadata.version(name) for name in expected} == expected
+          desktop = json.loads((project / 'ci-results/rich-core-installed-desktop.json').read_bytes())
+          assert desktop['status'] == 'PASS' and desktop['source_commit'] == commit
+          assert desktop['manifest_sha256'] == local_before and len(desktop['checks']) == 8
+          audio = json.loads((project / 'ci-results/rich-core-external-audio.json').read_bytes())
+          assert audio['status'] == 'PASS' and audio['download'] == 'NOT_RUN'
+          result = dict(schema=1, status='PASS', platform=sys.platform, source_commit=commit,
+                        manifest_sha256=local_before, full_dependency_count=56,
+                        scope='installed rich core with separately prepared owner-local native and audio runtimes',
+                        offline_install='PASS', production_native_checks='PASS', shipped_launchers='PASS',
+                        installed_desktop='PASS', installed_contracts='PASS', native_ocr_controls='PASS',
+                        installed_payload_integrity='PASS', semantic_inference='PASS', native_spelling='PASS',
+                        external_audio_activation='PASS', external_audio_execution='PASS', audio_download='NOT_RUN',
+                        transferred_audio_runtime=False, nvda='NOT_RUN', signed_release='NOT_RUN')
+          receipt.write_bytes((json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8'))
+          print(json.dumps(result, sort_keys=True))
+          '@
+            $richReceipt = Join-Path $bundleWork 'rich-core-qualification.json'
+            $qualifyRichCore | & $ownerPython -I -B -X utf8 - $transferCore $ownerCore $richReceipt $sourceCommit $coreManifestBefore $ownerManifestBefore $expectedSbom 2>&1 | Tee-Object 'ci-results/rich-core-qualification.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $richEvidence = Join-Path $bundleWork 'rich-core-binding'
+            & $ownerPython -I -B -X utf8 packaging/res10_private_package.py bind-core --core $transferCore --installed-bundle $ownerCore --qualification $richReceipt --source-commit $sourceCommit --output $richEvidence 2>&1 | Tee-Object 'ci-results/rich-core-binding.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $richDelivery = Join-Path $bundleWork 'verified-delivery'
+            & $ownerPython -I -B -X utf8 packaging/res10_private_package.py deliver-core --bundle $transferCore --evidence $richEvidence --source-commit $sourceCommit --output $richDelivery 2>&1 | Tee-Object 'ci-results/rich-core-delivery.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in $richEnvironment.Keys) { [Environment]::SetEnvironmentVariable($name, $richEnvironment[$name], 'Process') }
+          }
           } finally {
             foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
           }
 
-      # Evidence and public source wheel: no model, native DLLs, OCR source payload, or user documents
-      # are uploaded. NVDA and final-download identity remain separate acceptance.
+      # The full private bundle remains runner-local. Only the separately bound
+      # transferable core becomes downloadable after this full installer gate.
       - name: Build pinned standard setup and execute actual install, repair and uninstall
         timeout-minutes: 20
         shell: pwsh
@@ -1394,6 +1636,72 @@ jobs:
           if ($result.authenticode_verified -or $result.nvda_verified -or $result.native_network_trace -ne 'NOT_RUN' -or $result.unprivileged_account_qualification -ne 'NOT_RUN') { throw 'This gate cannot claim unrelated release qualifications.' }
           Copy-Item (Join-Path $buildRoot 'setup-build.json') (Join-Path $report 'setup-build.json')
           Copy-Item (Join-Path $compilerRoot 'toolchain-receipt.json') (Join-Path $report 'toolchain-receipt.json')
+
+      - name: Recheck the bound rich core archives after every full desktop gate
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $destination = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci/verified-delivery'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verifyDelivery = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          project, destination, commit = pathlib.Path.cwd(), pathlib.Path(sys.argv[1]), sys.argv[2]
+          def load(name):
+              spec = importlib.util.spec_from_file_location('final_rich_' + name, project / 'packaging' / (name + '.py'))
+              value = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(value)
+              return value
+          verifier, publisher, core = load('install_windows'), load('create_delivery'), load('res10_core_delivery')
+          proofs = {name: verifier._read_metadata(destination, destination / name, verifier.MAX_MANIFEST)
+                    for name in core.PROOFS}
+          manifest, binding = core._relationship(verifier, *(proofs[name] for name in core.PROOFS[:4]), commit)
+          assert verifier._decode_metadata(proofs[core.PROOFS[4]]) == binding
+          assert all(manifest.get(flag) is True for flag in
+                     ('bundled_python', 'bundled_model', 'bundled_ocr', 'bundled_launcher'))
+          assert 'spelling-component.json' in manifest['files']
+          publisher._require_transferable_runtime_inventory(manifest)
+          application = 'Universal-Research-Library-Application-' + commit[:12] + '.zip'
+          sources = 'Universal-Research-Library-Sources-' + commit[:12] + '.zip'
+          expected = {application, sources, 'START_HERE_UK.txt', 'delivery-verification.json', *core.PROOFS}
+          assert {path.name for path in destination.iterdir()} == expected
+          result = verifier._decode_metadata(verifier._read_metadata(
+              destination, destination / 'delivery-verification.json', verifier.MAX_MANIFEST))
+          assert result['source_commit'] == commit
+          assert result['manifest_sha256'] == hashlib.sha256(proofs[core.PROOFS[0]]).hexdigest()
+          verified = publisher.verify_archives(destination / application, destination / sources,
+                                               proofs[core.PROOFS[0]], commit)
+          for name, archive in (('application', application), ('sources', sources)):
+              assert result['archives'][name]['path'] == archive
+              assert all(verified[name][key] == result['archives'][name][key]
+                         for key in ('sha256', 'bytes', 'entries', 'payload_bytes'))
+          print(json.dumps(dict(status='PASS', source_commit=commit,
+                                core_manifest_sha256=binding['core_manifest_sha256'],
+                                local_manifest_sha256=binding['local_manifest_sha256'],
+                                full_desktop_gates='PASS', archive_union_verification='PASS',
+                                transferred_native_runtime=False, transferred_audio_runtime=False,
+                                archives=result['archives']), sort_keys=True))
+          '@
+          $verifyDelivery | & $env:CARR_PYTHON -I -B -X utf8 - $destination $source 2>&1 | Tee-Object 'ci-results/rich-core-final-download-verification.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Make the fully qualified rich Windows core available to download
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-rich-core-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/Universal-Research-Library-Application-*.zip
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/Universal-Research-Library-Sources-*.zip
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/delivery-verification.json
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/core-bundle-manifest.json
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/local-bundle-manifest.json
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/native-runtime-manifest.json
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/windows-qualification.json
+            ${{ runner.temp }}/carr-bundle-ci/verified-delivery/core-installation-binding.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
 
       - name: Preserve exact-commit runtime and test evidence
         if: always()
@@ -1669,6 +1977,7 @@ jobs:
             tests/ui/test_paced_reader_hooks.py \
             tests/storage/test_incremental_backup.py \
             tests/storage/test_incremental_backup_cli.py \
+            tests/test_child_package_origin.py \
             tests/ui/test_incremental_backup_dialog.py \
             tests/sync/test_vault.py \
             tests/sync/test_service_commit_boundaries.py \
@@ -1790,6 +2099,7 @@ jobs:
             tests/ui/test_translation_dialog.py \
             tests/packaging/test_ci_check.py \
             tests/packaging/test_local_audio_setup.py \
+            tests/packaging/test_installed_desktop_smoke.py \
             tests/ui/test_desktop_handlers.py \
             2>&1 | tee portable-shared-results/strict-contracts.txt
       - name: Require actual local HTTP and separate reviewed CLI execution
@@ -1809,5 +2119,267 @@ jobs:
         with:
           name: portable-shared-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/portable-shared-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  native-local-preinstall:
+    name: Windows x64 / local native preparation before first install
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Assemble the sealed transferable core and pinned OCR sources
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-results | Out-Null
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'packaging>=25,<27'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Join-Path $env:RUNNER_TEMP 'native-preinstall-acceptance'
+          $wheelhouse = Join-Path $work 'wheelhouse'
+          $firstParty = Join-Path $work 'application'
+          New-Item -ItemType Directory -Force $wheelhouse, $firstParty | Out-Null
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock --dest $wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip wheel --no-build-isolation --no-deps --wheel-dir $firstParty .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $app = @(Get-ChildItem -LiteralPath $firstParty -Filter '*.whl')
+          if ($app.Count -ne 1) { throw 'Expected exactly one first-party wheel.' }
+          $pythonLock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $work 'python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pythonLock.download.sha256) { throw 'Python archive checksum mismatch.' }
+          # Build-only decompression uses the exact already reviewed setup wheel.
+          # It never enters the application's 18-pin dependency inventory.
+          $setupDependency = Get-Content packaging/setup-dependencies.json -Raw | ConvertFrom-Json
+          $buildLock = Join-Path $work 'ocr-build-decompressor.lock'
+          "zstandard @ $($setupDependency.wheel.url) --hash=sha256:$($setupDependency.wheel.sha256)" | Set-Content -LiteralPath $buildLock -Encoding ascii
+          python -m pip --isolated --disable-pip-version-check install --only-binary=:all: --no-deps --require-hashes -r $buildLock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $work 'ocr'
+          $ocrSource = Join-Path $work 'ocr-corresponding-source.tar'
+          python -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'ocr-cache') --output $ocr --source-archive $ocrSource --download 2>&1 | Tee-Object ci-results/native-core-ocr-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $core = Join-Path $work 'core'
+          $source = (git rev-parse HEAD).Trim()
+          $applicationWheel = $app[0].FullName
+          python -B packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive $archive --ocr-dir $ocr --ocr-source-archive $ocrSource --source-commit $source --output $core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_NATIVE_SETUP_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare with the shipped bootstrap before any application environment exists
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $python = Join-Path $core 'runtime/python.exe'
+          $helper = Join-Path $core 'tools/native-setup/setup_local_native.py'
+          $sourceManifest = (Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash
+          if (Test-Path (Join-Path $core '.venv')) { throw 'The core was already installed.' }
+          & $python -I -B -X utf8 $helper --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-plan.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path $prepared) { throw 'Plan-only setup wrote an output.' }
+          & $python -I -B -X utf8 $helper --download --output $prepared --ui-language uk 2>&1 | Tee-Object ci-results/native-prepare.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash -ne $sourceManifest) { throw 'The source bundle changed.' }
+          if (Test-Path (Join-Path $core '.venv')) { throw 'Preparation installed into the source.' }
+          if (Test-Path (Join-Path $prepared '.venv')) { throw 'Preparation installed the application implicitly.' }
+          if (@(Get-ChildItem -LiteralPath $work -Directory -Filter 'resonance-native-setup-*').Count -ne 0) { throw 'The setup worker left its temporary native dependency loaded.' }
+      - name: Install prepared core offline and load actual native dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:CARR_NATIVE_SETUP_WORK 'prepared'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $expectedPrograms = @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled firewall profiles.' }
+            foreach ($program in $expectedPrograms) {
+              $rule = 'resonance-native-preinstall-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $expectedPrograms.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'The offline runtime block is not active.' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($expectedPrograms | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'The offline block does not match the bootstrap, installed interpreters and OCR executable.' }
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object ci-results/native-offline-install.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m pip check 2>&1 | Tee-Object ci-results/native-installed-dependencies.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object ci-results/native-installed-load.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -m carr_library --self-test 2>&1 | Tee-Object ci-results/native-installed-self-test.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object ci-results/native-installed-launchers.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $commit = (git rev-parse HEAD).Trim()
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $commit --report ci-results/native-installed-desktop.json 2>&1 | Tee-Object ci-results/native-installed-desktop.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            @{ status='PASS'; source_commit=$commit; preparation='actual bundled Python before .venv'; offline_install='PASS'; native_dependencies='PASS'; self_test='PASS'; launchers='PASS'; desktop='PASS'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content ci-results/native-preinstall-qualification.json
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) {
+              Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue
+            }
+          }
+      - name: Create the verified transferable core and OCR delivery
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CARR_NATIVE_SETUP_WORK
+          $core = Join-Path $work 'core'
+          $prepared = Join-Path $work 'prepared'
+          $destination = Join-Path $work 'delivery'
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $deliver = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd()
+          core, prepared, destination = map(pathlib.Path, sys.argv[1:4])
+          commit = sys.argv[4]
+          def load(name):
+              path = project / 'packaging' / (name + '.py')
+              spec = importlib.util.spec_from_file_location('core_delivery_' + name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          verifier, publisher = load('install_windows'), load('create_delivery')
+          raw = verifier._read_metadata(core, core / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          source_manifest = verifier._manifest(core, raw)
+          local_raw = verifier._read_metadata(prepared, prepared / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          local_manifest = verifier._manifest(prepared, local_raw)
+          require(source_manifest['source_commit'] == local_manifest['source_commit'] == commit,
+                  'Core, prepared installation and checkout must share one exact source commit.')
+          require(source_manifest['source_tree'] == local_manifest['source_tree'],
+                  'Prepared installation changed the source tree.')
+          require(source_manifest.get('bundled_python') is True and source_manifest.get('bundled_ocr') is True,
+                  'Transfer requires the tested Python/OCR core and its corresponding sources.')
+          require(all(source_manifest.get(name, False) is False for name in
+                      ('bundled_native_runtime', 'bundled_audio_runtime', 'bundled_audio', 'bundled_model', 'bundled_launcher')),
+                  'This delivery profile excludes supplemental native/audio/model/launcher payloads.')
+          publisher._require_transferable_runtime_inventory(source_manifest)
+          verifier.verify(core, manifest_bytes=raw)
+          verifier.verify(prepared, manifest_bytes=local_raw)
+          original_files, local_files = source_manifest['files'], local_manifest['files']
+          require(local_manifest.get('bundled_native_runtime') is True and
+                  all(local_files.get(name) == digest for name, digest in original_files.items()),
+                  'The actual installed local copy must retain every transferred byte unchanged.')
+          extra = set(local_files) - set(original_files)
+          require(extra and all(name.startswith('native-runtime/') for name in extra),
+                  'The local installation may add only its separately acquired native supplement.')
+          core_digest = hashlib.sha256(raw).hexdigest()
+          prepared_digest = hashlib.sha256(local_raw).hexdigest()
+          qualification = json.loads((project / 'ci-results/native-preinstall-qualification.json').read_bytes())
+          desktop = json.loads((project / 'ci-results/native-installed-desktop.json').read_bytes())
+          require(qualification.get('status') == 'PASS' and qualification.get('source_commit') == commit and
+                  all(qualification.get(name) == 'PASS' for name in
+                      ('offline_install', 'native_dependencies', 'self_test', 'launchers')),
+                  'The actual pre-install, offline installation and native launch gates must pass first.')
+          require(desktop.get('status') == 'PASS' and desktop.get('source_commit') == commit and
+                  desktop.get('manifest_sha256') == prepared_digest and len(desktop.get('checks', [])) == 8,
+                  'The actual Ukrainian desktop qualification must match this prepared manifest.')
+          require((prepared / '.venv/.installation-complete').is_file(),
+                  'The prepared installation is incomplete.')
+          require(not (core / '.venv').exists(), 'The transferred core must remain uninstalled.')
+          builder = load('build_windows_bundle')
+          pins = builder.read_lock(project / 'packaging/windows-cp311.lock')
+          require(len(pins) == 18, 'The transferable core requires its reviewed 18-pin inventory.')
+          require(original_files.get('runtime-sbom.cdx.json') ==
+                  hashlib.sha256((project / 'packaging/windows-sbom.cdx.json').read_bytes()).hexdigest(),
+                  'The core must retain the exact matching SBOM.')
+          apps = [name for name in original_files
+                  if name.startswith('wheelhouse/universal_research_library-') and name.endswith('-py3-none-any.whl')]
+          require(len(apps) == 1, 'Expected one exact source-qualified first-party wheel.')
+          proof = load('source_wheel').verify_application_wheel(core / apps[0], project.parent, commit)
+          require(proof['source_tree'] == source_manifest['source_tree'] and
+                  proof['wheel_sha256'] == original_files[apps[0]],
+                  'The transferred application differs from the exact tested source.')
+          # The unchanged publisher rejects native/FFmpeg payloads, requires the
+          # OCR source archive, and verifies every member of both delivery ZIPs.
+          result = publisher.create_delivery(core, commit, destination)
+          archives = result['archives']
+          verified = publisher.verify_archives(destination / archives['application']['path'],
+                                               destination / archives['sources']['path'], raw, commit)
+          for name, actual in verified.items():
+              require(all(actual[key] == archives[name][key]
+                          for key in ('sha256', 'bytes', 'entries', 'payload_bytes')),
+                      'Published archives differ from their exact delivery verification.')
+          receipt = dict(
+              schema=1, status='PASS', scope='Windows core and OCR with explicit local native preparation',
+              source_commit=commit, source_tree=source_manifest['source_tree'],
+              transferred_manifest_sha256=core_digest,
+              locally_prepared_manifest_sha256=prepared_digest,
+              first_party_wheel_sha256=proof['wheel_sha256'], third_party_dependencies=len(pins),
+              transferred_files=len(original_files), local_native_files=len(extra),
+              every_transferred_file_identical_in_tested_installation=True,
+              local_native_preparation='PASS', offline_installation='PASS',
+              native_dependencies='PASS', actual_ukrainian_desktop='PASS',
+              actual_ukrainian_desktop_checks=len(desktop['checks']),
+              launchers='PASS', archive_union_verification='PASS',
+              nvda='NOT_RUN', signed_release='NOT_RUN',
+              semantic_model='NOT_INCLUDED', ffmpeg_payload='NOT_INCLUDED',
+              supplemental_native_payload='NOT_INCLUDED',
+              archives={name: {key: archives[name][key]
+                               for key in ('path', 'sha256', 'bytes', 'entries', 'payload_bytes')}
+                        for name in ('application', 'sources')})
+          publisher._write_verified_bytes(destination / 'core-installation-qualification.json',
+              (json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode('utf-8'),
+              lambda: False)
+          expected = {archives['application']['path'], archives['sources']['path'],
+                      'START_HERE_UK.txt', 'delivery-verification.json', 'core-installation-qualification.json'}
+          require({path.name for path in destination.iterdir()} == expected,
+                  'Delivery must contain only the two verified ZIPs, instructions and receipts.')
+          print(json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True))
+          '@
+          $deliver | python -I -B -X utf8 - $core $prepared $destination $source 2>&1 | Tee-Object ci-results/transferable-core-delivery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Make the verified core and OCR package available to download
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Windows-core-ocr-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Application-*.zip
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/Universal-Research-Library-Sources-*.zip
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/START_HERE_UK.txt
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/delivery-verification.json
+            ${{ runner.temp }}/native-preinstall-acceptance/delivery/core-installation-qualification.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Retain textual local setup qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-preinstall-qualification-${{ github.sha }}
+          path: carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7
