@@ -38,7 +38,7 @@ jobs:
         lane: [A5, B6]
         include:
           - lane: A5
-            source: 8f641987cb17bed2764a6b2d27b651ab26109829
+            source: 31fe4695dd15c9a979ae2c2ce120f716a653df63
           - lane: B6
             source: 2544479576ae11e5041d0ff38a6ad36252f7a0d2
     defaults:
@@ -125,7 +125,7 @@ jobs:
       - name: Check out genuine A5
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8f641987cb17bed2764a6b2d27b651ab26109829
+          ref: 31fe4695dd15c9a979ae2c2ce120f716a653df63
           path: a-source
           fetch-depth: 1
           persist-credentials: false
@@ -176,7 +176,7 @@ jobs:
             --b-project b-source/carr-library \
             --a-python "$SOURCE_PYTHON" \
             --b-python "$SOURCE_PYTHON" \
-            --a-commit 8f641987cb17bed2764a6b2d27b651ab26109829 \
+            --a-commit 31fe4695dd15c9a979ae2c2ce120f716a653df63 \
             --b-commit 2544479576ae11e5041d0ff38a6ad36252f7a0d2 \
             --evidence schema-handoff-artifacts/handoff \
             --work-parent "$RUNNER_TEMP"

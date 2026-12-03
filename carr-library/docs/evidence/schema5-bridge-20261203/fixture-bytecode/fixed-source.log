@@ -1,0 +1,46 @@
+RUN: required suite: tests/storage/test_transcription_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-generic-handoff-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res11-generic-handoff-A-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/storage/test_transcription_backup.py::test_prepared_job_survives_lost_original_restore_and_rebackup PASSED [  3%]
+tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[text-output] PASSED [  7%]
+tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[empty-no-speech-output] PASSED [ 11%]
+tests/storage/test_transcription_backup.py::test_current_and_historical_execution_bytes_are_preserved_without_reactivation PASSED [ 14%]
+tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[unpublished-stage] PASSED [ 18%]
+tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[posix-link-crash-window] PASSED [ 22%]
+tests/storage/test_transcription_backup.py::test_external_hardlink_alias_cannot_enter_an_archive PASSED [ 25%]
+tests/storage/test_transcription_backup.py::test_missing_or_foreign_intent_stage_fails_before_publication PASSED [ 29%]
+tests/storage/test_transcription_backup.py::test_inference_content_and_engine_bindings_are_checked PASSED [ 33%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[raw-config-sha] PASSED [ 37%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[status-run] PASSED [ 40%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[accepted-exit] PASSED [ 44%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[input-bytes] PASSED [ 48%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[output-bytes] PASSED [ 51%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[captured-output-settings] PASSED [ 55%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[accepted-input-count] PASSED [ 59%]
+tests/storage/test_transcription_backup.py::test_saved_completion_cannot_follow_foreign_absolute_or_relative_output PASSED [ 62%]
+tests/storage/test_transcription_backup.py::test_unregistered_preparation_or_input_is_not_silently_omitted PASSED [ 66%]
+tests/storage/test_transcription_backup.py::test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup PASSED [ 70%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[../outside.lock] PASSED [ 74%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[nested/worker.lock] PASSED [ 77%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[.worker:stream.lock] PASSED [ 81%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[worker.lock] PASSED [ 85%]
+tests/storage/test_transcription_backup.py::test_actual_independent_worker_lock_blocks_complete_backup PASSED [ 88%]
+tests/storage/test_transcription_backup.py::test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words PASSED [ 92%]
+tests/storage/test_transcription_backup.py::test_managed_inference_group_is_bound_to_historical_input_root PASSED [ 96%]
+tests/storage/test_transcription_backup.py::test_nested_owner_named_json_output_is_retained_as_data PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-yy9u3ohy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[posix-link-crash-window]
+0.23s call     tests/storage/test_transcription_backup.py::test_current_and_historical_execution_bytes_are_preserved_without_reactivation
+0.22s call     tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[unpublished-stage]
+0.20s call     tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[text-output]
+0.20s call     tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[empty-no-speech-output]
+============================== 27 passed in 2.40s ==============================
+PASS: tests/storage/test_transcription_backup.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.67
+Required suites complete: 1; passed=1; failed=0

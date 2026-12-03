@@ -1,0 +1,22 @@
+{
+  "source": "8f641987cb17bed2764a6b2d27b651ab26109829",
+  "started_at_utc": "2026-12-03T06:14:44.149464+00:00",
+  "command": [
+    "/tmp/res11-generic-handoff-venv-20261203/bin/python",
+    "-I",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/storage/test_transcription_backup.py::test_actual_independent_worker_lock_blocks_complete_backup"
+  ],
+  "source_status_before": "",
+  "scope": "one existing independent-worker fixture and actual final-source guard",
+  "fixture_exit": 0,
+  "source_status_after": "!! carr-library/src/carr_library/__pycache__/\n!! carr-library/src/carr_library/audio/__pycache__/\n",
+  "guard": "FAIL_REPRODUCED",
+  "error": "Executable source paths contain changed or extra files: !! carr-library/src/carr_library/__pycache__/\n!! carr-library/src/carr_library/audio/__pycache__/",
+  "finished_at_utc": "2026-12-03T06:14:45.229979+00:00"
+}

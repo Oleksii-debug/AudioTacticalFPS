@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "source-qualification-push-trigger-review",
   "reviewed_sources": {
-    "A5": "8f641987cb17bed2764a6b2d27b651ab26109829",
+    "A5": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
     "B6": "2544479576ae11e5041d0ff38a6ad36252f7a0d2"
   },
   "proposed_branches": {
@@ -634,5 +634,17 @@
   },
   "control_push_workflow": ".github/workflows/res11-schema-bridge-source.yml",
   "trigger_edits": "NONE",
-  "scope": "Push of the named refs only; does not authorize a different ref or pull-request event."
+  "scope": "Push of the named refs only; does not authorize a different ref or pull-request event.",
+  "prior_reviewed_sources": {
+    "A5": "8f641987cb17bed2764a6b2d27b651ab26109829",
+    "B6": "2544479576ae11e5041d0ff38a6ad36252f7a0d2"
+  },
+  "fixture_followup": {
+    "parent": "8f641987cb17bed2764a6b2d27b651ab26109829",
+    "source": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
+    "changed_path": "carr-library/tests/storage/test_transcription_backup.py",
+    "change": "Add -B to the independent isolated lock worker; no production or inherited workflow changes.",
+    "production_source_tree": "8dd7bc4214dddd9cea9441ec31ff3e9940dcbb70",
+    "inherited_workflow_blobs_unchanged": true
+  }
 }

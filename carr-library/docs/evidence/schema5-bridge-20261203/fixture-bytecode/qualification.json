@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "schema-source-fixture-qualification",
+  "original_A": "8f641987cb17bed2764a6b2d27b651ab26109829",
+  "fixed_A": "31fe4695dd15c9a979ae2c2ce120f716a653df63",
+  "B_unchanged": "2544479576ae11e5041d0ff38a6ad36252f7a0d2",
+  "production_source_tree": "8dd7bc4214dddd9cea9441ec31ff3e9940dcbb70",
+  "original_control": "f2c535e1781ce9215ee73546c6c93e69b077a652",
+  "source_guard": "UNCHANGED",
+  "reproduction": {
+    "fixture_passed": 1,
+    "fixture_failed": 0,
+    "actual_final_source_guard": "FAIL",
+    "reason": "The independent -I child ignored PYTHONDONTWRITEBYTECODE and created ignored bytecode inside source."
+  },
+  "affected_qualification": {
+    "module": "tests/storage/test_transcription_backup.py",
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "source_guard_before": "PASS",
+    "source_guard_after": "PASS",
+    "platform": "Linux",
+    "python": "3.12.16"
+  },
+  "prior_large_handoff": {
+    "evidence_commit": "cb8afc4a8162bcf8f9b27d040b5b50328213c66a",
+    "executed_A": "8f641987cb17bed2764a6b2d27b651ab26109829",
+    "executed_B": "2544479576ae11e5041d0ff38a6ad36252f7a0d2",
+    "status": "PASS",
+    "new_A31_execution": "NOT_RUN",
+    "note": "The earlier result remains attributed to its exact executed pair; production source equality is separate evidence."
+  },
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "new_cloud_source_run": "NOT_RUN",
+  "control_review": {
+    "yaml_parse": "PASS",
+    "bash_syntax_blocks": 8,
+    "manifest_modules": {
+      "A5": 43,
+      "B6": 19
+    },
+    "precheckout_core_autocrlf_false": "PRESERVED",
+    "workflow_sha256": "0c10f6ae2ad745e76844a8280f3687fb28defdb2502a4570fdcb02dc5cfc6af6",
+    "acceptance_driver": "UNCHANGED",
+    "inherited_triggers": "UNCHANGED",
+    "production_sources": "UNCHANGED",
+    "independent_fixture_review": "CLEAR",
+    "full_source_rerun": "NOT_RUN"
+  }
+}
