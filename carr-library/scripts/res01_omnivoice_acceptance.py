@@ -499,6 +499,7 @@ def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False):
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
+    from carr_library.audio.model_manifest import local_path
     from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
@@ -518,15 +519,15 @@ def run(args):
     require(Path(omni.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
             'Use the source package from this checkout, not an installed copy.')
     source_sha = clean_source(repo)
-    for p in (args.toolkit, args.reference, args.transcript, args.ffmpeg, args.output):
-        require(not str(p).startswith(('\\\\', '//')), 'Network paths are not permitted.')
-    toolkit = args.toolkit.resolve(strict=True)
-    reference = args.reference.resolve(strict=True)
-    ffmpeg = args.ffmpeg.resolve(strict=True)
-    output = args.output.resolve()
+    # Apply the same local-only path contract as the production engine before
+    # resolving aliases, opening inputs or creating the private output tree.
+    toolkit = local_path(args.toolkit)
+    reference = local_path(args.reference)
+    ffmpeg = local_path(args.ffmpeg)
+    output = local_path(args.output, must_exist=False)
     require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
             'Choose a new private output folder outside the checkout and toolkit.')
-    transcript_path = args.transcript.resolve(strict=True)
+    transcript_path = local_path(args.transcript)
     with transcript_path.open('rb') as stream:
         raw = stream.read(16001)
     require(0 < len(raw) <= 16000, 'Reference transcript exceeds its byte budget.')
@@ -537,6 +538,9 @@ def run(args):
             'Choose a bounded local reference WAV.')
     reference_sha = sha(reference)
     ffmpeg_sha = sha(ffmpeg)
+    input_hashes = {'reference_sha256': reference_sha,
+                    'reference_transcript_sha256': transcript_sha,
+                    'profile_transcript_sha256': hashlib.sha256(transcript.encode('utf-8')).hexdigest()}
     started = time.monotonic()
     native, assets = select_runtime_pack(omni, args.device, toolkit,
                                          require_cpu_pack=getattr(args, 'require_cpu_pack', False))
@@ -557,7 +561,7 @@ def run(args):
                  'declared_languages': sorted(declared), 'rendered_languages': [],
                  'runtime_pack': native, 'runtime_sha256': runtime_sha,
                  'runtime_hashes': dict(assets), 'interpreter_sha256': interpreter_sha,
-                 'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
+                 'ffmpeg_sha256': ffmpeg_sha, **input_hashes, 'inference': 'NOT_RUN'}
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
             and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
             'An input changed during preflight.')
@@ -657,7 +661,7 @@ def run(args):
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
         'reference_language_attested': args.reference_language, 'runtime_pack': native,
         'runtime_sha256': runtime_sha, 'runtime_hashes': dict(assets),
-        'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
+        'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha, **input_hashes,
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
