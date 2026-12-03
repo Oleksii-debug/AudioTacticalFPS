@@ -15,6 +15,7 @@ import sqlite3
 import unicodedata
 
 from .membership import Catalog, _identity, _metadata
+from .bibliographic_metadata import encode_metadata, encode_bibtex_metadata
 from .read_views import EditionView, _snapshot, browse_editions
 from ..research.evidence_export import _bibtex_text, _encoded
 from ..research._vendor_rispy.writer import RisWriter, dumps as ris_dumps
@@ -46,6 +47,8 @@ class _BoundedOutput(io.StringIO):
 
 class _PlainRisWriter(RisWriter):
     """Use the existing MIT writer without its optional numbered preamble."""
+    DEFAULT_MAPPING = {**RisWriter.DEFAULT_MAPPING, "M2": "carr_metadata"}
+
     def set_header(self, count):
         return ''
 
@@ -120,6 +123,11 @@ def _csl(row, source_id):
             record[name] = value
     if row.authors:
         record['author'] = [{'literal': name} for name in row.authors]
+    # Generic Zotero documents have no edition/volume fields. Keep these known
+    # facts in an explicit metadata envelope as well; no research notes are read.
+    note = encode_metadata(row.edition, row.volume)
+    if note is not None:
+        record['note'] = note
     return _encoded(record)
 
 
@@ -137,6 +145,9 @@ def _ris(row, source_id):
         if value is not None and any(unicodedata.category(c).startswith('C')
                                      or c in '\u2028\u2029' for c in value):
             raise ValueError('Unsafe multiline/control RIS metadata. Use CSL JSON or CSV.')
+    note = encode_metadata(row.edition, row.volume)
+    if note is not None:
+        record['carr_metadata'] = note
     return ris_dumps([record], implementation=_PlainRisWriter)
 
 
@@ -151,6 +162,9 @@ def _bibtex(row, source_id):
         # nor commas in a stored name imply additional people or name parts.
         authors = ' and '.join('{' + _bibtex_text(name) + '}' for name in row.authors)
         lines.append(f'  author = {{{authors}}},')
+    note = encode_bibtex_metadata(row.edition, row.volume)
+    if note is not None:
+        lines.append(f'  note = {{{note}}},')
     lines.append('}')
     return '\n'.join(lines) + '\n'
 
@@ -165,6 +179,8 @@ def export_bibliography(db: sqlite3.Connection, workspace: str, *,
     field. Dates, publishers, DOI/ISBN values and page ranges are never guessed.
     BibTeX converts metadata line breaks/tabs to spaces, as its header discloses;
     RIS rejects multiline/control metadata. CSL JSON preserves Unicode exactly.
+    Known edition/volume values also use a versioned metadata-only note so
+    generic reference types can retain them through external reference tools.
 
     Limits are 50,000 editions and 32 MiB of UTF-8 output. Overflow raises
     ValueError instead of returning a partial bibliography. Cancellation raises

@@ -9,6 +9,7 @@ import json
 import math
 
 from .ris_preview import preview_ris
+from .bibliographic_metadata import decode_metadata
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_RECORDS = 5000
@@ -213,6 +214,16 @@ def _preview_csl(data):
             value = (_number_or_text(value, key) if key in ('edition', 'volume')
                      else _text(value, limit=limit, field=key))
             fields[attr] = (value,) if value else ()
+        note = record.get('note')
+        metadata = decode_metadata(note) if isinstance(note, str) else {}
+        for key, value in metadata.items():
+            attr = key + 's'
+            value = _text(value, limit=4000, field=key)
+            if value and value not in fields[attr]:
+                fields[attr] += (value,)
+        if metadata:
+            warnings.append('Edition and volume candidates also came from a versioned metadata note. '
+                            'Review any alternatives; raw notes and source identity are not imported.')
         hints.append(ReferenceHint(digest, number, 'csl-json', reference_type,
                                    authors=authors, **fields,
                                    unsupported_fields=tuple(sorted(unsupported)),
@@ -244,6 +255,12 @@ def _preview_ris(data):
     for rec, unsupported in zip(records, inventories, strict=True):
         if len(rec.authors) > MAX_AUTHORS:
             raise ValueError('too many RIS authors')
+        warnings = ['Only title, authors, language, edition and volume can be copied. '
+                    'Raw contents of the listed RIS tags are not copied; '
+                    'links and attachments are never opened.']
+        if rec.metadata_from_note:
+            warnings.append('Edition and volume candidates also came from a versioned metadata note. '
+                            'Review any alternatives; raw notes and source identity are not imported.')
         hints.append(ReferenceHint(
             rec.batch_sha256, rec.record_number, 'ris',
             _text(rec.reference_type, limit=128, field='reference type'),
@@ -252,9 +269,7 @@ def _preview_ris(data):
             _candidates(rec.languages, limit=4000, field='language'),
             _candidates(rec.editions, limit=4000, field='edition'),
             _candidates(rec.volumes, limit=4000, field='volume'),
-            unsupported,
-            ('Only title, authors, language, edition and volume can be copied. '
-             'The listed RIS tags are not copied; links and attachments are never opened.',)))
+            unsupported, tuple(warnings)))
     return tuple(hints)
 
 
