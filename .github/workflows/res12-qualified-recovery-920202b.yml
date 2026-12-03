@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 920202b745000ed8cc01bf4ca8e04de55a64fdf4
+          ref: f0af531f992a772ea0a62635b9f5c555383429d9
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-migration-results
-          test "$(git rev-parse HEAD)" = 920202b745000ed8cc01bf4ca8e04de55a64fdf4
+          test "$(git rev-parse HEAD)" = f0af531f992a772ea0a62635b9f5c555383429d9
           test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = d77c55b9e7ea741351be68f3e31af62631a4c236
           test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = cf4d7ca8703ceb6f9f0eb71f62ca4ec6d0638a8c
           test "$(git rev-parse HEAD:carr-library/tests/test_res12_legacy_lease_retirement.py)" = 8cd033c737a60ad840ba889e75f23e808f3b476c
@@ -176,7 +176,7 @@ jobs:
                   print(result.stdout)
                   assert sorted(p.name for p in current.leases_root.iterdir()) == names
                   assert current.snapshot()['leases'] == []
-                  report = {'old_source':'bcc44a83c8d3e85adcde787f92e80cb71dc94ec5', 'new_source':'920202b745000ed8cc01bf4ca8e04de55a64fdf4',
+                  report = {'old_source':'bcc44a83c8d3e85adcde787f92e80cb71dc94ec5', 'new_source':'f0af531f992a772ea0a62635b9f5c555383429d9',
                             'old_live_visible':True, 'new_blocked_until_drain':True,
                             'new_admitted_after_drain':True, 'old_rollback_fails_closed':True,
                             'retained_namespace_unchanged':True}
