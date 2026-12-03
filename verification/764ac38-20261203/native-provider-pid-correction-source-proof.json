@@ -1,0 +1,297 @@
+{
+  "base_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "integration_target": "438810ea0561f6986e0023ded732fcbd4e06557a",
+  "source_only_review": true,
+  "portable_suite": "NOT_COMPLETED: executor transport disconnected before completion could be read",
+  "native_windows": "NOT_RUN",
+  "original_blobs": {
+    "helper": "399b97f1eb00cb58deca240ede04f40e538ecceb",
+    "tests": "b78a0449131c286a1f5fbc5935ee530218ce61ae"
+  },
+  "helper_unique_transforms": [
+    [
+      "def client(targets):\n",
+      "def _interpreter_identity():\n    paths = {'executable': sys.executable,\n             'base_executable': getattr(sys, '_base_executable', None),\n             'prefix': sys.prefix, 'base_prefix': sys.base_prefix}\n    if any(not isinstance(value, str) or not os.path.isabs(value)\n           for value in paths.values()):\n        raise RuntimeError('The provider client requires exact absolute CPython paths.')\n    return {key: os.path.normcase(os.path.abspath(value)) for key, value in paths.items()}\n\n\ndef _provider_client_command(targets):\n    identity = _interpreter_identity()\n    if not Path(sys._base_executable).is_file() or not Path(sys.executable).is_file():\n        raise RuntimeError('The provider client interpreter is unavailable.')\n    # CPython's Windows venv redirector starts another process. Use its exact\n    # physical interpreter and the same upstream venv handoff so the owned PID\n    # is the observing Python process without changing installed site-packages.\n    environment = dict(os.environ)\n    environment.pop('PYTHONEXECUTABLE', None)\n    environment['__PYVENV_LAUNCHER__'] = sys.executable\n    command = [sys._base_executable, '-I', '-B', '-X', 'utf8',\n               str(Path(__file__).resolve()), '--client',\n               json.dumps(targets, ensure_ascii=False)]\n    return command, environment, identity\n\n\ndef _require_client_interpreter(response, expected):\n    if not isinstance(response, dict) or response.get('interpreter') != expected:\n        raise AssertionError('The accessibility client used another installed interpreter.')\n\n\ndef client(targets):\n"
+    ],
+    [
+      "    print(json.dumps({'client_pid': os.getpid(), 'rows': rows, 'initialization_errors': errors},\n",
+      "    print(json.dumps({'client_pid': os.getpid(), 'interpreter': _interpreter_identity(),\n                     'rows': rows, 'initialization_errors': errors},\n"
+    ],
+    [
+      "    def _start_client(self):\n        from tempfile import TemporaryFile\n        self.output, self.errors = TemporaryFile('w+b'), TemporaryFile('w+b')\n        self.process = self.owner.start_owned_process(\n            [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),\n             '--client', json.dumps(self.targets, ensure_ascii=False)],\n            stdout=self.output, stderr=self.errors)\n",
+      "    def _start_client(self):\n        from tempfile import TemporaryFile\n        command, environment, identity = _provider_client_command(self.targets)\n        self.record['client_interpreter'] = identity\n        self.output, self.errors = TemporaryFile('w+b'), TemporaryFile('w+b')\n        self.process = self.owner.start_owned_process(\n            command, env=environment, stdout=self.output, stderr=self.errors)\n"
+    ],
+    [
+      "            self.record['provider_response'] = response\n            require_provider_observations(response, self.targets, self.record['client_pid'])\n",
+      "            self.record['provider_response'] = response\n            _require_client_interpreter(response, self.record['client_interpreter'])\n            require_provider_observations(response, self.targets, self.record['client_pid'])\n"
+    ]
+  ],
+  "helper_inverse_equals_original": true,
+  "test_appended_suffix": "\n\ndef test_provider_launch_uses_physical_python_with_the_existing_venv(monkeypatch, tmp_path):\n    import json\n    import os\n\n    module, targets, _, _ = _provider_observations()\n    base, wrapper = tmp_path / 'base-python.exe', tmp_path / 'venv-python.exe'\n    base.write_bytes(b'base fixture')\n    wrapper.write_bytes(b'redirector fixture')\n    monkeypatch.setattr(module, 'sys', SimpleNamespace(\n        executable=str(wrapper), _base_executable=str(base),\n        prefix=str(tmp_path / 'venv'), base_prefix=str(tmp_path)))\n    monkeypatch.setenv('PYTHONEXECUTABLE', str(tmp_path / 'unrelated-python.exe'))\n    original = dict(os.environ)\n    command, environment, expected = module._provider_client_command(targets)\n    assert command[:5] == [str(base), '-I', '-B', '-X', 'utf8']\n    assert command[5:7] == [str(Path(module.__file__).resolve()), '--client']\n    assert json.loads(command[7]) == targets\n    assert environment['__PYVENV_LAUNCHER__'] == str(wrapper)\n    assert 'PYTHONEXECUTABLE' not in environment and dict(os.environ) == original\n    assert expected == module._interpreter_identity()\n    assert expected['prefix'] == os.path.normcase(str(tmp_path / 'venv'))\n    base.unlink()\n    with pytest.raises(RuntimeError, match='unavailable'):\n        module._provider_client_command(targets)\n\n\n@pytest.mark.parametrize('field', ('executable', 'base_executable', 'prefix', 'base_prefix', 'missing'))\ndef test_provider_rejects_another_or_unreported_installed_interpreter(field):\n    module, _, _, _ = _provider_observations()\n    expected = module._interpreter_identity()\n    response = {'interpreter': dict(expected)}\n    module._require_client_interpreter(response, expected)\n    if field == 'missing':\n        del response['interpreter']\n    else:\n        response['interpreter'][field] += '-another'\n    with pytest.raises(AssertionError, match='another installed interpreter'):\n        module._require_client_interpreter(response, expected)\n\n\ndef test_actual_direct_provider_interpreter_preserves_environment_and_owned_pid():\n    import json\n    import os\n    from tempfile import TemporaryFile\n    from carr_library.audio.capture_process import start_owned_process, stop_owned_process\n\n    module, targets, _, _ = _provider_observations()\n    command, environment, expected = module._provider_client_command(targets)\n    # Exercise the exact interpreter/flags/venv handoff without requiring a\n    # Windows desktop or substituting a synthetic native provider result.\n    body = (\"import json,os,runpy,sys; m=runpy.run_path(sys.argv[1]); \"\n            \"print(json.dumps({'client_pid':os.getpid(), \"\n            \"'interpreter':m['_interpreter_identity']()}))\")\n    invocation = [*command[:5], '-c', body, str(Path(module.__file__).resolve())]\n    with TemporaryFile('w+b') as output, TemporaryFile('w+b') as errors:\n        process = start_owned_process(invocation, env=environment, stdout=output, stderr=errors)\n        try:\n            assert process.wait(timeout=8) == 0\n        finally:\n            stop_owned_process(process)\n        output.seek(0)\n        errors.seek(0)\n        assert errors.read() == b''\n        response = json.loads(output.read())\n    assert response['client_pid'] == process.pid and process.pid != os.getpid()\n    module._require_client_interpreter(response, expected)\n",
+  "test_inverse_equals_original": true,
+  "original_failure": {
+    "source": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+    "run": 47062762442,
+    "job": 144102070555,
+    "log_blob": "50b2b2200405bf31e018c84766b1e4f62d23bf1c",
+    "launcher_pid": 588,
+    "observing_python_pid": 3268,
+    "report": {
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_transcription_smoke.py\", line 724, in main\n    result = run_native(source=options.source, provider_observations=provider_observations)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_transcription_smoke.py\", line 677, in run_native\n    raise AssertionError('\\n'.join(errors))\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_transcription_smoke.py\", line 230, in poll\n    if not observed_fields(view, state['observer']):\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_transcription_smoke.py\", line 62, in observed_fields\n    if not observer.advance():\n           ^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\probe_catalog_quality_providers.py\", line 236, in advance\n    require_provider_observations(response, self.targets, self.record['client_pid'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\probe_catalog_quality_providers.py\", line 93, in require_provider_observations\n    raise AssertionError('The accessibility client did not return its exact target inventory.')\nAssertionError: The accessibility client did not return its exact target inventory.\n\n",
+      "provider_observations": [
+        {
+          "status": "FAIL",
+          "targets": [
+            {
+              "control": "manifest",
+              "hwnd": 918170,
+              "expected_wx_name": "Explicitly selected local runtime manifest",
+              "expected_native_name": "Explicitly selected local runtime manifest",
+              "app_pid": 5108,
+              "dialog_hwnd": 918086
+            },
+            {
+              "control": "runtime_identity",
+              "hwnd": 1114788,
+              "expected_wx_name": "Prepared runtime identity; exact match required at Start",
+              "expected_native_name": "Prepared runtime identity; exact match required at Start",
+              "app_pid": 5108,
+              "dialog_hwnd": 918086
+            },
+            {
+              "control": "source_list",
+              "hwnd": 1180148,
+              "expected_wx_name": "Selected sources; prepared jobs show retained relative input names",
+              "expected_native_name": "Selected sources; prepared jobs show retained relative input names",
+              "app_pid": 5108,
+              "dialog_hwnd": 918086
+            },
+            {
+              "control": "jobs_list",
+              "hwnd": 1179696,
+              "expected_wx_name": "Saved local transcription jobs",
+              "expected_native_name": "Saved jobs; review their frozen settings before starting",
+              "app_pid": 5108,
+              "dialog_hwnd": 918086
+            },
+            {
+              "control": "outputs",
+              "hwnd": 852582,
+              "expected_wx_name": "Outputs accepted after receipt and byte verification",
+              "expected_native_name": "Verified outputs",
+              "app_pid": 5108,
+              "dialog_hwnd": 918086
+            }
+          ],
+          "tab_observations": [
+            {
+              "control": "manifest",
+              "hwnd": 918170,
+              "app_pid": 5108,
+              "dialog_hwnd": 918086,
+              "navigation": "native Tab",
+              "native_focus": "PASS",
+              "foreground_owner": "PASS"
+            },
+            {
+              "control": "runtime_identity",
+              "hwnd": 1114788,
+              "app_pid": 5108,
+              "dialog_hwnd": 918086,
+              "navigation": "native Tab",
+              "native_focus": "PASS",
+              "foreground_owner": "PASS"
+            },
+            {
+              "control": "source_list",
+              "hwnd": 1180148,
+              "app_pid": 5108,
+              "dialog_hwnd": 918086,
+              "navigation": "native Tab",
+              "native_focus": "PASS",
+              "foreground_owner": "PASS"
+            },
+            {
+              "control": "jobs_list",
+              "hwnd": 1179696,
+              "app_pid": 5108,
+              "dialog_hwnd": 918086,
+              "navigation": "native Tab",
+              "native_focus": "PASS",
+              "foreground_owner": "PASS"
+            },
+            {
+              "control": "outputs",
+              "hwnd": 852582,
+              "app_pid": 5108,
+              "dialog_hwnd": 918086,
+              "navigation": "native Tab",
+              "native_focus": "PASS",
+              "foreground_owner": "PASS"
+            }
+          ],
+          "provider_helper_sha256": "bb5b3f3a59c278fdb381da3972b42b96363c2e5c4f1b82d388647aed4a9b1d65",
+          "native_keyboard": "NOT_RUN",
+          "native_provider_names": "NOT_RUN",
+          "ui_language": "en",
+          "values_before": {
+            "manifest": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-native-transcription-sf56gx61\\synthetic-runtime.json",
+            "runtime_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "client_pid": 588,
+          "client_exit": 0,
+          "client_stdout": "{\"client_pid\": 3268, \"rows\": [{\"control\": \"manifest\", \"hwnd\": 918170, \"expected_wx_name\": \"Explicitly selected local runtime manifest\", \"expected_native_name\": \"Explicitly selected local runtime manifest\", \"app_pid\": 5108, \"dialog_hwnd\": 918086, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Explicitly selected local runtime manifest\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Explicitly selected local runtime manifest\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"runtime_identity\", \"hwnd\": 1114788, \"expected_wx_name\": \"Prepared runtime identity; exact match required at Start\", \"expected_native_name\": \"Prepared runtime identity; exact match required at Start\", \"app_pid\": 5108, \"dialog_hwnd\": 918086, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Prepared runtime identity; exact match required at Start\", \"role\": 50004, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Prepared runtime identity; exact match required at Start\", \"role\": 42, \"state\": 1048640}}, {\"control\": \"source_list\", \"hwnd\": 1180148, \"expected_wx_name\": \"Selected sources; prepared jobs show retained relative input names\", \"expected_native_name\": \"Selected sources; prepared jobs show retained relative input names\", \"app_pid\": 5108, \"dialog_hwnd\": 918086, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Selected sources; prepared jobs show retained relative input names\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Selected sources; prepared jobs show retained relative input names\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"jobs_list\", \"hwnd\": 1179696, \"expected_wx_name\": \"Saved local transcription jobs\", \"expected_native_name\": \"Saved jobs; review their frozen settings before starting\", \"app_pid\": 5108, \"dialog_hwnd\": 918086, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Saved jobs; review their frozen settings before starting\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": false}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Saved jobs; review their frozen settings before starting\", \"role\": 33, \"state\": 1048576}}, {\"control\": \"outputs\", \"hwnd\": 852582, \"expected_wx_name\": \"Outputs accepted after receipt and byte verification\", \"expected_native_name\": \"Verified outputs\", \"app_pid\": 5108, \"dialog_hwnd\": 918086, \"uia\": {\"result\": \"OBSERVED\", \"name\": \"Verified outputs\", \"role\": 50008, \"enabled\": true, \"focusable\": true, \"has_focus\": true}, \"msaa\": {\"result\": \"OBSERVED\", \"name\": \"Verified outputs\", \"role\": 33, \"state\": 1048580}}], \"initialization_errors\": {}}\r\n",
+          "client_stderr": "",
+          "provider_response": {
+            "client_pid": 3268,
+            "rows": [
+              {
+                "control": "manifest",
+                "hwnd": 918170,
+                "expected_wx_name": "Explicitly selected local runtime manifest",
+                "expected_native_name": "Explicitly selected local runtime manifest",
+                "app_pid": 5108,
+                "dialog_hwnd": 918086,
+                "uia": {
+                  "result": "OBSERVED",
+                  "name": "Explicitly selected local runtime manifest",
+                  "role": 50004,
+                  "enabled": true,
+                  "focusable": true,
+                  "has_focus": false
+                },
+                "msaa": {
+                  "result": "OBSERVED",
+                  "name": "Explicitly selected local runtime manifest",
+                  "role": 42,
+                  "state": 1048640
+                }
+              },
+              {
+                "control": "runtime_identity",
+                "hwnd": 1114788,
+                "expected_wx_name": "Prepared runtime identity; exact match required at Start",
+                "expected_native_name": "Prepared runtime identity; exact match required at Start",
+                "app_pid": 5108,
+                "dialog_hwnd": 918086,
+                "uia": {
+                  "result": "OBSERVED",
+                  "name": "Prepared runtime identity; exact match required at Start",
+                  "role": 50004,
+                  "enabled": true,
+                  "focusable": true,
+                  "has_focus": false
+                },
+                "msaa": {
+                  "result": "OBSERVED",
+                  "name": "Prepared runtime identity; exact match required at Start",
+                  "role": 42,
+                  "state": 1048640
+                }
+              },
+              {
+                "control": "source_list",
+                "hwnd": 1180148,
+                "expected_wx_name": "Selected sources; prepared jobs show retained relative input names",
+                "expected_native_name": "Selected sources; prepared jobs show retained relative input names",
+                "app_pid": 5108,
+                "dialog_hwnd": 918086,
+                "uia": {
+                  "result": "OBSERVED",
+                  "name": "Selected sources; prepared jobs show retained relative input names",
+                  "role": 50008,
+                  "enabled": true,
+                  "focusable": true,
+                  "has_focus": false
+                },
+                "msaa": {
+                  "result": "OBSERVED",
+                  "name": "Selected sources; prepared jobs show retained relative input names",
+                  "role": 33,
+                  "state": 1048576
+                }
+              },
+              {
+                "control": "jobs_list",
+                "hwnd": 1179696,
+                "expected_wx_name": "Saved local transcription jobs",
+                "expected_native_name": "Saved jobs; review their frozen settings before starting",
+                "app_pid": 5108,
+                "dialog_hwnd": 918086,
+                "uia": {
+                  "result": "OBSERVED",
+                  "name": "Saved jobs; review their frozen settings before starting",
+                  "role": 50008,
+                  "enabled": true,
+                  "focusable": true,
+                  "has_focus": false
+                },
+                "msaa": {
+                  "result": "OBSERVED",
+                  "name": "Saved jobs; review their frozen settings before starting",
+                  "role": 33,
+                  "state": 1048576
+                }
+              },
+              {
+                "control": "outputs",
+                "hwnd": 852582,
+                "expected_wx_name": "Outputs accepted after receipt and byte verification",
+                "expected_native_name": "Verified outputs",
+                "app_pid": 5108,
+                "dialog_hwnd": 918086,
+                "uia": {
+                  "result": "OBSERVED",
+                  "name": "Verified outputs",
+                  "role": 50008,
+                  "enabled": true,
+                  "focusable": true,
+                  "has_focus": true
+                },
+                "msaa": {
+                  "result": "OBSERVED",
+                  "name": "Verified outputs",
+                  "role": 33,
+                  "state": 1048580
+                }
+              }
+            ],
+            "initialization_errors": {}
+          },
+          "error": {
+            "type": "AssertionError",
+            "message": "The accessibility client did not return its exact target inventory."
+          }
+        }
+      ],
+      "inference": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    }
+  },
+  "primary_sources": [
+    {
+      "sha": "da566a180168c5d80104e68b3595f140c4ba989f",
+      "url": "https://github.com/python/cpython/blob/v3.11.9/PC/launcher.c"
+    },
+    {
+      "sha": "74f918cf28e402b7563c538a62c1647cf068cbdf",
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/getpath.py"
+    },
+    {
+      "sha": "a7dd7342d4d26854e6ebf6442f2545f6e22242cd",
+      "url": "https://github.com/python/cpython/blob/v3.11.18/Modules/getpath.py"
+    }
+  ],
+  "retained_guards": [
+    "exact owned PID equality",
+    "exact target inventory",
+    "each HWND and application PID",
+    "exact UIA/MSAA names",
+    "eight-second observation deadline",
+    "owned-family cleanup",
+    "bounded regular-file logs"
+  ],
+  "new_guard": "Exact observing executable/base executable/prefix/base prefix match the parent installed environment; environment handoff affects only the child.",
+  "product_modules_changed": 0
+}

@@ -1,0 +1,99 @@
+{
+  "status": "PASS",
+  "base_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "candidate_tree": "98ddaf4089ee6392bac54318bbd18973e72b65f5",
+  "changed_paths": [
+    "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+    "carr-library/src/carr_library/ui/speech_preparation.py",
+    "carr-library/tests/ui/test_voice_corpus_dialog_language.py",
+    "carr-library/scripts/windows_dialog_locale_smoke.py"
+  ],
+  "candidate_files_equal_pretest_hashes": true,
+  "candidate_blob_ids": {
+    "carr-library/src/carr_library/ui/voice_corpus_dialog.py": "635b1b2d53117218bea07d97d8d11cce959fc500",
+    "carr-library/src/carr_library/ui/speech_preparation.py": "80b021309558365798565591c22b3f5c5e93ad8b",
+    "carr-library/tests/ui/test_voice_corpus_dialog_language.py": "307410b6291b639ed6156637d4e0e978b2506910",
+    "carr-library/scripts/windows_dialog_locale_smoke.py": "44bb9ac3e3b837cce40b1ba4cfafe02c558e2868"
+  },
+  "suite_results": [
+    {
+      "suite": "tests/ui/test_voice_corpus_dialog_language.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79
+    },
+    {
+      "suite": "tests/ui/test_speech_preparation.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.21
+    },
+    {
+      "suite": "tests/ui/test_speech_preparation_hooks.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.82
+    },
+    {
+      "suite": "tests/audio/test_voiceworkshop_review.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.6
+    }
+  ],
+  "passed": 109,
+  "failed": 0,
+  "skipped": 0,
+  "unique_logged_node_ids": 109,
+  "baseline": {
+    "status": "FAIL",
+    "passed": 17,
+    "failed": 33,
+    "skipped": 0
+  },
+  "compile_all_changed_python": "PASS",
+  "git_diff_check": "PASS",
+  "native_windows": "NOT_RUN",
+  "native_provider_observations_expected": [
+    [
+      "busy-voice-reference",
+      "en"
+    ],
+    [
+      "voice-corpus-review",
+      "en"
+    ],
+    [
+      "busy-voice-reference",
+      "uk"
+    ],
+    [
+      "voice-corpus-review",
+      "uk"
+    ]
+  ],
+  "package_inventory": {
+    "declared_python_files": 457,
+    "admitted_payload_files": 528,
+    "required_runtime_files": 457,
+    "payload_path_mapping_unchanged": true,
+    "prior_wheel_non_record_members": 544,
+    "resulting_wheel_expected_non_record_members": 544,
+    "new_wheel_build": "NOT_RUN",
+    "reason": "The four changed paths add no packaged module/data and leave pyproject/build metadata declarations unchanged."
+  },
+  "log_hashes": {
+    "baseline.stdout.log": "e01e86ce8590644028c99be92bbad7115a239b6255ea3701a2bc56931fdd1bbb",
+    "candidate.stdout.log": "9ef7a2b734de684b873894d473911ea31382f0f64b8ef2e65da46d9fdf4cd358",
+    "baseline.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "candidate.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

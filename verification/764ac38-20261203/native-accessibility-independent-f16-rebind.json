@@ -1,0 +1,47 @@
+{
+  "status": "SOURCE_COMPOSITION_PASS",
+  "application_commit": "f16b7772f0e573c315e709bb9557de4efbf745be",
+  "application_tree": "2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a",
+  "original_workflow_blob": "c6fa8a0afb7117e5426f3b3a5a25eb29c1428b8b",
+  "original_script_blob": "9c41b6c9c2bc5d0850d46e065d0b1b0bbb11a892",
+  "original_workflow_sha256": "aaafbe878f585cc77bb6a84134ba2d851f3f2b48a7e59f0fe8928d01ddc67a04",
+  "original_script_sha256": "a3893577464ab15b09362b7a3eb49690479738f79b3b893451fe94926895538f",
+  "exact_binding_transforms": [
+    [
+      "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+      "f16b7772f0e573c315e709bb9557de4efbf745be"
+    ],
+    [
+      "4e861351af74d5d26a778a0afaf708d4fea0bc73",
+      "2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a"
+    ],
+    [
+      "Native accessibility / cd17990 /",
+      "Native accessibility / f16b777 /"
+    ],
+    [
+      "resonance-native-accessibility-cd179-",
+      "resonance-native-accessibility-f16b777-"
+    ],
+    [
+      "application checkout remains exact cd179.",
+      "application checkout remains exact f16b777."
+    ],
+    [
+      "Use the exact cd179 application checkout.",
+      "Use the exact f16b777 application checkout."
+    ]
+  ],
+  "only_additive_workflow_step_code": "          New-Item -ItemType Directory -Force ci-results | Out-Null\n          $verifyPython = @'\n          import ast, json, pathlib, sys\n          assert sys.version_info[:2] == (3, 11)\n          root = pathlib.Path.cwd()\n          paths = (\n              'src/carr_library/ui/voice_corpus_dialog.py',\n              'src/carr_library/ui/speech_preparation.py',\n              'tests/ui/test_voice_corpus_dialog_language.py',\n              'scripts/windows_dialog_locale_smoke.py',\n              'tests/ui/probe_catalog_quality_providers.py',\n              'tests/ui/test_audio_native_probe_policy.py',\n          )\n          for name in paths:\n              source = (root / name).read_text(encoding='utf-8')\n              ast.parse(source, filename=name, feature_version=(3, 11))\n              compile(source, name, 'exec', dont_inherit=True)\n          powershell = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')\n          for name in ('checkInstalled', 'runInstalledResearch'):\n              marker = '$' + name + \" = @'\\n\"\n              assert powershell.count(marker) == 1\n              embedded = powershell.split(marker, 1)[1].split(\"\\n'@\", 1)[0]\n              ast.parse(embedded, filename=name, feature_version=(3, 11))\n              compile(embedded, name, 'exec', dont_inherit=True)\n          print(json.dumps(dict(status='PASS', python=sys.version, source_files=len(paths),\n                                embedded_python_blocks=2, execution='syntax only')))\n          '@\n          $verifyPython | & python -I -B -X utf8 - $script 2>&1 | Tee-Object ci-results/native-python-syntax.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+  "inverse_equals_previously_peer_reviewed_bytes": true,
+  "powershell_change": "Exact application commit/tree and display labels only.",
+  "new_first_step": "CPython3.11 grammar/compile of6 source files and2 embedded Python blocks; actual PowerShell parser retained.",
+  "runtime_inventory": {
+    "python_files": 457,
+    "non_record_wheel_members": 544,
+    "wheel_sha256": "MEASURE_IN_NATIVE_JOB"
+  },
+  "current_windows": "NOT_RUN",
+  "old_linux_engine_execution": "No relabel",
+  "scope": "Existing sealed CORE installed native accessibility plus separately labelled source voice/corpus observations. Full55, installer lifecycle, physical input/listening and actual model inference remain separate."
+}

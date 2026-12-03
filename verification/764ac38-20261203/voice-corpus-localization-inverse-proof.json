@@ -1,0 +1,82 @@
+{
+  "base_commit": "cd17990dba256cd2e2b15e6b8849153cef34ad46",
+  "donor_commit": "2dac8a74feed7b33f5d13a9bf1e5b1e3e319065d",
+  "caption_followup": "bfe103f06a0333be42fa532059609d978e8fe946",
+  "paths": [
+    "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+    "carr-library/src/carr_library/ui/speech_preparation.py",
+    "carr-library/tests/ui/test_voice_corpus_dialog_language.py",
+    "carr-library/scripts/windows_dialog_locale_smoke.py"
+  ],
+  "before_sha256": {
+    "carr-library/src/carr_library/ui/voice_corpus_dialog.py": "8e7eb873b9d30035ae268e0dbc77192170cb4f149765291d7e65993241639666",
+    "carr-library/src/carr_library/ui/speech_preparation.py": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133",
+    "carr-library/tests/ui/test_voice_corpus_dialog_language.py": "449bc5ac3d4b02e56920278cb12841a30982adc06594b487896950bc67208c42",
+    "carr-library/scripts/windows_dialog_locale_smoke.py": "bcd93296ba5e901fafbdf07c376d64566e12a807f97a3208931f2a5cb51067cd"
+  },
+  "after_sha256": {
+    "carr-library/src/carr_library/ui/voice_corpus_dialog.py": "e4021a829328702b98ef23513d647ae72a3319299795f7e70a989c6c8366cb05",
+    "carr-library/src/carr_library/ui/speech_preparation.py": "f03bd514568451a1b0752d06038f47d55d50b19e17d0cda52cf0d00e10499df3",
+    "carr-library/tests/ui/test_voice_corpus_dialog_language.py": "449bc5ac3d4b02e56920278cb12841a30982adc06594b487896950bc67208c42",
+    "carr-library/scripts/windows_dialog_locale_smoke.py": "fc3c9895c15bfc17199393159af61777fb8a389d7d6ca2e81ca6c0857f67ff01"
+  },
+  "corpus_retained_readonly_multiline": [
+    [
+      "position = field('Candidate number, session and review state', style=wx.TE_READONLY)",
+      "position = field('Candidate number, session and review state', style=wx.TE_READONLY | wx.TE_MULTILINE)"
+    ],
+    [
+      "status = field('Voice corpus review status', style=wx.TE_READONLY)",
+      "status = field('Voice corpus review status', style=wx.TE_READONLY | wx.TE_MULTILINE)"
+    ]
+  ],
+  "native_helper_transforms": [
+    [
+      "def _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations):",
+      "def _native_voice_corpus_checks(wx, app, frame, language, root, check, provider, observations):"
+    ],
+    [
+      "    audio = Path(root) / 'native-corpus-audio'\n    audio.mkdir()\n    source = Path(root) / 'native-corpus.json'",
+      "    expected = ({'title': 'Перевірка голосового корпусу',\n                 'position': 'Номер зразка, сесія та стан перевірки',\n                 'status': 'Стан перевірки голосового корпусу'} if language == 'uk' else\n                {'title': 'Voice corpus review',\n                 'position': 'Candidate number, session and review state',\n                 'status': 'Voice corpus review status'})\n    prefix = 'corpus.' + language + '.'\n    audio = Path(root) / ('native-corpus-audio-' + language)\n    audio.mkdir()\n    source = Path(root) / ('native-corpus-' + language + '.json')"
+    ],
+    [
+      "and window.GetTitle() == 'Voice corpus review']",
+      "and window.GetTitle() == expected['title']]"
+    ],
+    [
+      "                for key, caption in (\n                        ('position', 'Candidate number, session and review state'),\n                        ('status', 'Voice corpus review status')):",
+      "                for key in ('position', 'status'):\n                    caption = expected[key]"
+    ],
+    [
+      "check('corpus.' + key + '.readonly_control',",
+      "check(prefix + key + '.readonly_control',"
+    ],
+    [
+      "record.update(scenario='voice-corpus-review', ui_language='en',",
+      "record.update(scenario='voice-corpus-review', ui_language=language,"
+    ],
+    [
+      "check('corpus.native_tab_preserves_readonly_identity_and_status',",
+      "check(prefix + 'native_tab_preserves_readonly_identity_and_status',"
+    ],
+    [
+      "check('corpus.native_escape_closed_owned_modal',",
+      "check(prefix + 'native_escape_closed_owned_modal',"
+    ],
+    [
+      "check('corpus.review_and_synthetic_sources_unchanged',",
+      "check(prefix + 'review_and_synthetic_sources_unchanged',"
+    ],
+    [
+      "                    if language == 'en':\n                        _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations)",
+      "                    _native_voice_corpus_checks(wx, app, frame, language, root, check, provider, observations)"
+    ],
+    [
+      "                 ('busy-voice-reference', 'uk')] if args.voice_only else",
+      "                 ('busy-voice-reference', 'uk'), ('voice-corpus-review', 'uk')] if args.voice_only else"
+    ]
+  ],
+  "corpus_inverse_equals_donor": true,
+  "native_inverse_equals_base": true,
+  "native_windows_execution": "NOT_RUN"
+}
