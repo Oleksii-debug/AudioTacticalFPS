@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "scope": "Source-only initial stage of exact retained standard Setup native NVDA qualification",
+  "application_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "application_tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73",
+  "candidate_commit": "e5336ce69d0baf10d6c0a9a21bb45ea00e6748de",
+  "candidate_tree": "c8b09d65fe6ae547779034d94848c23da095cc8a",
+  "base_leaves": 3255,
+  "candidate_leaves": 3260,
+  "union": "EXACT_FIVE_ADDITIONS",
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "sha": "d541d38e229401bf8e070199551dc99a271e1bc4"
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "sha": "26d60d366e00d26b6b6c6bd8aa545332e3e1cb03"
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "sha": "8ba7113e541ba1984b5cf335f176a9d283bc93c0"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "sha": "8e3720cc20d87378781c3f6bb2224f60a0f73fc0"
+    },
+    {
+      "path": ".github/workflows/resonance-standard-setup-nvda.yml",
+      "sha": "ab3c87e72875bd7cbd9c067cea51699db5be0763"
+    }
+  ],
+  "reused_identity": [
+    {
+      "before": "06c56e8eb8e9f0b04f16ee18dc4c3540e95a6560",
+      "after": "d541d38e229401bf8e070199551dc99a271e1bc4",
+      "transforms": [
+        [
+          "40a08a18e8a8e3a0015772be4c4caa520f004896",
+          "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+        ],
+        [
+          "23588b5dc40f56c55212aa80db1ff586567489ee",
+          "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
+        ]
+      ],
+      "inverse": "EXACT"
+    },
+    {
+      "before": "019f42b2cd83e7219fecc2443bbc811bab238113",
+      "after": "26d60d366e00d26b6b6c6bd8aa545332e3e1cb03",
+      "transforms": [
+        [
+          "40a08a18e8a8e3a0015772be4c4caa520f004896",
+          "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+        ],
+        [
+          "23588b5dc40f56c55212aa80db1ff586567489ee",
+          "1480979e6d5319e521cb95226ae1b3bfe5e9ee73"
+        ]
+      ],
+      "inverse": "EXACT"
+    }
+  ],
+  "source_gates": {
+    "new_wizard": 17,
+    "original_installed_nvda": 14,
+    "original_retention": 12,
+    "total": 43,
+    "skips_allowed": 0,
+    "ast_python": "3.11",
+    "powershell_parser": "Native source parsing only"
+  },
+  "native_design": {
+    "setup": "Exact already compiled private f885 Setup; no build/substitution",
+    "input": "Complete retained qualification ZIP, every member size/hash, original full55/lifecycle/source/toolchain checks",
+    "ui": "English bundled Inno6.7.4; Ukrainian NVDA2026.3.2 silence profile, pinned read-only observer81461",
+    "controls": "Actual owned HWND/process/focus; native Tab/Space/Enter/Escape; fresh NVDA+Tab/B IO and generated speech; exact observed button name equality is independently rederived",
+    "actions": "Default-No Enter preserves; explicit Yes cancels; destination/back/ready/install/progress/finish; installed native checks and original native uninstall cleanup",
+    "durations": {
+      "query_seconds": 10,
+      "prepare_nvda_seconds": 150,
+      "startup_seconds": 55,
+      "install_seconds": 1200,
+      "overall_seconds": 2400
+    },
+    "manual_audio_signing": "NOT_RUN",
+    "windows_shell_smartscreen": "NOT_RUN"
+  },
+  "primary_refs": {
+    "inno_commit": "c2913c993858a781fcb455bac8b8949c1c366cb8",
+    "inno_cancel_peer": "85f04955072d0a0b0a3a369db8920e60be613bbe",
+    "wxpython_commit": "6573a469930db94e018509f1894cc575a3c6dbbc",
+    "wx_fixture": "unittests/wtc.py pre-MainLoop yield and application cleanup"
+  },
+  "peer_correction": "Native API initialization moved inside the owned Setup try/finally; added a real cleanup-order constructor-failure contract.",
+  "enabled_workflow_scope": "Only43 stdlib contracts/AST/PowerShell parse; no installer/NVDA/runtime/model acquisition or native run.",
+  "runtime_enablement": "HELD until actual f885 private Setup/qualification asset IDs/sizes/hashes and reviewed bounded reader/caller are available.",
+  "publication": {
+    "branch": "resonance/standard-setup-nvda-20261203-764ac38",
+    "head": "e5336ce69d0baf10d6c0a9a21bb45ea00e6748de",
+    "new_ref_before": "404",
+    "readback": "EXACT",
+    "main_mutation": false
+  },
+  "execution": "PENDING_SOURCE_ONLY_CI",
+  "source_peers": {
+    "complete_initial_final": "757ec699439012556209f89a5b973760fc81939f",
+    "final_name_refinement": "230afa9280576ff8c000a83494407706e7355c36",
+    "name_refinement_review": "9d1896b601b491b9a1cae960551375a180f53e6c"
+  },
+  "supersedes_source_packet": "70746b28c15fb39910eb52b216540bf541a756e1"
+}

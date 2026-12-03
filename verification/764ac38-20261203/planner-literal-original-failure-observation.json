@@ -1,0 +1,95 @@
+{
+  "schema": "resonance-local-planner-original-response-observation/1",
+  "status": "FAIL",
+  "qualification_commit": "2ed65ca07babffc2c0bd6801ab79fc460310a752",
+  "source_application": "9f806f90f663d399a6e21ed31f339d594a3d25d9",
+  "application_src_and_packaging_identical_to": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "run": 47200931840,
+  "job": 144592042752,
+  "original_job_log": "282a391a9ba3c0ef11e76d8134dfd779e172c8a2",
+  "complete_artifact_read": "cf8444278fb34eedf10211700a509504731df4b5",
+  "reader_log": "142070db77fdb0a80c528a7f67d78f6f8ba4bbe2",
+  "reader_peer": "d6fcb049f5d81a6a85ecf1fd9a15e6d341a79f52",
+  "observed_cases": [
+    {
+      "id": "P01",
+      "status": "PASS",
+      "model_seconds": 294.031,
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {},
+            "tool": "library.list"
+          }
+        ],
+        "summary": "List existing libraries"
+      }
+    },
+    {
+      "id": "P02",
+      "status": "PASS",
+      "model_seconds": 26.594,
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "name": "Українська бібліотека 2026"
+            },
+            "tool": "library.create"
+          }
+        ],
+        "summary": "Create library with exact name"
+      }
+    },
+    {
+      "id": "P03",
+      "status": "PASS",
+      "model_seconds": 32.078,
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text": "Тест T-42 — 21:05, 7.5 кг.\nA  B."
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "summary": "Editable narration"
+      }
+    },
+    {
+      "id": "P04",
+      "status": "FAIL",
+      "model_seconds": 43.938,
+      "raw_proposal": {
+        "schema": "carr-assistant-plan/1",
+        "steps": [
+          {
+            "arguments": {
+              "input_kind": "narration",
+              "text": "Олена сказала: «Зустрінемось о 09:30». Київ  —  Україна."
+            },
+            "tool": "audio.plan"
+          }
+        ],
+        "summary": "Editable narration"
+      }
+    }
+  ],
+  "unreached": [
+    "P05",
+    "P06"
+  ],
+  "cause": "P04 model-generated literal narration replaced its original newline with one ASCII space. P03 preserved original newline and repeated spaces exactly; optional voice_ids were not present.",
+  "required_fix": "Source-referenced exact narration or equivalent real product fix; no output whitespace repair, fixture change, or automatic retry.",
+  "boundaries": {
+    "actual_model_requests": 4,
+    "native_installed_desktop": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "synthesis": "NOT_RUN"
+  }
+}

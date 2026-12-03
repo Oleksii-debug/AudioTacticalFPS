@@ -1,0 +1,36 @@
+{
+  "schema": "resonance-main-f885-original-failure/1",
+  "status": "FAIL",
+  "application_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "application_tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73",
+  "run": 47195643262,
+  "job": 144572860643,
+  "original_full_log": "ec66a10b3670b1cd1fc2610c97b93ee804f1947f",
+  "observed_step": 48,
+  "earlier_steps": "1-47 PASS",
+  "failed_selection": "tests/assistant/test_res09_local_header_budget.py",
+  "original_outcome": {
+    "passed": 23,
+    "failed": 1,
+    "skipped": 0
+  },
+  "cause": "The old test expected local planning header readiness at301s to exceed a300s deadline; production local planning was already deliberately reviewed at600s. This was the sole failed selection among124 logged policy records.",
+  "correction": {
+    "path": "carr-library/tests/assistant/test_res09_local_header_budget.py",
+    "before": "a7f97f3ffe05431be35a9245cd4a2a701721c096",
+    "after": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+    "changes": [
+      "Require301 and599 accepted; exact600 and601 rejected.",
+      "Rename the fixture for its reviewed planning deadline."
+    ],
+    "all_other_assertions_unchanged": true,
+    "actual_source_correction_linux": "27 PASS in Qwen3 source run47206078662; full six-module transport92 PASS",
+    "production_changed": false
+  },
+  "boundaries": {
+    "complete_integrated_groups": "NOT_REACHED",
+    "compiled_standard_Setup": "NOT_REACHED",
+    "private_Setup_delivery": "NOT_REACHED"
+  },
+  "audit": "17 related local-provider/transport/deadline source files independently read; no other stale301 deadline expectation found."
+}

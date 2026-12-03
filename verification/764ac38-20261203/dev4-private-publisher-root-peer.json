@@ -1,0 +1,23 @@
+{
+  "schema": "resonance-dev4-private-reader-publisher-peer/1",
+  "reviewer": "root",
+  "source": "339f493ec4afdc0c12c358280eb00d72e3b1049b",
+  "previous": "529e98e90bb1054957e96b6c40f469469258adbf",
+  "unchanged_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "unchanged_private_body_helper": "5bf7d1ba60e7fdbfc772112676713bceb186d7b6",
+  "scope": "Review only the final private report publication correction following actual HTTP403 at create_private_report.",
+  "findings": [],
+  "verified": [
+    "Entire reader/download/archive/select/report-bound code before final publication is byte-identical",
+    "Existing publisher targets exact current default branch container and separately verifies APP52 identity",
+    "Existing publisher executes harmless anonymous denial probe before private records and removes probe asset",
+    "Empty files and probe_only false are asserted in returned complete publisher state",
+    "Existing append_private_body verifies private draft identity/asset set/anonymous denial before patch",
+    "Private body patch retains exact container/tag/draft/prerelease flags and authenticated full body readback, then anonymous denial",
+    "Original diagnostic release guard still executes after separate private report creation",
+    "Public result contains only safe id/count/body digest with no private contents"
+  ],
+  "test_correction": "The full secret-class and secret-stage canaries avoid matching the intentional constant PRIVATE_DEV4_FAILURE_INSPECTION_FAILED; reader byte guards unchanged.",
+  "actual_execution": "PENDING",
+  "original_native_failure": "PRESERVED"
+}

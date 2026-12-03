@@ -1,0 +1,502 @@
+{
+  "schema": "resonance-qwen3-translation-source-integration/1",
+  "base_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "base_tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73",
+  "scope": "Bounded new explicit translation adapter and UI; existing Qwen2.5 preserved",
+  "identities": {
+    "adapter": "qwen3-local-translation",
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "protocol": "qwen3-2507-translation-native-chatml/1",
+    "default_endpoint": "http://127.0.0.1:18090",
+    "job_schema": "carr-translation-job/6",
+    "cache_schema": "carr-translation-languages/5"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
+      "length": 81316
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+      "length": 27015
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "sha": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+      "length": 35436
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+      "length": 21676
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "sha": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+      "length": 9006
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "sha": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+      "length": 31857
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "sha": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+      "length": 14295
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "sha": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+      "length": 12922
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+      "length": 18416
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "sha": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
+      "length": 50028
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "sha": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+      "length": 10429
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "sha": "2e0690db32491274b269568db541aa9e4e9df528",
+      "length": 19882
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_local_header_budget.py",
+      "sha": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+      "length": 6633
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation-source.yml",
+      "sha": "28c23c6c77fede6218d687a9cde7615b67335d5d",
+      "length": 13067
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "transforms": [
+        {
+          "before": "QWEN_TRANSLATION_PROVIDER = 'qwen-local-translation'\nLOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER)",
+          "after": "QWEN_TRANSLATION_PROVIDER = 'qwen-local-translation'\nQWEN3_TRANSLATION_PROVIDER = 'qwen3-local-translation'\nQWEN_TRANSLATION_PROVIDERS = (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER)\nLOCAL_TRANSLATION_PROVIDERS = (LOCAL_TRANSLATION_PROVIDER, *QWEN_TRANSLATION_PROVIDERS)",
+          "count": 1
+        },
+        {
+          "before": "        if type(self.local) is not bool:\n",
+          "after": "        if self.provider == QWEN3_TRANSLATION_PROVIDER:\n            from .assistant.translation_qwen3 import MODEL\n            if self.model != MODEL:\n                raise ProviderError('Select the Qwen3-4B-Instruct-2507 Q8_0 model alias.')\n        if type(self.local) is not bool:\n",
+          "count": 1
+        },
+        {
+          "before": "@dataclass(frozen=True)\nclass QwenTranslationRequest(GoogleTranslationRequest):\n    \"\"\"New request identity; historical Google/LibreTranslate hashes are unchanged.\"\"\"\n    def __post_init__(self):\n        if self.operation == 'languages':\n            if (self.text, self.source, self.target) != ('', 'auto', 'en'):\n                raise ProviderError('Qwen discovery sends only the selected model query.')\n        elif self.operation == 'text':\n            from .assistant.translation_qwen import wire\n            wire(self.text, self.source, self.target)\n        else:\n            raise ProviderError('Unsupported Qwen translation operation.')\n\n    def fingerprint(self, profile):\n        from .assistant.translation_qwen import PROTOCOL\n        route, body = _qwen_translation_wire(profile, self)\n        return _digest({'profile': profile.fingerprint, 'request': asdict(self),\n                        'protocol': PROTOCOL, 'route': route, 'body': body})\n\n\ndef _qwen_translation_wire(profile, request):\n    from .assistant.translation_qwen import wire\n    if profile.provider != QWEN_TRANSLATION_PROVIDER or type(request) is not QwenTranslationRequest:\n        raise ProviderError('Use the exact typed request for the selected Qwen translator.')\n    if request.operation == 'languages':\n        return '/v1/models', {}\n    return '/completion', wire(request.text, request.source, request.target)\n\n\n",
+          "after": "@dataclass(frozen=True)\nclass QwenTranslationRequest(GoogleTranslationRequest):\n    \"\"\"New request identity; historical Google/LibreTranslate hashes are unchanged.\"\"\"\n    def __post_init__(self):\n        if self.operation == 'languages':\n            if (self.text, self.source, self.target) != ('', 'auto', 'en'):\n                raise ProviderError('Qwen discovery sends only the selected model query.')\n        elif self.operation == 'text':\n            from .assistant.translation_qwen import wire\n            wire(self.text, self.source, self.target)\n        else:\n            raise ProviderError('Unsupported Qwen translation operation.')\n\n    def fingerprint(self, profile):\n        from .assistant.translation_qwen import PROTOCOL\n        route, body = _qwen_translation_wire(profile, self)\n        return _digest({'profile': profile.fingerprint, 'request': asdict(self),\n                        'protocol': PROTOCOL, 'route': route, 'body': body})\n\n\ndef _qwen_translation_wire(profile, request):\n    from .assistant.translation_qwen import wire\n    if profile.provider != QWEN_TRANSLATION_PROVIDER or type(request) is not QwenTranslationRequest:\n        raise ProviderError('Use the exact typed request for the selected Qwen translator.')\n    if request.operation == 'languages':\n        return '/v1/models', {}\n    return '/completion', wire(request.text, request.source, request.target)\n\n\n@dataclass(frozen=True)\nclass Qwen3TranslationRequest(GoogleTranslationRequest):\n    \"\"\"Distinct Qwen3 identity; existing provider and approval hashes stay unchanged.\"\"\"\n    def __post_init__(self):\n        if self.operation == 'languages':\n            if (self.text, self.source, self.target) != ('', 'auto', 'en'):\n                raise ProviderError('Qwen3 discovery sends only the selected model query.')\n        elif self.operation == 'text':\n            from .assistant.translation_qwen3 import wire\n            wire(self.text, self.source, self.target)\n        else:\n            raise ProviderError('Unsupported Qwen3 translation operation.')\n\n    def fingerprint(self, profile):\n        from .assistant.translation_qwen3 import PROTOCOL\n        route, body = _qwen3_translation_wire(profile, self)\n        return _digest({'profile': profile.fingerprint, 'request': asdict(self),\n                        'protocol': PROTOCOL, 'route': route, 'body': body})\n\n\ndef _qwen3_translation_wire(profile, request):\n    from .assistant.translation_qwen3 import wire\n    if profile.provider != QWEN3_TRANSLATION_PROVIDER or type(request) is not Qwen3TranslationRequest:\n        raise ProviderError('Use the exact typed request for the selected Qwen3 translator.')\n    if request.operation == 'languages':\n        return '/v1/models', {}\n    return '/completion', wire(request.text, request.source, request.target)\n\n\n",
+          "count": 1
+        },
+        {
+          "before": "    if profile.provider == QWEN_TRANSLATION_PROVIDER:\n        if not isinstance(glossary, str) or glossary:",
+          "after": "    if profile.provider == QWEN3_TRANSLATION_PROVIDER:\n        if not isinstance(glossary, str) or glossary:\n            raise ProviderError('The Qwen3 translation protocol does not accept a glossary.')\n        return Qwen3TranslationRequest(text, source, target, operation)\n    if profile.provider == QWEN_TRANSLATION_PROVIDER:\n        if not isinstance(glossary, str) or glossary:",
+          "count": 1
+        },
+        {
+          "before": "    if type(request) is QwenTranslationRequest:\n        if not isinstance(profile, ProviderProfile) or secret is not None:\n            raise ProviderError('Qwen translation requires its exact local profile without a credential.')\n        _qwen_translation_wire(profile, request)\n        from .assistant.translation_qwen import response as qwen_response\n        try:\n            return qwen_response(raw, operation=request.operation, text=request.text,\n                                 source=request.source, target=request.target)\n        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):\n            raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None\n",
+          "after": "    if type(request) is Qwen3TranslationRequest:\n        if not isinstance(profile, ProviderProfile) or secret is not None:\n            raise ProviderError('Qwen3 translation requires its exact local profile without a credential.')\n        _qwen3_translation_wire(profile, request)\n        from .assistant.translation_qwen3 import response as qwen3_response\n        try:\n            return qwen3_response(raw, operation=request.operation, text=request.text,\n                                 source=request.source, target=request.target)\n        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):\n            raise ProviderError('Unsupported or incomplete Qwen3 translation; no result was accepted.') from None\n    if type(request) is QwenTranslationRequest:\n        if not isinstance(profile, ProviderProfile) or secret is not None:\n            raise ProviderError('Qwen translation requires its exact local profile without a credential.')\n        _qwen_translation_wire(profile, request)\n        from .assistant.translation_qwen import response as qwen_response\n        try:\n            return qwen_response(raw, operation=request.operation, text=request.text,\n                                 source=request.source, target=request.target)\n        except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):\n            raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None\n",
+          "count": 1
+        },
+        {
+          "before": "                        if profile.provider == QWEN_TRANSLATION_PROVIDER else\n",
+          "after": "                        if profile.provider in QWEN_TRANSLATION_PROVIDERS else\n",
+          "count": 1
+        },
+        {
+          "before": "                or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)\n",
+          "after": "                or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)\n                or (profile.provider == QWEN3_TRANSLATION_PROVIDER and type(request) is not Qwen3TranslationRequest)\n",
+          "count": 1
+        },
+        {
+          "before": "        if type(request) is QwenTranslationRequest:\n            route, body = _qwen_translation_wire(profile, request)\n",
+          "after": "        if type(request) is Qwen3TranslationRequest:\n            route, body = _qwen3_translation_wire(profile, request)\n        elif type(request) is QwenTranslationRequest:\n            route, body = _qwen_translation_wire(profile, request)\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "transforms": [
+        {
+          "before": "                         LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER,\n",
+          "after": "                         LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,\n",
+          "count": 1
+        },
+        {
+          "before": "QWEN_SCHEMA = 'carr-translation-job/5'\n",
+          "after": "QWEN_SCHEMA = 'carr-translation-job/5'\nQWEN3_SCHEMA = 'carr-translation-job/6'\n",
+          "count": 1
+        },
+        {
+          "before": "QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'\n",
+          "after": "QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'\nQWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'\n",
+          "count": 1
+        },
+        {
+          "before": "def profile_splitter(provider):\n    if provider == QWEN_TRANSLATION_PROVIDER:",
+          "after": "def profile_splitter(provider):\n    if provider == QWEN3_TRANSLATION_PROVIDER:\n        from .translation_qwen3 import split_text as qwen3_split_text\n        return qwen3_split_text\n    if provider == QWEN_TRANSLATION_PROVIDER:",
+          "count": 1
+        },
+        {
+          "before": "(LOCAL_SCHEMA, QWEN_SCHEMA)",
+          "after": "(LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "(STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)",
+          "after": "(STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "count": 2
+        },
+        {
+          "before": "(SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)",
+          "after": "(SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "    expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else",
+          "after": "    expected_provider = (QWEN3_TRANSLATION_PROVIDER if value['schema'] == QWEN3_SCHEMA else\n                         QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else",
+          "count": 1
+        },
+        {
+          "before": "(CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA)",
+          "after": "(CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "(LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA)",
+          "after": "(LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "    if value['schema'] == QWEN_CACHE_SCHEMA:\n",
+          "after": "    if value['schema'] == QWEN3_CACHE_SCHEMA:\n        from .translation_qwen3 import languages\n        ProviderProfile(value['profile_id'], 'Historical Qwen3 adapter directions',\n            QWEN3_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)\n        parsed = languages()\n    elif value['schema'] == QWEN_CACHE_SCHEMA:\n",
+          "count": 1
+        },
+        {
+          "before": "        schema = (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "after": "        schema = (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else\n                  QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "transforms": [
+        {
+          "before": "    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,\n",
+          "after": "    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, profile_splitter,\n",
+          "count": 1
+        },
+        {
+          "before": "    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,\n",
+          "after": "    LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,\n",
+          "count": 1
+        },
+        {
+          "before": "    return (QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "after": "    return (QWEN3_CACHE_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else\n            QWEN_CACHE_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "count": 1
+        },
+        {
+          "before": "        schema = (QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "after": "        schema = (QWEN3_SCHEMA if profile.provider == QWEN3_TRANSLATION_PROVIDER else\n                  QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else",
+          "count": 1
+        },
+        {
+          "before": "(ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)",
+          "after": "(ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)",
+          "count": 1
+        },
+        {
+          "before": "                    local_protocol=('Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'",
+          "after": "                    local_protocol=('Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'\n                        if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else\n                        'Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "transforms": [
+        {
+          "before": "                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,\n",
+          "after": "                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER,\n",
+          "count": 1
+        },
+        {
+          "before": "                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])",
+          "after": "                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',\n                'Local Qwen3 4B Instruct 2507 translation (English/Ukrainian; separate runtime)'])",
+          "count": 1
+        },
+        {
+          "before": "            elif provider == QWEN_TRANSLATION_PROVIDER:\n",
+          "after": "            elif provider == QWEN3_TRANSLATION_PROVIDER:\n                from ..assistant.translation_qwen3 import MODEL\n                fields['model'] = MODEL\n                prompts.append(('endpoint', 'Selected Qwen3 translator origin; explicit loopback IP and port',\n                                'http://127.0.0.1:18090'))\n            elif provider == QWEN_TRANSLATION_PROVIDER:\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "transforms": [
+        {
+          "before": "    \"Friendly account name\":\n",
+          "after": "    \"Local Qwen3 4B Instruct 2507 translation (English/Ukrainian; separate runtime)\":\n        \"Локальний переклад Qwen3 4B Instruct 2507: англійська й українська; окремий рушій\",\n    \"Selected Qwen3 translator origin; explicit loopback IP and port\":\n        \"Адреса вибраного перекладача Qwen3: явна локальна IP-адреса та порт\",\n    \"Friendly account name\":\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "transforms": [
+        {
+          "before": "from ..providers import LOCAL_TRANSLATION_PROVIDER, LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER\n",
+          "after": "from ..providers import LOCAL_TRANSLATION_PROVIDER, LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDERS\n",
+          "count": 1
+        },
+        {
+          "before": ".provider == QWEN_TRANSLATION_PROVIDER",
+          "after": ".provider in QWEN_TRANSLATION_PROVIDERS",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "transforms": [
+        {
+          "before": "    ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),",
+          "after": "    ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),\n    ('qwen3-local-translation', 6, 'http://127.0.0.1:18090', 'qwen3-4b-instruct-2507-q8_0', [], []),",
+          "count": 1
+        },
+        {
+          "before": "    ('adapter', [None], []), ('name', [5], [None]), ('endpoint', [5], [NAME, None]),",
+          "after": "    ('adapter', [None], []), ('name', [5], [None]), ('endpoint', [5], [NAME, None]),\n    ('qwen3-name', [6], [None]), ('qwen3-endpoint', [6], [NAME, None]),",
+          "count": 1
+        },
+        {
+          "before": "def test_qwen_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch):",
+          "after": "@pytest.mark.parametrize('provider,endpoint,model', [\n    ('qwen-local-translation', 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m'),\n    ('qwen3-local-translation', 'http://127.0.0.1:18090', 'qwen3-4b-instruct-2507-q8_0'),\n])\ndef test_qwen_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch, provider, endpoint, model):",
+          "count": 1
+        },
+        {
+          "before": "    profile = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',\n                              'qwen2.5-7b-instruct-q4_k_m', ('translation',), local=True)",
+          "after": "    profile = ProviderProfile('qwen', NAME, provider, endpoint, model, ('translation',), local=True)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "transforms": [
+        {
+          "before": "@pytest.mark.parametrize('language,source_name,budget_name,fetch_name,status_name', [",
+          "after": "@pytest.mark.parametrize('adapter_module,endpoint', [\n    ('translation_qwen', 'http://127.0.0.1:18089'),\n    ('translation_qwen3', 'http://127.0.0.1:18090'),\n])\n@pytest.mark.parametrize('language,source_name,budget_name,fetch_name,status_name', [",
+          "count": 1
+        },
+        {
+          "before": "        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name):\n    from carr_library.assistant.translation_qwen import ADAPTER, MODEL",
+          "after": "        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name, adapter_module, endpoint):\n    from importlib import import_module\n    adapter = import_module('carr_library.assistant.' + adapter_module)\n    ADAPTER, MODEL = adapter.ADAPTER, adapter.MODEL",
+          "count": 1
+        },
+        {
+          "before": "            'http://127.0.0.1:18089', MODEL, ('translation',), local=True)",
+          "after": "            endpoint, MODEL, ('translation',), local=True)",
+          "count": 1
+        },
+        {
+          "before": "        assert 'Qwen' in view.questions[0][0] and '127.0.0.1:18089' in view.questions[0][0]",
+          "after": "        assert 'Qwen' in view.questions[0][0] and endpoint in view.questions[0][0]",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "transforms": [
+        {
+          "before": "    'tests/loopback/test_translation_qwen_adapter.py',\n",
+          "after": "    'tests/loopback/test_translation_qwen_adapter.py',\n    'tests/loopback/test_translation_qwen3_adapter.py',\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "transforms": [
+        {
+          "before": "                     'tests/loopback/test_translation_qwen_adapter.py',\n",
+          "after": "                     'tests/loopback/test_translation_qwen_adapter.py',\n                     'tests/loopback/test_translation_qwen3_adapter.py',\n",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "new_adapter_derivation": {
+    "from": "carr-library/src/carr_library/assistant/translation_qwen.py",
+    "blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+    "transforms": [
+      [
+        "\"\"\"Explicit Qwen 2.5 / llama.cpp b6000 translation wire contract.",
+        "\"\"\"Explicit Qwen3-4B-Instruct-2507 / llama.cpp b6000 translation wire contract."
+      ],
+      [
+        "ADAPTER = 'qwen-local-translation'",
+        "ADAPTER = 'qwen3-local-translation'"
+      ],
+      [
+        "MODEL = 'qwen2.5-7b-instruct-q4_k_m'",
+        "MODEL = 'qwen3-4b-instruct-2507-q8_0'"
+      ],
+      [
+        "PROTOCOL = 'qwen2.5-translation-native-chatml/1'",
+        "PROTOCOL = 'qwen3-2507-translation-native-chatml/1'"
+      ]
+    ]
+  },
+  "new_loopback_derivation": {
+    "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+    "from": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+    "blob": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+    "transforms": [
+      [
+        "\"\"\"Synthetic protocol controls through the real gateway; no model quality claim.\"\"\"",
+        "\"\"\"Qwen3 synthetic protocol controls through the real gateway; no model quality claim.\"\"\"",
+        1
+      ],
+      [
+        "translation_qwen as qwen",
+        "translation_qwen3 as qwen",
+        1
+      ],
+      [
+        "id='qwen-translator', name='Synthetic Qwen protocol'",
+        "id='qwen3-translator', name='Synthetic Qwen3 protocol'",
+        1
+      ],
+      [
+        "18089",
+        "18090",
+        3
+      ],
+      [
+        "'carr-translation-job/5'",
+        "'carr-translation-job/6'",
+        1
+      ]
+    ],
+    "appended": "\n\ndef test_qwen3_profile_cannot_claim_the_original_model_alias(local):\n    from carr_library.assistant import translation_qwen as original\n    with pytest.raises(ValueError, match='model alias'):\n        profile(model=original.MODEL)\n    with pytest.raises(ValueError, match='model alias'):\n        ProviderProfile('old-model', 'Original Qwen2.5', original.ADAPTER,\n            'http://127.0.0.1:18089', qwen.MODEL, ('translation',), local=True)\n    assert len(local.state.calls) == 1\n\n\ndef test_qwen3_cache_and_job_cannot_be_relabelled_as_original_qwen(local):\n    from carr_library.assistant.translation_state import validate_language_cache\n    cache_path = local.service.jobs.cache_path(local.profile)\n    original_bytes = cache_path.read_bytes()\n    cache = json.loads(original_bytes)\n    assert cache['schema'] == 'carr-translation-languages/5'\n    cache['schema'] = 'carr-translation-languages/4'\n    with pytest.raises(ValueError):\n        validate_language_cache(cache)\n    identity = submit(local, 'Exact new model source QX-17.')\n    job = deepcopy(local.service.jobs.load(identity))\n    assert job['schema'] == 'carr-translation-job/6'\n    job['schema'] = 'carr-translation-job/5'\n    with pytest.raises(ValueError):\n        validate_translation_job(job)\n    assert cache_path.read_bytes() == original_bytes and len(local.state.calls) == 1\n\n\n@pytest.mark.parametrize('selected_new', [False, True])\ndef test_old_and_new_typed_requests_never_cross_an_approval_or_dispatch(tmp_path, selected_new):\n    from carr_library.assistant import translation_qwen as original\n    from carr_library.assistant.translation import language_approval\n    original_profile = ProviderProfile('old-model', 'Original Qwen2.5', original.ADAPTER,\n        'http://127.0.0.1:18089', original.MODEL, ('translation',), local=True)\n    selected, other = (profile(), original_profile) if selected_new else (original_profile, profile())\n    expected = translation_request(selected, operation='languages')\n    wrong = translation_request(other, operation='languages')\n    assert type(expected) is not type(wrong)\n    assert expected.fingerprint(selected) != wrong.fingerprint(other)\n    permit = language_approval(selected)\n    class NoTransport:\n        def get(self, *args, **kwargs):\n            pytest.fail('A cross-model request must not reach the transport.')\n        post = get\n    gateway = ProviderGateway(BudgetLedger(tmp_path / 'ledger.sqlite'), transport=NoTransport())\n    with pytest.raises(ValueError):\n        gateway.perform(selected, wrong, approval=permit, operation_id=permit.job_id, estimated_micros=0)\n    assert gateway.ledger.report(permit.job_id) == []\n\n\ndef test_an_original_model_reply_is_not_accepted_for_qwen3(local):\n    from carr_library.assistant import translation_qwen as original\n    local.state.mutate = lambda value: dict(value, model=original.MODEL)\n    identity = submit(local, 'Exact new model source QX-17.')\n    with pytest.raises(ProviderError):\n        local.service.resume(identity)\n    job = local.service.jobs.load(identity)\n    assert job['pending'] is not None and not job['receipts']\n    assert len(local.state.calls) == 2\n    with pytest.raises(ProviderError):\n        local.service.resume(identity)\n    assert len(local.state.calls) == 2\n\n\ndef test_qwen3_protocol_changes_cannot_mutate_the_original_adapter(monkeypatch):\n    from carr_library.assistant import translation_qwen as original\n    old = original.wire('Original source QX-17.', 'en', 'uk')\n    new = qwen.wire('Original source QX-17.', 'en', 'uk')\n    assert new['model'] != old['model'] and qwen.PROTOCOL != original.PROTOCOL\n    assert dict(new, model=old['model']) == old\n    monkeypatch.setattr(qwen, '_SYSTEM', qwen._SYSTEM + ' New-model-only instruction.')\n    assert original.wire('Original source QX-17.', 'en', 'uk') == old\n    assert qwen.wire('Original source QX-17.', 'en', 'uk')['prompt'] != old['prompt']\n"
+  },
+  "old_adapter_untouched": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+  "old_loopback_untouched": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+  "boundaries": {
+    "model_or_runtime_acquisition": "NOT_RUN",
+    "model_quality": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "syntax_and_contracts": "NOT_RUN",
+    "workflow": "PREPARING",
+    "main_ref": "UNCHANGED"
+  },
+  "source_peer": "eab5fd0f4b6a6f216ed3412ff977b76bfc73585d",
+  "root_header_correction": {
+    "path": "carr-library/tests/assistant/test_res09_local_header_budget.py",
+    "baseline": "a7f97f3ffe05431be35a9245cd4a2a701721c096",
+    "candidate": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+    "transforms": [
+      {
+        "before": "@pytest.mark.parametrize('ready,success', [(31, True), (299, True), (301, False)])",
+        "after": "@pytest.mark.parametrize('ready,success', [\n    (31, True), (299, True), (301, True), (599, True), (600, False), (601, False),\n])",
+        "count": 1
+      },
+      {
+        "before": "def test_existing_local_llm_deadline_unchanged(monkeypatch, ready, success):",
+        "after": "def test_local_llm_uses_its_reviewed_planning_deadline(monkeypatch, ready, success):",
+        "count": 1
+      }
+    ],
+    "root_authorized": true
+  },
+  "source_gate": {
+    "workflow": "28c23c6c77fede6218d687a9cde7615b67335d5d",
+    "operating_systems": [
+      "windows-latest",
+      "ubuntu-24.04"
+    ],
+    "complete_offline_modules": [
+      "tests/e2e/test_provider_gateway.py",
+      "tests/e2e/test_provider_budget_transitions.py",
+      "tests/e2e/test_provider_ledger_lifetime.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py",
+      "tests/e2e/test_res14_llm_response_admission.py",
+      "tests/assistant/test_local_llm.py",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_local_wire.py",
+      "tests/assistant/test_translation_markdown_boundaries.py",
+      "tests/assistant/test_translation_retained_page_fences.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/assistant/test_res12_translation_preflight.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/test_translation_cli.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/ui/test_translation_locale.py",
+      "tests/ui/test_translation_structure.py",
+      "tests/ui/test_translation_setup.py",
+      "tests/ui/test_res15_translation_lifecycle.py",
+      "tests/packaging/test_ci_check.py",
+      "tests/assistant/test_res09_local_header_budget.py",
+      "tests/e2e/test_res06_local_llm_wait.py"
+    ],
+    "complete_numeric_loopback_modules": [
+      "tests/loopback/test_translation_qwen_adapter.py",
+      "tests/loopback/test_translation_qwen3_adapter.py",
+      "tests/loopback/test_translation_local_adapter.py",
+      "tests/loopback/test_managed_translation.py"
+    ],
+    "required_counts": {
+      "tests/assistant/test_res09_local_header_budget.py": 27,
+      "tests/e2e/test_res06_local_llm_wait.py": 31,
+      "tests/e2e/test_provider_gateway.py": 18,
+      "tests/e2e/test_provider_transport_boundaries.py": 12,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/loopback/test_translation_qwen_adapter.py": 38,
+      "tests/loopback/test_translation_qwen3_adapter.py": 44,
+      "tests/ui/test_api_connections_locale.py": 19,
+      "tests/ui/test_translation_locale.py": 10
+    },
+    "old_protocol_and_setup_source_seals": "UNCHANGED",
+    "whole_application_wheel": "Measure actual declared source/payload/member counts on Linux; proof JSON only",
+    "model_acquisition": "NOT_RUN",
+    "runtime_inference": "NOT_RUN"
+  },
+  "branch": "resonance/qwen3-translation-source-20261203-764ac38",
+  "candidate_tree": "2883f67fe235361de7d3245857f780fce3e34548",
+  "candidate_commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+  "full_union": {
+    "before": 3255,
+    "after": 3258,
+    "changed_paths": 14,
+    "leaves_and_modes": "EXACT_FULL_UNION"
+  },
+  "main_gate_addition_proposal": "Append tests/loopback/test_translation_qwen3_adapter.py next to the original Qwen adapter in existing Windows and composed Linux loopback selections; no original selectors removed.",
+  "main_caller_packet": "f7f036e6a75461ef1a9944c50a8977bfef082160"
+}

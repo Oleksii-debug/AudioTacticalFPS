@@ -1,0 +1,84 @@
+{
+  "schema": "resonance-actual-planner-narration-evidence-reader/1",
+  "parent": "2ed65ca07babffc2c0bd6801ab79fc460310a752",
+  "base_tree": "efb429ff412df31943f264b75216cf8fe989ffd1",
+  "donor_source": "064122ae4e9710eb67729086a09e32b6fb4b85c0",
+  "donor_executed_run": 47199698311,
+  "source": "fa59c3b95ecb5df6aba3a02ead8fd25ac1db75bd",
+  "path": ".github/workflows/resonance-inspect-planner600-narration.yml",
+  "transformations": [
+    [
+      "name: Inspect the original planner preparation deadline",
+      "name: Inspect original actual planner narration failure"
+    ],
+    [
+      "resonance/inspect-planner601-prepare-20261203-764ac38",
+      "resonance/inspect-planner600-narration-20261203-764ac38"
+    ],
+    [
+      ".github/workflows/resonance-inspect-planner601-prepare.yml",
+      ".github/workflows/resonance-inspect-planner600-narration.yml"
+    ],
+    [
+      "Read the exact failed preparation artifact without executing its contents",
+      "Read the exact actual-planning artifact without executing its contents"
+    ],
+    [
+      "ARTIFACT_ID = 15769073164",
+      "ARTIFACT_ID = 15771284080"
+    ],
+    [
+      "EXPECTED_SIZE = 15730",
+      "EXPECTED_SIZE = 66035"
+    ],
+    [
+      "5829eef49f2c8cab876cdc1200ca1d08e862e1616cbf53188fffffcc62f8706f",
+      "7bf449002c1f9b1f4e36282c9d208a046481154140df22a4a117a4b7078b7d6c"
+    ],
+    [
+      "SOURCE = \"21fad7e5338185c2b797f023b2ea362df7b115ea\"",
+      "SOURCE = \"2ed65ca07babffc2c0bd6801ab79fc460310a752\""
+    ],
+    [
+      "The original artifact bytes differ from the failed planner preparation run.",
+      "The original artifact bytes differ from the actual planner narration failure."
+    ],
+    [
+      "require(len(files) == 11, \"The complete original planner preparation inventory differs.\")",
+      "require(len(files) == 45, \"The complete original actual planning inventory differs.\")"
+    ],
+    [
+      "required = (\"prepare/qualification.json\", \"preparation-controller.log\", \"evidence-inventory.json\")",
+      "required = (\"run/qualification.json\", \"run/owned-server.log\", \"run/planning/planning-evidence.json\")"
+    ],
+    [
+      "An exact original planner preparation member is missing or ambiguous.",
+      "An exact original actual-planning member is missing or ambiguous."
+    ],
+    [
+      "PLANNER_PREPARE_EVIDENCE_JSON_BEGIN",
+      "PLANNER_NARRATION_EVIDENCE_JSON_BEGIN"
+    ],
+    [
+      "PLANNER_PREPARE_EVIDENCE_JSON_END",
+      "PLANNER_NARRATION_EVIDENCE_JSON_END"
+    ],
+    [
+      "\"original_run\": 47193462848",
+      "\"original_run\": 47200931840"
+    ]
+  ],
+  "full_byte_inverse": true,
+  "artifact": {
+    "id": 15771284080,
+    "bytes": 66035,
+    "sha256": "7bf449002c1f9b1f4e36282c9d208a046481154140df22a4a117a4b7078b7d6c",
+    "file_count": 45
+  },
+  "original_run": 47200931840,
+  "original_job": 144592042752,
+  "original_raw": "282a391a9ba3c0ef11e76d8134dfd779e172c8a2",
+  "original_outcome": "PreparationPASS; actual editable-narration assertion failed; no whole six-case PASS",
+  "scope": "Read-only complete original authored public fixture evidence; no payload extraction/execution or inference replay.",
+  "peer": "REQUESTED_IN_PARALLEL"
+}

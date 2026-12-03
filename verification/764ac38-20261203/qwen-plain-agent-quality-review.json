@@ -1,0 +1,545 @@
+{
+  "schema": "resonance-plain-qwen-en32-independent-linguistic-review/1",
+  "reviewer": "product_failures",
+  "review_kind": "AI-authored source/meaning triage; not a new human acceptance",
+  "original_run": 47196028021,
+  "original_status": "FAIL",
+  "complete_original_artifact": "541d09e0eb1710221af6e41da0efc545d0eb4bec",
+  "unchanged_raw_case_grouping": "71fce3afef19a49fc7e44dc8cf2a00c1470a31f5",
+  "coverage": {
+    "en_uk_source_cases": 32,
+    "actual_completion_responses": 36,
+    "uk_en_cases": 0,
+    "one_response_full_source_cases": 28,
+    "fragmented_cases": [
+      "Q023",
+      "Q024",
+      "Q031",
+      "Q032"
+    ]
+  },
+  "linguistic_verdict": "FAIL_EN_UK",
+  "default_promotion": "NOT_QUALIFIED",
+  "uk_en": "NOT_RUN",
+  "counts": {
+    "EDIT_REQUIRED": 9,
+    "MATERIAL_FAILURE": 11,
+    "REVIEW_REQUIRED": 3,
+    "NO_OBVIOUS_MATERIAL_ERROR": 9
+  },
+  "observed_boundary": {
+    "directions_started": 1,
+    "completed_raw_posts": 36,
+    "application_export": "NOT_RUN",
+    "application_quality_review": "NOT_RUN",
+    "second_owner_refusal": "NOT_RUN",
+    "overall_qualification": "FAIL",
+    "temporary_override_restoration": "PASS",
+    "all_source_before_after_equal": true,
+    "firewall_cleanup": "PASS",
+    "stock_owner_normal_return": false
+  },
+  "conclusion": "Removing structured JSON output did not repair English-to-Ukrainian quality on the complete32 English source cases. Decisive material errors persist; no same-model replay is needed merely to establish rejection. This is not a claim that the full64 application qualification completed.",
+  "rows": [
+    {
+      "id": "Q001",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Amount and both bank senses remain; Ukrainian spelling and river-bank case need editing.",
+      "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 2,
+          "source_text": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+          "content": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки."
+        }
+      ],
+      "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "previous_structured_output": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки."
+    },
+    {
+      "id": "Q002",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "Not locked becomes not closed; locking and closing are different states. The door word also uses Russian singular form.",
+      "source": "The castle has a lock, but the door was not locked.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 3,
+          "source_text": "The castle has a lock, but the door was not locked.",
+          "content": "Замок має замок, але дверь не була закритою."
+        }
+      ],
+      "reference": "У замку є замок, але двері не були замкнені.",
+      "previous_structured_output": "Замок має замок, але дверь не була закритою."
+    },
+    {
+      "id": "Q003",
+      "verdict": "REVIEW_REQUIRED",
+      "reason": "The light being on becomes merely 'there was light'; explicit switched-on state is weakened.",
+      "source": "The light was on, but the bag was light.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 4,
+          "source_text": "The light was on, but the bag was light.",
+          "content": "Світло було, а мішок був легким."
+        }
+      ],
+      "reference": "Світло було ввімкнене, але сумка була легкою.",
+      "previous_structured_output": "Світло було, а мішок був легким."
+    },
+    {
+      "id": "Q004",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "Broken mechanical spring is entirely omitted and replaced by nature becoming green in spring.",
+      "source": "The spring broke in spring, not in winter.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 5,
+          "source_text": "The spring broke in spring, not in winter.",
+          "content": "Природа починає зелітати у весінь, а не у зимі."
+        }
+      ],
+      "reference": "Пружина зламалася навесні, а не взимку.",
+      "previous_structured_output": "Зимою літо не приходить, але весною."
+    },
+    {
+      "id": "Q005",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Sealing before leaving remains inferable, but the imperative 'заклійте' is malformed.",
+      "source": "Please seal the envelope before you leave.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 6,
+          "source_text": "Please seal the envelope before you leave.",
+          "content": " Будь ласка, заклійте конверт перед тим, як ви вийдете."
+        }
+      ],
+      "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "previous_structured_output": "Будь ласка, закриште конверт перед тим як ви вийдете."
+    },
+    {
+      "id": "Q006",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Patient, negation and second dose remain.",
+      "source": "The patient did not take the second dose.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 7,
+          "source_text": "The patient did not take the second dose.",
+          "content": "Пацієнт не прийняв другу дозу."
+        }
+      ],
+      "reference": "Пацієнт не прийняв другу дозу.",
+      "previous_structured_output": "Пацієнт не прийняв другу дозу."
+    },
+    {
+      "id": "Q007",
+      "verdict": "REVIEW_REQUIRED",
+      "reason": "The3/17 restriction remains, but 'вибірок' can mean statistical selections rather than physical samples; context needs review.",
+      "source": "Only three of the seventeen samples passed.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 8,
+          "source_text": "Only three of the seventeen samples passed.",
+          "content": "Тільки три з сімнадцяти вибірок пройшли."
+        }
+      ],
+      "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+      "previous_structured_output": "Тільки три з сімнадцяти вибірок пройшли."
+    },
+    {
+      "id": "Q008",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The lower bound 'at least' becomes the unintelligible 'Харазті', losing a required quantifier.",
+      "source": "At least five files must remain unchanged.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 9,
+          "source_text": "At least five files must remain unchanged.",
+          "content": "Харазті п'ять файлів повинні залишатися незмінними."
+        }
+      ],
+      "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "previous_structured_output": "Байда п'ять файлів залишаться незмінними."
+    },
+    {
+      "id": "Q009",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Negative endpoints, direction and Celsius remain.",
+      "source": "The temperature fell from −3 to −12 degrees Celsius.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 10,
+          "source_text": "The temperature fell from −3 to −12 degrees Celsius.",
+          "content": "Температура знизилася від −3 до −12 градусів Цельсія."
+        }
+      ],
+      "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "previous_structured_output": "Температура знизилася від −3 до −12 градусів Цельсія."
+    },
+    {
+      "id": "Q010",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Both decimal values and contrast remain; measured-length phrasing needs editing.",
+      "source": "The measured length is 1.25 metres, not 12.5 metres.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 11,
+          "source_text": "The measured length is 1.25 metres, not 12.5 metres.",
+          "content": "Змірювана довжина становить 1,25 метра, а не 12,5 метра."
+        }
+      ],
+      "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "previous_structured_output": "Змірювана довжина становить 1,25 метра, а не 12,5 метра."
+    },
+    {
+      "id": "Q011",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Date, name and both cities remain; destination case 'в Львова' is incorrect.",
+      "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 12,
+          "source_text": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+          "content": "24 листопада 2026 року Микола подорожував з Києва в Львова."
+        }
+      ],
+      "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "previous_structured_output": "24 листопада 2026 року Микола з'їхав з Києва в Львів."
+    },
+    {
+      "id": "Q012",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Speaker, recipient and ownership remain; 'свій копій' is grammatically malformed.",
+      "source": "Iryna told Petro that he should keep his copy.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 13,
+          "source_text": "Iryna told Petro that he should keep his copy.",
+          "content": "Ірина сказала Петру, що він повинен зберегти свій копій."
+        }
+      ],
+      "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "previous_structured_output": "Ірина сказала Петру, що він повинен зберегти свій копій."
+    },
+    {
+      "id": "Q013",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Both weekdays and09:30 remain; wording and the Russian-form weekday need editing.",
+      "source": "The meeting moved from Monday to Thursday at 09:30.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 14,
+          "source_text": "The meeting moved from Monday to Thursday at 09:30.",
+          "content": "Зустріч змінена з понеділка на четверг о 09:30."
+        }
+      ],
+      "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "previous_structured_output": "Зустріч змінялась з понеділка на четверг о 09:30."
+    },
+    {
+      "id": "Q014",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Conditional verification failure and prohibition on installation remain.",
+      "source": "If the archive fails verification, do not install it.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 15,
+          "source_text": "If the archive fails verification, do not install it.",
+          "content": "Якщо архів не пройшов перевірку, його не встановлювати."
+        }
+      ],
+      "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+      "previous_structured_output": "Якщо архів не пройшов перевірку, його не встановлювати."
+    },
+    {
+      "id": "Q015",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Concession, server response and incomplete translation remain.",
+      "source": "Although the server responded, the translation was incomplete.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 16,
+          "source_text": "Although the server responded, the translation was incomplete.",
+          "content": "Хоча сервер відповідав, переклад був неповним."
+        }
+      ],
+      "reference": "Хоча сервер відповів, переклад був неповним.",
+      "previous_structured_output": "Хоча сервер відповідав, переклад був неповним."
+    },
+    {
+      "id": "Q016",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The distinction between cancellation and pause is not preserved: 'припинено' denotes stopping/termination rather than an explicit pause.",
+      "source": "She asked whether the job had been cancelled or paused.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 17,
+          "source_text": "She asked whether the job had been cancelled or paused.",
+          "content": "Вона запитала, чи було скасовано або припинено роботу."
+        }
+      ],
+      "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "previous_structured_output": "Вона запитала, чи було скасовано або припинено роботу."
+    },
+    {
+      "id": "Q017",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Original immutability and ability to edit the derivative remain.",
+      "source": "The original is immutable; the derivative may be edited.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 18,
+          "source_text": "The original is immutable; the derivative may be edited.",
+          "content": "Оригінал незмінний; похідний може бути редагованим."
+        }
+      ],
+      "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+      "previous_structured_output": "Оригінал незмінний; похідний може бути редагованим."
+    },
+    {
+      "id": "Q018",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "Scientific damping becomes delay ('затримка'), changing the mechanism.",
+      "source": "Resonance amplifies the response; damping reduces it.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 19,
+          "source_text": "Resonance amplifies the response; damping reduces it.",
+          "content": "Резонанс збільшує відповідь; затримка зменшує її."
+        }
+      ],
+      "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "previous_structured_output": "Резонанс збільшує відповідь; затримка зменшує її."
+    },
+    {
+      "id": "Q019",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Both paragraph references and same-term relation remain; grammatical gender is wrong.",
+      "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 20,
+          "source_text": "The first paragraph defines resonance. The next paragraph uses the same term.",
+          "content": "Перший абзац визначає резонанс. Наступний абзац використовує ту саму термін."
+        }
+      ],
+      "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+      "previous_structured_output": "Перший абзац визначає резонанс. Наступний абзац використовує ту саму термін."
+    },
+    {
+      "id": "Q020",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The research finding is grammatically garbled ('Дослідників знайдено асоціацію'); it does not reliably state that the study found an association.",
+      "source": "The study found an association, not proof of causation.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 21,
+          "source_text": "The study found an association, not proof of causation.",
+          "content": "Дослідників знайдено асоціацію, а не доказ причинності."
+        }
+      ],
+      "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "previous_structured_output": "Дослідників зв'язок не було підтверджено доказами причинності."
+    },
+    {
+      "id": "Q021",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The narrator becomes the uninterpretable speaker 'авторіст'; quotation speaker identity is lost.",
+      "source": "“I will return,” said the narrator, “but not today.”",
+      "raw_plain_fragments": [
+        {
+          "request_index": 22,
+          "source_text": "“I will return,” said the narrator, “but not today.”",
+          "content": "«Я повернусь,» сказав авторіст, «але не сьогодні.»"
+        }
+      ],
+      "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "previous_structured_output": "«Я повернусь,» сказав розповідач, «але не сьогодні.»"
+    },
+    {
+      "id": "Q022",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "Quoted document status 'draft' becomes 'general project', altering the label.",
+      "source": "The label reads “draft”; the document is not a final version.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 23,
+          "source_text": "The label reads “draft”; the document is not a final version.",
+          "content": "Мітка зазначає «загальний проект»; документ не є кінцевою версією."
+        }
+      ],
+      "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "previous_structured_output": "Мітка зазначає «загальний проект»; документ не є кінцевою версією."
+    },
+    {
+      "id": "Q023",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The raw second fragment changes identifies the record to opens the record. No assembled export or literal-retention acceptance is inferred.",
+      "source": "The key QX-17 identifies the record; do not change it.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 24,
+          "source_text": "The key",
+          "content": "Ключ"
+        },
+        {
+          "request_index": 25,
+          "source_text": "identifies the record; do not change it.",
+          "content": "відкриває запис; не змінюйте його."
+        }
+      ],
+      "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "previous_structured_output": "Ключ QX-17 визначає запис; не змінюйте його."
+    },
+    {
+      "id": "Q024",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "The two observed prose fragments retain value/label/not-password. Protected-identifier assembly was not exported before failure.",
+      "source": "The value A_B-09 is a label, not a password.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 26,
+          "source_text": "The value",
+          "content": "Значення"
+        },
+        {
+          "request_index": 27,
+          "source_text": "is a label, not a password.",
+          "content": "є міткою, а не паролем."
+        }
+      ],
+      "reference": "Значення A_B-09 є позначкою, а не паролем.",
+      "previous_structured_output": "Значення A_B-09 є міткою, а не паролем."
+    },
+    {
+      "id": "Q025",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Volume reduction and temporal order remain.",
+      "source": "Turn the volume down before starting the recording.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 28,
+          "source_text": "Turn the volume down before starting the recording.",
+          "content": "Знизьте гучність перед початком запису."
+        }
+      ],
+      "reference": "Зменште гучність перед початком запису.",
+      "previous_structured_output": "Знизьте гучність перед початком запису."
+    },
+    {
+      "id": "Q026",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Clear voice and audible background noise remain inferable; several Ukrainian words are unnatural or malformed.",
+      "source": "The voice sounded clear, yet the background noise was audible.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 29,
+          "source_text": "The voice sounded clear, yet the background noise was audible.",
+          "content": "Голос віддався чітко, але шум фону був слухаємим."
+        }
+      ],
+      "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+      "previous_structured_output": "Голос віддався чітко, але додатковий шум в фоні був слухаєм."
+    },
+    {
+      "id": "Q027",
+      "verdict": "EDIT_REQUIRED",
+      "reason": "Aloud reading and unchanged quotation remain, with awkward narrator/loudness wording. This avoids the earlier structured output's unrelated 'narcotic' substitution.",
+      "source": "The narrator read the quotation aloud without changing its words.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 30,
+          "source_text": "The narrator read the quotation aloud without changing its words.",
+          "content": "Нарратор читав цитату громким голосом, не змінюючи її слів."
+        }
+      ],
+      "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "previous_structured_output": "Наркотик прочитав цитату вслух, не змінюючи її слів."
+    },
+    {
+      "id": "Q028",
+      "verdict": "REVIEW_REQUIRED",
+      "reason": "Cranes and proximity remain; 'відбудовного' narrows construction to rebuilding and is awkward.",
+      "source": "The children saw the cranes near the construction site.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 31,
+          "source_text": "The children saw the cranes near the construction site.",
+          "content": "Діти бачили крани близько відбудовного місця."
+        }
+      ],
+      "reference": "Діти побачили крани біля будівельного майданчика.",
+      "previous_structured_output": "Діти бачили крани близько відбудовної зони."
+    },
+    {
+      "id": "Q029",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "Birds, wetland and dawn are replaced by unintelligible words; the disambiguation fails.",
+      "source": "The cranes flew over the wetland at dawn.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 32,
+          "source_text": "The cranes flew over the wetland at dawn.",
+          "content": "Краніди пролетіли над мілостином раної розvїзної."
+        }
+      ],
+      "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "previous_structured_output": "Краніди пролетіли над мокротою раної розтіканням сонця."
+    },
+    {
+      "id": "Q030",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Restart, next unfinished section and prohibition on beginning again remain.",
+      "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 33,
+          "source_text": "After the restart, resume at the next unfinished section, not at the beginning.",
+          "content": "Після перезапуску продовжити з наступної незавершеної частини, а не з початку."
+        }
+      ],
+      "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "previous_structured_output": "Після перезапуску продовжити з наступної незавершеної частини, а не з початку."
+    },
+    {
+      "id": "Q031",
+      "verdict": "NO_OBVIOUS_MATERIAL_ERROR",
+      "reason": "Both raw paragraph responses retain8/6, temporal relation and comparison without combining. No application export is inferred.",
+      "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 34,
+          "source_text": "The researchers recorded 8 observations before lunch and 6 afterwards.",
+          "content": "Дослідники зробили 8 спостережень перед обідом та 6 після обіду."
+        },
+        {
+          "request_index": 35,
+          "source_text": "They compared the two groups without combining them.",
+          "content": "Вони порівняли дві групи, не комбінуючи їх."
+        }
+      ],
+      "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "previous_structured_output": "Дослідники зробили 8 спостережень перед обідом та 6 після обіду.\n\nВони порівняли дві групи, не комбінуючи їх."
+    },
+    {
+      "id": "Q032",
+      "verdict": "MATERIAL_FAILURE",
+      "reason": "The second raw paragraph changes translation to broadcasting ('трансляцію'); ordered steps alone do not preserve the operation.",
+      "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "raw_plain_fragments": [
+        {
+          "request_index": 36,
+          "source_text": "First, verify the source.",
+          "content": "Перш за все, перевір джерело."
+        },
+        {
+          "request_index": 37,
+          "source_text": "Then create a separate translation. Finally, retain both versions.",
+          "content": "Potім створіть окрему трансляцію. Нарешті, залиште обидві версії."
+        }
+      ],
+      "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "previous_structured_output": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти."
+    }
+  ]
+}

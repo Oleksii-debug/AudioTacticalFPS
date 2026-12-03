@@ -1,0 +1,1116 @@
+﻿2026-12-03T20:34:04.9105633Z Current runner version: '2.338.2'
+2026-12-03T20:34:04.9124860Z ##[group]Runner Image Provisioner
+2026-12-03T20:34:04.9125480Z Hosted Compute Agent
+2026-12-03T20:34:04.9125934Z Version: 20261111.635
+2026-12-03T20:34:04.9126369Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T20:34:04.9126901Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T20:34:04.9127383Z Worker ID: {dd6deccd-065c-4653-b79e-602edb0efa8e}
+2026-12-03T20:34:04.9127880Z Region: westus3
+2026-12-03T20:34:04.9128292Z Cloud: Azure
+2026-12-03T20:34:04.9128678Z ##[endgroup]
+2026-12-03T20:34:04.9129703Z ##[group]Operating System
+2026-12-03T20:34:04.9130189Z Microsoft Windows Server 2022
+2026-12-03T20:34:04.9130606Z 10.0.20348
+2026-12-03T20:34:04.9131052Z Datacenter
+2026-12-03T20:34:04.9131409Z ##[endgroup]
+2026-12-03T20:34:04.9131784Z ##[group]Runner Image
+2026-12-03T20:34:04.9132237Z Image: windows-2022
+2026-12-03T20:34:04.9132615Z Version: 20261129.381.1
+2026-12-03T20:34:04.9133689Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T20:34:04.9134811Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T20:34:04.9135488Z ##[endgroup]
+2026-12-03T20:34:04.9136302Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T20:34:04.9137739Z Contents: read
+2026-12-03T20:34:04.9138141Z Metadata: read
+2026-12-03T20:34:04.9138604Z ##[endgroup]
+2026-12-03T20:34:04.9140152Z Secret source: Actions
+2026-12-03T20:34:04.9140829Z Cache mode: write
+2026-12-03T20:34:04.9141298Z Prepare workflow directory
+2026-12-03T20:34:04.9503613Z Prepare all required actions
+2026-12-03T20:34:04.9584162Z Getting action download info
+2026-12-03T20:34:05.4152302Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T20:34:05.6985394Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T20:34:05.8209760Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T20:34:06.2033396Z Complete job name: actual
+2026-12-03T20:34:06.3942875Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T20:34:06.3944071Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T20:34:06.4070555Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:34:06.4071695Z env:
+2026-12-03T20:34:06.4072304Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:06.4073022Z   PYTHONUTF8: 1
+2026-12-03T20:34:06.4073633Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:06.4074284Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:06.4074929Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:06.4075600Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:06.4076239Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:06.4076955Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:06.4077649Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:06.4078404Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:06.4079122Z ##[endgroup]
+2026-12-03T20:34:07.3169292Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:34:07.3170362Z with:
+2026-12-03T20:34:07.3170980Z   ref: a4a2e19c94e27033b07745820699f5b68ed4d2b9
+2026-12-03T20:34:07.3171759Z   path: qualification
+2026-12-03T20:34:07.3172396Z   persist-credentials: false
+2026-12-03T20:34:07.3173134Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:07.3179107Z   token: ***
+2026-12-03T20:34:07.3179680Z   ssh-strict: true
+2026-12-03T20:34:07.3180261Z   ssh-user: git
+2026-12-03T20:34:07.3180847Z   clean: true
+2026-12-03T20:34:07.3181465Z   sparse-checkout-cone-mode: true
+2026-12-03T20:34:07.3182175Z   fetch-depth: 1
+2026-12-03T20:34:07.3182749Z   fetch-tags: false
+2026-12-03T20:34:07.3183342Z   show-progress: true
+2026-12-03T20:34:07.3183949Z   lfs: false
+2026-12-03T20:34:07.3184507Z   submodules: false
+2026-12-03T20:34:07.3186397Z   set-safe-directory: true
+2026-12-03T20:34:07.3187108Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:34:07.3187849Z env:
+2026-12-03T20:34:07.3188414Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:07.3189083Z   PYTHONUTF8: 1
+2026-12-03T20:34:07.3189665Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:07.3190274Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:07.3190890Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:07.3191524Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:07.3192113Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:07.3192713Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:07.3193379Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:07.3194086Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:07.3194776Z ##[endgroup]
+2026-12-03T20:34:07.4397576Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:07.4399491Z ##[group]Getting Git version info
+2026-12-03T20:34:07.4400493Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification'
+2026-12-03T20:34:07.4933219Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:34:07.5156726Z git version 2.56.1.windows.1
+2026-12-03T20:34:07.5185983Z ##[endgroup]
+2026-12-03T20:34:07.5192436Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\04e7bf77-5246-4810-882c-d4e7e00e3af9\.gitconfig'
+2026-12-03T20:34:07.5208661Z Temporarily overriding HOME='D:\a\_temp\04e7bf77-5246-4810-882c-d4e7e00e3af9' before making global git config changes
+2026-12-03T20:34:07.5211433Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:34:07.5217971Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:34:07.5437636Z ##[group]Determining repository object format
+2026-12-03T20:34:07.5439043Z ##[endgroup]
+2026-12-03T20:34:07.5440366Z ##[group]Initializing the repository
+2026-12-03T20:34:07.5446072Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:34:07.6426123Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/
+2026-12-03T20:34:07.6455586Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:07.7015684Z ##[endgroup]
+2026-12-03T20:34:07.7017153Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:34:07.7023619Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:34:07.7259038Z ##[endgroup]
+2026-12-03T20:34:07.7260044Z ##[group]Setting up auth
+2026-12-03T20:34:07.7260771Z Removing SSH command configuration
+2026-12-03T20:34:07.7270292Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:34:07.7514689Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:34:09.2427614Z Removing HTTP extra header
+2026-12-03T20:34:09.2437700Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:34:09.2672493Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:34:09.6678760Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:34:09.6687381Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:34:09.6923494Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:34:10.0825052Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:34:10.1070010Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:10.1294821Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:10.1600292Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git.path /github/runner_temp/git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:10.1847694Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git/worktrees/*.path /github/runner_temp/git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:10.2080843Z ##[endgroup]
+2026-12-03T20:34:10.2081226Z ##[group]Fetching the repository
+2026-12-03T20:34:10.2094003Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin a4a2e19c94e27033b07745820699f5b68ed4d2b9
+2026-12-03T20:34:13.1135453Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:13.1136149Z  * branch            a4a2e19c94e27033b07745820699f5b68ed4d2b9 -> FETCH_HEAD
+2026-12-03T20:34:13.1173560Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet a4a2e19c94e27033b07745820699f5b68ed4d2b9^{object}
+2026-12-03T20:34:13.1503722Z a4a2e19c94e27033b07745820699f5b68ed4d2b9
+2026-12-03T20:34:13.1525288Z ##[endgroup]
+2026-12-03T20:34:13.1525850Z ##[group]Determining the checkout info
+2026-12-03T20:34:13.1526340Z ##[endgroup]
+2026-12-03T20:34:13.1532759Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:34:13.1889485Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:34:13.2117456Z ##[group]Checking out the ref
+2026-12-03T20:34:13.2123806Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force a4a2e19c94e27033b07745820699f5b68ed4d2b9
+2026-12-03T20:34:13.8314518Z Note: switching to 'a4a2e19c94e27033b07745820699f5b68ed4d2b9'.
+2026-12-03T20:34:13.8314976Z 
+2026-12-03T20:34:13.8315513Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:34:13.8316098Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:34:13.8316515Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:34:13.8316762Z 
+2026-12-03T20:34:13.8316939Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:34:13.8317339Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:34:13.8317548Z 
+2026-12-03T20:34:13.8317648Z   git switch -c <new-branch-name>
+2026-12-03T20:34:13.8317831Z 
+2026-12-03T20:34:13.8318731Z Or undo this operation with:
+2026-12-03T20:34:13.8318869Z 
+2026-12-03T20:34:13.8318941Z   git switch -
+2026-12-03T20:34:13.8319033Z 
+2026-12-03T20:34:13.8319199Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:34:13.8319423Z 
+2026-12-03T20:34:13.8319619Z HEAD is now at a4a2e19 Qualify raw Qwen output on the unchanged full translation corpus
+2026-12-03T20:34:13.8419703Z ##[endgroup]
+2026-12-03T20:34:13.8777820Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:34:13.8998874Z a4a2e19c94e27033b07745820699f5b68ed4d2b9
+2026-12-03T20:34:13.9026761Z ##[group]Removing auth
+2026-12-03T20:34:13.9027288Z Removing SSH command configuration
+2026-12-03T20:34:13.9034782Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:34:13.9279973Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:34:14.3053535Z Removing HTTP extra header
+2026-12-03T20:34:14.3061594Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:34:14.3298173Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:34:14.7115673Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:34:14.7123728Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:34:14.7331255Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T20:34:14.7332676Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T20:34:14.7333412Z includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T20:34:14.7333898Z includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T20:34:14.7356812Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T20:34:14.7564453Z D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:14.7594218Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D\:\\a\\_temp\\git\-credentials\-8c565587\-bbba\-41bf\-b11f\-49d1724cf9c3\.config
+2026-12-03T20:34:14.7834105Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T20:34:14.8037272Z D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:14.8069980Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8c565587\-bbba\-41bf\-b11f\-49d1724cf9c3\.config
+2026-12-03T20:34:14.8297802Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T20:34:14.8499389Z /github/runner_temp/git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:14.8529234Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git.path \/github\/runner_temp\/git\-credentials\-8c565587\-bbba\-41bf\-b11f\-49d1724cf9c3\.config
+2026-12-03T20:34:14.8762003Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T20:34:14.8963301Z /github/runner_temp/git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config
+2026-12-03T20:34:14.8986259Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8c565587\-bbba\-41bf\-b11f\-49d1724cf9c3\.config
+2026-12-03T20:34:14.9212260Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:34:15.3205914Z Removing credentials config 'D:\a\_temp\git-credentials-8c565587-bbba-41bf-b11f-49d1724cf9c3.config'
+2026-12-03T20:34:15.3215597Z ##[endgroup]
+2026-12-03T20:34:15.3517570Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:34:15.3517915Z with:
+2026-12-03T20:34:15.3518111Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:15.3518352Z   ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:34:15.3518707Z   path: application
+2026-12-03T20:34:15.3518871Z   persist-credentials: false
+2026-12-03T20:34:15.3521011Z   token: ***
+2026-12-03T20:34:15.3521168Z   ssh-strict: true
+2026-12-03T20:34:15.3521328Z   ssh-user: git
+2026-12-03T20:34:15.3521473Z   clean: true
+2026-12-03T20:34:15.3521633Z   sparse-checkout-cone-mode: true
+2026-12-03T20:34:15.3521826Z   fetch-depth: 1
+2026-12-03T20:34:15.3521977Z   fetch-tags: false
+2026-12-03T20:34:15.3522135Z   show-progress: true
+2026-12-03T20:34:15.3522294Z   lfs: false
+2026-12-03T20:34:15.3522441Z   submodules: false
+2026-12-03T20:34:15.3522600Z   set-safe-directory: true
+2026-12-03T20:34:15.3522791Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:34:15.3523005Z env:
+2026-12-03T20:34:15.3523158Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:15.3523339Z   PYTHONUTF8: 1
+2026-12-03T20:34:15.3523491Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:15.3523651Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:15.3523810Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:15.3523978Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:15.3524130Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:15.3524290Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:15.3524460Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:15.3524647Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:15.3524833Z ##[endgroup]
+2026-12-03T20:34:15.4380924Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:15.4385043Z ##[group]Getting Git version info
+2026-12-03T20:34:15.4385400Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\application'
+2026-12-03T20:34:15.4863377Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:34:15.5081058Z git version 2.56.1.windows.1
+2026-12-03T20:34:15.5108161Z ##[endgroup]
+2026-12-03T20:34:15.5114654Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\425686c9-ecd8-4852-abb7-9eecf3d696a3\.gitconfig'
+2026-12-03T20:34:15.5129543Z Temporarily overriding HOME='D:\a\_temp\425686c9-ecd8-4852-abb7-9eecf3d696a3' before making global git config changes
+2026-12-03T20:34:15.5130102Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:34:15.5137192Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:34:15.5357986Z ##[group]Determining repository object format
+2026-12-03T20:34:15.5359672Z ##[endgroup]
+2026-12-03T20:34:15.5359995Z ##[group]Initializing the repository
+2026-12-03T20:34:15.5366298Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:34:15.5618023Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/
+2026-12-03T20:34:15.5644603Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:15.5875771Z ##[endgroup]
+2026-12-03T20:34:15.5876085Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:34:15.5882995Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:34:15.6103356Z ##[endgroup]
+2026-12-03T20:34:15.6103650Z ##[group]Setting up auth
+2026-12-03T20:34:15.6104697Z Removing SSH command configuration
+2026-12-03T20:34:15.6112375Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:34:15.6341827Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:34:16.0432588Z Removing HTTP extra header
+2026-12-03T20:34:16.0442804Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:34:16.0675960Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:34:16.4625903Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:34:16.4634764Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:34:16.4863115Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:34:16.8545752Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:34:16.8778962Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:16.9007313Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:16.9264562Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git.path /github/runner_temp/git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:16.9508557Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git/worktrees/*.path /github/runner_temp/git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:16.9735144Z ##[endgroup]
+2026-12-03T20:34:16.9735475Z ##[group]Fetching the repository
+2026-12-03T20:34:16.9744138Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:34:18.9334394Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:34:18.9334997Z  * branch            52d8e377992ac68c86cf598cdc3f69d15e66c726 -> FETCH_HEAD
+2026-12-03T20:34:18.9365078Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 52d8e377992ac68c86cf598cdc3f69d15e66c726^{object}
+2026-12-03T20:34:18.9576232Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:34:18.9594749Z ##[endgroup]
+2026-12-03T20:34:18.9595064Z ##[group]Determining the checkout info
+2026-12-03T20:34:18.9596165Z ##[endgroup]
+2026-12-03T20:34:18.9602518Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:34:18.9857430Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:34:19.0092932Z ##[group]Checking out the ref
+2026-12-03T20:34:19.0100129Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:34:19.6533673Z Note: switching to '52d8e377992ac68c86cf598cdc3f69d15e66c726'.
+2026-12-03T20:34:19.6534092Z 
+2026-12-03T20:34:19.6534333Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:34:19.6534916Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:34:19.6535504Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:34:19.6535835Z 
+2026-12-03T20:34:19.6536056Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:34:19.6536611Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:34:19.6536939Z 
+2026-12-03T20:34:19.6537073Z   git switch -c <new-branch-name>
+2026-12-03T20:34:19.6537284Z 
+2026-12-03T20:34:19.6537416Z Or undo this operation with:
+2026-12-03T20:34:19.6538572Z 
+2026-12-03T20:34:19.6538698Z   git switch -
+2026-12-03T20:34:19.6538857Z 
+2026-12-03T20:34:19.6539107Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:34:19.6539472Z 
+2026-12-03T20:34:19.6539825Z HEAD is now at 52d8e37 Integrate local setup, translation, voices and completed accessibility repairs
+2026-12-03T20:34:19.6590451Z ##[endgroup]
+2026-12-03T20:34:19.6848038Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:34:19.7062061Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:34:19.7089920Z ##[group]Removing auth
+2026-12-03T20:34:19.7090230Z Removing SSH command configuration
+2026-12-03T20:34:19.7097443Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:34:19.7336246Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:34:20.1187989Z Removing HTTP extra header
+2026-12-03T20:34:20.1196394Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:34:20.1433486Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:34:20.5826777Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:34:20.5834476Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:34:20.6047331Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T20:34:20.6048106Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T20:34:20.6048534Z includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T20:34:20.6048848Z includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T20:34:20.6076008Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T20:34:20.6289123Z D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:20.6319478Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D\:\\a\\_temp\\git\-credentials\-c701c253\-16f8\-4a12\-ae81\-79689b381ab1\.config
+2026-12-03T20:34:20.6561074Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T20:34:20.6771298Z D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:20.6799877Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-c701c253\-16f8\-4a12\-ae81\-79689b381ab1\.config
+2026-12-03T20:34:20.7040410Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T20:34:20.7246841Z /github/runner_temp/git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:20.7277334Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git.path \/github\/runner_temp\/git\-credentials\-c701c253\-16f8\-4a12\-ae81\-79689b381ab1\.config
+2026-12-03T20:34:20.7513945Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T20:34:20.7763893Z /github/runner_temp/git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config
+2026-12-03T20:34:20.7789926Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c701c253\-16f8\-4a12\-ae81\-79689b381ab1\.config
+2026-12-03T20:34:20.8067686Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:34:21.1781123Z Removing credentials config 'D:\a\_temp\git-credentials-c701c253-16f8-4a12-ae81-79689b381ab1.config'
+2026-12-03T20:34:21.1789619Z ##[endgroup]
+2026-12-03T20:34:21.2290255Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T20:34:21.2290610Z with:
+2026-12-03T20:34:21.2290764Z   python-version: 3.11
+2026-12-03T20:34:21.2290934Z   architecture: x64
+2026-12-03T20:34:21.2291084Z   check-latest: false
+2026-12-03T20:34:21.2293131Z   token: ***
+2026-12-03T20:34:21.2293395Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T20:34:21.2293682Z   update-environment: true
+2026-12-03T20:34:21.2293861Z   allow-prereleases: false
+2026-12-03T20:34:21.2294020Z   freethreaded: false
+2026-12-03T20:34:21.2294170Z env:
+2026-12-03T20:34:21.2294318Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:21.2294513Z   PYTHONUTF8: 1
+2026-12-03T20:34:21.2294667Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:21.2294831Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:21.2294990Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:21.2295154Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:21.2295310Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:21.2295496Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:21.2295677Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:21.2295867Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:21.2296055Z ##[endgroup]
+2026-12-03T20:34:21.3414369Z ##[group]Installed versions
+2026-12-03T20:34:21.3605106Z Successfully set up CPython (3.11.9)
+2026-12-03T20:34:21.3605533Z ##[endgroup]
+2026-12-03T20:34:21.3791380Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:34:21.3791776Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:34:21.3792132Z [36;1m$evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence'[0m
+2026-12-03T20:34:21.3792574Z [36;1mif (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }[0m
+2026-12-03T20:34:21.3792952Z [36;1mNew-Item -ItemType Directory $evidence | Out-Null[0m
+2026-12-03T20:34:21.3793324Z [36;1m"QWEN_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:34:21.3793868Z [36;1m"QWEN_APPLICATION=$(Join-Path $env:GITHUB_WORKSPACE 'application')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:34:21.3794279Z [36;1m$check = @'[0m
+2026-12-03T20:34:21.3794495Z [36;1mimport ast, hashlib, json, pathlib, subprocess, sys[0m
+2026-12-03T20:34:21.3794794Z [36;1mroot = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T20:34:21.3795165Z [36;1mqualification, application = root/'qualification', root/'application'[0m
+2026-12-03T20:34:21.3795501Z [36;1mapp = '52d8e377992ac68c86cf598cdc3f69d15e66c726'[0m
+2026-12-03T20:34:21.3795780Z [36;1mtree = 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'[0m
+2026-12-03T20:34:21.3796017Z [36;1mdef git(path, *args):[0m
+2026-12-03T20:34:21.3796356Z [36;1m    return subprocess.check_output(['git','--no-replace-objects','-C',str(path),*args],timeout=20)[0m
+2026-12-03T20:34:21.3796780Z [36;1massert git(application,'rev-parse','HEAD').decode().strip() == app[0m
+2026-12-03T20:34:21.3797155Z [36;1massert git(application,'rev-parse','HEAD^{tree}').decode().strip() == tree[0m
+2026-12-03T20:34:21.3797540Z [36;1massert git(qualification,'rev-parse','HEAD').decode().strip() == sys.argv[2][0m
+2026-12-03T20:34:21.3797833Z [36;1mrecords = {}[0m
+2026-12-03T20:34:21.3798020Z [36;1mfor checkout, commit, relative in ([0m
+2026-12-03T20:34:21.3798406Z [36;1m    (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'),[0m
+2026-12-03T20:34:21.3798936Z [36;1m    (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),[0m
+2026-12-03T20:34:21.3799464Z [36;1m    (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),[0m
+2026-12-03T20:34:21.3800119Z [36;1m    (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_plain_output.py'),[0m
+2026-12-03T20:34:21.3800636Z [36;1m    (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_structured_baseline64.json'),[0m
+2026-12-03T20:34:21.3801161Z [36;1m    (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_plain_output.py'),[0m
+2026-12-03T20:34:21.3801578Z [36;1m    (application,app,'carr-library/packaging/setup_local_model.py'),[0m
+2026-12-03T20:34:21.3801937Z [36;1m    (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),[0m
+2026-12-03T20:34:21.3802341Z [36;1m    (application,app,'carr-library/src/carr_library/assistant/translation_qwen.py'),[0m
+2026-12-03T20:34:21.3802742Z [36;1m    (application,app,'carr-library/scripts/res09_quality_cases.py'),[0m
+2026-12-03T20:34:21.3803102Z [36;1m    (application,app,'carr-library/scripts/res09_local_runtime_probe.py'),[0m
+2026-12-03T20:34:21.3803497Z [36;1m    (application,app,'carr-library/scripts/verify_windows_loopback_boundary.py'),[0m
+2026-12-03T20:34:21.3803901Z [36;1m    (application,app,'carr-library/packaging/qwen-setup/source-lock.json')):[0m
+2026-12-03T20:34:21.3804211Z [36;1m    path = checkout/relative[0m
+2026-12-03T20:34:21.3804411Z [36;1m    raw = path.read_bytes()[0m
+2026-12-03T20:34:21.3804665Z [36;1m    assert raw == git(checkout,'show',commit+':'+relative)[0m
+2026-12-03T20:34:21.3804932Z [36;1m    if path.suffix == '.py':[0m
+2026-12-03T20:34:21.3805222Z [36;1m        ast.parse(raw.decode('utf-8'),filename=str(path),feature_version=(3,11))[0m
+2026-12-03T20:34:21.3806542Z [36;1m        compile(raw,str(path),'exec')[0m
+2026-12-03T20:34:21.3806948Z [36;1m    records[checkout.name+'/'+relative] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-03T20:34:21.3807500Z [36;1moutput = dict(status='PASS',application_commit=app,application_tree=tree,files=records,[0m
+2026-12-03T20:34:21.3807904Z [36;1m              model_acquisition='NOT_RUN',runtime='NOT_RUN')[0m
+2026-12-03T20:34:21.3808294Z [36;1mpathlib.Path(sys.argv[3]).write_bytes((json.dumps(output,sort_keys=True,indent=2)+'\n').encode())[0m
+2026-12-03T20:34:21.3808659Z [36;1mprint(json.dumps(output,sort_keys=True))[0m
+2026-12-03T20:34:21.3808873Z [36;1m'@[0m
+2026-12-03T20:34:21.3809196Z [36;1m$check | & python -I -B -X utf8 - $env:GITHUB_WORKSPACE $env:GITHUB_SHA "$evidence/source-preflight.json"[0m
+2026-12-03T20:34:21.3809650Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Exact source or Python3.11 syntax failed.' }[0m
+2026-12-03T20:34:21.3809950Z [36;1m$tokens = $null[0m
+2026-12-03T20:34:21.3810123Z [36;1m$errors = $null[0m
+2026-12-03T20:34:21.3810515Z [36;1m$ps = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'[0m
+2026-12-03T20:34:21.3811105Z [36;1m[System.Management.Automation.Language.Parser]::ParseFile($ps,[ref]$tokens,[ref]$errors) | Out-Null[0m
+2026-12-03T20:34:21.3811684Z [36;1mif ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw 'PowerShell parser rejected the exact boundary helper.' }[0m
+2026-12-03T20:34:21.3812181Z [36;1m$boundaryHost = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'[0m
+2026-12-03T20:34:21.3812601Z [36;1mif ((Resolve-Path -LiteralPath $boundaryHost).Path -ine (Join-Path $PSHOME 'pwsh.exe')) {[0m
+2026-12-03T20:34:21.3813037Z [36;1m  throw 'Use the same absolute PowerShell7 host as this qualification job.'[0m
+2026-12-03T20:34:21.3813330Z [36;1m}[0m
+2026-12-03T20:34:21.3813483Z [36;1m$boundaryCommands = @'[0m
+2026-12-03T20:34:21.3813695Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:34:21.3814038Z [36;1m$processPath = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName[0m
+2026-12-03T20:34:21.3814446Z [36;1m$expectedPath = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'[0m
+2026-12-03T20:34:21.3814856Z [36;1mif ($PSVersionTable.PSEdition -ne 'Core' -or $PSVersionTable.PSVersion.Major -ne 7 -or[0m
+2026-12-03T20:34:21.3815792Z [36;1m    [System.IO.Path]::GetFullPath($processPath) -ine [System.IO.Path]::GetFullPath($expectedPath)) {[0m
+2026-12-03T20:34:21.3816256Z [36;1m  throw 'The isolated boundary child did not use the admitted PowerShell7 host.'[0m
+2026-12-03T20:34:21.3816549Z [36;1m}[0m
+2026-12-03T20:34:21.3816793Z [36;1m$names = @('Get-FileHash', 'Get-NetFirewallProfile', 'Set-NetFirewallProfile',[0m
+2026-12-03T20:34:21.3817188Z [36;1m  'Get-NetFirewallRule', 'New-NetFirewallRule', 'Remove-NetFirewallRule',[0m
+2026-12-03T20:34:21.3817585Z [36;1m  'Get-NetFirewallApplicationFilter', 'Get-NetFirewallAddressFilter')[0m
+2026-12-03T20:34:21.3817878Z [36;1m$commands = @([0m
+2026-12-03T20:34:21.3818054Z [36;1m  foreach ($name in $names) {[0m
+2026-12-03T20:34:21.3818367Z [36;1m    $found = @(Get-Command -Name $name -CommandType Cmdlet,Function -ErrorAction Stop)[0m
+2026-12-03T20:34:21.3818815Z [36;1m    if ($found.Count -ne 1) { throw 'A required native boundary command is absent or ambiguous.' }[0m
+2026-12-03T20:34:21.3819248Z [36;1m    @{ name=$name; source=$found[0].Source; command_type=[string]$found[0].CommandType }[0m
+2026-12-03T20:34:21.3819543Z [36;1m  }[0m
+2026-12-03T20:34:21.3819676Z [36;1m)[0m
+2026-12-03T20:34:21.3819923Z [36;1m@{ status='PASS'; executable=$processPath; edition=$PSVersionTable.PSEdition;[0m
+2026-12-03T20:34:21.3820297Z [36;1m  powershell_version=$PSVersionTable.PSVersion.ToString();[0m
+2026-12-03T20:34:21.3820738Z [36;1m  executable_sha256=(Get-FileHash -LiteralPath $processPath -Algorithm SHA256).Hash.ToLowerInvariant();[0m
+2026-12-03T20:34:21.3821543Z [36;1m  commands=$commands; firewall_mutation='NOT_RUN'; model_execution='NOT_RUN' } |[0m
+2026-12-03T20:34:21.3821870Z [36;1m  ConvertTo-Json -Depth 6 -Compress[0m
+2026-12-03T20:34:21.3822072Z [36;1m'@[0m
+2026-12-03T20:34:21.3822322Z [36;1m& $boundaryHost -NoProfile -NonInteractive -Command $boundaryCommands 2>&1 |[0m
+2026-12-03T20:34:21.3822699Z [36;1m  Tee-Object "$evidence/boundary-powershell-preflight.json"[0m
+2026-12-03T20:34:21.3823111Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The exact native PowerShell boundary commands are unavailable.' }[0m
+2026-12-03T20:34:21.4114630Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:34:21.4114910Z env:
+2026-12-03T20:34:21.4115071Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:21.4115256Z   PYTHONUTF8: 1
+2026-12-03T20:34:21.4115407Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:21.4115567Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:21.4115724Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:21.4115904Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:21.4116057Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:21.4116223Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:21.4116395Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:21.4116588Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:21.4116845Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:21.4117223Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:34:21.4117589Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:21.4117901Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:21.4118209Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:21.4118455Z ##[endgroup]
+2026-12-03T20:34:29.7641760Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "files": {"application/carr-library/packaging/qwen-setup/source-lock.json": {"bytes": 7837, "sha256": "de3bdfb9c60d8e05f356960ac5e62ae6e0ab0b81fe78c86d2b0de1efebd4ba0e"}, "application/carr-library/packaging/setup_local_model.py": {"bytes": 26609, "sha256": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36"}, "application/carr-library/scripts/res09_local_runtime_probe.py": {"bytes": 30349, "sha256": "26a748926ce78ea2efd823ba7d7c09337b8fdadd047515daf3da0a4f11d3bb4e"}, "application/carr-library/scripts/res09_quality_cases.py": {"bytes": 13346, "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd"}, "application/carr-library/scripts/res09_qwen_runtime_probe.py": {"bytes": 10984, "sha256": "ff05a0c4f004e4db1ab91cbbaca5366213181f61ed48a4746f4c18304829995e"}, "application/carr-library/scripts/verify_windows_loopback_boundary.py": {"bytes": 5475, "sha256": "0698cd5e414e1f4e644819f2fcffeede07403a2dbf47f28c241bbd62fe8656e0"}, "application/carr-library/src/carr_library/assistant/translation_qwen.py": {"bytes": 10420, "sha256": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce"}, "qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py": {"bytes": 29092, "sha256": "e5e05cf3078c83f940191db38701492316d98a5d2ee15196f2da8cac0231a9a5"}, "qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": {"bytes": 7251, "sha256": "ce5e8f99637bc746fc8d2d2bbbef3360c194c0f45825060ff843d3f3470c79be"}, "qualification/carr-library/scripts/qualification/res09/qwen_plain_output.py": {"bytes": 9580, "sha256": "f4dcd3013dedfed40603020f4c6c90b9830e23888f5ea682b0faaad0fcbe07c9"}, "qualification/carr-library/scripts/qualification/res09/qwen_structured_baseline64.json": {"bytes": 40321, "sha256": "ffd9acdc79dfc3c5186495c08e3c1a397f8a7dc021357693d78a2b180dcd6c22"}, "qualification/carr-library/tests/qualification/test_qwen_full_corpus_exports.py": {"bytes": 8442, "sha256": "035fd7e675ca9104b887ca35165181618f3e664ce16d72d70c466f7c6aea8026"}, "qualification/carr-library/tests/qualification/test_qwen_plain_output.py": {"bytes": 12170, "sha256": "1ca7e8d2d54f011ac06ffe075489b46b4afc505c1e6027ab21686bb299942a31"}}, "model_acquisition": "NOT_RUN", "runtime": "NOT_RUN", "status": "PASS"}
+2026-12-03T20:34:31.2577456Z {"commands":[{"command_type":"Cmdlet","name":"Get-FileHash","source":"Microsoft.PowerShell.Utility"},{"command_type":"Function","name":"Get-NetFirewallProfile","source":"NetSecurity"},{"command_type":"Function","name":"Set-NetFirewallProfile","source":"NetSecurity"},{"command_type":"Function","name":"Get-NetFirewallRule","source":"NetSecurity"},{"command_type":"Function","name":"New-NetFirewallRule","source":"NetSecurity"},{"command_type":"Function","name":"Remove-NetFirewallRule","source":"NetSecurity"},{"command_type":"Function","name":"Get-NetFirewallApplicationFilter","source":"NetSecurity"},{"command_type":"Function","name":"Get-NetFirewallAddressFilter","source":"NetSecurity"}],"firewall_mutation":"NOT_RUN","status":"PASS","executable_sha256":"e94166ed9f376559c1359bafb08bc49e463a494c330f67644ec1d9f1ffeb5ee5","powershell_version":"7.6.10","model_execution":"NOT_RUN","executable":"C:\\Program Files\\PowerShell\\7\\pwsh.exe","edition":"Core"}
+2026-12-03T20:34:31.3358874Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:34:31.3359242Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:34:31.3359555Z [36;1mSet-Location (Join-Path $env:GITHUB_WORKSPACE 'application')[0m
+2026-12-03T20:34:31.3359996Z [36;1m$lock = Get-Content 'carr-library/packaging/windows-python.json' -Raw | ConvertFrom-Json[0m
+2026-12-03T20:34:31.3360449Z [36;1m$stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-controller'[0m
+2026-12-03T20:34:31.3360882Z [36;1mif (Test-Path -LiteralPath $stage) { throw 'Controller staging must be new.' }[0m
+2026-12-03T20:34:31.3361236Z [36;1mNew-Item -ItemType Directory $stage | Out-Null[0m
+2026-12-03T20:34:31.3361512Z [36;1m$archive = Join-Path $stage 'python.tar.gz'[0m
+2026-12-03T20:34:31.3361848Z [36;1mInvoke-WebRequest -Uri $lock.download.url -OutFile $archive -TimeoutSec 300[0m
+2026-12-03T20:34:31.3362521Z [36;1mif ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.download.sha256) { throw 'Pinned CPython archive checksum differs.' }[0m
+2026-12-03T20:34:31.3363039Z [36;1m$extract = @'[0m
+2026-12-03T20:34:31.3363244Z [36;1mimport hashlib,json,pathlib,sys,tarfile[0m
+2026-12-03T20:34:31.3363648Z [36;1mroot=pathlib.Path(sys.argv[1])[0m
+2026-12-03T20:34:31.3363995Z [36;1mlock=json.loads(pathlib.Path('carr-library/packaging/windows-python.json').read_bytes())[0m
+2026-12-03T20:34:31.3364473Z [36;1massert (lock['download']['major'],lock['download']['minor'],lock['download']['patch']) == (3,11,18)[0m
+2026-12-03T20:34:31.3364814Z [36;1marchive=root/'python.tar.gz'[0m
+2026-12-03T20:34:31.3365139Z [36;1massert hashlib.sha256(archive.read_bytes()).hexdigest() == lock['download']['sha256'][0m
+2026-12-03T20:34:31.3365495Z [36;1mwith tarfile.open(archive,'r:gz') as source:[0m
+2026-12-03T20:34:31.3365737Z [36;1m    members=source.getmembers()[0m
+2026-12-03T20:34:31.3366049Z [36;1m    assert len(members)<=50000 and sum(item.size for item in members)<=512*1024**2[0m
+2026-12-03T20:34:31.3366356Z [36;1m    for item in members:[0m
+2026-12-03T20:34:31.3366582Z [36;1m        parts=pathlib.Path(item.name).parts[0m
+2026-12-03T20:34:31.3366865Z [36;1m        assert parts and parts[0]=='python' and '..' not in parts[0m
+2026-12-03T20:34:31.3367160Z [36;1m        assert item.isfile() or item.isdir()[0m
+2026-12-03T20:34:31.3367421Z [36;1m    source.extractall(root/'expanded',filter='data')[0m
+2026-12-03T20:34:31.3367694Z [36;1mprint(json.dumps(lock,sort_keys=True))[0m
+2026-12-03T20:34:31.3367906Z [36;1m'@[0m
+2026-12-03T20:34:31.3368196Z [36;1m$extract | & python -I -B -X utf8 - $stage 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/shipped-python.json"[0m
+2026-12-03T20:34:31.3368630Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter extraction failed.' }[0m
+2026-12-03T20:34:31.3368971Z [36;1m$base = Join-Path $stage 'expanded/python/python.exe'[0m
+2026-12-03T20:34:31.3369353Z [36;1m& $base -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3,11,18); print(sys.version)"[0m
+2026-12-03T20:34:31.3369795Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The controller is not exact3.11.18.' }[0m
+2026-12-03T20:34:31.3370148Z [36;1m& $base -I -B -X utf8 -m venv (Join-Path $stage 'environment')[0m
+2026-12-03T20:34:31.3370502Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Owned source environment creation failed.' }[0m
+2026-12-03T20:34:31.3370860Z [36;1m$python = Join-Path $stage 'environment/Scripts/python.exe'[0m
+2026-12-03T20:34:31.3371244Z [36;1m"QWEN_CONTROLLER=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T20:34:31.3371765Z [36;1m& $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r carr-library/packaging/windows-cp311.lock[0m
+2026-12-03T20:34:31.3372256Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Exact18 locked source dependencies failed.' }[0m
+2026-12-03T20:34:31.3373999Z [36;1m& $python -I -B -X utf8 -m pip install --only-binary=:all: pytest==9.0.2 packaging==26.4 installer==0.7.0[0m
+2026-12-03T20:34:31.3374514Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Existing source-test tooling failed.' }[0m
+2026-12-03T20:34:31.3374838Z [36;1m& $python -I -B -X utf8 -m pip check[0m
+2026-12-03T20:34:31.3375176Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source environment dependency closure failed.' }[0m
+2026-12-03T20:34:31.3375711Z [36;1m& $python -I -B -X utf8 -m pip list --format=json | Set-Content "$env:QWEN_EVIDENCE/source-environment-packages.json" -Encoding utf8[0m
+2026-12-03T20:34:31.3376209Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source dependency inventory failed.' }[0m
+2026-12-03T20:34:31.3405909Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:34:31.3406177Z env:
+2026-12-03T20:34:31.3406338Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:31.3406524Z   PYTHONUTF8: 1
+2026-12-03T20:34:31.3406676Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:31.3406830Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:31.3406999Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:31.3407166Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:31.3407309Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:31.3407468Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:31.3407637Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:31.3407923Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:31.3408178Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:31.3408544Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:34:31.3408893Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:31.3409205Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:31.3409508Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:31.3409811Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:34:31.3410153Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:34:31.3410430Z ##[endgroup]
+2026-12-03T20:34:35.2075676Z {"download": {"arch": {"family": "x86_64", "variant": null}, "build": "20261110", "libc": "none", "major": 3, "minor": 11, "name": "cpython", "os": "windows", "patch": 18, "prerelease": "", "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "variant": null}, "metadata_url": "https://raw.githubusercontent.com/astral-sh/uv/6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce/crates/uv-python-managed/download-metadata.json", "target": "cpython-3.11.18-windows-x86_64-none", "uv_commit": "6b2d39dcc390293d51c9c0d2bbcd650f4bcbfdce", "uv_version": "0.13.9"}
+2026-12-03T20:34:35.2502864Z 3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]
+2026-12-03T20:34:40.7432824Z Collecting comtypes==1.5.0 (from -r carr-library/packaging/windows-cp311.lock (line 2))
+2026-12-03T20:34:40.8007599Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T20:34:40.8926573Z Collecting defusedxml==0.7.1 (from -r carr-library/packaging/windows-cp311.lock (line 5))
+2026-12-03T20:34:40.9037824Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:34:40.9670337Z Collecting filelock==3.29.0 (from -r carr-library/packaging/windows-cp311.lock (line 7))
+2026-12-03T20:34:40.9780024Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T20:34:41.1927890Z Collecting lxml==6.1.3 (from -r carr-library/packaging/windows-cp311.lock (line 10))
+2026-12-03T20:34:41.2054309Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T20:34:41.4646530Z      ---------------------------------------- 4.0/4.0 MB 17.3 MB/s  0:00:00
+2026-12-03T20:34:41.6237958Z Collecting numpy==2.4.6 (from -r carr-library/packaging/windows-cp311.lock (line 187))
+2026-12-03T20:34:41.6368794Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T20:34:41.9688999Z      ---------------------------------------- 12.6/12.6 MB 35.9 MB/s  0:00:00
+2026-12-03T20:34:42.1266615Z Collecting pillow==13.0.0 (from -r carr-library/packaging/windows-cp311.lock (line 260))
+2026-12-03T20:34:42.1395052Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T20:34:42.3002487Z      ---------------------------------------- 7.3/7.3 MB 44.7 MB/s  0:00:00
+2026-12-03T20:34:42.3347461Z Collecting platformdirs==4.10.0 (from -r carr-library/packaging/windows-cp311.lock (line 344))
+2026-12-03T20:34:42.3463537Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T20:34:42.3963411Z Collecting pypdf==7.1.1 (from -r carr-library/packaging/windows-cp311.lock (line 347))
+2026-12-03T20:34:42.4087841Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T20:34:42.5245988Z Collecting pypdfium2==5.13.0 (from -r carr-library/packaging/windows-cp311.lock (line 350))
+2026-12-03T20:34:42.5368232Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T20:34:42.6241132Z      ---------------------------------------- 3.9/3.9 MB 38.5 MB/s  0:00:00
+2026-12-03T20:34:42.6538486Z Collecting python-docx==1.2.0 (from -r carr-library/packaging/windows-cp311.lock (line 373))
+2026-12-03T20:34:42.6649875Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T20:34:42.7143102Z Collecting typing-extensions==4.16.0 (from -r carr-library/packaging/windows-cp311.lock (line 376))
+2026-12-03T20:34:42.7252874Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T20:34:42.7778270Z Collecting wxpython==4.2.4 (from -r carr-library/packaging/windows-cp311.lock (line 379))
+2026-12-03T20:34:42.7894084Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T20:34:42.9811747Z      ---------------------------------------- 16.5/16.5 MB 80.2 MB/s  0:00:00
+2026-12-03T20:34:43.0258422Z Collecting bibtexparser==2.1.0 (from -r carr-library/packaging/windows-cp311.lock (line 409))
+2026-12-03T20:34:43.0376011Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T20:34:43.0827761Z Collecting pylatexenc==2.11 (from -r carr-library/packaging/windows-cp311.lock (line 411))
+2026-12-03T20:34:43.0943893Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T20:34:43.1485475Z Collecting quickjs-ng==0.18.0.2 (from -r carr-library/packaging/windows-cp311.lock (line 413))
+2026-12-03T20:34:43.1621341Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T20:34:43.3463218Z Collecting cryptography==50.0.2 (from -r carr-library/packaging/windows-cp311.lock (line 417))
+2026-12-03T20:34:43.3582036Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T20:34:43.4104012Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-03T20:34:43.5037376Z Collecting cffi==2.1.1 (from -r carr-library/packaging/windows-cp311.lock (line 419))
+2026-12-03T20:34:43.5151634Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T20:34:43.5586408Z Collecting pycparser==3.12 (from -r carr-library/packaging/windows-cp311.lock (line 421))
+2026-12-03T20:34:43.5697392Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T20:34:43.6563299Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T20:34:48.4208286Z 
+2026-12-03T20:34:48.4220516Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T20:34:49.7722102Z Collecting pytest==9.0.2
+2026-12-03T20:34:49.8211755Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T20:34:49.9496033Z Collecting packaging==26.4
+2026-12-03T20:34:49.9613092Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T20:34:50.1485825Z Collecting installer==0.7.0
+2026-12-03T20:34:50.1596238Z   Downloading installer-0.7.0-py3-none-any.whl.metadata (936 bytes)
+2026-12-03T20:34:50.2027512Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-03T20:34:50.2145571Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-03T20:34:50.4064961Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T20:34:50.4176774Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T20:34:50.6246426Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T20:34:50.6363973Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T20:34:50.6851335Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T20:34:50.6966237Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T20:34:50.7261160Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T20:34:50.8841387Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T20:34:50.9154421Z Downloading installer-0.7.0-py3-none-any.whl (453 kB)
+2026-12-03T20:34:50.9509081Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T20:34:50.9803688Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:34:51.1144049Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T20:34:51.2211653Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T20:34:51.3511001Z    ---------------------------------------- 1.3/1.3 MB 7.9 MB/s  0:00:00
+2026-12-03T20:34:51.4460493Z Installing collected packages: pygments, pluggy, packaging, installer, iniconfig, colorama, pytest
+2026-12-03T20:34:52.4818441Z 
+2026-12-03T20:34:52.4830848Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 installer-0.7.0 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-12-03T20:34:53.0635867Z No broken requirements found.
+2026-12-03T20:34:53.6231936Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:34:53.6232387Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:34:53.6232842Z [36;1mSet-Location (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')[0m
+2026-12-03T20:34:53.6233517Z [36;1m& $env:QWEN_CONTROLLER -I -B -X utf8 scripts/test_windows_loopback_boundary.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/numeric-boundary-contracts.txt"[0m
+2026-12-03T20:34:53.6234220Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete18 numeric boundary contracts failed.' }[0m
+2026-12-03T20:34:53.6235133Z [36;1m& $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 --allow-loopback tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/original-source-contracts.txt"[0m
+2026-12-03T20:34:53.6236064Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'An unchanged complete source module failed or skipped.' }[0m
+2026-12-03T20:34:53.6278716Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:34:53.6279024Z env:
+2026-12-03T20:34:53.6279193Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:34:53.6279396Z   PYTHONUTF8: 1
+2026-12-03T20:34:53.6279564Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:34:53.6279747Z   OMP_NUM_THREADS: 2
+2026-12-03T20:34:53.6279918Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:34:53.6280098Z   MKL_NUM_THREADS: 1
+2026-12-03T20:34:53.6280257Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:34:53.6280415Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:34:53.6280601Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:34:53.6280804Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:34:53.6281071Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:53.6281432Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:34:53.6281781Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:53.6282099Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:53.6282405Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:34:53.6282725Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:34:53.6283072Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:34:53.6283511Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:34:53.6283877Z ##[endgroup]
+2026-12-03T20:34:54.2298019Z [31;1mtest_a_hole_in_either_family_is_rejected (__main__.BoundaryTests.test_a_hole_in_either_family_is_rejected) ... ok[0m
+2026-12-03T20:34:54.2304514Z [31;1mtest_address_collection_is_bounded_and_typed (__main__.BoundaryTests.test_address_collection_is_bounded_and_typed) ... ok[0m
+2026-12-03T20:34:54.2310161Z [31;1mtest_adjacent_single_address_and_range_merge_exactly (__main__.BoundaryTests.test_adjacent_single_address_and_range_merge_exactly) ... ok[0m
+2026-12-03T20:34:54.2317242Z [31;1mtest_any_loopback_addition_is_rejected (__main__.BoundaryTests.test_any_loopback_addition_is_rejected) ... ok[0m
+2026-12-03T20:34:54.2322609Z [31;1mtest_broader_ipv4_rule_is_rejected (__main__.BoundaryTests.test_broader_ipv4_rule_is_rejected) ... ok[0m
+2026-12-03T20:34:54.2329940Z [31;1mtest_cli_failure_cannot_emit_pass (__main__.BoundaryTests.test_cli_failure_cannot_emit_pass) ... ok[0m
+2026-12-03T20:34:54.2335070Z [31;1mtest_cli_reports_the_exact_numeric_intervals (__main__.BoundaryTests.test_cli_reports_the_exact_numeric_intervals) ... ok[0m
+2026-12-03T20:34:54.2340356Z [31;1mtest_equivalent_expected_representation_is_accepted (__main__.BoundaryTests.test_equivalent_expected_representation_is_accepted) ... ok[0m
+2026-12-03T20:34:54.2345323Z [31;1mtest_expected_boundary_must_itself_be_approved (__main__.BoundaryTests.test_expected_boundary_must_itself_be_approved) ... ok[0m
+2026-12-03T20:34:54.2352265Z [31;1mtest_host_bits_have_documented_subnet_semantics (__main__.BoundaryTests.test_host_bits_have_documented_subnet_semantics) ... ok[0m
+2026-12-03T20:34:54.2355546Z [31;1mtest_invalid_ranges_and_netmasks_are_rejected (__main__.BoundaryTests.test_invalid_ranges_and_netmasks_are_rejected) ... ok[0m
+2026-12-03T20:34:54.2360328Z [31;1mtest_json_byte_bound_and_encoding_are_enforced (__main__.BoundaryTests.test_json_byte_bound_and_encoding_are_enforced) ... ok[0m
+2026-12-03T20:34:54.2365454Z [31;1mtest_json_schema_is_exact_and_duplicate_fields_refuse (__main__.BoundaryTests.test_json_schema_is_exact_and_duplicate_fields_refuse) ... ok[0m
+2026-12-03T20:34:54.2370613Z [31;1mtest_numeric_ranges_and_expanded_ipv6_are_equivalent (__main__.BoundaryTests.test_numeric_ranges_and_expanded_ipv6_are_equivalent) ... ok[0m
+2026-12-03T20:34:54.2376190Z [31;1mtest_order_and_redundant_entries_do_not_change_the_set (__main__.BoundaryTests.test_order_and_redundant_entries_do_not_change_the_set) ... ok[0m
+2026-12-03T20:34:54.2381147Z [31;1mtest_reviewed_cidrs_are_accepted (__main__.BoundaryTests.test_reviewed_cidrs_are_accepted) ... ok[0m
+2026-12-03T20:34:54.2386166Z [31;1mtest_symbols_and_scoped_addresses_are_rejected (__main__.BoundaryTests.test_symbols_and_scoped_addresses_are_rejected) ... ok[0m
+2026-12-03T20:34:54.2390940Z [31;1mtest_windows_documented_ipv4_netmasks_are_equivalent (__main__.BoundaryTests.test_windows_documented_ipv4_netmasks_are_equivalent) ... ok[0m
+2026-12-03T20:34:54.2404273Z [31;1m[0m
+2026-12-03T20:34:54.2409422Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:34:54.2428932Z [31;1mRan 18 tests in 0.012s[0m
+2026-12-03T20:34:54.2433827Z [31;1m[0m
+2026-12-03T20:34:54.2438853Z [31;1mOK[0m
+2026-12-03T20:34:54.4510673Z RUN: required suite: tests/packaging/test_local_model_setup.pyRUN: required suite: tests/loopback/test_translation_qwen_adapter.py
+2026-12-03T20:34:54.4511819Z 
+2026-12-03T20:34:58.5156464Z ============================= test session starts =============================
+2026-12-03T20:34:58.5157533Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:34:58.5159258Z cachedir: .pytest_cache
+2026-12-03T20:34:58.5161063Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library
+2026-12-03T20:34:58.5162645Z configfile: pyproject.toml
+2026-12-03T20:34:58.5164867Z collecting ... collected 47 items
+2026-12-03T20:34:58.5166453Z 
+2026-12-03T20:34:58.5168297Z tests/packaging/test_local_model_setup.py::test_real_reviewed_plan_is_inert PASSED [  2%]
+2026-12-03T20:34:58.5171507Z tests/packaging/test_local_model_setup.py::test_old_windows_controller_is_refused_before_touching_assets PASSED [  4%]
+2026-12-03T20:34:58.5172696Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[] PASSED [  6%]
+2026-12-03T20:34:58.5174573Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[NO] PASSED [  8%]
+2026-12-03T20:34:58.5175578Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[yes] PASSED [ 10%]
+2026-12-03T20:34:58.5177702Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[reply3] PASSED [ 12%]
+2026-12-03T20:34:58.5178875Z tests/packaging/test_local_model_setup.py::test_unattended_download_requires_license_consent PASSED [ 14%]
+2026-12-03T20:34:58.5180834Z tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory PASSED [ 17%]
+2026-12-03T20:34:58.5182960Z tests/packaging/test_local_model_setup.py::test_existing_or_installation_target_is_preserved_before_consent PASSED [ 19%]
+2026-12-03T20:34:58.5184252Z tests/packaging/test_local_model_setup.py::test_bad_download_never_publishes_or_replaces_destination PASSED [ 21%]
+2026-12-03T20:34:58.5185639Z tests/packaging/test_local_model_setup.py::test_cancel_after_download_cleans_only_owned_stage PASSED [ 23%]
+2026-12-03T20:34:58.5201927Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] PASSED [ 25%]
+2026-12-03T20:34:58.5202977Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] PASSED [ 27%]
+2026-12-03T20:34:58.5203983Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] PASSED [ 29%]
+2026-12-03T20:34:58.5204899Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] PASSED [ 31%]
+2026-12-03T20:34:58.5205797Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] PASSED [ 34%]
+2026-12-03T20:34:58.5206697Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] PASSED [ 36%]
+2026-12-03T20:34:58.5207657Z tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused PASSED [ 38%]
+2026-12-03T20:34:58.5208710Z tests/packaging/test_local_model_setup.py::test_links_are_not_accepted_as_model_identity PASSED [ 40%]
+2026-12-03T20:34:58.5209385Z tests/packaging/test_local_model_setup.py::test_changed_license_blocks_plan_before_any_download PASSED [ 42%]
+2026-12-03T20:34:58.5210139Z tests/packaging/test_local_model_setup.py::test_start_decline_is_inert_and_does_not_hash_or_launch PASSED [ 44%]
+2026-12-03T20:34:58.5211100Z tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting PASSED [ 46%]
+2026-12-03T20:34:58.5211785Z tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process PASSED [ 48%]
+2026-12-03T20:34:58.5212592Z tests/packaging/test_local_model_setup.py::test_fixed_argv_and_environment_never_inherit_model_or_credentials PASSED [ 51%]
+2026-12-03T20:34:58.5213409Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 53%]
+2026-12-03T20:34:58.5214239Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 55%]
+2026-12-03T20:34:58.5215127Z tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready PASSED [ 57%]
+2026-12-03T20:34:58.5215734Z tests/packaging/test_local_model_setup.py::test_exit_during_http_readiness_is_not_announced PASSED [ 59%]
+2026-12-03T20:34:58.5216645Z tests/packaging/test_local_model_setup.py::test_output_capture_is_bounded_and_has_no_persistent_prompt_log PASSED [ 61%]
+2026-12-03T20:34:58.5217487Z tests/packaging/test_local_model_setup.py::test_pinned_archive_metadata_path_escape_is_refused PASSED [ 63%]
+2026-12-03T20:34:58.5219508Z tests/packaging/test_local_model_setup.py::test_optional_console_pause_keeps_success_and_failure_readable[False] PASSED [ 65%]
+2026-12-03T20:34:58.5222038Z tests/packaging/test_local_model_setup.py::test_optional_console_pause_keeps_success_and_failure_readable[True] PASSED [ 68%]
+2026-12-03T20:34:58.5223122Z tests/packaging/test_local_model_setup.py::test_closed_console_during_optional_pause_preserves_success PASSED [ 70%]
+2026-12-03T20:34:58.5224225Z tests/packaging/test_local_model_setup.py::test_owned_readiness_waits_for_health_before_requesting_loaded_model PASSED [ 72%]
+2026-12-03T20:34:58.5226093Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[malformed] PASSED [ 74%]
+2026-12-03T20:34:58.5227125Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[empty] PASSED [ 76%]
+2026-12-03T20:34:58.5228099Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[loading] PASSED [ 78%]
+2026-12-03T20:34:58.5229736Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[boolean] PASSED [ 80%]
+2026-12-03T20:34:58.5231385Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[duplicate] PASSED [ 82%]
+2026-12-03T20:34:58.5232808Z tests/packaging/test_local_model_setup.py::test_malformed_health_never_reaches_model_admission[extra] PASSED [ 85%]
+2026-12-03T20:34:58.5234266Z tests/packaging/test_local_model_setup.py::test_unexpected_health_status_never_announces_ready PASSED [ 87%]
+2026-12-03T20:34:58.5235473Z tests/packaging/test_local_model_setup.py::test_health_redirect_is_refused_without_following_even_local_target PASSED [ 89%]
+2026-12-03T20:34:58.5237317Z tests/packaging/test_local_model_setup.py::test_health_response_byte_limit_is_checked_before_model_admission PASSED [ 91%]
+2026-12-03T20:34:58.5238756Z tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[still-loading] PASSED [ 93%]
+2026-12-03T20:34:58.5240872Z tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[wrong-tokenizer] PASSED [ 95%]
+2026-12-03T20:34:58.5242245Z tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[small-context] PASSED [ 97%]
+2026-12-03T20:34:58.5243660Z tests/packaging/test_local_model_setup.py::test_ready_health_does_not_weaken_strict_model_admission[noninteger-context] PASSED [100%]
+2026-12-03T20:34:58.5244498Z 
+2026-12-03T20:34:58.5244994Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-dt6nx7c4\junit.xml -
+2026-12-03T20:34:58.5245761Z ============================= slowest 5 durations =============================
+2026-12-03T20:34:58.5247158Z 0.46s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]
+2026-12-03T20:34:58.5248920Z 0.26s call     tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory
+2026-12-03T20:34:58.5250242Z 0.26s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]
+2026-12-03T20:34:58.5251775Z 0.16s call     tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest]
+2026-12-03T20:34:58.5252760Z 0.15s call     tests/packaging/test_local_model_setup.py::test_links_are_not_accepted_as_model_identity
+2026-12-03T20:34:58.5253412Z ============================= 47 passed in 3.33s ==============================
+2026-12-03T20:34:58.5619922Z PASS: tests/packaging/test_local_model_setup.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.12
+2026-12-03T20:36:52.0719482Z ============================= test session starts =============================
+2026-12-03T20:36:52.0720540Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:36:52.0721344Z cachedir: .pytest_cache
+2026-12-03T20:36:52.0721809Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library
+2026-12-03T20:36:52.0722402Z configfile: pyproject.toml
+2026-12-03T20:36:52.0722738Z collecting ... collected 38 items
+2026-12-03T20:36:52.0722993Z 
+2026-12-03T20:36:52.0724206Z tests/loopback/test_translation_qwen_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source PASSED [  2%]
+2026-12-03T20:36:52.0725926Z tests/loopback/test_translation_qwen_adapter.py::test_quiet_native_http_cancellation_keeps_uncertain_intent_and_never_retries PASSED [  5%]
+2026-12-03T20:36:52.0727738Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>0] PASSED [  7%]
+2026-12-03T20:36:52.0729360Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>1] PASSED [ 10%]
+2026-12-03T20:36:52.0730817Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>2] PASSED [ 13%]
+2026-12-03T20:36:52.0732361Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>3] PASSED [ 15%]
+2026-12-03T20:36:52.0733777Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>4] PASSED [ 18%]
+2026-12-03T20:36:52.0735082Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>5] PASSED [ 21%]
+2026-12-03T20:36:52.0736368Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>6] PASSED [ 23%]
+2026-12-03T20:36:52.0737709Z tests/loopback/test_translation_qwen_adapter.py::test_incomplete_or_unbound_response_cannot_become_accepted_receipt[<lambda>7] PASSED [ 26%]
+2026-12-03T20:36:52.0738802Z tests/loopback/test_translation_qwen_adapter.py::test_protocol_and_prompt_bytes_are_part_of_fresh_approval PASSED [ 28%]
+2026-12-03T20:36:52.0740676Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes0] PASSED [ 31%]
+2026-12-03T20:36:52.0741788Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes1] PASSED [ 34%]
+2026-12-03T20:36:52.0743957Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes2] PASSED [ 36%]
+2026-12-03T20:36:52.0745872Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes3] PASSED [ 39%]
+2026-12-03T20:36:52.0747787Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes4] PASSED [ 42%]
+2026-12-03T20:36:52.0749306Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes5] PASSED [ 44%]
+2026-12-03T20:36:52.0750462Z tests/loopback/test_translation_qwen_adapter.py::test_profile_scope_is_explicit_local_and_model_bound[changes6] PASSED [ 47%]
+2026-12-03T20:36:52.0751628Z tests/loopback/test_translation_qwen_adapter.py::test_detection_glossary_credentials_price_and_old_schema_are_not_reused PASSED [ 50%]
+2026-12-03T20:36:52.0753244Z tests/loopback/test_translation_qwen_adapter.py::test_identifier_change_is_refused_without_postediting PASSED [ 52%]
+2026-12-03T20:36:52.0838805Z tests/loopback/test_translation_qwen_adapter.py::test_context_chunking_preserves_unicode_and_control_whitespace[\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642\U0001f642] PASSED [ 55%]
+2026-12-03T20:36:52.0968878Z tests/loopback/test_translation_qwen_adapter.py::test_context_chunking_preserves_unicode_and_control_whitespace[\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490\u0490] PASSED [ 57%]
+2026-12-03T20:36:52.1215982Z tests/loopback/test_translation_qwen_adapter.py::test_context_chunking_preserves_unicode_and_control_whitespace[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 60%]
+2026-12-03T20:36:52.1425984Z tests/loopback/test_translation_qwen_adapter.py::test_context_chunking_preserves_unicode_and_control_whitespace[a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb a\t\r\nb ] PASSED [ 63%]
+2026-12-03T20:36:52.1441504Z tests/loopback/test_translation_qwen_adapter.py::test_malformed_model_discovery_is_refused[{"object":"list","object":"list","data":[]}] PASSED [ 65%]
+2026-12-03T20:36:52.1442196Z tests/loopback/test_translation_qwen_adapter.py::test_malformed_model_discovery_is_refused[{"object":NaN}] PASSED [ 68%]
+2026-12-03T20:36:52.1442873Z tests/loopback/test_translation_qwen_adapter.py::test_malformed_model_discovery_is_refused[\xff] PASSED [ 71%]
+2026-12-03T20:36:52.1443608Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>0] PASSED [ 73%]
+2026-12-03T20:36:52.1444386Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>1] PASSED [ 76%]
+2026-12-03T20:36:52.1445187Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>2] PASSED [ 78%]
+2026-12-03T20:36:52.1445949Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>3] PASSED [ 81%]
+2026-12-03T20:36:52.1446712Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>4] PASSED [ 84%]
+2026-12-03T20:36:52.1447477Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>5] PASSED [ 86%]
+2026-12-03T20:36:52.1448777Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>6] PASSED [ 89%]
+2026-12-03T20:36:52.1449868Z tests/loopback/test_translation_qwen_adapter.py::test_native_model_declarations_must_agree_before_languages_are_cached[<lambda>7] PASSED [ 92%]
+2026-12-03T20:36:52.1451079Z tests/loopback/test_translation_qwen_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata] PASSED [ 94%]
+2026-12-03T20:36:52.1452360Z tests/loopback/test_translation_qwen_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[workspace] PASSED [ 97%]
+2026-12-03T20:36:52.1453529Z tests/loopback/test_translation_qwen_adapter.py::test_qwen_complete_backup_retains_history_and_exports_without_model PASSED [100%]
+2026-12-03T20:36:52.1454131Z 
+2026-12-03T20:36:52.1454442Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pvu_3gjj\junit.xml -
+2026-12-03T20:36:52.1455062Z ============================= slowest 5 durations =============================
+2026-12-03T20:36:52.1455953Z 102.55s call     tests/loopback/test_translation_qwen_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source
+2026-12-03T20:36:52.1457009Z 2.33s call     tests/loopback/test_translation_qwen_adapter.py::test_qwen_complete_backup_retains_history_and_exports_without_model
+2026-12-03T20:36:52.1457760Z 1.75s call     tests/loopback/test_translation_qwen_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata]
+2026-12-03T20:36:52.1458530Z 1.02s setup    tests/loopback/test_translation_qwen_adapter.py::test_qwen_backup_rejects_rehashed_history_that_disagrees_with_database[metadata]
+2026-12-03T20:36:52.1459239Z 0.91s setup    tests/loopback/test_translation_qwen_adapter.py::test_protocol_and_prompt_bytes_are_part_of_fresh_approval
+2026-12-03T20:36:52.1459745Z ======================= 38 passed in 116.87s (0:01:56) ========================
+2026-12-03T20:36:52.1460474Z [31;1m----------------------------------------[0m
+2026-12-03T20:36:52.1879377Z PASS: tests/loopback/test_translation_qwen_adapter.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=117.73
+2026-12-03T20:36:52.1880419Z Required suites complete: 2; passed=2; failed=0
+2026-12-03T20:36:52.2315185Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:36:52.2315665Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:36:52.2315953Z [36;1m$contracts = @'[0m
+2026-12-03T20:36:52.2316259Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T20:36:52.2316646Z [36;1mpath = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T20:36:52.2317089Z [36;1mspec = importlib.util.spec_from_file_location('qwen_export_source_contracts', path)[0m
+2026-12-03T20:36:52.2317509Z [36;1massert spec is not None and spec.loader is not None[0m
+2026-12-03T20:36:52.2317878Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T20:36:52.2318199Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T20:36:52.2318553Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T20:36:52.2318934Z [36;1massert suite.countTestCases() == 13[0m
+2026-12-03T20:36:52.2319366Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T20:36:52.2319807Z [36;1massert result.testsRun == 13 and result.wasSuccessful() and not result.skipped[0m
+2026-12-03T20:36:52.2320347Z [36;1mprint(json.dumps(dict(status='PASS',tests=13,skips=0,model_execution='NOT_RUN'),sort_keys=True))[0m
+2026-12-03T20:36:52.2320749Z [36;1m'@[0m
+2026-12-03T20:36:52.2321196Z [36;1m$path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_full_corpus_exports.py'[0m
+2026-12-03T20:36:52.2321789Z [36;1m$contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |[0m
+2026-12-03T20:36:52.2322172Z [36;1m  Tee-Object "$env:QWEN_EVIDENCE/export-contracts.txt"[0m
+2026-12-03T20:36:52.2322618Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete13 export contracts failed or skipped.' }[0m
+2026-12-03T20:36:52.2353904Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:36:52.2354258Z env:
+2026-12-03T20:36:52.2354480Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:36:52.2354728Z   PYTHONUTF8: 1
+2026-12-03T20:36:52.2354939Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:36:52.2355137Z   OMP_NUM_THREADS: 2
+2026-12-03T20:36:52.2355357Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:36:52.2355585Z   MKL_NUM_THREADS: 1
+2026-12-03T20:36:52.2355795Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:36:52.2356009Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:36:52.2356277Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:36:52.2356535Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:36:52.2356842Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:52.2357240Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:36:52.2357633Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:52.2358012Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:52.2358359Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:52.2358686Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:36:52.2359041Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:36:52.2359481Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:36:52.2359843Z ##[endgroup]
+2026-12-03T20:36:52.7639432Z [31;1mtest_changed_authored_reference_refused (qwen_export_source_contracts.CompleteExportContracts.test_changed_authored_reference_refused) ... ok[0m
+2026-12-03T20:36:52.7644491Z [31;1mtest_changed_payload_refused_by_actual_digest (qwen_export_source_contracts.CompleteExportContracts.test_changed_payload_refused_by_actual_digest) ... ok[0m
+2026-12-03T20:36:52.7649441Z [31;1mtest_complete_two_directions_keep_64_rows_12_payloads_and_two_markers (qwen_export_source_contracts.CompleteExportContracts.test_complete_two_directions_keep_64_rows_12_payloads_and_two_markers) ... ok[0m
+2026-12-03T20:36:52.7655499Z [31;1mtest_directory_with_expected_payload_name_refused (qwen_export_source_contracts.CompleteExportContracts.test_directory_with_expected_payload_name_refused) ... ok[0m
+2026-12-03T20:36:52.7695939Z [31;1mtest_hardlinked_payload_refused (qwen_export_source_contracts.CompleteExportContracts.test_hardlinked_payload_refused) ... ok[0m
+2026-12-03T20:36:52.7818550Z [31;1mtest_missing_final_marker_refused (qwen_export_source_contracts.CompleteExportContracts.test_missing_final_marker_refused) ... ok[0m
+2026-12-03T20:36:52.7975440Z [31;1mtest_missing_manifest_payload_refused (qwen_export_source_contracts.CompleteExportContracts.test_missing_manifest_payload_refused) ... ok[0m
+2026-12-03T20:36:52.8097460Z [31;1mtest_missing_or_reordered_frozen_case_refused (qwen_export_source_contracts.CompleteExportContracts.test_missing_or_reordered_frozen_case_refused) ... ok[0m
+2026-12-03T20:36:52.8220967Z [31;1mtest_missing_payload_refused (qwen_export_source_contracts.CompleteExportContracts.test_missing_payload_refused) ... ok[0m
+2026-12-03T20:36:52.8563120Z [31;1mtest_provenance_direction_schema_and_authority_remain_strict (qwen_export_source_contracts.CompleteExportContracts.test_provenance_direction_schema_and_authority_remain_strict) ... ok[0m
+2026-12-03T20:36:52.8732540Z [31;1mtest_resealed_changed_original_still_refused (qwen_export_source_contracts.CompleteExportContracts.test_resealed_changed_original_still_refused) ... ok[0m
+2026-12-03T20:36:52.9495822Z [31;1mtest_unlisted_extra_export_refused (qwen_export_source_contracts.CompleteExportContracts.test_unlisted_extra_export_refused) ... ok[0m
+2026-12-03T20:36:52.9668629Z [31;1mtest_wrong_marker_digest_refused (qwen_export_source_contracts.CompleteExportContracts.test_wrong_marker_digest_refused) ... ok[0m
+2026-12-03T20:36:52.9674797Z [31;1m[0m
+2026-12-03T20:36:52.9681261Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:36:52.9687871Z [31;1mRan 13 tests in 0.294s[0m
+2026-12-03T20:36:52.9693470Z [31;1m[0m
+2026-12-03T20:36:52.9699064Z [31;1mOK[0m
+2026-12-03T20:36:52.9701071Z {"model_execution": "NOT_RUN", "skips": 0, "status": "PASS", "tests": 13}
+2026-12-03T20:36:53.0289945Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:36:53.0290402Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:36:53.0290701Z [36;1m$contracts = @'[0m
+2026-12-03T20:36:53.0291003Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T20:36:53.0291390Z [36;1mpath = pathlib.Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-03T20:36:53.0291837Z [36;1mspec = importlib.util.spec_from_file_location('qwen_plain_source_contracts', path)[0m
+2026-12-03T20:36:53.0292277Z [36;1massert spec is not None and spec.loader is not None[0m
+2026-12-03T20:36:53.0292631Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-03T20:36:53.0292949Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-03T20:36:53.0293354Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T20:36:53.0293751Z [36;1massert suite.countTestCases() == 14[0m
+2026-12-03T20:36:53.0294261Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T20:36:53.0294707Z [36;1massert result.testsRun == 14 and result.wasSuccessful() and not result.skipped[0m
+2026-12-03T20:36:53.0295189Z [36;1mprint(json.dumps(dict(status='PASS',tests=14,skips=0,diagnostic_only=True,[0m
+2026-12-03T20:36:53.0295591Z [36;1m    model_execution='NOT_RUN'),sort_keys=True))[0m
+2026-12-03T20:36:53.0295882Z [36;1m'@[0m
+2026-12-03T20:36:53.0296316Z [36;1m$path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_plain_output.py'[0m
+2026-12-03T20:36:53.0296868Z [36;1m$contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |[0m
+2026-12-03T20:36:53.0297300Z [36;1m  Tee-Object "$env:QWEN_EVIDENCE/plain-override-contracts.txt"[0m
+2026-12-03T20:36:53.0297800Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete14 diagnostic override contracts failed or skipped.' }[0m
+2026-12-03T20:36:53.0329072Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:36:53.0329403Z env:
+2026-12-03T20:36:53.0329623Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:36:53.0329868Z   PYTHONUTF8: 1
+2026-12-03T20:36:53.0330080Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:36:53.0330299Z   OMP_NUM_THREADS: 2
+2026-12-03T20:36:53.0330516Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:36:53.0330741Z   MKL_NUM_THREADS: 1
+2026-12-03T20:36:53.0330956Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:36:53.0331169Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:36:53.0331421Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:36:53.0331667Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:36:53.0331982Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.0332397Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:36:53.0332810Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.0333185Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.0333551Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.0333920Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:36:53.0334343Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:36:53.0334837Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:36:53.0335248Z ##[endgroup]
+2026-12-03T20:36:53.5619431Z [31;1mtest_changed_frozen_source_is_refused_before_override (qwen_plain_source_contracts.PlainOutputContracts.test_changed_frozen_source_is_refused_before_override) ... ok[0m
+2026-12-03T20:36:53.5626051Z [31;1mtest_complete_native_response_receipts_are_still_required (qwen_plain_source_contracts.PlainOutputContracts.test_complete_native_response_receipts_are_still_required) ... ok[0m
+2026-12-03T20:36:53.5833387Z [31;1mtest_empty_null_and_control_token_outputs_are_refused (qwen_plain_source_contracts.PlainOutputContracts.test_empty_null_and_control_token_outputs_are_refused) ... ok[0m
+2026-12-03T20:36:53.6097880Z [31;1mtest_exact_source_identifier_guard_remains (qwen_plain_source_contracts.PlainOutputContracts.test_exact_source_identifier_guard_remains) ... ok[0m
+2026-12-03T20:36:53.6361323Z [31;1mtest_exception_restores_original_callables_and_saved_identity (qwen_plain_source_contracts.PlainOutputContracts.test_exception_restores_original_callables_and_saved_identity) ... ok[0m
+2026-12-03T20:36:53.6637013Z [31;1mtest_existing_segmentation_and_every_source_character_remain (qwen_plain_source_contracts.PlainOutputContracts.test_existing_segmentation_and_every_source_character_remain) ... ok[0m
+2026-12-03T20:36:53.6902246Z [31;1mtest_failed_transport_retains_exact_request_before_delegating (qwen_plain_source_contracts.PlainOutputContracts.test_failed_transport_retains_exact_request_before_delegating) ... ok[0m
+2026-12-03T20:36:53.7159483Z [31;1mtest_json_looking_model_text_is_not_repaired_or_unwrapped (qwen_plain_source_contracts.PlainOutputContracts.test_json_looking_model_text_is_not_repaired_or_unwrapped) ... ok[0m
+2026-12-03T20:36:53.7439760Z [31;1mtest_native_grammar_constraint_is_refused (qwen_plain_source_contracts.PlainOutputContracts.test_native_grammar_constraint_is_refused) ... ok[0m
+2026-12-03T20:36:53.7690455Z [31;1mtest_nested_override_is_refused_without_disturbing_outer_owner (qwen_plain_source_contracts.PlainOutputContracts.test_nested_override_is_refused_without_disturbing_outer_owner) ... ok[0m
+2026-12-03T20:36:53.7949750Z [31;1mtest_raw_completion_whitespace_is_retained (qwen_plain_source_contracts.PlainOutputContracts.test_raw_completion_whitespace_is_retained) ... ok[0m
+2026-12-03T20:36:53.8216520Z [31;1mtest_successful_observer_preserves_original_response_and_delegation (qwen_plain_source_contracts.PlainOutputContracts.test_successful_observer_preserves_original_response_and_delegation) ... ok[0m
+2026-12-03T20:36:53.8471438Z [31;1mtest_token_and_sampler_allowances_are_not_relaxed (qwen_plain_source_contracts.PlainOutputContracts.test_token_and_sampler_allowances_are_not_relaxed) ... ok[0m
+2026-12-03T20:36:53.8934828Z [31;1mtest_wire_changes_only_explicit_output_format (qwen_plain_source_contracts.PlainOutputContracts.test_wire_changes_only_explicit_output_format) ... ok[0m
+2026-12-03T20:36:53.8940780Z [31;1m[0m
+2026-12-03T20:36:53.8946380Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:36:53.8952264Z [31;1mRan 14 tests in 0.442s[0m
+2026-12-03T20:36:53.8957363Z [31;1m[0m
+2026-12-03T20:36:53.8963437Z [31;1mOK[0m
+2026-12-03T20:36:53.8965594Z {"diagnostic_only": true, "model_execution": "NOT_RUN", "skips": 0, "status": "PASS", "tests": 14}
+2026-12-03T20:36:53.9554062Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:36:53.9554441Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:36:53.9554970Z [36;1m$tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'[0m
+2026-12-03T20:36:53.9556309Z [36;1m& $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/preparation-controller.log"[0m
+2026-12-03T20:36:53.9557488Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The unchanged stock exact-asset preparation failed.' }[0m
+2026-12-03T20:36:53.9589153Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:36:53.9589437Z env:
+2026-12-03T20:36:53.9589640Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:36:53.9589957Z   PYTHONUTF8: 1
+2026-12-03T20:36:53.9590210Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:36:53.9590386Z   OMP_NUM_THREADS: 2
+2026-12-03T20:36:53.9590571Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:36:53.9590752Z   MKL_NUM_THREADS: 1
+2026-12-03T20:36:53.9590911Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:36:53.9591085Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:36:53.9591281Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:36:53.9591488Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:36:53.9591774Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.9592135Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:36:53.9592502Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.9592837Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.9593153Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:36:53.9593484Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:36:53.9593852Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:36:53.9594304Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:36:53.9594682Z ##[endgroup]
+2026-12-03T20:37:36.9415737Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "execution": "SOURCE_APPLICATION_DIAGNOSTIC_TEMPORARY_OUTPUT_OVERRIDE", "linguistic_quality": "NOT_REVIEWED", "quality_rows": 0, "stage": "prepare", "status": "PASS", "translation_posts": 0}
+2026-12-03T20:37:36.9860991Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:37:36.9861353Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:37:36.9861832Z [36;1m$tool = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py'[0m
+2026-12-03T20:37:36.9863081Z [36;1m& $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application "$env:GITHUB_WORKSPACE/application" --qualification "$env:GITHUB_WORKSPACE/qualification" --qualification-commit $env:GITHUB_SHA --runtime "$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/runtime-controller.log"[0m
+2026-12-03T20:37:36.9864474Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete diagnostic matrix or owned cleanup failed; retain original output.' }[0m
+2026-12-03T20:37:36.9894524Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:37:36.9894791Z env:
+2026-12-03T20:37:36.9894975Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:37:36.9895163Z   PYTHONUTF8: 1
+2026-12-03T20:37:36.9895325Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:37:36.9895486Z   OMP_NUM_THREADS: 2
+2026-12-03T20:37:36.9895643Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:37:36.9895815Z   MKL_NUM_THREADS: 1
+2026-12-03T20:37:36.9895967Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:37:36.9896121Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:37:36.9896298Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:37:36.9896491Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:37:36.9896738Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:37:36.9897089Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:37:36.9897420Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:37:36.9897715Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:37:36.9898009Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:37:36.9898308Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:37:36.9898635Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:37:36.9899052Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:37:36.9899442Z ##[endgroup]
+2026-12-03T20:47:23.2383324Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T20:47:23.2410218Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 533, in <module>[0m
+2026-12-03T20:47:23.2429919Z [31;1m    main()[0m
+2026-12-03T20:47:23.2436411Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 524, in main[0m
+2026-12-03T20:47:23.2441446Z [31;1m    report = run(args)[0m
+2026-12-03T20:47:23.2446615Z [31;1m             ^^^^^^^^^[0m
+2026-12-03T20:47:23.2452448Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 497, in run[0m
+2026-12-03T20:47:23.2457673Z [31;1m    full_runtime(args, setup, probe, numeric, report, stopped)[0m
+2026-12-03T20:47:23.2465164Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 443, in full_runtime[0m
+2026-12-03T20:47:23.2470031Z [31;1m    report["shutdown"] = setup.run(manifest, cancelled=stopped.is_set, on_ready=ready,[0m
+2026-12-03T20:47:23.2475090Z [31;1m                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2480327Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library\packaging\setup_local_model.py", line 474, in run[0m
+2026-12-03T20:47:23.2485332Z [31;1m    _own_session(command, native, temporary, cancelled, on_ready, diagnostics)[0m
+2026-12-03T20:47:23.2493153Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 387, in observed[0m
+2026-12-03T20:47:23.2497062Z [31;1m    value = original(command, native, temporary, cancelled, on_ready, diagnostics)[0m
+2026-12-03T20:47:23.2502257Z [31;1m            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2507535Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library\packaging\setup_local_model.py", line 443, in _own_session[0m
+2026-12-03T20:47:23.2512586Z [31;1m    on_ready(dict(endpoint=ENDPOINT, model_alias=MODEL, pid=process.pid,[0m
+2026-12-03T20:47:23.2517864Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 417, in ready[0m
+2026-12-03T20:47:23.2522745Z [31;1m    result = diagnostic_matrix(args, probe, report, setup.ENDPOINT)[0m
+2026-12-03T20:47:23.2527768Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2533913Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification\carr-library\scripts\qualification\res09\qualify_qwen_full_corpus.py", line 327, in diagnostic_matrix[0m
+2026-12-03T20:47:23.2539225Z [31;1m    result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,[0m
+2026-12-03T20:47:23.2544443Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2549866Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\application\carr-library\scripts\res09_qwen_runtime_probe.py", line 137, in run[0m
+2026-12-03T20:47:23.2555001Z [31;1m    actual = json.loads(json.loads(raw)['content'])['translation'][0m
+2026-12-03T20:47:23.2559977Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2565408Z [31;1m  File "D:\a\_temp\resonance-qwen-plain-output-controller\expanded\python\Lib\json\__init__.py", line 346, in loads[0m
+2026-12-03T20:47:23.2570255Z [31;1m    return _default_decoder.decode(s)[0m
+2026-12-03T20:47:23.2575295Z [31;1m           ^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2580565Z [31;1m  File "D:\a\_temp\resonance-qwen-plain-output-controller\expanded\python\Lib\json\decoder.py", line 337, in decode[0m
+2026-12-03T20:47:23.2585292Z [31;1m    obj, end = self.raw_decode(s, idx=_w(s, 0).end())[0m
+2026-12-03T20:47:23.2600964Z [31;1m               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T20:47:23.2609350Z [31;1m  File "D:\a\_temp\resonance-qwen-plain-output-controller\expanded\python\Lib\json\decoder.py", line 355, in raw_decode[0m
+2026-12-03T20:47:23.2623760Z [31;1m    raise JSONDecodeError("Expecting value", s, err.value) from None[0m
+2026-12-03T20:47:23.2635056Z [31;1mjson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)[0m
+2026-12-03T20:47:23.4693032Z [31;1mException: [0mD:\a\_temp\7013b594-c0f4-4ef9-9659-55d7f5c17452.ps1:5[0m
+2026-12-03T20:47:23.4693559Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T20:47:23.4694239Z [31;1m[0m[36;1m[36;1m   5 | [0m … DE -ne 0) { [36;1mthrow 'The complete diagnostic matrix or owned cleanup fa[0m …[0m
+2026-12-03T20:47:23.4696032Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T20:47:23.4696970Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mThe complete diagnostic matrix or owned cleanup failed; retain original output.[0m
+2026-12-03T20:47:23.4864800Z ##[error]Process completed with exit code 1.
+2026-12-03T20:47:23.5010108Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:47:23.5010602Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:47:23.5011216Z [36;1m$config = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence/run/firewall-config.json'[0m
+2026-12-03T20:47:23.5012007Z [36;1mif (Test-Path -LiteralPath $config -PathType Leaf) {[0m
+2026-12-03T20:47:23.5012658Z [36;1m  & "$env:GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1" -Action Cleanup -Config $config[0m
+2026-12-03T20:47:23.5013212Z [36;1m}[0m
+2026-12-03T20:47:23.5044925Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:47:23.5045263Z env:
+2026-12-03T20:47:23.5045487Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:47:23.5045733Z   PYTHONUTF8: 1
+2026-12-03T20:47:23.5045976Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:47:23.5046350Z   OMP_NUM_THREADS: 2
+2026-12-03T20:47:23.5046567Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:47:23.5046855Z   MKL_NUM_THREADS: 1
+2026-12-03T20:47:23.5047065Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:47:23.5047295Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:47:23.5047527Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:47:23.5047771Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:47:23.5048079Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:23.5048482Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:47:23.5048903Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:23.5049271Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:23.5049657Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:23.5050020Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:47:23.5050410Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:47:23.5050900Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:47:23.5051306Z ##[endgroup]
+2026-12-03T20:47:26.4635681Z {"removed_rule_names":["resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-0","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-1","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-2","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-3","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-4","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-5","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-6","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-7","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-8","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-9","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-10","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-11","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-12","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-13","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-14","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-15","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-16","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-17","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-18","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-19","resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488-20"],"status":"PASS","group":"resonance-qwen64-2ffe6265cc66435c8fdf41b542c19488","config_sha256":"f1843b94398f891e0f0fc9fe4376e34ba8c93d736f38534daf267f4d352dfce5","errors":[]}
+2026-12-03T20:47:26.5261412Z ##[group]Run $inventory = @'
+2026-12-03T20:47:26.5261766Z [36;1m$inventory = @'[0m
+2026-12-03T20:47:26.5262072Z [36;1mimport hashlib,json,pathlib,stat,sys[0m
+2026-12-03T20:47:26.5262391Z [36;1mroot=pathlib.Path(sys.argv[1])[0m
+2026-12-03T20:47:26.5262628Z [36;1mrows=[][0m
+2026-12-03T20:47:26.5262911Z [36;1mif root.is_dir():[0m
+2026-12-03T20:47:26.5263175Z [36;1m    for path in sorted(root.rglob('*')):[0m
+2026-12-03T20:47:26.5263466Z [36;1m        info=path.lstat()[0m
+2026-12-03T20:47:26.5263855Z [36;1m        assert not path.is_symlink() and not getattr(info,'st_file_attributes',0)&0x400[0m
+2026-12-03T20:47:26.5264240Z [36;1m        if path.is_dir(): continue[0m
+2026-12-03T20:47:26.5264581Z [36;1m        assert stat.S_ISREG(info.st_mode) and info.st_nlink==1[0m
+2026-12-03T20:47:26.5265023Z [36;1m        rows.append(dict(path=path.relative_to(root).as_posix(),bytes=info.st_size,[0m
+2026-12-03T20:47:26.5265567Z [36;1m                         sha256=hashlib.sha256(path.read_bytes()).hexdigest()))[0m
+2026-12-03T20:47:26.5266004Z [36;1massert len(rows)<=2048 and sum(row['bytes'] for row in rows)<=64*1024**2[0m
+2026-12-03T20:47:26.5266530Z [36;1mvalue=dict(scope='Public frozen corpus and qualification evidence; no model payload',files=rows)[0m
+2026-12-03T20:47:26.5267129Z [36;1m(root/'evidence-inventory.json').write_bytes((json.dumps(value,indent=2,sort_keys=True)+'\n').encode())[0m
+2026-12-03T20:47:26.5267654Z [36;1mfor relative in ('prepare/qualification.json','run/qualification.json'):[0m
+2026-12-03T20:47:26.5268200Z [36;1m    path=root/relative[0m
+2026-12-03T20:47:26.5268450Z [36;1m    if path.is_file():[0m
+2026-12-03T20:47:26.5287411Z [36;1m        value=json.loads(path.read_bytes())[0m
+2026-12-03T20:47:26.5287946Z [36;1m        print(json.dumps(dict(report=relative,status=value['status'],error=value.get('error'),[0m
+2026-12-03T20:47:26.5288522Z [36;1m            application_commit=value['application_commit'],quality_rows=value.get('quality_rows'),[0m
+2026-12-03T20:47:26.5289081Z [36;1m            translation_posts=value.get('translation_posts'),linguistic_quality='NOT_REVIEWED'),[0m
+2026-12-03T20:47:26.5289488Z [36;1m            sort_keys=True))[0m
+2026-12-03T20:47:26.5289744Z [36;1m'@[0m
+2026-12-03T20:47:26.5290114Z [36;1m$inventory | & python -I -B -X utf8 - "$env:RUNNER_TEMP/resonance-qwen-plain-output-evidence"[0m
+2026-12-03T20:47:26.5290608Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Evidence inventory failed.' }[0m
+2026-12-03T20:47:26.5321215Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:47:26.5321542Z env:
+2026-12-03T20:47:26.5321765Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:47:26.5322014Z   PYTHONUTF8: 1
+2026-12-03T20:47:26.5322222Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:47:26.5322442Z   OMP_NUM_THREADS: 2
+2026-12-03T20:47:26.5322664Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:47:26.5322913Z   MKL_NUM_THREADS: 1
+2026-12-03T20:47:26.5323131Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:47:26.5323351Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:47:26.5323571Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:47:26.5323820Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:47:26.5324133Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.5324540Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:47:26.5324941Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.5325323Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.5325692Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.5326009Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:47:26.5326364Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:47:26.5326849Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:47:26.5328490Z ##[endgroup]
+2026-12-03T20:47:26.8304037Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "error": null, "linguistic_quality": "NOT_REVIEWED", "quality_rows": null, "report": "prepare/qualification.json", "status": "PASS", "translation_posts": null}
+2026-12-03T20:47:26.8305399Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)", "linguistic_quality": "NOT_REVIEWED", "quality_rows": null, "report": "run/qualification.json", "status": "FAIL", "translation_posts": null}
+2026-12-03T20:47:26.8982517Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T20:47:26.8982967Z with:
+2026-12-03T20:47:26.8983220Z   name: resonance-qwen-plain64-52d8-47196028021-1
+2026-12-03T20:47:26.8983665Z   path: D:\a\_temp/resonance-qwen-plain-output-evidence/
+application/carr-library/ci-results/
+
+2026-12-03T20:47:26.8984116Z   if-no-files-found: error
+2026-12-03T20:47:26.8984353Z   retention-days: 14
+2026-12-03T20:47:26.8984559Z   compression-level: 6
+2026-12-03T20:47:26.8984780Z   overwrite: false
+2026-12-03T20:47:26.8985010Z   include-hidden-files: false
+2026-12-03T20:47:26.8985256Z   archive: true
+2026-12-03T20:47:26.8985465Z env:
+2026-12-03T20:47:26.8985678Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:47:26.8985923Z   PYTHONUTF8: 1
+2026-12-03T20:47:26.8986136Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:47:26.8986360Z   OMP_NUM_THREADS: 2
+2026-12-03T20:47:26.8986585Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T20:47:26.8987002Z   MKL_NUM_THREADS: 1
+2026-12-03T20:47:26.8987247Z   HF_HUB_OFFLINE: 1
+2026-12-03T20:47:26.8987490Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T20:47:26.8987694Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:47:26.8987940Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:47:26.8988259Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.8988672Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:47:26.8989073Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.8989426Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.8989788Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:47:26.8990115Z   QWEN_EVIDENCE: D:\a\_temp\resonance-qwen-plain-output-evidence
+2026-12-03T20:47:26.8990459Z   QWEN_APPLICATION: D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:47:26.8990934Z   QWEN_CONTROLLER: D:\a\_temp\resonance-qwen-plain-output-controller\environment\Scripts\python.exe
+2026-12-03T20:47:26.8991350Z ##[endgroup]
+2026-12-03T20:47:27.0592172Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T20:47:27.0594156Z The least common ancestor is D:\a. This will be the root directory of the artifact
+2026-12-03T20:47:27.0595132Z With the provided path, there will be 104 files uploaded
+2026-12-03T20:47:27.0599017Z Artifact name is valid!
+2026-12-03T20:47:27.0600135Z Root directory input is valid!
+2026-12-03T20:47:27.4020917Z Uploading artifact: resonance-qwen-plain64-52d8-47196028021-1.zip
+2026-12-03T20:47:27.4050861Z Beginning upload of artifact content to blob storage
+2026-12-03T20:47:27.8785591Z Uploaded bytes 140291
+2026-12-03T20:47:27.9348028Z Finished uploading artifact content to blob storage!
+2026-12-03T20:47:27.9348918Z SHA256 digest of uploaded artifact is 9fc3324e8f6d28ac0ebc006f03c449f9d36c86bb6f04da176dd99290269d62f2
+2026-12-03T20:47:27.9349425Z Finalizing artifact upload
+2026-12-03T20:47:28.4347975Z Artifact resonance-qwen-plain64-52d8-47196028021-1 successfully finalized. Artifact ID 15770509707
+2026-12-03T20:47:28.4348642Z Artifact resonance-qwen-plain64-52d8-47196028021-1 has been successfully uploaded! Final size is 140291 bytes. Artifact ID is 15770509707
+2026-12-03T20:47:28.4354009Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47196028021/artifacts/15770509707
+2026-12-03T20:47:28.4623002Z Post job cleanup.
+2026-12-03T20:47:28.6009859Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:47:28.6235512Z git version 2.56.1.windows.1
+2026-12-03T20:47:28.6276316Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\cb6c0d5f-b68f-42e9-b724-686bfcdc2909\.gitconfig'
+2026-12-03T20:47:28.6292864Z Temporarily overriding HOME='D:\a\_temp\cb6c0d5f-b68f-42e9-b724-686bfcdc2909' before making global git config changes
+2026-12-03T20:47:28.6293786Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:47:28.6302357Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:47:28.6543198Z Removing SSH command configuration
+2026-12-03T20:47:28.6552312Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:47:28.6814744Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:47:29.1018997Z Removing HTTP extra header
+2026-12-03T20:47:29.1027782Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:47:29.1264881Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:47:29.4929933Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:47:29.4940004Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:47:29.5190204Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:47:29.9388213Z Post job cleanup.
+2026-12-03T20:47:30.0716423Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:47:30.0934945Z git version 2.56.1.windows.1
+2026-12-03T20:47:30.0973747Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e5be42df-59ef-4106-a4b6-6b67e008afc7\.gitconfig'
+2026-12-03T20:47:30.0989607Z Temporarily overriding HOME='D:\a\_temp\e5be42df-59ef-4106-a4b6-6b67e008afc7' before making global git config changes
+2026-12-03T20:47:30.0990436Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:47:30.0998401Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:47:30.1220602Z Removing SSH command configuration
+2026-12-03T20:47:30.1228466Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:47:30.1455283Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:47:30.5420512Z Removing HTTP extra header
+2026-12-03T20:47:30.5429535Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:47:30.5670342Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:47:30.9961185Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:47:30.9970485Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:47:31.0208094Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:47:31.4214610Z Cleaning up orphan processes

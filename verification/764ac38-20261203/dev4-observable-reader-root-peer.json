@@ -1,0 +1,21 @@
+{
+  "schema": "resonance-dev4-private-reader-observability-peer/1",
+  "reviewer": "root",
+  "source": "529e98e90bb1054957e96b6c40f469469258adbf",
+  "workflow": "48a6ff1446b3305fdf921932e6a3914dd581f2ae",
+  "privacy_tests": "99f1e1650148703e57026acc0d95b3c53ec97c24",
+  "previous_source": "6fa28a528b34976584317fd5c3cb8ce644690309",
+  "findings": [],
+  "scope": "Full source review of failure observability only; native failure remains unresolved.",
+  "verified": [
+    "Entire load/guard/inspect functions byte-identical to reviewed predecessor",
+    "Fixed release/asset/archive hashes and all privacy/bounds guards unchanged",
+    "Stage, error kind and code pass closed allowlists",
+    "Traceback filtered to line number in public helper, excluding generic require frame; no filename or traceback output",
+    "Arbitrary private exception text, class/stage names and paths map to closed labels",
+    "Five source tests cover secret URL/token, prefix confusion, class and stage names, public reader line, external stack",
+    "All29 original boundary cases retained and five additional privacy cases required before access"
+  ],
+  "actual_new_reader_execution": "PENDING",
+  "actual_native_execution": "NOT_REPEATED"
+}

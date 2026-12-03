@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-qwen3-official-metadata-source/1",
+  "application": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "base_tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73",
+  "branch": "resonance/qwen3-translation-20261203-764ac38",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualification/res09/prepare_qwen3_metadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be5e459b0a8357d51d6110cbaf08fdf5268a91da"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen3-base-conversion-inputs.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "876948fbb976b0afe944ea4e04023f40528cc2c5"
+    }
+  ],
+  "scope": "Metadata-only first stage. No model/wheel payload downloads, package installation, external code import, conversion or inference.",
+  "model": {
+    "repository": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "alias": "qwen3-4b-instruct-2507-q8_0",
+    "license": "Apache-2.0",
+    "expected_files": 13,
+    "metadata_files": 10,
+    "weight_pointers": 3,
+    "weight_bytes": 8044982000
+  },
+  "acquisition_guards": [
+    "Exact fixed HTTPS authorities, no proxy/credentials, no auth propagation, maximum6 redirects,300s internal deadline/6min step.",
+    "Full exact13-file tree; revision/public/license equality; regular Git byte hashes or official LFS pointers; three original weightSHA/size pins never fetched as payload.",
+    "Ten small tokenizer/config/license/index files read strictly as data with32MiB per-member/48MiB aggregate limits; architecture/token IDs/no auto_map validated.",
+    "Original27 converter metadata Git pin plus exact25 retained wheel hashes and53,389,670B total; only CPU Torch2.2.1 HEAD/index and protobuf4.25.8 release JSON resolve two new wheel records.",
+    "No Torch/Transformers/model import; stock b6000 conversion, pip check and original64 linguistic qualification explicitly pending.",
+    "Only public metadata JSON and hash lock retained as artifact. Source and original model-license text remain data."
+  ],
+  "conversion_next": {
+    "upstream": "ggml-org/llama.cpp",
+    "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "format": "Direct stockQ8_0 safetensors conversion, native GGUF shards each below1.9GB; no BF16 intermediate or community conversion.",
+    "python": "CPython3.12.16 Linux x86_64",
+    "complete_installation": "PENDING_OFFLINE_HASH_INSTALL_AND_PIP_CHECK",
+    "network": "PENDING_LOOPBACK_OR_NO_NETWORK_NAMESPACE",
+    "owner_component": "Separate Qwen3 alias/lock/manifest/SetupQwen3Translation; existing Qwen2.5 assistant unchanged."
+  },
+  "actual_execution": "NOT_RUN"
+}

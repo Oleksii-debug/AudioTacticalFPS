@@ -1,0 +1,44 @@
+{
+  "schema": "resonance-planner-preparation-aggregate-budget-source/1",
+  "parent": "21fad7e5338185c2b797f023b2ea362df7b115ea",
+  "base_tree": "a3e7f39d26866136c91cdc746e78e43d53c979c8",
+  "application": {
+    "commit": "9f806f90f663d399a6e21ed31f339d594a3d25d9",
+    "tree": "409a645fad9bbfc7bfaeb2caf82538ed63f73242",
+    "production_ref": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+    "unchanged": true
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+      "before": "b0399e96393e48ae94764c33fb079198ab715176",
+      "after": "dd2bcebffea257d1fb6596b9754cc0527851355c",
+      "replace_from": "PREPARE_SECONDS = 900",
+      "replace_to": "PREPARE_SECONDS = 1800",
+      "occurrences": 1,
+      "full_byte_inverse": true
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-assistant.yml",
+      "before": "72e6557683fe06c54198ed9cb60bb443e4f98e74",
+      "after": "78077e6151aeb6201bb3333f8496d590ef61fe38",
+      "replace_from": "        timeout-minutes: 20",
+      "replace_to": "        timeout-minutes: 35",
+      "occurrences": 1,
+      "full_byte_inverse": true
+    }
+  ],
+  "evidence": "b6f3dc7db59a379d827c6c3b6bbbd157dadd2b44",
+  "reason": "The stock exact-asset preparation returned PREPARED and a manifest hash, then the900-second outer qualification deadline interrupted final unchanged-source verification. Allow bounded cold acquisition and verification headroom without changing model/transport/admission or tests.",
+  "preserved": [
+    "All original source gates",
+    "All65 additional source cases under unchanged six-minute source gate",
+    "All six authored planning cases, literal arguments, cancellation/recovery/ledger checks",
+    "Production local planning600 seconds, remote120/30, poll0.2 and response bound",
+    "Per-request stock download limits, exact source-lock/assets and all hash/manifest validation",
+    "Native RUN_SECONDS3000, 60-minute native step and120-minute overall job",
+    "Exact native firewall before/after and owned cleanup"
+  ],
+  "actual_new_execution": "NOT_RUN",
+  "quality": "NO_ACCEPTANCE_CLAIM"
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "resonance-literal-source-native-qualification/1",
+  "product_delta": "0adf25be397f177fdb19b898854106b39dfdff5b",
+  "application": {
+    "commit": "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+    "tree": "5aee5fec65b968a431dadbba0e6afad493983634",
+    "parent": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+    "branch": "resonance/literal-narration-source-20261203-764ac38",
+    "union": {
+      "base": 3255,
+      "candidate": 3255,
+      "exact_changed_paths": 3,
+      "readback": "PASS"
+    }
+  },
+  "qualification": {
+    "commit": "9a653dbc19c479e5c472222cf52a851ff6668c1b",
+    "tree": "9c60001a1b301349460c3a43787c03835e6fb42a",
+    "parent": "2ed65ca07babffc2c0bd6801ab79fc460310a752",
+    "branch": "resonance/qwen-assistant-literal-20261203-764ac38",
+    "union": {
+      "base": 3258,
+      "candidate": 3258,
+      "exact_changed_paths": 2,
+      "readback": "PASS"
+    }
+  },
+  "controller": {
+    "before": "dd2bcebffea257d1fb6596b9754cc0527851355c",
+    "after": "4f663944cdb5c4046917fa7141baadfdd1049490"
+  },
+  "workflow": {
+    "before": "78077e6151aeb6201bb3333f8496d590ef61fe38",
+    "after": "cbdfab27ea840e15541a38e40b689b21da887e5f"
+  },
+  "exact_transforms": {
+    "controller": [
+      {
+        "before": "9f806f90f663d399a6e21ed31f339d594a3d25d9",
+        "after": "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+        "count": 1
+      },
+      {
+        "before": "409a645fad9bbfc7bfaeb2caf82538ed63f73242",
+        "after": "5aee5fec65b968a431dadbba0e6afad493983634",
+        "count": 1
+      }
+    ],
+    "workflow": [
+      {
+        "before": "resonance/qwen-assistant-600-20261203-764ac38",
+        "after": "resonance/qwen-assistant-literal-20261203-764ac38",
+        "count": 1
+      },
+      {
+        "before": "9f806f90f663d399a6e21ed31f339d594a3d25d9",
+        "after": "48dbc79bbd5cb8ae79513b3678086cc226e58217",
+        "count": 2
+      },
+      {
+        "before": "409a645fad9bbfc7bfaeb2caf82538ed63f73242",
+        "after": "5aee5fec65b968a431dadbba0e6afad493983634",
+        "count": 1
+      },
+      {
+        "before": "APP9f806",
+        "after": "APP48dbc",
+        "count": 1
+      },
+      {
+        "before": "resonance-qwen-assistant-9f806-",
+        "after": "resonance-qwen-assistant-literal-",
+        "count": 1
+      },
+      {
+        "before": "tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py 2>&1",
+        "after": "tests/assistant/test_local_llm.py tests/assistant/test_planning_runtime.py tests/assistant/test_local_assistant.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res09_local_header_budget.py 2>&1",
+        "count": 1
+      }
+    ]
+  },
+  "probe_unchanged": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+  "source_additions": "Full JSON-object planning, prompt/Studio, local-envelope and header-budget modules added; all original modules retained",
+  "bounds": "All preparation1800, native3000, local600, six original cases, no-retry, firewall cleanup and source-only declaration unchanged",
+  "actual_source_or_native_execution": "NOT_RUN"
+}

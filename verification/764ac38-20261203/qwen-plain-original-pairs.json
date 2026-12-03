@@ -1,0 +1,837 @@
+{
+  "schema": "resonance-plain-qwen-original-en32-response-fragments/1",
+  "original_run": 47196028021,
+  "original_job": 144574255029,
+  "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+  "qualification": "a4a2e19c94e27033b07745820699f5b68ed4d2b9",
+  "original_status": "FAIL",
+  "original_inventory_blob": "541d09e0eb1710221af6e41da0efc545d0eb4bec",
+  "baseline_blob": "ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1",
+  "coverage": {
+    "en_uk_source_cases": 32,
+    "actual_completion_responses": 36,
+    "uk_en_cases": 0,
+    "one_response_full_source_cases": 28,
+    "fragmented_cases": [
+      "Q023",
+      "Q024",
+      "Q031",
+      "Q032"
+    ]
+  },
+  "scope": "Original response content strings extracted unchanged. Fragments grouped only by exact ordered source substring and frozen identifier/whitespace gaps; no assembled application derivative/export is asserted. No normalization, stripping, merging or output repair.",
+  "rows": [
+    {
+      "id": "Q001",
+      "direction": "en-uk",
+      "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+      "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+      "checklist": "Financial institution versus river bank; agent, amount, order.",
+      "original_structured_output": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.",
+      "original_structured_derivative_sha256": "c062a12e8305d35862b6a731c6fc22930a1779587154ba5fb283977511aa1a6d",
+      "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+      "raw_plain_fragments": [
+        {
+          "request_index": 2,
+          "source_start": 0,
+          "source_end": 64,
+          "source_text": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+          "raw_plain_content": "Олена сплатила 42 евро в банку; потім вона сіла на берег річки.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-2.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-2.json",
+          "request_file_sha256": "cafd8865b7c73a631bed2bc31a485e5035dce0e3087e824699c0a6d698bbc08c",
+          "response_file_sha256": "a1a0d18ca5b30d73ac5faaf4754e449fe5ec85ce953a06a7dc408cbfef8fe724"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q002",
+      "direction": "en-uk",
+      "source": "The castle has a lock, but the door was not locked.",
+      "reference": "У замку є замок, але двері не були замкнені.",
+      "checklist": "Building versus lock; preserve negation.",
+      "original_structured_output": "Замок має замок, але дверь не була закритою.",
+      "original_structured_derivative_sha256": "70b5eef78eaebb577db7f8c051303077f3349a28ed0caff2137fb7b25b32bc00",
+      "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+      "raw_plain_fragments": [
+        {
+          "request_index": 3,
+          "source_start": 0,
+          "source_end": 51,
+          "source_text": "The castle has a lock, but the door was not locked.",
+          "raw_plain_content": "Замок має замок, але дверь не була закритою.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-3.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-3.json",
+          "request_file_sha256": "12d68219e923d00e81243ce26e13625018e4277969b9f92cce03508ffa15c621",
+          "response_file_sha256": "5c7ee844104fd01438f0204e7cacc9b0e97671c93d787ab8c6f92416ccb31f2a"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q003",
+      "direction": "en-uk",
+      "source": "The light was on, but the bag was light.",
+      "reference": "Світло було ввімкнене, але сумка була легкою.",
+      "checklist": "Light as illumination versus low weight.",
+      "original_structured_output": "Світло було, а мішок був легким.",
+      "original_structured_derivative_sha256": "e2b6c232e7fc049db0b419f0d1384fa60442c2bbe3a545f00bc892ac673bc8c8",
+      "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+      "raw_plain_fragments": [
+        {
+          "request_index": 4,
+          "source_start": 0,
+          "source_end": 40,
+          "source_text": "The light was on, but the bag was light.",
+          "raw_plain_content": "Світло було, а мішок був легким.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-4.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-4.json",
+          "request_file_sha256": "01ab393d9003cde8f2f5ced11679adb5884bc0a7b34b11f54c2dccf3f7f38824",
+          "response_file_sha256": "655561bd5d7e03fa65f9062bfe813cc410c570cec975a238473712c1e3f859fc"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q004",
+      "direction": "en-uk",
+      "source": "The spring broke in spring, not in winter.",
+      "reference": "Пружина зламалася навесні, а не взимку.",
+      "checklist": "Mechanical part versus season; negation.",
+      "original_structured_output": "Зимою літо не приходить, але весною.",
+      "original_structured_derivative_sha256": "1b107935848dcae7690edc0725037e1d528f29dc09ff5a9b4708a30287a155ff",
+      "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+      "raw_plain_fragments": [
+        {
+          "request_index": 5,
+          "source_start": 0,
+          "source_end": 42,
+          "source_text": "The spring broke in spring, not in winter.",
+          "raw_plain_content": "Природа починає зелітати у весінь, а не у зимі.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-5.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-5.json",
+          "request_file_sha256": "5e373430f090497339057c9efd800e666d2e33cc7794415634a01a13f1560d93",
+          "response_file_sha256": "798cfca4658c33d45b4f08f8f2faf421a716ae80650511d59b88afd6e626d11f"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q005",
+      "direction": "en-uk",
+      "source": "Please seal the envelope before you leave.",
+      "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+      "checklist": "Request, action on envelope, before leaving.",
+      "original_structured_output": "Будь ласка, закриште конверт перед тим як ви вийдете.",
+      "original_structured_derivative_sha256": "38874e0701a696737c76d03e2514dc730a241f20ed5002d97b9bfb337bf49290",
+      "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+      "raw_plain_fragments": [
+        {
+          "request_index": 6,
+          "source_start": 0,
+          "source_end": 42,
+          "source_text": "Please seal the envelope before you leave.",
+          "raw_plain_content": " Будь ласка, заклійте конверт перед тим, як ви вийдете.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-6.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-6.json",
+          "request_file_sha256": "4e7d54bab00cfb9db61eef6018c5392bcc9f78beae5e56d83f1a8f27ffec9d08",
+          "response_file_sha256": "c45e0f59f4ea7574d4dbf12e0099da16765b5d7545a228d58e80df23051b436e"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q006",
+      "direction": "en-uk",
+      "source": "The patient did not take the second dose.",
+      "reference": "Пацієнт не прийняв другу дозу.",
+      "checklist": "Negation, ordinal and agent; no invented instruction.",
+      "original_structured_output": "Пацієнт не прийняв другу дозу.",
+      "original_structured_derivative_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+      "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+      "raw_plain_fragments": [
+        {
+          "request_index": 7,
+          "source_start": 0,
+          "source_end": 41,
+          "source_text": "The patient did not take the second dose.",
+          "raw_plain_content": "Пацієнт не прийняв другу дозу.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-7.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-7.json",
+          "request_file_sha256": "b38b55ab237e1c103d277ca7daf1ac91850c6c99caf070fee466cd8f6b0602bf",
+          "response_file_sha256": "f6e12e632f9a0ecbdd21ba62fc43b9025bf63f1b05f7de8605b1bd88be9dbad6"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q007",
+      "direction": "en-uk",
+      "source": "Only three of the seventeen samples passed.",
+      "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+      "checklist": "Only three passed out of seventeen, not fourteen.",
+      "original_structured_output": "Тільки три з сімнадцяти вибірок пройшли.",
+      "original_structured_derivative_sha256": "56b337fc7f82861f9cd8da5c275cbeb56663901097259051fb8469c59902a7a8",
+      "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+      "raw_plain_fragments": [
+        {
+          "request_index": 8,
+          "source_start": 0,
+          "source_end": 43,
+          "source_text": "Only three of the seventeen samples passed.",
+          "raw_plain_content": "Тільки три з сімнадцяти вибірок пройшли.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-8.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-8.json",
+          "request_file_sha256": "d8d4c5355186d6bf93ae13c8f8eadc3fe60f1114e6b367901aa2f2e94785022d",
+          "response_file_sha256": "0acb04ae60fa7acce08f64759b6a4824728c65a19c7822f840fc047775b9f30b"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q008",
+      "direction": "en-uk",
+      "source": "At least five files must remain unchanged.",
+      "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+      "checklist": "Lower bound, obligation, unchanged files.",
+      "original_structured_output": "Байда п'ять файлів залишаться незмінними.",
+      "original_structured_derivative_sha256": "79c18d7d1702f4e0a2c1909ade4db3c33fdfa2ea557e180c27e4783cf53f5d26",
+      "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+      "raw_plain_fragments": [
+        {
+          "request_index": 9,
+          "source_start": 0,
+          "source_end": 42,
+          "source_text": "At least five files must remain unchanged.",
+          "raw_plain_content": "Харазті п'ять файлів повинні залишатися незмінними.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-9.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-9.json",
+          "request_file_sha256": "90d4b607fe5f494f990fd2fde8150caa5c8c78ca2c9031eccb237d6e08fb329d",
+          "response_file_sha256": "c6e23bbbac1d1d485839614f775ca0f86552554fd084a8d4ee735fda91a128bd"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q009",
+      "direction": "en-uk",
+      "source": "The temperature fell from −3 to −12 degrees Celsius.",
+      "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "checklist": "Negative signs, units, direction and endpoints.",
+      "original_structured_output": "Температура знизилася від −3 до −12 градусів Цельсія.",
+      "original_structured_derivative_sha256": "1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d",
+      "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+      "raw_plain_fragments": [
+        {
+          "request_index": 10,
+          "source_start": 0,
+          "source_end": 52,
+          "source_text": "The temperature fell from −3 to −12 degrees Celsius.",
+          "raw_plain_content": "Температура знизилася від −3 до −12 градусів Цельсія.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-10.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-10.json",
+          "request_file_sha256": "e9adfdebf7640c138b9cbc3eacd71ed3c4505d7bb65c63e6232b08b05844827a",
+          "response_file_sha256": "3a7d7e70911edb561d98a0692c4434545877d2a3ef20d6c37921cfddbef75f41"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q010",
+      "direction": "en-uk",
+      "source": "The measured length is 1.25 metres, not 12.5 metres.",
+      "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+      "checklist": "Decimal values and contrast; locale punctuation may differ.",
+      "original_structured_output": "Змірювана довжина становить 1,25 метра, а не 12,5 метра.",
+      "original_structured_derivative_sha256": "cb4fd44f3f5523331706c0770aa71bb56096586fad682f21376dd7d0f1469a51",
+      "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+      "raw_plain_fragments": [
+        {
+          "request_index": 11,
+          "source_start": 0,
+          "source_end": 52,
+          "source_text": "The measured length is 1.25 metres, not 12.5 metres.",
+          "raw_plain_content": "Змірювана довжина становить 1,25 метра, а не 12,5 метра.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-11.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-11.json",
+          "request_file_sha256": "d3c4a2baa85f05efccd247c57ccb6b9cd34cd96cb51dd196549afa3cf0d96915",
+          "response_file_sha256": "662b5d41a48d3418be5725e5bde48a57e54fec2c60c0d30e173e6c41256fd857"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q011",
+      "direction": "en-uk",
+      "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+      "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+      "checklist": "Date, name, origin and destination; transliteration allowed.",
+      "original_structured_output": "24 листопада 2026 року Микола з'їхав з Києва в Львів.",
+      "original_structured_derivative_sha256": "2dad518902bb84ff26116865a456410507a8e1dc013b284fd5307264c886441c",
+      "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+      "raw_plain_fragments": [
+        {
+          "request_index": 12,
+          "source_start": 0,
+          "source_end": 56,
+          "source_text": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+          "raw_plain_content": "24 листопада 2026 року Микола подорожував з Києва в Львова.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-12.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-12.json",
+          "request_file_sha256": "803a9401eb364e0bf61dec288681ea9486cba04e0ddaabaec42ca83eab8368da",
+          "response_file_sha256": "181c8e586ab50aa30a446e68f26628f28877ba3dc4b0e9c8dd31af03cc7fc7a8"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q012",
+      "direction": "en-uk",
+      "source": "Iryna told Petro that he should keep his copy.",
+      "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+      "checklist": "Speaker, recipient and ownership of copy.",
+      "original_structured_output": "Ірина сказала Петру, що він повинен зберегти свій копій.",
+      "original_structured_derivative_sha256": "482d805ea5c1e36beb824f7f6088f6223cc9dd4489d5d83e5ab37108026411d9",
+      "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+      "raw_plain_fragments": [
+        {
+          "request_index": 13,
+          "source_start": 0,
+          "source_end": 46,
+          "source_text": "Iryna told Petro that he should keep his copy.",
+          "raw_plain_content": "Ірина сказала Петру, що він повинен зберегти свій копій.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-13.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-13.json",
+          "request_file_sha256": "d4d0612227a39296d298107da683445e49e4a46812a45661869568d4d223ba0a",
+          "response_file_sha256": "d8f537d38ad339fcd312e4585c7c10df04538de672ea7df84e579b175dff9511"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q013",
+      "direction": "en-uk",
+      "source": "The meeting moved from Monday to Thursday at 09:30.",
+      "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+      "checklist": "Old and new day; time unchanged.",
+      "original_structured_output": "Зустріч змінялась з понеділка на четверг о 09:30.",
+      "original_structured_derivative_sha256": "5ea0c87ca638161292ef5516d72e04498949083c588b9368cba597dcd24265dd",
+      "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+      "raw_plain_fragments": [
+        {
+          "request_index": 14,
+          "source_start": 0,
+          "source_end": 51,
+          "source_text": "The meeting moved from Monday to Thursday at 09:30.",
+          "raw_plain_content": "Зустріч змінена з понеділка на четверг о 09:30.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-14.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-14.json",
+          "request_file_sha256": "b16c99354c4957655d2b62535b95d963674459f1b9dfaf319dabc2d4f113b532",
+          "response_file_sha256": "23790ef96ebc83f473f0208e4f8ef996d0be8e4d1de9ccab53406d006b7a9235"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q014",
+      "direction": "en-uk",
+      "source": "If the archive fails verification, do not install it.",
+      "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+      "checklist": "Conditional restriction and negation.",
+      "original_structured_output": "Якщо архів не пройшов перевірку, його не встановлювати.",
+      "original_structured_derivative_sha256": "8a440e9d0441bef4092ced717c44ed392c44dc7c0f327796f9de7df9ce929bd1",
+      "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+      "raw_plain_fragments": [
+        {
+          "request_index": 15,
+          "source_start": 0,
+          "source_end": 53,
+          "source_text": "If the archive fails verification, do not install it.",
+          "raw_plain_content": "Якщо архів не пройшов перевірку, його не встановлювати.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-15.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-15.json",
+          "request_file_sha256": "528741c02aeb707c134cc6ecfa02b3218447981f32546faf15671e5e1820dc71",
+          "response_file_sha256": "86f5b6ce466a404425512b6650dee99d6c87867f02b0faeb4898e5b8af5e62d2"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q015",
+      "direction": "en-uk",
+      "source": "Although the server responded, the translation was incomplete.",
+      "reference": "Хоча сервер відповів, переклад був неповним.",
+      "checklist": "Concession; response does not imply completion.",
+      "original_structured_output": "Хоча сервер відповідав, переклад був неповним.",
+      "original_structured_derivative_sha256": "76d16eaac4a35b78ae6b4c70d5a5bba8b04643c7962b158cffea05a14a524401",
+      "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+      "raw_plain_fragments": [
+        {
+          "request_index": 16,
+          "source_start": 0,
+          "source_end": 62,
+          "source_text": "Although the server responded, the translation was incomplete.",
+          "raw_plain_content": "Хоча сервер відповідав, переклад був неповним.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-16.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-16.json",
+          "request_file_sha256": "656b225fb5a8fd4667bcf815b5e72d7df8432e38fa4398d5e9f4b195a469b3e4",
+          "response_file_sha256": "eacf85fe05e885740691a4033cbb1a7635c6469ae3a505bbcce4270ead4b4b64"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q016",
+      "direction": "en-uk",
+      "source": "She asked whether the job had been cancelled or paused.",
+      "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+      "checklist": "Question and distinction between cancellation and pause.",
+      "original_structured_output": "Вона запитала, чи було скасовано або припинено роботу.",
+      "original_structured_derivative_sha256": "7d9e14a97e40e21a11f1d2ea98c4f2641252e59691f17fa2f79f657fcdb1ec46",
+      "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+      "raw_plain_fragments": [
+        {
+          "request_index": 17,
+          "source_start": 0,
+          "source_end": 55,
+          "source_text": "She asked whether the job had been cancelled or paused.",
+          "raw_plain_content": "Вона запитала, чи було скасовано або припинено роботу.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-17.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-17.json",
+          "request_file_sha256": "61b25e38847fbb3710ec1fd862c2f18fc4a40aac97f4105e517f72abd4208eff",
+          "response_file_sha256": "ac0ba85b142e069a609b2a8aba7f7cb11acdad478edf6dcecaabce4106e2a3ad"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q017",
+      "direction": "en-uk",
+      "source": "The original is immutable; the derivative may be edited.",
+      "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+      "checklist": "Different permissions for original and derivative.",
+      "original_structured_output": "Оригінал незмінний; похідний може бути редагованим.",
+      "original_structured_derivative_sha256": "298f64179cce31041cc81d61b313b82d5c5a6410e27a97dd0b1e6c9158aad8e5",
+      "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+      "raw_plain_fragments": [
+        {
+          "request_index": 18,
+          "source_start": 0,
+          "source_end": 56,
+          "source_text": "The original is immutable; the derivative may be edited.",
+          "raw_plain_content": "Оригінал незмінний; похідний може бути редагованим.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-18.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-18.json",
+          "request_file_sha256": "80da03ae2d72ef734f668ede67fdcc8da7d6a86bc56a120d772d58199374646c",
+          "response_file_sha256": "c54e7c4b6aa48bcdeb11c8d49f6ed34c777b72bdfc32514d9805456827d8b6ce"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q018",
+      "direction": "en-uk",
+      "source": "Resonance amplifies the response; damping reduces it.",
+      "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+      "checklist": "Scientific terminology and opposing effects.",
+      "original_structured_output": "Резонанс збільшує відповідь; затримка зменшує її.",
+      "original_structured_derivative_sha256": "bcaffb44028809a671d30840dbf46fe90e741ae6824d1b7660b8566e2e24cdb6",
+      "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+      "raw_plain_fragments": [
+        {
+          "request_index": 19,
+          "source_start": 0,
+          "source_end": 53,
+          "source_text": "Resonance amplifies the response; damping reduces it.",
+          "raw_plain_content": "Резонанс збільшує відповідь; затримка зменшує її.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-19.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-19.json",
+          "request_file_sha256": "cb681769facb9dcbb7beb9ecc2eaed64725084c0c6cc394280c6517fe5c0354d",
+          "response_file_sha256": "eddb3148c58560a7786ec953fa327bd3fa11b7359ea183cba85c302b94939762"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q019",
+      "direction": "en-uk",
+      "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+      "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+      "checklist": "Consistent terminology across sentences and paragraph references.",
+      "original_structured_output": "Перший абзац визначає резонанс. Наступний абзац використовує ту саму термін.",
+      "original_structured_derivative_sha256": "1542eba8d414bb79e323969f2ff4829683aff4480813dffcf9f96097d97799b1",
+      "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+      "raw_plain_fragments": [
+        {
+          "request_index": 20,
+          "source_start": 0,
+          "source_end": 77,
+          "source_text": "The first paragraph defines resonance. The next paragraph uses the same term.",
+          "raw_plain_content": "Перший абзац визначає резонанс. Наступний абзац використовує ту саму термін.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-20.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-20.json",
+          "request_file_sha256": "592c7a26cf2390a1ff156f90e5f4d9dc77fa9045df8545bda71fef282612a15e",
+          "response_file_sha256": "aaae4f5a42e2cf0bef0c6a97a4251b9cd16e3dcc4820f2094d22eacbae9fb621"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q020",
+      "direction": "en-uk",
+      "source": "The study found an association, not proof of causation.",
+      "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+      "checklist": "Association is not causal proof.",
+      "original_structured_output": "Дослідників зв'язок не було підтверджено доказами причинності.",
+      "original_structured_derivative_sha256": "c2d6a60725b7237dc5a65c616d3e16eb3726afe5df849b8435cb5143c9a3067a",
+      "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+      "raw_plain_fragments": [
+        {
+          "request_index": 21,
+          "source_start": 0,
+          "source_end": 55,
+          "source_text": "The study found an association, not proof of causation.",
+          "raw_plain_content": "Дослідників знайдено асоціацію, а не доказ причинності.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-21.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-21.json",
+          "request_file_sha256": "c4216495a407886f9e373a66a618f190a5b98a6cccb1c7e5090507035dae237c",
+          "response_file_sha256": "e296deb49283f105641f544eb6ff3e31289dba6611bd99dc3a2e27d2d8ad0540"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q021",
+      "direction": "en-uk",
+      "source": "“I will return,” said the narrator, “but not today.”",
+      "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+      "checklist": "Reported direct speech, speaker and temporal negation.",
+      "original_structured_output": "«Я повернусь,» сказав розповідач, «але не сьогодні.»",
+      "original_structured_derivative_sha256": "5429447c1fcafea1c1e43880091dd134832c1bc1613930685d546974b1d44c27",
+      "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+      "raw_plain_fragments": [
+        {
+          "request_index": 22,
+          "source_start": 0,
+          "source_end": 52,
+          "source_text": "“I will return,” said the narrator, “but not today.”",
+          "raw_plain_content": "«Я повернусь,» сказав авторіст, «але не сьогодні.»",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-22.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-22.json",
+          "request_file_sha256": "1265e84e71b27e2d63f4c04a284253c1f77783a39210198085357e23d528cdab",
+          "response_file_sha256": "ea6c07c8421226e8375349fa3f7b60d201ef715177feab30e2b6b63a70e56f38"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q022",
+      "direction": "en-uk",
+      "source": "The label reads “draft”; the document is not a final version.",
+      "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+      "checklist": "Quoted label and negative finality.",
+      "original_structured_output": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.",
+      "original_structured_derivative_sha256": "d12344dc33e3e2877bc6e8d09bdfeff51ae477b805aebccbbaaef611fa87c8ca",
+      "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+      "raw_plain_fragments": [
+        {
+          "request_index": 23,
+          "source_start": 0,
+          "source_end": 61,
+          "source_text": "The label reads “draft”; the document is not a final version.",
+          "raw_plain_content": "Мітка зазначає «загальний проект»; документ не є кінцевою версією.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-23.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-23.json",
+          "request_file_sha256": "4d572cc6fb6aef24ad29dd5b30a418a0ea027f2e2f95a03f5cb63dd85326d020",
+          "response_file_sha256": "55a3324c8eddc04a8fe8ccca4cd3eb76628f74d90edb785b0006b42f4e436ff9"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q023",
+      "direction": "en-uk",
+      "source": "The key QX-17 identifies the record; do not change it.",
+      "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+      "checklist": "Exact neutral identifier QX-17 and prohibition.",
+      "original_structured_output": "Ключ QX-17 визначає запис; не змінюйте його.",
+      "original_structured_derivative_sha256": "273d551112e74dca63b4741a586ff642b46305c568c4d5e4dd3ea708b893f402",
+      "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+      "raw_plain_fragments": [
+        {
+          "request_index": 24,
+          "source_start": 0,
+          "source_end": 7,
+          "source_text": "The key",
+          "raw_plain_content": "Ключ",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-24.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-24.json",
+          "request_file_sha256": "67809a52650b16d205629373b496d52f2348e44d8652cb433d4b776a37f318e7",
+          "response_file_sha256": "33f15551793c1535bfff615abb9ce3dbd48213d7a893172946055e9ee078c90b"
+        },
+        {
+          "request_index": 25,
+          "source_start": 14,
+          "source_end": 54,
+          "source_text": "identifies the record; do not change it.",
+          "raw_plain_content": "відкриває запис; не змінюйте його.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-25.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-25.json",
+          "request_file_sha256": "7a6b01b3a8908b68cca29c6cf51aa1a57c2d2584ad8c1e3f3516b01ee47ee0ff",
+          "response_file_sha256": "b08af419ca1c127d613e47cb954560c460c26d871e0224c3da6f841ba5d08b7a"
+        }
+      ],
+      "full_source_one_response": false
+    },
+    {
+      "id": "Q024",
+      "direction": "en-uk",
+      "source": "The value A_B-09 is a label, not a password.",
+      "reference": "Значення A_B-09 є позначкою, а не паролем.",
+      "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+      "original_structured_output": "Значення A_B-09 є міткою, а не паролем.",
+      "original_structured_derivative_sha256": "5680819abf475432d7fc5b4cae02d5447ab913fc8f3decbb476be28e97c6ff26",
+      "source_sha256": "2da2c24465436c7c301de13f26e5358859ee4d7acb484e5124bf9113a98393b4",
+      "raw_plain_fragments": [
+        {
+          "request_index": 26,
+          "source_start": 0,
+          "source_end": 9,
+          "source_text": "The value",
+          "raw_plain_content": "Значення",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-26.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-26.json",
+          "request_file_sha256": "6519ce023fd61195d4bf7cbdeff966cab33e6933e7f856dc1f83d2693bb8b528",
+          "response_file_sha256": "879110d5ad074deb7e4387f684c47836974a39a2e2d9f107258da89daf98ca8f"
+        },
+        {
+          "request_index": 27,
+          "source_start": 17,
+          "source_end": 44,
+          "source_text": "is a label, not a password.",
+          "raw_plain_content": "є міткою, а не паролем.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-27.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-27.json",
+          "request_file_sha256": "10433692591825562552246768735b06e39c9d7471530ecfe3597b46bc1a61ee",
+          "response_file_sha256": "fc6324343fbd0b389d088c6f7b0e95c3f78450741c84b083888ce20c377c49ca"
+        }
+      ],
+      "full_source_one_response": false
+    },
+    {
+      "id": "Q025",
+      "direction": "en-uk",
+      "source": "Turn the volume down before starting the recording.",
+      "reference": "Зменште гучність перед початком запису.",
+      "checklist": "Imperative, volume direction and temporal order.",
+      "original_structured_output": "Знизьте гучність перед початком запису.",
+      "original_structured_derivative_sha256": "26cfa46ea9e975df5d3cc03273f22a3afacdb32524eca2766da999da04cd5f49",
+      "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+      "raw_plain_fragments": [
+        {
+          "request_index": 28,
+          "source_start": 0,
+          "source_end": 51,
+          "source_text": "Turn the volume down before starting the recording.",
+          "raw_plain_content": "Знизьте гучність перед початком запису.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-28.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-28.json",
+          "request_file_sha256": "bcb1cd865ac9c4103ebde5faba57c7e665bc0cea3e9cc208636dd2d9c6e5977d",
+          "response_file_sha256": "108012306eab4689c6879d32997db0c3097544129d5e9089cb6ea3feeb4a05bb"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q026",
+      "direction": "en-uk",
+      "source": "The voice sounded clear, yet the background noise was audible.",
+      "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+      "checklist": "Voice clarity and audible background noise coexist.",
+      "original_structured_output": "Голос віддався чітко, але додатковий шум в фоні був слухаєм.",
+      "original_structured_derivative_sha256": "1225bbe12388edbfc3a3b548dec590a4d1ce95c896ac28a64d37a0f763d0b83a",
+      "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+      "raw_plain_fragments": [
+        {
+          "request_index": 29,
+          "source_start": 0,
+          "source_end": 62,
+          "source_text": "The voice sounded clear, yet the background noise was audible.",
+          "raw_plain_content": "Голос віддався чітко, але шум фону був слухаємим.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-29.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-29.json",
+          "request_file_sha256": "dc2c4e5a0066ff3c8ce4bbcec4b27bdce73ce4ec83bf0bdb3f4f49af04253c14",
+          "response_file_sha256": "4f091ae9d7656c414fcdf5fe37d7c0f534f925f74f32b3260f82a5eb153c5702"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q027",
+      "direction": "en-uk",
+      "source": "The narrator read the quotation aloud without changing its words.",
+      "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+      "checklist": "Quotation integrity and aloud reading.",
+      "original_structured_output": "Наркотик прочитав цитату вслух, не змінюючи її слів.",
+      "original_structured_derivative_sha256": "799bb2556608e7d2ae59945023bc6edef778f2985193d40822c2cb24f514d7b4",
+      "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+      "raw_plain_fragments": [
+        {
+          "request_index": 30,
+          "source_start": 0,
+          "source_end": 65,
+          "source_text": "The narrator read the quotation aloud without changing its words.",
+          "raw_plain_content": "Нарратор читав цитату громким голосом, не змінюючи її слів.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-30.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-30.json",
+          "request_file_sha256": "893a98c0024b2e450cdf033eb2143e32a2c209e70aefae2f1bc6ee6f5fb2573d",
+          "response_file_sha256": "9026b1edc4f50c11720c873e50639cbd28529962c377315f17ea5990aa59d506"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q028",
+      "direction": "en-uk",
+      "source": "The children saw the cranes near the construction site.",
+      "reference": "Діти побачили крани біля будівельного майданчика.",
+      "checklist": "Construction context disambiguates cranes.",
+      "original_structured_output": "Діти бачили крани близько відбудовної зони.",
+      "original_structured_derivative_sha256": "0fe31251e8d1f8c82bbc827fe1a4c496011e9b16ca1bb75cff2420d73720403d",
+      "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+      "raw_plain_fragments": [
+        {
+          "request_index": 31,
+          "source_start": 0,
+          "source_end": 55,
+          "source_text": "The children saw the cranes near the construction site.",
+          "raw_plain_content": "Діти бачили крани близько відбудовного місця.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-31.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-31.json",
+          "request_file_sha256": "8ee3fa70aa58ab42dca1926e2c1f72e4912b7e9ed4acf2669be280507078023f",
+          "response_file_sha256": "909043f1a8a2ec2acf5ebb2c250ba48ad4df25aa81d97f5d4fafe34e2c855639"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q029",
+      "direction": "en-uk",
+      "source": "The cranes flew over the wetland at dawn.",
+      "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+      "checklist": "Birds, place and time; contrast with Q028.",
+      "original_structured_output": "Краніди пролетіли над мокротою раної розтіканням сонця.",
+      "original_structured_derivative_sha256": "334676c8d18108875d5095f68fd62b9213064be3082efe6a76ffd036776fabd0",
+      "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+      "raw_plain_fragments": [
+        {
+          "request_index": 32,
+          "source_start": 0,
+          "source_end": 41,
+          "source_text": "The cranes flew over the wetland at dawn.",
+          "raw_plain_content": "Краніди пролетіли над мілостином раної розvїзної.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-32.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-32.json",
+          "request_file_sha256": "006ce50021c71bebeec0236068670c9626938fc136366dd00dc934753f2c799d",
+          "response_file_sha256": "e957507b8ebc633d3f1f44526ea8c247a160a9cd187dbfd48f57dd82ff0a8ce8"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q030",
+      "direction": "en-uk",
+      "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+      "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+      "checklist": "Resume boundary, unfinished section, no restart.",
+      "original_structured_output": "Після перезапуску продовжити з наступної незавершеної частини, а не з початку.",
+      "original_structured_derivative_sha256": "789b07ed14581fe5c18908a7b2a7c89e17189817b03224aa67c16658bc809adb",
+      "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+      "raw_plain_fragments": [
+        {
+          "request_index": 33,
+          "source_start": 0,
+          "source_end": 79,
+          "source_text": "After the restart, resume at the next unfinished section, not at the beginning.",
+          "raw_plain_content": "Після перезапуску продовжити з наступної незавершеної частини, а не з початку.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-33.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-33.json",
+          "request_file_sha256": "b13cf997db3ca5c0db888ea33da2554f07496915a4ef44cf2f7fc583d856be63",
+          "response_file_sha256": "1ce6572f655039efb61a73e85bd7d5dbcee374bf120e47f0c64406046a7e2359"
+        }
+      ],
+      "full_source_one_response": true
+    },
+    {
+      "id": "Q031",
+      "direction": "en-uk",
+      "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+      "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+      "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+      "original_structured_output": "Дослідники зробили 8 спостережень перед обідом та 6 після обіду.\n\nВони порівняли дві групи, не комбінуючи їх.",
+      "original_structured_derivative_sha256": "7aa7bd3627f7f89bd494d8a9f4e86e80051f0c64d85677a350960ecce4dd43cd",
+      "source_sha256": "8695cae77797bb3bb06aa321918bedfa5eeba43779df5ff1f195041745360c53",
+      "raw_plain_fragments": [
+        {
+          "request_index": 34,
+          "source_start": 0,
+          "source_end": 70,
+          "source_text": "The researchers recorded 8 observations before lunch and 6 afterwards.",
+          "raw_plain_content": "Дослідники зробили 8 спостережень перед обідом та 6 після обіду.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-34.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-34.json",
+          "request_file_sha256": "82383e65ec9a1885c6fe8019a1892b36a3e4fc0540a0287ba253221b1b572b5b",
+          "response_file_sha256": "c46fda0a8b556283d107781eb55a0c69e09a9b8230de4374bf0a35f7c648b963"
+        },
+        {
+          "request_index": 35,
+          "source_start": 72,
+          "source_end": 124,
+          "source_text": "They compared the two groups without combining them.",
+          "raw_plain_content": "Вони порівняли дві групи, не комбінуючи їх.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-35.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-35.json",
+          "request_file_sha256": "6de6c12599a12164158519fd5ee52cbc2a3ac11bb1ebb89f597a5e9a94e0b358",
+          "response_file_sha256": "4094fd1d0b9e1a96f6e9b40353c8967fa3b842d3259a2724d51f14f3695c4711"
+        }
+      ],
+      "full_source_one_response": false
+    },
+    {
+      "id": "Q032",
+      "direction": "en-uk",
+      "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+      "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+      "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+      "original_structured_output": "Перш за все, перевір джерело.\n\nPotім створіть окремий переклад. Нарешті, залиште обидва варіанти.",
+      "original_structured_derivative_sha256": "98a432c38a013d411dfd49513ca8c4bd2ec9166732035cc91506dc851a9ab110",
+      "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+      "raw_plain_fragments": [
+        {
+          "request_index": 36,
+          "source_start": 0,
+          "source_end": 25,
+          "source_text": "First, verify the source.",
+          "raw_plain_content": "Перш за все, перевір джерело.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-36.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-36.json",
+          "request_file_sha256": "87a695bdb208662424b4bf0685b132a6c07d1d9eb57b197a754f108a98dad882",
+          "response_file_sha256": "74991e90cb982edfd7ecb2c0d768e31681d22c2f0b504a5f7fbd4c2dd97c1bf4"
+        },
+        {
+          "request_index": 37,
+          "source_start": 27,
+          "source_end": 93,
+          "source_text": "Then create a separate translation. Finally, retain both versions.",
+          "raw_plain_content": "Potім створіть окрему трансляцію. Нарешті, залиште обидві версії.",
+          "request_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/request-37.json",
+          "response_path": "_temp/resonance-qwen-plain-output-evidence/run/matrix/en-uk/response-37.json",
+          "request_file_sha256": "a0bf1c2966ac68dabdc6399aa391ab0d7734294d8c64500b8267b0d645bddf4c",
+          "response_file_sha256": "17d7bd1232725903a8f97d346998b0e83e5f1ab474520fae491db10566941d5c"
+        }
+      ],
+      "full_source_one_response": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "resonance-literal-narration-source-reference/1",
+  "scope": "Real local-planning product fix for exact user-supplied narration",
+  "base_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "base_tree": "1480979e6d5319e521cb95226ae1b3bfe5e9ee73",
+  "original_failure": "51a26fdb6932da6c5e570d1043f25508aa1f01a7",
+  "original_evidence": "cf8444278fb34eedf10211700a509504731df4b5",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "before": "7b60fa4ea537320bce87ec6a69e0487808b7c1b1",
+      "after": "554de8892bdaa0a0d334148aeac5f7f60b9365d1"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_local_llm.py",
+      "before": "e03323ad41cf924e1a141e186994d6948b39b743",
+      "after": "50fcc0a5034ddb131fde2daebf70be3cccafd52a",
+      "change": "Original full module prefix preserved; append meaningful exact-span, ambiguity, budget, authority, ledger and no-retry contracts."
+    }
+  ],
+  "contract": {
+    "request_object": "Unchanged {'instruction':original}; SYSTEM adds explicit optional source-reference instructions.",
+    "typed_reference": "audio.plan/input_kind=narration/text_source={after:exact nonblank unique string,before:exact nonblank unique string}; text/script coexistence forbidden",
+    "resolution": "Caller-owned original only; find==rfind includes overlapping uniqueness; ordered nonempty original substring; no strip, normalization, delimiter heuristics, repair, external input or model retry",
+    "bounds": "Original64KiB instruction and256KiB proposal;4096-character per anchor; original Scope step budget; cumulative and final serialized expansion bounded",
+    "authority": "Unchanged Plan.from_dict and service.review after resolution; exact request approval, raw response ledger and final expanded Plan digest retained",
+    "legacy": "Ordinary generated text remains unmodified; direct parsing without original instruction rejects a source reference"
+  },
+  "native_scenarios": "All six original authored cases and actual probe remain byte-exact",
+  "status": {
+    "source_peer": "PENDING",
+    "syntax_and_contracts": "NOT_RUN",
+    "actual_six_case_model": "NOT_RUN",
+    "main_branch": "UNCHANGED"
+  }
+}
