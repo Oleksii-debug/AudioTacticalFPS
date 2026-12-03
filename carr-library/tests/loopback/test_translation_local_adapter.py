@@ -372,3 +372,240 @@ def test_bidirectional_long_structured_job_resume_and_immutable_export(local, tm
     assert report['local_runtime_identity'] == 'not attested by the local API'
     assert service.resume(identity)['status'] == 'complete'
     assert len([call for call in state.calls if call[0] == 'POST']) == len(expected)
+
+
+def select_hymt(local):
+    """Use the real local profile/catalog path with the exact shipped Hy alias."""
+    selected = local.service.profiles.save(replace(local.profile,
+        model='hy-mt3-7b-q8_0-llama-cpu-1'))
+    local.profile = selected
+    local.service.refresh_languages(selected, approval=language_approval(selected))
+    return selected
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target,paragraph', [
+    ('en', 'uk', 'Olena keeps 42 names, source boundaries and exact words. '),
+    ('uk', 'en', 'Олена зберігає 42 назви, межі оригіналу й точні слова. 🙂 '),
+])
+def test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export(
+        local, tmp_path, source, target, paragraph):
+    from carr_library.assistant.translation_state import job_parts
+    service, state = local.service, local.state
+    selected = select_hymt(local)
+    value = '# Heading\r\n\r\n' + paragraph * 100 + '\r\n\r\n```text\r\nKEEP_LITERAL_42 &amp;\r\n```\r\n'
+    document = capture_text(value, markdown=True)
+    preview = service.preview(selected, value, source, target, structure=document)
+    permit = translation_approval(selected, value, source, target, 0, structure=document)
+    identity = service.submit(selected, value, source, target, approval=permit, structure=document)
+    job = service.jobs.load(identity)
+    parts, mask = job_parts(job)
+    requests = [part for part, send in zip(parts, mask) if send]
+    # This assertion fails on genuine schema4 Hy jobs before the policy change.
+    assert all(0 < len(part.encode('utf-8')) <= 512 for part in requests)
+    assert all(part == part.strip() for part in requests)
+    assert job['schema'] == 'carr-translation-job/6'
+    assert ''.join(parts) == value and len(requests) > 3
+    assert preview['calls'] == permit.max_calls == len(requests)
+    assert preview['chunks'] == len(parts)
+    assert permit.request_hashes == tuple(
+        LocalTranslationRequest(part, source, target).fingerprint(selected) for part in requests)
+    assert job['allocations'] == [0 if send else None for send in mask]
+    assert not any(call[0] == 'POST' for call in state.calls)
+    stop = Event()
+    def progress(*args):
+        if any(call[0] == 'POST' for call in state.calls):
+            stop.set()
+    assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
+    accepted = deepcopy(service.jobs.load(identity)['receipts'])
+    assert sum(row['operation_id'] is not None for row in accepted) == 1
+    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)
+    assert reopened.resume(identity)['status'] == 'complete'
+    finished = reopened.jobs.load(identity)
+    assert finished['receipts'][:len(accepted)] == accepted
+    posts = [call for call in state.calls if call[0] == 'POST']
+    assert [call[2]['q'] for call in posts] == requests
+    assert all(call[2]['source'] == source and call[2]['target'] == target for call in posts)
+    for part, send, row in zip(parts, mask, finished['receipts']):
+        assert row['text'] == ('DERIVED: ' + part + ' &amp;' if send else part)
+        if not send:
+            assert row['operation_id'] is None and row['request_hash'] is None
+    output = tmp_path / 'hy-byte-bound-export'
+    exported = reopened.export(identity, output)
+    assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
+    expected = ''.join(row['text'] for row in finished['receipts'])
+    assert (output / 'translated.txt').read_bytes() == expected.encode('utf-8')
+    structured = json.loads((output / 'structured-translation.json').read_bytes())
+    assert ''.join(section['translated'] for item in structured['documents']
+                   for section in item['sections']) == expected
+    for name, digest in exported['files'].items():
+        assert sha256((output / name).read_bytes()).hexdigest() == digest
+    assert reopened.resume(identity)['status'] == 'complete'
+    assert len([call for call in state.calls if call[0] == 'POST']) == len(requests)
+
+
+@pytest.mark.parametrize('value', [
+    '🙂' * 300, 'Ж' * 700, 'A' * 1200,
+    'word' + ' \t\u2003\r\n' * 400 + 'next',
+    '\u2003' * 1200, 'a' * 509 + ' 🙂 ' + 'b' * 700,
+])
+def test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded(value):
+    from carr_library.assistant.translation_state import job_parts
+    job = {'schema': 'carr-translation-job/6', 'source_text': value,
+        'profile': {'provider': 'libretranslate-local', 'model': 'hy-mt3-7b-q8_0-llama-cpu-1'}}
+    parts, mask = job_parts(job)
+    assert ''.join(parts) == value
+    assert all(0 < len(part.encode('utf-8')) <= 512 for part in parts)
+    assert all(part == part.strip() for part, send in zip(parts, mask) if send)
+    assert all(part.isspace() for part, send in zip(parts, mask) if not send)
+
+
+def test_hymt_legacy_schema4_keeps_the_original_partition():
+    from carr_library.assistant.translation_state import job_parts, split_text
+    value = 'Historical Hy request and receipt boundaries. ' * 150
+    job = {'schema': 'carr-translation-job/4', 'source_text': value,
+        'profile': {'provider': 'libretranslate-local', 'model': 'hy-mt3-7b-q8_0-llama-cpu-1'}}
+    parts, mask = job_parts(job)
+    assert parts == split_text(value)
+    assert max(len(part.encode('utf-8')) for part in parts) > 4400
+    assert all(mask) and ''.join(parts) == value
+
+
+@pytest.mark.parametrize('damage', ['old_schema', 'model', 'provider', 'approval_calls', 'allocation'])
+def test_hymt_job_policy_cannot_reinterpret_approved_requests(local, damage):
+    select_hymt(local)
+    identity = submit(local, 'Exact approved Hy source. ' * 140)
+    job = deepcopy(local.service.jobs.load(identity))
+    if damage == 'old_schema':
+        job['schema'] = 'carr-translation-job/4'
+    elif damage == 'model':
+        job['profile']['model'] = 'different-local-model'
+    elif damage == 'provider':
+        job['profile']['provider'] = 'qwen-local-translation'
+    elif damage == 'approval_calls':
+        job['approval']['max_calls'] += 1
+    else:
+        job['allocations'][0] = 1
+    with pytest.raises(ValueError):
+        validate_translation_job(job)
+    assert not any(call[0] == 'POST' for call in local.state.calls)
+
+
+def test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried(local):
+    select_hymt(local)
+    identity = submit(local, 'Long original requiring several bounded requests. ' * 80)
+    local.state.status = 500
+    with pytest.raises(ProviderError):
+        local.service.resume(identity)
+    before = local.service.jobs.path(identity).read_bytes()
+    saved = local.service.jobs.load(identity)
+    assert saved['status'] == 'attention' and saved['pending'] is not None
+    assert not saved['receipts']
+    with pytest.raises(ProviderError, match='unresolved'):
+        local.service.resume(identity)
+    assert local.service.jobs.path(identity).read_bytes() == before
+    assert len([call for call in local.state.calls if call[0] == 'POST']) == 1
+
+
+def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(local, tmp_path):
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    select_hymt(local)
+    workspace = local.app.create_workspace('Hy historical source')
+    book = local.app.add_text(workspace, 'Original Hy source',
+        '# Exact heading\n\n' + 'A retained Hy paragraph has exact source boundaries. ' * 40 + '\fSecond page.')
+    document = capture_library(local.app, [{'workspace': workspace, 'edition': book['edition'],
+        'kind': 'document', 'first': 1, 'last': None}], markdown=True)
+    original = source_text(document)
+    complete = submit(local, original, document=document)
+    assert local.service.resume(complete)['status'] == 'complete'
+    queued = submit(local, original, document=document)
+    before = {identity: local.service.jobs.path(identity).read_bytes() for identity in (complete, queued)}
+    assert all(json.loads(raw)['schema'] == 'carr-translation-job/6' for raw in before.values())
+    baseline = tmp_path / 'hy-baseline-export'
+    local.service.export(complete, baseline)
+    exports = {path.name: path.read_bytes() for path in baseline.iterdir()}
+    local.app.update_metadata(workspace, book['edition'], title='Later title')
+    local.app.archive_workspace(workspace)
+    backup = tmp_path / 'hy-complete-backup'
+    checksum = create_backup(local.app, backup)
+    verify_backup(backup, checksum)
+    target = tmp_path / 'hy-restored'
+    restore_backup(backup, target, checksum)
+    for identity, raw in before.items():
+        assert (target / 'state/translation' / (identity + '.json')).read_bytes() == raw
+    assert not (target / 'api-connections.json').exists()
+    assert not (target / 'api-operations.sqlite').exists()
+    restored = TranslationService(target)
+    output = tmp_path / 'hy-offline-export'
+    calls = list(local.state.calls)
+    assert restored.export(complete, output)['status'] == 'complete'
+    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    with pytest.raises(PermissionError, match='moved/restored'):
+        restored.resume(queued)
+    assert local.state.calls == calls
+    assert (target / 'state/translation' / (queued + '.json')).read_bytes() == before[queued]
+    rebackup = tmp_path / 'hy-rebackup'
+    verify_backup(rebackup, create_backup(LibraryApp(target), rebackup))
+
+
+@pytest.mark.parametrize('change', ['metadata', 'workspace'])
+def test_hymt_schema6_backup_checks_historical_database_lineage(local, tmp_path, change):
+    from carr_library.library_backup import create_backup
+    from carr_library.assistant.state import atomic_json
+    from tests.storage.test_translation_structure_backup import selection
+    select_hymt(local)
+    app, workspace, book, document = selection(local.service)
+    identity = submit(local, source_text(document), document=document)
+    job = deepcopy(local.service.jobs.load(identity))
+    assert job['schema'] == 'carr-translation-job/6'
+    context = job['structure']['documents'][0]['context']
+    if change == 'metadata':
+        context['source_metadata']['author'] = 'Invented historical Hy author'
+    else:
+        context['source_anchor']['workspace'] = 'missing-hy-workspace'
+        for section in job['structure']['documents'][0]['sections']:
+            if section['origin'] is not None:
+                section['origin']['location']['workspace'] = 'missing-hy-workspace'
+    validate_translation_job(job)
+    atomic_json(local.service.jobs.path(identity), job)
+    target = tmp_path / 'hy-refused-backup'
+    with pytest.raises(ValueError, match='source|metadata'):
+        create_backup(app, target)
+    assert not target.exists()
+    assert not any(call[0] == 'POST' for call in local.state.calls)
+
+
+def test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction(local, monkeypatch):
+    from carr_library.operations import OperationFacade
+    import carr_library.providers as providers
+    from carr_library.assistant.translation_state import job_parts, split_text
+    select_hymt(local)
+    identity = submit(local, 'A long Hy paragraph preserves each boundary. ' * 90)
+    job = local.service.jobs.load(identity)
+    parts, mask = job_parts(job)
+    assert job['schema'] == 'carr-translation-job/6'
+    assert len(parts) > len(split_text(job['source_text']))
+    def forbidden(*args, **kwargs):
+        pytest.fail('Dashboard constructed a provider gateway or credential vault.')
+    monkeypatch.setattr(providers.ProviderGateway, '__init__', forbidden)
+    monkeypatch.setattr(providers.WindowsCredentialVault, '__init__', forbidden)
+    row = OperationFacade(local.app).get('translation', identity)
+    assert (row.completed, row.total, row.unit, row.controls) == (0, len(parts), 'chunks', ())
+    assert not any(call[0] == 'POST' for call in local.state.calls)
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation(local, tmp_path):
+    import importlib.util
+    path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
+    spec = importlib.util.spec_from_file_location('hymt_ordinary_probe', path)
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    result = probe.run(local.profile.endpoint, 'hy-mt3-7b-q8_0-llama-cpu-1', tmp_path / 'hy-ordinary-probe')
+    assert result['status'] == 'APPLICATION_PATH_PASS'
+    assert [row['direction'] for row in result['directions']] == ['en-uk', 'uk-en']
+    assert all(row['accepted_before_resume'] == 1 and len(row['files']) == 6
+               and row['posts'] > 3 for row in result['directions'])
+    posts = [call for call in local.state.calls if call[0] == 'POST']
+    assert len(posts) == sum(row['posts'] for row in result['directions'])
+    assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)

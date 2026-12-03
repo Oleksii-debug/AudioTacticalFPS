@@ -16,7 +16,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, profile_splitter, job_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -54,7 +54,7 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
-    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+    parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
     hashes = tuple(translation_request(profile, part, source, target, glossary=glossary).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
@@ -173,7 +173,7 @@ class TranslationService:
     def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
         first = next(part for part, remote in zip(parts, mask) if remote)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         translation_request(profile, first, source, target, glossary=glossary)
@@ -223,9 +223,10 @@ class TranslationService:
         preview = self.preview(profile, value, source, target, glossary=glossary, structure=structure)
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
-        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider))
+        parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(profile.provider, profile.model))
         stamp = now()
-        schema = (QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
+        schema = (HYMT_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER and profile.model == HYMT_MODEL else
+                  QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
                   ADVANCED_SCHEMA if profile.provider == 'google-translation-v3' else SCHEMA)
@@ -236,7 +237,7 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -496,7 +497,7 @@ class TranslationService:
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
-                    splitter=profile_splitter(job['profile']['provider'])))
+                    splitter=job_splitter(job)))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():

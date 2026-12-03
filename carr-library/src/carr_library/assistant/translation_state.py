@@ -37,6 +37,9 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_SCHEMA = 'carr-translation-job/5'
+HYMT_SCHEMA = 'carr-translation-job/6'
+HYMT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
+HYMT_CHUNK_BYTES = 512
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
@@ -99,16 +102,56 @@ def is_advanced_job(value):
 
 def job_parts(value):
     from .translation_structure import parts_and_mask
-    profile = value.get('profile')
     return parts_and_mask(value['source_text'], value.get('structure'),
-                          splitter=profile_splitter(profile.get('provider') if type(profile) is dict else None))
+                          splitter=job_splitter(value))
 
 
-def profile_splitter(provider):
+def _hymt_split_text(value):
+    """Schema6 fixes UTF-8 boundaries and keeps boundary whitespace literal."""
+    text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
+    if not value:
+        raise ValueError('Choose nonempty translation text.')
+    parts, start = [], 0
+    while start < len(value):
+        end, size = start, 0
+        whitespace = value[start].isspace()
+        while end < len(value):
+            if whitespace and not value[end].isspace():
+                break
+            width = len(value[end].encode('utf-8'))
+            if size + width > HYMT_CHUNK_BYTES:
+                break
+            size += width
+            end += 1
+        if not whitespace:
+            if end < len(value):
+                boundary = max((index for index in range(start + (end - start) // 2, end)
+                                if value[index].isspace()), default=-1)
+                if boundary > start:
+                    end = boundary
+            while end > start and value[end - 1].isspace():
+                end -= 1
+        parts.append(value[start:end])
+        start = end
+    return tuple(parts)
+
+
+def profile_splitter(provider, model=None):
+    if provider == LOCAL_TRANSLATION_PROVIDER and model == HYMT_MODEL:
+        return _hymt_split_text
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text
         return qwen_split_text
     return None
+
+
+def job_splitter(value):
+    # The persisted version owns request boundaries. A historical schema4 Hy
+    # label must never reinterpret approvals, accepted receipts or exports.
+    if value.get('schema') == HYMT_SCHEMA:
+        return _hymt_split_text
+    profile = value.get('profile')
+    return profile_splitter(profile.get('provider') if type(profile) is dict else None)
 
 
 
@@ -143,8 +186,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -153,7 +196,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -183,7 +226,8 @@ def validate_translation_job(value, *, identity=None):
     expected_provider = (QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
-    if profile.provider != expected_provider or (not local and not profile.credential_ref):
+    if (profile.provider != expected_provider or (not local and not profile.credential_ref)
+            or value['schema'] == HYMT_SCHEMA and profile.model != HYMT_MODEL):
         raise ValueError('Translation must bind the connected provider declared by its checkpoint version.')
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
@@ -430,7 +474,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
