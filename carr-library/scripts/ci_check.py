@@ -292,6 +292,10 @@ if execution_mode == 'installed':
     checked = verify_packaged_python(source_checkout, selected)
     print('PASS: isolated installed package bytes match this exact source checkout; '
           + str(checked) + ' declared Python files', flush=True)
+    # Native DLL search handles are process-local. Retain the application's
+    # verified handle in this actual test child before importing ONNX or wx.
+    from carr_library.native_runtime import activate_bundled_runtime
+    installed_runtime_handle = activate_bundled_runtime()
 
 try:
     import onnxruntime

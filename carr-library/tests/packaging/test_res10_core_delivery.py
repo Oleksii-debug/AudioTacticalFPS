@@ -230,3 +230,142 @@ def test_non_windows_host_cannot_create_actual_installed_binding(prepared, monke
     with pytest.raises(RuntimeError, match="actual Windows"):
         core.bind_core(bundle, bundle.parent / "local", evidence / "windows-qualification.json", commit, output)
     assert not output.exists()
+
+
+def _semantic_proofs(evidence, documents):
+    """Keep unrelated byte bindings valid when a semantic contract changes."""
+    observed, local, _, receipt, binding = (documents[name] for name in core.PROOFS)
+    receipt["manifest_sha256"] = sha(encoded(local))
+    binding["core_manifest_sha256"] = sha(encoded(observed))
+    binding["local_manifest_sha256"] = sha(encoded(local))
+    binding["windows_qualification_sha256"] = sha(encoded(receipt))
+    binding["core_payload_files"] = len(observed["files"])
+    for name, document in documents.items():
+        if name != "native-runtime-manifest.json":
+            (evidence / name).write_bytes(encoded(document))
+
+
+@pytest.fixture
+def semantic_core(prepared, monkeypatch):
+    """Tiny approved stand-ins exercise the real verifier and ZIP publisher.
+
+    The native Windows gate separately runs the unchanged actual MiniLM weights.
+    """
+    from carr_library import semantic
+    bundle, evidence, commit, output = prepared
+    approved = copy.deepcopy(semantic.APPROVED_MANIFEST)
+    files = {}
+    for name in approved["hashes"]:
+        body = ("Synthetic semantic payload: " + name + "\n").encode()
+        approved["hashes"][name] = sha(body)
+        files["models/minilm/" + name] = body
+    monkeypatch.setattr(semantic, "APPROVED_MANIFEST", approved)
+    files["models/minilm-manifest.json"] = encoded(approved)
+    files["models/MODEL_LICENSE.txt"] = (ROOT / "packaging/MODEL_LICENSE.txt").read_bytes()
+    for name, body in files.items():
+        target = bundle / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+    current = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    documents = {name: json.loads((evidence / name).read_bytes()) for name in core.PROOFS}
+    for manifest in (current, documents[core.PROOFS[0]], documents[core.PROOFS[1]]):
+        manifest["bundled_model"] = True
+        manifest["files"].update({name: sha(body) for name, body in files.items()})
+    for proof in (documents[core.PROOFS[3]], documents[core.PROOFS[4]]):
+        proof.update(semantic_inference="PASS",
+                     semantic_model_manifest_sha256=sha(files["models/minilm-manifest.json"]))
+    (bundle / "bundle-manifest.json").write_bytes(encoded(current))
+    _semantic_proofs(evidence, documents)
+    return prepared
+
+
+def test_semantic_core_delivers_exact_nine_files_notices_and_inference_bound_proof(semantic_core):
+    from carr_library.semantic import APPROVED_MANIFEST
+    bundle, evidence, commit, output = semantic_core
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    proofs = {p.relative_to(evidence): p.read_bytes() for p in evidence.rglob("*") if p.is_file()}
+    core.deliver_core(*semantic_core)
+    prefix = "Universal-Research-Library/"
+    expected = {"models/minilm/" + name for name in APPROVED_MANIFEST["hashes"]}
+    expected.update(("models/minilm-manifest.json", "models/MODEL_LICENSE.txt"))
+    with ZipFile(next(output.glob("*-Application-*.zip"))) as archive:
+        found = {name[len(prefix):] for name in archive.namelist()
+                 if name.startswith(prefix + "models/")}
+        assert found == expected and len(found) == 11
+        for name in expected:
+            assert archive.read(prefix + name) == before[Path(name)]
+        assert not any(name.casefold().startswith((prefix.casefold() + "native-runtime/",
+                                                  prefix.casefold() + "audio-runtime/"))
+                       for name in archive.namelist())
+    binding = json.loads((output / "core-installation-binding.json").read_bytes())
+    assert binding["semantic_inference"] == "PASS"
+    assert binding["semantic_model_manifest_sha256"] == sha(before[Path("models/minilm-manifest.json")])
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    assert {p.relative_to(evidence): p.read_bytes() for p in evidence.rglob("*") if p.is_file()} == proofs
+    assert not list(output.parent.glob("res10-qualified-*"))
+
+
+@pytest.mark.parametrize("case", [
+    "missing-inference", "failed-inference", "skipped-inference", "wrong-model-receipt",
+    "extra-model", "changed-model", "forged-model-manifest", "changed-license", "missing-license",
+    "unannounced-model", "model-profile-mismatch", "native-payload", "audio-payload",
+])
+def test_semantic_core_cannot_broaden_model_identity_or_installed_evidence(semantic_core, case):
+    bundle, evidence, commit, output = semantic_core
+    documents = {name: json.loads((evidence / name).read_bytes()) for name in core.PROOFS}
+    current = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    observed, local, _, receipt, binding = (documents[name] for name in core.PROOFS)
+
+    def payload(name, body):
+        target = bundle / name
+        if body is None:
+            target.unlink()
+            for manifest in (current, observed, local):
+                manifest["files"].pop(name)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(body)
+            for manifest in (current, observed, local):
+                manifest["files"][name] = sha(body)
+
+    if case == "missing-inference":
+        receipt.pop("semantic_inference")
+    elif case in ("failed-inference", "skipped-inference"):
+        receipt["semantic_inference"] = "FAIL" if case == "failed-inference" else "SKIP"
+    elif case == "wrong-model-receipt":
+        receipt["semantic_model_manifest_sha256"] = binding["semantic_model_manifest_sha256"] = "0" * 64
+    elif case == "extra-model":
+        payload("models/additional-model.bin", b"Unreviewed extra model")
+    elif case == "changed-model":
+        payload("models/minilm/model_optimized.onnx", b"Changed model bytes")
+    elif case == "forged-model-manifest":
+        name = "models/minilm-manifest.json"
+        claimed = json.loads((bundle / name).read_bytes())
+        claimed["revision"] = "0" * 40
+        payload(name, encoded(claimed))
+        receipt["semantic_model_manifest_sha256"] = binding["semantic_model_manifest_sha256"] = sha(encoded(claimed))
+    elif case == "changed-license":
+        payload("models/MODEL_LICENSE.txt", b"Different model redistribution notice")
+    elif case == "missing-license":
+        payload("models/MODEL_LICENSE.txt", None)
+    elif case == "unannounced-model":
+        for manifest in (current, observed, local):
+            manifest["bundled_model"] = False
+        for proof in (receipt, binding):
+            proof.pop("semantic_inference")
+            proof.pop("semantic_model_manifest_sha256")
+    elif case == "model-profile-mismatch":
+        local["bundled_model"] = False
+    elif case == "native-payload":
+        payload("native-runtime/foreign.dll", b"Foreign native runtime")
+    elif case == "audio-payload":
+        payload("audio-runtime/ffmpeg.exe", b"Foreign audio runtime")
+    (bundle / "bundle-manifest.json").write_bytes(encoded(current))
+    _semantic_proofs(evidence, documents)
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    proofs = {p.relative_to(evidence): p.read_bytes() for p in evidence.rglob("*") if p.is_file()}
+    with pytest.raises(ValueError):
+        core.deliver_core(*semantic_core)
+    assert not output.exists() and not list(output.parent.glob("res10-qualified-*"))
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    assert {p.relative_to(evidence): p.read_bytes() for p in evidence.rglob("*") if p.is_file()} == proofs

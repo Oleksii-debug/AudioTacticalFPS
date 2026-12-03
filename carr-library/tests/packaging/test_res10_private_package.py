@@ -8,6 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
@@ -178,3 +179,141 @@ def test_captured_windows_receipt_cannot_authorize_native_transfer(prepared, mon
     assert not output.exists()
     assert not list(output.parent.rglob("*.zip"))
     assert not list(output.parent.glob("res10-qualified-*"))
+
+
+@pytest.fixture
+def approved_model(tmp_path, monkeypatch):
+    """Exercise exact model admission with tiny synthetic approved bytes."""
+    from copy import deepcopy
+    from carr_library import semantic
+    approved = deepcopy(semantic.APPROVED_MANIFEST)
+    directory = tmp_path / "approved-minilm"
+    directory.mkdir()
+    for name in approved["hashes"]:
+        body = ("Synthetic model admission fixture: " + name + "\n").encode()
+        (directory / name).write_bytes(body)
+        approved["hashes"][name] = hashlib.sha256(body).hexdigest()
+    manifest = tmp_path / "minilm-manifest.json"
+    manifest.write_bytes(encoded(approved))
+    monkeypatch.setattr(semantic, "APPROVED_MANIFEST", approved)
+    return directory, manifest
+
+
+@pytest.mark.parametrize("selection", ["directory-only", "manifest-only", "private-profile"])
+def test_model_selection_is_complete_and_explicit_before_assembly_io(
+        prepared, approved_model, monkeypatch, selection):
+    _, _, commit, _ = prepared
+    directory, manifest = approved_model
+    before = {p.name: p.read_bytes() for p in directory.iterdir()}
+    manifest_before = manifest.read_bytes()
+    work = directory.parent / "assembly"
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Invalid model selection reached acquisition or a builder.")
+
+    for name in ("run", "tool", "download"):
+        monkeypatch.setattr(package, name, forbidden)
+    arguments = dict(transfer_core=True, model_dir=directory, model_manifest=manifest)
+    if selection == "directory-only":
+        arguments["model_manifest"] = None
+    elif selection == "manifest-only":
+        arguments["model_dir"] = None
+    else:
+        arguments["transfer_core"] = False
+    with pytest.raises(ValueError):
+        package.assemble(work, commit, **arguments)
+    assert not work.exists()
+    assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
+    assert manifest.read_bytes() == manifest_before
+
+
+@pytest.mark.parametrize("damage", ["payload", "manifest", "extra-file"])
+def test_unapproved_model_stops_assembly_before_network_or_output(
+        prepared, approved_model, monkeypatch, damage):
+    _, _, commit, _ = prepared
+    directory, manifest = approved_model
+    if damage == "payload":
+        (directory / "model_optimized.onnx").write_bytes(b"Different model bytes")
+    elif damage == "manifest":
+        claimed = json.loads(manifest.read_bytes())
+        claimed["revision"] = "0" * 40
+        manifest.write_bytes(encoded(claimed))
+    else:
+        (directory / "additional-model.bin").write_bytes(b"Unreviewed model")
+    before = {p.name: p.read_bytes() for p in directory.iterdir()}
+    manifest_before = manifest.read_bytes()
+    work = directory.parent / "assembly"
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unapproved model reached acquisition or a builder.")
+
+    for name in ("run", "tool", "download"):
+        monkeypatch.setattr(package, name, forbidden)
+    with pytest.raises(ValueError):
+        package.assemble(work, commit, transfer_core=True,
+                         model_dir=directory, model_manifest=manifest)
+    assert not work.exists()
+    assert {p.name: p.read_bytes() for p in directory.iterdir()} == before
+    assert manifest.read_bytes() == manifest_before
+
+
+@pytest.mark.parametrize("with_model", [False, True], ids=["legacy-ocr", "approved-minilm"])
+def test_assembly_delegates_the_selected_profile_to_the_existing_builder(
+        prepared, approved_model, monkeypatch, with_model):
+    _, _, commit, _ = prepared
+    directory, manifest = approved_model
+    original = {p.name: p.read_bytes() for p in directory.iterdir()}
+    manifest_before = manifest.read_bytes()
+    work = directory.parent / "assembly"
+    wheel = directory.parent / "first-party.whl"
+    wheel.write_bytes(b"Synthetic nonexecuted wheel fixture")
+    commands = []
+
+    class ReachedExistingBuilder(Exception):
+        pass
+
+    def tool(name, *arguments):
+        commands.append((name, arguments))
+        if name == "build_windows_bundle.py":
+            raise ReachedExistingBuilder
+
+    monkeypatch.setattr(package, "run", lambda *args: None)
+    monkeypatch.setattr(package, "download", lambda *args: None)
+    monkeypatch.setattr(package, "tool", tool)
+    selected = dict(model_dir=directory, model_manifest=manifest) if with_model else {}
+    with pytest.raises(ReachedExistingBuilder):
+        package.assemble(work, commit, wheel=wheel, transfer_core=True, **selected)
+    assert [name for name, _ in commands] == ["prepare_windows_ocr.py", "build_windows_bundle.py"]
+    arguments = commands[-1][1]
+    assert arguments[arguments.index("--source-commit") + 1] == commit
+    assert arguments[arguments.index("--lock") + 1] == package.HERE / "windows-semantic-cp311.lock"
+    assert arguments[arguments.index("--output") + 1] == work / "bundle"
+    if with_model:
+        assert arguments[arguments.index("--model-dir") + 1] == directory
+        assert arguments[arguments.index("--model-manifest") + 1] == manifest
+    else:
+        assert "--model-dir" not in arguments and "--model-manifest" not in arguments
+    assert not (work / "bundle").exists()
+    assert {p.name: p.read_bytes() for p in directory.iterdir()} == original
+    assert manifest.read_bytes() == manifest_before
+
+
+def test_model_cli_uses_checked_out_policy_without_an_installed_application(prepared, tmp_path):
+    _, _, commit, _ = prepared
+    directory = tmp_path / "unapproved-minilm"
+    directory.mkdir()
+    manifest = tmp_path / "unapproved-minilm.json"
+    manifest.write_bytes(b"{}\n")
+    work = tmp_path / "assembly"
+    # A separate isolated interpreter cannot inherit pytest's source path or
+    # an installed first-party package; admission still reaches this policy.
+    completed = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", str(ROOT / "packaging/res10_private_package.py"),
+         "assemble", "--transfer-core", "--model-dir", str(directory),
+         "--model-manifest", str(manifest), "--work", str(work), "--source-commit", commit],
+        cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert completed.returncode != 0
+    assert "The model manifest is not the approved MiniLM revision." in completed.stderr
+    assert "ModuleNotFoundError" not in completed.stderr
+    assert not work.exists() and not list(directory.iterdir())
+    assert manifest.read_bytes() == b"{}\n"

@@ -73,10 +73,17 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
             or receipt.get("manifest_sha256") != _sha(local_raw)):
         raise ValueError("A successful Windows receipt for the exact locally installed manifest is required.")
     for flag, expected in (("bundled_python", True), ("bundled_ocr", True),
-                           ("bundled_model", False), ("bundled_audio_runtime", False),
+                           ("bundled_audio_runtime", False),
                            ("bundled_launcher", False)):
         if core.get(flag) is not expected or local.get(flag) is not expected:
             raise ValueError("The evidence does not describe the reviewed OCR transfer-core profile.")
+    if type(core.get("bundled_model")) is not bool or local.get("bundled_model") is not core["bundled_model"]:
+        raise ValueError("Core and installed semantic model profiles must agree.")
+    semantic_manifest = core["files"].get("models/minilm-manifest.json")
+    if core["bundled_model"] and (
+            semantic_manifest is None or receipt.get("semantic_inference") != "PASS"
+            or receipt.get("semantic_model_manifest_sha256") != semantic_manifest):
+        raise ValueError("Actual installed semantic inference must qualify this exact model manifest.")
     delivery = _module("create_delivery")
     delivery._require_transferable_runtime_inventory(core)
     if local.get("bundled_native_runtime") is not True:
@@ -107,7 +114,34 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
                "installed_scope": "locally augmented bundle",
                "transferred_scope": "unchanged core",
                "nvda": "NOT_CLAIMED", "signed_release": "NOT_CLAIMED"}
+    if core["bundled_model"]:
+        binding.update(semantic_inference="PASS", semantic_model_manifest_sha256=semantic_manifest)
     return core, binding
+
+
+def _verify_semantic_model(root, verifier, manifest):
+    """Admit only the approved MiniLM snapshot and the current reviewed notice."""
+    from carr_library.semantic import APPROVED_MANIFEST, verify_model_bundle
+    paths = {name for name in manifest["files"] if name.casefold().startswith("models/")}
+    if manifest.get("bundled_model") is False:
+        if paths:
+            raise ValueError("The model-free core cannot contain undeclared model payload.")
+        return
+    expected = {"models/minilm/" + name for name in APPROVED_MANIFEST["hashes"]}
+    expected.update(("models/minilm-manifest.json", "models/MODEL_LICENSE.txt"))
+    if manifest.get("bundled_model") is not True or paths != expected:
+        raise ValueError("The semantic core must contain exactly the approved MiniLM inventory and notice.")
+    root = _module("create_delivery")._absolute(root)
+    inner_name = "models/minilm-manifest.json"
+    inner = verifier._read_metadata(root, root / inner_name, 64_000,
+                                    expected=manifest["files"][inner_name])
+    verify_model_bundle(root / "models" / "minilm", verifier._decode_metadata(inner))
+    notice_name = "models/MODEL_LICENSE.txt"
+    notice = verifier._read_metadata(root, root / notice_name, 128 * 1024,
+                                     expected=manifest["files"][notice_name])
+    reviewed = verifier._read_metadata(HERE, HERE / "MODEL_LICENSE.txt", 128 * 1024)
+    if notice != reviewed:
+        raise ValueError("The semantic core must preserve the current reviewed MiniLM license notice.")
 
 
 def _require_windows():
@@ -137,6 +171,7 @@ def bind_core(core, installed, qualification, commit, output):
                                        raw[PROOFS[2]], raw[PROOFS[3]], commit)
     verifier.verify(core, manifest_bytes=raw[PROOFS[0]])
     verifier.verify(installed, manifest_bytes=raw[PROOFS[1]])
+    _verify_semantic_model(core, verifier, manifest)
     from carr_library import native_runtime
     native_runtime.verify_native_runtime(installed / "native-runtime")
     marker = installed / ".venv" / ".installation-complete"
@@ -177,6 +212,7 @@ def deliver_core(bundle, evidence, commit, output):
             or type(binding.get("core_payload_files")) is not int
             or type(binding.get("native_additions")) is not int or binding != expected):
         raise ValueError("The core-to-installation receipt does not match these exact manifests.")
+    _verify_semantic_model(bundle, verifier, manifest)
     return package.publish_qualified(bundle, evidence, commit, output,
                                      raw=raw[PROOFS[0]], manifest=manifest,
                                      metadata=package.CORE_METADATA, proofs=raw)
