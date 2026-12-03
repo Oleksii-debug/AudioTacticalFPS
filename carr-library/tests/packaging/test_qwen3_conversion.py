@@ -371,6 +371,98 @@ class Qwen3ConversionContracts(unittest.TestCase):
             self.assertLessEqual(len(result["owned_child_log_tail"].encode()), 65536)
             self.assertTrue(result["owned_child_log_tail"].endswith("##[warning]inert\n"))
 
+    def _backend_proxy_fixture(self, root, leaf):
+        prefix, package, modules, installed, _, _ = self._native_origin_fixture(root)
+        backend_dir = package / "backends"
+        backend_dir.mkdir()
+        base_source = backend_dir / "__init__.py"
+        base_source.write_text(
+            "class PropModule(types.ModuleType):\n"
+            "    def __init__(self, original, name):\n"
+            "        super().__init__(name)\n"
+            "        self.m = original\n"
+            "    def __getattr__(self, attr):\n"
+            "        return self.m.__getattribute__(attr)\n", encoding="utf-8")
+        parent = types.ModuleType("torch.backends")
+        parent.__file__ = str(base_source)
+        vars(parent).update(types=types)
+        exec(compile(base_source.read_bytes(), str(base_source), "exec"), vars(parent))
+        modules["torch"].backends = parent
+        modules["torch.backends"] = parent
+        source = backend_dir / leaf / "__init__.py"
+        source.parent.mkdir()
+        class_name = {"cudnn": "CudnnModule", "mkldnn": "MkldnnModule", "quantized": "QuantizedEngine"}[leaf]
+        if leaf == "quantized":
+            body = ("class QuantizedEngine(types.ModuleType):\n"
+                    "    def __init__(self, original, name):\n"
+                    "        super().__init__(name)\n"
+                    "        self.m = original\n"
+                    "    def __getattr__(self, attr):\n"
+                    "        return self.m.__getattribute__(attr)\n")
+        else:
+            body = ("class " + class_name + "(PropModule):\n"
+                    "    def __init__(self, original, name):\n"
+                    "        super().__init__(original, name)\n")
+        source.write_text(body, encoding="utf-8")
+        name = "torch.backends." + leaf
+        original = types.ModuleType(name)
+        original.__file__ = str(source)
+        vars(original).update(types=types, torch=modules["torch"], PropModule=parent.PropModule)
+        exec(compile(source.read_bytes(), str(source), "exec"), vars(original))
+        proxy = vars(original)[class_name](original, name)
+        setattr(parent, leaf, proxy)
+        modules[name] = proxy
+        for path in (base_source, source):
+            key = path.relative_to(prefix).as_posix()
+            installed[key] = {"path": key, "bytes": path.stat().st_size, "sha256": data.digest(path)}
+        return prefix, modules, installed, proxy, original, source
+
+    def test_all_three_stock_backend_proxy_shapes_bind_wrapped_source_and_native_owner(self):
+        for leaf in ("cudnn", "mkldnn", "quantized"):
+            with self.subTest(leaf=leaf), tempfile.TemporaryDirectory() as temporary:
+                prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), leaf)
+                with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                    report = converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)
+                    self.assertEqual(data.digest(source), report["source"]["sha256"])
+                    self.assertEqual(original.__name__, report["wrapped_module"])
+                    self.assertEqual(data.digest(Path(modules["torch._C"].__file__)),
+                                     report["native_extension"]["sha256"])
+                    self.assertEqual(leaf == "quantized", report["shared_proxy_source"] is None)
+                    observed = converter.origins(Path(temporary), data, {"installed_files": list(installed.values())})
+                    self.assertEqual(report, observed[original.__name__])
+
+    def test_backend_proxy_refuses_unbound_original_class_method_and_native_changes(self):
+        for case in ("unbound", "original", "class", "method", "base", "native"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), "cudnn")
+                if case == "unbound":
+                    modules["torch.backends"].cudnn = types.ModuleType(original.__name__)
+                elif case == "original":
+                    proxy.m = types.ModuleType(original.__name__)
+                elif case == "class":
+                    vars(original)["CudnnModule"] = types.ModuleType
+                elif case == "method":
+                    type(proxy).__init__ = lambda self, *args: None
+                elif case == "base":
+                    vars(original)["PropModule"] = types.ModuleType
+                else:
+                    installed[next(key for key in installed if "_C." in key)]["sha256"] = "0" * 64
+                with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                    with self.assertRaises(RuntimeError):
+                        converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)
+
+    def test_unknown_backend_and_changed_wrapped_source_remain_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), "quantized")
+            with patch.object(converter, "sys", Namespace(modules=modules, prefix=str(prefix))):
+                with self.assertRaisesRegex(RuntimeError, "Unadmitted backend"):
+                    converter.backend_proxy_origin("torch.backends.other", proxy, prefix, installed, data)
+                raw = source.read_bytes()
+                source.write_bytes(b"#" + raw[1:])
+                with self.assertRaisesRegex(RuntimeError, "audited original wheel"):
+                    converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)
+
+
 
 if __name__ == "__main__":
     unittest.main()

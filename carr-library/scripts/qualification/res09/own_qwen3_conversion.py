@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-CHILD_BLOB = "c8f7bf827e78d432939e3e82a4850a4184a26e8a"
+CHILD_BLOB = "3b7b88cde2c9fa74a55dd360730591359bbcc9d2"
 INPUT_BLOB = "11a5f5076f458813138895a463f3c5464fcd7ccc"
 LOG_LIMIT = 32 * 1024**2
 
