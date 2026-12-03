@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="0.918" timestamp="2026-12-03T01:55:18.484620+00:00" hostname="10e91d98536f"><testcase classname="tests.ui.test_academic_export_handler" name="test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file[False-filename]" time="0.119"><failure message="AssertionError: assert True is False&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c0/chosen.docx').exists">harness = &lt;function harness.&lt;locals&gt;.create at 0x7fb7a49a5e40&gt;
+research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fb7a4be4530&gt;, workspace='cecad870e5c34108ae6f1ef6ffe80...icker_terminal_dot_c0/private-library/originals/78511cf9300efacb6b0bccfef90401ff398efe597d65cf030a46c424b99e78e9.txt'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a559a570&gt;
+selection = 'filename', existing = False
+
+    @pytest.mark.parametrize('selection', ['filename', 'extensionless-folder'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
+            harness, research, tmp_path, monkeypatch, selection, existing):
+        selected = tmp_path / ('chosen.docx' if selection == 'filename' else 'chosen-folder')
+        if selection == 'extensionless-folder':
+            selected.mkdir()
+        target = selected if selection == 'filename' else selected.with_suffix('.docx')
+        previous = b'Keep this explicitly separate document.'
+        if existing:
+            target.write_bytes(previous)
+        original = research.original.read_bytes()
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        # The controlled native picker returns its raw string. The production
+        # handler, actual approval capture and publisher must retain that boundary.
+        h = harness(str(selected) + '/.', 5)
+        h.invoke()
+        if h.jobs:
+            h.run()
+&gt;       assert target.exists() is existing
+E       AssertionError: assert True is False
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c0/chosen.docx').exists
+
+tests/ui/test_academic_export_handler.py:376: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_export_handler" name="test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file[False-extensionless-folder]" time="0.042"><failure message="AssertionError: assert True is False&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c1/chosen-folder.docx').exists">harness = &lt;function harness.&lt;locals&gt;.create at 0x7fb7a4849440&gt;
+research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fb7a4be9af0&gt;, workspace='9210df7653e74ff99d8ebefa9e408...icker_terminal_dot_c1/private-library/originals/78511cf9300efacb6b0bccfef90401ff398efe597d65cf030a46c424b99e78e9.txt'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4be8560&gt;
+selection = 'extensionless-folder', existing = False
+
+    @pytest.mark.parametrize('selection', ['filename', 'extensionless-folder'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
+            harness, research, tmp_path, monkeypatch, selection, existing):
+        selected = tmp_path / ('chosen.docx' if selection == 'filename' else 'chosen-folder')
+        if selection == 'extensionless-folder':
+            selected.mkdir()
+        target = selected if selection == 'filename' else selected.with_suffix('.docx')
+        previous = b'Keep this explicitly separate document.'
+        if existing:
+            target.write_bytes(previous)
+        original = research.original.read_bytes()
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        # The controlled native picker returns its raw string. The production
+        # handler, actual approval capture and publisher must retain that boundary.
+        h = harness(str(selected) + '/.', 5)
+        h.invoke()
+        if h.jobs:
+            h.run()
+&gt;       assert target.exists() is existing
+E       AssertionError: assert True is False
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c1/chosen-folder.docx').exists
+
+tests/ui/test_academic_export_handler.py:376: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_export_handler" name="test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file[True-filename]" time="0.042"><failure message="AssertionError: assert b'PK\x03\x04\...bytes\r\n\xff' == b'Keep this e...ate document.'&#10;  &#10;  At index 0 diff: b'P' != b'K'&#10;  Use -v to get more diff">harness = &lt;function harness.&lt;locals&gt;.create at 0x7fb7a49fb1a0&gt;
+research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fb7a4afe750&gt;, workspace='f5f30d35591e4d29af73ceb15e427...icker_terminal_dot_c2/private-library/originals/78511cf9300efacb6b0bccfef90401ff398efe597d65cf030a46c424b99e78e9.txt'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4aff680&gt;
+selection = 'filename', existing = True
+
+    @pytest.mark.parametrize('selection', ['filename', 'extensionless-folder'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
+            harness, research, tmp_path, monkeypatch, selection, existing):
+        selected = tmp_path / ('chosen.docx' if selection == 'filename' else 'chosen-folder')
+        if selection == 'extensionless-folder':
+            selected.mkdir()
+        target = selected if selection == 'filename' else selected.with_suffix('.docx')
+        previous = b'Keep this explicitly separate document.'
+        if existing:
+            target.write_bytes(previous)
+        original = research.original.read_bytes()
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        # The controlled native picker returns its raw string. The production
+        # handler, actual approval capture and publisher must retain that boundary.
+        h = harness(str(selected) + '/.', 5)
+        h.invoke()
+        if h.jobs:
+            h.run()
+        assert target.exists() is existing
+        if existing:
+&gt;           assert target.read_bytes() == previous
+E           AssertionError: assert b'PK\x03\x04\...bytes\r\n\xff' == b'Keep this e...ate document.'
+E             
+E             At index 0 diff: b'P' != b'K'
+E             Use -v to get more diff
+
+tests/ui/test_academic_export_handler.py:378: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_export_handler" name="test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file[True-extensionless-folder]" time="0.045"><failure message="AssertionError: assert b'PK\x03\x04\...bytes\r\n\xff' == b'Keep this e...ate document.'&#10;  &#10;  At index 0 diff: b'P' != b'K'&#10;  Use -v to get more diff">harness = &lt;function harness.&lt;locals&gt;.create at 0x7fb7a4939a80&gt;
+research = namespace(app=&lt;carr_library.application.LibraryApp object at 0x7fb7a4afe780&gt;, workspace='06a911d5fa5445f58e6b7837fbf6d...icker_terminal_dot_c3/private-library/originals/78511cf9300efacb6b0bccfef90401ff398efe597d65cf030a46c424b99e78e9.txt'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_c3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4afdd30&gt;
+selection = 'extensionless-folder', existing = True
+
+    @pytest.mark.parametrize('selection', ['filename', 'extensionless-folder'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_cannot_select_or_suffix_another_file(
+            harness, research, tmp_path, monkeypatch, selection, existing):
+        selected = tmp_path / ('chosen.docx' if selection == 'filename' else 'chosen-folder')
+        if selection == 'extensionless-folder':
+            selected.mkdir()
+        target = selected if selection == 'filename' else selected.with_suffix('.docx')
+        previous = b'Keep this explicitly separate document.'
+        if existing:
+            target.write_bytes(previous)
+        original = research.original.read_bytes()
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        # The controlled native picker returns its raw string. The production
+        # handler, actual approval capture and publisher must retain that boundary.
+        h = harness(str(selected) + '/.', 5)
+        h.invoke()
+        if h.jobs:
+            h.run()
+        assert target.exists() is existing
+        if existing:
+&gt;           assert target.read_bytes() == previous
+E           AssertionError: assert b'PK\x03\x04\...bytes\r\n\xff' == b'Keep this e...ate document.'
+E             
+E             At index 0 diff: b'P' != b'K'
+E             Use -v to get more diff
+
+tests/ui/test_academic_export_handler.py:378: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_actions" name="test_raw_picker_terminal_dot_reaches_admission_without_path_normalization[False-bibliography]" time="0.006"><failure message="AssertionError: assert True is False&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r0/selected-export.txt').exists">module = &lt;module 'carr_library.ui._academic_actions_test' from '/workspace/scratch/4ef7c988a7b5/export-picker/carr-library/src/carr_library/ui/academic_actions.py'&gt;
+edition = EditionView(edition_id='selected-edition', work_id='work', asset='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', title='Existing title', language='uk', edition='First', volume='II', authors=('Current Author', 'Олена'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4a9ce00&gt;
+action = 'bibliography', existing = False
+
+    @pytest.mark.parametrize('action', ['bibliography', 'outline'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
+            module, edition, tmp_path, monkeypatch, action, existing):
+        frame, _, library = host(tmp_path, edition)
+        destination = tmp_path / 'selected-export.txt'
+        previous = b'Existing export must not be selected by a directory spelling.'
+        if existing:
+            destination.write_bytes(previous)
+        original = library.root / 'original.txt'
+        original.write_bytes(b'Unchanged private source')
+        question = Mock(return_value=True)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        file, _ = choose(module, monkeypatch, path=str(destination) + '/.')
+        handler = module.export_bibliography if action == 'bibliography' else module.export_research_outline
+        handler(frame)
+        if frame.jobs:
+            finish(frame)
+&gt;       assert destination.exists() is existing
+E       AssertionError: assert True is False
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r0/selected-export.txt').exists
+
+tests/ui/test_academic_actions.py:633: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_actions" name="test_raw_picker_terminal_dot_reaches_admission_without_path_normalization[False-outline]" time="0.005"><failure message="AssertionError: assert True is False&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r1/selected-export.txt').exists">module = &lt;module 'carr_library.ui._academic_actions_test' from '/workspace/scratch/4ef7c988a7b5/export-picker/carr-library/src/carr_library/ui/academic_actions.py'&gt;
+edition = EditionView(edition_id='selected-edition', work_id='work', asset='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', title='Existing title', language='uk', edition='First', volume='II', authors=('Current Author', 'Олена'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4a9f650&gt;
+action = 'outline', existing = False
+
+    @pytest.mark.parametrize('action', ['bibliography', 'outline'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
+            module, edition, tmp_path, monkeypatch, action, existing):
+        frame, _, library = host(tmp_path, edition)
+        destination = tmp_path / 'selected-export.txt'
+        previous = b'Existing export must not be selected by a directory spelling.'
+        if existing:
+            destination.write_bytes(previous)
+        original = library.root / 'original.txt'
+        original.write_bytes(b'Unchanged private source')
+        question = Mock(return_value=True)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        file, _ = choose(module, monkeypatch, path=str(destination) + '/.')
+        handler = module.export_bibliography if action == 'bibliography' else module.export_research_outline
+        handler(frame)
+        if frame.jobs:
+            finish(frame)
+&gt;       assert destination.exists() is existing
+E       AssertionError: assert True is False
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r1/selected-export.txt').exists
+
+tests/ui/test_academic_actions.py:633: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_actions" name="test_raw_picker_terminal_dot_reaches_admission_without_path_normalization[True-bibliography]" time="0.006"><failure message="AssertionError: assert b'Bibliograph...xbd\xd0\xb0\n' == b'Existing ex...ory spelling.'&#10;  &#10;  At index 0 diff: b'B' != b'E'&#10;  Use -v to get more diff">module = &lt;module 'carr_library.ui._academic_actions_test' from '/workspace/scratch/4ef7c988a7b5/export-picker/carr-library/src/carr_library/ui/academic_actions.py'&gt;
+edition = EditionView(edition_id='selected-edition', work_id='work', asset='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', title='Existing title', language='uk', edition='First', volume='II', authors=('Current Author', 'Олена'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4a9fbf0&gt;
+action = 'bibliography', existing = True
+
+    @pytest.mark.parametrize('action', ['bibliography', 'outline'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
+            module, edition, tmp_path, monkeypatch, action, existing):
+        frame, _, library = host(tmp_path, edition)
+        destination = tmp_path / 'selected-export.txt'
+        previous = b'Existing export must not be selected by a directory spelling.'
+        if existing:
+            destination.write_bytes(previous)
+        original = library.root / 'original.txt'
+        original.write_bytes(b'Unchanged private source')
+        question = Mock(return_value=True)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        file, _ = choose(module, monkeypatch, path=str(destination) + '/.')
+        handler = module.export_bibliography if action == 'bibliography' else module.export_research_outline
+        handler(frame)
+        if frame.jobs:
+            finish(frame)
+        assert destination.exists() is existing
+        if existing:
+&gt;           assert destination.read_bytes() == previous
+E           AssertionError: assert b'Bibliograph...xbd\xd0\xb0\n' == b'Existing ex...ory spelling.'
+E             
+E             At index 0 diff: b'B' != b'E'
+E             Use -v to get more diff
+
+tests/ui/test_academic_actions.py:635: AssertionError</failure></testcase><testcase classname="tests.ui.test_academic_actions" name="test_raw_picker_terminal_dot_reaches_admission_without_path_normalization[True-outline]" time="0.006"><failure message="AssertionError: assert b'# Research ...xbd\xd0\xb0\n' == b'Existing ex...ory spelling.'&#10;  &#10;  At index 0 diff: b'#' != b'E'&#10;  Use -v to get more diff">module = &lt;module 'carr_library.ui._academic_actions_test' from '/workspace/scratch/4ef7c988a7b5/export-picker/carr-library/src/carr_library/ui/academic_actions.py'&gt;
+edition = EditionView(edition_id='selected-edition', work_id='work', asset='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', title='Existing title', language='uk', edition='First', volume='II', authors=('Current Author', 'Олена'))
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-16/test_raw_picker_terminal_dot_r3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb7a4a601d0&gt;
+action = 'outline', existing = True
+
+    @pytest.mark.parametrize('action', ['bibliography', 'outline'])
+    @pytest.mark.parametrize('existing', [False, True])
+    def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
+            module, edition, tmp_path, monkeypatch, action, existing):
+        frame, _, library = host(tmp_path, edition)
+        destination = tmp_path / 'selected-export.txt'
+        previous = b'Existing export must not be selected by a directory spelling.'
+        if existing:
+            destination.write_bytes(previous)
+        original = library.root / 'original.txt'
+        original.write_bytes(b'Unchanged private source')
+        question = Mock(return_value=True)
+        monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+        inspected = Mock(wraps=export_file._destination)
+        monkeypatch.setattr(export_file, '_destination', inspected)
+        file, _ = choose(module, monkeypatch, path=str(destination) + '/.')
+        handler = module.export_bibliography if action == 'bibliography' else module.export_research_outline
+        handler(frame)
+        if frame.jobs:
+            finish(frame)
+        assert destination.exists() is existing
+        if existing:
+&gt;           assert destination.read_bytes() == previous
+E           AssertionError: assert b'# Research ...xbd\xd0\xb0\n' == b'Existing ex...ory spelling.'
+E             
+E             At index 0 diff: b'#' != b'E'
+E             Use -v to get more diff
+
+tests/ui/test_academic_actions.py:635: AssertionError</failure></testcase></testsuite></testsuites>
