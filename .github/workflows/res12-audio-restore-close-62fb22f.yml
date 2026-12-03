@@ -1,0 +1,56 @@
+name: RES12 actual Studio ZIP restore close qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-audio-restore-close-62fb22f.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62fb22fb45aee84cd771c860facf3093284e00d0
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 62fb22fb45aee84cd771c860facf3093284e00d0
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/backup.py)" = 85e5663866019309604452d073c3f182dc241c22
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_project_restore_close.py)" = 241c92f4822bae1fb70d8ffc91dcfb15b1581f34
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Actual ZIP restore and completed archive verification close faults
+        run: python -m pytest -ra -q tests/audio/test_res12_project_restore_close.py
+      - name: Adjacent project portability and manifest closure
+        run: python -m pytest -ra -q tests/audio/test_project_backup.py tests/audio/test_res12_manifest_close.py
+      - name: Original implementation negative control
+        run: |
+          set -euo pipefail
+          git show 09cd7589801e6434d3dcccc4f8834433b6394083:carr-library/src/carr_library/audio/backup.py > src/carr_library/audio/backup.py
+          status=0
+          python -m pytest -ra -q tests/audio/test_res12_project_restore_close.py --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('negative.xml').getroot().findall('.//testcase')
+          assert len(cases) == 22, len(cases)
+          failed = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+          assert len(failed) == 11, failed
+          assert all('dual' in n for n in failed), failed
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: eleven expected primary-error masking failures; eleven unchanged close-only controls.')
+          PY
