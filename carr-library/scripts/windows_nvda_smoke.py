@@ -59,6 +59,28 @@ def write_json(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
+def print_child_failure(path):
+    """Keep the original child failure visible on legacy Windows consoles."""
+    try:
+        with path.open('rb') as stream:
+            message = stream.read(65536).decode('utf-8', errors='replace')
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        message = f'Unable to read child failure report: {exc}'
+    # Escape only non-ASCII characters, retaining JSON syntax and supplementary
+    # Unicode as JSON surrogate pairs. The private UTF-8 report stays unchanged.
+    escaped = re.sub(r'[^\x00-\x7f]',
+                     lambda match: json.dumps(match.group(), ensure_ascii=True)[1:-1],
+                     message)
+    print('ACTUAL_NVDA_CHILD_FAILURE ' + escaped, flush=True)
+
+
+def print_report_summary(report):
+    print(json.dumps({key: value for key, value in report.items()
+                      if key not in ('languages', 'source_sha256')}, ensure_ascii=True))
+
+
 def publish_startup(path, value):
     """Publish a complete private handshake before its other process reads it."""
     pending = path.with_name(path.name + '.pending')
@@ -389,10 +411,7 @@ def run_language(args, output, language):
         app_status = app.wait(timeout=200)
         if app_status != 0:
             child_report = private / 'result.json'
-            if child_report.is_file():
-                with child_report.open('rb') as stream:
-                    print('ACTUAL_NVDA_CHILD_FAILURE ' + stream.read(65536).decode('utf-8', errors='replace'),
-                          flush=True)
+            print_child_failure(child_report)
         require(app_status == 0, 'The installed keyboard/NVDA child failed; inspect its report.')
         result = json.loads((private / 'result.json').read_text(encoding='utf-8'))
         require(result.get('status') == 'PASS', 'The installed child did not report PASS.')
@@ -458,8 +477,7 @@ def main(argv=None):
         report['error'] = traceback.format_exc()
     if output_owned:
         write_json(args.output / 'result.json', report)
-    print(json.dumps({key: value for key, value in report.items()
-                      if key not in ('languages', 'source_sha256')}, ensure_ascii=False))
+    print_report_summary(report)
     return 0 if report['status'] == 'PASS' else 1
 
 
