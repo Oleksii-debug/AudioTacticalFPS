@@ -124,6 +124,47 @@ def test_real_two_archive_roundtrip_preserves_exact_manifest_and_trusted_install
     no_staging(tmp_path)
 
 
+
+@pytest.mark.parametrize("profile", ["complete", "missing-lock", "without-python"])
+def test_delivery_selects_only_the_complete_sealed_local_setup(bundle, tmp_path, profile):
+    manifest_path = bundle / delivery.MANIFEST
+    manifest = json.loads(manifest_path.read_bytes())
+    names = ["SetupOnThisPC.cmd", "tools/install-setup/setup_local_install.py",
+             "tools/install-setup/local-install-helper.lock.json"]
+    if profile == "missing-lock":
+        names.pop()
+    if profile != "without-python":
+        names.append("runtime/python.exe")
+        manifest["bundled_python"] = True
+    for name in names:
+        path = bundle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = b"Synthetic inert first-party setup source.\n"
+        path.write_bytes(payload)
+        manifest["files"][name] = sha(payload)
+    original = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    manifest_path.write_bytes(original)
+    report = create(bundle, tmp_path)
+    instructions = (Path(report["output"]) / "START_HERE_UK.txt").read_text(encoding="utf-8")
+    if profile == "complete":
+        assert "Запустіть SetupOnThisPC.cmd" in instructions
+        assert "ПАПКИ, ЯКУ" in instructions
+        assert "Python уже є в комплекті" in instructions
+        assert "Only then run SetupOnThisPC.cmd" in report["instructions"]
+        assert "Only then run Install.cmd" not in report["instructions"]
+        assert "SetupLocalAudio.cmd" not in instructions
+        assert "ResearchLibrary.exe" not in instructions
+    else:
+        assert "запустіть Install.cmd" in instructions
+        assert "Only then run Install.cmd" in report["instructions"]
+        assert "Python уже є в комплекті" not in instructions
+    assert manifest_path.read_bytes() == original
+    app, source = paths(report)
+    checked = delivery.verify_archives(app, source, original, COMMIT)
+    assert checked["application"]["sha256"] == report["archives"]["application"]["sha256"]
+    no_staging(tmp_path)
+
+
 @pytest.mark.parametrize("fields,payload", [
     ({"bundled_audio": True}, None),
     ({"bundled_audio_runtime": True}, None),

@@ -372,20 +372,36 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused):
+def _start_here(application_name, source_name, reused, *, local_setup=False, local_audio=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
+    if local_setup:
+        installation = (
+            "3. У спільній папці повинні бути SetupOnThisPC.cmd та ocr-corresponding-source.tar. "
+            "Запустіть SetupOnThisPC.cmd. Прочитайте запропоновані папку й завантаження та "
+            "підтвердьте підготовку на цьому комп’ютері. Python уже є в комплекті. "
+            "Майстер завантажить лише закріплені допоміжні компоненти з їхніх вихідних "
+            "серверів, перевірить контрольні суми та встановить програму в новій папці. "
+            "Дочекайтеся повідомлення про успішне встановлення.\n\n"
+            "4. Запускайте ResearchLibrary.cmd з ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР "
+            "ПІСЛЯ ВСТАНОВЛЕННЯ. CheckInstallation.cmd у цій папці перевіряє встановлений комплект.\n\n")
+        if local_audio:
+            installation += ("Для окремого налаштування аудіо в установленій папці є "
+                             "SetupLocalAudio.cmd; він покаже точний шлях підготовленого FFmpeg.\n\n")
+    else:
+        installation = (
+            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
+            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
+            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "використовуйте CheckInstallation.cmd.\n\n")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
-            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
-            "використовуйте CheckInstallation.cmd.\n\n"
+            + installation +
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
 
@@ -487,10 +503,18 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         archives["application"].update(path=app_name, reused=False)
         archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
                                    reused=source_companion is not None)
+        local_setup = (data.get("bundled_python") is True
+                       and {"SetupOnThisPC.cmd", "runtime/python.exe",
+                            "tools/install-setup/setup_local_install.py",
+                            "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
+        local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py"}.issubset(data["files"])
+        instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.",
+                        "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
+                        if local_setup else INSTRUCTIONS)
         report = {"schema": 1, "kind": "private-local-delivery", "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
-                  "archive_prefix": PREFIX, "archives": archives, "instructions": INSTRUCTIONS,
+                  "archive_prefix": PREFIX, "archives": archives, "instructions": instructions,
                   "boundaries": {"manifest_unchanged": True, "both_archives_required": True,
                                  "inventory": "Only sealed files plus the exact bundle manifest",
                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
@@ -498,7 +522,8 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
         instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None).encode("utf-8")
+                                       source_companion is not None, local_setup=local_setup,
+                                       local_audio=local_audio).encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
         if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
