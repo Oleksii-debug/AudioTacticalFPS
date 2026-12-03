@@ -514,3 +514,99 @@ def test_daisy_real_archive_cancel_during_chapter_target_index(rendered, tmp_pat
     assert sha256(output.read_bytes()).hexdigest() == original_hash
     assert daisy.inspect_daisy(output) == accepted
     assert len(tone.calls) == 2
+
+
+@pytest.mark.parametrize('fault', [
+    'moved-interval', 'reversed-chapters', 'reversed-paragraphs', 'wrong-heading',
+    'missing-heading', 'nested-chapter', 'wrong-role', 'wrong-paragraph-class', 'extra-paragraph',
+])
+def test_daisy_v2_exact_chapter_content_graph(rendered, tmp_path, monkeypatch, fault):
+    """Alter only content hierarchy or labels, leaving the measured audio intact."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-daisy.zip'
+    export_test_book(service, result, original, kind='daisy')
+    accepted = daisy.inspect_daisy(original)
+    assert accepted['schema'] == 'resonance-daisy-2.02/2'
+    original_hash = sha256(original.read_bytes()).hexdigest()
+    ns = '{' + daisy.XHTML + '}'
+    target = tmp_path / (fault + '.zip')
+    with ZipFile(original) as source, ZipFile(target, 'x') as output:
+        for info in source.infolist():
+            raw = source.read(info.filename)
+            if info.filename == 'content.html':
+                root = ET.fromstring(raw.replace(daisy.HTML_DTD, b'', 1))
+                body = root.find(ns + 'body')
+                first, second = body.findall(ns + 'div')
+                if fault == 'moved-interval':
+                    paragraph = first[1]
+                    first.remove(paragraph)
+                    second.append(paragraph)
+                elif fault == 'reversed-chapters':
+                    body.remove(first)
+                    body.append(first)
+                elif fault == 'reversed-paragraphs':
+                    paragraph = first[1]
+                    first.remove(paragraph)
+                    first.append(paragraph)
+                elif fault == 'wrong-heading':
+                    first[0].text = 'Unrelated chapter title'
+                elif fault == 'missing-heading':
+                    first.remove(first[0])
+                elif fault == 'nested-chapter':
+                    body.remove(second)
+                    first.append(second)
+                elif fault == 'wrong-role':
+                    first[1][0].text = 'Wrong speaker: '
+                elif fault == 'wrong-paragraph-class':
+                    first[1].set('class', 'audio-interval')
+                else:
+                    ET.SubElement(first, ns + 'p').text = 'Unexpected text'
+                raw = daisy._serialize(root, daisy.HTML_DTD)
+            output.writestr(info, raw)
+    mutated_hash = sha256(target.read_bytes()).hexdigest()
+    # With only the new structure guard bypassed, the prior verifier
+    # accepts these real archives: per-ID hashes alone are insufficient.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(daisy, '_daisy_v2_structure', lambda *args: None)
+        assert daisy.inspect_daisy(target) == accepted
+    with pytest.raises(ValueError, match='DAISY chapter structure'):
+        daisy.inspect_daisy(target)
+    assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == original_hash
+    assert daisy.inspect_daisy(original) == accepted
+    assert len(tone.calls) == 2
+
+
+def test_daisy_v2_content_graph_cancellation(rendered, tmp_path, monkeypatch):
+    from carr_library.audio import daisy
+
+    _, _, tone, service, result = rendered
+    target = tmp_path / 'chapter-content-cancel.zip'
+    export_test_book(service, result, target, kind='daisy')
+    accepted = daisy.inspect_daisy(target)
+    before = sha256(target.read_bytes()).hexdigest()
+    original = daisy._daisy_v2_structure
+    stopped = False
+    visits = 0
+
+    def injected(content, provenance, intervals, check):
+        def stop_inside_content():
+            nonlocal stopped, visits
+            visits += 1
+            if visits == len(intervals) + 2:
+                stopped = True
+            check()
+        return original(content, provenance, intervals, stop_inside_content)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(daisy, '_daisy_v2_structure', injected)
+        with pytest.raises(daisy.AudioCancelled):
+            daisy.inspect_daisy(target, cancelled=lambda: stopped)
+    assert visits == len(accepted['intervals']) + 2
+    assert sha256(target.read_bytes()).hexdigest() == before
+    assert daisy.inspect_daisy(target) == accepted
+    assert len(tone.calls) == 2
