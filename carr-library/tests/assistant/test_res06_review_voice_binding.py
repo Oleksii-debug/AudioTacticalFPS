@@ -8,7 +8,8 @@ import pytest
 from carr_library.assistant.models import Plan, Scope, Step
 from carr_library.assistant.service import AssistantService
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
+from carr_library.audio.models import Role
 
 
 MIB = 1024 ** 2
@@ -16,7 +17,7 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return SimpleNamespace(id=identity, languages=languages, available=available)
+    return Voice(identity, 'Fixture voice', languages, 'fixture', available=available)
 
 
 class Catalogue:
@@ -44,15 +45,16 @@ class ReviewService(AssistantService):
         pytest.fail('A review must not submit or render a job.')
 
 
-def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True):
-    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected),
-                                  SimpleNamespace(name='Unused', voice='fixture:unused')),
+def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True, role_controls=None):
+    return SimpleNamespace(roles=(Role('Narrator', selected, **(role_controls or {})),
+                                  Role('Unused', 'fixture:unused', pitch=2)),
         synthesis_roles=frozenset({'Narrator'} if speech else ()),
         scenes=(SimpleNamespace(events=events, clips=clips),),
         source_sha256='f' * 64, input_kind='script')
 
 
-def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), speech=True):
+def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), speech=True,
+          role_controls=None):
     private = tmp_path / 'private'
     private.mkdir()
     output = tmp_path / 'output'
@@ -65,7 +67,8 @@ def setup(tmp_path, monkeypatch, rows, *, selected=VOICE, events=(), clips=(), s
     calls = []
     def planner(arguments, **kwargs):
         calls.append(dict(arguments))
-        return fixture_plan(selected=selected, events=events, clips=clips, speech=speech)
+        return fixture_plan(selected=selected, events=events, clips=clips, speech=speech,
+                            role_controls=role_controls)
     monkeypatch.setattr(adapter, 'plan', planner)
     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
     return adapter, engine, registry, output, calls
@@ -202,3 +205,45 @@ def test_valid_dispatch_preserves_existing_renderer_and_voice_free_path(tmp_path
     result = adapter(args, output, lambda: False, lambda _: None)
     assert Path(result['output']).is_file() and calls[0]['language'] == 'uk'
     assert engine.reads == int(speech)
+
+
+@pytest.mark.parametrize('bad', [
+    SimpleNamespace(id=VOICE, languages=('uk',), available=True),
+    Voice(VOICE, 'Wrong engine', ('uk',), 'other'),
+    Voice('other:voice', 'Wrong identity', ('uk',), 'fixture'),
+])
+def test_invalid_engine_inventory_is_not_review_authority(tmp_path, monkeypatch, bad):
+    adapter, engine, registry, output, _ = setup(tmp_path, monkeypatch, [voice(), bad])
+    assert registry.voices() == ()  # Reject the entire malformed inventory, not only the bad row.
+    assert engine.reads == 1
+    with pytest.raises(ValueError, match='available, unambiguous local voice'):
+        review(adapter, output, 'audio.plan', {'text': 'Text', 'voice_ids': [VOICE]})
+    assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize('boundary', ['review', 'submit', 'dispatch'])
+def test_unsupported_native_pitch_is_rejected_before_publication(tmp_path, monkeypatch, boundary):
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice()],
+                                     role_controls={'pitch': 2})
+    args = {'script': {'synthetic': True}}
+    with pytest.raises(ValueError, match='native control: fixture:voice / pitch'):
+        if boundary == 'review':
+            review(adapter, output, 'audio.produce', args)
+        elif boundary == 'submit':
+            adapter.require_render_authority(args, max_bytes=2*MIB, cancelled=lambda: False)
+        else:
+            adapter({**args, 'operation_id': 'a'*32, '_artifact_budget_bytes': 2*MIB},
+                    output, lambda: False, lambda _: None)
+    assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize('role_controls', [{'rate': 2}, {'volume': 0.5}, {'rate': -2, 'volume': 0.8}])
+def test_supported_native_controls_survive_review_and_submit(tmp_path, monkeypatch, role_controls):
+    adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice()],
+                                     role_controls=role_controls)
+    args = {'script': {'synthetic': True}}
+    _, original, approved = review(adapter, output, 'audio.produce', args)
+    assert approved is original
+    plan = adapter.require_render_authority(args, max_bytes=2*MIB, cancelled=lambda: False)
+    assert all(getattr(plan.roles[0], k) == v for k, v in role_controls.items())
+    assert not list(output.iterdir())

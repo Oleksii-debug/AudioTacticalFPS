@@ -79,3 +79,146 @@ def test_invalid_profile_or_language_rejected_before_output(tmp_path, probe, voi
     with pytest.raises(ValueError):
         probe.prepare_handoff(app, VoiceRegistry([FixtureEngine()]), None, voice, languages, output)
     assert not list(output.iterdir())
+
+
+@pytest.mark.parametrize('variant', ['exact', 'changed-text', 'wrong-voice',
+    'wrong-language', 'extra-step', 'render', 'malformed', 'clarification'])
+def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, probe, monkeypatch, variant):
+    """Use the real gateway/ledger/validator with a synthetic HTTP response."""
+    import json
+    from carr_library.assistant import AssistantService
+    from carr_library.providers import DirectTransport, ProfileStore, ProviderProfile
+
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'acceptance'
+    output.mkdir()
+    engine = FixtureEngine()
+    registry = VoiceRegistry([engine])
+    profile = ProviderProfile('fixture', 'Synthetic local model', 'openai-compatible',
+                              'http://127.0.0.1:8080/v1', 'fixture-model', ('llm',), local=True)
+    ProfileStore(app.root / 'api-connections.json').save(profile)
+    languages = ('uk', 'en')
+    original = probe.script_for(VOICE, languages)
+    args = {'text': original, 'input_kind': 'script', 'title': 'Local profile handoff'}
+    steps = [{'tool': 'audio.plan', 'arguments': args}]
+    if variant == 'changed-text':
+        args['text'] = original.replace(probe.CASES['en'][0], 'Altered.')
+    elif variant == 'wrong-voice':
+        args['voice_ids'] = ['fake:voice']
+        args['language'] = 'uk'
+    elif variant == 'wrong-language':
+        args['language'] = 'en'
+    elif variant == 'extra-step':
+        steps.append({'tool': 'voice.list', 'arguments': {}})
+    elif variant == 'render':
+        steps[0]['tool'] = 'audio.produce'
+    elif variant == 'clarification':
+        steps = []
+    wire = json.dumps({'schema': 'carr-assistant-plan/1', 'summary': 'Fixture', 'steps': steps})
+    if variant == 'malformed':
+        wire = wire[:-1]
+    response = json.dumps({'model': 'fixture-model', 'choices': [{'index': 0,
+        'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': wire}}]}).encode()
+    calls = []
+
+    def post(self, selected, route, raw, headers, **options):
+        assert selected == profile and route == '/chat/completions' and not headers
+        body = json.loads(raw)
+        assert body['model'] == profile.model and body['response_format'] == {'type': 'json_object'}
+        assert body['stream'] is False
+        calls.append(body)
+        return response
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    receipt = {}
+    if variant == 'exact':
+        handoff = probe.prepare_handoff(app, registry, None, VOICE, languages, output,
+                                       local_model_profile=profile.id, proposal_receipt=receipt)
+        assert handoff[0].script == probe.script_for(VOICE, languages, edited=True)
+        assert receipt['model_planning'] == 'ENDPOINT_PASS'
+        assert receipt['model_runtime_identity'] == receipt['model_generation_parameters'] == 'NOT_VERIFIED'
+        assert receipt['model_call_count'] == 1 and receipt['model_estimate_micros'] == 0
+        assert receipt['selected_model'] == profile.model
+        assert len(AssistantService(app).store.identities()) == 1
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            probe.prepare_handoff(app, registry, None, VOICE, languages, output,
+                                  local_model_profile=profile.id, proposal_receipt=receipt)
+        assert AssistantService(app).store.identities() == ()
+        assert not receipt
+    assert len(calls) == 1 and engine.calls == []
+    assert not list((output / 'studio').iterdir()) and not list((output / 'agent').iterdir())
+
+
+def test_missing_local_model_profile_rejected_without_transport(tmp_path, probe, monkeypatch):
+    from carr_library.assistant import AssistantService
+    from carr_library.providers import DirectTransport
+
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'acceptance'
+    output.mkdir()
+    monkeypatch.setattr(DirectTransport, 'post', lambda *a, **k: pytest.fail('Unexpected model request'))
+    with pytest.raises(ValueError, match='credential-free local LLM profile'):
+        probe.prepare_handoff(app, VoiceRegistry([FixtureEngine()]), None, VOICE,
+                              ('uk', 'en'), output, local_model_profile='missing')
+    assert AssistantService(app).store.identities() == ()
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('edited', [False, True])
+def test_exact_typed_fixture_plan(probe, languages, edited):
+    from carr_library.audio.production import parse_script
+
+    plan = parse_script(probe.script_for(VOICE, languages, edited=edited))
+    assert probe.validate_fixture_plan(plan, VOICE, languages, edited=edited) is plan
+
+
+@pytest.mark.parametrize('field,value', [
+    ('original_script', 'Changed source'), ('output_format', 'wav'),
+    ('sample_rate', 48000), ('export_stems', False), ('master_mix', 0.5),
+    ('voice', 'other:voice'), ('role_language', 'en'), ('rate', 1),
+    ('volume', 0.5), ('scene_title', 'Other chapter'), ('minimum_duration', 1),
+    ('text', 'Changed dialogue'), ('line_language', 'uk'),
+])
+def test_mutated_typed_fixture_rejected_before_render(probe, field, value):
+    from dataclasses import replace
+    from carr_library.audio.production import parse_script
+
+    languages = ('uk', 'en')
+    plan = parse_script(probe.script_for(VOICE, languages))
+    if field in ('voice', 'role_language', 'rate', 'volume'):
+        role = replace(plan.roles[0], **{('language' if field == 'role_language' else field): value})
+        plan = replace(plan, roles=(role,))
+    elif field in ('scene_title', 'minimum_duration'):
+        scene = replace(plan.scenes[1], **{('title' if field == 'scene_title' else field): value})
+        plan = replace(plan, scenes=(plan.scenes[0], scene))
+    elif field in ('text', 'line_language'):
+        scene = plan.scenes[1]
+        line = replace(scene.events[0], **{('language' if field == 'line_language' else field): value})
+        plan = replace(plan, scenes=(plan.scenes[0], replace(scene, events=(line,))))
+    else:
+        plan = replace(plan, **{field: value})
+    with pytest.raises(ValueError, match='Typed plan changed'):
+        probe.validate_fixture_plan(plan, VOICE, languages)
+
+
+def test_cancelled_studio_artifact_rejected_before_second_render(tmp_path, probe, monkeypatch):
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'acceptance'
+    output.mkdir()
+    engine = FixtureEngine()
+    handoff = probe.prepare_handoff(app, VoiceRegistry([engine]), None, VOICE,
+                                    ('uk', 'en'), output)
+    studio = handoff[0]
+    calls = []
+
+    def cancelled_render(**kwargs):
+        calls.append(kwargs)
+        assert kwargs['cancelled']()
+        (studio.output_dir / 'unexpected.wav').write_bytes(b'unexpected')
+        raise InterruptedError('Injected cancellation publication')
+
+    monkeypatch.setattr(studio, 'render', cancelled_render)
+    with pytest.raises(ValueError, match='Cancellation published output'):
+        probe.render_checked(handoff, VOICE, ('uk', 'en'))
+    assert len(calls) == 1 and not engine.calls
