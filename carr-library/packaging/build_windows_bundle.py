@@ -849,7 +849,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
-                     "SetupLocalAudio.cmd"):
+                     "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -861,6 +861,21 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                         audio_setup / "audio-runtime" / "source-lock.json")
         shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
                         staged / "LOCAL_AUDIO_SETUP.txt")
+        # Optional speech setup uses the installed controller, then prepares a
+        # new external runtime. Only reviewed source helpers/notices ship here;
+        # no model weights, downloaded wheels or automatic registrations.
+        speech_setup = staged / "tools" / "piper-setup"
+        (speech_setup / "native-runtime").mkdir(parents=True)
+        for name in ("setup_local_piper.py", "prepare_native_runtime.py"):
+            shutil.copyfile(regular(HERE / name), speech_setup / name)
+        shutil.copyfile(regular(HERE / "native-runtime" / "source-lock.json"),
+                        speech_setup / "native-runtime" / "source-lock.json")
+        speech_notices = speech_setup / "runtime-notices"
+        speech_notices.mkdir()
+        for source_notice in sorted((HERE / "runtime-notices").iterdir()):
+            shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
+        shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
+                        staged / "UKRAINIAN_VOICES_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")

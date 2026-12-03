@@ -68,6 +68,30 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+    def test_piper_setup_closure_is_sealed_without_model_or_runtime_payload(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            "SetupUkrainianVoices.cmd": ROOT / "packaging/SetupUkrainianVoices.cmd",
+            "UKRAINIAN_VOICES_SETUP.txt": ROOT / "docs/UKRAINIAN_VOICES_SETUP.txt",
+            "tools/piper-setup/setup_local_piper.py": ROOT / "packaging/setup_local_piper.py",
+            "tools/piper-setup/prepare_native_runtime.py": ROOT / "packaging/prepare_native_runtime.py",
+            "tools/piper-setup/native-runtime/source-lock.json": ROOT / "packaging/native-runtime/source-lock.json",
+        }
+        expected.update({"tools/piper-setup/runtime-notices/" + path.name: path
+                         for path in (ROOT / "packaging/runtime-notices").iterdir()})
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        actual = {name for name in manifest if name.startswith("tools/piper-setup/")}
+        self.assertEqual(actual, {name for name in expected if name.startswith("tools/piper-setup/")})
+        helper = self.output / "tools/piper-setup/setup_local_piper.py"
+        helper.write_bytes(helper.read_bytes() + b"\n# changed after admission\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()

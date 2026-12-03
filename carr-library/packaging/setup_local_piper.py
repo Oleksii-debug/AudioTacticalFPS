@@ -27,6 +27,7 @@ from uuid import uuid4
 from carr_library.audio.jobs import checked_directory, verified_reader
 from carr_library.audio.model_manifest import LocalModelManifest, digest_file, local_path
 from carr_library.file_publication import publish_directory_no_replace
+from carr_library.installation_lease import installed_entrypoint
 
 HERE = Path(__file__).absolute().parent
 MODEL_REPO = 'rhasspy/piper-voices'
@@ -300,28 +301,61 @@ def prepare(output):
                 next_step='Open Local engine profiles, choose this manifest, review and save registration.')
 
 
+@installed_entrypoint
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path)
-    parser.add_argument('--download', action='store_true')
+    parser.add_argument('--output', type=Path, help='New folder outside the application installation.')
+    consent = parser.add_mutually_exclusive_group()
+    consent.add_argument('--interactive', action='store_true', help='Review the plan and require YES before download.')
+    consent.add_argument('--download', action='store_true', help='Explicitly prepare the private speech runtime.')
     parser.add_argument('--accept-licenses', action='store_true')
     args = parser.parse_args(argv)
-    if not args.download:
+    if not args.download and not args.interactive:
         print(json.dumps(plan(), ensure_ascii=False, indent=2))
         return 0
-    if not args.accept_licenses:
+    if args.download and not args.accept_licenses:
         parser.error('Review the listed licenses and use --accept-licenses for this private installation.')
-    if args.output is None:
-        base = os.environ.get('LOCALAPPDATA')
-        if not base:
-            parser.error('LOCALAPPDATA is unavailable; choose --output.')
-        stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-        args.output = Path(base) / 'Resonance/runtimes' / ('piper-uk-' + stamp + '-' + uuid4().hex[:8])
-    # This is the explicitly requested setup child, never application startup.
-    os.environ.update(HF_HUB_OFFLINE='0', HF_HUB_DISABLE_TELEMETRY='1',
-                      HF_HUB_DISABLE_IMPLICIT_TOKEN='1')
-    print(json.dumps(prepare(args.output), ensure_ascii=False, indent=2))
-    return 0
+    try:
+        if args.output is None:
+            base = os.environ.get('LOCALAPPDATA')
+            if not base:
+                parser.error('LOCALAPPDATA is unavailable; choose --output.')
+            stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+            args.output = Path(base) / 'Resonance/runtimes' / ('piper-uk-' + stamp + '-' + uuid4().hex[:8])
+        args.output = _outside_installation(args.output)
+        if args.interactive:
+            print('Resonance: установлення українських голосів Piper')
+            print('Голоси: Лада, Микита, Тетяна. Мова: українська.')
+            print('Рушій Piper 1.8.0: GPL-3.0-or-later. Навчальний набір даних: CC0-1.0 за карткою моделі.')
+            print('Картка моделі: ' + plan()['source_card'])
+            print('Потрібні інтернет для завантаження та 2 ГіБ вільного місця.')
+            print('Нова папка: ' + str(args.output))
+            print('Оригінальні ліцензії зберігаються разом із голосами.')
+            print('Після підготовки ви окремо виберете й перевірите цей профіль у програмі.')
+            if input('Введіть YES, щоб прийняти зазначені ліцензії та завантажити голоси: ').strip() != 'YES':
+                print('Скасовано до завантаження.')
+                return 0
+        # This is the explicitly requested setup child, never application startup.
+        os.environ.update(HF_HUB_OFFLINE='0', HF_HUB_DISABLE_TELEMETRY='1',
+                          HF_HUB_DISABLE_IMPLICIT_TOKEN='1')
+        result = prepare(args.output)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.interactive:
+            print('Голоси підготовлено. Збережіть усю папку разом із ліцензіями.')
+            print('У Resonance відкрийте Інструменти → Профілі локальних рушіїв.')
+            print('Натисніть Вибрати й перевірити маніфест та виберіть цей файл:')
+            print(result['manifest'])
+            print('Після перевірки натисніть Зберегти перевірену реєстрацію.')
+        return 0
+    except EOFError:
+        print('Скасовано: підтвердження не отримано.')
+        return 0
+    except KeyboardInterrupt:
+        print('\nУстановлення перервано. Реєстрації голосів не змінено.', file=sys.stderr)
+        return 130
+    except Exception as error:
+        print('Не вдалося підготувати голоси: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        return 1
 
 
 if __name__ == '__main__':

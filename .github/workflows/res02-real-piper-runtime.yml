@@ -59,6 +59,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise consent and sealed user-setup file admission
+        run: |
+          python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_local_piper_setup.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'user-setup-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s diagnostic/carr-library/tests/packaging -p test_windows_bundle.py -v 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'sealed-setup-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the explicit public model and complete private Windows runtime
         env:
           HF_HUB_OFFLINE: '0'
