@@ -357,7 +357,7 @@ def run_language(args, output, language):
     try:
         for name in ('app-process.log', 'nvda-process.log'):
             streams.append((private / name).open('wb'))
-        app = start_owned_process([sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+        app = start_owned_process([sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
             '--source-commit', args.source_commit, '--output', str(private),
             '--child-root', str(private), '--language', language, '--synthesizer', args.synthesizer],
             cwd=str(CHECKOUT), env=environment, stdout=streams[0], stderr=streams[0])
