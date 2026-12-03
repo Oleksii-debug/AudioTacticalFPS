@@ -1,0 +1,420 @@
+name: Read exact retained NVDA failure evidence
+
+on:
+  push:
+    branches: ['resonance/nvda-evidence-reader-20261203']
+    paths: ['.github/workflows/resonance-nvda-evidence-reader.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-nvda-evidence-reader-20261203
+  cancel-in-progress: false
+
+jobs:
+  read-original-evidence:
+    runs-on: ubuntu-slim
+    timeout-minutes: 8
+    steps:
+      - name: Verify exact failed runs and original artifact ZIP bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path, PurePosixPath
+          import stat
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          
+          REPO = "Oleksii-debug/AudioTacticalFPS"
+          SOURCE = "2b22ecbd4a2e3b23b6039cfb6824503145919f61"
+          REPOSITORY_ID = 1341777614
+          SPECS = json.loads(r'''[{"key":"keyboard","id":15689158362,"run_id":47029470790,"name":"resonance-actual-nvda-2b22ecbd4a2e3b23b6039cfb6824503145919f61","bytes":846036,"sha256":"cd659b517d11fdea960799da85dfe6868417a142c77feeaf220139af27e7cd08","files":[["nvda/result.json","keyboard-result",131072],["nvda/en/fixture-ready.json","json",8192],["nvda/en/process-ownership.json","json",65536],["nvda/en/nvda-events.jsonl","events",4194304],["nvda/en/nvda.log","nvda-log",8388608]]},{"key":"res13","id":15689922844,"run_id":47029470773,"name":"res13-actual-nvda-2b22ecbd4a2e3b23b6039cfb6824503145919f61","bytes":207429,"sha256":"298c9133dbf985dff5ac1c369a2b194302c198c3260272f71769ebe8ba085f47","files":[["nvda-announcements.json","announcements",1048576],["fixture-en/state.json","json",65536],["fixture-uk/state.json","json",65536],["robot/output.xml","robot",8388608],["robot/nvda-tests.xml","junit",131072],["nvda-console.txt","text",131072]]}]''')
+          API = "https://api.github.com"
+          MAX_ARCHIVE = 2 * 1024 * 1024
+          MAX_MEMBERS = 512
+          MAX_EXPANDED = 32 * 1024 * 1024
+          
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, request, fp, code, message, headers, newurl):
+                  return None
+          
+          api_opener = urllib.request.build_opener(
+              urllib.request.ProxyHandler({}), NoRedirect())
+          storage_opener = urllib.request.build_opener(
+              urllib.request.ProxyHandler({}), NoRedirect())
+          token = os.environ["GH_TOKEN"]
+          require(os.environ["GITHUB_REPOSITORY"] == REPO, "Unexpected reader repository")
+          require(bool(token), "Missing read-only Actions token")
+          headers = {
+              "Authorization": "Bearer " + token,
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Accept-Encoding": "identity",
+              "User-Agent": "Resonance-bounded-NVDA-evidence-reader",
+          }
+          
+          def bounded_read(response, maximum):
+              raw = response.read(maximum + 1)
+              require(len(raw) <= maximum, "Response exceeded its exact byte allowance")
+              return raw
+          
+          def api_json(path):
+              request = urllib.request.Request(API + path, headers=headers, method="GET")
+              with api_opener.open(request, timeout=45) as response:
+                  require(response.status == 200, "Unexpected metadata response")
+                  return json.loads(bounded_read(response, 128 * 1024).decode("utf-8"))
+          
+          def checked_storage_url(value):
+              parsed = urllib.parse.urlsplit(value)
+              require(parsed.scheme == "https" and bool(parsed.hostname)
+                      and parsed.username is None and parsed.password is None
+                      and parsed.port in (None, 443) and not parsed.fragment,
+                      "The archive redirect is not an uncredentialed HTTPS URL")
+              return value
+          
+          def archive_bytes(artifact_id):
+              request = urllib.request.Request(
+                  f"{API}/repos/{REPO}/actions/artifacts/{artifact_id}/zip",
+                  headers=headers, method="GET")
+              # The authenticated request never follows its redirect. No signed URL is logged.
+              try:
+                  with api_opener.open(request, timeout=45) as response:
+                      require(response.status == 200, "Unexpected archive API response")
+                      return bounded_read(response, MAX_ARCHIVE)
+              except urllib.error.HTTPError as error:
+                  try:
+                      require(error.code in (301, 302, 303, 307, 308),
+                              "The archive API did not return bytes or a redirect")
+                      target = checked_storage_url(error.headers.get("Location", ""))
+                  finally:
+                      error.close()
+              # Every storage request, including any further redirect, is freshly constructed
+              # without Authorization or other GitHub credentials.
+              for _ in range(4):
+                  request = urllib.request.Request(target, headers={
+                      "Accept-Encoding": "identity",
+                      "User-Agent": "Resonance-bounded-NVDA-evidence-reader",
+                  }, method="GET")
+                  try:
+                      with storage_opener.open(request, timeout=45) as response:
+                          require(response.status == 200, "Unexpected archive storage response")
+                          return bounded_read(response, MAX_ARCHIVE)
+                  except urllib.error.HTTPError as error:
+                      try:
+                          require(error.code in (301, 302, 303, 307, 308),
+                                  "The archive storage request failed")
+                          target = checked_storage_url(urllib.parse.urljoin(
+                              target, error.headers.get("Location", "")))
+                      finally:
+                          error.close()
+              raise RuntimeError("The archive redirect limit was exceeded")
+          
+          base = Path(os.environ["RUNNER_TEMP"]) / "resonance-nvda-evidence-reader"
+          base.mkdir(exist_ok=False)
+          prepared = []
+          for spec in SPECS:
+              artifact = api_json(f"/repos/{REPO}/actions/artifacts/{spec['id']}")
+              run = api_json(f"/repos/{REPO}/actions/runs/{spec['run_id']}")
+              identity = artifact.get("workflow_run", {})
+              require(artifact.get("id") == spec["id"]
+                      and artifact.get("name") == spec["name"]
+                      and artifact.get("size_in_bytes") == spec["bytes"]
+                      and artifact.get("digest") == "sha256:" + spec["sha256"]
+                      and artifact.get("expired") is False,
+                      "Artifact identity, size, digest or expiry changed")
+              require(identity.get("id") == spec["run_id"]
+                      and identity.get("head_sha") == SOURCE
+                      and identity.get("repository_id") == REPOSITORY_ID
+                      and identity.get("head_repository_id") == REPOSITORY_ID,
+                      "Artifact is not bound to the exact source run and repository")
+              require(run.get("id") == spec["run_id"] and run.get("head_sha") == SOURCE
+                      and run.get("repository", {}).get("full_name") == REPO
+                      and run.get("head_branch") == "carr/fix-nvda-owned-fixture-20261203"
+                      and run.get("event") == "push"
+                      and run.get("status") == "completed" and run.get("conclusion") == "failure",
+                      "The original failed source run identity changed")
+              raw = archive_bytes(spec["id"])
+              require(len(raw) == spec["bytes"]
+                      and hashlib.sha256(raw).hexdigest() == spec["sha256"],
+                      "Original artifact ZIP bytes differ from the pinned evidence")
+              selected = []
+              with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                  infos = archive.infolist()
+                  require(0 < len(infos) <= MAX_MEMBERS
+                          and sum(info.file_size for info in infos) <= MAX_EXPANDED,
+                          "Artifact member count or expanded size exceeds the allowance")
+                  names = {}
+                  aliases = set()
+                  for info in infos:
+                      name = info.orig_filename
+                      require(name == info.filename and "\\" not in name and "\0" not in name,
+                              "Artifact contains a rewritten raw path")
+                      logical = name[:-1] if info.is_dir() else name
+                      parts = PurePosixPath(logical).parts
+                      require(bool(parts) and not logical.startswith("/")
+                              and "/".join(parts) == logical and len(parts) <= 16
+                              and len(name.encode("utf-8")) <= 1024
+                              and all(part not in ("", ".", "..") and ":" not in part for part in parts),
+                              "Artifact contains a noncanonical path")
+                      require(logical.casefold() not in aliases, "Artifact has aliased member names")
+                      aliases.add(logical.casefold())
+                      kind = stat.S_IFMT(info.external_attr >> 16)
+                      require(kind in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG)
+                              and not info.flag_bits & 1
+                              and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                              and info.file_size <= 8 * 1024 * 1024,
+                              "Artifact contains an unsupported kind, encryption or oversized member")
+                      if not info.is_dir():
+                          # Opening checks that local and central directory names agree.
+                          with archive.open(info):
+                              pass
+                          names[name] = info
+                  for name, format_name, maximum in spec["files"]:
+                      if name not in names:
+                          selected.append({"path": name, "format": format_name,
+                                           "availability": "NOT_PRODUCED"})
+                          continue
+                      info = names[name]
+                      require(info.file_size <= maximum, "Named evidence exceeds its byte allowance: " + name)
+                      with archive.open(info) as stream:
+                          data = stream.read(maximum + 1)
+                      require(len(data) == info.file_size and len(data) <= maximum,
+                              "Named evidence has inconsistent bytes: " + name)
+                      selected.append({"path": name, "format": format_name,
+                          "availability": "PRESENT", "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+              prepared.append({**spec, "selected": selected})
+              print(json.dumps({"kind": "verified_original_artifact", "artifact_id": spec["id"],
+                  "run_id": spec["run_id"], "source_commit": SOURCE, "archive_bytes": len(raw),
+                  "archive_sha256": spec["sha256"],
+                  "present_paths": [row["path"] for row in selected if row["availability"] == "PRESENT"],
+                  "missing_paths": [row["path"] for row in selected if row["availability"] == "NOT_PRODUCED"]},
+                  ensure_ascii=True, sort_keys=True))
+          with (base / "allowed.json").open("x", encoding="utf-8") as stream:
+              json.dump({"source_commit": SOURCE, "artifacts": prepared}, stream, sort_keys=True)
+          PY
+
+      - name: Download only the pinned keyboard evidence artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: '15689158362'
+          run-id: '47029470790'
+          repository: Oleksii-debug/AudioTacticalFPS
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/resonance-nvda-evidence-reader/downloads/keyboard
+          merge-multiple: true
+
+      - name: Download only the pinned RES13 evidence artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: '15689922844'
+          run-id: '47029470773'
+          repository: Oleksii-debug/AudioTacticalFPS
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/resonance-nvda-evidence-reader/downloads/res13
+          merge-multiple: true
+
+      - name: Print only hash-verified named textual observations
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+          
+          SOURCE = "2b22ecbd4a2e3b23b6039cfb6824503145919f61"
+          base = Path(os.environ["RUNNER_TEMP"]) / "resonance-nvda-evidence-reader"
+          manifest = json.loads((base / "allowed.json").read_text(encoding="utf-8"))
+          if manifest.get("source_commit") != SOURCE:
+              raise RuntimeError("The prepared evidence source changed")
+          remaining = 512 * 1024
+          incomplete_count = 0
+          
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          
+          def emit(value):
+              global remaining, incomplete_count
+              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True)
+              size = len(encoded.encode("ascii")) + 1
+              require(size <= remaining, "The total diagnostic output allowance was exceeded")
+              remaining -= size
+              if value.get("incomplete") is True:
+                  incomplete_count += 1
+              print(encoded, flush=True)
+          
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON key in original evidence")
+                  result[key] = value
+              return result
+          
+          def json_value(text):
+              return json.loads(text, object_pairs_hook=unique_object)
+          
+          def malformed(record, text, error):
+              record.update(incomplete=True, parse_error=str(error)[:1000],
+                  text_prefix=text[:4096], omitted_characters=max(0, len(text) - 4096))
+              emit(record)
+          
+          for artifact in manifest["artifacts"]:
+              root = base / "downloads" / artifact["key"]
+              require(root.is_dir() and not root.is_symlink(), "Missing isolated artifact destination")
+              for row in artifact["selected"]:
+                  record = {"kind": "original_evidence", "artifact_id": artifact["id"],
+                            "run_id": artifact["run_id"], "path": row["path"]}
+                  if row.get("availability") == "NOT_PRODUCED":
+                      record.update(availability="NOT_PRODUCED", incomplete=True)
+                      emit(record)
+                      continue
+                  require(row.get("availability") == "PRESENT", "Unknown evidence availability")
+                  path = root / row["path"]
+                  require(path.is_file() and not path.is_symlink(), "Missing regular named evidence")
+                  current = root
+                  for component in Path(row["path"]).parts:
+                      current = current / component
+                      require(not current.is_symlink(), "Linked artifact evidence path")
+                  with path.open("rb") as stream:
+                      raw = stream.read(row["bytes"] + 1)
+                  require(len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"],
+                          "Pinned action extraction differs from the original ZIP member")
+                  record.update(availability="PRESENT", bytes=len(raw), sha256=row["sha256"])
+                  try:
+                      text = raw.decode("utf-8-sig")
+                  except UnicodeDecodeError as error:
+                      record.update(incomplete=True, utf8_error={"reason": error.reason,
+                          "start": error.start, "end": error.end}, raw_prefix_hex=raw[:64].hex())
+                      emit(record)
+                      continue
+                  format_name = row["format"]
+                  if format_name in ("json", "keyboard-result", "announcements"):
+                      try:
+                          value = json_value(text)
+                      except (ValueError, RuntimeError) as error:
+                          malformed(record, text, error)
+                          continue
+                      if format_name == "keyboard-result":
+                          require(type(value) is dict and value.get("source_commit") == SOURCE
+                                  and value.get("status") == "FAIL",
+                                  "Keyboard result is not the original failed source")
+                      if format_name == "announcements":
+                          require(type(value) is dict and value.get("source_sha") == SOURCE
+                                  and value.get("status") == "FAIL",
+                                  "Announcement result is not the original failed source")
+                      record["value"] = value
+                  elif format_name == "events":
+                      terminal_newline = text.endswith("\n")
+                      lines = text.split("\n")
+                      if terminal_newline:
+                          lines.pop()
+                      elif text == "":
+                          lines = []
+                      require(len(lines) <= 10000, "The original event count exceeds its allowance")
+                      ready, errors = [], []
+                      parsed_objects = non_object_rows = malformed_rows = 0
+                      trailing_parse = "NONE" if terminal_newline or not text else "NOT_PARSED"
+                      for index, line in enumerate(lines):
+                          trailing = not terminal_newline and index == len(lines) - 1
+                          try:
+                              event = json_value(line)
+                          except (ValueError, RuntimeError) as error:
+                              malformed_rows += 1
+                              if len(errors) < 16:
+                                  errors.append({"line": index + 1, "terminal_fragment": trailing,
+                                      "error": str(error)[:1000], "text_prefix": line[:1024],
+                                      "omitted_characters": max(0, len(line) - 1024)})
+                              if trailing:
+                                  trailing_parse = "MALFORMED_JSON"
+                              continue
+                          if type(event) is not dict:
+                              non_object_rows += 1
+                              if len(errors) < 16:
+                                  errors.append({"line": index + 1, "terminal_fragment": trailing,
+                                      "error": "NON_OBJECT_JSON", "text_prefix": line[:1024],
+                                      "omitted_characters": max(0, len(line) - 1024)})
+                              if trailing:
+                                  trailing_parse = "NON_OBJECT_JSON"
+                              continue
+                          parsed_objects += 1
+                          if trailing:
+                              trailing_parse = "COMPLETE_JSON_OBJECT_WITHOUT_NEWLINE"
+                          if event.get("kind") == "observer_ready":
+                              ready.append(event)
+                      record.update(observer_ready=ready[:8], observer_ready_count=len(ready),
+                          omitted_observer_ready=max(0, len(ready) - 8),
+                          total_lines=len(lines), parsed_objects=parsed_objects,
+                          non_object_rows=non_object_rows, malformed_rows=malformed_rows,
+                          terminal_newline=terminal_newline, trailing_fragment_parse=trailing_parse,
+                          parsing_observations=errors,
+                          omitted_parsing_observations=max(0, malformed_rows + non_object_rows - len(errors)),
+                          incomplete=(not terminal_newline or malformed_rows > 0
+                                      or non_object_rows > 0 or len(ready) != 1),
+                          expectation_source="windows_nvda_smoke.py@2b22ecbd4a2e3b23b6039cfb6824503145919f61",
+                          expected_version="2026.3.2", expected_synthesizer="espeak",
+                          expected_target_pid_source="nvda/en/process-ownership.json:app_pid")
+                  elif format_name in ("robot", "junit"):
+                      require("<!DOCTYPE" not in text.upper() and "<!ENTITY" not in text.upper(),
+                              "Unexpected XML declarations in Robot evidence")
+                      try:
+                          document = ET.fromstring(text)
+                      except ET.ParseError as error:
+                          malformed(record, text, error)
+                          continue
+                      if format_name == "junit":
+                          record["tests"] = [{"name": item.get("name"),
+                              "failures": [{"kind": child.tag, "message": child.get("message"),
+                                  "text": child.text or ""} for child in item
+                                  if child.tag in ("failure", "error", "skipped")]}
+                              for item in document.iter("testcase")]
+                      else:
+                          record["tests"] = [{"name": item.get("name"),
+                              "status": [{"status": status.get("status"), "text": status.text or ""}
+                                         for status in item.findall("status")]}
+                              for item in document.iter("test")]
+                          messages = []
+                          for message in document.iter("msg"):
+                              value = message.text or ""
+                              if message.get("level") in ("FAIL", "ERROR", "WARN") or re.search(
+                                      r"speech|synth|announce|focus|Traceback|observer|exception", value, re.I):
+                                  messages.append({"level": message.get("level"), "text": value})
+                          record["messages"] = messages[:160]
+                          record["omitted_matching_messages"] = max(0, len(messages) - 160)
+                  elif format_name == "nvda-log":
+                      lines = text.splitlines()
+                      selected = set(range(min(18, len(lines))))
+                      for index, line in enumerate(lines):
+                          if re.search(r"ERROR|WARNING|synth|espeak|audio|endpoint|Traceback|observer", line, re.I):
+                              selected.update(range(max(0, index - 2), min(len(lines), index + 8)))
+                      indices = sorted(selected)
+                      record["lines"] = [{"line": index + 1, "text": lines[index]} for index in indices[:350]]
+                      record["omitted_matching_lines"] = max(0, len(indices) - 350)
+                      record["total_lines"] = len(lines)
+                  elif format_name == "text":
+                      record["text"] = text
+                  else:
+                      raise RuntimeError("Unknown exact evidence format")
+                  emit(record)
+          emit({"kind": "reader_complete", "status": "EVIDENCE_READ",
+                "source_commit": SOURCE, "acceptance_verdict": "NOT_GENERATED",
+                "evidence_incomplete": incomplete_count > 0,
+                "incomplete_named_observations": incomplete_count,
+                "artifacts": [artifact["id"] for artifact in manifest["artifacts"]]})
+          PY
