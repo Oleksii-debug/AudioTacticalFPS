@@ -271,12 +271,16 @@ def validate_configuration(config_h, config_mak, configure):
         if key in values and values[key] != value:
             raise ValueError("Conflicting FFmpeg configuration definitions.")
         values[key] = value
+    # Pinned n6.0 clears ARCH_LIST when --disable-asm selects the plain-C paths.
+    # These optimization macros do not attest pointer width. The fixed x64
+    # compiler and every generated DLL's PE32+/0x8664 header establish the target.
     required = {"CONFIG_" + x.upper(): "1" for x in LIBRARIES}
     required.update(CONFIG_SHARED="1", CONFIG_STATIC="0", CONFIG_GPL="0",
         CONFIG_NONFREE="0", CONFIG_VERSION3="0", CONFIG_NETWORK="0",
         CONFIG_POSTPROC="0", CONFIG_FFMPEG="0", CONFIG_FFPROBE="0",
         CONFIG_FFPLAY="0", CONFIG_DOC="0", CONFIG_AUTODETECT="0",
-        HAVE_X86ASM="0", HAVE_INLINE_ASM="0", ARCH_X86_64="1")
+        HAVE_X86ASM="0", HAVE_INLINE_ASM="0",
+        ARCH_X86="0", ARCH_X86_32="0", ARCH_X86_64="0")
     for key, value in required.items():
         if values.get(key) != value:
             raise ValueError("FFmpeg configuration violates the fixed core SDK: " + key)
@@ -553,6 +557,9 @@ def build(args):
              "--prefix=" + prefix, *CONFIGURE_FLAGS), "configure", cwd=build_dir)
         config_h = read_bytes(build_dir / "config.h", MAX_JSON).decode("utf-8")
         config_mak = read_bytes(build_dir / "ffbuild/config.mak", MAX_JSON).decode("utf-8")
+        # Preserve original bounded configuration bytes even when admission fails.
+        for filename, text in (("config.h", config_h), ("config.mak", config_mak)):
+            (logs / ("configure-" + filename + ".txt")).write_bytes(text.encode("utf-8"))
         validate_configuration(config_h, config_mak, configure)
         run((tools["make"], f"-j{cpus}"), "compile", cwd=build_dir, maximum=1200)
         run((tools["make"], "install"), "install", cwd=build_dir)
