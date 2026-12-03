@@ -1,6 +1,8 @@
-"""Synthetic protocol controls through the real gateway; no model quality claim."""
+"""Real gateway protocol controls and one retained native failure; no quality claim."""
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from hashlib import sha256
+from pathlib import Path
 import json
 from threading import Event, Thread
 from time import monotonic
@@ -324,3 +326,30 @@ def test_qwen_complete_backup_retains_history_and_exports_without_model(local, t
     assert (tmp_path / 'restored-export/translated.txt').read_bytes() == source_text(document).encode()
     assert restored.gateway.ledger.report(identity) == []
     assert len(local.state.calls) == calls
+
+
+def test_actual_b6000_clamped_completion_stays_unaccepted_without_retry(local):
+    # Original Windows run 47203614580, job 144601669024, response retained in
+    # matrix-wire.txt (reader 47209062963). These are actual unmodified bytes;
+    # replay through this loopback fixture does not attest another inference.
+    raw = (Path(__file__).resolve().parents[1] / "fixtures/qwen/"
+           "b6000-clamped-completion-76c6.json").read_bytes()
+    assert sha256(raw).hexdigest() == "b144749c56d4acfcec63a0f8160f558433d4e0b38c8f4a36fed11916c712f645"
+    original = "Research note"
+    native = json.loads(raw)
+    assert native["prompt"] == qwen.wire(original, "en", "uk")["prompt"]
+    assert native["generation_settings"]["max_tokens"] == 512
+    assert (native["tokens_evaluated"], native["tokens_predicted"]) == (90, 15)
+    with pytest.raises(ValueError, match="generation allowance"):
+        qwen.response(raw, operation="text", text=original, source="en", target="uk")
+    local.state.mutate = lambda _value: deepcopy(native)
+    identity = submit(local, original)
+    with pytest.raises(ProviderError):
+        local.service.resume(identity)
+    saved = local.service.jobs.load(identity)
+    assert "".join(job_parts(saved)[0]) == original
+    assert saved["pending"] is not None and not saved["receipts"]
+    with pytest.raises(ProviderError):
+        local.service.resume(identity)
+    assert len(local.state.calls) == 2
+    assert len([call for call in local.state.calls if call[0] == "POST"]) == 1

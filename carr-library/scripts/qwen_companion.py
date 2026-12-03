@@ -210,10 +210,12 @@ def server_command(root, port):
     # Native observation 47163580307 read both inert shards through this ASCII
     # relative path with the verified Unicode root as cwd, without binary edits.
     # The complete two-shard inventory is independently verified before launch.
+    # b6000 clamps each request to this server ceiling. The unchanged translation
+    # contract requests 1536 output tokens within its 4096-token context.
     return [str(root / "server/llama-server.exe"), "--host", "127.0.0.1", "--port", str(port),
             "--model", "model/" + MODEL_FIRST, "--alias", MODEL_ID,
             "--ctx-size", "4096", "--threads", "2", "--n-gpu-layers", "0",
-            "--temp", "0", "--seed", "42", "--n-predict", "512"]
+            "--temp", "0", "--seed", "42", "--n-predict", "1536"]
 
 
 def server_environment(root):

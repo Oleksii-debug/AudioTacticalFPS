@@ -63,13 +63,13 @@ def test_pinned_input_record_cannot_be_rehashed_into_new_authority(tmp_path):
         owner.input_lock(tmp_path)
 
 
-def test_server_arguments_retain_the_existing_qualified_cpu_configuration(tmp_path):
+def test_server_arguments_keep_the_fixed_cpu_profile_and_translation_ceiling(tmp_path):
     argv = owner.server_command(tmp_path, 18089)
     assert argv == [
         str(tmp_path / "server/llama-server.exe"), "--host", "127.0.0.1", "--port", "18089",
         "--model", "model/" + owner.MODEL_FIRST, "--alias", owner.MODEL_ID,
         "--ctx-size", "4096", "--threads", "2", "--n-gpu-layers", "0",
-        "--temp", "0", "--seed", "42", "--n-predict", "512",
+        "--temp", "0", "--seed", "42", "--n-predict", "1536",
     ]
 
 
@@ -596,3 +596,15 @@ def test_actual_owned_child_reads_relative_shards_from_unicode_root_and_keeps_st
     assert session.child is None and session.stopped["family_quiescent"] is True
     assert all(not reader.is_alive() for reader in session.readers)
     assert json.loads((session.state / "stopped.json").read_bytes()) == session.stopped
+
+
+@pytest.mark.parametrize(("source", "target"), [("en", "uk"), ("uk", "en")])
+def test_owned_server_ceiling_matches_the_unchanged_translation_contract(tmp_path, source, target):
+    from carr_library.assistant import translation_qwen
+    command = owner.server_command(tmp_path / "Перекладач", 18089)
+    ceiling = int(command[command.index("--n-predict") + 1])
+    context = int(command[command.index("--ctx-size") + 1])
+    request = translation_qwen.wire("Exact QX-17.", source, target)
+    assert ceiling == request["n_predict"] == translation_qwen.MAX_OUTPUT_TOKENS == 1536
+    assert context == translation_qwen.CONTEXT_TOKENS == 4096
+    assert translation_qwen.MAX_PROMPT_TOKENS + ceiling <= context
