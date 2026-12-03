@@ -301,3 +301,71 @@ def test_recorded_real_proposal_still_requires_title_and_terminal_line_break(cas
         probe.validate_fixture(plan, scope, script)
     assert engine.calls == [] and service.store.identities() == ()
     assert not list(scope.output_root.iterdir())
+
+
+@pytest.mark.parametrize('variant', ['exact', 'editable-only', 'changed-text', 'wrong-voice',
+                                     'wrong-language', 'extra-step', 'missing-title'])
+def test_direct_proposal_requires_its_own_exact_review(case, monkeypatch, variant):
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    arguments = probe.exact_arguments(script)
+    if variant == 'changed-text':
+        arguments['text'] = script.replace(probe.SECOND, probe.EDITED)
+    elif variant == 'wrong-voice':
+        arguments['text'] = script.replace(VOICE, 'unselected:voice')
+    elif variant == 'wrong-language':
+        arguments['text'] = script.replace('language=uk-UA', 'language=fr')
+    elif variant == 'missing-title':
+        del arguments['title']
+    encoded = response(probe, arguments, tool='audio.plan' if variant == 'editable-only' else 'audio.produce',
+                       extra=variant == 'extra-step')
+    calls = []
+
+    def post(self, selected, route, payload, headers, **options):
+        instruction = json.loads(json.loads(payload)['messages'][0]['content'].split(
+            'USER INSTRUCTION JSON:\\n', 1)[1])['instruction']
+        assert 'explicitly requests direct local production' in instruction
+        assert 'Propose exactly one audio.produce' in instruction
+        calls.append(payload)
+        return encoded
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    if variant == 'exact':
+        plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+            selected_voice=VOICE, tool='audio.produce')
+        assert receipt['model_calls'] == 1 and receipt['estimated_micros'] == 0
+        probe.validate_fixture(plan, scope, script, tool='audio.produce')
+        with pytest.raises(ValueError, match='editable audio.plan'):
+            probe.validate_fixture(plan, scope, script)
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            probe.propose_fixture(service, scope, script, profile.id,
+                selected_voice=VOICE, tool='audio.produce')
+    assert len(calls) == 1 and engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):
+    import shutil
+    probe, service, scope, profile, _ = case
+
+    class RegionalFixture(FixtureEngine):
+        def synthesize(self, text, output, *, language, **kwargs):
+            return super().synthesize(text, output, language=language.split('-')[0], **kwargs)
+
+    binary = shutil.which('ffmpeg')
+    assert binary, 'This source contract requires FFmpeg.'
+    engine = RegionalFixture()
+    observed = probe.ObservedRegistry(VoiceRegistry([engine]))
+    service.production = LocalProduction(service.app.root, registry=observed, ffmpeg=binary)
+    script = probe.script_for(VOICE)
+    monkeypatch.setattr(DirectTransport, 'post', lambda *args, **kwargs:
+        response(probe, probe.exact_arguments(script), tool='audio.produce'))
+    plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+        selected_voice=VOICE, tool='audio.produce')
+    manual, _ = service.production.editable_plan(probe.exact_arguments(script), max_bytes=scope.max_bytes)
+    assert not observed.calls and not service.store.identities()
+    proof = probe.run_direct_fixture(service, scope, plan, script, VOICE, observed, manual)
+    assert proof['synthesis_calls'] == 2 and proof['replay_synthesis_calls'] == 0
+    assert receipt['model_calls'] == 1 and len(engine.calls) == len(observed.calls) == 2
+    assert proof['artifact_receipts'] and proof['frames'] > 0
