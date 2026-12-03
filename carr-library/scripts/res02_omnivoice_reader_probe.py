@@ -303,6 +303,16 @@ def checked_process(command, **kwargs):
         raise
 
 
+def public_piper_voice(registry, engine_id, manifest):
+    """Admit all three voices of this exact registered public Piper manifest."""
+    voices = registry.voices()
+    prefix = engine_id + ':' + manifest.manifest_sha256[:24] + ':speaker:'
+    require([voice.id for voice in voices] == [prefix + str(i) for i in range(3)]
+            and all(voice.engine == engine_id and voice.languages == ('uk',) for voice in voices),
+            'Unexpected public Piper speaker inventory.')
+    return voices[0]
+
+
 def public_reference(app, work, output, product, ffmpeg, ffmpeg_sha, check):
     from carr_library.audio import engines
     from carr_library.audio.capture_types import AudioBudget
@@ -335,10 +345,7 @@ def public_reference(app, work, output, product, ffmpeg, ffmpeg_sha, check):
     engine_id = 'local-' + profile.id
     configured = configured_voice_registry(app.root)
     registry = engines.VoiceRegistry((configured.engines[engine_id],))
-    voices = registry.voices()
-    require([voice.id for voice in voices] == [engine_id + ':' + str(i) for i in range(3)]
-            and all(voice.languages == ('uk',) for voice in voices), 'Unexpected public Piper speaker inventory.')
-    voice = voices[0]
+    voice = public_piper_voice(registry, engine_id, manifest)
     identity = registry.cache_identity(voice.id)
     original = output / 'public_piper_reference_22050.wav'
     started = monotonic()

@@ -7,6 +7,7 @@ from dataclasses import replace
 from hashlib import sha256
 import importlib.util
 import io
+import json
 from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
@@ -124,6 +125,72 @@ class PcmContracts(unittest.TestCase):
     def test_missing_utterance_cannot_be_saved_as_success(self):
         with self.assertRaisesRegex(AssertionError, 'no utterance'):
             probe.retain_excerpt(None, probe.FIRST, self.root / 'absent.wav')
+
+
+class PublicPiperInventoryContracts(unittest.TestCase):
+    def test_actual_registered_manifest_and_speakers_are_bound_without_native_inference(self):
+        from carr_library.audio.model_manifest import LocalModelManifest
+        from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+        with TemporaryDirectory(prefix='public-piper-registry-contract-') as folder:
+            root = Path(folder)
+            library, runtime = root / 'library', root / 'runtime'
+            library.mkdir()
+            runtime.mkdir()
+            config = {'num_speakers': 3,
+                      'speaker_id_map': {'lada': 0, 'mykyta': 1, 'tetiana': 2}}
+            files = {'python.exe': b'inert fixture; never executed',
+                     'model.onnx': b'inert fixture; no model inference',
+                     'model.onnx.json': json.dumps(config).encode('utf-8')}
+            for name, raw in files.items():
+                (runtime / name).write_bytes(raw)
+            document = dict(schema_version=1, engine='piper', model_id='synthetic-three-speaker-contract',
+                revision='a' * 40, license='synthetic fixture only', license_accepted=True,
+                trusted_weights=True, personal_noncommercial=False,
+                files={name: sha256(raw).hexdigest() for name, raw in files.items()},
+                settings=dict(executable='python.exe', cli='python-module', language='uk',
+                              model='model.onnx', config='model.onnx.json', speaker_ids=[0, 1, 2]))
+            path = runtime / 'piper-manifest.json'
+            path.write_text(json.dumps(document), encoding='utf-8')
+            manifest = LocalModelManifest.load(path, engine='piper')
+            profile = EngineProfileStore(library).register(path, name='Synthetic reference contract',
+                expected_sha256=manifest.manifest_sha256)
+            engine_id = 'local-' + profile.id
+            # Only ambient system discovery is replaced. Registration, profile
+            # wrapper, Piper adapter, asset checks and speaker parsing are real.
+            with patch('carr_library.audio.engines.default_registry', return_value=VoiceRegistry(())):
+                configured = configured_voice_registry(library)
+            registry = VoiceRegistry((configured.engines[engine_id],))
+            rows = registry.voices()
+            expected = [f'{engine_id}:{manifest.manifest_sha256[:24]}:speaker:{i}' for i in (0, 1, 2)]
+            self.assertEqual([row.id for row in rows], expected)
+            self.assertEqual([row.languages for row in rows], [('uk',)] * 3)
+            self.assertEqual(probe.public_piper_voice(registry, engine_id, manifest), rows[0])
+            for index, row in enumerate(rows):
+                identity = registry.cache_identity(row.id)
+                self.assertEqual(identity['speaker_id'], index)
+                self.assertEqual(identity['local_profile_id'], profile.id)
+                self.assertEqual(identity['manifest_sha256'], manifest.manifest_sha256)
+            rejected = (
+                (), rows[:2], tuple(reversed(rows)),
+                tuple(replace(row, id=f'{engine_id}:{i}') for i, row in enumerate(rows)),
+                tuple(replace(row, id=f'{engine_id}:wrong-manifest:speaker:{i}')
+                      for i, row in enumerate(rows)),
+                tuple(replace(row, engine='another-profile') for row in rows),
+                tuple(replace(row, languages=('en',)) for row in rows),
+            )
+            for changed in rejected:
+                with self.subTest(ids=[row.id for row in changed]):
+                    observed = SimpleNamespace(voices=lambda: changed)
+                    with self.assertRaisesRegex(AssertionError, 'Unexpected public Piper speaker inventory'):
+                        probe.public_piper_voice(observed, engine_id, manifest)
+            # A real changed asset also becomes an unavailable inventory; it is
+            # never replaced by guessed speaker IDs or accepted from a notice.
+            (runtime / 'model.onnx.json').write_bytes(b'{}')
+            changed_registry = VoiceRegistry((configured.engines[engine_id],))
+            with self.assertRaisesRegex(AssertionError, 'Unexpected public Piper speaker inventory'):
+                probe.public_piper_voice(changed_registry, engine_id, manifest)
+            self.assertTrue(changed_registry.notices)
 
 
 class SyntheticEngine:

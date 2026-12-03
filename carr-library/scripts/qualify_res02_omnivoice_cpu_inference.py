@@ -71,7 +71,7 @@ CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_cpu_producer.py', 39),
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 27),
-    ('tests/reader/test_res02_omnivoice_reader_probe.py', 25),
+    ('tests/reader/test_res02_omnivoice_reader_probe.py', 26),
     ('tests/packaging/test_res02_omnivoice_cpu_inference.py', 28),
 )
 
