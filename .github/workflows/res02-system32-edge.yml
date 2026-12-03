@@ -1,0 +1,60 @@
+name: RES-02 static System32 dependency edge observation
+on:
+  push:
+    branches: [verification/res02-system32-edge-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res02-system32-edge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Create a standard-library-only observation environment
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $destination = Join-Path $env:RUNNER_TEMP 'system32-edge-python'
+          python -I -B -X utf8 -m venv --without-pip $destination
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $executable = Join-Path $destination 'Scripts\python.exe'
+          "EDGE_PYTHON=$executable" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $evidence = Join-Path $env:RUNNER_TEMP 'system32-edge-evidence'
+          New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+          "EDGE_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Require all seven inert observation contracts
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:EDGE_PYTHON -I -B -X utf8 carr-library/tests/packaging/test_res02_system_dependency.py 2>&1 | Tee-Object (Join-Path $env:EDGE_EVIDENCE 'contracts-original.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe the declared System32 edge without loading the candidate
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:EDGE_PYTHON -I -B -X utf8 carr-library/scripts/observe_res02_system_dependency.py --control-commit $env:GITHUB_SHA --output (Join-Path $env:EDGE_EVIDENCE 'system32-original.json') 2>&1 | Tee-Object (Join-Path $env:EDGE_EVIDENCE 'observation-original.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the original source-only OS observation
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-system32-edge-${{ github.sha }}
+          path: ${{ runner.temp }}/system32-edge-evidence/
+          if-no-files-found: error
+          retention-days: 14
