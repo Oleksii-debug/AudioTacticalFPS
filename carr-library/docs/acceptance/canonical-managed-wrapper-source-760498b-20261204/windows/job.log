@@ -1,0 +1,649 @@
+﻿2026-12-04T12:10:03.0037199Z Current runner version: '2.338.2'
+2026-12-04T12:10:03.0062980Z ##[group]Runner Image Provisioner
+2026-12-04T12:10:03.0063702Z Hosted Compute Agent
+2026-12-04T12:10:03.0064135Z Version: 20261111.635
+2026-12-04T12:10:03.0064643Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T12:10:03.0065193Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T12:10:03.0065698Z Worker ID: {dfaa165e-6105-460b-afb7-8d62c48f68a8}
+2026-12-04T12:10:03.0066282Z Region: eastus
+2026-12-04T12:10:03.0066682Z Cloud: Azure
+2026-12-04T12:10:03.0067079Z ##[endgroup]
+2026-12-04T12:10:03.0068161Z ##[group]Operating System
+2026-12-04T12:10:03.0068646Z Microsoft Windows Server 2022
+2026-12-04T12:10:03.0069129Z 10.0.20348
+2026-12-04T12:10:03.0069705Z Datacenter
+2026-12-04T12:10:03.0070192Z ##[endgroup]
+2026-12-04T12:10:03.0070641Z ##[group]Runner Image
+2026-12-04T12:10:03.0071107Z Image: windows-2022
+2026-12-04T12:10:03.0071530Z Version: 20261129.381.1
+2026-12-04T12:10:03.0072893Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T12:10:03.0074096Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T12:10:03.0074801Z ##[endgroup]
+2026-12-04T12:10:03.0075608Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T12:10:03.0077423Z Contents: read
+2026-12-04T12:10:03.0077863Z Metadata: read
+2026-12-04T12:10:03.0078249Z ##[endgroup]
+2026-12-04T12:10:03.0080017Z Secret source: Actions
+2026-12-04T12:10:03.0080738Z Cache mode: write
+2026-12-04T12:10:03.0081270Z Prepare workflow directory
+2026-12-04T12:10:03.0412982Z Prepare all required actions
+2026-12-04T12:10:03.0472248Z Getting action download info
+2026-12-04T12:10:03.2264437Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T12:10:03.4713570Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T12:10:04.1366890Z Complete job name: Source / windows-2022 / ten original managed adapter contracts
+2026-12-04T12:10:04.7057780Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T12:10:04.7058743Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T12:10:04.7075357Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T12:10:04.7076063Z env:
+2026-12-04T12:10:04.7076407Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:10:04.7076749Z   PYTHONUTF8: 1
+2026-12-04T12:10:04.7077055Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:10:04.7077389Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:10:04.7077745Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:10:04.7078051Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:10:04.7078379Z   DO_NOT_TRACK: 1
+2026-12-04T12:10:04.7078735Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:04.7079176Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:10:04.7079630Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:04.7080156Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:10:04.7084463Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:10:04.7090289Z ##[endgroup]
+2026-12-04T12:10:09.8668566Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T12:10:09.8668977Z with:
+2026-12-04T12:10:09.8669199Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:09.8669489Z   ref: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:09.8669743Z   path: control
+2026-12-04T12:10:09.8669938Z   persist-credentials: false
+2026-12-04T12:10:09.8670150Z   fetch-depth: 1
+2026-12-04T12:10:09.8672386Z   token: ***
+2026-12-04T12:10:09.8672600Z   ssh-strict: true
+2026-12-04T12:10:09.8672788Z   ssh-user: git
+2026-12-04T12:10:09.8672961Z   clean: true
+2026-12-04T12:10:09.8673174Z   sparse-checkout-cone-mode: true
+2026-12-04T12:10:09.8673426Z   fetch-tags: false
+2026-12-04T12:10:09.8673615Z   show-progress: true
+2026-12-04T12:10:09.8673809Z   lfs: false
+2026-12-04T12:10:09.8674008Z   submodules: false
+2026-12-04T12:10:09.8674196Z   set-safe-directory: true
+2026-12-04T12:10:09.8674413Z   allow-unsafe-pr-checkout: false
+2026-12-04T12:10:09.8674667Z env:
+2026-12-04T12:10:09.8674855Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:10:09.8675066Z   PYTHONUTF8: 1
+2026-12-04T12:10:09.8675246Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:10:09.8675444Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:10:09.8675663Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:10:09.8675856Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:10:09.8676065Z   DO_NOT_TRACK: 1
+2026-12-04T12:10:09.8676278Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:09.8676586Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:10:09.8676880Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:09.8677179Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:10:09.8681088Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:10:09.8685300Z ##[endgroup]
+2026-12-04T12:10:10.0206533Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:10.0207608Z ##[group]Getting Git version info
+2026-12-04T12:10:10.0207932Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\control'
+2026-12-04T12:10:10.1521535Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:10:10.2243577Z git version 2.56.1.windows.1
+2026-12-04T12:10:10.2273931Z ##[endgroup]
+2026-12-04T12:10:10.2281324Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\bdc82583-818a-4454-be03-e977eb3aefe2\.gitconfig'
+2026-12-04T12:10:10.2297722Z Temporarily overriding HOME='D:\a\_temp\bdc82583-818a-4454-be03-e977eb3aefe2' before making global git config changes
+2026-12-04T12:10:10.2298303Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:10:10.2307930Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T12:10:10.2549265Z ##[group]Determining repository object format
+2026-12-04T12:10:10.2551139Z ##[endgroup]
+2026-12-04T12:10:10.2551450Z ##[group]Initializing the repository
+2026-12-04T12:10:10.2558993Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T12:10:10.5081737Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-04T12:10:10.5125211Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:10.6813237Z ##[endgroup]
+2026-12-04T12:10:10.6813586Z ##[group]Disabling automatic garbage collection
+2026-12-04T12:10:10.6826714Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T12:10:10.7164797Z ##[endgroup]
+2026-12-04T12:10:10.7165265Z ##[group]Setting up auth
+2026-12-04T12:10:10.7165655Z Removing SSH command configuration
+2026-12-04T12:10:10.7176043Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:10:10.7437381Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:10:14.7503689Z Removing HTTP extra header
+2026-12-04T12:10:14.7520292Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:10:14.7766479Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:10:15.1556439Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:10:15.1565584Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:10:15.1879636Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:10:15.5642097Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T12:10:15.5895258Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:15.6126110Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:15.6564609Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:15.6807802Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:15.7040462Z ##[endgroup]
+2026-12-04T12:10:15.7040877Z ##[group]Fetching the repository
+2026-12-04T12:10:15.7050463Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:22.6160982Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:22.6161616Z  * branch            760498bdf62ece9197a622aee0003eb012ab4c0c -> FETCH_HEAD
+2026-12-04T12:10:22.6201060Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 760498bdf62ece9197a622aee0003eb012ab4c0c^{object}
+2026-12-04T12:10:22.6828552Z 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:22.6852628Z ##[endgroup]
+2026-12-04T12:10:22.6853038Z ##[group]Determining the checkout info
+2026-12-04T12:10:22.6853430Z ##[endgroup]
+2026-12-04T12:10:22.6864987Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T12:10:22.7505356Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T12:10:22.7735981Z ##[group]Checking out the ref
+2026-12-04T12:10:22.7742866Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:23.8571293Z Note: switching to '760498bdf62ece9197a622aee0003eb012ab4c0c'.
+2026-12-04T12:10:23.8571954Z 
+2026-12-04T12:10:23.8572216Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T12:10:23.8572668Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T12:10:23.8573198Z state without impacting any branches by switching back to a branch.
+2026-12-04T12:10:23.8573411Z 
+2026-12-04T12:10:23.8573547Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T12:10:23.8573879Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T12:10:23.8574071Z 
+2026-12-04T12:10:23.8574169Z   git switch -c <new-branch-name>
+2026-12-04T12:10:23.8574311Z 
+2026-12-04T12:10:23.8574391Z Or undo this operation with:
+2026-12-04T12:10:23.8574529Z 
+2026-12-04T12:10:23.8574599Z   git switch -
+2026-12-04T12:10:23.8574689Z 
+2026-12-04T12:10:23.8574856Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T12:10:23.8575079Z 
+2026-12-04T12:10:23.8575273Z HEAD is now at 760498b Retain concrete managed-work disk refusal before input acquisition
+2026-12-04T12:10:23.8819444Z ##[endgroup]
+2026-12-04T12:10:23.9597692Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T12:10:23.9826585Z 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:23.9852972Z ##[group]Removing auth
+2026-12-04T12:10:23.9853311Z Removing SSH command configuration
+2026-12-04T12:10:23.9861377Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:10:24.0110469Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:10:24.4104227Z Removing HTTP extra header
+2026-12-04T12:10:24.4113095Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:10:24.4365632Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:10:24.8483630Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:10:24.8490656Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:10:24.8707527Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-04T12:10:24.8708129Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-04T12:10:24.8708512Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-04T12:10:24.8709063Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-04T12:10:24.8734626Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-04T12:10:24.8953957Z D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:24.8982460Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git.path D\:\\a\\_temp\\git\-credentials\-4ba14820\-d671\-40d6\-988d\-b7bcf251651c\.config
+2026-12-04T12:10:24.9231846Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-04T12:10:24.9452119Z D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:24.9481376Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-4ba14820\-d671\-40d6\-988d\-b7bcf251651c\.config
+2026-12-04T12:10:24.9725965Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-04T12:10:24.9935203Z /github/runner_temp/git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:24.9961072Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-4ba14820\-d671\-40d6\-988d\-b7bcf251651c\.config
+2026-12-04T12:10:25.0203565Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-04T12:10:25.0407588Z /github/runner_temp/git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config
+2026-12-04T12:10:25.0432080Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4ba14820\-d671\-40d6\-988d\-b7bcf251651c\.config
+2026-12-04T12:10:25.0674551Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:10:25.4737424Z Removing credentials config 'D:\a\_temp\git-credentials-4ba14820-d671-40d6-988d-b7bcf251651c.config'
+2026-12-04T12:10:25.4747211Z ##[endgroup]
+2026-12-04T12:10:25.4981276Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T12:10:25.4981627Z with:
+2026-12-04T12:10:25.4981815Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:25.4982070Z   ref: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:25.4982284Z   path: product
+2026-12-04T12:10:25.4982448Z   persist-credentials: false
+2026-12-04T12:10:25.4982634Z   fetch-depth: 1
+2026-12-04T12:10:25.4984664Z   token: ***
+2026-12-04T12:10:25.4984836Z   ssh-strict: true
+2026-12-04T12:10:25.4985003Z   ssh-user: git
+2026-12-04T12:10:25.4985147Z   clean: true
+2026-12-04T12:10:25.4985309Z   sparse-checkout-cone-mode: true
+2026-12-04T12:10:25.4985502Z   fetch-tags: false
+2026-12-04T12:10:25.4985659Z   show-progress: true
+2026-12-04T12:10:25.4985814Z   lfs: false
+2026-12-04T12:10:25.4985955Z   submodules: false
+2026-12-04T12:10:25.4986108Z   set-safe-directory: true
+2026-12-04T12:10:25.4986291Z   allow-unsafe-pr-checkout: false
+2026-12-04T12:10:25.4986510Z env:
+2026-12-04T12:10:25.4986659Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:10:25.4986834Z   PYTHONUTF8: 1
+2026-12-04T12:10:25.4986983Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:10:25.4987158Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:10:25.4987347Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:10:25.4987503Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:10:25.4987665Z   DO_NOT_TRACK: 1
+2026-12-04T12:10:25.4987851Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:25.4989174Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:10:25.4989438Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:25.4989704Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:10:25.4993623Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:10:25.4997413Z ##[endgroup]
+2026-12-04T12:10:25.5874758Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:25.5879391Z ##[group]Getting Git version info
+2026-12-04T12:10:25.5879753Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-04T12:10:25.6355635Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:10:25.6584918Z git version 2.56.1.windows.1
+2026-12-04T12:10:25.6614014Z ##[endgroup]
+2026-12-04T12:10:25.6620524Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\65d080bf-350d-4980-bec4-6807cf53e896\.gitconfig'
+2026-12-04T12:10:25.6636823Z Temporarily overriding HOME='D:\a\_temp\65d080bf-350d-4980-bec4-6807cf53e896' before making global git config changes
+2026-12-04T12:10:25.6637378Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:10:25.6647013Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T12:10:25.6886543Z ##[group]Determining repository object format
+2026-12-04T12:10:25.6888403Z ##[endgroup]
+2026-12-04T12:10:25.6888699Z ##[group]Initializing the repository
+2026-12-04T12:10:25.6896172Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T12:10:25.7166700Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-04T12:10:25.7198940Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:25.7452269Z ##[endgroup]
+2026-12-04T12:10:25.7452610Z ##[group]Disabling automatic garbage collection
+2026-12-04T12:10:25.7461055Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T12:10:25.7710218Z ##[endgroup]
+2026-12-04T12:10:25.7710651Z ##[group]Setting up auth
+2026-12-04T12:10:25.7712138Z Removing SSH command configuration
+2026-12-04T12:10:25.7721150Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:10:25.7974480Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:10:26.2386888Z Removing HTTP extra header
+2026-12-04T12:10:26.2400883Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:10:26.2635922Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:10:26.6636524Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:10:26.6646642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:10:26.6884673Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:10:27.0695543Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T12:10:27.0947591Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:27.1189672Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:27.1464616Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:27.1733338Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:27.2026023Z ##[endgroup]
+2026-12-04T12:10:27.2026480Z ##[group]Fetching the repository
+2026-12-04T12:10:27.2040131Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:31.3795380Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:10:31.3795818Z  * branch            1771dde9c662e3d781824a70a829d32bdf430300 -> FETCH_HEAD
+2026-12-04T12:10:31.3828073Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 1771dde9c662e3d781824a70a829d32bdf430300^{object}
+2026-12-04T12:10:31.4045662Z 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:31.4064581Z ##[endgroup]
+2026-12-04T12:10:31.4064864Z ##[group]Determining the checkout info
+2026-12-04T12:10:31.4065832Z ##[endgroup]
+2026-12-04T12:10:31.4072695Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T12:10:31.4345728Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T12:10:31.4586235Z ##[group]Checking out the ref
+2026-12-04T12:10:31.4593778Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:32.4573779Z Note: switching to '1771dde9c662e3d781824a70a829d32bdf430300'.
+2026-12-04T12:10:32.4574158Z 
+2026-12-04T12:10:32.4574338Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T12:10:32.4574721Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T12:10:32.4575117Z state without impacting any branches by switching back to a branch.
+2026-12-04T12:10:32.4575330Z 
+2026-12-04T12:10:32.4575474Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T12:10:32.4575806Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T12:10:32.4575987Z 
+2026-12-04T12:10:32.4576074Z   git switch -c <new-branch-name>
+2026-12-04T12:10:32.4576205Z 
+2026-12-04T12:10:32.4576275Z Or undo this operation with:
+2026-12-04T12:10:32.4576621Z 
+2026-12-04T12:10:32.4576679Z   git switch -
+2026-12-04T12:10:32.4576775Z 
+2026-12-04T12:10:32.4576934Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T12:10:32.4577161Z 
+2026-12-04T12:10:32.4577407Z HEAD is now at 1771dde Bind the bytecode-safe fixture and full 55-module source and installed producer cohorts
+2026-12-04T12:10:32.4650074Z ##[endgroup]
+2026-12-04T12:10:32.4912204Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T12:10:32.5134015Z 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:32.5165321Z ##[group]Removing auth
+2026-12-04T12:10:32.5165705Z Removing SSH command configuration
+2026-12-04T12:10:32.5173722Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:10:32.5428068Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:10:32.9430664Z Removing HTTP extra header
+2026-12-04T12:10:32.9443983Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:10:32.9719237Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:10:33.3819882Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:10:33.3827326Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:10:33.4057435Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T12:10:33.4057993Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T12:10:33.4058393Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T12:10:33.4058694Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T12:10:33.4086818Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T12:10:33.4312885Z D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:33.4347844Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-f5ca529d\-fe6d\-4e5f\-850f\-2399e620855b\.config
+2026-12-04T12:10:33.4611893Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T12:10:33.4828097Z D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:33.4855073Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-f5ca529d\-fe6d\-4e5f\-850f\-2399e620855b\.config
+2026-12-04T12:10:33.5093041Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T12:10:33.5300690Z /github/runner_temp/git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:33.5325445Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-f5ca529d\-fe6d\-4e5f\-850f\-2399e620855b\.config
+2026-12-04T12:10:33.5558776Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T12:10:33.5769656Z /github/runner_temp/git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config
+2026-12-04T12:10:33.5794963Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f5ca529d\-fe6d\-4e5f\-850f\-2399e620855b\.config
+2026-12-04T12:10:33.6027703Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:10:34.0035641Z Removing credentials config 'D:\a\_temp\git-credentials-f5ca529d-fe6d-4e5f-850f-2399e620855b.config'
+2026-12-04T12:10:34.0045131Z ##[endgroup]
+2026-12-04T12:10:34.0280457Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T12:10:34.0280808Z with:
+2026-12-04T12:10:34.0280960Z   python-version: 3.11.9
+2026-12-04T12:10:34.0281138Z   architecture: x64
+2026-12-04T12:10:34.0281295Z   check-latest: false
+2026-12-04T12:10:34.0283327Z   token: ***
+2026-12-04T12:10:34.0283575Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T12:10:34.0283882Z   update-environment: true
+2026-12-04T12:10:34.0284059Z   allow-prereleases: false
+2026-12-04T12:10:34.0284232Z   freethreaded: false
+2026-12-04T12:10:34.0284383Z env:
+2026-12-04T12:10:34.0284530Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:10:34.0284710Z   PYTHONUTF8: 1
+2026-12-04T12:10:34.0284858Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:10:34.0285023Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:10:34.0285208Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:10:34.0285356Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:10:34.0285528Z   DO_NOT_TRACK: 1
+2026-12-04T12:10:34.0285734Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:34.0285994Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:10:34.0286243Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:34.0286492Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:10:34.0290111Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:10:34.0294528Z ##[endgroup]
+2026-12-04T12:10:34.1404097Z ##[group]Installed versions
+2026-12-04T12:10:34.1439071Z Successfully set up CPython (3.11.9)
+2026-12-04T12:10:34.1439641Z ##[endgroup]
+2026-12-04T12:10:34.1649328Z ##[group]Run set -euo pipefail
+2026-12-04T12:10:34.1649679Z [36;1mset -euo pipefail[0m
+2026-12-04T12:10:34.1649884Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T12:10:34.1650259Z [36;1mimport ast, hashlib, importlib.util, json, os, pathlib, platform, stat, subprocess, sys[0m
+2026-12-04T12:10:34.1650659Z [36;1mproject = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T12:10:34.1651003Z [36;1mcontrol, product = project.parent, project.parent.parent / 'product'[0m
+2026-12-04T12:10:34.1651366Z [36;1moutput = control.parent / 'managed-wrapper-source-results'[0m
+2026-12-04T12:10:34.1652263Z [36;1moutput.mkdir(exist_ok=False)[0m
+2026-12-04T12:10:34.1652581Z [36;1massert platform.python_version() == '3.11.9' and sys.platform in ('win32', 'linux')[0m
+2026-12-04T12:10:34.1653031Z [36;1massert os.environ['OBSERVED_RUNNER_ENVIRONMENT'] == 'github-hosted'[0m
+2026-12-04T12:10:34.1653327Z [36;1mdef git(root, *args):[0m
+2026-12-04T12:10:34.1653699Z [36;1m    return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root, timeout=60)[0m
+2026-12-04T12:10:34.1654053Z [36;1mdef tree(root):[0m
+2026-12-04T12:10:34.1654220Z [36;1m    result = {}[0m
+2026-12-04T12:10:34.1654462Z [36;1m    for entry in git(root, 'ls-tree', '-r', '-z', 'HEAD').split(b'\0'):[0m
+2026-12-04T12:10:34.1654733Z [36;1m        if not entry:[0m
+2026-12-04T12:10:34.1654910Z [36;1m            continue[0m
+2026-12-04T12:10:34.1655123Z [36;1m        metadata, name = entry.split(b'\t', 1)[0m
+2026-12-04T12:10:34.1655398Z [36;1m        mode, kind, oid = metadata.decode('ascii').split()[0m
+2026-12-04T12:10:34.1655660Z [36;1m        name = name.decode('utf-8')[0m
+2026-12-04T12:10:34.1655933Z [36;1m        assert mode == '100644' and kind == 'blob' and name not in result[0m
+2026-12-04T12:10:34.1656211Z [36;1m        result[name] = oid[0m
+2026-12-04T12:10:34.1656393Z [36;1m    return result[0m
+2026-12-04T12:10:34.1656569Z [36;1mdef read(path):[0m
+2026-12-04T12:10:34.1656740Z [36;1m    info = path.lstat()[0m
+2026-12-04T12:10:34.1656983Z [36;1m    assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1[0m
+2026-12-04T12:10:34.1657302Z [36;1m    assert not getattr(info, 'st_file_attributes', 0) & 0x400[0m
+2026-12-04T12:10:34.1657571Z [36;1m    assert 0 <= info.st_size <= 32*1024**2[0m
+2026-12-04T12:10:34.1657890Z [36;1m    stamp = lambda s: (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns,s.st_nlink)[0m
+2026-12-04T12:10:34.1658235Z [36;1m    with path.open('rb', buffering=0) as stream:[0m
+2026-12-04T12:10:34.1658523Z [36;1m        assert stamp(os.fstat(stream.fileno())) == stamp(info)[0m
+2026-12-04T12:10:34.1658797Z [36;1m        raw = stream.read(info.st_size+1)[0m
+2026-12-04T12:10:34.1659118Z [36;1m        assert len(raw) == info.st_size and stamp(os.fstat(stream.fileno())) == stamp(info)[0m
+2026-12-04T12:10:34.1659466Z [36;1m    assert stamp(path.lstat()) == stamp(info)[0m
+2026-12-04T12:10:34.1659684Z [36;1m    return raw[0m
+2026-12-04T12:10:34.1659842Z [36;1mdef blob(raw):[0m
+2026-12-04T12:10:34.1660110Z [36;1m    return hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()[0m
+2026-12-04T12:10:34.1660561Z [36;1mfor root, commit, selected_tree in ((control,os.environ['SOURCE_SHA'],os.environ['SOURCE_TREE']),[0m
+2026-12-04T12:10:34.1661000Z [36;1m                                  (product,os.environ['PRODUCT_SHA'],os.environ['PRODUCT_TREE'])):[0m
+2026-12-04T12:10:34.1661365Z [36;1m    assert git(root,'rev-parse','HEAD').decode().strip() == commit[0m
+2026-12-04T12:10:34.1661725Z [36;1m    assert git(root,'rev-parse','HEAD^{tree}').decode().strip() == selected_tree[0m
+2026-12-04T12:10:34.1662162Z [36;1moriginal, current, pins = tree(product), tree(control), json.loads(os.environ['CONTROL_PINS'])[0m
+2026-12-04T12:10:34.1662573Z [36;1massert len(original) == 4143 and len(current) == 4156 and len(pins) == 13[0m
+2026-12-04T12:10:34.1663971Z [36;1massert not set(original).intersection(pins) and set(current) == set(original) | set(pins)[0m
+2026-12-04T12:10:34.1664415Z [36;1massert all(current[name] == oid for name,oid in original.items())[0m
+2026-12-04T12:10:34.1664746Z [36;1massert all(current[name] == oid for name,oid in pins.items())[0m
+2026-12-04T12:10:34.1665226Z [36;1mpopulation = {p:v for p,v in original.items() if p.startswith(('carr-library/src/carr_library/','carr-library/bootstrap/'))}[0m
+2026-12-04T12:10:34.1665739Z [36;1massert len(population) == 556 and sum(p.endswith('.py') for p in population) == 482[0m
+2026-12-04T12:10:34.1666212Z [36;1mmodule_path = project / 'scripts/qualify_hymt3_workstation_public.py'[0m
+2026-12-04T12:10:34.1666504Z [36;1mmodule_raw = read(module_path)[0m
+2026-12-04T12:10:34.1666835Z [36;1massert blob(module_raw) == pins['carr-library/scripts/qualify_hymt3_workstation_public.py'][0m
+2026-12-04T12:10:34.1667317Z [36;1mspec = importlib.util.spec_from_file_location('_managed_contract_source_identity', module_path)[0m
+2026-12-04T12:10:34.1667706Z [36;1msupport = importlib.util.module_from_spec(spec)[0m
+2026-12-04T12:10:34.1667962Z [36;1msys.modules[spec.name] = support[0m
+2026-12-04T12:10:34.1668241Z [36;1mexec(compile(module_raw,str(module_path),'exec'),support.__dict__)[0m
+2026-12-04T12:10:34.1668542Z [36;1mbefore = support.source_snapshot(product)[0m
+2026-12-04T12:10:34.1668773Z [36;1massert before['file_count'] == 4143[0m
+2026-12-04T12:10:34.1669006Z [36;1mfor name,identity in before['files'].items():[0m
+2026-12-04T12:10:34.1669239Z [36;1m    raw = read(control/name)[0m
+2026-12-04T12:10:34.1669569Z [36;1m    assert len(raw) == identity['bytes'] and hashlib.sha256(raw).hexdigest() == identity['sha256'][0m
+2026-12-04T12:10:34.1669952Z [36;1m    assert blob(raw) == original[name] == identity['git_blob'][0m
+2026-12-04T12:10:34.1670213Z [36;1mobserved = {}[0m
+2026-12-04T12:10:34.1670401Z [36;1mfor name,oid in pins.items():[0m
+2026-12-04T12:10:34.1670604Z [36;1m    raw = read(control/name)[0m
+2026-12-04T12:10:34.1670795Z [36;1m    assert blob(raw) == oid[0m
+2026-12-04T12:10:34.1670992Z [36;1m    if name.endswith('.py'):[0m
+2026-12-04T12:10:34.1671238Z [36;1m        compile(raw,name,'exec',dont_inherit=True)[0m
+2026-12-04T12:10:34.1671597Z [36;1m    observed[name] = {'blob':oid,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}[0m
+2026-12-04T12:10:34.1672010Z [36;1mwrapper = read(project/'scripts/qualify_canonical_managed_update.py')[0m
+2026-12-04T12:10:34.1672295Z [36;1mliterals = {}[0m
+2026-12-04T12:10:34.1672481Z [36;1mfor node in ast.parse(wrapper).body:[0m
+2026-12-04T12:10:34.1672714Z [36;1m    if isinstance(node,ast.Assign):[0m
+2026-12-04T12:10:34.1672927Z [36;1m        for target in node.targets:[0m
+2026-12-04T12:10:34.1673350Z [36;1m            if isinstance(target,ast.Name) and target.id in ('SOURCE_CASES','PRODUCT_PINS','SOURCE_COMMIT','SOURCE_TREE','RECEIVER_BLOB'):[0m
+2026-12-04T12:10:34.1673825Z [36;1m                literals[target.id] = ast.literal_eval(node.value)[0m
+2026-12-04T12:10:34.1674095Z [36;1massert literals['SOURCE_CASES'] == 10[0m
+2026-12-04T12:10:34.1674506Z [36;1massert literals['SOURCE_COMMIT'] == os.environ['PRODUCT_SHA'] and literals['SOURCE_TREE'] == os.environ['PRODUCT_TREE'][0m
+2026-12-04T12:10:34.1675029Z [36;1massert literals['RECEIVER_BLOB'] == pins['carr-library/scripts/receive_canonical_core.py'][0m
+2026-12-04T12:10:34.1675380Z [36;1massert len(literals['PRODUCT_PINS']) == 19[0m
+2026-12-04T12:10:34.1675642Z [36;1mfor name,oid in literals['PRODUCT_PINS'].items():[0m
+2026-12-04T12:10:34.1675890Z [36;1m    assert original[name] == oid[0m
+2026-12-04T12:10:34.1676094Z [36;1m    raw = read(product/name)[0m
+2026-12-04T12:10:34.1676295Z [36;1m    assert blob(raw) == oid[0m
+2026-12-04T12:10:34.1676476Z [36;1m    if name.endswith('.py'):[0m
+2026-12-04T12:10:34.1676692Z [36;1m        compile(raw,name,'exec',dont_inherit=True)[0m
+2026-12-04T12:10:34.1676929Z [36;1mfor root in (control,product):[0m
+2026-12-04T12:10:34.1677575Z [36;1m    assert not git(root,'status','--porcelain','--untracked-files=no').strip()[0m
+2026-12-04T12:10:34.1677914Z [36;1mstate = {'product':before,'diagnostics':observed}[0m
+2026-12-04T12:10:34.1678279Z [36;1mstate_raw = (json.dumps(state,sort_keys=True,separators=(',',':'))+'\n').encode('utf-8')[0m
+2026-12-04T12:10:34.1678609Z [36;1massert len(state_raw) <= 4*1024**2[0m
+2026-12-04T12:10:34.1678926Z [36;1m(control.parent/'managed-wrapper-source-state.json').write_bytes(state_raw)[0m
+2026-12-04T12:10:34.1679370Z [36;1mrecord = {'schema':'resonance.managed-wrapper-source-binding/1','status':'SOURCE_BOUND',[0m
+2026-12-04T12:10:34.1679877Z [36;1m    'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],[0m
+2026-12-04T12:10:34.1680302Z [36;1m    'product_commit':os.environ['PRODUCT_SHA'],'product_tree':os.environ['PRODUCT_TREE'],[0m
+2026-12-04T12:10:34.1680772Z [36;1m    'product_files':4143,'diagnostic_files':13,'production_files':556,'production_python_files':482,[0m
+2026-12-04T12:10:34.1681298Z [36;1m    'complete_inventory_bytes':len(state_raw),'complete_inventory_sha256':hashlib.sha256(state_raw).hexdigest(),[0m
+2026-12-04T12:10:34.1681771Z [36;1m    'diagnostics':observed,'required_cases':10,'native':'NOT_RUN','models':'NONE'}[0m
+2026-12-04T12:10:34.1682242Z [36;1m(output/'source-before.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-04T12:10:34.1682630Z [36;1mprint(json.dumps(record,sort_keys=True))[0m
+2026-12-04T12:10:34.1682839Z [36;1mPY[0m
+2026-12-04T12:10:34.2063581Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T12:10:34.2063898Z env:
+2026-12-04T12:10:34.2064060Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:10:34.2064245Z   PYTHONUTF8: 1
+2026-12-04T12:10:34.2064394Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:10:34.2064567Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:10:34.2064751Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:10:34.2064914Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:10:34.2065077Z   DO_NOT_TRACK: 1
+2026-12-04T12:10:34.2065259Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:10:34.2065521Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:10:34.2065774Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:10:34.2066030Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:10:34.2069668Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:10:34.2073442Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:10:34.2073785Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:10:34.2074236Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:10:34.2074534Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:10:34.2074827Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:10:34.2075089Z   OBSERVED_RUNNER_ENVIRONMENT: github-hosted
+2026-12-04T12:10:34.2075287Z ##[endgroup]
+2026-12-04T12:11:03.5227927Z {"complete_inventory_bytes": 882430, "complete_inventory_sha256": "175694d892695afd1d895e6bc4bd811b6b1ee0c04f2dc26a452460829e63a393", "diagnostic_files": 13, "diagnostics": {".github/scripts/invoke-canonical-receiver-offline.ps1": {"blob": "70ba2c90649d8ea2fd14b67c98df297ae35d293f", "bytes": 50320, "sha256": "565e94f8be0dce40f355efd88f4f0b3016ef40e07c66e88474a845d7989cec43"}, ".github/scripts/retain-canonical-receiver.py": {"blob": "493bc24f522701c096a787ce5f4c88b79af89033", "bytes": 9356, "sha256": "751e8c03c97fda45bd7b98700d71d6c681302622e985c699c6de867f6907a95d"}, "carr-library/scripts/prepare_canonical_voice_inputs.py": {"blob": "c871f590c751c75d3fda44f13484a5913ba0bcde", "bytes": 9368, "sha256": "82e87222f8144907f6f81594103185f160809bd2e1160c8ed13de2012df9132d"}, "carr-library/scripts/qualify_canonical_managed_update.py": {"blob": "84a9aa1c01d33859eb1c408d76b7fdf702667f20", "bytes": 56579, "sha256": "4b83273d766c3f02ceafc37e26d393a3f279666d3760866384c1795a1c02164e"}, "carr-library/scripts/qualify_hymt3_workstation_public.py": {"blob": "bbae67969f907e180d0a09368a9790a1106419a9", "bytes": 67447, "sha256": "c0bf43e46213e4045758a29d6fd6bd0cd2e84cece7a12675ed8e45a9382ed070"}, "carr-library/scripts/qualify_omnivoice_avx2_product.py": {"blob": "52a12f87da45373ea0bd57b8353b98c86a4f5ec2", "bytes": 37178, "sha256": "33e50cd374536d1a60fae5c32297afe4e6105f6d17f8aed3bc1c3e82d3bb8fdf"}, "carr-library/scripts/qualify_omnivoice_drafts_installed.py": {"blob": "f9322ef41c3f112986be59745519f692d440d29a", "bytes": 61879, "sha256": "363db4b93cc37bae0016d8637983ff6b7158bd2894add9064675e8526cd8199b"}, "carr-library/scripts/qualify_qwen_selected_fields_installed.py": {"blob": "1f8c49e1e2a457f9d1efa12f02399492b910248a", "bytes": 44069, "sha256": "e05e4ce1310c9f10874b2e73257da188c8d4548bade5f043e54993432a0b8a90"}, "carr-library/scripts/receive_canonical_core.py": {"blob": "cf469597d4a1856c606dad78b6054d0b5bcf54a6", "bytes": 82861, "sha256": "f8d44746fc0a5f3868881e0d15b288f44736f886bd5d9f13b7526e08bf1b5a38"}, "carr-library/scripts/res09_installed_hymt3_service.py": {"blob": "dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f", "bytes": 22241, "sha256": "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"}, "carr-library/tests/packaging/test_canonical_core_receiver.py": {"blob": "ce8e6620bc118182fbb353c78e0afdb672825169", "bytes": 33011, "sha256": "68a608a050c8e73b2dccead6a873542cb203b15c3a79b579e9d1ca603488b406"}, "carr-library/tests/packaging/test_installed_omnivoice_drafts.py": {"blob": "023b3233b92de57748081ad912ca6e8a84f6fe65", "bytes": 30076, "sha256": "22b6380a515f0784dd2243b28e15567cfe001b140b1d0c968ca6b2dbd0aeab6c"}, "carr-library/tests/packaging/test_qwen_selected_fields_installed.py": {"blob": "0965879e660f213cbd8fd9e24fa7f045227e8ba0", "bytes": 23780, "sha256": "50d4bd179402bb7876199509018c49227d2b75c087690c1e432c35ae5687dbd4"}}, "models": "NONE", "native": "NOT_RUN", "product_commit": "1771dde9c662e3d781824a70a829d32bdf430300", "product_files": 4143, "product_tree": "a02951d7f2ce4305d91b8dd031ab5960e65d8fd7", "production_files": 556, "production_python_files": 482, "required_cases": 10, "schema": "resonance.managed-wrapper-source-binding/1", "source_commit": "760498bdf62ece9197a622aee0003eb012ab4c0c", "source_tree": "ee4807c0573ebc1386aba95e00312835d763a57b", "status": "SOURCE_BOUND"}
+2026-12-04T12:11:03.5623911Z ##[group]Run set -euo pipefail
+2026-12-04T12:11:03.5624239Z [36;1mset -euo pipefail[0m
+2026-12-04T12:11:03.5624701Z [36;1mpython -I -B -X utf8 scripts/qualify_canonical_managed_update.py contracts --product ../../product \[0m
+2026-12-04T12:11:03.5625257Z [36;1m  2>&1 | tee ../../managed-wrapper-source-results/contracts.txt[0m
+2026-12-04T12:11:03.5635417Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T12:11:03.5635764Z env:
+2026-12-04T12:11:03.5635935Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:11:03.5636156Z   PYTHONUTF8: 1
+2026-12-04T12:11:03.5636324Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:11:03.5636519Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:11:03.5636737Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:11:03.5636911Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:11:03.5637099Z   DO_NOT_TRACK: 1
+2026-12-04T12:11:03.5637302Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:11:03.5637799Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:11:03.5638096Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:11:03.5638393Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:11:03.5643327Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:11:03.5648423Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:03.5648839Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:11:03.5649243Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:03.5649609Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:03.5649976Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:03.5650259Z ##[endgroup]
+2026-12-04T12:11:04.3163970Z test_actual_raw_receipts_preserve_compiled_original_bytes (__main__.contracts.<locals>.Contracts.test_actual_raw_receipts_preserve_compiled_original_bytes) ... ok
+2026-12-04T12:11:04.3165554Z test_changed_template_or_helper_never_admits_a_compiled_receipt (__main__.contracts.<locals>.Contracts.test_changed_template_or_helper_never_admits_a_compiled_receipt) ... ok
+2026-12-04T12:11:04.3166980Z test_fixed_actions_inverse_reads_every_actual_member (__main__.contracts.<locals>.Contracts.test_fixed_actions_inverse_reads_every_actual_member) ... ok
+2026-12-04T12:11:04.3168316Z test_legacy_overall_failure_cannot_be_relabelled_success (__main__.contracts.<locals>.Contracts.test_legacy_overall_failure_cannot_be_relabelled_success) ... ok
+2026-12-04T12:11:04.3169671Z test_missing_actual_backup_criterion_is_not_accepted (__main__.contracts.<locals>.Contracts.test_missing_actual_backup_criterion_is_not_accepted) ... ok
+2026-12-04T12:11:04.3172952Z test_primed_earlier_held_file_cannot_change_before_final_sweep (__main__.contracts.<locals>.Contracts.test_primed_earlier_held_file_cannot_change_before_final_sweep) ... ok
+2026-12-04T12:11:04.3174310Z test_raw_wire_name_alias_is_refused (__main__.contracts.<locals>.Contracts.test_raw_wire_name_alias_is_refused) ... ok
+2026-12-04T12:11:04.3319162Z test_same_size_member_substitution_refuses_exact_original_hash (__main__.contracts.<locals>.Contracts.test_same_size_member_substitution_refuses_exact_original_hash) ... ok
+2026-12-04T12:11:04.3320645Z test_unlisted_member_is_refused (__main__.contracts.<locals>.Contracts.test_unlisted_member_is_refused) ... ok
+2026-12-04T12:11:04.3321767Z test_whole_archive_mutation_refuses_before_member_admission (__main__.contracts.<locals>.Contracts.test_whole_archive_mutation_refuses_before_member_admission) ... ok
+2026-12-04T12:11:04.3322530Z 
+2026-12-04T12:11:04.3322696Z ----------------------------------------------------------------------
+2026-12-04T12:11:04.3323377Z Ran 10 tests in 0.013s
+2026-12-04T12:11:04.3323555Z 
+2026-12-04T12:11:04.3323781Z OK
+2026-12-04T12:11:04.3325345Z {"cases": 10, "compiled": false, "errors": 0, "expectedFailures": 0, "failures": 0, "models": "NONE", "native": "NOT_RUN", "schema": "resonance.canonical-managed-wrapper-source/1", "skipped": 0, "source_commit": "1771dde9c662e3d781824a70a829d32bdf430300", "source_tree": "a02951d7f2ce4305d91b8dd031ab5960e65d8fd7", "unexpectedSuccesses": 0}
+2026-12-04T12:11:04.3449362Z ##[group]Run set -euo pipefail
+2026-12-04T12:11:04.3449723Z [36;1mset -euo pipefail[0m
+2026-12-04T12:11:04.3449937Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T12:11:04.3450217Z [36;1mimport hashlib, importlib.util, json, os, pathlib, sys[0m
+2026-12-04T12:11:04.3450524Z [36;1mproject = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T12:11:04.3450860Z [36;1mcontrol, product = project.parent, project.parent.parent/'product'[0m
+2026-12-04T12:11:04.3451236Z [36;1moutput = control.parent/'managed-wrapper-source-results'[0m
+2026-12-04T12:11:04.3451573Z [36;1mbefore = json.loads((output/'source-before.json').read_bytes())[0m
+2026-12-04T12:11:04.3451968Z [36;1mstate_raw = (control.parent/'managed-wrapper-source-state.json').read_bytes()[0m
+2026-12-04T12:11:04.3452354Z [36;1massert len(state_raw) == before['complete_inventory_bytes'][0m
+2026-12-04T12:11:04.3452781Z [36;1massert hashlib.sha256(state_raw).hexdigest() == before['complete_inventory_sha256'][0m
+2026-12-04T12:11:04.3453134Z [36;1mstate = json.loads(state_raw)[0m
+2026-12-04T12:11:04.3453371Z [36;1mraw = (output/'contracts.txt').read_bytes()[0m
+2026-12-04T12:11:04.3453603Z [36;1massert len(raw) <= 2*1024**2[0m
+2026-12-04T12:11:04.3453938Z [36;1mrows = [json.loads(line) for line in raw.decode('utf-8').splitlines() if line.startswith('{')][0m
+2026-12-04T12:11:04.3454439Z [36;1mactual = [row for row in rows if row.get('schema') == 'resonance.canonical-managed-wrapper-source/1'][0m
+2026-12-04T12:11:04.3454803Z [36;1massert len(actual) == 1[0m
+2026-12-04T12:11:04.3455000Z [36;1mactual = actual[0][0m
+2026-12-04T12:11:04.3455462Z [36;1massert (actual['cases'],actual['failures'],actual['errors'],actual['skipped'],actual['expectedFailures'],actual['unexpectedSuccesses']) == (10,0,0,0,0,0)[0m
+2026-12-04T12:11:04.3456121Z [36;1massert actual['source_commit'] == before['product_commit'] and actual['source_tree'] == before['product_tree'][0m
+2026-12-04T12:11:04.3456638Z [36;1massert actual['native'] == 'NOT_RUN' and actual['models'] == 'NONE' and actual['compiled'] is False[0m
+2026-12-04T12:11:04.3457074Z [36;1mmodule_path = project/'scripts/qualify_hymt3_workstation_public.py'[0m
+2026-12-04T12:11:04.3457383Z [36;1mmodule_raw = module_path.read_bytes()[0m
+2026-12-04T12:11:04.3457860Z [36;1massert hashlib.sha256(module_raw).hexdigest() == state['diagnostics']['carr-library/scripts/qualify_hymt3_workstation_public.py']['sha256'][0m
+2026-12-04T12:11:04.3458464Z [36;1mspec = importlib.util.spec_from_file_location('_managed_contract_source_after',module_path)[0m
+2026-12-04T12:11:04.3458855Z [36;1msupport = importlib.util.module_from_spec(spec)[0m
+2026-12-04T12:11:04.3459118Z [36;1msys.modules[spec.name] = support[0m
+2026-12-04T12:11:04.3459410Z [36;1mexec(compile(module_raw,str(module_path),'exec'),support.__dict__)[0m
+2026-12-04T12:11:04.3459785Z [36;1massert support.source_snapshot(product) == state['product'][0m
+2026-12-04T12:11:04.3460165Z [36;1mfor name,identity in {**state['product']['files'],**state['diagnostics']}.items():[0m
+2026-12-04T12:11:04.3460515Z [36;1m    payload = support.ordinary_bytes(control/name)[0m
+2026-12-04T12:11:04.3460911Z [36;1m    assert len(payload) == identity['bytes'] and hashlib.sha256(payload).hexdigest() == identity['sha256'][0m
+2026-12-04T12:11:04.3461290Z [36;1mfor root in (control,product):[0m
+2026-12-04T12:11:04.3461618Z [36;1m    assert not support.git(root,'status','--porcelain','--untracked-files=no').strip()[0m
+2026-12-04T12:11:04.3462234Z [36;1mafter = dict(before,status='UNCHANGED',whole_product_and_diagnostics_unchanged=True)[0m
+2026-12-04T12:11:04.3462734Z [36;1m(output/'source-after.json').write_text(json.dumps(after,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-04T12:11:04.3463204Z [36;1mresult = dict(actual,status='PASS',controller_source=before['source_commit'],[0m
+2026-12-04T12:11:04.3463595Z [36;1m    controller_tree=before['source_tree'],whole_source_unchanged=True,[0m
+2026-12-04T12:11:04.3465269Z [36;1m    original_log_bytes=len(raw),original_log_sha256=hashlib.sha256(raw).hexdigest())[0m
+2026-12-04T12:11:04.3465916Z [36;1m(output/'source-qualification.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-04T12:11:04.3466348Z [36;1mprint(json.dumps(result,sort_keys=True))[0m
+2026-12-04T12:11:04.3466576Z [36;1mPY[0m
+2026-12-04T12:11:04.3476397Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T12:11:04.3476704Z env:
+2026-12-04T12:11:04.3476857Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:11:04.3477048Z   PYTHONUTF8: 1
+2026-12-04T12:11:04.3477199Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:11:04.3477375Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:11:04.3477565Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:11:04.3477725Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:11:04.3477893Z   DO_NOT_TRACK: 1
+2026-12-04T12:11:04.3478094Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:11:04.3478365Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:11:04.3478639Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:11:04.3478901Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:11:04.3482541Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:11:04.3486326Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:04.3486686Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:11:04.3487025Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:04.3487332Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:04.3487638Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:04.3487884Z ##[endgroup]
+2026-12-04T12:11:46.5911431Z {"cases": 10, "compiled": false, "controller_source": "760498bdf62ece9197a622aee0003eb012ab4c0c", "controller_tree": "ee4807c0573ebc1386aba95e00312835d763a57b", "errors": 0, "expectedFailures": 0, "failures": 0, "models": "NONE", "native": "NOT_RUN", "original_log_bytes": 2004, "original_log_sha256": "d0c988d78373ca85c6ff0f9048319d15d4f7947fe14b59c5bf332d15c45faba2", "schema": "resonance.canonical-managed-wrapper-source/1", "skipped": 0, "source_commit": "1771dde9c662e3d781824a70a829d32bdf430300", "source_tree": "a02951d7f2ce4305d91b8dd031ab5960e65d8fd7", "status": "PASS", "unexpectedSuccesses": 0, "whole_source_unchanged": true}
+2026-12-04T12:11:46.6160716Z ##[group]Run set -euo pipefail
+2026-12-04T12:11:46.6161026Z [36;1mset -euo pipefail[0m
+2026-12-04T12:11:46.6161229Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T12:11:46.6161477Z [36;1mimport base64,hashlib,json,os,pathlib,stat[0m
+2026-12-04T12:11:46.6161822Z [36;1mroot = pathlib.Path('../../managed-wrapper-source-results').resolve()[0m
+2026-12-04T12:11:46.6162138Z [36;1mtotal = 0[0m
+2026-12-04T12:11:46.6162475Z [36;1mfor name in ('source-before.json','contracts.txt','source-after.json','source-qualification.json'):[0m
+2026-12-04T12:11:46.6162846Z [36;1m    path = root/name[0m
+2026-12-04T12:11:46.6163040Z [36;1m    if not path.exists():[0m
+2026-12-04T12:11:46.6163376Z [36;1m        print(json.dumps({'original_record':name,'status':'NOT_CREATED'},sort_keys=True))[0m
+2026-12-04T12:11:46.6163718Z [36;1m        continue[0m
+2026-12-04T12:11:46.6163898Z [36;1m    info = path.lstat()[0m
+2026-12-04T12:11:46.6164184Z [36;1m    assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1[0m
+2026-12-04T12:11:46.6164583Z [36;1m    assert not getattr(info,'st_file_attributes',0) & 0x400 and 0 <= info.st_size <= 2*1024**2[0m
+2026-12-04T12:11:46.6165141Z [36;1m    stamp = lambda item: (item.st_dev,item.st_ino,item.st_size,item.st_mtime_ns,item.st_ctime_ns,item.st_nlink)[0m
+2026-12-04T12:11:46.6165628Z [36;1m    with path.open('rb',buffering=0) as stream:[0m
+2026-12-04T12:11:46.6165975Z [36;1m        assert stamp(os.fstat(stream.fileno())) == stamp(info)[0m
+2026-12-04T12:11:46.6166315Z [36;1m        raw = stream.read(2*1024**2+1)[0m
+2026-12-04T12:11:46.6166661Z [36;1m        assert stamp(os.fstat(stream.fileno())) == stamp(info)[0m
+2026-12-04T12:11:46.6167077Z [36;1m    assert len(raw) == info.st_size and stamp(path.lstat()) == stamp(info)[0m
+2026-12-04T12:11:46.6167433Z [36;1m    total += len(raw)[0m
+2026-12-04T12:11:46.6167672Z [36;1m    assert total <= 4*1024**2[0m
+2026-12-04T12:11:46.6168063Z [36;1m    record = {'original_record':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}[0m
+2026-12-04T12:11:46.6168458Z [36;1m    try:[0m
+2026-12-04T12:11:46.6168719Z [36;1m        record['raw_text'] = raw.decode('utf-8')[0m
+2026-12-04T12:11:46.6230361Z [36;1m    except UnicodeDecodeError:[0m
+2026-12-04T12:11:46.6230690Z [36;1m        record['raw_base64'] = base64.b64encode(raw).decode('ascii')[0m
+2026-12-04T12:11:46.6231068Z [36;1m    print(json.dumps(record,ensure_ascii=True,sort_keys=True),flush=True)[0m
+2026-12-04T12:11:46.6231362Z [36;1mPY[0m
+2026-12-04T12:11:46.6242924Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T12:11:46.6243233Z env:
+2026-12-04T12:11:46.6243397Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T12:11:46.6243597Z   PYTHONUTF8: 1
+2026-12-04T12:11:46.6243749Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:11:46.6243920Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T12:11:46.6244112Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:11:46.6244270Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:11:46.6244443Z   DO_NOT_TRACK: 1
+2026-12-04T12:11:46.6244628Z   SOURCE_SHA: 760498bdf62ece9197a622aee0003eb012ab4c0c
+2026-12-04T12:11:46.6244889Z   SOURCE_TREE: ee4807c0573ebc1386aba95e00312835d763a57b
+2026-12-04T12:11:46.6245141Z   PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+2026-12-04T12:11:46.6245395Z   PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+2026-12-04T12:11:46.6250637Z   CONTROL_PINS: {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_canonical_managed_update.py":"84a9aa1c01d33859eb1c408d76b7fdf702667f20","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0"}
+2026-12-04T12:11:46.6255003Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:46.6255355Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:11:46.6255702Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:46.6256016Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:46.6256315Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:11:46.6256566Z ##[endgroup]
+2026-12-04T12:11:46.6914903Z {"bytes": 3826, "original_record": "source-before.json", "raw_text": "{\r\n  \"complete_inventory_bytes\": 882430,\r\n  \"complete_inventory_sha256\": \"175694d892695afd1d895e6bc4bd811b6b1ee0c04f2dc26a452460829e63a393\",\r\n  \"diagnostic_files\": 13,\r\n  \"diagnostics\": {\r\n    \".github/scripts/invoke-canonical-receiver-offline.ps1\": {\r\n      \"blob\": \"70ba2c90649d8ea2fd14b67c98df297ae35d293f\",\r\n      \"bytes\": 50320,\r\n      \"sha256\": \"565e94f8be0dce40f355efd88f4f0b3016ef40e07c66e88474a845d7989cec43\"\r\n    },\r\n    \".github/scripts/retain-canonical-receiver.py\": {\r\n      \"blob\": \"493bc24f522701c096a787ce5f4c88b79af89033\",\r\n      \"bytes\": 9356,\r\n      \"sha256\": \"751e8c03c97fda45bd7b98700d71d6c681302622e985c699c6de867f6907a95d\"\r\n    },\r\n    \"carr-library/scripts/prepare_canonical_voice_inputs.py\": {\r\n      \"blob\": \"c871f590c751c75d3fda44f13484a5913ba0bcde\",\r\n      \"bytes\": 9368,\r\n      \"sha256\": \"82e87222f8144907f6f81594103185f160809bd2e1160c8ed13de2012df9132d\"\r\n    },\r\n    \"carr-library/scripts/qualify_canonical_managed_update.py\": {\r\n      \"blob\": \"84a9aa1c01d33859eb1c408d76b7fdf702667f20\",\r\n      \"bytes\": 56579,\r\n      \"sha256\": \"4b83273d766c3f02ceafc37e26d393a3f279666d3760866384c1795a1c02164e\"\r\n    },\r\n    \"carr-library/scripts/qualify_hymt3_workstation_public.py\": {\r\n      \"blob\": \"bbae67969f907e180d0a09368a9790a1106419a9\",\r\n      \"bytes\": 67447,\r\n      \"sha256\": \"c0bf43e46213e4045758a29d6fd6bd0cd2e84cece7a12675ed8e45a9382ed070\"\r\n    },\r\n    \"carr-library/scripts/qualify_omnivoice_avx2_product.py\": {\r\n      \"blob\": \"52a12f87da45373ea0bd57b8353b98c86a4f5ec2\",\r\n      \"bytes\": 37178,\r\n      \"sha256\": \"33e50cd374536d1a60fae5c32297afe4e6105f6d17f8aed3bc1c3e82d3bb8fdf\"\r\n    },\r\n    \"carr-library/scripts/qualify_omnivoice_drafts_installed.py\": {\r\n      \"blob\": \"f9322ef41c3f112986be59745519f692d440d29a\",\r\n      \"bytes\": 61879,\r\n      \"sha256\": \"363db4b93cc37bae0016d8637983ff6b7158bd2894add9064675e8526cd8199b\"\r\n    },\r\n    \"carr-library/scripts/qualify_qwen_selected_fields_installed.py\": {\r\n      \"blob\": \"1f8c49e1e2a457f9d1efa12f02399492b910248a\",\r\n      \"bytes\": 44069,\r\n      \"sha256\": \"e05e4ce1310c9f10874b2e73257da188c8d4548bade5f043e54993432a0b8a90\"\r\n    },\r\n    \"carr-library/scripts/receive_canonical_core.py\": {\r\n      \"blob\": \"cf469597d4a1856c606dad78b6054d0b5bcf54a6\",\r\n      \"bytes\": 82861,\r\n      \"sha256\": \"f8d44746fc0a5f3868881e0d15b288f44736f886bd5d9f13b7526e08bf1b5a38\"\r\n    },\r\n    \"carr-library/scripts/res09_installed_hymt3_service.py\": {\r\n      \"blob\": \"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f\",\r\n      \"bytes\": 22241,\r\n      \"sha256\": \"ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287\"\r\n    },\r\n    \"carr-library/tests/packaging/test_canonical_core_receiver.py\": {\r\n      \"blob\": \"ce8e6620bc118182fbb353c78e0afdb672825169\",\r\n      \"bytes\": 33011,\r\n      \"sha256\": \"68a608a050c8e73b2dccead6a873542cb203b15c3a79b579e9d1ca603488b406\"\r\n    },\r\n    \"carr-library/tests/packaging/test_installed_omnivoice_drafts.py\": {\r\n      \"blob\": \"023b3233b92de57748081ad912ca6e8a84f6fe65\",\r\n      \"bytes\": 30076,\r\n      \"sha256\": \"22b6380a515f0784dd2243b28e15567cfe001b140b1d0c968ca6b2dbd0aeab6c\"\r\n    },\r\n    \"carr-library/tests/packaging/test_qwen_selected_fields_installed.py\": {\r\n      \"blob\": \"0965879e660f213cbd8fd9e24fa7f045227e8ba0\",\r\n      \"bytes\": 23780,\r\n      \"sha256\": \"50d4bd179402bb7876199509018c49227d2b75c087690c1e432c35ae5687dbd4\"\r\n    }\r\n  },\r\n  \"models\": \"NONE\",\r\n  \"native\": \"NOT_RUN\",\r\n  \"product_commit\": \"1771dde9c662e3d781824a70a829d32bdf430300\",\r\n  \"product_files\": 4143,\r\n  \"product_tree\": \"a02951d7f2ce4305d91b8dd031ab5960e65d8fd7\",\r\n  \"production_files\": 556,\r\n  \"production_python_files\": 482,\r\n  \"required_cases\": 10,\r\n  \"schema\": \"resonance.managed-wrapper-source-binding/1\",\r\n  \"source_commit\": \"760498bdf62ece9197a622aee0003eb012ab4c0c\",\r\n  \"source_tree\": \"ee4807c0573ebc1386aba95e00312835d763a57b\",\r\n  \"status\": \"SOURCE_BOUND\"\r\n}\r\n", "sha256": "f5e84e50321fbfa3dfa94f9f9af3a06d3b553494f737be6f35206e7e852e7382"}
+2026-12-04T12:11:46.6930456Z {"bytes": 2004, "original_record": "contracts.txt", "raw_text": "test_actual_raw_receipts_preserve_compiled_original_bytes (__main__.contracts.<locals>.Contracts.test_actual_raw_receipts_preserve_compiled_original_bytes) ... ok\r\ntest_changed_template_or_helper_never_admits_a_compiled_receipt (__main__.contracts.<locals>.Contracts.test_changed_template_or_helper_never_admits_a_compiled_receipt) ... ok\r\ntest_fixed_actions_inverse_reads_every_actual_member (__main__.contracts.<locals>.Contracts.test_fixed_actions_inverse_reads_every_actual_member) ... ok\r\ntest_legacy_overall_failure_cannot_be_relabelled_success (__main__.contracts.<locals>.Contracts.test_legacy_overall_failure_cannot_be_relabelled_success) ... ok\r\ntest_missing_actual_backup_criterion_is_not_accepted (__main__.contracts.<locals>.Contracts.test_missing_actual_backup_criterion_is_not_accepted) ... ok\r\ntest_primed_earlier_held_file_cannot_change_before_final_sweep (__main__.contracts.<locals>.Contracts.test_primed_earlier_held_file_cannot_change_before_final_sweep) ... ok\r\ntest_raw_wire_name_alias_is_refused (__main__.contracts.<locals>.Contracts.test_raw_wire_name_alias_is_refused) ... ok\r\ntest_same_size_member_substitution_refuses_exact_original_hash (__main__.contracts.<locals>.Contracts.test_same_size_member_substitution_refuses_exact_original_hash) ... ok\r\ntest_unlisted_member_is_refused (__main__.contracts.<locals>.Contracts.test_unlisted_member_is_refused) ... ok\r\ntest_whole_archive_mutation_refuses_before_member_admission (__main__.contracts.<locals>.Contracts.test_whole_archive_mutation_refuses_before_member_admission) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 10 tests in 0.013s\r\n\r\nOK\r\n{\"cases\": 10, \"compiled\": false, \"errors\": 0, \"expectedFailures\": 0, \"failures\": 0, \"models\": \"NONE\", \"native\": \"NOT_RUN\", \"schema\": \"resonance.canonical-managed-wrapper-source/1\", \"skipped\": 0, \"source_commit\": \"1771dde9c662e3d781824a70a829d32bdf430300\", \"source_tree\": \"a02951d7f2ce4305d91b8dd031ab5960e65d8fd7\", \"unexpectedSuccesses\": 0}\r\n", "sha256": "d0c988d78373ca85c6ff0f9048319d15d4f7947fe14b59c5bf332d15c45faba2"}
+2026-12-04T12:11:46.6945974Z {"bytes": 3875, "original_record": "source-after.json", "raw_text": "{\r\n  \"complete_inventory_bytes\": 882430,\r\n  \"complete_inventory_sha256\": \"175694d892695afd1d895e6bc4bd811b6b1ee0c04f2dc26a452460829e63a393\",\r\n  \"diagnostic_files\": 13,\r\n  \"diagnostics\": {\r\n    \".github/scripts/invoke-canonical-receiver-offline.ps1\": {\r\n      \"blob\": \"70ba2c90649d8ea2fd14b67c98df297ae35d293f\",\r\n      \"bytes\": 50320,\r\n      \"sha256\": \"565e94f8be0dce40f355efd88f4f0b3016ef40e07c66e88474a845d7989cec43\"\r\n    },\r\n    \".github/scripts/retain-canonical-receiver.py\": {\r\n      \"blob\": \"493bc24f522701c096a787ce5f4c88b79af89033\",\r\n      \"bytes\": 9356,\r\n      \"sha256\": \"751e8c03c97fda45bd7b98700d71d6c681302622e985c699c6de867f6907a95d\"\r\n    },\r\n    \"carr-library/scripts/prepare_canonical_voice_inputs.py\": {\r\n      \"blob\": \"c871f590c751c75d3fda44f13484a5913ba0bcde\",\r\n      \"bytes\": 9368,\r\n      \"sha256\": \"82e87222f8144907f6f81594103185f160809bd2e1160c8ed13de2012df9132d\"\r\n    },\r\n    \"carr-library/scripts/qualify_canonical_managed_update.py\": {\r\n      \"blob\": \"84a9aa1c01d33859eb1c408d76b7fdf702667f20\",\r\n      \"bytes\": 56579,\r\n      \"sha256\": \"4b83273d766c3f02ceafc37e26d393a3f279666d3760866384c1795a1c02164e\"\r\n    },\r\n    \"carr-library/scripts/qualify_hymt3_workstation_public.py\": {\r\n      \"blob\": \"bbae67969f907e180d0a09368a9790a1106419a9\",\r\n      \"bytes\": 67447,\r\n      \"sha256\": \"c0bf43e46213e4045758a29d6fd6bd0cd2e84cece7a12675ed8e45a9382ed070\"\r\n    },\r\n    \"carr-library/scripts/qualify_omnivoice_avx2_product.py\": {\r\n      \"blob\": \"52a12f87da45373ea0bd57b8353b98c86a4f5ec2\",\r\n      \"bytes\": 37178,\r\n      \"sha256\": \"33e50cd374536d1a60fae5c32297afe4e6105f6d17f8aed3bc1c3e82d3bb8fdf\"\r\n    },\r\n    \"carr-library/scripts/qualify_omnivoice_drafts_installed.py\": {\r\n      \"blob\": \"f9322ef41c3f112986be59745519f692d440d29a\",\r\n      \"bytes\": 61879,\r\n      \"sha256\": \"363db4b93cc37bae0016d8637983ff6b7158bd2894add9064675e8526cd8199b\"\r\n    },\r\n    \"carr-library/scripts/qualify_qwen_selected_fields_installed.py\": {\r\n      \"blob\": \"1f8c49e1e2a457f9d1efa12f02399492b910248a\",\r\n      \"bytes\": 44069,\r\n      \"sha256\": \"e05e4ce1310c9f10874b2e73257da188c8d4548bade5f043e54993432a0b8a90\"\r\n    },\r\n    \"carr-library/scripts/receive_canonical_core.py\": {\r\n      \"blob\": \"cf469597d4a1856c606dad78b6054d0b5bcf54a6\",\r\n      \"bytes\": 82861,\r\n      \"sha256\": \"f8d44746fc0a5f3868881e0d15b288f44736f886bd5d9f13b7526e08bf1b5a38\"\r\n    },\r\n    \"carr-library/scripts/res09_installed_hymt3_service.py\": {\r\n      \"blob\": \"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f\",\r\n      \"bytes\": 22241,\r\n      \"sha256\": \"ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287\"\r\n    },\r\n    \"carr-library/tests/packaging/test_canonical_core_receiver.py\": {\r\n      \"blob\": \"ce8e6620bc118182fbb353c78e0afdb672825169\",\r\n      \"bytes\": 33011,\r\n      \"sha256\": \"68a608a050c8e73b2dccead6a873542cb203b15c3a79b579e9d1ca603488b406\"\r\n    },\r\n    \"carr-library/tests/packaging/test_installed_omnivoice_drafts.py\": {\r\n      \"blob\": \"023b3233b92de57748081ad912ca6e8a84f6fe65\",\r\n      \"bytes\": 30076,\r\n      \"sha256\": \"22b6380a515f0784dd2243b28e15567cfe001b140b1d0c968ca6b2dbd0aeab6c\"\r\n    },\r\n    \"carr-library/tests/packaging/test_qwen_selected_fields_installed.py\": {\r\n      \"blob\": \"0965879e660f213cbd8fd9e24fa7f045227e8ba0\",\r\n      \"bytes\": 23780,\r\n      \"sha256\": \"50d4bd179402bb7876199509018c49227d2b75c087690c1e432c35ae5687dbd4\"\r\n    }\r\n  },\r\n  \"models\": \"NONE\",\r\n  \"native\": \"NOT_RUN\",\r\n  \"product_commit\": \"1771dde9c662e3d781824a70a829d32bdf430300\",\r\n  \"product_files\": 4143,\r\n  \"product_tree\": \"a02951d7f2ce4305d91b8dd031ab5960e65d8fd7\",\r\n  \"production_files\": 556,\r\n  \"production_python_files\": 482,\r\n  \"required_cases\": 10,\r\n  \"schema\": \"resonance.managed-wrapper-source-binding/1\",\r\n  \"source_commit\": \"760498bdf62ece9197a622aee0003eb012ab4c0c\",\r\n  \"source_tree\": \"ee4807c0573ebc1386aba95e00312835d763a57b\",\r\n  \"status\": \"UNCHANGED\",\r\n  \"whole_product_and_diagnostics_unchanged\": true\r\n}\r\n", "sha256": "3133f9ac15e37a42861ea1abaa188b1835f29d31df6d6d887719e2e7cb89efbe"}
+2026-12-04T12:11:46.6958514Z {"bytes": 696, "original_record": "source-qualification.json", "raw_text": "{\r\n  \"cases\": 10,\r\n  \"compiled\": false,\r\n  \"controller_source\": \"760498bdf62ece9197a622aee0003eb012ab4c0c\",\r\n  \"controller_tree\": \"ee4807c0573ebc1386aba95e00312835d763a57b\",\r\n  \"errors\": 0,\r\n  \"expectedFailures\": 0,\r\n  \"failures\": 0,\r\n  \"models\": \"NONE\",\r\n  \"native\": \"NOT_RUN\",\r\n  \"original_log_bytes\": 2004,\r\n  \"original_log_sha256\": \"d0c988d78373ca85c6ff0f9048319d15d4f7947fe14b59c5bf332d15c45faba2\",\r\n  \"schema\": \"resonance.canonical-managed-wrapper-source/1\",\r\n  \"skipped\": 0,\r\n  \"source_commit\": \"1771dde9c662e3d781824a70a829d32bdf430300\",\r\n  \"source_tree\": \"a02951d7f2ce4305d91b8dd031ab5960e65d8fd7\",\r\n  \"status\": \"PASS\",\r\n  \"unexpectedSuccesses\": 0,\r\n  \"whole_source_unchanged\": true\r\n}\r\n", "sha256": "46f6f191341546d0d94ed2a494bf5c0bcca228dfd49627e44bbdd76ba9f5ee19"}
+2026-12-04T12:11:46.7145917Z Post job cleanup.
+2026-12-04T12:11:46.8555712Z Post job cleanup.
+2026-12-04T12:11:47.0176950Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:11:47.0476621Z git version 2.56.1.windows.1
+2026-12-04T12:11:47.0518990Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\ee49933f-22ab-46e7-851b-ceef76f982cd\.gitconfig'
+2026-12-04T12:11:47.0536233Z Temporarily overriding HOME='D:\a\_temp\ee49933f-22ab-46e7-851b-ceef76f982cd' before making global git config changes
+2026-12-04T12:11:47.0537019Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:11:47.0546048Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T12:11:47.0799086Z Removing SSH command configuration
+2026-12-04T12:11:47.0808425Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:11:47.1064492Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:11:47.5680776Z Removing HTTP extra header
+2026-12-04T12:11:47.5690862Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:11:47.6010993Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:11:48.0216849Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:11:48.0227687Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:11:48.0513163Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:11:48.4975400Z Post job cleanup.
+2026-12-04T12:11:48.6394508Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:11:48.6627835Z git version 2.56.1.windows.1
+2026-12-04T12:11:48.6666013Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\0ccdee41-68e8-446f-8bd1-2d638d187073\.gitconfig'
+2026-12-04T12:11:48.6682088Z Temporarily overriding HOME='D:\a\_temp\0ccdee41-68e8-446f-8bd1-2d638d187073' before making global git config changes
+2026-12-04T12:11:48.6682914Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:11:48.6691613Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\control
+2026-12-04T12:11:48.6930436Z Removing SSH command configuration
+2026-12-04T12:11:48.6939181Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:11:48.7202893Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:11:49.1502063Z Removing HTTP extra header
+2026-12-04T12:11:49.1511804Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:11:49.1774781Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:11:49.9114784Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:11:49.9125214Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:11:49.9389460Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:11:50.3803957Z Cleaning up orphan processes
