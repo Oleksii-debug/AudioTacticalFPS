@@ -60,7 +60,7 @@
   "accepted_scope": {
     "status": "UNBOUND_UNTIL_ALL_CURRENT_ACTUAL_GATES_AND_FINAL_ORIGINAL_RECORDS_CLOSE",
     "audio": {
-      "status": "ACTUAL_COMPLETE_PASS_DURABLE_EVIDENCE_COMMIT_PENDING",
+      "status": "ACTUAL_COMPLETE_PASS_ORIGINAL_EVIDENCE_SEALED",
       "current_product": "14003785610c18b625a24cdd12f6ce65115f8159",
       "actual_source": "9c40258293bc57f2224eaee5bbea2252f81f1233",
       "actual_product": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
@@ -77,7 +77,52 @@
           ".github/workflows/resonance-canonical-focused-product.yml"
         ]
       },
-      "evidence": null,
+      "evidence": {
+        "commit": "12457d23c6f1a74252f8ecd918128d7e7e14787f",
+        "tree": "66c076ebe1124c9beec29f83ba3de8e82e7a7554",
+        "branch": "evidence/canonical-full-audio-bytecode-9c402-20261204",
+        "index_blob": "fb5379878cc1c4ea3964d6fedc9f3294bea68ba7",
+        "index_bytes": 28673,
+        "index_sha256": "debd38d0f1fd39089183fcd14f12bc0f82e753d1275eca111e9fc05905d0b8cc",
+        "full_original_job_logs": 10,
+        "complete_inline_originals": 36,
+        "shard_inline_originals": 32,
+        "collect_inline_originals": 4,
+        "source_complement": {
+          "commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+          "tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+          "files": 4143,
+          "compared_rows": 4141,
+          "excluded_only": [
+            ".github/scripts/run_canonical_focused_cohort.py",
+            ".github/workflows/resonance-canonical-focused-product.yml"
+          ],
+          "complement_path": "source-complement.json",
+          "complement_bytes": 463745,
+          "complement_sha256": "bc20ed4697cec8438563867cda90ab3b6444d3f3c47f2448e616008d9234a951",
+          "both_corrected_audio_fixtures_included": true,
+          "producer_runtime_acceptance": "NOT_INFERRED"
+        },
+        "union_artifact": {
+          "id": 15854710334,
+          "name": "canonical-audio-complete-union-9c40258293bc57f2224eaee5bbea2252f81f1233-1",
+          "size_in_bytes": 9326274,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15854710334",
+          "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15854710334/zip",
+          "expired": false,
+          "created_at": "2026-12-04T15:00:26Z",
+          "expires_at": "2026-12-18T15:00:24Z",
+          "updated_at": "2026-12-04T15:00:26Z",
+          "digest": "sha256:91eaebde7f478590a3bc310823639f972a4bf428c0452fbe0cd51c1b1baf534b",
+          "workflow_run": {
+            "id": 47356649677,
+            "repository_id": 1341777614,
+            "head_repository_id": 1341777614,
+            "head_branch": "resonance/canonical-full-audio-bytecode-20261204",
+            "head_sha": "9c40258293bc57f2224eaee5bbea2252f81f1233"
+          }
+        }
+      },
       "prior_execution_not_substituted": true,
       "passed": 24753,
       "explicit_original_skips": 595,
@@ -86,7 +131,25 @@
       "xfail": 0,
       "xpass": 0,
       "union_job": 145133850382,
-      "original_inline_records_verified": 32
+      "original_inline_records_verified": 36,
+      "source_before_after_sha256": "25f11705bb27091668a2f0103d6b159d570ff1972985ac1075a132a6484cb7f2",
+      "dependencies_sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39",
+      "root_review": {
+        "original_union_blob": "41913c1405b5c81e396d35917b956465817f688e",
+        "bytes": 421843,
+        "sha256": "69b09c654fcc389d3407ac8922446441ead7a4ef9c0dae0a2748a566a0bcc425",
+        "partitions_matched": 8,
+        "unique_explicit_skips": 595,
+        "counts": {
+          "ERROR": 0,
+          "FAILED": 0,
+          "PASSED": 24753,
+          "SKIPPED": 595,
+          "XFAIL": 0,
+          "XPASS": 0
+        },
+        "status": "ROOT_ORIGINAL_UNION_AND_INDEX_REVIEW_CLOSED"
+      }
     },
     "audio_fixture_correction": {
       "commit": "ddca9cdd23c53dd902613ac4b0188dc4d40f20e0",
@@ -96,7 +159,7 @@
       "run": 47358365042,
       "job": 145128878429,
       "attempt": 1,
-      "status": "SUCCESS_ORIGINAL_RECORD_ARCHIVE_CLOSING",
+      "status": "PASS_ORIGINAL_RECORDS_RETAINED_AND_COMPACT_ROOT_REVIEW_CLOSED",
       "originalSource": "5e599f41a8ce7bd9b8ca997284d551260103497c",
       "treatmentSource": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
       "casesEach": 93,
@@ -112,7 +175,49 @@
       "originalRawBytes": 5576831,
       "originalRawSha256": "2f623ea9bab54d312925d2fa47509e61474ec2c309c3a4fae8cca3fcfd082817",
       "historicalWriter": "NOT_ESTABLISHED",
-      "evidence": null
+      "evidence": {
+        "commit": "6d3a159f6f9c174b64ad01013f38293fa9507afb",
+        "tree": "083305f2464b0d8e6db97b300502ba6b8ab1858c",
+        "branch": "evidence/audio-engine-bytecode-5e599-20261204",
+        "index_blob": "3e3f69890796ab317af846a6a2bf521fbbe5f57b",
+        "raw_records": 31,
+        "raw_record_bytes": 4027757
+      },
+      "root_review": {
+        "original_files": 4019,
+        "original_changed": 47,
+        "original_added": 0,
+        "original_removed": 0,
+        "changed_cache_only": true,
+        "treatment_files": 4019,
+        "treatment_changed": 0,
+        "identical_nodeids": true,
+        "arms": [
+          {
+            "arm": "original",
+            "collected": 93,
+            "passed": 93,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "original_family_settlement_observed": true,
+            "directPythonLaunches": 16,
+            "withB": 0
+          },
+          {
+            "arm": "treatment",
+            "collected": 93,
+            "passed": 93,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "original_family_settlement_observed": true,
+            "directPythonLaunches": 16,
+            "withB": 16
+          }
+        ],
+        "not_reexecuted": true
+      }
     },
     "native_source_rebinding": {
       "status": "SOURCE_ONLY_NO_NATIVE_EXECUTION_INFERRED",
