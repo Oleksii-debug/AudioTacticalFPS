@@ -101,7 +101,7 @@ jobs:
           assert len(cases) == 16, len(cases)
           assert not any(c.find(k) is not None for c in cases for k in ('failure','error','skipped'))
           PY
-          python -m pytest -ra -q tests/storage/test_library_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_library_backup.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_project_restore_close.py --junitxml=res12-native-results/adjacent.xml
+          python -m pytest -ra -q tests/storage/test_res12_pending_sqlite_close.py tests/storage/test_pending_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_library_backup.py tests/audio/test_res12_stage_close.py tests/audio/test_res12_project_restore_close.py --junitxml=res12-native-results/adjacent.xml
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
