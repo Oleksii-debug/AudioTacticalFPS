@@ -74,6 +74,9 @@ def scenario(root, ffmpeg, kind):
     require(len(markers) == (1 if boundary == 'publication' else 0),
             'Wrong publication state at crash boundary')
     before_complete = sha(markers[0]) if markers else None
+    # Retain hashes of all checkpoints sealed before process death.
+    cached_before = {path.name: sha(path) for path in (root / 'cache').glob('*.wav')}
+    require(len(cached_before) == len(calls), 'Unexpected sealed PCM checkpoint inventory')
     damaged_hash = None
     damaged_key = None
     if kind == 'corrupt':
@@ -113,14 +116,31 @@ def scenario(root, ffmpeg, kind):
         require(len(payloads) == 1 and sha(payloads[0]) == damaged_hash, 'Damaged bytes not retained')
         require(sha(root / 'cache' / (damaged_key + '.wav')) != damaged_hash,
                 'Damaged cache reused rather than repaired')
+    preserved = {name: digest for name, digest in cached_before.items()
+                 if name != (damaged_key + '.wav' if damaged_key else None)}
+    for name, digest in preserved.items():
+        require(sha(root / 'cache' / name) == digest, 'Valid checkpoint bytes changed: ' + name)
+    folder = Path(result['output']).parent
+    complete = folder / 'complete.json'
+    receipt_before_replay = sha(complete)
+    files_before_replay = {path.relative_to(folder).as_posix(): sha(path)
+                           for path in folder.rglob('*') if path.is_file()}
     call_count = len(engine.calls)
     replay = production.render_project(studio.plan(), root, engine=engine, ffmpeg=ffmpeg)
     require(replay['run_key'] == result['run_key'] and len(engine.calls) == call_count,
             'Replay after recovery triggered new synthesis')
+    verify_output(replay, EXPECTED, ffmpeg)
+    require(sha(complete) == receipt_before_replay, 'Replay replaced accepted receipt')
+    files_after_replay = {path.relative_to(folder).as_posix(): sha(path)
+                          for path in folder.rglob('*') if path.is_file()}
+    require(files_before_replay == files_after_replay, 'Replay changed published files or inventory')
     return {'scenario': kind, 'status': 'PASS', 'child_exit_code': process.returncode,
             'child_calls': len(calls), 'recovery_calls': call_count,
             'avoided_recovery_calls': len(EXPECTED) - call_count,
             'replay_new_calls': 0, 'frames': result['frames'],
+            'preserved_checkpoint_hashes': len(preserved),
+            'unchanged_replay_file_hashes': len(files_before_replay),
+            'replay_receipt_sha256': receipt_before_replay,
             'damaged_bytes_retained': bool(damaged_key),
             'published_receipt_unchanged': bool(before_complete)}
 
