@@ -127,8 +127,67 @@ def original_log():
     raise ValueError("The fixed log redirect allowance was exhausted.")
 
 
+def physical_lines(log):
+    # Remove only the runner's physical CRLF delimiter, not content separators
+    # such as U+0085/U+2028 or an additional CR retained from a raw stream.
+    return [STAMP.sub("", line.removesuffix("\r"))
+            for line in log.decode("utf-8-sig").split("\n")]
+
+
+def record_bytes(row, lines):
+    raw = "\n".join(lines).encode("utf-8")
+    candidates = [raw]
+    # The original JSON writer always emits LF. Only the two captured raw
+    # process streams may have CRLF; no interpretation bypasses original SHA.
+    if row["name"] in {arm + "/" + name for arm in ARMS
+                       for name in ("stdout.txt", "stderr.txt")}:
+        candidates.append("\r\n".join(lines).encode("utf-8"))
+    accepted = {candidate for candidate in candidates
+                if len(candidate) == row["size"]
+                and sha256(candidate).hexdigest() == row["sha256"]}
+    if len(accepted) == 1:
+        return accepted.pop()
+    detail = {"name": row["name"], "expected_bytes": row["size"],
+              "expected_sha256": row["sha256"],
+              "candidates": [{"bytes": len(value), "sha256": sha256(value).hexdigest(),
+                              "first_hex": value[:96].hex(), "last_hex": value[-96:].hex()}
+                             for value in candidates]}
+    raise ValueError("Original record byte mismatch: " + json.dumps(detail, sort_keys=True))
+
+
+def framing_contracts():
+    # Contract 1: actual frame reconstruction preserves LF JSON, CRLF streams,
+    # empty streams and Unicode content line separators using the original SHA.
+    examples = (("summary.json", '{"text":"Ω\\u2028value"}\n'.replace("\\u2028", "\u2028")),
+                ("pristine_original/stdout.txt", "first\r\nsecond\r\n"),
+                ("pristine_original/stderr.txt", ""))
+    for name, value in examples:
+        original = value.encode("utf-8")
+        row = {"name": name, "size": len(original), "sha256": sha256(original).hexdigest()}
+        # Model the runner's physical line normalization, then its timestamp.
+        normalized = value.replace("\r\n", "\n")
+        log = "".join("2026-12-04T00:00:00.0000000Z " + line + "\r\n"
+                      for line in normalized.split("\n")).encode("utf-8")
+        recovered = physical_lines(log)[:-1]
+        require(record_bytes(row, recovered) == original, "Exact framed byte contract failed.")
+    # Contract 2: neither a changed byte nor a JSON CRLF reinterpretation is
+    # accepted; diagnostics identify the mismatch without dropping its SHA.
+    for name, original, altered in (
+            ("pristine_original/stdout.txt", b"original\r\n", ["modified", ""]),
+            ("summary.json", b"first\r\n", ["first", ""])):
+        row = {"name": name, "size": len(original), "sha256": sha256(original).hexdigest()}
+        try:
+            record_bytes(row, altered)
+        except ValueError as error:
+            require(name in str(error) and row["sha256"] in str(error),
+                    "A framing refusal lost its exact original identity.")
+        else:
+            raise ValueError("A changed original record was admitted.")
+    return {"contracts": 2, "status": "PASS", "native_or_network_execution": False}
+
+
 def framed_records(log):
-    lines = [STAMP.sub("", line) for line in log.decode("utf-8-sig").splitlines()]
+    lines = physical_lines(log)
     records, absent, index = {}, set(), 0
     while index < len(lines):
         line = lines[index]
@@ -146,9 +205,8 @@ def framed_records(log):
             require(not lines[end].startswith(START), "Overlapping original record frames.")
             end += 1
         require(end < len(lines), "An original retained record is incomplete.")
-        raw = "\n".join(lines[index + 1:end]).encode("utf-8")
-        require(len(raw) == row["size"] and sha256(raw).hexdigest() == row["sha256"]
-                and row["name"] not in records, "An original record does not match its exact bytes.")
+        require(row["name"] not in records, "An original record name is duplicated.")
+        raw = record_bytes(row, lines[index + 1:end])
         records[row["name"]] = {"metadata": row, "raw": raw}
         index = end + 1
     expected = {"authority.json", "archive-inventory.json", "summary.json"}
