@@ -351,3 +351,71 @@ def test_openvoice_carrier_picker_uses_same_base_only_admission(locale, include_
         with pytest.raises(ValueError, match="local carrier voice"):
             named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
         assert events == [("job", "Finding installed carrier voices")]
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("stage,signal", [
+    (stage, signal)
+    for stage in ("scan-result", "choice", "choice-destroy", "folder", "folder-destroy",
+                  "fields", "consent", "consent-destroy")
+    for signal in ("job", "window", "controller", "busy")
+] + [("none", "none")])
+def test_openvoice_discovery_modal_chain_retains_owner(monkeypatch, locale, stage, signal, tmp_path):
+    studio, events = harness(locale, tmp_path)
+    studio.closed = False
+    studio.busy = False
+    studio._job_token = object()
+    visited, dispatched = [], []
+
+    def step(name):
+        visited.append(name)
+        if name != stage:
+            return
+        if signal == "job":
+            studio._job_token = object()
+        elif signal == "window":
+            studio.dialog = object()
+        elif signal == "controller":
+            studio.controller = NS(private_root=tmp_path / "different-library")
+        elif signal == "busy":
+            studio.busy = True
+
+    def run(title, action, finished):
+        if title == "Finding installed carrier voices":
+            # Match the real _run: the scan gets a new identity before work.
+            studio._job_token = object()
+            result = action()
+            step("scan-result")
+            finished(result)
+        else:
+            dispatched.append(title)
+
+    def modal(name, result, **extra):
+        def show():
+            step(name)
+            return result
+        return NS(ShowModal=show, Destroy=lambda: step(name + "-destroy"), **extra)
+
+    def fields(*args):
+        step("fields")
+        return {"name": "Voice {X}&", "folder": "profile"}
+
+    studio._run = run
+    studio.wx = NS(MultiChoiceDialog=lambda *args, **kw: modal("choice", 1, GetSelections=lambda: [0, 1]),
+                   DirDialog=lambda *args, **kw: modal("folder", 1, GetPath=lambda: str(tmp_path / "voices")),
+                   MessageDialog=lambda *args, **kw: modal("consent", 3),
+                   ID_OK=1, ID_YES=3, DD_DIR_MUST_EXIST=4, YES_NO=8, NO_DEFAULT=16, ICON_QUESTION=32)
+    monkeypatch.setattr(named, "NativeDialogs", lambda: NS(fields=fields))
+    monkeypatch.setattr(named, "EngineProfileStore", lambda root: NS(library_root=Path(root)))
+    named.show_named_voice(studio, Path("engine"), Path("reference.npz"))
+    order = ["scan-result", "choice", "choice-destroy", "folder", "folder-destroy",
+             "fields", "consent", "consent-destroy"]
+    if stage == "none":
+        assert visited == order
+        assert dispatched == ["Registering the local OpenVoice profile"]
+    else:
+        stop = order.index(stage)
+        if stage in ("choice", "folder", "consent"):
+            stop += 1
+        assert visited == order[:stop + 1]
+        assert not dispatched
