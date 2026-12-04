@@ -667,6 +667,75 @@ def stage_local_planner_setup(staged):
                     staged / "LOCAL_PLANNER_SETUP.txt")
 
 
+HYMT_SETUP_FILES = (
+    "packaging/build_hymt_companion.py",
+    "packaging/build_supplied_asr_companion.py",
+    "packaging/build_windows_bundle.py",
+    "packaging/prepare_native_runtime.py",
+    "packaging/windows-python.json",
+    "packaging/setup-dependencies.json",
+    "packaging/hymt-owner-inputs.json",
+    "packaging/hymt-notices/llama.cpp-LICENSE.txt",
+    "packaging/hymt-notices/Hy-MT3-LICENSE.txt",
+    "packaging/native-runtime/source-lock.json",
+    "packaging/native-runtime/pe-compatibility.json",
+    "packaging/native-runtime/README.txt",
+    "scripts/prepare_supplied_asr.py",
+    "scripts/hymt_companion.py",
+    "scripts/windows_companion_process.py",
+    "src/carr_library/file_publication.py",
+    "packaging/runtime-notices/LICENSE.bzip2.txt",
+    "packaging/runtime-notices/LICENSE.cpython.txt",
+    "packaging/runtime-notices/LICENSE.libffi.txt",
+    "packaging/runtime-notices/LICENSE.liblzma.txt",
+    "packaging/runtime-notices/LICENSE.libuuid.txt",
+    "packaging/runtime-notices/LICENSE.openssl-3.txt",
+    "packaging/runtime-notices/LICENSE.sqlite.txt",
+    "packaging/runtime-notices/LICENSE.tcl.txt",
+    "packaging/runtime-notices/LICENSE.tix.txt",
+    "packaging/runtime-notices/SOURCES.json",
+    "retained-product/src/carr_library/__init__.py",
+    "retained-product/src/carr_library/offline_policy.py",
+    "retained-product/src/carr_library/native_file_metadata.py",
+    "retained-product/src/carr_library/audio/__init__.py",
+    "retained-product/src/carr_library/audio/model_manifest.py",
+    "retained-product/src/carr_library/audio/jobs.py",
+    "retained-product/src/carr_library/audio/paths.py",
+    "retained-product/src/carr_library/audio/capture_process.py",
+    "retained-product/src/carr_library/audio/capture_types.py",
+    "retained-product/src/carr_library/audio/windows_job.py",
+    "retained-product/src/carr_library/audio/cleanup.py",
+    "retained-product/src/carr_library/native_runtime.py",
+)
+
+
+def stage_local_hymt_setup(staged):
+    """Ship original setup source; owner downloads/builds native inputs locally."""
+    target = staged / "tools/hymt-setup/builder"
+    for name in HYMT_SETUP_FILES:
+        relative = name.removeprefix("retained-product/")
+        destination = target / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        retained = {
+            "src/carr_library/audio/jobs.py": "39899fe69875b473fdce823efc2bf52fd90692cd",
+            "src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+            "src/carr_library/audio/model_manifest.py": "22fcd73486767360686e86471c5a1e7909d988f3",
+        }
+        if name.startswith("retained-product/") and relative in retained:
+            source = regular(HERE / "qwen-retained-support" / relative.removeprefix("src/carr_library/"))
+            with source.open("rb") as stream:
+                raw = stream.read(2 * 1024**2 + 1)
+            identity = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+            if len(raw) > 2 * 1024**2 or identity != retained[relative]:
+                raise ValueError("The retained Hy-MT3 support differs from its exact original.")
+            with destination.open("xb") as stream:
+                stream.write(raw)
+        else:
+            shutil.copyfile(regular(HERE.parent / relative), destination)
+    shutil.copyfile(regular(HERE.parent / "docs/LOCAL_HYMT_SETUP.txt"),
+                    staged / "LOCAL_HYMT_SETUP.txt")
+
+
 def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
     """Seal regular staged files and retain the original wheel/lock authority."""
     files = {}
@@ -1058,6 +1127,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         stage_local_planner_setup(staged)
+        stage_local_hymt_setup(staged)
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
         for name in ("AUDIO_STUDIO_V3", "COMPLETE_BACKUP", "MANAGED_PLAYBACK_QUEUE",
                      "LEGACY_PLAYBACK_QUEUE_MIGRATION", "SUPPLIED_TRANSCRIPTION_BACKUP"):

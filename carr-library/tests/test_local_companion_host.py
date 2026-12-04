@@ -86,7 +86,7 @@ def verify(value, kind, **kwargs):
         expected_manifest_sha256=value.checksum, **kwargs)
 
 
-@pytest.mark.parametrize("kind", ["planner", "translation"])
+@pytest.mark.parametrize("kind", ["planner", "translation", "translation-hymt"])
 def test_exact_host_and_qualified_runtime_are_read_without_executing_files(tmp_path, installation, kind):
     value = companion(tmp_path, installation, kind)
     before = {p: p.read_bytes() for tree in (installation.root, value.root) for p in tree.rglob("*") if p.is_file()}
@@ -160,7 +160,7 @@ def test_planner_cannot_replace_stock_python_packages_even_with_a_new_manifest_p
         verify(value, "planner")
 
 
-@pytest.mark.parametrize("kind", ["planner", "translation"])
+@pytest.mark.parametrize("kind", ["planner", "translation", "translation-hymt"])
 def test_companion_stdlib_cannot_change_even_in_a_different_qualified_package(tmp_path, installation, kind):
     value = companion(tmp_path, installation, kind)
     value.manifest["files"]["runtime/Lib/os.py"] = put(value.root, "runtime/Lib/os.py", b"other stdlib")
@@ -264,7 +264,7 @@ def test_source_python_cannot_authorize_an_external_interpreter(tmp_path, instal
         verify(value, "planner")
 
 
-@pytest.mark.parametrize("kind", ["planner", "translation"])
+@pytest.mark.parametrize("kind", ["planner", "translation", "translation-hymt"])
 @pytest.mark.parametrize("which", ["controller", "process"])
 def test_changed_bootstrap_is_refused_before_it_can_run(tmp_path, installation, kind, which):
     value = companion(tmp_path, installation, kind)
@@ -332,3 +332,34 @@ def test_planner_host_cannot_treat_another_launch_schema_as_the_relative_profile
     # reviewed launcher schema, and a refusal releases the actual host lease.
     with installation_lease(installation.root.parent, exclusive=True):
         pass
+
+
+def test_hymt_keeps_its_distinct_controller_and_the_original_held_installation_lease(tmp_path, installation):
+    value = companion(tmp_path, installation, "translation-hymt")
+    with host.admitted_companion_host("translation-hymt", value.root,
+            expected_manifest_sha256=value.checksum) as admitted:
+        assert admitted["controller"] == value.root / "hymt_companion.py"
+        assert admitted["python"] == value.root / "runtime/python.exe"
+        with pytest.raises(RuntimeError, match="Close Resonance"):
+            with installation_lease(installation.root.parent, exclusive=True):
+                pytest.fail("Maintenance overlapped the admitted Hy-MT3 startup.")
+    with installation_lease(installation.root.parent, exclusive=True):
+        pass
+
+
+@pytest.mark.parametrize("schema", ["resonance-qwen-companion/2", "resonance-madlad-companion/1"])
+def test_hymt_cannot_borrow_a_different_companion_schema(tmp_path, installation, schema):
+    value = companion(tmp_path, installation, "translation-hymt")
+    value.manifest["schema"] = schema
+    value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
+    with pytest.raises(ValueError, match="another owner profile"):
+        verify(value, "translation-hymt")
+
+
+@pytest.mark.parametrize("name", ["Lib/site-packages/pip/__init__.py", "Scripts/pip.exe"])
+def test_hymt_cannot_replace_the_original_python_bootstrap_with_resealed_packages(tmp_path, installation, name):
+    value = companion(tmp_path, installation, "translation-hymt")
+    value.manifest["files"]["runtime/" + name] = put(value.root, "runtime/" + name, b"unapproved bootstrap")
+    value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
+    with pytest.raises(ValueError, match="standard library"):
+        verify(value, "translation-hymt")
