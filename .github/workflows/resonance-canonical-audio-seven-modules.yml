@@ -1,0 +1,429 @@
+name: Canonical audio seven complete repaired modules
+
+on:
+  push:
+    branches: ['resonance/canonical-audio-seven-modules-50bc-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-audio-seven-modules.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-audio-seven-modules-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Windows / current production / all 920 historical module cases
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PRODUCT_SHA: ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de
+      PRODUCT_TREE: 0e661a90107f6f5e199dc58b4facf7b47953a123
+      QA_SHA: 50bc5a175afc04326296f2856ff966a81f5f809a
+      QA_TREE: 7580224a7842f1290ba521e4b20601562e6a54eb
+      SOURCE_PINS: >-
+        {"packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8","packaging/windows-cp311.lock":"70203838a49053d37fb3f3edc79bcdf223a40f4b","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_audio_check.py":"a593876380427b181b3a7a23cb81afbbb9b817ec","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"1290bf8944150d0880ecbc2500e4bf7c55b77545","scripts/final_core_windows_selectors.json":"0fadb9a102dadbeb9940e058acd442313ae0e091","src/carr_library/audio/runtime.py":"6f318d73c57f1fd6e1cfbc1245ff777ea0117088","tests/__init__.py":"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331","tests/audio/test_dordiai_discovery.py":"2b579fc2486cc39d64c914d9bf3f6d06fd0f5599","tests/audio/test_dordiai_native_child.py":"8992da753b66357d1d13c902c8376476aaf7e963","tests/audio/test_dordiai_output_identity.py":"68263134bdc7b1ed006fafce21af947ce0f4021c","tests/audio/test_local_setup_runtime.py":"b2c1440e43017170de820ca88e9c14ca2bdd0dd2","tests/audio/test_owned_audio_processes.py":"7933c55f8e7240766e18ec2c5b803411648055d0","tests/audio/test_clip_crossfade.py":"49657bbabc419a45725f4cce1dd48f4119da75cd","tests/audio/test_omnivoice_output_signal.py":"a433a016d3f607cf1cd78b2d2f7b555198e81677","tests/audio/test_res01_copy_enrollment.py":"5fdbcfbcebba1b4c349e90f22df21036876b7986","tests/audio/test_res01_omnivoice_final_admission.py":"ca92628f5d1890d9ae24aa312fc3cd5160c4d4cf","tests/audio/test_res03_master_playback_preflight.py":"203a54c4a631cdb1d74744a411d8f20284e3469f","tests/audio/test_res04_output_inventory.py":"873a5f3c0e3968632a85c6b928bc9993b4e497d8","tests/audio/test_res12_audio_snapshot_reads.py":"bef540ccefbe45a920f772155b92b9b3faf3db91"}
+      MODULES: >-
+        ["tests/audio/test_clip_crossfade.py","tests/audio/test_omnivoice_output_signal.py","tests/audio/test_res01_copy_enrollment.py","tests/audio/test_res01_omnivoice_final_admission.py","tests/audio/test_res03_master_playback_preflight.py","tests/audio/test_res04_output_inventory.py","tests/audio/test_res12_audio_snapshot_reads.py"]
+    steps:
+      - name: Preserve original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 50bc5a175afc04326296f2856ff966a81f5f809a
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ github.sha }}
+          path: tooling
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind both complete trees and unchanged production bytes
+        run: |
+          set -euo pipefail
+          mkdir -p ../../canonical-audio-seven-modules-results
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, stat, struct, subprocess, sys
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-seven-modules-results'
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9) and struct.calcsize('P') == 8
+          def git(root, *args):
+              return subprocess.check_output(['git', *args], cwd=root)
+          def tree(root):
+              result = {}
+              for row in git(root, 'ls-tree', '--full-tree', '-r', '-z', 'HEAD').split(b'\0'):
+                  if row:
+                      header, name = row.split(b'\t', 1)
+                      mode, kind, blob = header.decode('ascii').split()
+                      assert kind == 'blob' and mode == '100644'
+                      result[name.decode('utf-8')] = blob
+              return result
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+              assert git(root, 'rev-parse', 'HEAD').decode().strip() == os.environ[prefix + '_SHA']
+              assert git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ[prefix + '_TREE']
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          original, corrected = tree(product), tree(qa)
+          assert len(original) == len(corrected) == 4141 and set(original) == set(corrected)
+          expected_delta = {
+              'carr-library/scripts/final_core_selectors.py',
+              'carr-library/scripts/final_core_windows_selectors.json',
+              'carr-library/tests/audio/test_clip_crossfade.py',
+              'carr-library/tests/audio/test_omnivoice_output_signal.py',
+              'carr-library/tests/audio/test_res01_copy_enrollment.py',
+              'carr-library/tests/audio/test_res01_omnivoice_final_admission.py',
+              'carr-library/tests/audio/test_res03_master_playback_preflight.py',
+              'carr-library/tests/audio/test_res04_output_inventory.py',
+              'carr-library/tests/audio/test_res12_audio_snapshot_reads.py'}
+          assert {p for p in original if original[p] != corrected[p]} == expected_delta
+          def admitted(root, relative, expected):
+              path = root.parent / relative
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 2 * 1024 * 1024
+              with path.open('rb', buffering=0) as stream:
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+                  after = os.fstat(stream.fileno())
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              assert identity(before) == identity(after) == identity(path.lstat()) and len(raw) == before.st_size
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+              return raw
+          production = {p: b for p, b in original.items()
+                        if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(production) == 556 and sum(p.endswith('.py') for p in production) == 482
+          hashes = {}
+          for relative, blob in production.items():
+              left = admitted(product, relative, blob)
+              right = admitted(qa, relative, blob)
+              assert left == right
+              hashes[relative] = {'git_blob': blob, 'bytes': len(left), 'sha256': hashlib.sha256(left).hexdigest()}
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins) == 21
+          for relative, expected in pins.items():
+              raw = admitted(qa, 'carr-library/' + relative, expected)
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+          spec = importlib.util.spec_from_file_location('fixed_audio_final_selectors', qa / 'scripts/final_core_selectors.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          plan = module.read_plan()
+          assert len(plan['module_blobs']) == 109 and module.COUNTS == {'source': 105, 'installed': 81, 'installed_media': 19}
+          tooling = qa.parents[1] / 'tooling' / 'carr-library'
+          assert git(tooling, 'rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA']
+          assert git(tooling, 'rev-parse', 'HEAD^').decode().strip() == os.environ['QA_SHA']
+          assert not git(tooling, 'status', '--porcelain', '--untracked-files=no').strip()
+          tooling_tree = tree(tooling)
+          additions = {'.github/fixtures/canonical-audio-seven-module-baseline.json',
+                       '.github/workflows/resonance-canonical-audio-seven-modules.yml'}
+          assert len(tooling_tree) == 4143 and set(tooling_tree) == set(corrected) | additions
+          assert all(tooling_tree[path] == blob for path, blob in corrected.items())
+          baseline_raw = admitted(tooling, '.github/fixtures/canonical-audio-seven-module-baseline.json',
+                                  '00a0805f929c61ad40a705e2426a7f795d806164')
+          assert len(baseline_raw) == 115354
+          assert hashlib.sha256(baseline_raw).hexdigest() == '4dd36d42e6c863e2471090aeced7c4fd01a41f14f47c225f3d61d6434a0b2fdf'
+          baseline = json.loads(baseline_raw)
+          assert baseline['schema'] == 'resonance.audio-seven-module-baseline/1'
+          assert baseline['original_run'] == 47274699150 and baseline['original_job'] == 144845511500
+          assert baseline['stdout']['sha256'] == '90d6b48be89262d011f3a6dd1738e621c74ee4bd6618d57456ba408c7438332a'
+          assert [row['path'] for row in baseline['modules']] == json.loads(os.environ['MODULES'])
+          assert [row['count'] for row in baseline['modules']] == [56, 89, 17, 31, 658, 51, 18]
+          assert len(baseline['nodes']) == len(set(baseline['nodes'])) == 920
+          assert len(baseline['windows_skips']) == 6
+          (output / 'historical-baseline.json').write_bytes(baseline_raw)
+          record = {'schema': 'resonance.audio-seven-module-source/1', 'status': 'SOURCE_BOUND',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'qa_commit': os.environ['QA_SHA'], 'qa_tree': os.environ['QA_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_pins': pins,
+              'changed_paths': sorted(expected_delta), 'production_files': hashes,
+              'selector_plan_sha256': module.PLAN_SHA256, 'selector_modules': 109,
+              'historical_baseline_sha256': hashlib.sha256(baseline_raw).hexdigest(),
+              'modules': json.loads(os.environ['MODULES']),
+              'scope': 'Seven fixture-only corrections and exact selector rebind; current production bytes unchanged.',
+              'original_audio_run': 47274699150, 'original_audio_job': 144845511500,
+              'original_ten_case_run': 47292240387, 'original_ten_case_job': 144903167501}
+          (output / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({'status': record['status'], 'production_files': len(hashes),
+              'python_files': 482, 'changed_paths': sorted(expected_delta),
+              'historical_nodes': 920, 'expected_windows_skips': 6}))
+          PY
+      - name: Prepare the original public audio source dependency profile
+        id: dependencies
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -I -B -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          # Install only the current production source, byte-identical in both checkouts. The following
+          # step reuses the original pinned FFmpeg test prerequisite; no model
+          # or application bundle/installer is built.
+          python -I -B -m pip install --no-deps --no-build-isolation ../../product/carr-library
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > ../../canonical-audio-seven-modules-results/dependencies.json
+      - name: Prepare the same pinned FFmpeg required by the original audio selection
+        id: audio
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE 'canonical-audio-seven-modules-results'
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-canonical-audio-seven-modules'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($pin.url -ne 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip' -or $pin.size -ne 264268459 -or $pin.sha256 -ne 'f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48') { throw 'Original observed FFmpeg profile changed.' }
+          $pin | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $results 'ffmpeg-pin.json') -Encoding utf8
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-preparation.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute all seven whole modules and every historical case
+        id: tests
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE 'canonical-audio-seven-modules-results'
+          New-Item -ItemType Directory -Force audio-ci-results | Out-Null
+          $selected = @($env:MODULES | ConvertFrom-Json)
+          if ($selected.Count -ne 7) { throw 'Expected exactly seven complete original modules.' }
+          # Whole modules, original CaseProgress/flags/import mode and assertions.
+          # Exact 920-node identity and the six pre-existing POSIX skips are
+          # checked from the completed JUnit, not inferred from progress markers.
+          python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=../../canonical-audio-seven-modules-results/seven-modules.xml @selected --import-mode=importlib 2>&1 | Tee-Object -FilePath (Join-Path $results 'seven-modules.txt')
+          $testExit = $LASTEXITCODE
+          $testExit | Set-Content -LiteralPath (Join-Path $results 'pytest-exit.txt') -Encoding ascii
+          if (Test-Path -LiteralPath audio-ci-results/audio-collection.json) {
+            Copy-Item -LiteralPath audio-ci-results/audio-collection.json -Destination (Join-Path $results 'collection.json')
+          }
+          exit $testExit
+      - name: Require the complete unchanged node population and current production identity
+        if: always()
+        timeout-minutes: 2
+        env:
+          AUDIO_OUTCOME: ${{ steps.audio.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, stat, subprocess, xml.etree.ElementTree as ET
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          tooling = qa.parents[1] / 'tooling' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-seven-modules-results'
+          output.mkdir(exist_ok=True)
+          receipt = {'schema': 'resonance.audio-seven-module-qualification/1',
+              'status': 'FAIL', 'product_commit': os.environ['PRODUCT_SHA'],
+              'product_tree': os.environ['PRODUCT_TREE'], 'qa_commit': os.environ['QA_SHA'],
+              'qa_tree': os.environ['QA_TREE'], 'workflow_commit': os.environ['GITHUB_SHA'],
+              'original_audio_run': 47274699150, 'original_audio_job': 144845511500,
+              'original_failures': 'PRESERVED', 'original_failed_records': 141,
+              'original_ten_case_run': 47292240387, 'original_ten_case_job': 144903167501,
+              'modules': json.loads(os.environ['MODULES']),
+              'full_original_audio_union_or_product_acceptance': 'NOT_QUALIFIED',
+              'model_acquisition': False, 'production_changes': False,
+              'outcomes': {name: os.environ[name] for name in ('AUDIO_OUTCOME', 'TEST_OUTCOME')},
+              'errors': []}
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          def held(path, maximum):
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= maximum
+              with path.open('rb', buffering=0) as stream:
+                  assert identity(before) == identity(os.fstat(stream.fileno()))
+                  raw = stream.read(maximum + 1)
+                  assert identity(before) == identity(os.fstat(stream.fileno())) == identity(path.lstat())
+              assert len(raw) == before.st_size
+              return raw
+          def read(name, maximum):
+              return held(output / name, maximum)
+          try:
+              before = json.loads(read('source-before.json', 256 * 1024))
+              assert len(before['production_files']) == 556 and len(before['source_pins']) == 21
+              for relative, row in before['production_files'].items():
+                  for root in (product, qa):
+                      raw = held(root.parent / relative, 2 * 1024 * 1024)
+                      assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256'], relative
+              for relative, expected_blob in before['source_pins'].items():
+                  raw = held(qa / relative, 2 * 1024 * 1024)
+                  assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected_blob, relative
+              for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+                  for suffix, expected_name in (('HEAD', '_SHA'), ('HEAD^{tree}', '_TREE')):
+                      assert subprocess.check_output(['git', 'rev-parse', suffix], cwd=root).decode().strip() == os.environ[prefix + expected_name]
+                  assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()
+              assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=tooling).decode().strip() == os.environ['GITHUB_SHA']
+              assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=tooling).strip()
+              baseline_raw = read('historical-baseline.json', 256 * 1024)
+              assert len(baseline_raw) == 115354
+              assert hashlib.sha256(baseline_raw).hexdigest() == '4dd36d42e6c863e2471090aeced7c4fd01a41f14f47c225f3d61d6434a0b2fdf'
+              assert held(tooling.parent / '.github/fixtures/canonical-audio-seven-module-baseline.json', 256 * 1024) == baseline_raw
+              receipt['unchanged_production_files'] = 556
+              receipt['unchanged_production_python_files'] = 482
+              receipt['source_pins_unchanged'] = before['source_pins']
+              (output / 'source-after.json').write_text(json.dumps(before, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          except Exception as error:
+              receipt['errors'].append({'boundary': 'source-after', 'type': type(error).__name__, 'message': str(error)})
+          try:
+              baseline_raw = read('historical-baseline.json', 256 * 1024)
+              assert hashlib.sha256(baseline_raw).hexdigest() == '4dd36d42e6c863e2471090aeced7c4fd01a41f14f47c225f3d61d6434a0b2fdf'
+              baseline = json.loads(baseline_raw)
+              collection = json.loads(read('collection.json', 256 * 1024))
+              receipt['collection'] = collection
+              assert collection['collected'] == 920 and collection['oversized_count'] == 0
+              assert collection['oversized_labels'] == [] and collection['limit_utf16_units'] == 32767
+              assert collection['max_assignment_utf16_units_with_nul'] <= 32767
+              junit_raw = read('seven-modules.xml', 2 * 1024 * 1024)
+              document = ET.fromstring(junit_raw)
+              cases = list(document.iter('testcase'))
+              actual_nodes = [case.get('classname', '').replace('.', '/') + '.py::' + case.get('name', '') for case in cases]
+              assert len(cases) == len(set(actual_nodes)) == len(baseline['nodes']) == 920
+              assert set(actual_nodes) == set(baseline['nodes'])
+              for module in baseline['modules']:
+                  assert sum(node.startswith(module['path'] + '::') for node in actual_nodes) == module['count']
+              failures = [case for case in cases if case.find('failure') is not None]
+              errors = [case for case in cases if case.find('error') is not None]
+              skipped = [(node, case.find('skipped')) for node, case in zip(actual_nodes, cases)
+                         if case.find('skipped') is not None]
+              expected_skips = {row['nodeid']: row['reason'] for row in baseline['windows_skips']}
+              receipt['junit'] = {'bytes': len(junit_raw), 'sha256': hashlib.sha256(junit_raw).hexdigest(),
+                  'cases': len(cases), 'passed': len(cases) - len(failures) - len(errors) - len(skipped),
+                  'failed': len(failures), 'errors': len(errors), 'skipped': len(skipped),
+                  'skip_records': [{'nodeid': node, 'type': row.get('type'), 'reason': row.get('message')}
+                                   for node, row in skipped],
+                  'records': [{'nodeid': node, 'outcome': ('FAILED' if case.find('failure') is not None else
+                      'ERROR' if case.find('error') is not None else 'SKIPPED' if case.find('skipped') is not None else 'PASSED'),
+                      'failure': None if case.find('failure') is None else {'message': case.find('failure').get('message'), 'text': case.find('failure').text},
+                      'error': None if case.find('error') is None else {'message': case.find('error').get('message'), 'text': case.find('error').text}}
+                      for node, case in zip(actual_nodes, cases)]}
+              receipt['pytest_exit'] = int(read('pytest-exit.txt', 64).decode('ascii').strip())
+              assert not failures and not errors and receipt['junit']['passed'] == 914
+              assert len(skipped) == len(expected_skips) == 6 and {node for node, _ in skipped} == set(expected_skips)
+              assert all(row.get('type') == 'pytest.skip' and row.get('message') == expected_skips[node] for node, row in skipped)
+              assert all(not suite.findall('error') for suite in document.iter('testsuite'))
+              stdout = read('seven-modules.txt', 2 * 1024 * 1024).decode('utf-8-sig')
+              receipt['unexpected_xfail_or_xpass'] = re.findall(r'(?m)^tests/[^\r\n]*\s(XFAIL|XPASS)\b', stdout)
+              assert not receipt['unexpected_xfail_or_xpass']
+              assert receipt['pytest_exit'] == 0
+              assert all(value == 'success' for value in receipt['outcomes'].values())
+              receipt['status'] = 'PASS_914_WITH_6_ORIGINAL_POSIX_SKIPS'
+          except Exception as error:
+              receipt['errors'].append({'boundary': 'complete-seven-modules', 'type': type(error).__name__, 'message': str(error)})
+          if receipt['errors']:
+              receipt['status'] = 'FAIL'
+          (output / 'seven-modules.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({key: value for key, value in receipt.items() if key != 'junit'}, sort_keys=True))
+          if receipt['errors']:
+              raise SystemExit(1)
+          PY
+      - name: Retain the fixed complete raw whole-module records in bounded byte chunks
+        id: retain
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64, hashlib, json, os, pathlib, stat
+          base = pathlib.Path.cwd().resolve().parents[1]
+          root = base / 'canonical-audio-seven-modules-results'
+          stage = base / 'canonical-audio-seven-modules-retained'
+          stage.mkdir()
+          names = ('source-before.json', 'source-after.json', 'historical-baseline.json', 'dependencies.json',
+                   'ffmpeg-pin.json', 'ffmpeg-preparation.json', 'ffmpeg-version.txt',
+                   'collection.json', 'seven-modules.xml', 'seven-modules.txt', 'pytest-exit.txt', 'seven-modules.json')
+          rows, errors, total = [], [], 0
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          for name in names:
+              try:
+                  path = root / name
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not getattr(before, 'st_file_attributes', 0) & 0x400
+                  maximum = 2 * 1024 * 1024 if name in ('seven-modules.txt', 'seven-modules.xml', 'seven-modules.json') else 512 * 1024
+                  assert 0 <= before.st_size <= maximum
+                  total += before.st_size
+                  assert total <= 8 * 1024 * 1024
+                  with path.open('rb', buffering=0) as source:
+                      assert identity(before) == identity(os.fstat(source.fileno()))
+                      raw = source.read(maximum + 1)
+                      assert len(raw) == before.st_size
+                      digest = hashlib.sha256(raw).hexdigest()
+                      source.seek(0)
+                      assert source.read(maximum + 1) == raw
+                      assert identity(before) == identity(os.fstat(source.fileno())) == identity(path.lstat())
+                      with (stage / name).open('xb', buffering=0) as target:
+                          assert target.write(raw) == len(raw)
+                          target.flush()
+                          os.fsync(target.fileno())
+                      with (stage / name).open('rb', buffering=0) as target:
+                          assert target.read(maximum + 1) == raw
+                      assert identity(before) == identity(os.fstat(source.fileno())) == identity(path.lstat())
+                  row = {'name': name, 'bytes': len(raw), 'sha256': digest}
+                  rows.append(row)
+                  print(json.dumps({'record': 'ORIGINAL_FILE', **row}, sort_keys=True))
+                  for offset in range(0, len(raw), 16384):
+                      chunk = raw[offset:offset + 16384]
+                      print(json.dumps({'record': 'ORIGINAL_BYTES', 'name': name, 'offset': offset,
+                          'bytes': len(chunk), 'sha256': hashlib.sha256(chunk).hexdigest(),
+                          'base64': base64.b64encode(chunk).decode('ascii')}, sort_keys=True))
+              except FileNotFoundError:
+                  print(json.dumps({'name': name, 'observation': 'NOT_CREATED'}, sort_keys=True))
+              except Exception as error:
+                  errors.append({'name': name, 'type': type(error).__name__, 'message': str(error)})
+                  print(json.dumps({'name': name, 'observation': 'OBSERVATION_FAILED',
+                      'error_type': type(error).__name__, 'error': str(error)}, ensure_ascii=True))
+          assert not errors, errors
+          assert {item.name for item in stage.iterdir()} == {row['name'] for row in rows}
+          record = {'schema': 'resonance.audio-seven-module-retention/1', 'files': rows,
+              'total_bytes': total, 'model_or_audio_payloads': False,
+              'scope': 'Exact seven whole modules only; original full audio/product failures remain unchanged.'}
+          (stage / 'retention.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Preserve only the fully admitted whole-module source records
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-audio-seven-modules-${{ github.sha }}-${{ github.run_attempt }}
+          path: canonical-audio-seven-modules-retained/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
