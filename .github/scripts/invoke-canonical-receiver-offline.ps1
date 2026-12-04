@@ -22,6 +22,7 @@ $heldFiles = [System.Collections.Generic.List[object]]::new()
 function Assert-Ordinary([string]$Path, [bool]$Directory = $false) {
     if ([string]::IsNullOrEmpty($Path) -or -not [IO.Path]::IsPathRooted($Path)) { throw 'An absolute owned path is required.' }
     $full = [IO.Path]::GetFullPath($Path)
+    if ($Path -ine $full) { throw 'A canonical absolute path spelling is required.' }
     $item = Get-Item -LiteralPath $full -Force -ErrorAction Stop
     if ([bool]$item.PSIsContainer -ne $Directory -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'The exact ordinary file or directory is required.'
@@ -62,7 +63,7 @@ function Open-Held([string]$Path, [long]$Maximum, [string]$ExpectedSha256, [long
     $item = Assert-Ordinary $Path
     if ($item.Length -gt $Maximum -or $item.Length -lt 0 -or
         ($ExpectedBytes -ge 0 -and $item.Length -ne $ExpectedBytes)) { throw 'The exact bounded file length differs.' }
-    $stream = [IO.FileStream]::new($item.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    $stream = [IO.FileStream]::new($item.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1, [IO.FileOptions]::SequentialScan)
     $held = [pscustomobject]@{ path=$item.FullName; bytes=$item.Length; sha256=$ExpectedSha256
         created=$item.CreationTimeUtc.Ticks; modified=$item.LastWriteTimeUtc.Ticks; stream=$stream }
     try { $raw = Read-HeldBytes $held }
@@ -85,7 +86,7 @@ function Write-NewJson([string]$Path, $Value) {
 function Read-ObservedJson([string]$Path, [long]$Maximum = 2097152) {
     $item = Assert-Ordinary $Path
     if ($item.Length -gt $Maximum -or $item.Length -lt 0) { throw 'An observed policy record is too large.' }
-    $stream = [IO.FileStream]::new($item.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    $stream = [IO.FileStream]::new($item.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1, [IO.FileOptions]::SequentialScan)
     try {
         $raw = [byte[]]::new([int]$item.Length); $offset = 0
         while ($offset -lt $raw.Length) {
@@ -119,11 +120,13 @@ function Normalize-Policy($Value) {
             remote_port=@($_.remote_port | Sort-Object) } })
     } | ConvertTo-Json -Depth 16 -Compress)
 }
-function Assert-ChildLineage([int]$QualifierPid, [int]$OuterPid, [string]$ExpectedImage, [string]$OuterCreated) {
+function Assert-ChildLineage([int]$QualifierPid, [int]$OuterPid, [string[]]$ExpectedImages, [string]$OuterCreated) {
     $selfRow = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $PID) -ErrorAction Stop
     if ([int]$selfRow.ParentProcessId -ne $QualifierPid) { throw 'AdmitServer was not called by the actual qualifier child.' }
     $current = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $QualifierPid) -ErrorAction Stop
-    if ($null -eq $current -or $current.ExecutablePath -ine $ExpectedImage) { throw 'The live qualifier is not the admitted installed interpreter.' }
+    if ($null -eq $current -or @($ExpectedImages | Where-Object { $_ -ieq $current.ExecutablePath }).Count -ne 1) { throw 'The live qualifier is not one of the two exact console images of the installed runtime.' }
+    $qualifierImage = [string]$current.ExecutablePath
+    $qualifierCreated = $current.CreationDate.ToUniversalTime().ToString('o')
     $seen = @{}; $childCreated = $current.CreationDate
     for ($index = 0; $index -lt 16; $index++) {
         $id = [int]$current.ProcessId
@@ -131,7 +134,8 @@ function Assert-ChildLineage([int]$QualifierPid, [int]$OuterPid, [string]$Expect
         $seen[$id] = $true
         if ($id -eq $OuterPid) {
             if ($current.CreationDate.ToUniversalTime().ToString('o') -cne $OuterCreated) { throw 'The outer policy process identity was replaced.' }
-            return
+            return [ordered]@{ qualifier_pid=$QualifierPid; qualifier_image=$qualifierImage; qualifier_created=$qualifierCreated
+                direct_parent_confirmed=$true; outer_pid=$OuterPid; outer_created=$OuterCreated; observed_ancestry_hops=$index }
         }
         $parentId = [int]$current.ParentProcessId
         if ($parentId -le 0) { break }
@@ -305,4 +309,298 @@ function Assert-Denial($Value) {
     }
 }
 
-throw 'DRAFT_ONLY: receiver execution and native admission dispatch are not sealed; no policy mutation is enabled.'
+$primary = $null
+$cleanupErrors = [System.Collections.Generic.List[string]]::new()
+$owned = $null
+$before = $null
+$after = $null
+$nativeAfter = $null
+$finalProfiles = $null
+$removedNames = @()
+$controllerPassed = $false
+$pendingPath = $null
+$pendingValue = $null
+$outerWork = $null
+$binding = $null
+$programs = @()
+$temporaryRoot = $null
+$serverIntentPath = $null
+$oldTemp = $env:TEMP
+$oldTmp = $env:TMP
+$tempChanged = $false
+try {
+    $Product = (Assert-Ordinary $Product $true).FullName
+    $Bundle = (Assert-Ordinary $Bundle $true).FullName
+    $Work = (Assert-Ordinary $Work $true).FullName
+    $controlRoot = (Assert-Ordinary ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))) $true).FullName
+    $policyPath = (Assert-Ordinary $PSCommandPath).FullName
+    $head = & git --no-replace-objects -C $Product rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or $head -cne $SourceCommit) { throw 'The exact product source differs.' }
+    $tree = & git --no-replace-objects -C $Product rev-parse 'HEAD^{tree}'
+    if ($LASTEXITCODE -ne 0 -or $tree -cne $SourceTree) { throw 'The exact product tree differs.' }
+    $controlHead = & git --no-replace-objects -C $controlRoot rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or $controlHead -cne $env:GITHUB_SHA) { throw 'The diagnostic source is not the current fixed run.' }
+    $requestValue = $null
+    $admittedBefore = $null
+    if ($Phase -ceq 'AdmitServer') {
+        if ($RequestSha256 -cnotmatch '^[0-9a-f]{64}$' -or $PolicyPrefix -cnotmatch (Prefix-Pattern)) {
+            throw 'The original bounded request and current owned policy prefix are required.'
+        }
+        $requestRead = Open-Held $Request 131072 $RequestSha256
+        $requestValue = Decode-Json $requestRead.raw
+        Assert-Fields $requestValue @('schema','program','size','sha256','native_root','temporary_root',
+            'original_lock_sha256','qualifier_pid','policy_prefix','outer_phase_record','outer_phase_sha256')
+        if ($requestValue.schema -cne 'resonance.qwen-selected.native-rule-request/1' -or
+            $requestValue.policy_prefix -cne $PolicyPrefix -or $requestValue.outer_phase_sha256 -cnotmatch '^[0-9a-f]{64}$') {
+            throw 'The original native admission request differs.'
+        }
+        $phaseRead = Open-Held $requestValue.outer_phase_record 131072 $requestValue.outer_phase_sha256
+        $admittedBefore = Decode-Json $phaseRead.raw
+        $outerWork = (Assert-Ordinary ([string]$admittedBefore.work) $true).FullName
+        $Plan = [string]$admittedBefore.plan_path
+        $PlanSha256 = [string]$admittedBefore.plan_sha256
+    } else {
+        $outerWork = $Work
+        if ($PlanSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Use the independently bound immutable receiver plan.' }
+    }
+    $planRead = Open-Held $Plan 2097152 $PlanSha256
+    $binding = Decode-Json $planRead.raw
+    if ($binding.schema -cne 'resonance.canonical-core-receiver-plan/1' -or
+        $binding.operation -cnotin @('native-core','qwen-selected-fields') -or
+        $binding.application_commit -cne $SourceCommit -or $binding.application_tree -cne $SourceTree -or
+        $binding.workflow_commit -cne $env:GITHUB_SHA -or $binding.run_id -cne $env:GITHUB_RUN_ID -or
+        $binding.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
+        $binding.product -ine $Product -or $binding.work -ine $outerWork -or $binding.bundle -ine $Bundle -or
+        $Bundle -ine (Join-Path $outerWork 'received/Universal-Research-Library') -or
+        [IO.Path]::GetFullPath($Plan) -ine (Join-Path $outerWork ($binding.operation + '-plan.json')) -or
+        $binding.bundle_manifest_sha256 -cnotmatch '^[0-9a-f]{64}$') {
+        throw 'The exact source, operation, run or received-core plan path differs.'
+    }
+    $evidence = (Assert-Ordinary (Join-Path $outerWork 'evidence') $true).FullName
+    $controllerPath = Join-Path $controlRoot 'carr-library/scripts/receive_canonical_core.py'
+    $controllerRead = Assert-FileDeclaration $binding.controller $controllerPath 1048576
+    $policyRead = Assert-FileDeclaration $binding.policy $policyPath 1048576
+    $controllerPython = Assert-FileDeclaration $binding.controller_python ([string]$binding.controller_python.path) 16777216
+    $programs = @((Join-Path $Bundle 'runtime/python.exe'), (Join-Path $Bundle 'runtime/pythonw.exe'),
+        (Join-Path $Bundle '.venv/Scripts/python.exe'), (Join-Path $Bundle '.venv/Scripts/pythonw.exe'))
+    if ($null -ne $binding.nvda) {
+        $nvdaRead = Assert-FileDeclaration $binding.nvda (Join-Path $outerWork 'nvda/nvda.exe') 134217728
+        $programs += [string]$binding.nvda.path
+    }
+    if (@($programs | Sort-Object -Unique).Count -ne $programs.Count -or $programs.Count -notin @(4,5)) {
+        throw 'The derived four Python paths and optional exact NVDA path are ambiguous.'
+    }
+    $qwenWork = Join-Path $outerWork 'qwen-selected'
+    $temporaryRoot = Join-Path $qwenWork 'native-temp'
+    if ($binding.operation -ceq 'qwen-selected-fields') {
+        if ($binding.qwen_work -ine $qwenWork) { throw 'The Qwen work root is not the fixed sibling of the received core.' }
+        $null = Assert-Ordinary $qwenWork $true
+    }
+    $ownedPath = Join-Path $evidence ('firewall-' + $binding.operation + '-owned.json')
+    $beforePath = Join-Path $evidence ('firewall-' + $binding.operation + '-before.json')
+    $serverIntentPath = Join-Path $evidence 'firewall-qwen-selected-fields-server-intent.json'
+    if ($Phase -ceq 'AdmitServer') {
+        if ($binding.operation -cne 'qwen-selected-fields' -or $Work -ine $qwenWork -or
+            $Request -ine (Join-Path $qwenWork 'selected-fields-qualify/native-rule-request.json') -or
+            $Response -ine (Join-Path $qwenWork 'selected-fields-qualify/native-rule-response.json') -or
+            $requestValue.outer_phase_record -ine $beforePath -or $admittedBefore.status -cne 'ENFORCED_BEFORE') {
+            throw 'The native admission is outside this exact receiver/qualifier phase.'
+        }
+        Assert-Phase $admittedBefore
+        if ($admittedBefore.prefix -cne $PolicyPrefix -or
+            $requestValue.size -ne $ServerBytes -or $requestValue.sha256 -cne $ServerSha256 -or
+            $requestValue.original_lock_sha256 -cne $QwenLockSha256 -or
+            $requestValue.temporary_root -ine $temporaryRoot -or
+            -not (($requestValue.qualifier_pid -is [int]) -or ($requestValue.qualifier_pid -is [long]))) {
+            throw 'The exact original native image or live caller binding differs.'
+        }
+        $lineage = Assert-ChildLineage $requestValue.qualifier_pid $admittedBefore.owner_pid @($programs[0],$programs[2]) $admittedBefore.owner_created
+        $intent = [ordered]@{ schema='resonance.canonical-receiver.server-intent/1'
+            source_commit=$SourceCommit; source_tree=$SourceTree; plan_sha256=$PlanSha256
+            policy_prefix=$PolicyPrefix; rule_name=$admittedBefore.server_rule_name
+            program=[IO.Path]::GetFullPath([string]$requestValue.program)
+            program_bytes=$ServerBytes; program_sha256=$ServerSha256
+            original_lock_sha256=$QwenLockSha256; request_sha256=$RequestSha256 }
+        Assert-ServerIntent $intent $admittedBefore
+        $null = Assert-Ordinary $temporaryRoot $true
+        $nativeRoot = (Assert-Ordinary (Split-Path -Parent $intent.program) $true).FullName
+        if ($nativeRoot -ine $requestValue.native_root) { throw 'The original extracted native directory changed.' }
+        $serverRead = Open-Held $intent.program $ServerBytes $ServerSha256 $ServerBytes
+        $baseNow = Get-RequiredPackagePolicy -Programs $programs -RuleNames $admittedBefore.names -RemoteAddresses $remote
+        if ((Normalize-Policy $baseNow) -cne (Normalize-Policy $admittedBefore.observed)) {
+            throw 'The original fixed program policy changed before native admission.'
+        }
+        foreach ($store in @('ActiveStore','PersistentStore')) {
+            if (@(Get-NetFirewallRule -PolicyStore $store -Name $intent.rule_name -ErrorAction SilentlyContinue).Count -ne 0) {
+                throw 'The original native rule is already present.'
+            }
+        }
+        $null = Write-NewJson $serverIntentPath $intent
+        New-NetFirewallRule -Name $intent.rule_name -DisplayName $intent.rule_name -Group $PolicyPrefix -Direction Outbound -Program $intent.program -RemoteAddress $remote -Action Block -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+        $allPolicy = Get-RequiredPackagePolicy -Programs @($programs + $intent.program) -RuleNames @($admittedBefore.names + $intent.rule_name) -RemoteAddresses $remote
+        $null = Read-HeldBytes $serverRead.held
+        $pendingPath = $Response
+        $pendingValue = [ordered]@{ schema='resonance.qwen-selected.native-rule/1'; status='PASS'
+            program=$intent.program; program_sha256=$ServerSha256; request_sha256=$RequestSha256
+            policy_prefix=$PolicyPrefix; plan_sha256=$PlanSha256
+            phase_sha256=$requestValue.outer_phase_sha256; policy=$allPolicy; caller=$lineage
+            original_persistent_profiles=$admittedBefore.original_persistent_profiles }
+    } elseif ($Phase -ceq 'RestoreOnly') {
+        if (-not (Test-Path -LiteralPath $ownedPath)) {
+            $pendingValue = [ordered]@{ schema='resonance.canonical-receiver.firewall-cleanup/1'
+                status='NOT_STARTED'; operation=$binding.operation; plan_sha256=$PlanSha256 }
+        } else {
+            $restore = Read-ObservedJson $ownedPath 131072
+            Assert-Phase $restore
+            $removed = Remove-OwnedPolicy $restore
+            $pendingValue = [ordered]@{ schema='resonance.canonical-receiver.firewall-cleanup/1'
+                status='PASS'; operation=$binding.operation; restore_only=$true; plan_sha256=$PlanSha256
+                removed_rule_names=$removed.removed_rule_names
+                original_persistent_profiles=$restore.original_persistent_profiles
+                final_persistent_profiles=$removed.profiles; profiles_modified_by_probe=$false }
+        }
+        $pendingPath = Join-Path $evidence ('firewall-' + $binding.operation + '-always-cleanup.json')
+    } else {
+
+        if (Test-Path -LiteralPath $ownedPath) { throw 'This immutable operation already owns a policy attempt.' }
+        $prefix = 'resonance-canonical-receiver-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT + '-' + [guid]::NewGuid().ToString('N')
+        $names = @(0..($programs.Count - 1) | ForEach-Object { $prefix + '-fixed-' + $_ })
+        $ownProcess = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $PID) -ErrorAction Stop
+        $declaration = [ordered]@{ schema='resonance.canonical-receiver.firewall-phase/1'
+            status='OWNED_DECLARED'; operation=$binding.operation; source_commit=$SourceCommit; source_tree=$SourceTree
+            workflow_commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID; run_attempt=$env:GITHUB_RUN_ATTEMPT
+            work=$outerWork; bundle=$Bundle; plan_path=$Plan; plan_sha256=$PlanSha256
+            policy_sha256=$binding.policy.sha256; prefix=$prefix; names=$names; programs=$programs
+            server_rule_name=($prefix + '-qwen-server'); original_persistent_profiles=@(Read-PersistentProfiles)
+            owner_pid=$PID; owner_created=$ownProcess.CreationDate.ToUniversalTime().ToString('o') }
+        Assert-Phase $declaration
+        $null = Write-NewJson $ownedPath $declaration
+        $owned = $declaration
+        for ($index = 0; $index -lt $programs.Count; $index++) {
+            New-NetFirewallRule -Name $names[$index] -DisplayName $names[$index] -Group $prefix -Direction Outbound -Program $programs[$index] -RemoteAddress $remote -Action Block -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+        }
+        $before = Get-RequiredPackagePolicy -Programs $programs -RuleNames $names -RemoteAddresses $remote
+        $phaseRecord = [ordered]@{}
+        foreach ($key in $declaration.Keys) { $phaseRecord[$key] = $declaration[$key] }
+        $phaseRecord.status = 'ENFORCED_BEFORE'
+        $phaseRecord.observed = $before
+        $beforeInfo = Write-NewJson $beforePath $phaseRecord
+        $beforeRead = Open-Held $beforePath 131072 $beforeInfo.sha256 $beforeInfo.bytes
+        if ($binding.operation -ceq 'qwen-selected-fields') {
+            if (-not (Test-Path -LiteralPath $temporaryRoot)) { $null = [IO.Directory]::CreateDirectory($temporaryRoot) }
+            $null = Assert-Ordinary $temporaryRoot $true
+            if (@(Get-ChildItem -LiteralPath $temporaryRoot -Force).Count -ne 0) { throw 'The admitted Qwen native TEMP root is not empty.' }
+            $env:TEMP = $temporaryRoot; $env:TMP = $temporaryRoot; $tempChanged = $true
+        }
+        $command = @('-I','-B','-X','utf8',$controllerPath,'execute','--product',$Product,'--work',$outerWork,
+            '--plan',$Plan,'--plan-sha256',$PlanSha256,'--policy-script',$policyPath,
+            '--policy-prefix',$prefix,'--policy-phase-record',$beforePath,'--policy-phase-sha256',$beforeInfo.sha256)
+        & ([string]$binding.controller_python.path) @command 2>&1 |
+            Tee-Object (Join-Path $evidence ($binding.operation + '-controller.txt'))
+        if ($LASTEXITCODE -ne 0) { throw 'The exact received-core controller failed; preserve its original receipts and logs.' }
+        if ($binding.operation -ceq 'native-core') {
+            $result = Read-ObservedJson (Join-Path $evidence 'native-core.json')
+            if ($result.schema -cne 'resonance.canonical-core-native/1' -or $result.status -cne 'PASS' -or
+                $result.source_commit -cne $SourceCommit -or $result.source_tree -cne $SourceTree -or
+                $result.plan_sha256 -cne $PlanSha256 -or $result.policy_phase_sha256 -cne $beforeInfo.sha256 -or
+                $result.source_unchanged -ne $true -or $result.complete_bundle_unchanged -ne $true -or
+                $result.desktop.status -cne 'PASS' -or $result.NVDA.status -cne 'PASS' -or
+                (($result.NVDA.languages | Sort-Object) -join ',') -cne 'en,uk') {
+                throw 'The exact installed desktop, NVDA or received-core identity did not pass.'
+            }
+            $labels = @('received-base-socket','received-original-offline-install','received-installed-before',
+                'received-installed-desktop','received-actual-nvda','received-installed-after')
+            if (($result.commands.label -join ',') -cne ($labels -join ',') -or
+                @($result.commands | Where-Object { $_.status -cne 'PASS' -or $_.returncode -ne 0 -or $_.family_quiescent -ne $true }).Count -ne 0) {
+                throw 'An original owned controller command did not settle successfully.'
+            }
+            Assert-Denial $result.base_external_socket
+            foreach ($identity in @($result.installed_identity_before,$result.installed_identity_after)) {
+                if ($identity.status -cne 'PASS' -or $identity.full_shipped_python_files -ne 474 -or
+                    $identity.identity.python_files -ne 474 -or $identity.source_commit -cne $SourceCommit -or
+                    $identity.source_tree -cne $SourceTree) { throw 'The original complete installed byte identity is missing.' }
+                Assert-Denial $identity.external_socket
+            }
+            if (($result.installed_identity_before | ConvertTo-Json -Depth 16 -Compress) -cne
+                ($result.installed_identity_after | ConvertTo-Json -Depth 16 -Compress)) { throw 'Installed identity changed between original observations.' }
+        } else {
+            $result = Read-ObservedJson (Join-Path $qwenWork 'selected-fields-qualify/qualification.json')
+            if ($result.schema -cne 'resonance.qwen-selected-fields.installed/1' -or $result.status -cne 'PASS' -or
+                $result.mode -cne 'qualify' -or $result.source_commit -cne $SourceCommit -or $result.source_tree -cne $SourceTree -or
+                $result.held_contexts_exited -ne $true -or $result.source_after_equal -ne $true -or
+                $result.native_owner.owned_family_stopped -ne $true -or
+                $result.native_owner.native_reader_released_after_family -ne $true -or
+                $result.native_owner.original_start_delegations -ne 1 -or $result.native_owner.original_stop_delegations -ne 1 -or
+                $result.original_run.status -cne 'STOPPED' -or $result.original_run.owned_family_stopped -ne $true) {
+                throw 'The exact original Qwen process and held qualification did not complete.'
+            }
+            Assert-Denial $result.external_socket_before
+            Assert-Denial $result.external_socket_after
+            if (@(Get-ChildItem -LiteralPath $temporaryRoot -Force).Count -ne 0) { throw 'The original temporary native family did not clean up its files.' }
+        }
+        $controllerPassed = $true
+    }
+} catch { $primary = $_ }
+finally {
+    if ($Phase -ceq 'Native' -and $null -ne $owned) {
+        try {
+            $after = Get-RequiredPackagePolicy -Programs $programs -RuleNames $owned.names -RemoteAddresses $remote
+            if ($null -eq $before -or (Normalize-Policy $before) -cne (Normalize-Policy $after)) {
+                throw 'The actual fixed policy changed across execution.'
+            }
+            if ($binding.operation -ceq 'qwen-selected-fields' -and (Test-Path -LiteralPath $serverIntentPath)) {
+                $intent = Read-ObservedJson $serverIntentPath 131072
+                Assert-ServerIntent $intent $owned
+                $reply = Read-ObservedJson (Join-Path $qwenWork 'selected-fields-qualify/native-rule-response.json') 131072
+                if ($reply.schema -cne 'resonance.qwen-selected.native-rule/1' -or $reply.status -cne 'PASS' -or
+                    $reply.program -ine $intent.program -or $reply.program_sha256 -cne $ServerSha256 -or
+                    $reply.request_sha256 -cne $intent.request_sha256 -or $reply.policy_prefix -cne $owned.prefix) {
+                    throw 'The original pre-spawn native policy response changed.'
+                }
+                $nativeAfter = Get-RequiredPackagePolicy -Programs @($programs + $intent.program) -RuleNames @($owned.names + $intent.rule_name) -RemoteAddresses $remote
+                if ((Normalize-Policy $reply.policy) -cne (Normalize-Policy $nativeAfter)) {
+                    throw 'The original pre-spawn native policy changed before family settlement.'
+                }
+            } elseif ($binding.operation -ceq 'qwen-selected-fields' -and $controllerPassed) {
+                throw 'No actual pre-spawn native image admission was recorded.'
+            }
+        } catch { $cleanupErrors.Add(('Post-execution policy: ' + $_.Exception.Message)) }
+        try {
+            $removed = Remove-OwnedPolicy $owned
+            $finalProfiles = $removed.profiles; $removedNames = $removed.removed_rule_names
+        } catch { $cleanupErrors.Add(('Owned-only cleanup: ' + $_.Exception.Message)) }
+        $pendingPath = Join-Path $evidence ('firewall-' + $binding.operation + '-final.json')
+        $pendingValue = [ordered]@{ schema='resonance.canonical-receiver.firewall/1'; status='FAIL'
+            operation=$binding.operation; source_commit=$SourceCommit; source_tree=$SourceTree
+            plan_sha256=$PlanSha256; before=$before; after=$after; controller_passed=$controllerPassed
+            original_persistent_profiles=$owned.original_persistent_profiles; final_persistent_profiles=$finalProfiles
+            removed_rule_names=$removedNames; profiles_modified_by_probe=$false
+            covered_programs=$programs; controller_network_coverage='NOT_ATTESTED'
+            native_server=$nativeAfter }
+    }
+    if ($tempChanged) { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
+    for ($index = $heldFiles.Count - 1; $index -ge 0; $index--) {
+        try { $null = Read-HeldBytes $heldFiles[$index] }
+        catch { $cleanupErrors.Add(('Final held input: ' + $_.Exception.Message)) }
+        finally {
+            try { $heldFiles[$index].stream.Dispose() }
+            catch { $cleanupErrors.Add(('Held input close: ' + $_.Exception.Message)) }
+        }
+    }
+}
+if ($null -ne $pendingValue) {
+    if ($null -ne $primary -or $cleanupErrors.Count -ne 0) { $pendingValue.status = 'FAIL' }
+    elseif ($Phase -ceq 'Native') { $pendingValue.status = 'ENFORCED_BEFORE_AND_AFTER' }
+    $pendingValue['primary_error'] = $(if ($null -eq $primary) { $null } else { [string]$primary })
+    $pendingValue['cleanup_errors'] = @($cleanupErrors)
+    try { $null = Write-NewJson $pendingPath $pendingValue }
+    catch {
+        if ($null -eq $primary) { $primary = $_ }
+        else { $cleanupErrors.Add(('Final policy receipt: ' + $_.Exception.Message)) }
+    }
+}
+if ($null -ne $primary) {
+    if ($cleanupErrors.Count -ne 0) { $primary.Exception.Data['CanonicalPolicyCleanup'] = @($cleanupErrors) }
+    throw $primary
+}
+if ($cleanupErrors.Count -ne 0) { throw ('Required original policy or cleanup failed: ' + ($cleanupErrors -join '; ')) }
