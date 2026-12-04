@@ -1,7 +1,5 @@
 """Source-bound admission tests; no private audio or inference required."""
-from contextlib import contextmanager
 import os
-from pathlib import Path
 import subprocess
 import sys
 
@@ -67,24 +65,14 @@ def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
             calls.append(size); return self.stream.read(size)
     if reader == 'json':
         original = jobs._open_json_file
-        @contextmanager
         def observe(p):
-            with original(p) as stream: yield Wrapper(stream)
+            return Wrapper(original(p))
         monkeypatch.setattr(jobs, '_open_json_file', observe)
         assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
     else:
-        # Observe the actual file open on both old and new implementations.
-        original = Path.open
-        @contextmanager
-        def observe(p, *a, **kw):
-            with original(p, *a, **kw) as stream: yield Wrapper(stream)
-        monkeypatch.setattr(Path, 'open', observe)
         original_payload = jobs._open_payload_file
-        @contextmanager
         def observe_payload(p):
-            with original_payload(p) as stream:
-                # Old shared reader uses Path.open and may already be wrapped.
-                yield stream if isinstance(stream, Wrapper) else Wrapper(stream)
+            return Wrapper(original_payload(p))
         monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
         assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
     if reader == 'json':
