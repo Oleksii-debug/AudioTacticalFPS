@@ -108,10 +108,12 @@ class Ingest:
                 if publication is not None:
                     try:
                         retained = self._reconcile_publication(*publication)
-                    except (OSError, sqlite3.Error, RuntimeError, ValueError) as recovery:
+                    except (OSError, sqlite3.Error, RuntimeError, ValueError,
+                            KeyError, TypeError) as recovery:
                         # A successful catalog COMMIT can lose its acknowledgement.
                         # Only a complete independent verification may repair the
-                        # receipt; retain the primary failure if that is unavailable.
+                        # receipt; malformed recovery rows must also retain the
+                        # primary failure when verification is unavailable.
                         primary.add_note('Catalog publication recovery could not be verified '
                                          f'({type(recovery).__name__}); reopen and inspect both stores.')
                 if not retained and preserve_terminal:

@@ -1,11 +1,13 @@
 """A durable catalog publication must not acquire a false failed/cancelled receipt."""
 from contextlib import closing
 import errno
+import json
 import sqlite3
 
 import pytest
 
 from carr_library.storage.revisions import Page, Storage
+from carr_library.ingest.pipeline import canonical, digest
 from tests.ingest.test_res12_terminal_receipt import _checkpoints, _engine, _graph, _source
 
 
@@ -225,4 +227,75 @@ def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_pa
             assert _graph(storage) == graph
             assert _checkpoints(ingest, job) == checkpoints
             storage.check()
+
+
+@pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+@pytest.mark.parametrize('corruption', ['missing-field', 'provenance-type'])
+def test_catalog_recovery_corrupt_checkpoint_preserves_primary(tmp_path, monkeypatch, route, corruption):
+    source = _source(tmp_path, route)
+    original = source.read_bytes()
+    target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+    primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+    original_connect = sqlite3.connect
+    armed, recovering, changed = False, False, False
+
+    def corrupt_released_journal():
+        nonlocal recovering, changed
+        recovering, changed = False, True
+        # A separate writer can acquire the journal after the failed operation
+        # releases it. A matching JSON digest cannot authorize a malformed row.
+        with closing(original_connect(journal, isolation_level=None)) as other:
+            value = json.loads(other.execute(
+                'SELECT payload FROM checkpoint WHERE job=? AND ordinal=1', (job,)).fetchone()[0])
+            if corruption == 'missing-field':
+                del value['physical_index']
+            else:
+                value['provenance'] = []
+            payload = canonical(value)
+            other.execute('UPDATE checkpoint SET payload=?, digest=? WHERE job=? AND ordinal=1',
+                          (payload, digest(payload), job))
+
+    class CatalogFault(sqlite3.Connection):
+        def commit(self):
+            nonlocal armed, recovering
+            result = super().commit()
+            if armed:
+                armed, recovering = False, True
+                if route != 'ordinary':
+                    corrupt_released_journal()
+                raise primary
+            return result
+
+    class JournalFault(sqlite3.Connection):
+        def rollback(self):
+            result = super().rollback()
+            if recovering:
+                corrupt_released_journal()
+            return result
+
+    def connect(database, *args, **kwargs):
+        if database == target:
+            kwargs['factory'] = CatalogFault
+        elif database == journal:
+            kwargs['factory'] = JournalFault
+        return original_connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(sqlite3, 'connect', connect)
+    with closing(Storage(target)) as storage, closing(_engine(journal, storage, route)) as ingest:
+        job = ingest.start('A', 'edition', tmp_path, source.name)
+        ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+        armed = True
+        with pytest.raises(OSError) as caught:
+            ingest.run('A', job, tmp_path, source.name)
+        assert caught.value is primary and changed
+        assert ingest.inspect('A', job)['state'] == 'failed'
+        assert any('publication recovery could not be verified' in note for note in primary.__notes__)
+        assert not any('durable publication receipt' in note for note in primary.__notes__)
+        assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
+        assert storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (job,)).fetchone()
+        assert not ingest.db.in_transaction and not storage.db.in_transaction
+        with closing(original_connect(journal)) as independent:
+            assert independent.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'failed'
+        assert source.read_bytes() == original
+        storage.check()
 
