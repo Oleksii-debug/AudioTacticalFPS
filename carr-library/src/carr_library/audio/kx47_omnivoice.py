@@ -117,6 +117,20 @@ finally:
 '''
 
 
+def _worker_cpu_slots(device, native):
+    # Only the independently admitted CPU pack has a two-slot diagnostic.
+    # Do not increase unbrokered work or change the legacy/Vulkan route.
+    if device != 'CPU':
+        return '2'
+    if native != _CPU_NATIVE:
+        return '1'
+    from ..operations.broker import current_cpu_allowance
+    allowed = current_cpu_allowance()
+    if allowed == 0:
+        raise EngineUnavailable('The active local resource reservation has no CPU slots.')
+    return '2' if allowed is not None and allowed >= 2 else '1'
+
+
 def _interpreter(root):
     return root / '.venv-host' / 'Scripts' / 'python.exe'
 
@@ -388,7 +402,7 @@ class OmniVoiceEngine:
                         if digest_file(candidate, cancelled=cancelled, max_bytes=_REF_BYTES) != assets[name]:
                             raise ModelManifestError('A staged OmniVoice reference changed before launch.')
                     _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, runtime_assets[_SCRIPT],
-                          root / _MODELS, root / native, device, locale, '1' if device == 'CPU' else '2', ready],
+                          root / _MODELS, root / native, device, locale, _worker_cpu_slots(device, native), ready],
                          data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
                 # Retain exact output identity through geometry, gain and
                 # registration checks; publication admits that same identity.

@@ -366,3 +366,77 @@ def test_cpu_pack_registration_routes_exact_native_folder_and_keeps_legacy(enrol
         registry.cache_identity(voice)
     assert registry.cache_identity(old_voice) == old_identity
     assert len(calls) == 3
+
+
+
+def test_new_cpu_pack_respects_live_resource_lease(enrolled, tmp_path, monkeypatch):
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest
+
+    registry, _, toolkit = enrolled
+    native = toolkit / omni._CPU_NATIVE
+    native.mkdir(parents=True)
+    dll = native / 'libomnivoice.dll'
+    dll.write_bytes(b'reviewed CPU lease fixture')
+    monkeypatch.setattr(omni, '_CPU_DLL_SHA256', sha256(dll.read_bytes()).hexdigest())
+    prepared = omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', toolkit,
+        tmp_path / 'lease-profile', name='CPU lease fixture', languages=('ja', 'pl'),
+        device='CPU', authorized=True)
+    profile = EngineProfileStore(tmp_path / 'library').register(prepared)
+    voice = 'local-' + profile.id + ':voice'
+    registry = configured_voice_registry(tmp_path / 'library')
+    calls = []
+
+    def worker(command, *, output, timeout, **kwargs):
+        calls.append((command[-2], timeout))
+        write_wave(output, seconds=1)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    broker = ResourceBroker(tmp_path / 'broker', limits=ResourceLimits(cpu_slots=4))
+    registry.synthesize('今日は。', tmp_path / 'no-lease.wav', voice=voice, language='ja')
+    for count in (1, 2, 4):
+        with broker.reserve(ResourceRequest(cpu_slots=count), operation_id=f'voice:{count}', timeout=0):
+            registry.synthesize('今日は。', tmp_path / f'lease-{count}.wav', voice=voice, language='ja')
+    with broker.reserve(ResourceRequest(cpu_slots=0, memory_bytes=1), operation_id='voice:zero', timeout=0):
+        with pytest.raises(EngineUnavailable, match='no CPU slots'):
+            registry.synthesize('今日は。', tmp_path / 'zero.wav', voice=voice, language='ja')
+    assert not (tmp_path / 'zero.wav').exists()
+    registry.synthesize('今日は。', tmp_path / 'after-lease.wav', voice=voice, language='ja')
+    assert calls == [('1', 600), ('1', 600), ('2', 600), ('2', 600), ('1', 600)]
+
+
+def test_cpu_lease_scope_restores_outer_and_refuses_cross_thread(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest, ResourceStateError
+    from carr_library.operations.broker import current_cpu_allowance
+
+    broker = ResourceBroker(tmp_path / 'broker', limits=ResourceLimits(cpu_slots=4))
+    assert current_cpu_allowance() is None
+    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='outer', timeout=0):
+        assert current_cpu_allowance() == 2
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            assert pool.submit(current_cpu_allowance).result() is None
+            ctx = copy_context()
+            with pytest.raises(ResourceStateError, match='another thread'):
+                pool.submit(ctx.run, current_cpu_allowance).result()
+        with pytest.raises(RuntimeError, match='test scope'):
+            with broker.reserve(ResourceRequest(cpu_slots=1), operation_id='inner', timeout=0):
+                assert current_cpu_allowance() == 1
+                raise RuntimeError('test scope')
+        assert current_cpu_allowance() == 2
+    assert current_cpu_allowance() is None
+    assert broker.snapshot()['leases'] == []
+
+
+def test_cpu_lease_scope_rejects_released_copied_context(tmp_path):
+    from contextvars import copy_context
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceRequest, ResourceStateError
+    from carr_library.operations.broker import current_cpu_allowance
+
+    broker = ResourceBroker(tmp_path / 'broker', limits=ResourceLimits(cpu_slots=2))
+    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='retained', timeout=0):
+        captured = copy_context()
+        assert captured.run(current_cpu_allowance) == 2
+    with pytest.raises(ResourceStateError, match='not held'):
+        captured.run(current_cpu_allowance)
+    assert current_cpu_allowance() is None
