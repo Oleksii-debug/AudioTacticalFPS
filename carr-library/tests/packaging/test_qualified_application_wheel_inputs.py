@@ -99,9 +99,13 @@ class QualifiedApplicationWheelInputContracts(unittest.TestCase):
                 changed = copy.deepcopy(release)
                 row = next(item for item in changed["assets"] if item["id"] == admitted["files"]["receipt"]["id"])
                 if field == "duplicate":
-                    changed["assets"][0] = dict(row)
+                    duplicate_index = next(index for index, item in enumerate(changed["assets"])
+                                           if item["id"] != row["id"])
+                    changed["assets"][duplicate_index] = dict(row)
+                    self.assertEqual(sum(item["id"] == row["id"] for item in changed["assets"]), 2)
                 else:
                     row[field] = value
+                self.assertNotEqual(changed, release)
                 hidden.clear()
                 api.get = lambda path, changed=changed: copy.deepcopy(changed)
                 with self.assertRaises((ValueError, stock.DeliveryError)):
