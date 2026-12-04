@@ -1,0 +1,4821 @@
+{
+  "schema": 1,
+  "status": "READ_ONLY_CALLER_TRIAGE_CLEAR",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "application_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "qualification_commit": "eca820a5a4997d9850d8dbf08ab6b7a763a73227",
+  "qualification_tree": "50c98207b5aec8ad38ce5a92bf8948fb56bc1885",
+  "workflow_blob": "1fb23f01f8327009073dd267922b4a564af0f725",
+  "publication_blob": "ea7569ee375aa64dae5c57670108d7e2b4160932",
+  "run_id": 47257370793,
+  "job_id": 144787958851,
+  "conclusion": "success",
+  "full_original_log_blob": "51d6ba1c1ccedf261f6314bfc263a58e15fc12ea",
+  "full_original_report_blob": "8732179d7f5fa2049cdee6a32deae02ee48e83b0",
+  "inventory": {
+    "tracked_python_files": 1494,
+    "prior_covered_paths": 147,
+    "matching_paths": 174,
+    "covered_matching_paths": 48,
+    "uncovered_matching_paths": 126
+  },
+  "counts": {
+    "already_covered": 48,
+    "audio_jobs_import_only": 78,
+    "media_conversion_service": 3,
+    "ui_or_audio_worker_queue": 28,
+    "ordinary_assistant_service": 3,
+    "translation_specific_read": 5,
+    "operation_state_audio_json": 1,
+    "transcription_service_or_audio_utilities": 7,
+    "operation_dashboard_asr_view": 1
+  },
+  "current_ui_source": {
+    "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+    "blob": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+    "scope": "begin/jobs display closures only; no schema/resume/export in exercised jobs closure"
+  },
+  "rows": [
+    {
+      "path": "carr-library/tests/assistant/test_checkpoint_publication.py",
+      "blob": "a9f6d3020df2e56ca5d7bdc7f0f5297249d6c363",
+      "sha256": "65102e7f8ca446e30b96a83556cb89f38418c9b2c9b5a6a1652a179356cb719f",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 29,
+          "text": "    reports = {row.id: row for row in service.jobs()}"
+        },
+        {
+          "number": 47,
+          "text": "    assert service.jobs()[0].status == 'attention'"
+        },
+        {
+          "number": 106,
+          "text": "        service.jobs()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_local_assistant.py",
+      "blob": "1472b0562c04e479c47ca60bcbe2d36454eab2bf",
+      "sha256": "dfbff57871580cabc3003b04a53672c5484a35e2989650789a3583cf708e2c68",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 93,
+          "text": "    assert {job.id: job for job in service.jobs()} == {identity: report, healthy: healthy_report}"
+        },
+        {
+          "number": 122,
+          "text": "    report, = service.jobs()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_local_llm.py",
+      "blob": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b",
+      "sha256": "cc7a9ff1fca974ff2bca924fb33bc1ac8d8b25c3df7b6d89abab96c979c9afec",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 60,
+          "text": "    assert setup.service.jobs() == ()"
+        },
+        {
+          "number": 89,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 105,
+          "text": "    assert setup.service.jobs() == ()"
+        },
+        {
+          "number": 161,
+          "text": "    assert setup.service.jobs() == ()"
+        },
+        {
+          "number": 175,
+          "text": "    assert not setup.calls and setup.service.jobs() == ()"
+        },
+        {
+          "number": 194,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 211,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 358,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 382,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 530,
+          "text": "    assert setup.calls == [] and setup.service.jobs() == ()"
+        },
+        {
+          "number": 561,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        },
+        {
+          "number": 584,
+          "text": "    assert setup.calls == [] and setup.service.jobs() == ()"
+        },
+        {
+          "number": 597,
+          "text": "    assert len(setup.calls) == 1 and setup.service.jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_planning_handlers.py",
+      "blob": "6959200d508b31fea3aac1fd17706627f693a2d7",
+      "sha256": "2108a30fa4c771fd1b141a7fd12b761c1b5d0e7873bad333bcb9d1bed845f97c",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 162,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 176,
+          "text": "        assert not e.executor.pending and AssistantService(e.app).jobs() == ()"
+        },
+        {
+          "number": 179,
+          "text": "        assert e.controls['run'].enabled and AssistantService(e.app).jobs() == ()"
+        },
+        {
+          "number": 181,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 183,
+          "text": "        assert len(AssistantService(e.app).jobs()) == 1"
+        },
+        {
+          "number": 202,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 263,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 298,
+          "text": "        assert AssistantService(e.app).jobs() == ()"
+        },
+        {
+          "number": 338,
+          "text": "        assert AssistantService(e.app).jobs() == ()"
+        },
+        {
+          "number": 355,
+          "text": "    assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 364,
+          "text": "        assert len(e.executor.pending) == 1 and AssistantService(e.app).jobs() == ()"
+        },
+        {
+          "number": 367,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+      "blob": "29ad370e9f54aef0dc64e44c1f98b436e50ca5d5",
+      "sha256": "75488054c32a7639f3d8a142e572232faa623c1b46443e759c00cf48af48f67c",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 198,
+          "text": "    assert restarted.jobs()[0].status == 'attention'"
+        },
+        {
+          "number": 210,
+          "text": "    reports = {r.id: r for r in restarted.jobs()}"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+      "blob": "14c16910dfde57c3bf3c9d76e6d53cb74ac067a4",
+      "sha256": "83e4f88e1c67953234046bdc96f290800e09aeb2f89461d742648c6c8bbf6b57",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 69,
+          "text": "    assert len(c.state.calls) == 1 and c.service.jobs() == ()"
+        },
+        {
+          "number": 140,
+          "text": "    assert c.service.jobs() == ()"
+        },
+        {
+          "number": 152,
+          "text": "    assert len(c.state.calls) == 1 and c.service.jobs() == ()"
+        },
+        {
+          "number": 266,
+          "text": "    assert c.service.jobs() == () and len(c.state.calls) == 1"
+        },
+        {
+          "number": 350,
+          "text": "    assert len(c.state.calls) == 1 and c.service.jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_render_dispatch_cancel.py",
+      "blob": "f201064d4b77bfe2e41ca77aa78c11ecd6295af0",
+      "sha256": "b169f656f4f6c9fa5ff082a8257a19b27df493965c6620eec5d29c0210164bd0",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_render_stop_contract.py",
+      "blob": "a06e9d50863ac7b6391fa4c0b35effef4d8eeab5",
+      "sha256": "8bbb6e8c04bc305072114d60d2c3b66c3f19a362589b9db7e81a3499e7454428",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 14,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_review_to_studio.py",
+      "blob": "846cc5443bb8ddc63c4b0f5d87c111d20ce0f52a",
+      "sha256": "5e9fa32b3c452c82f6f482da590a90bce8a510ee7db294635a671bbf2e923102",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 62,
+          "text": "    assert service.jobs() == () and source.read_bytes() == original"
+        },
+        {
+          "number": 69,
+          "text": "    assert service.jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_cache_commit.py",
+      "blob": "b7a8cc0f31065d69e1936f5735fef1416d836fe6",
+      "sha256": "4acc44cee2238da9b80615c03d2cbfd07e81548c3a3b9d27babd7c8b629ee30d",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.assistant import translation as service_module, translation_state as state"
+        },
+        {
+          "number": 49,
+          "text": "    store = object.__new__(state.TranslationStore)"
+        },
+        {
+          "number": 53,
+          "text": "    service = object.__new__(service_module.TranslationService)"
+        },
+        {
+          "number": 54,
+          "text": "    service.jobs = store"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_capture_cancellation.py",
+      "blob": "2edebcf745daeedd87cc128b10c9915355885e81",
+      "sha256": "b4297a9a1bcf896f5745f6866b3e044fd94c73cf5353580c04d84d1c2cf9c56d",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.assistant import translation as service"
+        },
+        {
+          "number": 91,
+          "text": "        service.TranslationService._verify_structure_sources(instance, doc, cancelled=stop.is_set)"
+        },
+        {
+          "number": 95,
+          "text": "            service.TranslationService._verify_structure_sources(instance, doc, cancelled=stop.is_set)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_catalog_and_ledger.py",
+      "blob": "58ed33ba8e537f6fd33f9ca0e67cb6593ff05636",
+      "sha256": "410804fd987f91f34d0927f1c65a62b377ec9c4c483496c13a72684a8adb102e",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation_state import split_text"
+        },
+        {
+          "number": 56,
+          "text": "    \"\"\"Durable synthetic store; the production TranslationStore is not substituted in claims.\"\"\""
+        },
+        {
+          "number": 106,
+          "text": "        obj = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 108,
+          "text": "        obj.jobs = JsonStore(store_path)"
+        },
+        {
+          "number": 132,
+          "text": "    obj.jobs.save({'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],"
+        },
+        {
+          "number": 152,
+          "text": "    assert obj.jobs.load(IDENTITY)['pending'] is None"
+        },
+        {
+          "number": 161,
+          "text": "    job=obj.jobs.load(IDENTITY); job['language_catalog_sha256']=digest(s.rows); obj.jobs.save(job)"
+        },
+        {
+          "number": 174,
+          "text": "    saved=obj.jobs.load(IDENTITY); first=saved['receipts']; first_hash=mod.text_hash(mod.canonical(first))"
+        },
+        {
+          "number": 180,
+          "text": "    final=obj.jobs.load(IDENTITY)"
+        },
+        {
+          "number": 198,
+          "text": "    job=obj.jobs.load(IDENTITY)"
+        },
+        {
+          "number": 259,
+          "text": "    saved=obj.jobs.load(IDENTITY)"
+        },
+        {
+          "number": 265,
+          "text": "    final=obj.jobs.load(IDENTITY)"
+        },
+        {
+          "number": 284,
+          "text": "    saved=obj.jobs.load(IDENTITY)"
+        },
+        {
+          "number": 297,
+          "text": "    assert s.calls==[IDENTITY+'_0'] and obj.jobs.load(IDENTITY)==saved"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_cli_boundaries.py",
+      "blob": "0def0cbec0e939739a9f7d7f6a44c8fccf0b91ca",
+      "sha256": "bf2fe9072a1b00ae2e1c81311de998ac7dcc8ba562e5fa38f8f63d3ad84135ab",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        },
+        {
+          "number": 120,
+          "text": "        self.jobs = SimpleNamespace(load=lambda identity: job())"
+        },
+        {
+          "number": 143,
+          "text": "    owner = service.jobs if method == 'load' else service"
+        },
+        {
+          "number": 221,
+          "text": "    service.jobs.load = fail"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_export_folder_binding.py",
+      "blob": "1245756fbd9e0936c78b916a8f88a5cd77bd4481",
+      "sha256": "b5eb9555e3b929507e99f24a5742bde97a8459860b5bb6cbf23a98c7d82768fd",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.assistant import translation as tr"
+        },
+        {
+          "number": 49,
+          "text": "    service = tr.TranslationService.__new__(tr.TranslationService)"
+        },
+        {
+          "number": 51,
+          "text": "    service.jobs = SimpleNamespace(lock=lambda identity: nullcontext(), load=lambda identity: deepcopy(job))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_fence_boundaries.py",
+      "blob": "f06c06713420ea5bfa3e930d8e7b7d81c25429ec",
+      "sha256": "ea193e6c5ecd015dfef4a7afce7f82daa83014cca57f1a9f8d68a9d6d81463d8",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 3,
+          "text": "from carr_library.assistant.translation_structure import blocks"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_inline_literals.py",
+      "blob": "26955f35e0d05022bea68562b24109caa5e43f7c",
+      "sha256": "79e4bac4b698fe4d23fa77676ec700a0a624e43e49d8a25f45b0d324bc41b742",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 4,
+          "text": "from carr_library.assistant.translation_structure import blocks, capture_text, parts_and_mask, source_text"
+        },
+        {
+          "number": 98,
+          "text": "    from carr_library.assistant.translation_structure import section_results"
+        },
+        {
+          "number": 99,
+          "text": "    from carr_library.assistant.translation_state import text_hash"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_inventory_case_boundaries.py",
+      "blob": "221124eec4547f01171da7dbc8378f9463eef6f7",
+      "sha256": "8d807a7d94a20771df57de466e1a88714842a9142b196af5416061d23116dbf6",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 6,
+          "text": "from carr_library.assistant.translation_local import request, response, require_pair, validate_languages"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_ledger_inventory.py",
+      "blob": "fdbab505a6380361725e1a47098c66d4dcfb45e6",
+      "sha256": "0bd1f7ec8dce19cd313cda6622c9c06a3d5db0f25415aa8eeabbc0da328e2b4d",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 24,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 113,
+          "text": "    service.jobs = SimpleNamespace(lock=lambda identity: nullcontext(),"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_live_catalog_receipt.py",
+      "blob": "72ce4ae2f88411255e804da29ba75b81523401b9",
+      "sha256": "2ddc722af792b5c4ee04f8ca839078cf780b388b8ac4441394c29e2a02916f3b",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 38,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_local_detection_receipts.py",
+      "blob": "1a049e177c6e0d17512e4f6e4a092950a9d7b40c",
+      "sha256": "7f52363a41bf951b32810fbc9b27c65cde7779003b533781bae99e1d8d9f7513",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.assistant.translation import translation_approval"
+        },
+        {
+          "number": 9,
+          "text": "from carr_library.assistant.translation_state import ("
+        },
+        {
+          "number": 11,
+          "text": "from carr_library.assistant.translation_structure import capture_text"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_quality_capture.py",
+      "blob": "138e977cc71f405358e3560bc0090b2d00d18563",
+      "sha256": "143c3e4af7169bc2a352a883a5bc8c93e7aa7b201badcfe6ca810ca8ad7bf9b1",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.assistant.translation_structure import ("
+        },
+        {
+          "number": 99,
+          "text": "    from carr_library.assistant.translation_structure import export_structure"
+        },
+        {
+          "number": 125,
+          "text": "    from carr_library.assistant.translation_structure import export_structure"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_admission.py",
+      "blob": "255b04076d506844d94cc3f2d2ab6413e57a5d87",
+      "sha256": "5ae2bbc564e37e1cd21ee7c5afa8d25d191d627df89a79a22ee308a68cc18794",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 36,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 64,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 71,
+          "text": "    service.jobs = Store(value)"
+        },
+        {
+          "number": 106,
+          "text": "    assert s.service.jobs.value['status'] == 'attention'"
+        },
+        {
+          "number": 107,
+          "text": "    assert not s.calls and not s.service.jobs.value['receipts']"
+        },
+        {
+          "number": 118,
+          "text": "    s.service.jobs.value.update(status=status, receipts=[{'synthetic': 'accepted'}])"
+        },
+        {
+          "number": 119,
+          "text": "    before = deepcopy(s.service.jobs.value)"
+        },
+        {
+          "number": 134,
+          "text": "    assert s.service.jobs.value == expected"
+        },
+        {
+          "number": 135,
+          "text": "    assert len(s.service.jobs.history) == int(stop_during_check and status != 'attention')"
+        },
+        {
+          "number": 142,
+          "text": "    s.service.jobs.value['language_catalog_sha256'] = '0'*64"
+        },
+        {
+          "number": 150,
+          "text": "    assert s.service.jobs.value['status'] == 'attention' and not s.calls"
+        },
+        {
+          "number": 158,
+          "text": "    assert all(row['pending'] is None for row in s.service.jobs.history)"
+        },
+        {
+          "number": 170,
+          "text": "    s.service.jobs.fail_intent = fail"
+        },
+        {
+          "number": 173,
+          "text": "    assert s.service.jobs.value['status'] == 'attention' and not s.calls"
+        },
+        {
+          "number": 196,
+          "text": "    assert not s.calls and s.service.jobs.value['pending'] is not None"
+        },
+        {
+          "number": 212,
+          "text": "    assert s.service.jobs.value['status'] == 'attention'"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_catalog.py",
+      "blob": "47d5f5d5515f6a5ba808b38326380c35e07f5899",
+      "sha256": "f89cd5d80a29375ad69e0250df036fb925732bb811761a8c939f4f89e23723b9",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 59,
+          "text": "    obj = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 61,
+          "text": "    obj.jobs = Store(tmp_path / 'job.json')"
+        },
+        {
+          "number": 72,
+          "text": "    obj.jobs.save(dict(id=ID, title='Synthetic restart', status='paused', pending=None,"
+        },
+        {
+          "number": 87,
+          "text": "    assert obj.jobs.load(ID) == saved"
+        },
+        {
+          "number": 96,
+          "text": "    saved, operations = obj.jobs.load(ID), obj.gateway.ledger.report(ID)"
+        },
+        {
+          "number": 110,
+          "text": "    saved=obj.jobs.load(ID)"
+        },
+        {
+          "number": 112,
+          "text": "    obj.jobs.save(saved)"
+        },
+        {
+          "number": 126,
+          "text": "    saved,operations=obj.jobs.load(ID),obj.gateway.ledger.report(ID)"
+        },
+        {
+          "number": 136,
+          "text": "    saved,operations=obj.jobs.load(ID),obj.gateway.ledger.report(ID)"
+        },
+        {
+          "number": 138,
+          "text": "    final=obj.jobs.load(ID)"
+        },
+        {
+          "number": 153,
+          "text": "    job=obj.jobs.load(ID)"
+        },
+        {
+          "number": 155,
+          "text": "    obj.jobs.save(job)"
+        },
+        {
+          "number": 165,
+          "text": "    job=obj.jobs.load(ID)"
+        },
+        {
+          "number": 169,
+          "text": "    obj.jobs.save(job)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_section_receipts.py",
+      "blob": "64ef1aca3e95f3d4e1430a4ad6edc735b4ba7957",
+      "sha256": "7d2ff89b4381dc6b2f790acf3d2072bf546c8235ccd6ee462f52f27140bc38ff",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.assistant.translation_state import text_hash"
+        },
+        {
+          "number": 8,
+          "text": "from carr_library.assistant.translation_structure import ("
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_structure_job_compatibility.py",
+      "blob": "71b94c725b0d8adf35c06a2060d69f7a78c558ec",
+      "sha256": "f5e2c849828f9cb7bc8ccc92f0fb6150a28afb6cb719c72e2b7728b183baeb21",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.assistant.translation import TranslationService, translation_approval"
+        },
+        {
+          "number": 8,
+          "text": "from carr_library.assistant.translation_structure import capture_text, source_text"
+        },
+        {
+          "number": 27,
+          "text": "    accepted = deepcopy(service.jobs.load(identity)['receipts'])"
+        },
+        {
+          "number": 28,
+          "text": "    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)"
+        },
+        {
+          "number": 31,
+          "text": "    saved = reopened.jobs.load(identity)"
+        },
+        {
+          "number": 59,
+          "text": "    paused = service.jobs.load(identity)"
+        },
+        {
+          "number": 61,
+          "text": "    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)"
+        },
+        {
+          "number": 63,
+          "text": "    finished = reopened.jobs.load(identity)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res12_translation_preflight.py",
+      "blob": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+      "sha256": "d9d42f37987013a9f8e2a97817c0d67d5b8411cc2e11c348665bee79b92c8b9d",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.assistant import translation as mod"
+        },
+        {
+          "number": 32,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 39,
+          "text": "    service.jobs = Store(job)"
+        },
+        {
+          "number": 59,
+          "text": "    assert service.jobs.value == expected"
+        },
+        {
+          "number": 60,
+          "text": "    assert service.jobs.history == ([expected] if changed else [])"
+        },
+        {
+          "number": 61,
+          "text": "    assert service.jobs.value['receipts'] == accepted"
+        },
+        {
+          "number": 62,
+          "text": "    assert service.jobs.value['pending'] == intent"
+        },
+        {
+          "number": 67,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 72,
+          "text": "    service.jobs = Store(job)"
+        },
+        {
+          "number": 84,
+          "text": "    assert service.jobs.value == job"
+        },
+        {
+          "number": 85,
+          "text": "    assert service.jobs.history == []"
+        },
+        {
+          "number": 89,
+          "text": "    service = mod.TranslationService.__new__(mod.TranslationService)"
+        },
+        {
+          "number": 92,
+          "text": "    service.jobs = Store(job)"
+        },
+        {
+          "number": 102,
+          "text": "    monkeypatch.setattr(service.jobs, 'save', full_disk)"
+        },
+        {
+          "number": 108,
+          "text": "    assert service.jobs.value == job"
+        },
+        {
+          "number": 109,
+          "text": "    assert service.jobs.history == []"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_scheduling_handlers.py",
+      "blob": "00420469ef90487fc3faa8922d10cab00e11e6d8",
+      "sha256": "c5d8d1d4caee40a07b767af4c47828f20f83b2a42458e603951dc4a9d3659fb9",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 60,
+          "text": "    assert len(env.executor.pending) == 1 and AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 62,
+          "text": "    assert len(env.executor.pending) == 1 and AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 64,
+          "text": "    job, = AssistantService(env.app).jobs()"
+        },
+        {
+          "number": 134,
+          "text": "        assert not env.executor.pending and AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 148,
+          "text": "        row, = AssistantService(env.app).jobs()"
+        },
+        {
+          "number": 180,
+          "text": "        assert AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 220,
+          "text": "        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()"
+        },
+        {
+          "number": 222,
+          "text": "        assert e.controls['run'].enabled and AssistantService(e.app).jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_state_validation.py",
+      "blob": "3a6c4396ad78ceb161c8d9b08498c4591e1ef869",
+      "sha256": "489a0ba026e0b7069b93946a454aafe787c7106201d4217ee54f719dd4cfc7f8",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 59,
+          "text": "    assert service.jobs()[0] == report"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_transcription_tool.py",
+      "blob": "5f5c0a61b1a1e2b45d49f9bba4b2a6c13ba0e752",
+      "sha256": "dcd0aa48a6663543612c2838fe2a192cd1240a26d42e216bf589d336208367a5",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 106,
+          "text": "    assert [row['id'] for row in asr.TranscriptionService(app.root).jobs()] == prepared"
+        },
+        {
+          "number": 273,
+          "text": "    assert service.jobs() == () and not launches"
+        },
+        {
+          "number": 301,
+          "text": "    assert not service.jobs() and not launches"
+        },
+        {
+          "number": 423,
+          "text": "    assert len(observed) == 1 and service.jobs() == () and not launches"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation.py",
+      "blob": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",
+      "sha256": "59db80909b7c08d783c0e472c495f988dbbfa5bac59d0a8b7e8d24852cbd0b75",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 14,
+          "text": "from carr_library.assistant.translation import ("
+        },
+        {
+          "number": 15,
+          "text": "    TranslationService, language_approval, translation_approval, split_text)"
+        },
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation_state import ("
+        },
+        {
+          "number": 17,
+          "text": "    TranslationStore, allocations, is_state_path, snapshot_guard, state_limit,"
+        },
+        {
+          "number": 76,
+          "text": "    service = TranslationService(root, gateway=gateway, profiles=profiles)"
+        },
+        {
+          "number": 97,
+          "text": "    assert service.jobs.load(identity)['schema'] == 'carr-translation-job/1'"
+        },
+        {
+          "number": 105,
+          "text": "    assert service.jobs.path(identity).parent == service.root / 'state' / 'translation'"
+        },
+        {
+          "number": 107,
+          "text": "    validate_translation_job(service.jobs.load(identity), identity=identity)"
+        },
+        {
+          "number": 155,
+          "text": "    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)"
+        },
+        {
+          "number": 169,
+          "text": "    job = service.jobs.load(identity)"
+        },
+        {
+          "number": 197,
+          "text": "    assert service.jobs.load(identity)['status'] == 'attention'"
+        },
+        {
+          "number": 200,
+          "text": "    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)"
+        },
+        {
+          "number": 209,
+          "text": "    save = service.jobs.save"
+        },
+        {
+          "number": 215,
+          "text": "        patch.setattr(service.jobs, 'save', full_disk)"
+        },
+        {
+          "number": 218,
+          "text": "    assert service.jobs.load(identity)['pending'] is not None"
+        },
+        {
+          "number": 228,
+          "text": "    save = service.jobs.save"
+        },
+        {
+          "number": 233,
+          "text": "    monkeypatch.setattr(service.jobs, 'save', stop_intent)"
+        },
+        {
+          "number": 254,
+          "text": "        service = TranslationService(moved, profiles=ProfileStore(moved / 'api-connections.json', service.profiles.vault),"
+        },
+        {
+          "number": 265,
+          "text": "    job = service.jobs.load(identity)"
+        },
+        {
+          "number": 268,
+          "text": "    service.jobs.save(job)"
+        },
+        {
+          "number": 309,
+          "text": "    restored = TranslationService(moved)"
+        },
+        {
+          "number": 320,
+          "text": "    with service.jobs.lock(identity):"
+        },
+        {
+          "number": 340,
+          "text": "            with service.jobs.lock(identity):"
+        },
+        {
+          "number": 366,
+          "text": "    value = service.jobs.load(identity)"
+        },
+        {
+          "number": 386,
+          "text": "    atomic_json(service.jobs.path(identity), value)  # Simulate untrusted/damaged storage, bypassing writer validation."
+        },
+        {
+          "number": 420,
+          "text": "    save = service.jobs.save"
+        },
+        {
+          "number": 447,
+          "text": "        patch.setattr(service.jobs, 'save', fail_save)"
+        },
+        {
+          "number": 456,
+          "text": "    saved = service.jobs.load(identity)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_advanced.py",
+      "blob": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+      "sha256": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval, translation_approval, split_text"
+        },
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation_state import ("
+        },
+        {
+          "number": 73,
+          "text": "    service = TranslationService(app.root, profiles=store,"
+        },
+        {
+          "number": 93,
+          "text": "    value = service.jobs.load(identity)"
+        },
+        {
+          "number": 96,
+          "text": "    assert service.jobs.path(identity).parent == service.root / 'state' / 'translation'"
+        },
+        {
+          "number": 133,
+          "text": "    accepted = service.jobs.load(identity)['receipts'][0]"
+        },
+        {
+          "number": 143,
+          "text": "    reopened = TranslationService(service.root, profiles=service.profiles, gateway=service.gateway)"
+        },
+        {
+          "number": 145,
+          "text": "    job = reopened.jobs.load(identity)"
+        },
+        {
+          "number": 172,
+          "text": "    assert service.jobs.load(identity)['status'] == 'attention'"
+        },
+        {
+          "number": 184,
+          "text": "    value = service.jobs.load(identity)"
+        },
+        {
+          "number": 197,
+          "text": "    value = service.jobs.load(identity)"
+        },
+        {
+          "number": 220,
+          "text": "    archived_complete = service.jobs.path(complete).read_bytes()"
+        },
+        {
+          "number": 221,
+          "text": "    archived_queued = service.jobs.path(queued).read_bytes()"
+        },
+        {
+          "number": 235,
+          "text": "    restored = TranslationService(target)"
+        },
+        {
+          "number": 263,
+          "text": "    from carr_library.assistant.translation_state import TranslationStore"
+        },
+        {
+          "number": 267,
+          "text": "    store = TranslationStore(app.root)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_local_wire.py",
+      "blob": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",
+      "sha256": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 4,
+          "text": "from carr_library.assistant.translation_local import request, response, require_pair"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_markdown_boundaries.py",
+      "blob": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",
+      "sha256": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 3,
+          "text": "from carr_library.assistant.translation_structure import capture_text, parts_and_mask"
+        },
+        {
+          "number": 82,
+          "text": "    from carr_library.assistant.translation_structure import source_text, section_results"
+        },
+        {
+          "number": 83,
+          "text": "    from carr_library.assistant.translation_state import text_hash"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_plan_cache.py",
+      "blob": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+      "sha256": "8fee0f290a683acd65b5851fcb4172a5a228e95ab2e765966781c8c8326437a9",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.assistant.translation import translation_approval"
+        },
+        {
+          "number": 13,
+          "text": "from carr_library.assistant.translation_structure import capture_text"
+        },
+        {
+          "number": 325,
+          "text": "    store = state.TranslationStore(tmp_path)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_retained_page_fences.py",
+      "blob": "7392a76a91fa86ebe8c02885e9f41e9dce39a530",
+      "sha256": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 6,
+          "text": "from carr_library.assistant.translation_structure import capture_library, capture_text, parts_and_mask, source_text"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_structure.py",
+      "blob": "f04d575656d57b45dbcbe51bb3317c9704ef7124",
+      "sha256": "6ba323c09ce52241e4dc99f6c6e118df422dabaddf0861ed987c88e566747322",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.assistant.translation import TranslationService, translation_approval"
+        },
+        {
+          "number": 13,
+          "text": "from carr_library.assistant.translation_state import validate_translation_job, job_parts"
+        },
+        {
+          "number": 14,
+          "text": "from carr_library.assistant.translation_structure import ("
+        },
+        {
+          "number": 43,
+          "text": "    job = service.jobs.load(identity)"
+        },
+        {
+          "number": 75,
+          "text": "    accepted = deepcopy(service.jobs.load(identity)['receipts'])"
+        },
+        {
+          "number": 76,
+          "text": "    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)"
+        },
+        {
+          "number": 79,
+          "text": "    assert reopened.jobs.load(identity)['receipts'][:len(accepted)] == accepted"
+        },
+        {
+          "number": 88,
+          "text": "    job = deepcopy(service.jobs.load(identity))"
+        },
+        {
+          "number": 119,
+          "text": "    assert service.jobs.load(identity)['status'] == 'attention'"
+        },
+        {
+          "number": 155,
+          "text": "    before = service.jobs.load(identity)"
+        },
+        {
+          "number": 158,
+          "text": "    assert not text_calls(transport) and service.jobs.load(identity) == before"
+        },
+        {
+          "number": 173,
+          "text": "    job = service.jobs.load(identity)"
+        },
+        {
+          "number": 198,
+          "text": "    forged = deepcopy(service.jobs.load(identity))"
+        },
+        {
+          "number": 202,
+          "text": "    atomic_json(service.jobs.path(identity), forged)"
+        },
+        {
+          "number": 244,
+          "text": "    saved = service.jobs.load(identity)"
+        },
+        {
+          "number": 251,
+          "text": "    assert service.jobs.load(identity)['receipts'][:len(accepted)] == accepted"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_workflow_template_handlers.py",
+      "blob": "32a8b3286dd28a07fcb6ff2f7f652a45188fa934",
+      "sha256": "1b51947bb019c7446687a78bc98b214e2d86572d3694c273e7bad3466145836c",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 111,
+          "text": "    assert e.dialog.template_result is None and e.service.jobs() == ()"
+        },
+        {
+          "number": 117,
+          "text": "    assert e.service.jobs() == () and not e.executor.shutdowns"
+        },
+        {
+          "number": 123,
+          "text": "    assert not e.store.root.exists() and e.service.jobs() == ()"
+        },
+        {
+          "number": 129,
+          "text": "    assert len(e.controls['rows'].choices) == 1 and e.service.jobs() == ()"
+        },
+        {
+          "number": 142,
+          "text": "    assert e.service.jobs() == ()"
+        },
+        {
+          "number": 155,
+          "text": "    assert e.service.jobs() == ()"
+        },
+        {
+          "number": 196,
+          "text": "    assert e.store.get(saved.id) == before and e.service.jobs() == ()"
+        },
+        {
+          "number": 275,
+          "text": "    assert len({value.id for value in values}) == 2 and e.service.jobs() == ()"
+        },
+        {
+          "number": 299,
+          "text": "    assert e.service.jobs() == () and e.controls['buttons']['refresh'].IsEnabled()"
+        },
+        {
+          "number": 321,
+          "text": "    assert e.service.jobs() == ()"
+        },
+        {
+          "number": 370,
+          "text": "        assert AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 381,
+          "text": "        assert not env.executor.pending and AssistantService(env.app).jobs() == ()"
+        },
+        {
+          "number": 388,
+          "text": "        report, = service.jobs()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_workflow_templates.py",
+      "blob": "cfb72c60390ce2495f7642ddf9cacc44a2720759",
+      "sha256": "8e60ae6c9333ca1d408da1ca2ed37261c19a71315eee230c400dfb93e0b4a566",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 38,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 49,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 52,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 87,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 111,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 139,
+          "text": "    assert store.list() == (first,) and service.jobs() == ()"
+        },
+        {
+          "number": 164,
+          "text": "    assert 'scope' not in draft and service.jobs() == ()"
+        },
+        {
+          "number": 289,
+          "text": "    assert restored == saved and recovered.jobs() == ()"
+        },
+        {
+          "number": 338,
+          "text": "    assert restored_service.jobs() == ()"
+        },
+        {
+          "number": 435,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 444,
+          "text": "    assert service.jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_audio_backup.py",
+      "blob": "af7fbce8214d2ed62e5f7441c858779e3fc09289",
+      "sha256": "dbdf9436633478df5a019513db6ca03e28d7c6fd52640888984bb5f988f8f4a6",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 22,
+          "text": "    from carr_library.audio.jobs import RenderCancelled as ProductionCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_audio_publication.py",
+      "blob": "c0606c48e0400404f3dfe40a44b138c4d4edf56a",
+      "sha256": "8dc12a62768174fc365e214b1650d47ff3eefbe8724e0a8f1d327a0194491605",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import publish_new"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_audio_signal_measurements.py",
+      "blob": "c8cf90045ef7370848778e0e4343e89f9edd4022",
+      "sha256": "4e4004bd013e11a767dc6a9fe67a1108331112fe2a2f3c0d173d99fef7c0672c",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_chunk_cache_budget.py",
+      "blob": "27342e4843877001848fc3d7488d1274a0f4d45b",
+      "sha256": "95bed3a9f98de3333a0dd49b5499205160b405df5ea92d582a1ba312d18f92c5",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import ChunkCache, RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_clip_consolidation.py",
+      "blob": "c3f808c36d5f7a72c1e793258f7ad1970d014682",
+      "sha256": "55a06197e6a3152a68c5c0c013987e8e7bdfe82f013effb79b193a33637360ed",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 20,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        },
+        {
+          "number": 335,
+          "text": "    from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "blob": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "sha256": "b0be030bb2a53e0817e879ec219cb51879d91ebacffefddeae106cd86368d469",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 17,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_clip_render.py",
+      "blob": "d6f1bb718a826496a7b4c543992187b1be42da58",
+      "sha256": "9bba0c925bd99d00d4d947a4785e0dd5e75cae7cd4e1e124ede7dee97a868fd7",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import RenderCancelled, sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_clips.py",
+      "blob": "00da380019ccb9b6728ac4715ed1de2bb713131e",
+      "sha256": "6c3dcee89491401f734b283fa0f1c09ae9a031b8cc07050b8e3513d2732969bf",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_ffmpeg.py",
+      "blob": "8b8ba73d8cdad13e2cb7be8fb393b25c56d612c5",
+      "sha256": "de02cf8142b3c0a35bd09bdc7933318512b4866eb73523dbed7ce0ef32dd08a4",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.audio.jobs import RenderCancelled, publish_new"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_long_streaming_integrity.py",
+      "blob": "c45748da2f72ebbabba90b670f4c9baf06f0d489",
+      "sha256": "2362256953854c6e52f41c676c0b9992559eeee52532b7ca41d1dd28cf7c39c6",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 20,
+          "text": "from carr_library.audio.jobs import sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_markers.py",
+      "blob": "6837313683316deee6a8d643c214d2d2f8afb130",
+      "sha256": "15ae69438f5d05e30b91279412aa6d938c336d43ef5c264729622bd25d27b1dd",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_master_cache_loudness.py",
+      "blob": "6eaa7bc1bc99ea578a9d806298731916397d3eef",
+      "sha256": "e3a6d1b5998aaf0a951131e4e9d694b94d629c5d0a831e9daa21efa42e66aab6",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.audio.jobs import ChunkCache, sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_master_effects.py",
+      "blob": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+      "sha256": "934ddd4981fca923900b64341c925d132617e7761c4b25195ecb8bff5cf4b8b2",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 17,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_master_loudness.py",
+      "blob": "ecd40cdb5aa1aea105e936ea0f67ab6677b95d1d",
+      "sha256": "add1341c7303dfbec486e428f8e185edae7de28d04f8183ab34036b6a10899c0",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 125,
+          "text": "    from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_conversion.py",
+      "blob": "90db88df8d46847862e84eed4c8b6ff57f852145",
+      "sha256": "92fb9fff3c352c46df08d2092ea51e9c370f8089f03e54c9a5b3e3fcf56f3be0",
+      "category": "media_conversion_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 19,
+          "text": "from carr_library.audio.jobs import atomic_json, read_json"
+        },
+        {
+          "number": 64,
+          "text": "    assert service.jobs()[0]['status'] == 'prepared'"
+        },
+        {
+          "number": 169,
+          "text": "        assert not service.jobs()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_selection_snapshot.py",
+      "blob": "7ef75c3c67806af940ad328df58b49a066139d02",
+      "sha256": "dbff33b93215af48a48fb48715e6e6af2bb81717c8bb3e1d6fe82cef8c270aa9",
+      "category": "media_conversion_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 50,
+          "text": "    service._current=lambda:None; service._ensure=lambda:None; service.jobs=lambda:(); service._save=lambda *a:None"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_model_snapshot.py",
+      "blob": "7f4cc0718caf1df76986757add1f8eca916e09f2",
+      "sha256": "ad30639411b7602b2426116f9a8aa35e414a00cf96d648f5a06486dad0843f88",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import replace_json_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+      "blob": "7933c55f8e7240766e18ec2c5b803411648055d0",
+      "sha256": "be5b2f96d89a3e30b5aca783b2ac4b6ffa7817096c3ce5d8cdd4140a293c2e3b",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 29,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "blob": "0fff9a0bd6147de3bb946fefce0b3abb2967060f",
+      "sha256": "161109e83e8bd7f52fcc6953de5b4933eff8858b54bb47698b1188950de52f46",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 18,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_project_backup.py",
+      "blob": "fbc106bd62b92a3a3597109ba777b9c3aeecf3ae",
+      "sha256": "c6829b2240195301ee80819a1557365d869a979633e073f6a4a8e45b25e1a864",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 17,
+          "text": "from carr_library.audio.jobs import RenderCancelled, project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_publication.py",
+      "blob": "14f75f67bb7f3d98fd287d63184adad15bd581bc",
+      "sha256": "94093037ef4c3cca856d6d09f35f5f568e6454ffbaf8c0350df4b290827fb682",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 19,
+          "text": "from carr_library.audio.jobs import atomic_json, sha256_file"
+        },
+        {
+          "number": 153,
+          "text": "    from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_recording_controls.py",
+      "blob": "14e601c279e1c989ca7aa8ef509c2b45f87e73b2",
+      "sha256": "0059967701a2e6644eb0095572c5a85f746b76a7278a32122dfaa2c1257e7daf",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 484,
+          "text": "    from carr_library.audio.jobs import read_json"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_protected_exchange_identity.py",
+      "blob": "d599f8f58570d544e6f31b7e0b211ed77c947b5f",
+      "sha256": "f8af0088a27c3780358efafc6520f3d9967aca0ee2e8a6aa17202551bb0c33cd",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 17,
+          "text": "from carr_library.audio.jobs import file_identity"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_chapter_metadata.py",
+      "blob": "5059e6ebcd45eeb17e34d110c76cbd141a46de5c",
+      "sha256": "e73fbc9b8e11d7a819f38bb29c11dd97ac89af38e9ba071944694143b46f8905",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_clip_scope.py",
+      "blob": "e475a52a63d5b4f37903221f17c331740cf8dfce",
+      "sha256": "5a0a68e82c2752db916ca07dbc3e7b7c8384593c768caec50143d25e1e698be7",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 69,
+          "text": "        self.dialog=object(); self.jobs=[]; self.deferred=[]; self.errors=[]; self.played=[]"
+        },
+        {
+          "number": 74,
+          "text": "    def _run(self,label,worker,accept): self.jobs.append((worker,accept))"
+        },
+        {
+          "number": 82,
+          "text": "        work,accept=self.jobs.pop(0)"
+        },
+        {
+          "number": 103,
+          "text": "        d.finish(); assert not d.jobs; assert not c.prepared; assert not d.played; return"
+        },
+        {
+          "number": 104,
+          "text": "    d.finish(); assert len(d.jobs)==1"
+        },
+        {
+          "number": 105,
+          "text": "    worker,accept=d.jobs.pop(0); value=worker()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_completion_receipt.py",
+      "blob": "df9dec48a4a0965611c9e3fc8435fc1de26c1810",
+      "sha256": "5fc2296a87d7c4927feaadd126c73566191e3241d72f4c92dc8229634dba4ef0",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_marker_boundaries.py",
+      "blob": "d232575ca6c60d734592402fd56ec378eb780063",
+      "sha256": "0482da1575d4996bf7b8e74b07dacea319d95eaab0274368b64ab6e823bb192a",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 3,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_marker_receipt.py",
+      "blob": "8ae45e4e3e2f9e1213797f26dbcd94e24f7cf4e3",
+      "sha256": "27ca6da5830ed23c0f420b752b9a0073c862747305b5d6dfd6238435a5399ad8",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_marker_receipt_integration.py",
+      "blob": "dc737ecce359b0cf8320431ade0c846e11ce2525",
+      "sha256": "5b97203de59105191a5c70d4f364ed6e6d9548130656926343fc09542f7413ed",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_narration_cross_contract.py",
+      "blob": "be03d63b2d24ab9b158046b26e0089e7ec8a43d9",
+      "sha256": "6a51d1ce31ea3eec63b87891ab873f190966659a93a51fbda0ac528f0f9e2219",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "blob": "92efda6894c954e95ef51bfd83b05562e075a99c",
+      "sha256": "4d42ea9578292b856cb52b8c7860e1f5122cdb769622f38c0f41137cd6affb1d",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_render_stop.py",
+      "blob": "3d8609c968b04e575043076b25f211735b271cd6",
+      "sha256": "f51448ef5a5edba004f49cc84f434ede55dd7c4489506ee483732d1f757ba6f1",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.audio.jobs import RenderCancelled, check_cancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_request_stop.py",
+      "blob": "6c8274c9e2429d1af5c8c14da1a88f184e6e1d5f",
+      "sha256": "fb3b8b82b5ce204a3ac2485adbc247b8df689a9c02af9d33c3ffc0e0186efdfc",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_speech_boundaries.py",
+      "blob": "1fe11e89f3beb70966920af809cf49d9e59e6390",
+      "sha256": "c3de9a8a9d36e36fcde2320b49733ea04caf7574f848d5dc65557678dbaf601a",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_srt_payload.py",
+      "blob": "af27ae6aaf4c978ceb351c0811946ff50c781872",
+      "sha256": "ae04e6b23e3430b955a0626eb2288722968f761d6b5e878f50ceca8ad0e520ea",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_stem_geometry.py",
+      "blob": "0734845d4ff02fbce9027a6dce9d1a1e2037d8e1",
+      "sha256": "4fabcff5dcc7cbf7c6c64d429c7dd059a45e1aa2913a3ae4b57ab3acdf34bd8e",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 6,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_stem_inventory.py",
+      "blob": "471a812cd4401f266831810bdd24ff37a6820ead",
+      "sha256": "7239caced7cd997adbaf7e4117c0cb6e577738cdce676339952703edc88be46c",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_subtitle_timing.py",
+      "blob": "9a58f86b00a9e516dbd02474b5fae8168253f17b",
+      "sha256": "06e3003c83836e19ef053b333c755d87977915b506c632224e9984f0bfd13ab3",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 6,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_book_provenance_inventory.py",
+      "blob": "325b29c2ad60a44d761bf1d03286047b63bb036c",
+      "sha256": "47e723fe465eb3dcb022ebfcc8fae02ae067ae9bc8562d0027813783511db4ff",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled, atomic_json"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_clip_admission.py",
+      "blob": "a58f3511026d7a3bd4aa6361d591258d73eff8e6",
+      "sha256": "ae2707e2bafde4ad810f329720c28896a8091f8bce92e7c04a2d6a20b62eee1a",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_completed_output_set.py",
+      "blob": "a89e1218c8f7c7cb0c71bebe4e8c9078fe57f6a3",
+      "sha256": "1dd238726927ed3c21c05e302e09bd5ff5f8ee7b2884dab4269b19769985d018",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_consolidation_settlement.py",
+      "blob": "e45772c8a46a8673708db74e22706da10f9961e0",
+      "sha256": "6ac516514f6ee9070546c3c1d0b454bf4d93be76bc42489a1d16bb1b33d80086",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.audio.jobs import RenderCancelled, sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_master_admission.py",
+      "blob": "9d3db71375039b6ddef85885b61c4a0327bee7a4",
+      "sha256": "d4c7e2e1c3f2e6d773fca3a88a131ed71aa049e7dd10be1d9eb34d821dda6a71",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_mix_admission.py",
+      "blob": "3a9d73ed84590633b8306be9f3b42badedb101e8",
+      "sha256": "f2546d731b3111c2640873ca272c31170a4ba5246c735ea18a577313313cc121",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_mix_cancellation.py",
+      "blob": "795a326076ec4b10fdd2800c11cb1d651c9ea0bf",
+      "sha256": "2872b94cba1ad1bea3a86dae4f00e709ba68be78b6c2af848fc7b3a60a14d0b1",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_output_inventory.py",
+      "blob": "d6b17322703f3d1052a8ef3ff358532fb9c54c33",
+      "sha256": "37d9902157d81396c6d6862c9597237dd7961fd1d25ae82ae9dd7b9951732bd8",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_scene_export_admission.py",
+      "blob": "9a2198264ad7a9bdeef13d5e57e8a7a5abf37aea",
+      "sha256": "74953b64bb17434bf658ab7b2db5c5a41ef71142cf62fa35d5ed0a31a8de9498",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_strict_completion_stop.py",
+      "blob": "ecb9ba060b9ff00b9cee1355a2c255c36896134c",
+      "sha256": "2441733d3ecf8da9774872bd89a5eef0c29a6e910382e547f42ce631d67c7540",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_voice_admission.py",
+      "blob": "30482e66c775d59f248837d3a969df3bfa9b09b0",
+      "sha256": "f31f9a445c7fa9ee592d9d0b39ea0a9e049453d9eacad1a4b2d80d65836c515c",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_clip_admission.py",
+      "blob": "47408737eb17af56b8bce5491339b7ba9ce3a6db",
+      "sha256": "aa79738236ff8d168b2eba6738eb49f0853524cd564c872286b7e2d08a7f25ff",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_encoded_measurement.py",
+      "blob": "88e29b89f38645ae166312970ff76e4f34a01633",
+      "sha256": "acf37350f7592f63999aa9282c3da8e90e38546985e965963a27161b1b8aa304",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_encoded_production.py",
+      "blob": "b22021877e7c5410b50e2f7429d2758e9a30b483",
+      "sha256": "83f1e7d9f56d4948b26fa9e624aeb81fcae551fd1b1efa206d3a3c70e682d41a",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_generation_intent.py",
+      "blob": "853d23bf2ca852015529ac042066920e10721a24",
+      "sha256": "a032e59db52fb15e071396ef603a76b4d52c9d43f4f8347dde78a58365dd153b",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 20,
+          "text": "        self.calls, self.jobs, self.messages, self.errors, self.renders = [], [], [], [], []"
+        },
+        {
+          "number": 65,
+          "text": "        self.jobs.append((work, finished))"
+        },
+        {
+          "number": 98,
+          "text": "    assert not h.jobs and not h.errors and not h.renders"
+        },
+        {
+          "number": 110,
+          "text": "    assert not h.jobs"
+        },
+        {
+          "number": 123,
+          "text": "    assert len(h.jobs) == 1"
+        },
+        {
+          "number": 133,
+          "text": "    assert not h.errors and not h.jobs"
+        },
+        {
+          "number": 144,
+          "text": "    assert len(h.jobs) == 1"
+        },
+        {
+          "number": 151,
+          "text": "    assert len(h.jobs) == 1"
+        },
+        {
+          "number": 152,
+          "text": "    work, finished = h.jobs[0]"
+        },
+        {
+          "number": 167,
+          "text": "    work, finished = h.jobs[0]"
+        },
+        {
+          "number": 198,
+          "text": "    work, finished = h.jobs[0]"
+        },
+        {
+          "number": 260,
+          "text": "    assert not h.errors and len(h.jobs) == 1"
+        },
+        {
+          "number": 286,
+          "text": "    h.jobs[0][0]()"
+        },
+        {
+          "number": 301,
+          "text": "    h.jobs[0][0]()"
+        },
+        {
+          "number": 311,
+          "text": "    h.jobs[0][0]()"
+        },
+        {
+          "number": 321,
+          "text": "    assert not h.jobs and not h.errors and not store.admissions"
+        },
+        {
+          "number": 329,
+          "text": "    assert len(h.errors) == 1 and not h.jobs and not store.admissions"
+        },
+        {
+          "number": 345,
+          "text": "        h.jobs[0][0]()"
+        },
+        {
+          "number": 363,
+          "text": "        h.jobs[0][0]()"
+        },
+        {
+          "number": 381,
+          "text": "        h.jobs[0][0]()"
+        },
+        {
+          "number": 393,
+          "text": "        h.jobs[0][0]()"
+        },
+        {
+          "number": 404,
+          "text": "        h.jobs[0][0]()"
+        },
+        {
+          "number": 425,
+          "text": "    assert not h.jobs and not h.errors and not store.admissions"
+        },
+        {
+          "number": 447,
+          "text": "    assert not h.errors and len(h.jobs) == 1"
+        },
+        {
+          "number": 454,
+          "text": "    h.jobs[0][0]()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_peak_guard.py",
+      "blob": "afda86da39dc42aade8a281e3763748bf1ebd607",
+      "sha256": "ea01e9e78156634dd7d8a51f9e1c5701a2efac5a9fdbfb1f84ccfea83395fa7b",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_player_state_commit.py",
+      "blob": "7769e574099737ef6e7993a8478e9cf66c8bf356",
+      "sha256": "50ac4307c63dce0fe2333dd99a92732b6a31968acaca62be9af8dbac2e76a497",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 14,
+          "text": "    from carr_library.audio.jobs import RenderCancelled as Cancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_queue_admission.py",
+      "blob": "4f3481fd731a91e569a5aec16f444c0996ef780b",
+      "sha256": "21bb51b6bcdd226eb8510aa03e58b470d615fe1eab80d5554fde5568d0aab1a8",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 3,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_queue_files.py",
+      "blob": "7d30becdac61cbb963ee282c00c34a494cef7a02",
+      "sha256": "defccde84911408bd7b221059bcf858c67af6d22b3f5a35a7472aec82d30f8bc",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_recovery.py",
+      "blob": "e9d4f312f99cbfab044c496f41661efc36167229",
+      "sha256": "5e6e15ade865ffc043b992ad0e07b3577c055aa39ed68d8426c1ead0b57cf3b8",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import ChunkCache, RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_snapshot_admission.py",
+      "blob": "6a2703c94f1babbb6bef4b34c4bc7ed940704857",
+      "sha256": "ca85b4bcbfd7a49bee84c6cd42e8a640ee8e2aea2d3b1de506c9360e6994a5aa",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_snapshot_restore_route.py",
+      "blob": "b9c3605bd00f6456b7744e08b85263906312f0d8",
+      "sha256": "e42ae02aeaebd867d8d843cfd64d0329dd6ce222313170eac9022387adc7aed9",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_written_snapshot.py",
+      "blob": "13d6609052f67ed472f7f6dc8b8e8e04bbb9fcd9",
+      "sha256": "e83b57b798e18aa378ce99ab08839acc07103e1045e888e53f4ca2f71719b4ad",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import RenderCancelled, _replacement_identity"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_windows_fsync.py",
+      "blob": "ab32d451c3ff6c76f3034ad2bad4dea19b6bbfca",
+      "sha256": "c4cfb8e09ea25673db3e048a75846b294836862570b50d34d2a43a7577486c15",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import publish_new"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "blob": "99a31379d3ebca0fc35491db199dac9c9be5d0c6",
+      "sha256": "c3100eb705cc13d4183f0d69bbf322ae15ca3056a5f9feee6d664cb956dc619f",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 14,
+          "text": "from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "blob": "3e2a8abfc3ceb3e488a96d9999aaf066ac838b22",
+      "sha256": "31b3780b571b797d795cf47f35af6d00cec6c2f8e744eb916fd3044fca4ef805",
+      "category": "ordinary_assistant_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 109,
+          "text": "    assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        },
+        {
+          "number": 137,
+          "text": "    assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        },
+        {
+          "number": 145,
+          "text": "    assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        },
+        {
+          "number": 188,
+          "text": "    assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        },
+        {
+          "number": 199,
+          "text": "    assert app.workspaces() == () and AssistantService(app).jobs() == ()"
+        },
+        {
+          "number": 231,
+          "text": "    assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        },
+        {
+          "number": 424,
+          "text": "        assert AssistantService(app).jobs() == () and app.workspaces() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_managed_translation.py",
+      "blob": "a4cafda3c5a759078597f880ba290ec4e0e53096",
+      "sha256": "15eab20422025d7c904bf081fe609aa9acaa663bb42ec35bf102bd0b75066121",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 25,
+          "text": "from carr_library.assistant.translation_runtime import ManagedTranslation, provider_profile"
+        },
+        {
+          "number": 26,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval, translation_approval"
+        },
+        {
+          "number": 27,
+          "text": "from carr_library.audio.jobs import atomic_json"
+        },
+        {
+          "number": 131,
+          "text": "    import carr_library.assistant.translation_runtime as runtime"
+        },
+        {
+          "number": 153,
+          "text": "    import carr_library.assistant.translation_runtime as runtime"
+        },
+        {
+          "number": 163,
+          "text": "    service = TranslationService(current.app.root)"
+        },
+        {
+          "number": 169,
+          "text": "    original_approval = service.jobs.load(identity)['approval']"
+        },
+        {
+          "number": 173,
+          "text": "    accepted = service.jobs.load(identity)['receipts']"
+        },
+        {
+          "number": 181,
+          "text": "        service = TranslationService(current.app.root)"
+        },
+        {
+          "number": 183,
+          "text": "        job = service.jobs.load(identity)"
+        },
+        {
+          "number": 200,
+          "text": "    service = TranslationService(current.app.root)"
+        },
+        {
+          "number": 220,
+          "text": "    pending = service.jobs.load(identity)"
+        },
+        {
+          "number": 245,
+          "text": "    import carr_library.assistant.translation_runtime as runtime"
+        },
+        {
+          "number": 314,
+          "text": "    import carr_library.assistant.translation_runtime as runtime"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "blob": "78e15b3231544f41ba3e8866af0b678eb74ccca1",
+      "sha256": "a0eaab58b0a474b52c8b71a98fcbc8a437fefa365cae0a7a873f7f3dbf3b4cdc",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval, translation_approval"
+        },
+        {
+          "number": 17,
+          "text": "from carr_library.assistant.translation_local import request, response, require_pair, validate_languages"
+        },
+        {
+          "number": 18,
+          "text": "from carr_library.assistant.translation_state import validate_translation_job"
+        },
+        {
+          "number": 19,
+          "text": "from carr_library.assistant.translation_structure import capture_text, capture_library, source_text"
+        },
+        {
+          "number": 79,
+          "text": "    service = TranslationService(app.root, profiles=profiles,"
+        },
+        {
+          "number": 113,
+          "text": "    before = service.jobs.load(identity)"
+        },
+        {
+          "number": 119,
+          "text": "    saved = service.jobs.load(identity)"
+        },
+        {
+          "number": 174,
+          "text": "    accepted = deepcopy(service.jobs.load(identity)['receipts'])"
+        },
+        {
+          "number": 191,
+          "text": "    assert service.jobs.load(identity)['receipts'][:len(accepted)] == accepted"
+        },
+        {
+          "number": 207,
+          "text": "    assert service.jobs.load(identity)['receipts'][0]['detected_source'] == 'en'"
+        },
+        {
+          "number": 242,
+          "text": "    changed = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 262,
+          "text": "    before = {identity: local.service.jobs.path(identity).read_bytes() for identity in (completed, queued)}"
+        },
+        {
+          "number": 272,
+          "text": "    restored = TranslationService(restored_root)"
+        },
+        {
+          "number": 331,
+          "text": "    from carr_library.assistant.translation_state import job_parts"
+        },
+        {
+          "number": 337,
+          "text": "    initial = service.jobs.load(identity)"
+        },
+        {
+          "number": 347,
+          "text": "    accepted = deepcopy(service.jobs.load(identity)['receipts'])"
+        },
+        {
+          "number": 353,
+          "text": "    assert service.jobs.load(identity)['receipts'] == accepted"
+        },
+        {
+          "number": 356,
+          "text": "    saved = service.jobs.load(identity)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "blob": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",
+      "sha256": "08c87ec9f7a924a541685fa088e3e3d56b7b616c6f5eec90128b3e7d904614fb",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval, translation_approval"
+        },
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation_state import job_parts, validate_translation_job"
+        },
+        {
+          "number": 17,
+          "text": "from carr_library.assistant.translation_structure import capture_text"
+        },
+        {
+          "number": 94,
+          "text": "    service = TranslationService(app.root, profiles=profiles,"
+        },
+        {
+          "number": 117,
+          "text": "    initial = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 130,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 133,
+          "text": "    reopened = TranslationService(local.app.root)"
+        },
+        {
+          "number": 135,
+          "text": "    complete = reopened.jobs.load(identity)"
+        },
+        {
+          "number": 174,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 200,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 209,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 237,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 288,
+          "text": "    from carr_library.assistant.translation_structure import source_text"
+        },
+        {
+          "number": 293,
+          "text": "    job = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 303,
+          "text": "    atomic_json(local.service.jobs.path(identity), job)"
+        },
+        {
+          "number": 311,
+          "text": "    from carr_library.assistant.translation_structure import source_text"
+        },
+        {
+          "number": 326,
+          "text": "    restored = TranslationService(restored_root)"
+        },
+        {
+          "number": 345,
+          "text": "    from carr_library.assistant.translation_state import validate_language_cache"
+        },
+        {
+          "number": 346,
+          "text": "    cache_path = local.service.jobs.cache_path(local.profile)"
+        },
+        {
+          "number": 354,
+          "text": "    job = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 365,
+          "text": "    from carr_library.assistant.translation import language_approval"
+        },
+        {
+          "number": 390,
+          "text": "    job = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 452,
+          "text": "    from carr_library.assistant.translation_state import text_hash"
+        },
+        {
+          "number": 456,
+          "text": "    value = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 477,
+          "text": "    atomic_json(local.service.jobs.path(identity), value)"
+        },
+        {
+          "number": 552,
+          "text": "    atomic_json(local.service.jobs.path(identity), value)"
+        },
+        {
+          "number": 553,
+          "text": "    before = local.service.jobs.path(identity).read_bytes()"
+        },
+        {
+          "number": 564,
+          "text": "        local.service.jobs.save(copy)"
+        },
+        {
+          "number": 566,
+          "text": "    assert local.service.jobs.load(identity) == value"
+        },
+        {
+          "number": 567,
+          "text": "    assert local.service.jobs.path(identity).read_bytes() == before"
+        },
+        {
+          "number": 580,
+          "text": "    before = local.service.jobs.path(identity).read_bytes()"
+        },
+        {
+          "number": 587,
+          "text": "    assert local.service.jobs.load(identity) == value"
+        },
+        {
+          "number": 597,
+          "text": "    assert local.service.jobs.path(identity).read_bytes() == before"
+        },
+        {
+          "number": 602,
+          "text": "    from carr_library.assistant.translation_structure import source_text"
+        },
+        {
+          "number": 608,
+          "text": "    before = local.service.jobs.path(identity).read_bytes()"
+        },
+        {
+          "number": 614,
+          "text": "    restored = TranslationService(restored_root)"
+        },
+        {
+          "number": 615,
+          "text": "    assert restored.jobs.path(identity).read_bytes() == before"
+        },
+        {
+          "number": 616,
+          "text": "    assert restored.jobs.load(identity) == value"
+        },
+        {
+          "number": 621,
+          "text": "    assert restored.jobs.path(identity).read_bytes() == before and len(local.state.calls) == calls"
+        },
+        {
+          "number": 627,
+          "text": "    validate_translation_job(local.service.jobs.load(current))"
+        },
+        {
+          "number": 643,
+          "text": "    assert local.service.jobs.load(identity) == value and len(local.state.calls) == 1"
+        },
+        {
+          "number": 653,
+          "text": "        value = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 663,
+          "text": "    from carr_library.assistant.translation_state import validate_language_cache"
+        },
+        {
+          "number": 664,
+          "text": "    path = local.service.jobs.cache_path(local.profile)"
+        },
+        {
+          "number": 680,
+          "text": "        local.service.jobs.save_cache(local.profile, value)"
+        },
+        {
+          "number": 689,
+          "text": "    from carr_library.assistant.translation_state import job_parts"
+        },
+        {
+          "number": 694,
+          "text": "    before = local.service.jobs.identities()"
+        },
+        {
+          "number": 697,
+          "text": "    assert local.service.jobs.identities() == before and len(local.state.calls) == 1"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "blob": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+      "sha256": "9e71d88460397635ec7c04f7b0768aacf1ed82dbe2276a5e49427ec45fd61a3c",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval, translation_approval"
+        },
+        {
+          "number": 14,
+          "text": "from carr_library.assistant.translation_state import job_parts, validate_translation_job"
+        },
+        {
+          "number": 15,
+          "text": "from carr_library.assistant.translation_structure import capture_text"
+        },
+        {
+          "number": 90,
+          "text": "    service = TranslationService(app.root, profiles=profiles,"
+        },
+        {
+          "number": 113,
+          "text": "    initial = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 126,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 129,
+          "text": "    reopened = TranslationService(local.app.root)"
+        },
+        {
+          "number": 131,
+          "text": "    complete = reopened.jobs.load(identity)"
+        },
+        {
+          "number": 169,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 195,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 204,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 232,
+          "text": "    saved = local.service.jobs.load(identity)"
+        },
+        {
+          "number": 283,
+          "text": "    from carr_library.assistant.translation_structure import source_text"
+        },
+        {
+          "number": 288,
+          "text": "    job = deepcopy(local.service.jobs.load(identity))"
+        },
+        {
+          "number": 298,
+          "text": "    atomic_json(local.service.jobs.path(identity), job)"
+        },
+        {
+          "number": 306,
+          "text": "    from carr_library.assistant.translation_structure import source_text"
+        },
+        {
+          "number": 321,
+          "text": "    restored = TranslationService(restored_root)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/operations/test_facade.py",
+      "blob": "2846ac31fa3784c961388a944753a6bc33ab2376",
+      "sha256": "e22200833ac766d686affe489ecc358133ddfda5dad6c49e05a77bbe363a78b6",
+      "category": "translation_specific_read",
+      "reason": "Synthetic dashboard translation record explicitly sets carr-translation-job/1 and calls real validate_translation_job before storage; no TranslationService resume/export mock.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.audio.jobs import atomic_json, read_json"
+        },
+        {
+          "number": 135,
+          "text": "    from carr_library.assistant.translation import translation_approval"
+        },
+        {
+          "number": 136,
+          "text": "    from carr_library.assistant.translation_state import allocations, split_text, validate_translation_job"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/operations/test_state.py",
+      "blob": "512db5856c49b60fd4a702d1d0faa29361960dc4",
+      "sha256": "b5e19c832fd54d40fbb8bfec66118ebb51542f6249374fc86f3888770baf1b25",
+      "category": "operation_state_audio_json",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "    real_replace = _state.jobs.replace_json_file"
+        },
+        {
+          "number": 23,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', replace)"
+        },
+        {
+          "number": 42,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', fail)"
+        },
+        {
+          "number": 59,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', fail)"
+        },
+        {
+          "number": 100,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', fail)"
+        },
+        {
+          "number": 123,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', lambda *args, **kwargs: calls.append((args, kwargs)))"
+        },
+        {
+          "number": 140,
+          "text": "    monkeypatch.setattr(_state.jobs, 'replace_json_file', fail)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_sapi4_native_abi.py",
+      "blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+      "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.audio.jobs import verified_reader"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_appearance.py",
+      "blob": "221c470b3ff7d30a418ce4202d00712daad11fab",
+      "sha256": "6047f8ed4d068dcb1d961d6eabf6dde332472e84426f16f16a2337091f19b450",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.audio.jobs import _json_bytes"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "sha256": "3b80a18629cdb1818ef8cfab64f95c0b1d09c93ae070442d23c211f3e39d2119",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "blob": "a37fe8cdb274e438e119e8814866bc6ddee69055",
+      "sha256": "285d1c970ec908681cfdc6e3f09d775e00868cfb6576adda774aa46fa0a5f5b3",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.audio.jobs import read_json"
+        },
+        {
+          "number": 419,
+          "text": "    from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_media_overlay.py",
+      "blob": "4c5283d86614ca4c31c815112a97bc2e3d54f99a",
+      "sha256": "6b230256166fdad39acf3562d2474620761b79f107f2da309414252cb1d89d28",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_recorded_playback_controls.py",
+      "blob": "778b89e0177b2f9bd3a1ca0a6c7cfe7d81bbb797",
+      "sha256": "be9d2a093523502386e6986c9171f7cc07eae93912d93460f3829a2faa5d238b",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 7,
+          "text": "from carr_library.audio.jobs import sha256_file"
+        },
+        {
+          "number": 104,
+          "text": "    from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_unicode_structure.py",
+      "blob": "6ce56c58f375ff99c6a2443b4632b14fbd110096",
+      "sha256": "0bc4cd154d99e4d30e651c7777f22a4d58138ad8b55df7512d57fd5630943ea2",
+      "category": "translation_specific_read",
+      "reason": "Imports only translation_literals.backtick_run_links for Unicode boundary utility tests; no translation job or service.",
+      "matching_lines": [
+        {
+          "number": 6,
+          "text": "from carr_library.assistant.translation_literals import backtick_run_links"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/reader/test_streamed_source_view.py",
+      "blob": "e84ae3610bbefc96fcf43f30d264b0a4ac810535",
+      "sha256": "6cf5a0a03cb92439825be4c82e5ea1cbe39abce6e3f17a4fa6a34b04e2199030",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.audio.jobs import file_identity, sha256_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_assistant_state.py",
+      "blob": "e871a055158a3f7173cf93905dcc90735717203f",
+      "sha256": "65b877b03d762e3047450dfd85ebb70150deed525c8360c8d56b8fc2f438ec27",
+      "category": "ordinary_assistant_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 79,
+          "text": "        assert resumed.jobs()[0].id == identity"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "blob": "c20f875e0114b4d389a53885b021bf7e241e116c",
+      "sha256": "5caf2b30ce6be754baf85d005c010c363fb7b6fe0f429e1e336e23090baf7c3a",
+      "category": "ordinary_assistant_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 286,
+          "text": "    assert AssistantService(reopened).jobs() == ()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_unified_audio.py",
+      "blob": "78ba167e65ae6c8a87bfa164aca2826910de7470",
+      "sha256": "64381bbecfcf9da536d8c9257e4e9653e060b369c04e6f73c94143a43fc5db1e",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 11,
+          "text": "from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_book_audio_backup.py",
+      "blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "sha256": "6aa4ef1de39b6e268f12dd58ecb2d55ddfae4f260517fb4e6a4f2e2dc11026e7",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.audio.jobs import project_lock, read_json, _sync_directory"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup.py",
+      "blob": "84e72c98629ac18c64f6fd8ba129780d094ed726",
+      "sha256": "56ba8acc97b6172743bb122bbc8c9a508ae77c827cbd27142fc82a58d1d64140",
+      "category": "translation_specific_read",
+      "reason": "Uses covered test_translation.ready/submit helpers with real TranslationService; resume creates completed validated job, then real jobs.load and restored real store export.",
+      "matching_lines": [
+        {
+          "number": 546,
+          "text": "    from carr_library.assistant.translation import TranslationService"
+        },
+        {
+          "number": 555,
+          "text": "    original_job = service.jobs.load(identity)"
+        },
+        {
+          "number": 565,
+          "text": "        resumed = TranslationService(restored.root)"
+        },
+        {
+          "number": 566,
+          "text": "        assert resumed.jobs.load(identity) == original_job"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+      "blob": "a4cec2993295270273623338be4fcbe742b467f8",
+      "sha256": "511ff6dea54eeafc6fc5b9339ec59ed5d1795a686362f47237bc5d75691a6043",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 88,
+          "text": "    row, = recovery.jobs(restored)"
+        },
+        {
+          "number": 156,
+          "text": "    row, = recovery.jobs(restored)"
+        },
+        {
+          "number": 172,
+          "text": "    row, = recovery.jobs(restored)"
+        },
+        {
+          "number": 238,
+          "text": "    row, = recovery.jobs(app.root)"
+        },
+        {
+          "number": 243,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 251,
+          "text": "    row, = recovery.jobs(app.root)"
+        },
+        {
+          "number": 264,
+          "text": "    assert service.jobs() == ()"
+        },
+        {
+          "number": 273,
+          "text": "    row, = recovery.jobs(app.root)"
+        },
+        {
+          "number": 304,
+          "text": "    assert recovery.jobs(app.root)[0]['reference']['archive'] == identity"
+        },
+        {
+          "number": 363,
+          "text": "    row, = recovery.jobs(app.root)"
+        },
+        {
+          "number": 376,
+          "text": "    row, = recovery.jobs(app.root)"
+        },
+        {
+          "number": 392,
+          "text": "    expected = recovery.jobs(app.root)"
+        },
+        {
+          "number": 395,
+          "text": "    assert recovery.jobs(app.root) == expected"
+        },
+        {
+          "number": 399,
+          "text": "        recovery.jobs(app.root)"
+        },
+        {
+          "number": 410,
+          "text": "    row, = recovery.jobs(restored)"
+        },
+        {
+          "number": 413,
+          "text": "    assert TranscriptionService(restored).jobs() == ()"
+        },
+        {
+          "number": 489,
+          "text": "    saved, = recovery.jobs(restored)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_library_backup.py",
+      "blob": "e24e6b50ff4e31010970ccc212d19933ef33d8a1",
+      "sha256": "4167e6773e9ecb795f54f0d40ed094cbf8fd87d4b8e2cf228973c8a150a1d96c",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 226,
+          "text": "    from carr_library.audio.jobs import project_lock"
+        },
+        {
+          "number": 239,
+          "text": "    from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "blob": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "sha256": "298eb29d26f1da7db52fbd713afb5ef77dead32ec8c70292f32a8cb193f0eaaa",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.audio.jobs import atomic_json, project_lock, read_json"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_real_complete_graph.py",
+      "blob": "1d2f940280ff9f95cdc82e6367925ffd19e7cd7a",
+      "sha256": "289cb5d32487940bfb974df5bf1c685d5754fb1053df51edc4967a2cd35778fb",
+      "category": "translation_specific_read",
+      "reason": "Constructs real TranslationService with real ProfileStore and synthetic transport; submit creates validated current jobs, completed export and moved queued refusal use real stores.",
+      "matching_lines": [
+        {
+          "number": 16,
+          "text": "from carr_library.assistant.translation import TranslationService, language_approval"
+        },
+        {
+          "number": 17,
+          "text": "from carr_library.assistant.translation_structure import capture_library"
+        },
+        {
+          "number": 105,
+          "text": "    translation = TranslationService(app.root, gateway=gateway, profiles=profiles)"
+        },
+        {
+          "number": 184,
+          "text": "    moved_translation = TranslationService(target)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_studio_reading_stop.py",
+      "blob": "8802c938027b2db8b2fdee929e85af549e548d15",
+      "sha256": "5c9727147e85508f31fe24ff38ac71fff66902df9dbde032e1683654ca240ac0",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import RenderCancelled"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_transcription_admission.py",
+      "blob": "ddf3726bfd364bc984167cd71fed4d9b0d4f96e0",
+      "sha256": "7f2ddc823dd6f3b90c4a16c34ce3e9e9c9e182edcbb5c1d1fe63bb8313142a13",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 8,
+          "text": "from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_transcription_crash_links.py",
+      "blob": "a7235a9c5b4d3f69ab283dc8907dbbb056b9fb7e",
+      "sha256": "ab646db780c1860805725766327259ffa116dc966ae549b6aa19ae588aaceb19",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 22,
+          "text": "from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_transcription_backup.py",
+      "blob": "e1cc13951a8584cbfb9065dc18229c9e7a12793a",
+      "sha256": "4669f2eaf283ea8cd1c719a20a687a73adbbf89c1052815f4b7190c6dcea031a",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import project_lock"
+        },
+        {
+          "number": 448,
+          "text": "from carr_library.audio.jobs import project_lock"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+      "sha256": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 10,
+          "text": "from carr_library.assistant.translation import TranslationService"
+        },
+        {
+          "number": 11,
+          "text": "from carr_library.assistant.translation_state import validate_translation_job"
+        },
+        {
+          "number": 12,
+          "text": "from carr_library.assistant.translation_structure import capture_library, source_text"
+        },
+        {
+          "number": 33,
+          "text": "    before = {identity: service.jobs.path(identity).read_bytes() for identity in (complete, queued)}"
+        },
+        {
+          "number": 48,
+          "text": "    restored = TranslationService(target)"
+        },
+        {
+          "number": 73,
+          "text": "    job = deepcopy(service.jobs.load(identity))"
+        },
+        {
+          "number": 85,
+          "text": "    atomic_json(service.jobs.path(identity), job)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_res07_input_control.py",
+      "blob": "c5d5e715b63631a0c12ddbc2a8f353cf90161e6a",
+      "sha256": "d4b96133028d8499b60d5a16e4cb1e62d852ecf6475c0b679bacbbd35627aac1",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 136,
+          "text": "    assert instance.jobs(cancelled=cancel) == ({'id': identity, 'title': 'Заголовок', 'inputs': 1},)"
+        },
+        {
+          "number": 144,
+          "text": "        instance.jobs(cancelled=lambda: True)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_res07_read_cancel.py",
+      "blob": "f7b0941802123fa25cca4cc52b4f29cad78a993b",
+      "sha256": "d28ac7a0ee029b213b4e96011a74ab2b544853fd67d8f15f87d4db83d7cb131e",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 71,
+          "text": "    real = assistant.jobs.checked_directory"
+        },
+        {
+          "number": 78,
+          "text": "    monkeypatch.setattr(assistant.jobs, 'checked_directory', checked)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_res07_runtime_finalization.py",
+      "blob": "01a56b8faa4d31864a50bc66292dace4eebd397f",
+      "sha256": "c417679979207260b0fc57bb8c810822c59611343979f929b95aa2dd5a85a61f",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 9,
+          "text": "from carr_library.audio.jobs import read_json"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_res08_read_cancellation.py",
+      "blob": "fcf343b14e66f7d57d2941330803545a5d115264",
+      "sha256": "ca2f46edf1e1038f7af8eaec14ead336bf1faa39e1702d7007a223fdcbc7c586",
+      "category": "media_conversion_service",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 45,
+          "text": "        s.jobs(cancelled=stop)"
+        },
+        {
+          "number": 76,
+          "text": "        s.jobs(cancelled=stop)"
+        },
+        {
+          "number": 88,
+          "text": "        s.jobs(cancelled=stop)"
+        },
+        {
+          "number": 93,
+          "text": "    assert s.jobs(cancelled=stop) == ()"
+        },
+        {
+          "number": 95,
+          "text": "    assert s.jobs(cancelled=stop) == ()"
+        },
+        {
+          "number": 98,
+          "text": "    assert [r['id'] for r in s.jobs(cancelled=stop)] == ['a', 'z']"
+        },
+        {
+          "number": 158,
+          "text": "        s.jobs(cancelled=stop)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_transcription_cli.py",
+      "blob": "89f1f2f3d0e41da4ac08ad6c787b9c4ff0cf4ba6",
+      "sha256": "86db7dfe49495cf7299e9c84641cc129dadf86c4eab2df29d06371ef8c24a2bd",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.audio.jobs import read_json"
+        },
+        {
+          "number": 82,
+          "text": "    assert service.jobs() == () and 'error' in error"
+        },
+        {
+          "number": 92,
+          "text": "    assert code == 1 and service.jobs() == ()"
+        },
+        {
+          "number": 102,
+          "text": "    assert code == 1 and service.jobs() == () and '--recursive' in error"
+        },
+        {
+          "number": 158,
+          "text": "    identity = service.jobs()[0]['id']"
+        },
+        {
+          "number": 178,
+          "text": "    identity = service.jobs()[0]['id']"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_transcription_service.py",
+      "blob": "94994e31d8bf0dab73af373317303c1b2f5c20d4",
+      "sha256": "d59e3ecb5129afc59b71b40434cf7e4016f6626783339af1b5167048806e2cb2",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 19,
+          "text": "from carr_library.audio.jobs import atomic_json, project_lock, read_json"
+        },
+        {
+          "number": 273,
+          "text": "    from carr_library.audio.jobs import _open_json_file"
+        },
+        {
+          "number": 412,
+          "text": "    assert app.jobs() == ({'id': identity, 'title': 'Архів ü', 'inputs': 1},)"
+        },
+        {
+          "number": 441,
+          "text": "    assert app.jobs() == ()"
+        },
+        {
+          "number": 456,
+          "text": "    assert app.jobs() == ()"
+        },
+        {
+          "number": 472,
+          "text": "    rows = app.jobs()"
+        },
+        {
+          "number": 658,
+          "text": "    assert app.jobs() == ()"
+        },
+        {
+          "number": 772,
+          "text": "        \"from carr_library.audio.jobs import project_lock;\""
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitle_safety.py",
+      "blob": "7b0477500232138220245e0f8b39daf0030d1b93",
+      "sha256": "deeffb19b95ada87f4281e730af9e167a5bc6c0bf7ba4be8bad65d8c03d6480b",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 172,
+          "text": "        edits.jobs.atomic_json(app._job(identity) / 'job.json', definition)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_transcription_subtitles.py",
+      "blob": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
+      "sha256": "a3dd7adfa459169c42ee5cefcdc76d46d1e15d02a1bc49e9a5e5d3f9a938e7fe",
+      "category": "transcription_service_or_audio_utilities",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 171,
+          "text": "    sync = edits.jobs._sync_directory"
+        },
+        {
+          "number": 175,
+          "text": "    monkeypatch.setattr(edits.jobs, '_sync_directory', synced)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_transcription_terminal_diagnostics.py",
+      "blob": "4398500ad4a061863953c2a2335060da5057fb2d",
+      "sha256": "6369fb1dcd7bf12b444766284a810146d687fe85647b1b59415ef5bce1764e69",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 13,
+          "text": "from carr_library.audio.jobs import atomic_json, read_json"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/test_translation_cli.py",
+      "blob": "2edcd5308348700274c1c4954fcde1dc89253fe5",
+      "sha256": "824cce432e5acdc6d811f62599ab9972a9e81e7b9e337a9bd89b714989d851b8",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 97,
+          "text": "    saved = service.jobs.load"
+        },
+        {
+          "number": 100,
+          "text": "    monkeypatch.setattr(service.jobs, 'load', unavailable)"
+        },
+        {
+          "number": 225,
+          "text": "    assert service.jobs.load(queued['id'])['status'] == 'paused' and not text_calls(transport)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c",
+      "sha256": "c91d361ab91a335a61de236f5ef39a37ed3dd4149cf67099fc862c1544fad10f",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 41,
+          "text": "        self.jobs, self.messages, self.errors = [], [], []"
+        },
+        {
+          "number": 51,
+          "text": "        self.jobs.append(title)"
+        },
+        {
+          "number": 178,
+          "text": "        self.assertEqual(len(self.frame.jobs), 1)"
+        },
+        {
+          "number": 214,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 224,
+          "text": "                self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 236,
+          "text": "                self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 249,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 257,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 264,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 270,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 278,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 380,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        },
+        {
+          "number": 501,
+          "text": "        self.assertEqual(self.frame.jobs, [])"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_actions.py",
+      "blob": "5fa90888d27e9ebf135db83c4271c4cfb6605206",
+      "sha256": "ec319caf30aa17e82c865ef9a93dbf3690c64f70069863690f94ff996218fcc0",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 224,
+          "text": "        frame.jobs.append(SimpleNamespace(title=title, operation=operation, done=done))"
+        },
+        {
+          "number": 266,
+          "text": "    job = frame.jobs[-1]"
+        },
+        {
+          "number": 283,
+          "text": "    assert len(frame.jobs) == 1 and file.destroyed"
+        },
+        {
+          "number": 303,
+          "text": "    if frame.jobs:"
+        },
+        {
+          "number": 324,
+          "text": "    assert len(frame.reports) == 1 and not frame.jobs"
+        },
+        {
+          "number": 334,
+          "text": "    job = frame.jobs[-1]"
+        },
+        {
+          "number": 382,
+          "text": "    assert file.destroyed and chooser.destroyed and len(frame.jobs) == 1"
+        },
+        {
+          "number": 425,
+          "text": "    assert not frame.jobs"
+        },
+        {
+          "number": 440,
+          "text": "    job = frame.jobs[-1]"
+        },
+        {
+          "number": 458,
+          "text": "    assert chooser.destroyed and not frame.jobs and not destination.exists()"
+        },
+        {
+          "number": 486,
+          "text": "    assert len(frame.jobs) == 1"
+        },
+        {
+          "number": 502,
+          "text": "    assert not frame.jobs and target.read_bytes() == b'Keep this output'"
+        },
+        {
+          "number": 533,
+          "text": "    assert not frame.jobs"
+        },
+        {
+          "number": 552,
+          "text": "    assert len(frame.jobs) == 1"
+        },
+        {
+          "number": 609,
+          "text": "    assert destination.is_file() and len(frame.jobs) == 1"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_export_handler.py",
+      "blob": "0c92e25d3b8c57529fe10a581cab4128059573bb",
+      "sha256": "669ee4c026217b97a3a708bf4eb1a173521d5fdc9658183001fff3c6fe15b736",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 56,
+          "text": "        h.run_job = lambda *args: h.jobs.append(args)"
+        },
+        {
+          "number": 112,
+          "text": "            assert len(h.jobs) == 1"
+        },
+        {
+          "number": 113,
+          "text": "            _title, operation, done, failed = h.jobs.pop()"
+        },
+        {
+          "number": 139,
+          "text": "    assert len(h.jobs) == 1 and not target.exists()"
+        },
+        {
+          "number": 174,
+          "text": "        assert not h.jobs and not h.reports"
+        },
+        {
+          "number": 186,
+          "text": "    assert not h.jobs and not h.reports and not target.exists()"
+        },
+        {
+          "number": 198,
+          "text": "    assert not h.jobs and target.read_bytes().startswith(b'Existing Markdown')"
+        },
+        {
+          "number": 207,
+          "text": "    assert not h.jobs"
+        },
+        {
+          "number": 305,
+          "text": "    assert not h.jobs"
+        },
+        {
+          "number": 323,
+          "text": "    assert len(h.jobs) == 1"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_tools.py",
+      "blob": "3770cfa725a70e87390644ad78b838ac0a97a1cb",
+      "sha256": "54d93a8b2b85fd40fcca900910f2c3b5c2ef33afc935f93c0695f152a906ecb8",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 34,
+          "text": "        self.jobs = []"
+        },
+        {
+          "number": 39,
+          "text": "        self.jobs.append((title, operation, done, failed))"
+        },
+        {
+          "number": 42,
+          "text": "        _, operation, done, _ = self.jobs[index]"
+        },
+        {
+          "number": 91,
+          "text": "    assert len(frame.jobs) == 2"
+        },
+        {
+          "number": 134,
+          "text": "    assert not frame.jobs"
+        },
+        {
+          "number": 160,
+          "text": "    assert len(frame.jobs) == 1"
+        },
+        {
+          "number": 175,
+          "text": "    assert frame.jobs == []"
+        },
+        {
+          "number": 195,
+          "text": "    assert frame.jobs == []"
+        },
+        {
+          "number": 202,
+          "text": "    assert frame.jobs == []"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "blob": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+      "sha256": "4d5c61a61ca3bb9f243993808c811be3dac0a107337201d65e6822538451b8be",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 168,
+          "text": "        assert not view.transport.calls and not view.questions and not view.frame.jobs"
+        },
+        {
+          "number": 199,
+          "text": "        assert not view.transport.calls and not view.questions and not view.frame.jobs"
+        },
+        {
+          "number": 222,
+          "text": "            assert view.frame.jobs == ['Виконання погодженого завдання постачальника']"
+        },
+        {
+          "number": 225,
+          "text": "            assert not view.transport.calls and not view.frame.jobs and not view.output.exists()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_bibliography_import.py",
+      "blob": "73c9ec7df4fceb911868b51bd834fca903acce99",
+      "sha256": "39e6338fb9986e3ab6d94b0c9a6785e64956d51fb728d09c81d6e84ff20b7137",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 88,
+          "text": "        self.messages, self.jobs, self.queue = [], [], []"
+        },
+        {
+          "number": 109,
+          "text": "        self.jobs.append(title)"
+        },
+        {
+          "number": 264,
+          "text": "    assert not frame.jobs"
+        },
+        {
+          "number": 304,
+          "text": "    assert frame.jobs == ['Reading RIS bibliography', 'Applying reviewed RIS metadata']"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_catalog_quality.py",
+      "blob": "641be1435270b634c6d51ca4f9d9f7f2dd18d42a",
+      "sha256": "9268a930c066e7def2008be3bded9de9c4cc44dae4097fab7dcc50788869d501",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 145,
+          "text": "        frame.jobs.append((title, operation, done))"
+        },
+        {
+          "number": 173,
+          "text": "    assert len(frame.jobs) == 1 and not dialogs"
+        },
+        {
+          "number": 174,
+          "text": "    _, operation, done = frame.jobs[0]"
+        },
+        {
+          "number": 192,
+          "text": "    frame.jobs[0][2](snapshot)"
+        },
+        {
+          "number": 210,
+          "text": "        frame.jobs[0][1]()"
+        },
+        {
+          "number": 220,
+          "text": "    frame.jobs[0][2](snapshot)"
+        },
+        {
+          "number": 221,
+          "text": "    assert dialogs[0].destroyed and len(frame.jobs) == 2"
+        },
+        {
+          "number": 222,
+          "text": "    frame.jobs[1][1]()"
+        },
+        {
+          "number": 231,
+          "text": "    frame.jobs[0][2](snapshot)"
+        },
+        {
+          "number": 242,
+          "text": "    frame.jobs[0][2](snapshot)"
+        },
+        {
+          "number": 256,
+          "text": "    assert not frame.jobs"
+        },
+        {
+          "number": 316,
+          "text": "    assert frame.jobs[0][0] == 'Checking catalog quality'"
+        },
+        {
+          "number": 317,
+          "text": "    assert caption('uk', frame.jobs[0][0]) == 'Перевірка якості каталогу'"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_catalog_tools_dialog.py",
+      "blob": "90196bc3de3aee79c5d018f2f6163a5fea069bc5",
+      "sha256": "2f6a09d1842f27ee5e30ecadb4db0aeaf89c70847b5f53cf7ee1de34c74cd0aa",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 115,
+          "text": "        self.jobs = []"
+        },
+        {
+          "number": 129,
+          "text": "        self.jobs.append((title, operation, done, failed))"
+        },
+        {
+          "number": 131,
+          "text": "        _, operation, done, failed = self.jobs.pop(0)"
+        },
+        {
+          "number": 179,
+          "text": "    assert form.refresh_report() is False and len(frame.jobs) == 1"
+        },
+        {
+          "number": 194,
+          "text": "    assert form.report.GetValue() == '' and frame.jobs == []"
+        },
+        {
+          "number": 227,
+          "text": "    assert module.wx.files[0].destroyed and frame.jobs == [] and library.calls == []"
+        },
+        {
+          "number": 241,
+          "text": "    assert frame.jobs == [] and library.calls == []"
+        },
+        {
+          "number": 281,
+          "text": "    assert frame.jobs == [] and library.calls == []"
+        },
+        {
+          "number": 308,
+          "text": "    assert frame.jobs == [] and library.calls == []"
+        },
+        {
+          "number": 383,
+          "text": "    assert module.wx.files == [] and frame.jobs == [] and library.calls == []"
+        },
+        {
+          "number": 403,
+          "text": "    assert frame.jobs == []  # A queued initial refresh cannot outlive a closed dialog."
+        },
+        {
+          "number": 413,
+          "text": "    assert not module.wx.callbacks and not frame.jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_ebook_dialog.py",
+      "blob": "19468fe25562dc7ac06e740def7534367cdba04f",
+      "sha256": "1481a261011806a80b9d08234f1ea938d9bc0bf7b6d189ac0af2bc090477124a",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 656,
+          "text": "        self.jobs = []"
+        },
+        {
+          "number": 660,
+          "text": "        self.jobs.append((work, done, failed))"
+        },
+        {
+          "number": 664,
+          "text": "        work, done, failed = self.jobs[index]"
+        },
+        {
+          "number": 678,
+          "text": "        assert not reader.GetValue() and len(queue.jobs) == 1"
+        },
+        {
+          "number": 682,
+          "text": "        assert len(queue.jobs) == 1"
+        },
+        {
+          "number": 683,
+          "text": "        old_work, old_done, old_failed = queue.jobs[0]"
+        },
+        {
+          "number": 688,
+          "text": "        assert not reader.GetValue() and len(queue.jobs) == 2"
+        },
+        {
+          "number": 696,
+          "text": "        queue.jobs[1][2](RuntimeError('duplicate failure'))"
+        },
+        {
+          "number": 707,
+          "text": "        work, done, failed = queue.jobs[0]"
+        },
+        {
+          "number": 771,
+          "text": "        work, done, _ = queue.jobs[0]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_search.py",
+      "blob": "471c5f5ab328078ebb263bc90822900edf791899",
+      "sha256": "cc70911efd60a99ae0b188926c9fcf183df729da618f4385939f4b8ef8be3f36",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 70,
+          "text": "        self.jobs, self.pending, self.worker_threads = [], [], []"
+        },
+        {
+          "number": 80,
+          "text": "        self.jobs.append(title)"
+        },
+        {
+          "number": 161,
+          "text": "    assert center.frame.jobs == [] and center.controller.rows == ()"
+        },
+        {
+          "number": 227,
+          "text": "    jobs = len(center.frame.jobs)"
+        },
+        {
+          "number": 232,
+          "text": "    assert len(center.frame.jobs) == jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center.py",
+      "blob": "e1891e6b773e1e4e80e77d601944b97ebc32e6d7",
+      "sha256": "e0e672356981d0310d1403879cd3dfcbecc60d6cc4bb500a64e94a920e9a4a07",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 92,
+          "text": "    view.jobs, view.pending, view.saved = jobs, pending, saved"
+        },
+        {
+          "number": 140,
+          "text": "    center.jobs[0].operation()"
+        },
+        {
+          "number": 179,
+          "text": "    center.jobs[-1].operation()"
+        },
+        {
+          "number": 206,
+          "text": "    result = center.jobs[0].operation()"
+        },
+        {
+          "number": 210,
+          "text": "    complete(center, center.jobs[0], result)"
+        },
+        {
+          "number": 222,
+          "text": "    first = center.jobs[-1]"
+        },
+        {
+          "number": 234,
+          "text": "    first = center.jobs[-1]"
+        },
+        {
+          "number": 248,
+          "text": "    center.jobs[-1].operation()"
+        },
+        {
+          "number": 270,
+          "text": "    center.jobs[-1].failed(RuntimeError('Retained source changed.'))"
+        },
+        {
+          "number": 283,
+          "text": "    job = center.jobs[-1]"
+        },
+        {
+          "number": 296,
+          "text": "    complete(center, center.jobs[-1], batch('different'))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "blob": "446046deae47f01a7f8c50afa2abab3631b4bc6f",
+      "sha256": "e43c01219d052dc3da64afc614439d0d0133ac1e0a44a0343b6897c79bfeaac2",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 52,
+          "text": "    view.jobs = []"
+        },
+        {
+          "number": 57,
+          "text": "        view.jobs.append(SimpleNamespace(operation=operation, done=done, failed=failed))"
+        },
+        {
+          "number": 63,
+          "text": "    job = job or view.jobs[-1]"
+        },
+        {
+          "number": 118,
+          "text": "    old_job = center.jobs[-1]"
+        },
+        {
+          "number": 125,
+          "text": "    new_job = center.jobs[-1]"
+        },
+        {
+          "number": 138,
+          "text": "    assert not center.jobs and not (center.library.root / 'import-batches').exists()"
+        },
+        {
+          "number": 152,
+          "text": "    job = center.jobs[-1]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_large_source_import.py",
+      "blob": "7cb72164a7de539a5896b90108dc45ad3532b98b",
+      "sha256": "8d2119989fa6864c0955e83cd9a4a716eec09ddf490a48418cec6b3107227391",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 36,
+          "text": "    view.jobs = []"
+        },
+        {
+          "number": 40,
+          "text": "        view.jobs.append(SimpleNamespace(operation=operation, done=done, failed=failed))"
+        },
+        {
+          "number": 46,
+          "text": "    job = center.jobs[-1]"
+        },
+        {
+          "number": 71,
+          "text": "    assert center.jobs == []"
+        },
+        {
+          "number": 78,
+          "text": "        center.jobs[-1].operation()"
+        },
+        {
+          "number": 94,
+          "text": "    job = center.jobs[-1]"
+        },
+        {
+          "number": 107,
+          "text": "    assert center.jobs == []"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_playlist_controls.py",
+      "blob": "da2da996cd67aaaf3174b8f179aa6c2da185a774",
+      "sha256": "619ba930072804ef0de6ed540f388257e84acb3daa9fb02bb2de7dbbaa798921",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 32,
+          "text": "    values._run = lambda label, action, done, **options: values.jobs.append((label, action, done, options)) or True"
+        },
+        {
+          "number": 54,
+          "text": "    assert modal.destroyed and len(ui.jobs) == 1 and not calls"
+        },
+        {
+          "number": 55,
+          "text": "    _, work, done, _ = ui.jobs.pop()"
+        },
+        {
+          "number": 71,
+          "text": "        assert modal.destroyed and not ui.jobs"
+        },
+        {
+          "number": 84,
+          "text": "    _, work, _, _ = ui.jobs[0]"
+        },
+        {
+          "number": 104,
+          "text": "    assert action.last_result is result and not ui.jobs and not ui.opened"
+        },
+        {
+          "number": 122,
+          "text": "    assert action.start() is False and not ui.jobs"
+        },
+        {
+          "number": 124,
+          "text": "    assert action.start() is False and not ui.jobs"
+        },
+        {
+          "number": 138,
+          "text": "    _, work, _suppressed_done, _ = ui.jobs.pop()"
+        },
+        {
+          "number": 149,
+          "text": "    assert action.last_result is result and not ui.opened and not ui.jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_overlay.py",
+      "blob": "0c395fc44e19d39dbe5f57f96da5f26905101744",
+      "sha256": "0fc4052ffd58977afdb03d7d7b678ae9077f27a718d7db9eba1edec7d0e49a54",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 15,
+          "text": "from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_acquisition.py",
+      "blob": "65b33d63c6689e90c8a2734fcd82376cf56602d7",
+      "sha256": "360fb8adac5fb3dd2daae84f5f4c90e047016f35826c7193bd591a12173b6e80",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 168,
+          "text": "        self.jobs, self.messages, self.refreshes = [], [], []"
+        },
+        {
+          "number": 185,
+          "text": "        self.jobs.append((title, operation, done, failed))"
+        },
+        {
+          "number": 187,
+          "text": "        _, operation, done, failed = self.jobs.pop(0)"
+        },
+        {
+          "number": 239,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 255,
+          "text": "    assert frame.jobs == library.calls == []"
+        },
+        {
+          "number": 268,
+          "text": "    assert form.lookup() is False and len(frame.jobs) == 1"
+        },
+        {
+          "number": 389,
+          "text": "    assert form.save_reference() is False and library.calls == frame.jobs == []"
+        },
+        {
+          "number": 437,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 448,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 516,
+          "text": "    assert frame.jobs == library.calls == module.wx.dialogs == []"
+        },
+        {
+          "number": 529,
+          "text": "    assert module.wx.dialogs == [] and library.calls == frame.jobs == []"
+        },
+        {
+          "number": 559,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 572,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 590,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 615,
+          "text": "    assert library.calls == frame.jobs == []"
+        },
+        {
+          "number": 663,
+          "text": "    assert frame.jobs == [] and frame.messages == []"
+        },
+        {
+          "number": 870,
+          "text": "    assert not library.calls and not frame.jobs"
+        },
+        {
+          "number": 882,
+          "text": "    assert frame.jobs[0][0] == 'Looking up DOI'"
+        },
+        {
+          "number": 938,
+          "text": "    assert not library.calls and not frame.jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_operations_dialog.py",
+      "blob": "917103d8389d670d56a1ab232d386d6757500aad",
+      "sha256": "04f9e93e6b135617dd702e7b318d146233affca19d4328d73e8022d3c8d732bd",
+      "category": "operation_dashboard_asr_view",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 243,
+          "text": "    view.jobs = (OperationView('asr', identity, None, 'running', 0, 1, '', '',"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_page_context_ui.py",
+      "blob": "15ed7a4246eb079824f2cf5246dd767849643256",
+      "sha256": "dffd2c02c3d127ac61729e2d3aacd4330765e94efa2bb4fab5259ee3fd0ada2a",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 80,
+          "text": "            state.jobs.append(SimpleNamespace(title=title, work=work, done=done, failed=failed))"
+        },
+        {
+          "number": 140,
+          "text": "        old = s.jobs[-1]"
+        },
+        {
+          "number": 143,
+          "text": "        new = s.jobs[-1]"
+        },
+        {
+          "number": 156,
+          "text": "        old = s.jobs[-1]"
+        },
+        {
+          "number": 159,
+          "text": "        new = s.jobs[-1]"
+        },
+        {
+          "number": 170,
+          "text": "        job = s.jobs[-1]"
+        },
+        {
+          "number": 180,
+          "text": "        s.jobs[-1].done(None)"
+        },
+        {
+          "number": 199,
+          "text": "        s.jobs[-1].done(CONTEXT)"
+        },
+        {
+          "number": 207,
+          "text": "    state.jobs[-1].done(CONTEXT)"
+        },
+        {
+          "number": 208,
+          "text": "    state.jobs[-1].failed(RuntimeError('late'))"
+        },
+        {
+          "number": 227,
+          "text": "        assert s.jobs[0].title == 'Перевірка оригінальної сторінки'"
+        },
+        {
+          "number": 229,
+          "text": "        s.jobs[0].done(s.jobs[0].work())"
+        },
+        {
+          "number": 239,
+          "text": "        job = s.jobs[-1]"
+        },
+        {
+          "number": 249,
+          "text": "        s.jobs[-1].done(Context(CONTEXT.pages[1:]))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_playback_controls.py",
+      "blob": "f96fe2080a377649941355570f71c0d738d04629",
+      "sha256": "dd481493caac1b6ec9d1ce1f447d4ec091e245601a3fb8d339f8b174dfadaa89",
+      "category": "audio_jobs_import_only",
+      "reason": "Every scanner hit is an audio.jobs utility import; no translation job/service hit.",
+      "matching_lines": [
+        {
+          "number": 18,
+          "text": "from carr_library.audio.jobs import file_identity, regular_file"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+      "blob": "c3a14aa5eaee5ad72cee19bcf7a63712571a9cb5",
+      "sha256": "f5d90862948e28e5ded0c1e5a884750a3260b4003b10f417d476082fc157a757",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 59,
+          "text": "        self.jobs = []"
+        },
+        {
+          "number": 65,
+          "text": "        self.jobs.append((future, operation))"
+        },
+        {
+          "number": 69,
+          "text": "        future, operation = self.jobs[index]"
+        },
+        {
+          "number": 82,
+          "text": "        for future, _ in self.jobs:"
+        },
+        {
+          "number": 148,
+          "text": "    assert reader.busy and len(reader.executor.jobs) == 1"
+        },
+        {
+          "number": 156,
+          "text": "    assert len(reader.executor.jobs) == 1"
+        },
+        {
+          "number": 233,
+          "text": "    assert reader.executor.jobs == []"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_desk_actions.py",
+      "blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+      "sha256": "7cd46f386db138ea1d31bb5b4895f381e75396f81c9410fb8a8ec1e062afcda0",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 242,
+          "text": "        self.messages, self.jobs, self.pending = [], [], None"
+        },
+        {
+          "number": 249,
+          "text": "        self.jobs.append(title)"
+        },
+        {
+          "number": 345,
+          "text": "    frame.cancel_event, frame.messages, frame.jobs = Event(), [], []"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_import.py",
+      "blob": "32b726b41f90368422eb1ba234e8392a97a3f08b",
+      "sha256": "ebab3234541886b3c7d966cfd63c002160c29163a439afd7cf82422e2103dac0",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 21,
+          "text": "        self.jobs, self.messages = [], []"
+        },
+        {
+          "number": 28,
+          "text": "        self.jobs.append((title, work, done))"
+        },
+        {
+          "number": 31,
+          "text": "        _, work, done = self.jobs.pop(0)"
+        },
+        {
+          "number": 89,
+          "text": "    while frame.jobs:"
+        },
+        {
+          "number": 103,
+          "text": "    assert len(opened) == 1 and not frame.jobs"
+        },
+        {
+          "number": 228,
+          "text": "    assert not frame.jobs and not opened"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res08_queue_activation.py",
+      "blob": "b4935715b32806bb4765afd7576ebbeb53bf8e34",
+      "sha256": "297dc4a24e10afcedf4d8b50ac630339e3f58a209f26300cc46c1f1e3d80926e",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 100,
+          "text": "    assert not s.jobs and not s.installs and s.errors"
+        },
+        {
+          "number": 170,
+          "text": "    action, done, _ = s.jobs.pop(0)"
+        },
+        {
+          "number": 196,
+          "text": "    action, done, failed = s.jobs.pop(0)"
+        },
+        {
+          "number": 210,
+          "text": "    action, done, _ = s.jobs.pop(0)"
+        },
+        {
+          "number": 229,
+          "text": "    assert not managed and not s.jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res09_dialog_admission.py",
+      "blob": "34663d9bf22cc42d94666983c6232714ce3db7fd",
+      "sha256": "a1a26738bfd87de9d723485c508b399fe282c040dd3a0a5daee956bbd9a0e31b",
+      "category": "translation_specific_read",
+      "reason": "Partial UI-only Mock job feeds extracted begin/jobs display closures. Current translation_dialog.py1d99 jobs closure lines474-523 reads no schema and never calls TranslationService.resume/export; no correction required.",
+      "matching_lines": [
+        {
+          "number": 136,
+          "text": "    service.jobs.load.side_effect = ValueError('checkpoint damaged')"
+        },
+        {
+          "number": 137,
+          "text": "    h.jobs(None)"
+        },
+        {
+          "number": 146,
+          "text": "    h.jobs(None)"
+        },
+        {
+          "number": 163,
+          "text": "    h.jobs(None)"
+        },
+        {
+          "number": 164,
+          "text": "    service.jobs.load.assert_not_called()"
+        },
+        {
+          "number": 172,
+          "text": "    h.jobs(None)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_catalog_tools_lifecycle.py",
+      "blob": "b4a4b0fc4d7f5a098b6a96d25a20864973c7c182",
+      "sha256": "1776a27aa948e273e076f1e88deec72210ee60c49c4721a2a4f73b8ca8b8585a",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 48,
+          "text": "        form.frame.jobs.append((work, done, failed))"
+        },
+        {
+          "number": 58,
+          "text": "    return form.frame.jobs[-1]"
+        },
+        {
+          "number": 138,
+          "text": "    work, done, failed = dialog.frame.jobs[-1]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_epub_navigation.py",
+      "blob": "8460bed3cdcfd87ed16d480b222c58e58371e0a4",
+      "sha256": "ad8572c4fe58cf59342f499521e5c5f75d7c617fff53f6ab575eba005e69da7d",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 105,
+          "text": "        work, done, _ = s.jobs[-1]"
+        },
+        {
+          "number": 125,
+          "text": "        _, done, _ = s.jobs[0]"
+        },
+        {
+          "number": 143,
+          "text": "        work, done, failed = s.jobs[0]"
+        },
+        {
+          "number": 146,
+          "text": "        work2, done2, _ = s.jobs[1]"
+        },
+        {
+          "number": 161,
+          "text": "        work, done, failed = s.jobs[0]"
+        },
+        {
+          "number": 176,
+          "text": "        work, _, _ = s.jobs[0]"
+        },
+        {
+          "number": 185,
+          "text": "    work, done, failed = state.jobs[0]"
+        },
+        {
+          "number": 194,
+          "text": "        _, done, _ = s.jobs[0]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_import_tags_locale.py",
+      "blob": "7bfe65167d637b2e63259aa0b56c2526feb10041",
+      "sha256": "8f79a77b058072a2d1d28a8821d3d158817aa6525e505b8c88b864da65e15f0e",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 63,
+          "text": "        self.messages, self.jobs = [], []"
+        },
+        {
+          "number": 69,
+          "text": "        self.jobs.append((title, operation, done))"
+        },
+        {
+          "number": 103,
+          "text": "    job, operation, done = frame.jobs[0]"
+        },
+        {
+          "number": 122,
+          "text": "    frame.jobs[0][2]({'state': 'complete'})"
+        },
+        {
+          "number": 132,
+          "text": "    assert not frame.jobs and not frame.library.resumes"
+        },
+        {
+          "number": 146,
+          "text": "    assert not dialog.calls and not frame.jobs"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_legacy_queue_locale.py",
+      "blob": "f511c306f815fff0586a86566bea7563dbfc4992",
+      "sha256": "85a1a4513e8717b9f1088f010d4c177e837ccd77934ae49a695659e2fb10e06a",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 69,
+          "text": "    assert value.jobs[0][0].startswith(expected)"
+        },
+        {
+          "number": 85,
+          "text": "    assert modal.destroyed and value.focus == ['trigger'] and not value.jobs"
+        },
+        {
+          "number": 96,
+          "text": "    assert value.focus == ['trigger'] and not value.jobs"
+        },
+        {
+          "number": 105,
+          "text": "    assert chooser.destroyed and not value.focus and not value.jobs"
+        },
+        {
+          "number": 126,
+          "text": "        value.jobs[0][1]()"
+        },
+        {
+          "number": 143,
+          "text": "    assert value.focus == ['trigger'] and not value.jobs"
+        },
+        {
+          "number": 151,
+          "text": "    assert value.focus == ['trigger'] and not value.jobs"
+        },
+        {
+          "number": 197,
+          "text": "    _, work, _, options = value.jobs[0]"
+        },
+        {
+          "number": 212,
+          "text": "    value.jobs[0][3]['failed'](OSError('not published'))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_res15_translation_lifecycle.py",
+      "blob": "5530166bd2048feb1644a3abd3a915109dbcd024",
+      "sha256": "2004fdd38e068bd619a899f6bbc4a4d54efd6145601f7e591b7480336c7a86ea",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 125,
+          "text": "    ui.jobs(None)"
+        },
+        {
+          "number": 126,
+          "text": "    ui.service.jobs.load.assert_not_called()"
+        },
+        {
+          "number": 139,
+          "text": "    ui.service.jobs.load.side_effect = ValueError('bad receipt')"
+        },
+        {
+          "number": 140,
+          "text": "    ui.jobs(None)"
+        },
+        {
+          "number": 148,
+          "text": "    ui.jobs(None)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_actions.py",
+      "blob": "8a86bf1c891036d7bd9d73b07cc53b43ca3899a8",
+      "sha256": "7138c968857c30e30abeb3139f994d09e23346c1a24f445e44876564581ff923",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 101,
+          "text": "        self.jobs = []"
+        },
+        {
+          "number": 115,
+          "text": "        self.jobs.append(title)"
+        },
+        {
+          "number": 422,
+          "text": "    assert len(frame.jobs) == 1 and frame.catalog.refreshed == frame.search.invalidated == 1"
+        },
+        {
+          "number": 427,
+          "text": "    assert dialogs.calls == [] and len(frame.jobs) == 1"
+        },
+        {
+          "number": 445,
+          "text": "    assert frame.choice.focused and frame.jobs == []"
+        },
+        {
+          "number": 449,
+          "text": "    assert frame.jobs == [] and 'changed' in frame.messages[-1]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_streamed_import.py",
+      "blob": "f0eb1b83eba31b1b1757966109d7b6115d787e2f",
+      "sha256": "74153b6193e626a525110dce53cae923c9ed727111c67b50780065484d391ff6",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 35,
+          "text": "    view.jobs = []"
+        },
+        {
+          "number": 39,
+          "text": "        view.jobs.append(SimpleNamespace(operation=operation, done=done, failed=failed))"
+        },
+        {
+          "number": 45,
+          "text": "    job = center.jobs[-1]"
+        },
+        {
+          "number": 70,
+          "text": "    assert center.jobs == []"
+        },
+        {
+          "number": 77,
+          "text": "        center.jobs[-1].operation()"
+        },
+        {
+          "number": 93,
+          "text": "    job = center.jobs[-1]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_generation_language.py",
+      "blob": "89aaa2aecccd1f4d5e432b00b09da141f3fcac7c",
+      "sha256": "1a5d67389538849bcd5b631ce705c8700bcdee51cd7f1e3a556abd3198acc07c",
+      "category": "ui_or_audio_worker_queue",
+      "reason": "Matched jobs receiver/import source belongs to this category; no TranslationService or TranslationStore dispatch is introduced.",
+      "matching_lines": [
+        {
+          "number": 110,
+          "text": "        assert r.jobs == ['Генерація локальної музики']"
+        },
+        {
+          "number": 115,
+          "text": "        assert r.jobs == ['Generating local music']"
+        },
+        {
+          "number": 125,
+          "text": "    assert r.jobs == ['Генерація локального звукового ефекту']"
+        },
+        {
+          "number": 150,
+          "text": "    assert not r.jobs and not r.renders and not r.files"
+        },
+        {
+          "number": 156,
+          "text": "    assert len(r.errors) == 1 and expected in str(r.errors[0]) and not r.jobs and not r.renders"
+        },
+        {
+          "number": 164,
+          "text": "    assert not r.errors and not r.jobs and not r.renders and not r.manifests and not r.requests"
+        },
+        {
+          "number": 171,
+          "text": "    assert not r.dialogs.seen_choices and not r.jobs and not r.errors"
+        },
+        {
+          "number": 177,
+          "text": "    assert not r.jobs and not r.renders"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "blob": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+      "sha256": "213e53d21a8571232a300310c5258c7abb6414027ba5f15d475a5d8ddd8abbd6",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 30,
+          "text": "        self.jobs = N(load=lambda identity: {'receipts': [{'text': DERIVATIVE}]})"
+        },
+        {
+          "number": 135,
+          "text": "            frame.jobs.append(label)"
+        },
+        {
+          "number": 167,
+          "text": "        assert not view.service.calls and not view.frame.jobs and not view.questions"
+        },
+        {
+          "number": 193,
+          "text": "        assert view.frame.jobs == ['Переклад явно погодженого тексту']"
+        },
+        {
+          "number": 204,
+          "text": "        assert not view.frame.jobs and len(view.questions) == 1"
+        },
+        {
+          "number": 215,
+          "text": "        assert not view.frame.jobs"
+        },
+        {
+          "number": 232,
+          "text": "        assert not view.frame.jobs and not view.questions"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "blob": "fda75e652d975c47c56670e24ab17f48120f0453",
+      "sha256": "fb1525214f86db574f7d8df45cf4fe0187d9bf6087f6eb25ecd58117d8453a10",
+      "category": "already_covered",
+      "reason": "Within prior complete125 assistant modules plus22 other modules from the original32-module gate.",
+      "matching_lines": [
+        {
+          "number": 12,
+          "text": "from carr_library.assistant.translation_structure import capture_text, source_text"
+        },
+        {
+          "number": 165,
+          "text": "    assert service.jobs.load(identity)['structure'] == document and not text_calls(transport)"
+        },
+        {
+          "number": 221,
+          "text": "    from carr_library.assistant.translation_structure import capture_library"
+        },
+        {
+          "number": 295,
+          "text": "            saved = service.jobs.load(identity)"
+        }
+      ]
+    }
+  ],
+  "conclusion_detail": "No additional missing-schema synthetic translation dispatch caller was found in the exact bounded pattern scan. The five already-corrected fixtures retain actual both-OS1053-case qualification; no production changes or additional tests were run.",
+  "limitations": [
+    "A bounded tracked-source pattern scan is not an absolute dynamic-callgraph proof.",
+    "Application imports, tests and payload acquisition were NOT_RUN in this scanner."
+  ],
+  "related_actual": {
+    "bytecode_receipt": "c1382b889147e72f1654739f736faed598e0d4bd",
+    "linux1053": "dc782a97c39fdc6a88d9e9a48838dc88d55507f4",
+    "windows1053": "e73a958b3b81466aa48b2fdbcf8b4a6e81010c46"
+  }
+}

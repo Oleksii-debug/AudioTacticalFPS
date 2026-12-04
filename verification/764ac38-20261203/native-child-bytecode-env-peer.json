@@ -1,0 +1,20 @@
+{
+  "schema": "resonance-native-child-bytecode-independent-source-assessment/1",
+  "status": "CONCRETE_SOURCE_ROUTE_SUPPORTED_ACTUAL_REPRODUCTION_PENDING",
+  "child_fixture": "0f82709d73d6741735b55ce014affb47b43efda0",
+  "worker": "184fb64c0e66015455abab882973db95e133a53c",
+  "offline_environment": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+  "findings": [
+    "The fixture copies sys._base_executable on Windows and sets PYTHONHOME to sys.base_prefix.",
+    "The native argv is voice-child.exe, serve-pipe, --config, path, --profiles, path; it includes no -B, -E or -I.",
+    "CHILD immediately imports base64, alongside json/os/sys/time, from that selected trusted base runtime.",
+    "offline_environment starts with dict(os.environ); its sensitive/proxy filters do not remove PYTHONHOME or PYTHONDONTWRITEBYTECODE.",
+    "dordiai_worker.run snapshots dict(os.environ) before the fixture's later unreviewed mutation, then forces environment.copy() into the admitted Popen call.",
+    "A fixture PYTHONDONTWRITEBYTECODE=1 set beside PYTHONHOME is therefore inherited by that non-isolated copied native child, without changing the exact argv/admission or production worker.",
+    "Parent -B/sys.dont_write_bytecode is not inherited as a child process command flag. The existing exact original native child otherwise initializes its own bytecode setting."
+  ],
+  "scope": "Read-only source/official CPython documentation assessment. The actual writer of the retained failing bundle cannot be proven solely from these sources; release_state owns original/fixed actual full-runtime inventory reproduction.",
+  "primary_source": "https://docs.python.org/3.11/using/cmdline.html#envvar-PYTHONDONTWRITEBYTECODE",
+  "edits": 0,
+  "execution": 0
+}

@@ -1,0 +1,809 @@
+"""Observe the exact retained standard Setup through native keyboard and NVDA.
+
+No installer is built, patched, signed or substituted here. The input is the
+already lifecycle-tested private Setup plus its complete retained qualification
+archive. The wizard's bundled language is English; the private pinned NVDA
+profile is Ukrainian. Generated speech is not physical audio or human approval.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import ctypes
+from ctypes import wintypes
+from hashlib import sha1, sha256
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import runpy
+import stat
+import sys
+import time
+import traceback
+from types import SimpleNamespace
+import zipfile
+
+APP_COMMIT = "6556e370c7b179161148c03ee74c375ccdf99be5"
+APP_TREE = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+ADMISSION = "carr-library/scripts/qualify_setup_nvda_installed_identity.py"
+ADMISSION_BLOB = "09f5183b17831999103db472617bca8ebb149a7d"
+PINNED = {
+    "scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+    "scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+    "scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+    "tests/ui/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
+    "packaging/windows_installer/toolchain.lock.json": "5092ad9c032b5b497f00b841295263a997534f9c",
+}
+MAX_EVIDENCE = 130 * 1024 * 1024
+MAX_MEMBER = 32 * 1024 * 1024
+MAX_EVENTS = 8 * 1024 * 1024
+MAX_PROCESS_LOG = 16 * 1024 * 1024
+QUERY_SECONDS = 10
+INSTALL_SECONDS = 1200
+RUN_SECONDS = 2400
+PROGRESS = "Installing the verified offline runtime; waiting for owned processes when needed."
+REQUIRED_OBSERVATIONS = (
+    "cancel-button", "cancel-default-no", "cancel-message", "cancel-yes",
+    "destination-page", "destination", "next", "ready-page", "ready-summary",
+    "back", "destination-return", "next-return", "install", "install-progress",
+    "finished-page", "finish",
+)
+
+
+def require(value, message):
+    if not value:
+        raise AssertionError(message)
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate JSON evidence key.")
+        result[key] = value
+    return result
+
+
+def blob(raw):
+    return sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+
+def save(path, value):
+    raw = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    require(len(raw) <= MAX_EVENTS, "The qualification result exceeds its bound.")
+    with Path(path).open("xb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def file_hash(path, maximum):
+    path = Path(path)
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+            and not path.is_symlink() and not (getattr(before, "st_file_attributes", 0) & 0x400)
+            and 0 < before.st_size <= maximum, "Use one ordinary bounded input file.")
+    value = sha256()
+    with path.open("rb") as stream:
+        remaining = before.st_size
+        while remaining:
+            block = stream.read(min(1024 * 1024, remaining))
+            require(block, "An input shortened while hashing.")
+            value.update(block)
+            remaining -= len(block)
+        require(not stream.read(1), "An input grew beyond its declared bound.")
+    after = path.lstat()
+    require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
+            (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns), "An input changed while hashing.")
+    return value.hexdigest(), before.st_size
+
+
+def ordinary_member(info):
+    name = info.filename
+    parts = name.split("/")
+    require(info.orig_filename == name and name and "\\" not in name and ":" not in name
+            and not PurePosixPath(name).is_absolute() and all(p not in ("", ".", "..") for p in parts)
+            and not info.is_dir() and not (info.flag_bits & 1)
+            and stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFREG)
+            and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+            and 0 <= info.file_size <= MAX_MEMBER, "Unsafe or oversized retained evidence member.")
+    return name
+
+
+def retained_inputs(args, retention):
+    require(file_hash(args.setup, 1900 * 1024 * 1024) == (args.setup_sha256, args.setup_bytes),
+            "The retained compiled Setup does not match its exact private asset pin.")
+    require(file_hash(args.qualification, MAX_EVIDENCE) ==
+            (args.qualification_sha256, args.qualification_bytes),
+            "The original qualification archive differs from its private asset pin.")
+    records, metadata = {}, {}
+    selected = {
+        "setup-owner-qualification.json", "setup-build.json", "bundle-manifest.json",
+        "toolchain-receipt.json", "gates/ci-results/standard-installer/result.json",
+        "delivery/application-installation-qualification.json",
+    }
+    with zipfile.ZipFile(args.qualification) as archive:
+        rows = archive.infolist()
+        require(1 < len(rows) <= 4096 and sum(row.file_size for row in rows) <= MAX_EVIDENCE,
+                "Retained evidence inventory exceeds its bound.")
+        aliases = set()
+        for info in rows:
+            name = ordinary_member(info)
+            require(name.casefold() not in aliases, "Duplicate retained evidence path.")
+            aliases.add(name.casefold())
+            digest, count, kept = sha256(), 0, bytearray()
+            with archive.open(info) as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    count += len(block)
+                    require(count <= info.file_size, "Retained evidence expanded beyond its declared size.")
+                    digest.update(block)
+                    if name in selected:
+                        kept.extend(block)
+            require(count == info.file_size, "Retained evidence is truncated.")
+            records[name] = {"bytes": count, "sha256": digest.hexdigest()}
+            if name in selected:
+                metadata[name] = bytes(kept)
+    require(set(metadata) == selected, "The original Setup binding is incomplete.")
+    decode = lambda name: json.loads(metadata[name], object_pairs_hook=unique)
+    receipt = decode("setup-owner-qualification.json")
+    require(set(records) == set(receipt["evidence"]) | {"setup-owner-qualification.json"}
+            and all(records[name] == row for name, row in receipt["evidence"].items()),
+            "The complete original retained evidence no longer matches its manifest.")
+    require(receipt.get("schema") == 1 and receipt.get("status") == "PASS"
+            and receipt.get("source_commit") == APP_COMMIT and receipt.get("source_tree") == APP_TREE
+            and receipt.get("installer_nvda_verified") is False
+            and receipt.get("authenticode_verified") is False
+            and receipt.get("human_nvda_acceptance") == "NOT_RUN"
+            and receipt.get("audio_listening") == "NOT_RUN",
+            "Keep the exact original private Setup scope and source binding.")
+    setup = receipt["setup"]
+    require(setup == {"name": args.setup.name, "bytes": args.setup_bytes, "sha256": args.setup_sha256}
+            and args.setup.name == "ResonanceSetup-" + APP_COMMIT[:12] + ".exe",
+            "The retained executable name, size or digest differs.")
+    build = decode("setup-build.json")
+    lifecycle = decode("gates/ci-results/standard-installer/result.json")
+    manifest = decode("bundle-manifest.json")
+    delivery = decode("delivery/application-installation-qualification.json")
+    manifest_hash = sha256(metadata["bundle-manifest.json"]).hexdigest()
+    retention["validate_bindings"](build, lifecycle, delivery, manifest, receipt["source_wheel"],
+                                  APP_COMMIT, APP_TREE, manifest_hash)
+    require(receipt["original_lifecycle"] == lifecycle
+            and receipt["complete_bundle_manifest_sha256"] == manifest_hash
+            and receipt["source_wheel"]["required_runtime_files"] == 475
+            and receipt["source_wheel"]["payload_files"] == 547,
+            "Original lifecycle or measured application payload differs.")
+    tool = decode("toolchain-receipt.json")
+    require(tool == build["toolchain"] and tool.get("version") == "6.7.4"
+            and tool.get("archive_sha256") == "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c"
+            and tool.get("upstream_signature") == "Valid" and tool.get("publisher") == "Pyrsys B.V.",
+            "The compiled Setup is not bound to the accepted original Inno toolchain.")
+    return {"original": receipt, "archive_inventory": records, "build": build,
+            "bundle_manifest_sha256": manifest_hash}
+
+
+def load_tools(args):
+    admission = args.qualification_root / ADMISSION
+    require(blob(admission.read_bytes()) == ADMISSION_BLOB, "The installed driver admission changed.")
+    shared = runpy.run_path(str(admission), run_name="setup_nvda_installed_admission")
+    shared["source_identity"](args)
+    shared["committed"](args.qualification_root, args.qualification_commit,
+                        Path(__file__).resolve().relative_to(args.qualification_root).as_posix())
+    for relative, expected in PINNED.items():
+        raw = shared["committed"](args.source_root.parent, APP_COMMIT, "carr-library/" + relative)
+        require(blob(raw) == expected, "An existing native or retention helper changed.")
+    before = shared["installed_identity"](args)
+    nvda = runpy.run_path(str(args.source_root / "scripts/windows_installed_nvda_smoke.py"))
+    standard = runpy.run_path(str(args.source_root / "scripts/windows_standard_installer_smoke.py"))
+    retention = runpy.run_path(str(args.source_root / "scripts/retain_standard_setup.py"))
+    return shared, nvda, standard, retention, before
+
+
+def input_names(raw):
+    prefix = "Input: kb(desktop):"
+    return [line[len(prefix):].strip().casefold()
+            for line in raw.decode("utf-8", "replace").split("\n")[:-1] if line.startswith(prefix)]
+
+
+def event_rows(path):
+    if not path.exists():
+        return []
+    require(path.stat().st_size <= MAX_EVENTS, "NVDA observer output exceeds its bound.")
+    raw = path.read_bytes()
+    require(len(raw) <= MAX_EVENTS, "NVDA observer output exceeds its bound.")
+    rows = [json.loads(line, object_pairs_hook=unique) for line in raw.split(b"\n")[:-1] if line]
+    require(all(type(row) is dict and row.get("sequence") == index + 1
+                for index, row in enumerate(rows)), "NVDA observer sequence is incomplete or reordered.")
+    return rows
+
+
+def speech_match(rows, *, nvda_pid, setup_pid, hwnd, required, role=None, name=None):
+    selected = [row for row in rows if row.get("kind") == "generated_speech"
+                and row.get("pid") == nvda_pid and row.get("synth") == "silence"
+                and row.get("focus", {}).get("process_id") == setup_pid
+                and (hwnd is None or row.get("focus", {}).get("window_handle") == hwnd)
+                and (role is None or row.get("focus", {}).get("role") == role)
+                and (name is None or row.get("focus", {}).get("name") == name)]
+    text = " ".join(row.get("text", "") for row in selected)
+    return selected if all(part.casefold() in text.casefold() for part in required) else []
+
+
+def caption(text):
+    return text.replace("&&", "\0").replace("&", "").replace("\0", "&").strip()
+
+
+def required_complete(observations):
+    require(tuple(row.get("key") for row in observations) == REQUIRED_OBSERVATIONS,
+            "The complete actual wizard observation sequence did not finish.")
+    require(all(row.get("native_foreground") == "PASS" and row.get("owned_process") == "PASS"
+                and row.get("generated_speech") for row in observations),
+            "Every wizard observation requires its own native ownership and real NVDA speech.")
+
+
+class Native:
+    """Read native HWND/focus state; send no window-message actions."""
+    def __init__(self, child):
+        self.child, self.handles = child, {}
+        self.api = ctypes.WinDLL("user32", use_last_error=True)
+        self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        signatures = {
+            "EnumWindows": ([self.callback, wintypes.LPARAM], wintypes.BOOL),
+            "EnumChildWindows": ([wintypes.HWND, self.callback, wintypes.LPARAM], wintypes.BOOL),
+            "GetWindowThreadProcessId": ([wintypes.HWND, ctypes.POINTER(wintypes.DWORD)], wintypes.DWORD),
+            "GetForegroundWindow": ([], wintypes.HWND),
+            "GetAncestor": ([wintypes.HWND, wintypes.UINT], wintypes.HWND),
+            "GetClassNameW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
+            "GetWindowTextW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
+            "IsWindowVisible": ([wintypes.HWND], wintypes.BOOL),
+            "IsWindowEnabled": ([wintypes.HWND], wintypes.BOOL),
+            "IsWindow": ([wintypes.HWND], wintypes.BOOL),
+            "SetForegroundWindow": ([wintypes.HWND], wintypes.BOOL),
+            "GetWindowLongPtrW": ([wintypes.HWND, ctypes.c_int], ctypes.c_ssize_t),
+            "SendMessageTimeoutW": ([wintypes.HWND, wintypes.UINT, ctypes.c_size_t,
+                                     ctypes.c_ssize_t, wintypes.UINT, wintypes.UINT,
+                                     ctypes.POINTER(ctypes.c_size_t)], ctypes.c_ssize_t),
+        }
+        for name, (arguments, result) in signatures.items():
+            function = getattr(self.api, name)
+            function.argtypes, function.restype = arguments, result
+        for name, arguments, result in (
+            ("OpenProcess", [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE),
+            ("CloseHandle", [wintypes.HANDLE], wintypes.BOOL),
+            ("IsProcessInJob", [wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)], wintypes.BOOL),
+            ("GetExitCodeProcess", [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)], wintypes.BOOL),
+        ):
+            function = getattr(self.kernel, name)
+            function.argtypes, function.restype = arguments, result
+        class GUI(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("flags", wintypes.DWORD),
+                        ("hwndActive", wintypes.HWND), ("hwndFocus", wintypes.HWND),
+                        ("hwndCapture", wintypes.HWND), ("hwndMenuOwner", wintypes.HWND),
+                        ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND),
+                        ("rcCaret", wintypes.RECT)]
+        self.GUI = GUI
+        self.api.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.POINTER(GUI)]
+        self.api.GetGUIThreadInfo.restype = wintypes.BOOL
+
+    def pid(self, hwnd):
+        value = wintypes.DWORD()
+        thread = self.api.GetWindowThreadProcessId(hwnd, ctypes.byref(value))
+        require(thread and value.value, "The native window lost its process identity.")
+        return value.value
+
+    def owned(self, hwnd):
+        pid = self.pid(hwnd)
+        if pid not in self.handles:
+            handle = self.kernel.OpenProcess(0x1000, False, pid)
+            require(bool(handle), "The actual wizard process could not be retained.")
+            self.handles[pid] = handle
+        member, code = wintypes.BOOL(), wintypes.DWORD()
+        require(self.child._job and self.kernel.IsProcessInJob(self.handles[pid], self.child._job,
+                    ctypes.byref(member)) and member.value,
+                "The native window is outside the exact owned Setup job.")
+        require(self.kernel.GetExitCodeProcess(self.handles[pid], ctypes.byref(code))
+                and code.value == 259 and self.pid(hwnd) == pid,
+                "The retained native process is not alive.")
+        return pid
+
+    def close(self):
+        for pid, handle in tuple(self.handles.items()):
+            require(self.kernel.CloseHandle(handle), "A retained native process handle did not close.")
+            del self.handles[pid]
+
+    def name(self, hwnd):
+        result = ctypes.create_unicode_buffer(256)
+        require(self.api.GetClassNameW(hwnd, result, len(result)), "Native class name is unavailable.")
+        return result.value
+
+    def text(self, hwnd):
+        result = ctypes.create_unicode_buffer(32768)
+        kind = self.name(hwnd)
+        if "Edit" in kind or "Memo" in kind:
+            count = ctypes.c_size_t()
+            require(self.api.SendMessageTimeoutW(hwnd, 13, len(result),
+                    ctypes.cast(result, ctypes.c_void_p).value, 2, 1000, ctypes.byref(count)),
+                    "The native text control did not answer its bounded read-only query.")
+            require(count.value < len(result) - 1, "Native text exceeds the observation bound.")
+        else:
+            size = self.api.GetWindowTextW(hwnd, result, len(result))
+            require(size < len(result) - 1, "Native caption exceeds the observation bound.")
+        return result.value
+
+    def foreground(self, root):
+        require(int(self.api.GetForegroundWindow() or 0) == root, "The wizard lost native foreground.")
+        return self.owned(root)
+
+    def focus(self, root):
+        self.foreground(root)
+        owner = wintypes.DWORD()
+        thread = self.api.GetWindowThreadProcessId(root, ctypes.byref(owner))
+        value = self.GUI()
+        value.cbSize = ctypes.sizeof(value)
+        require(self.api.GetGUIThreadInfo(thread, ctypes.byref(value)) and value.hwndFocus,
+                "The owned wizard has no native keyboard focus.")
+        hwnd = int(value.hwndFocus)
+        require(int(self.api.GetAncestor(hwnd, 2) or 0) == root, "Keyboard focus belongs to another window.")
+        self.owned(hwnd)
+        return hwnd
+
+    def roots(self):
+        values, errors = [], []
+        @self.callback
+        def collect(hwnd, _):
+            try:
+                if self.api.IsWindowVisible(hwnd):
+                    pid = self.pid(hwnd)
+                    if pid in self.child._process_ids():
+                        self.owned(hwnd)
+                        values.append(int(hwnd))
+                require(len(values) <= 32, "Too many owned native windows.")
+                return True
+            except BaseException as error:
+                errors.append(error)
+                return False
+        completed = self.api.EnumWindows(collect, 0)
+        if errors:
+            raise errors[0]
+        require(completed, "Native top-level enumeration failed.")
+        return values
+
+    def controls(self, root):
+        self.owned(root)
+        values, errors = [], []
+        visited = 0
+        @self.callback
+        def collect(hwnd, _):
+            nonlocal visited
+            try:
+                visited += 1
+                require(visited <= 512, "The wizard native control inventory exceeds its bound.")
+                if self.api.IsWindowVisible(hwnd):
+                    values.append(int(hwnd))
+                return True
+            except BaseException as error:
+                errors.append(error)
+                return False
+        self.api.EnumChildWindows(root, collect, 0)
+        if errors:
+            raise errors[0]
+        result = []
+        for hwnd in values:
+            result.append({"hwnd": hwnd, "pid": self.owned(hwnd), "class": self.name(hwnd),
+                           "text": self.text(hwnd), "enabled": bool(self.api.IsWindowEnabled(hwnd)),
+                           "style": int(self.api.GetWindowLongPtrW(hwnd, -16))})
+        return result
+
+    def control(self, root, predicate):
+        values = [row for row in self.controls(root) if predicate(row)]
+        require(len(values) == 1, "The expected native control is absent or ambiguous.")
+        return values[0]
+
+
+class Observer:
+    def __init__(self, native, child, nvda_child, nvda_tools, work, profile, report, pump, simulator, deadline):
+        self.native, self.child, self.nvda_child = native, child, nvda_child
+        self.nvda_tools, self.work, self.profile = nvda_tools, work, profile
+        self.report, self.pump, self.simulator = report, pump, simulator
+        self.log, self.events = work / "nvda.log", profile / "resonance-speech.jsonl"
+        self.deadline, self.last_query = deadline, 0
+
+    def live(self):
+        require(time.monotonic() < self.deadline, "The bounded wizard qualification timed out.")
+        require(self.nvda_child.poll() is None, "Owned NVDA exited before the observation finished.")
+        self.nvda_tools["read_log"](self.log)
+        event_rows(self.events)
+        for path in self.work.glob("*-process.log"):
+            require(path.stat().st_size <= MAX_PROCESS_LOG, "An owned process exceeded its log bound.")
+        self.pump()
+
+    def wait(self, predicate, seconds, message):
+        deadline = min(self.deadline, time.monotonic() + seconds)
+        while True:
+            self.live()
+            value = predicate()
+            if value:
+                return value
+            require(time.monotonic() < deadline, message)
+            time.sleep(.025)
+
+    def key(self, root, key):
+        self.native.foreground(root)
+        require(self.simulator.Char(key), "Windows refused the native keyboard action.")
+
+    def query(self, root, key, required, *, hwnd=None, role=None, name=None, window=False):
+        import wx
+        self.native.foreground(root)
+        if hwnd is None:
+            hwnd = self.native.focus(root)
+        require(self.native.focus(root) == hwnd, "The target lacks actual native keyboard focus.")
+        self.wait(lambda: time.monotonic() - self.last_query >= .9, 2, "The prior NVDA query did not settle.")
+        start_log = len(self.nvda_tools["read_log"](self.log))
+        start_events = len(event_rows(self.events))
+        gesture = "nvda+b" if window else "nvda+tab"
+        require(self.simulator.KeyDown(wx.WXK_INSERT), "Insert key-down was refused.")
+        try:
+            require(self.simulator.Char(ord("B") if window else wx.WXK_TAB), "NVDA query was refused.")
+        finally:
+            require(self.simulator.KeyUp(wx.WXK_INSERT), "Insert key-up was refused.")
+        self.last_query = time.monotonic()
+        pid = self.native.owned(root)
+        def spoken():
+            self.native.foreground(root)
+            if hwnd is not None:
+                require(self.native.focus(root) == hwnd, "Focus changed during the NVDA query.")
+            names = input_names(self.nvda_tools["read_log"](self.log)[start_log:])
+            require(not names or names == [gesture], "NVDA received a different native query.")
+            if names != [gesture]:
+                return False
+            return speech_match(event_rows(self.events)[start_events:], nvda_pid=self.nvda_child.pid,
+                                setup_pid=pid, hwnd=hwnd, required=required, role=role, name=name)
+        rows = self.wait(spoken, QUERY_SECONDS, "NVDA did not read the exact owned wizard state: " + key)
+        self.report["observations"].append({"key": key, "root": root, "hwnd": hwnd,
+            "setup_pid": pid, "nvda_pid": self.nvda_child.pid, "gesture": gesture,
+            "required": list(required), "role": role, "name": name, "native_foreground": "PASS",
+            "owned_process": "PASS", "log_start": start_log,
+            "log_end": len(self.nvda_tools["read_log"](self.log)), "events_start": start_events,
+            "events_end": len(event_rows(self.events)), "generated_speech": rows})
+
+    def tab_to(self, root, predicate):
+        import wx
+        target = self.native.control(root, predicate)
+        require(target["enabled"] and target["style"] & 0x10000,
+                "The target is not an enabled native Tab stop.")
+        seen = set()
+        for _ in range(64):
+            current = self.native.focus(root)
+            if current == target["hwnd"]:
+                return target
+            require(current not in seen, "Native Tab traversal completed without reaching the target.")
+            seen.add(current)
+            self.key(root, wx.WXK_TAB)
+            self.wait(lambda: self.native.focus(root) != current, 5, "Native Tab did not move focus.")
+        raise AssertionError("Native Tab traversal exceeded its finite bound.")
+
+    def button(self, root, label, key):
+        target = self.tab_to(root, lambda row: row["class"].endswith("Button")
+                             and caption(row["text"]) == label)
+        self.query(root, key, (label,), hwnd=target["hwnd"], role="BUTTON", name=label)
+        return target
+
+    def root(self, *, wizard, seconds=30):
+        def find():
+            values = [hwnd for hwnd in self.native.roots()
+                      if (self.native.name(hwnd) == "TWizardForm") == wizard]
+            if len(values) > 1:
+                raise AssertionError("Native wizard ownership is ambiguous.")
+            return values[0] if values else None
+        root = self.wait(find, seconds, "The expected owned native wizard did not appear.")
+        require(int(self.native.api.GetForegroundWindow() or 0) == root
+                or self.native.api.SetForegroundWindow(root), "Windows refused owned wizard foreground.")
+        self.wait(lambda: int(self.native.api.GetForegroundWindow() or 0) == root, 5,
+                  "The owned wizard did not receive foreground.")
+        return root
+
+    def directory(self, root):
+        import wx
+        def path_rows():
+            return [row for row in self.native.controls(root) if row["class"] == "TNewPathEdit"]
+        if not path_rows():
+            next_button = self.tab_to(root, lambda row: row["class"].endswith("Button")
+                                      and caption(row["text"]) == "Next >")
+            self.key(root, wx.WXK_SPACE)
+            self.wait(path_rows, 10, "The real directory page did not open.")
+        require(len(path_rows()) == 1, "The destination field is ambiguous.")
+
+
+@contextmanager
+def setup_process(setup, target, work, label, standard):
+    from carr_library.audio.windows_job import JobProcess
+    from carr_library.audio.capture_types import AudioCleanupPending
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() not in ("GH_TOKEN", "GITHUB_TOKEN", "PYTHONPATH", "PYTHONHOME",
+                                           "SSLKEYLOGFILE", "FFREPORT")}
+    environment.update(PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", PIP_NO_INDEX="1",
+                       HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", DO_NOT_TRACK="1")
+    with (work / (label + "-process.log")).open("xb") as output:
+        try:
+            child = JobProcess([str(setup), "/SP-", "/NORESTART", "/DIR=" + str(target),
+                                "/LOG=" + str(work / (label + "-setup.log"))],
+                               cwd=work, env=environment, stdin_pipe=False, stdout=output, stderr=output)
+        except AudioCleanupPending as error:
+            standard["wait_cleanup_owner"](error.cleanup_owner)
+            raise
+        native = None
+        try:
+            native = Native(child)
+            yield child, native
+        finally:
+            try:
+                standard["stop_owned_process"](child)
+            finally:
+                if native is not None:
+                    native.close()
+
+
+def assert_uninstalled(target, standard):
+    require(standard["registry"]() is None and not (target / "app").exists()
+            and not (target / "maintenance").exists(), "The isolated native installation remains registered.")
+    shortcuts = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Resonance"
+    require(not shortcuts.exists() or not any(shortcuts.iterdir()), "Owned shortcuts remain after uninstall.")
+
+
+def verify_observations(report, raw, rows):
+    required_complete(report["observations"])
+    previous_log = previous_event = 0
+    for item in report["observations"]:
+        a, b = item["log_start"], item["log_end"]
+        c, d = item["events_start"], item["events_end"]
+        require(type(a) is int and type(b) is int and previous_log <= a < b <= len(raw)
+                and type(c) is int and type(d) is int and previous_event <= c < d <= len(rows),
+                "Observation ranges overlap or escape the retained original logs.")
+        require(input_names(raw[a:b]) == [item["gesture"]], "Retained NVDA query evidence differs.")
+        actual = speech_match(rows[c:d], nvda_pid=item["nvda_pid"], setup_pid=item["setup_pid"],
+                              hwnd=item["hwnd"], required=item["required"], role=item["role"], name=item["name"])
+        require(actual and actual == item["generated_speech"], "Retained actual NVDA speech differs.")
+        previous_log, previous_event = b, d
+
+
+def run_native(args, shared, nvda, standard, retained, before):
+    import wx
+    require(wx.Platform == "__WXMSW__", "Actual Windows wx native input is required.")
+    require(not os.environ.get("GITHUB_TOKEN") and not os.environ.get("GH_TOKEN"),
+            "Remove API credentials before starting native children.")
+    require(standard["registry"]() is None, "An existing installation must remain untouched.")
+    shortcuts = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Resonance"
+    require(not os.path.lexists(shortcuts), "An existing Start-menu folder must remain untouched.")
+    nvda["refuse_existing_nvda"]()
+    work, prepared = nvda["prepared"](SimpleNamespace(work_dir=args.work_dir, source_commit=APP_COMMIT),
+                                      {"manifest_sha256": before["manifest_sha256"]}, args.bundle)
+    profile = work / "wizard-profile"
+    profile.mkdir()
+    plugin = profile / "scratchpad/globalPlugins/resonanceAcceptance.py"
+    plugin.parent.mkdir(parents=True)
+    plugin.write_bytes((args.source_root / "tests/ui/nvda_capture_plugin.py").read_bytes())
+    configuration = nvda["PROFILE"].replace("enableScratchpadDir = False", "enableScratchpadDir = True")
+    (profile / "nvda.ini").write_bytes(configuration.encode("utf-8"))
+    target = args.work_dir.parent / "Resonance wizard Україна Ω"
+    require(not os.path.lexists(target), "The native installation directory must be new.")
+    report = {"schema": 1, "status": "FAIL", "source_commit": APP_COMMIT, "source_tree": APP_TREE,
+              "setup": retained["original"]["setup"], "input_archive_sha256": args.qualification_sha256,
+              "original_retention_scope": retained["original"], "driver_installed": before,
+              "wizard_ui_language": "en (only bundled installer language)", "nvda_ui_language": "uk",
+              "synthesizer": "silence", "observations": [], "authenticode_verified": False,
+              "human_nvda_acceptance": "NOT_RUN", "audio_listening": "NOT_RUN",
+              "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN",
+              "windows_shell_or_smartscreen": "NOT_RUN",
+              "launch_method": "Direct owned execution of the exact retained Setup",
+              "installer_network_trace": "NOT_RUN", "unprivileged_account_qualification": "NOT_RUN"}
+    application = wx.App(False)
+    simulator = wx.UIActionSimulator()
+    def pump():
+        # Pinned Phoenix4.2.4's own pre-MainLoop fixture uses this exact
+        # temporary event-loop activation while yielding native events.
+        loop = application.GetTraits().CreateEventLoop()
+        active = wx.EventLoopActivator(loop)
+        loop.YieldFor(wx.EVT_CATEGORY_ALL)
+    command = [str(work / "portable/nvda.exe"), *[value for value in
+               nvda["nvda_arguments"](profile, work / "nvda.log") if value != "--disable-addons"]]
+    report["observer"] = {"git_blob": PINNED["tests/ui/nvda_capture_plugin.py"],
+                          "purpose": "Read-only pinned focus/generated-speech observer in an empty private scratchpad"}
+    installed = False
+    run_deadline = time.monotonic() + RUN_SECONDS
+    try:
+        with nvda["owned"](command, work, work / "nvda-process.log") as screen_reader:
+            deadline = time.monotonic() + 55
+            events = profile / "resonance-speech.jsonl"
+            while True:
+                require(screen_reader.poll() is None and time.monotonic() < deadline,
+                        "Owned pinned NVDA did not become ready.")
+                rows = [row for row in event_rows(events) if row.get("kind") == "ready"]
+                if rows:
+                    require(len(rows) == 1 and rows[0]["nvda_version"] == nvda["NVDA"]["version"]
+                            and rows[0]["pid"] == screen_reader.pid and rows[0]["synth"] == "silence"
+                            and Path(rows[0]["executable_path"]).resolve() == (work / "portable/nvda.exe").resolve()
+                            and Path(rows[0]["config_path"]).resolve() == profile.resolve()
+                            and Path(rows[0]["observer_path"]).resolve() == plugin.resolve(),
+                            "The live NVDA observer has a different identity.")
+                    report["nvda_ready"] = rows[0]
+                    break
+                pump()
+                time.sleep(.025)
+            def observer(child, native):
+                return Observer(native, child, screen_reader, nvda, work, profile, report,
+                                pump, simulator, run_deadline)
+            with setup_process(args.setup, target, work, "cancel", standard) as (child, native):
+                watch = observer(child, native)
+                root = watch.root(wizard=True)
+                watch.button(root, "Cancel", "cancel-button")
+                watch.key(root, wx.WXK_ESCAPE)
+                dialog = watch.root(wizard=False, seconds=10)
+                no = native.control(dialog, lambda row: row["class"].endswith("Button")
+                                    and caption(row["text"]) == "No")
+                require(native.focus(dialog) == no["hwnd"] and no["enabled"],
+                        "Exit confirmation did not default to the harmless No button.")
+                watch.query(dialog, "cancel-default-no", ("No",), hwnd=no["hwnd"], role="BUTTON", name="No")
+                watch.query(dialog, "cancel-message", ("Setup is not complete", "Exit Setup"), window=True)
+                watch.key(dialog, wx.WXK_RETURN)
+                watch.wait(lambda: not native.api.IsWindow(dialog), 10, "Default No did not preserve the wizard.")
+                require(child.poll() is None and native.api.IsWindow(root),
+                        "Default No unexpectedly ended Setup.")
+                watch.wait(lambda: int(native.api.GetForegroundWindow() or 0) == root, 5,
+                           "The wizard did not regain foreground after No.")
+                watch.key(root, wx.WXK_ESCAPE)
+                dialog = watch.root(wizard=False, seconds=10)
+                watch.button(dialog, "Yes", "cancel-yes")
+                watch.key(dialog, wx.WXK_SPACE)
+                standard["wait_owned_tree"](child, deadline=time.monotonic() + 30)
+                require(child.wait(timeout=1) == 2, "Native pre-install cancellation did not return Inno code2.")
+            require(not target.exists(), "Cancelled Setup created a program directory.")
+            assert_uninstalled(target, standard)
+            report["native_default_no_and_cancel"] = "PASS"
+            with setup_process(args.setup, target, work, "install", standard) as (child, native):
+                watch = observer(child, native)
+                root = watch.root(wizard=True)
+                watch.directory(root)
+                watch.query(root, "destination-page", ("Select Destination Location", "Resonance"), window=True)
+                path = watch.tab_to(root, lambda row: row["class"] == "TNewPathEdit")
+                require(path["text"] == str(target) and not (path["style"] & 0x800),
+                        "The actual editable destination does not match the owned Unicode path.")
+                watch.query(root, "destination", (str(target),), hwnd=path["hwnd"], role="EDITABLETEXT")
+                watch.button(root, "Next >", "next")
+                watch.key(root, wx.WXK_SPACE)
+                watch.wait(lambda: any(caption(row["text"]) == "Install" for row in native.controls(root)), 10,
+                           "The real Ready to Install page did not open.")
+                watch.query(root, "ready-page", ("Ready to Install", str(target)), window=True)
+                memo = watch.tab_to(root, lambda row: row["class"] == "TNewMemo")
+                require(memo["style"] & 0x800 and str(target) in memo["text"],
+                        "The real read-only installation summary changed.")
+                watch.query(root, "ready-summary", (str(target),), hwnd=memo["hwnd"], role="EDITABLETEXT")
+                watch.button(root, "< Back", "back")
+                watch.key(root, wx.WXK_SPACE)
+                watch.wait(lambda: any(row["class"] == "TNewPathEdit" for row in native.controls(root)), 10,
+                           "Native Back did not return to the destination page.")
+                path = watch.tab_to(root, lambda row: row["class"] == "TNewPathEdit")
+                require(path["text"] == str(target), "Native Back changed the destination.")
+                watch.query(root, "destination-return", (str(target),), hwnd=path["hwnd"], role="EDITABLETEXT")
+                watch.button(root, "Next >", "next-return")
+                watch.key(root, wx.WXK_SPACE)
+                watch.wait(lambda: any(caption(row["text"]) == "Install" for row in native.controls(root)), 10,
+                           "The Ready page did not reopen.")
+                watch.button(root, "Install", "install")
+                watch.key(root, wx.WXK_SPACE)
+                install_deadline = time.monotonic() + INSTALL_SECONDS
+                watch.wait(lambda: any(PROGRESS in row["text"] for row in native.controls(root)),
+                           INSTALL_SECONDS, "The original offline-runtime progress caption never appeared.")
+                watch.query(root, "install-progress", (PROGRESS,), window=True)
+                watch.wait(lambda: any(caption(row["text"]) == "Finish" and row["enabled"]
+                                       for row in native.controls(root)),
+                           max(.001, install_deadline - time.monotonic()),
+                           "The real offline installer did not reach Finish within its original1200s bound.")
+                watch.query(root, "finished-page", ("Completing the Resonance Setup Wizard",
+                                                    "Setup has finished installing Resonance"), window=True)
+                watch.button(root, "Finish", "finish")
+                watch.key(root, wx.WXK_SPACE)
+                standard["wait_owned_tree"](child, deadline=time.monotonic() + 30)
+                require(child.wait(timeout=1) == 0, "Visible native Setup did not finish successfully.")
+            installed = True
+            verify_observations(report, nvda["read_log"](work / "nvda.log"), event_rows(events))
+            registered = standard["registry"]()
+            require(registered and Path(registered["InstallLocation"]).resolve() == target.resolve()
+                    and registered["NoModify"] == 0, "The visible wizard did not register this exact installation.")
+            require(file_hash(target / "maintenance/ResonanceSetup.exe", 1900 * 1024 * 1024) ==
+                    (args.setup_sha256, args.setup_bytes), "The installed cached Setup differs from the input.")
+            require(sha256((target / "app/bundle-manifest.json").read_bytes()).hexdigest() ==
+                    retained["bundle_manifest_sha256"], "The wizard installed another sealed bundle.")
+            standard["inspect_shortcuts"](target, work)
+            launcher = target / "app/ResearchLibrary.exe"
+            for option, name in (("--check-installation", "installed-check"), ("--self-test", "installed-selftest")):
+                standard["owned_process"]([launcher, option], cwd=work,
+                                          log=work / (name + "-process.log"), timeout=300)
+            report["actual_visible_install"] = "PASS"
+            report["installed_native_identity_and_selftest"] = "PASS"
+        nvda["refuse_existing_nvda"]()
+        require((profile / "nvda.ini").read_bytes() == configuration.encode("utf-8"),
+                "The dedicated NVDA configuration changed.")
+        require(nvda["inventory"](work / "portable") == prepared["portable_files"],
+                "The pinned portable NVDA payload changed.")
+        require(shared["installed_identity"](args) == before, "The separate installed driver changed.")
+        require(file_hash(args.setup, 1900 * 1024 * 1024) == (args.setup_sha256, args.setup_bytes),
+                "The original retained Setup was modified.")
+        report.update(status="PASS", installer_nvda_generated_speech="PASS",
+                      installer_native_keyboard="PASS", owned_nvda_cleanup="PASS")
+    except BaseException as error:
+        report.update(status="FAIL", error_type=type(error).__name__, error=str(error),
+                      traceback=traceback.format_exc())
+        raise
+    finally:
+        try:
+            registered = standard["registry"]()
+            if registered is not None:
+                require(Path(registered["InstallLocation"]).resolve() == target.resolve(),
+                        "Cleanup refuses a registration outside this owned installation.")
+                uninstall = target / "unins000.exe"
+                require(uninstall.is_file(), "The owned installer did not provide its native uninstaller.")
+                standard["owned_process"]([uninstall, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+                    "/LOG=" + str(work / "uninstall-setup.log")], cwd=work,
+                    log=work / "uninstall-process.log", timeout=300)
+            assert_uninstalled(target, standard)
+            report["native_uninstall_cleanup"] = "PASS"
+        except BaseException as error:
+            report["status"] = "FAIL"
+            report["cleanup_error"] = type(error).__name__ + ": " + str(error)
+            raise
+        finally:
+            # The observer creates no wx window. Phoenix's own fixture releases
+            # the application object; wx.App has no window Destroy() contract.
+            application.ProcessPendingEvents()
+            require(not wx.GetTopLevelWindows(), "The observer retained an unexpected wx window.")
+            del application
+            save(args.report, report)
+    require(installed, "The visible installation was not completed.")
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("prepare-nvda", "run"))
+    for name in ("source-root", "qualification-root", "bundle", "source-proof",
+                 "setup", "qualification", "work-dir", "report"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--qualification-commit", required=True)
+    parser.add_argument("--source-proof-sha256", required=True)
+    parser.add_argument("--setup-sha256", required=True)
+    parser.add_argument("--setup-bytes", type=int, required=True)
+    parser.add_argument("--qualification-sha256", required=True)
+    parser.add_argument("--qualification-bytes", type=int, required=True)
+    parser.add_argument("--nvda-installer", type=Path)
+    args = parser.parse_args(argv)
+    require(sys.platform == "win32", "This gate requires actual Windows; it cannot skip.")
+    for name in ("source_root", "qualification_root", "bundle", "source_proof", "setup", "qualification"):
+        setattr(args, name, getattr(args, name).resolve(strict=True))
+    args.work_dir, args.report = args.work_dir.absolute(), args.report.absolute()
+    require(not args.report.exists(), "Use an exclusive new report path.")
+    shared, nvda, standard, retention, before = load_tools(args)
+    retained = retained_inputs(args, retention)
+    from carr_library.native_runtime import activate_bundled_runtime
+    native_handle = activate_bundled_runtime()
+    require(native_handle is not None, "The verified native driver runtime is required.")
+    if args.mode == "prepare-nvda":
+        require(args.nvda_installer is not None, "Preparation requires the pinned local NVDA installer.")
+        report = {"manifest_sha256": before["manifest_sha256"], "source_commit": APP_COMMIT,
+                  "nvda": dict(nvda["NVDA"]), "driver_installed": before}
+        nvda["prepare"](SimpleNamespace(installer=args.nvda_installer, work_dir=args.work_dir,
+                                       source_commit=APP_COMMIT), report, args.bundle)
+        require(shared["installed_identity"](args) == before, "NVDA preparation changed the driver.")
+        save(args.report, report)
+    else:
+        report = run_native(args, shared, nvda, standard, retained, before)
+    print(json.dumps({"status": report["status"], "source_commit": APP_COMMIT,
+                      "report": args.report.name, "new_manual_acceptance": "NOT_RUN"}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception:
+        traceback.print_exc()
+        raise SystemExit(1)

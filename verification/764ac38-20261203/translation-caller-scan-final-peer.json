@@ -1,0 +1,15 @@
+{
+  "schema": "translation-caller-readonly-scanner-regex-peer/1",
+  "baseline": "13ead40d7c0f7d4ff786febc488cb6d850d26e43",
+  "baseline_peer": "cb2cada0f756acfa222fc7d173ccd4eefb104013",
+  "final": "1fb23f01f8327009073dd267922b4a564af0f725",
+  "change": {
+    "before": "          pattern = re.compile(r\"TranslationService|TranslationStore|assistant\\.translation|\\bimport\\s+translation\\b|\\.jobs\\s*=|setattr\\([^,\\n]*\\.jobs\\b\")",
+    "after": "          pattern = re.compile(r\"TranslationService|TranslationStore|assistant\\.translation|\\bimport\\s+translation\\b|\\.jobs\\b\")",
+    "count": 1
+  },
+  "exact_forward_and_inverse": true,
+  "verdict": "CLEAR_FOR_SINGLE_DATA_ONLY_SOURCE_SCAN",
+  "reason": "Broaden only mock-job reference detection to include direct .jobs.load assignment. All previously reviewed source identity, data bounds, no-execution, permissions and deadlines remain byte-identical.",
+  "publication": "NONE_YET"
+}

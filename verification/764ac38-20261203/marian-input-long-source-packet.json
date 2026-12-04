@@ -1,0 +1,83 @@
+{
+  "schema": "resonance-marian-input-wheel-and-long-source-admission/1",
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "actual_metadata": "6f7d532105823ee86438ac699a26fa46abe3d42e",
+  "metadata_sha256": "74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166",
+  "application": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "files": [
+    {
+      "key": "inputs",
+      "path": "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py",
+      "sha": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
+      "chars": 38206
+    },
+    {
+      "key": "tests",
+      "path": "carr-library/tests/qualification/test_marian_inputs.py",
+      "sha": "7f4807cda6ab6569785a1d3563895333f14bb20e",
+      "chars": 12489
+    },
+    {
+      "key": "helper",
+      "path": "carr-library/scripts/qualification/marian_pair/check_marian_long_sources.py",
+      "sha": "2a7f078672bc7bbc48bb736616ac7fcbd6139374",
+      "chars": 11045
+    },
+    {
+      "key": "tests",
+      "path": "carr-library/tests/qualification/test_marian_long_sources.py",
+      "sha": "ffb87e1e9f1b30035a81e20b0c0ee947feaf74a8",
+      "chars": 4348
+    }
+  ],
+  "acquisition_donor": "2a6929f83ab29cb2c705c1b93ac4ed92d1b764c7",
+  "donor_preservation": {
+    "transport": "Exact allowed/NoRedirect/fetch, only User-Agent literal changed",
+    "installed": "Exact full installed original-wheel audit, only function name and 27→30 count labels",
+    "basics": "Exact helpers, regular additionally requires one hardlink"
+  },
+  "input_scope": {
+    "models": "Exactly sixteen selected original HF files; no original TF, OPUS NPZ or unrelated model",
+    "conversion_wheels": 30,
+    "runtime_wheels": 25,
+    "model_weight_bytes": 610162962,
+    "source_metadata": "Exact actual metadata digest and canonical input-contract digest required before access",
+    "transport": "Same fixed HTTPS authorities/no proxy/no credentials/at most six redirects/fixed-size streamed SHA/re-read/disk reserve/1200-second operation bound; signed errors masked"
+  },
+  "archive_audit": "Every member path/type/size, complete CRC/read SHA, one owning METADATA/WHEEL/RECORD, exact full RECORD rows including verified empty initializers, package identity and actual target/dependency closure.",
+  "dependency_parser": "Only the exact hash-admitted pure packaging26.4 wheel is imported after all complete archive checks; parser modules and sys.path are restored in finally. No model/native package import.",
+  "install_target": {
+    "cli": "prepare_marian_inputs.py install-target --metadata PATH --metadata-sha256 74d8... --phase runtime --wheels EXACT25 --output NEW_SITE --receipt NEW_JSON",
+    "schema": "resonance-marian-target-site/1",
+    "status": "PASS",
+    "files": "Complete relative target→{bytes,sha256}",
+    "versions": "Exact25 name→version",
+    "selected_wheels": "Exact25 name/version/filename/bytes/SHA",
+    "original_members": "Complete target→wheel/member mapping",
+    "audit_target": "Same arguments with audit-target; revalidates all original wheels and complete site; no installed package import",
+    "entrypoints": "No package console entrypoints generated; owner has own launcher",
+    "record": "Original wheel dist-info/RECORD bytes retained",
+    "data_schemes": [
+      "purelib",
+      "platlib"
+    ],
+    "other_data_or_scripts": "REFUSED"
+  },
+  "source_contracts": {
+    "inputs": 16,
+    "long_source": 4,
+    "model_imports": 0
+  },
+  "long_source": {
+    "cli": "check_marian_long_sources.py --application EXACT9BB_CHECKOUT --core EXACT3D105 --converted-pair DIRECTION_PARENT --contract EXACT_CCA48 --receipt NEW_JSON",
+    "core": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "original_probe": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+    "original_state": "140f2d78305add67cf2c1d3efbbad012766c2bf3",
+    "original_models": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+    "scope": "Only original two sixty-repetition long strings, exact current generic splitter; stock Marian tokenizer and admitted original seven-file inputs; full original SHA, every fragment+segment SHA/length/token count/exact reconstruction; zero model/translator/inference calls."
+  },
+  "readbacks_exact": true,
+  "refs_changed": 0,
+  "model_acquisition": "NOT_RUN",
+  "native": "NOT_RUN"
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "resonance-marian-owner-template-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+      "blob": "ce3099a60cfb5b18df5d944d590bf15100562965",
+      "bytes": 32611,
+      "sha256": "f8232630168b55706ed6bed6dd073d71f5c5b3b04e063eb6dc36cb751a9d7daf"
+    },
+    {
+      "path": "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt",
+      "blob": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+      "bytes": 11983,
+      "sha256": "30de0ed01cea06a4cc019afe110dc9e5f4ebf114c79859b13bacf89482860402"
+    },
+    {
+      "path": "carr-library/packaging/marian-owner.ps1",
+      "blob": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+      "bytes": 2085,
+      "sha256": "edecca5a52c2aaf3a953acc430c24df0c62cbe651f58f1b3d2d284debf2f29e5"
+    },
+    {
+      "path": "carr-library/packaging/SetupMarianTranslation.cmd",
+      "blob": "653c359a9dc623454bbeda00125a78fd176ec434",
+      "bytes": 207,
+      "sha256": "959598672ca447c824ae87494427be00188a06f2c197b6a98f57dc0314bd2413"
+    },
+    {
+      "path": "carr-library/packaging/StartMarianTranslation.cmd",
+      "blob": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+      "bytes": 205,
+      "sha256": "c2af0fee851b103e9e0fdc61346c518da1e949df8398f8baa862b0463a2a15c1"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+      "blob": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+      "bytes": 20732,
+      "sha256": "3bb2560af6460d1ff80f227159d3687814d6376305902c5327a0e6ea45eaf50b"
+    }
+  ],
+  "dependencies": {
+    "worker": "d70a851ebb270110cab19f68caa06295250336bd",
+    "core": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "native_runtime": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+    "native_file_metadata": "148a20112a70b0543d14782061c83a9426246a18",
+    "metadata": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "official_contract": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+    "windows25_lock": "9b250e6fd94d3032588007cce7458979cedfe6b5"
+  },
+  "derived_unchanged_functions": {
+    "source_blob": "1def596e8680f1035326b6d43361149dbcfebd2b",
+    "source_sha256": "95f30049d0a02f09c3736f609742b75ca88aea8cc4e9db100cb4b34793aa1e79",
+    "names": [
+      "_cancel",
+      "_unique",
+      "_decode",
+      "_read",
+      "_windows",
+      "_external",
+      "_copy_asset",
+      "_hold",
+      "_environment",
+      "_reserve_endpoint"
+    ],
+    "full_function_hashes": {
+      "_cancel": "12351c4feb47eeb9178201882c39aad788cf2fa2a1db75f3dbac215476b6713a",
+      "_unique": "977a053e8081d0206f77ef67887fde3ea951ac92c10229b3bfda9069188a5881",
+      "_decode": "c27e54fdcddccb156d4e4c227d75b6fc3ffd665a03af9db141d0d5c9be03e14b",
+      "_read": "12218b8af21138c76768ebcfbb4ed72a3058549051453feba00ba2e160501fde",
+      "_windows": "1c09be62190197d4408f838b11236ce902b8484e6ed59640dabd52332b7425c5",
+      "_external": "34261a7c1449771597a0bb6282f881b96e44d46df5c97dc61aab0db5a5fcb721",
+      "_copy_asset": "06ddff10bfe3fedb10a54cb69d7a2e79942694665139bd53c499a5f451afcfa8",
+      "_hold": "919ed851b1ddd11583c3749ca6ba5402b3a3f0196052471e611d7b6010ab3ecb",
+      "_environment": "b27337e59cc037de6202e6301b9a60343dc883be12c3357405bfa87f5829c755",
+      "_reserve_endpoint": "293bb3d10f1c6b404c9573ec5d02aec0ffab5828444e1af9b285a543fe7a2533"
+    }
+  },
+  "launcher_transforms": {
+    "ps": [
+      {
+        "before": "Qwen3",
+        "after": "Marian EN/UK",
+        "occurrences": 3
+      },
+      {
+        "before": "tools\\qwen3-translation-setup\\setup_qwen3_translation.py",
+        "after": "tools\\marian-pair-setup\\setup_marian_translation.py",
+        "occurrences": 1
+      }
+    ],
+    "setup": [
+      {
+        "before": "qwen3-owner.ps1",
+        "after": "marian-owner.ps1",
+        "occurrences": 1
+      }
+    ],
+    "start": [
+      {
+        "before": "qwen3-owner.ps1",
+        "after": "marian-owner.ps1",
+        "occurrences": 1
+      }
+    ]
+  },
+  "local_refinements": [
+    {
+      "before": "    with ExitStack() as held:\n        stream = held.enter_context(verified_reader(manifest))",
+      "after": "    with ExitStack() as held:\n        plain(manifest)\n        stream = held.enter_context(verified_reader(manifest))",
+      "reason": "Retain explicit ordinary/unlinked manifest admission before opening, as in the reviewed Q3 owner."
+    },
+    {
+      "before": "    folded = set()\n    for name, row in files.items():",
+      "after": "    required_models = {\n        'models/' + direction + '/ct2/' + name\n        for direction in MODEL_PAIR for name in ('model.bin', 'config.json')}\n    required_models.update(\n        'models/' + direction + '/tokenizer/' + name\n        for direction in MODEL_PAIR for name in (\n            'README.md', 'config.json', 'generation_config.json', 'source.spm',\n            'target.spm', 'vocab.json', 'tokenizer_config.json'))\n    if not required_models <= set(files):\n        raise ValueError('Both complete converted models and original tokenizer data are required.')\n    folded = set()\n    for name, row in files.items():",
+      "reason": "Require both converted CT2 cores and all seven original tokenizer/card members."
+    },
+    {
+      "before": "        _row(row)\n        if (name not in",
+      "after": "        _row(row)\n        if PurePosixPath(name).name in {'pytorch_model.bin', 'tf_model.h5'}:\n            raise ValueError('Original training-framework weights do not belong in the owner runtime.')\n        if (name not in",
+      "reason": "Keep original Torch/TF weights outside the delivered inference runtime."
+    },
+    {
+      "before": "    for name, row in notices.items():\n        _relative(name)",
+      "after": "    if len({name.casefold() for name in notices if type(name) is str}) != len(notices):\n        raise ValueError('Case-colliding or invalid original notice names.')\n    for name, row in notices.items():\n        _relative(name)",
+      "reason": "Refuse Windows notice name aliases before copying."
+    }
+  ],
+  "template_slots": [
+    "__MARIAN_SOURCE_LOCK_SHA256__"
+  ],
+  "tests": {
+    "methods": 23,
+    "model_payloads": "NONE",
+    "scope": "AST-selected actual template functions; synthetic real ordinary files, complete ZIP/manifest integrity, no-overwrite/move, owned callback/cleanup ordering"
+  },
+  "api": {
+    "prepare": "prepare(output, *, cancelled=...)",
+    "run": "run(manifest, *, cancelled=..., on_ready=..., diagnostics=...)",
+    "entrypoint": "dynamic installed_entrypoint; explicit installed CPython3.11.18; external separate dependencies",
+    "source_lock": {
+      "schema": "resonance-marian-pair-owner-source/1",
+      "keys": [
+        "schema",
+        "engine",
+        "protocol",
+        "revision",
+        "model_pair",
+        "runtime",
+        "notices",
+        "provenance"
+      ],
+      "runtime": [
+        "archive",
+        "files",
+        "python",
+        "versions"
+      ],
+      "files_shape": "relative path -> {bytes,sha256}; no manifest.json; complete ordinary runtime"
+    },
+    "ready_protocol": "resonance-opus-marian-owner/1 exact PID/nonce/manifest/model-pair"
+  },
+  "scope": {
+    "application_edit": false,
+    "download": false,
+    "ref": false,
+    "execution": false,
+    "native": false,
+    "quality": "NOT_EVALUATED",
+    "source_binding": "unbound measured runtime archive/source-lock slot; not executable admission"
+  }
+}

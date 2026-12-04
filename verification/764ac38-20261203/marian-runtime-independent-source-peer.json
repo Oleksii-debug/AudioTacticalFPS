@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-marian-runtime-independent-source-review/1",
+  "verdict": "CLEAR_SOURCE_SCOPE",
+  "packet": "36257cca6765871b78d13364b156280c066c15b7",
+  "reviewer": "product_failures",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py",
+      "blob": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
+      "bytes": 22021,
+      "sha256": "07e230bb66123e7763056451cb98ba34a5f4f0e0ed2fc59395602ed15579eb2b",
+      "git_match": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/marian_pair_core.py",
+      "blob": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+      "bytes": 7236,
+      "sha256": "b05128e274a7165b06f8a42abfe017ba8bbe9cd341863604b398bb7b3806a475",
+      "git_match": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py",
+      "blob": "d70a851ebb270110cab19f68caa06295250336bd",
+      "bytes": 15552,
+      "sha256": "edc2011388926a47ac5e6933438d2a31cafbe9f11bd56ee83b7ff0cda86e262d",
+      "git_match": true
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_pair_contracts.py",
+      "blob": "b86227bd9e83bab25352a2ae979790e1f663b821",
+      "bytes": 17635,
+      "sha256": "5c3da3500f2229e1642540b67cdbe098a60290efea38b86eed01e350852de131",
+      "git_match": true
+    }
+  ],
+  "checks": {
+    "converter_forward": true,
+    "converter_inverse": true,
+    "tests_forward": true,
+    "tests_inverse": true,
+    "original20": true,
+    "final26": true,
+    "original_core_exact": true,
+    "original_worker_exact": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/OpenNMT/CTranslate2/blob/88e735ac42a2a97c7c10daec4e7ce9db49edf562/python/ctranslate2/converters/transformers.py",
+      "sha256": "69b43681a70248d11f92dc80cf034278acb8a6e2cca1b96bcfc3f5cfc7c50e14",
+      "observed": "Exact expected framework bytes. _load resolves MarianConfig→MarianMTModel and calls model then tokenizer hooks; Marian loader removes pad weights and uses zero decoder embedding/EOS start. convert returns the requested directory."
+    },
+    {
+      "url": "https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/models/marian/tokenization_marian.py",
+      "sha256": "e0ec7547cd7c839738c7fa51e3526025f3a101939a2d74d10e03903d0ace9115",
+      "observed": "Exact expected tokenizer bytes. Separate source/target SentencePiece, default512, original shared vocabulary, one appended EOS, target tokenizer decoding option and original Moses normalizer object contract."
+    }
+  ],
+  "findings": [
+    "Exact two model revisions/305081481-byte SHA pins and all seven small files align with successful official metadata/contract cca48cf4; canonical Apache bytes/hash match d645.",
+    "Source-only test loader imports converter/core/worker without framework imports or execution. All26 methods fit actual signatures and real ordinary-file/hardlink/no-overwrite behavior; original20 bodies remain.",
+    "Stock local loading forces weights_only, local_files_only, trust_remote_code=False, use_safetensors=False, float32. Pinned CPU versions and native IPv4/IPv6 blocked namespace check precede model imports. Actual environment closure/ownership is an outer-caller gate.",
+    "Complete direction delivery keeps exact original tokenizer/card/config files and notices, separate ct2/provenance, whole final hashes, and original before/after inputs. No original framework weights enter the delivered runtime.",
+    "Generic application split_text4500 matches worker MAX_SOURCE_CHARS4500. prepared_segments validates the entire raw request first, then chooses actual ≤512-token whitespace-boundary segments and verifies complete raw/gap roundtrip. Over-limit unbroken source refuses before any inference; no truncation.",
+    "Exact model pair, separate site under isolated process, native helper, stdin lifetime, owned PID/nonce/manifest health and fixed local protocol align with the owner template. Actual installed-only/native invocation is pending."
+  ],
+  "limits": {
+    "compile": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "acquisition": "NOT_RUN_BY_REVIEWER",
+    "conversion": "NOT_RUN",
+    "native": "NOT_RUN",
+    "quality": "NOT_EVALUATED",
+    "outer_workflow": "NOT_REVIEWED"
+  }
+}

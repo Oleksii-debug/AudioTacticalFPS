@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "scope": "One test-only copied native Python bytecode-policy correction and paired real Windows reproduction; full installed bundle guard is unchanged",
+  "base_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "base_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "branch": "resonance/qualify-native-child-bytecode-20261204-764ac38",
+  "actual_original": {
+    "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "run_id": 47235162824,
+    "job_id": 144712222104,
+    "raw_blob": "c0403e2f52f6c79b541fb80e2f9a19a8049936a4",
+    "pre_bulk_seal": "PASS at 2026-12-04T01:34:19.7790015Z",
+    "all_selected_cases": {
+      "passed": 6435,
+      "failed": 0,
+      "skipped": 0
+    },
+    "final_seal": "FAIL: first reported mismatch runtime/Lib/__pycache__/base64.cpython-311.pyc; other changes not yet inventoried"
+  },
+  "sources": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d03fd8f4b58d06bf6ce166bbf18835b07d898fb1",
+      "old_blob": "0f82709d73d6741735b55ce014affb47b43efda0",
+      "sha256": "2142421f144ebce04633017e8c7185da94ef2b258ca8df35dabd21496f75f25a",
+      "bytes": 23611,
+      "full_readback": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/inspect_native_child_bytecode.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c574d1977c145a5dd1f1a80fd82fa412bac7ac9b",
+      "old_blob": null,
+      "sha256": "2fcf47c7844cf44d3c475ffbd3dd274bce451ee7992d0632e387fcb3e3a9bd42",
+      "bytes": 8094,
+      "full_readback": true
+    },
+    {
+      "path": ".github/workflows/resonance-native-child-bytecode.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e73bda675147021847191535dcc265d82f1a5ff",
+      "old_blob": null,
+      "sha256": "eb89829de056e36da539064ded482512d029409d0e5c3dd6d7a8712ca97135f5",
+      "bytes": 3096,
+      "full_readback": true
+    }
+  ],
+  "fixture_transforms": [
+    {
+      "before": "    monkeypatch.setenv('PYTHONHOME', sys.base_prefix)\n",
+      "after": "    monkeypatch.setenv('PYTHONHOME', sys.base_prefix)\n    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')\n",
+      "count": 1
+    }
+  ],
+  "inspector_baseline": "69aebb3c2043fb5169c0f89b5cde5d8f3ad24524",
+  "inspector_transforms": [
+    {
+      "before": "Compare unchanged crash-recovery cases in fresh pinned Windows runtime copies.",
+      "after": "Compare all native-child contracts in fresh pinned Windows runtime copies.",
+      "count": 1
+    },
+    {
+      "before": "BASE = \"47616c6d0940060fe7286db22a475fbfc279778b\"",
+      "after": "BASE = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+      "count": 1
+    },
+    {
+      "before": "TEST = \"carr-library/tests/storage/test_academic_migration.py\"",
+      "after": "TEST = \"carr-library/tests/audio/test_dordiai_native_child.py\"",
+      "count": 1
+    },
+    {
+      "before": "BEFORE = \"4bc28c63b43e8cf7a3f72b82bddc0c9f194d3ab9\"",
+      "after": "BEFORE = \"0f82709d73d6741735b55ce014affb47b43efda0\"",
+      "count": 1
+    },
+    {
+      "before": "AFTER = \"1420ed055d432dad0a48595d06d2a2b63e138500\"",
+      "after": "AFTER = \"d03fd8f4b58d06bf6ce166bbf18835b07d898fb1\"",
+      "count": 1
+    },
+    {
+      "before": "OLD = \"[sys.executable, str(Path(__file__).resolve()), str(path), str(int(committed))]\"\nNEW = \"[sys.executable, '-B', str(Path(__file__).resolve()), str(path), str(int(committed))]\"",
+      "after": "OLD = \"    monkeypatch.setenv('PYTHONHOME', sys.base_prefix)\\n\"\nNEW = OLD + \"    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')\\n\"",
+      "count": 1
+    },
+    {
+      "before": "from carr_library.storage import revisions\nassert Path(revisions.__file__).resolve().is_relative_to((root / \"src\").resolve())",
+      "after": "from carr_library.audio import engines\nassert Path(engines.__file__).resolve().is_relative_to((root / \"src\").resolve())",
+      "count": 1
+    },
+    {
+      "before": "    \"-k\", \"test_process_exit_during_v4_migration\", str(test),",
+      "after": "    str(test),",
+      "count": 1
+    },
+    {
+      "before": "\"The original/fixed migration module identity differs\"",
+      "after": "\"The original/fixed native-child module identity differs\"",
+      "count": 1
+    },
+    {
+      "before": "\"Only the missing child -B flag may differ\"",
+      "after": "\"Only the copied-interpreter bytecode environment setting may differ\"",
+      "count": 1
+    },
+    {
+      "before": "baseline = work / \"test_academic_migration_original.py\"",
+      "after": "baseline = work / \"test_dordiai_native_child_original.py\"",
+      "count": 1
+    },
+    {
+      "before": "label + \" process-exit semantics failed\"",
+      "after": "label + \" native-child contracts failed\"",
+      "count": 1
+    },
+    {
+      "before": "len(cases) == 4",
+      "after": "len(cases) == 66",
+      "count": 1
+    },
+    {
+      "before": "label + \" must execute all four original crash-recovery cases\"",
+      "after": "label + \" must execute all 66 original native-child cases\"",
+      "count": 1
+    },
+    {
+      "before": "\"tests\": 4, \"skipped\": 0",
+      "after": "\"tests\": 66, \"skipped\": 0",
+      "count": 1
+    },
+    {
+      "before": "\"Fixed migration source changed during execution\"",
+      "after": "\"Fixed native-child source changed during execution\"",
+      "count": 1
+    },
+    {
+      "before": "\"Actual four process-exit cases in fresh pinned Windows runtime copies; full bundle remains a separate gate\"",
+      "after": "\"Actual complete 66 native-child cases in each fresh pinned Windows runtime copy; source imports are explicit, full installed bundle remains a separate gate\"",
+      "count": 1
+    },
+    {
+      "before": "\"Lib/__pycache__/__future__.cpython-311.pyc\"",
+      "after": "\"Lib/__pycache__/base64.cpython-311.pyc\"",
+      "count": 1
+    },
+    {
+      "before": "\"Original runtime did not reproduce the observed __future__ cache mutation\"",
+      "after": "\"Original runtime did not reproduce the observed first base64 cache mismatch\"",
+      "count": 1
+    },
+    {
+      "before": "\"PASS: original cache mutation reproduced; corrected four cases preserve every runtime byte\"",
+      "after": "\"PASS: original cache mutation reproduced; corrected 66 cases preserve every runtime byte\"",
+      "count": 1
+    }
+  ],
+  "workflow_baseline": "8624e8da51da61904393f115181a1789a3716672",
+  "workflow_transforms": [
+    {
+      "before": "name: Qualify sealed Python child bytecode correction",
+      "after": "name: Qualify copied native-child bytecode policy",
+      "count": 1
+    },
+    {
+      "before": "branches: [resonance/qualify-bytecode-764ac38-20261203]",
+      "after": "branches: [resonance/qualify-native-child-bytecode-20261204-764ac38]",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-bytecode-correction.yml",
+      "after": ".github/workflows/resonance-native-child-bytecode.yml",
+      "count": 1
+    },
+    {
+      "before": "carr-library/scripts/qualification/inspect_migration_bytecode.py",
+      "after": "carr-library/scripts/qualification/inspect_native_child_bytecode.py",
+      "count": 2
+    },
+    {
+      "before": "carr-library/tests/storage/test_academic_migration.py",
+      "after": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "count": 1
+    },
+    {
+      "before": "$work = Join-Path $env:RUNNER_TEMP 'resonance-bytecode-correction'",
+      "after": "$work = Join-Path $env:RUNNER_TEMP 'resonance-native-child-bytecode'",
+      "count": 1
+    },
+    {
+      "before": "name: resonance-bytecode-correction\n",
+      "after": "name: resonance-native-child-bytecode\n",
+      "count": 1
+    },
+    {
+      "before": "path: ${{ runner.temp }}/resonance-bytecode-correction/evidence/",
+      "after": "path: ${{ runner.temp }}/resonance-native-child-bytecode/evidence/",
+      "count": 1
+    },
+    {
+      "before": "Execute both original and corrected process-exit cases with byte inventories",
+      "after": "Execute all 66 original and 66 corrected native-child cases with byte inventories",
+      "count": 1
+    }
+  ],
+  "proofs": {
+    "all_forward_and_inverse_byte_exact": true,
+    "all_full_blobs_read_back": true,
+    "existing_66_case_bodies_and_assertions_unchanged": true,
+    "production_native_argv_and_admission_unchanged": true,
+    "original_parent_environment_excludes_all_inherited_python_variables": true,
+    "fresh_original_and_fixed_runtime_copies": true,
+    "whole_runtime_before_after_file_size_and_sha256": true,
+    "requires_original_base64_change_and_zero_fixed_changes": true,
+    "same_original180_second_child_bound": true,
+    "full_bundle_verify_remains_unmodified": true
+  },
+  "source_peer": "cbb7580014863991307be5f53ab12b76f7583ce2",
+  "execution": "NOT_RUN"
+}

@@ -1,0 +1,110 @@
+{
+  "schema": "resonance-marian-installed-full64-probe-source/1",
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "baseline": {
+    "path": "carr-library/scripts/res09_local_runtime_probe.py",
+    "blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f"
+  },
+  "corpus": {
+    "path": "carr-library/scripts/res09_quality_cases.py",
+    "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "cases": 64,
+    "unchanged": true
+  },
+  "probe": {
+    "path": "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py",
+    "blob": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+    "bytes": 33982,
+    "sha256": "7971ec4a1fd6dd5a3d790391be48b5378f1e19d611a17ce93a68c41e1533aee6",
+    "transforms": [
+      {
+        "before": "\"\"\"Opt-in real loopback translation acceptance; synthetic input, no model installation.\n\nThe endpoint must already be running. This verifies the application path, not\nserver weight identity, server egress, linguistic quality, Windows or NVDA.\n\"\"\"",
+        "after": "\"\"\"Installed Marian pair probe of the complete unchanged local-runtime matrix.\n\nThe exact owner supplies the separate endpoint and attests model/runtime/network\nidentity. This helper retains every original approval, pause/reopen, source,\nreceipt and export check and all64 authored rows; it makes no quality verdict.\n\"\"\""
+      },
+      {
+        "before": "from hashlib import sha256",
+        "after": "from hashlib import sha1, sha256"
+      },
+      {
+        "before": "import re\nfrom tempfile",
+        "after": "import re\nimport subprocess\nimport res09_quality_cases as quality\nfrom tempfile"
+      },
+      {
+        "before": "\nclass NoCredentials:",
+        "after": "\ndef bind_source(product, commit, modules):\n    \"\"\"Bind real installed modules and the one frozen public corpus source.\"\"\"\n    import sys\n    product = product.resolve(strict=True)\n    require(commit == '9bb3a812678d4b58001db98bd7d06fcdfa0ae983',\n            'Use the exact current installed application.')\n    head = subprocess.check_output(\n        ['git', '--no-replace-objects', '-C', str(product), 'rev-parse', 'HEAD'], timeout=20).decode().strip()\n    require(head == commit, 'The selected product checkout is not the requested commit.')\n    site = (Path(sys.prefix) / 'Lib/site-packages').resolve(strict=True)\n    require(str(product / 'carr-library') not in sys.path\n            and str(product / 'carr-library/src') not in sys.path,\n            'The source checkout must not shadow the installed application.')\n    hashes = {}\n    for module in modules:\n        path = Path(module.__file__).resolve(strict=True)\n        if module is quality:\n            relative = 'carr-library/scripts/res09_quality_cases.py'\n            require(path == (product / relative).resolve(strict=True),\n                    'The frozen public corpus came from another source.')\n        else:\n            require(module.__name__ == 'carr_library' or module.__name__.startswith('carr_library.'),\n                    'An unexpected application module was supplied.')\n            expected = site.joinpath(*module.__name__.split('.'))\n            expected = expected / '__init__.py' if hasattr(module, '__path__') else expected.with_suffix('.py')\n            require(path == expected.resolve(strict=True),\n                    'The application module is outside its exact installed location.')\n            relative = 'carr-library/src/' + path.relative_to(site).as_posix()\n        raw = path.read_bytes()\n        expected_blob = subprocess.check_output(\n            ['git', '--no-replace-objects', '-C', str(product), 'rev-parse', commit + ':' + relative],\n            timeout=20).decode().strip()\n        actual = sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\\0' + raw).hexdigest()\n        require(actual == expected_blob, 'The loaded module differs from the selected commit: ' + relative)\n        hashes[relative] = digest(raw)\n    return hashes\n\nclass NoCredentials:"
+      },
+      {
+        "before": "def __init__(self, transport, profile):\n        require(profile.local",
+        "after": "def __init__(self, transport, profile, folder):\n        self.folder = folder\n        self.folder.mkdir(mode=0o700)\n        self.wire = []\n        require(profile.local"
+      },
+      {
+        "before": "        self.calls.append('GET')\n        raw = self.transport.get(profile, route, headers, **options)\n        self.discovery_responses.append(discovery_evidence(raw))",
+        "after": "        self.calls.append('GET')\n        row = {'index': len(self.calls), 'method': 'GET', 'route': route}\n        self.wire.append(row)\n        raw = self.transport.get(profile, route, headers, **options)\n        with (self.folder / ('response-' + str(row['index']) + '.json')).open('xb') as stream:\n            stream.write(raw)\n        row['response_sha256'] = digest(raw)\n        self.discovery_responses.append(discovery_evidence(raw))"
+      },
+      {
+        "before": "        self.calls.append('POST')\n        raw = self.transport.post(profile, route, payload, headers, **options)\n        self.translation_responses.append(response_evidence(raw))",
+        "after": "        self.calls.append('POST')\n        row = {'index': len(self.calls), 'method': 'POST', 'route': route,\n               'request_sha256': digest(payload), 'source_sha256': digest(body['q'].encode('utf-8')),\n               'source': body['source'], 'target': body['target']}\n        self.wire.append(row)\n        with (self.folder / ('request-' + str(row['index']) + '.json')).open('xb') as stream:\n            stream.write(payload)\n        raw = self.transport.post(profile, route, payload, headers, **options)\n        with (self.folder / ('response-' + str(row['index']) + '.json')).open('xb') as stream:\n            stream.write(raw)\n        row['response_sha256'] = digest(raw)\n        self.translation_responses.append(response_evidence(raw))"
+      },
+      {
+        "before": "def run(origin_url, model_label, output, *, quality_review=False):\n    origin(origin_url)\n    if quality_review:\n        import res09_quality_cases as quality",
+        "after": "def run(origin_url, model_label, output, *, product, source_commit):\n    require(origin_url == 'http://127.0.0.1:18091', 'Use the separately owned Marian endpoint.')\n    require(model_label == 'opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1', 'Use the exact selected model-pair label.')\n    origin(origin_url)\n    quality_review = True"
+      },
+      {
+        "before": "    from carr_library import providers\n    from carr_library.assistant import (translation, translation_state, translation_structure,\n                                        translation_local, translation_literals)\n    module_hashes = {module.__name__: digest(Path(module.__file__).read_bytes()) for module in\n                     (providers, translation, translation_state, translation_structure, translation_local, translation_literals)}",
+        "after": "    from carr_library import application, providers\n    from carr_library.assistant import (models, translation, translation_state, translation_structure,\n                                        translation_local, translation_literals)\n    module_hashes = bind_source(product, source_commit, (application, providers, models,\n        translation, translation_state, translation_structure, translation_local, translation_literals, quality))"
+      },
+      {
+        "before": "        transport = CountedTransport(DirectTransport(), profile)",
+        "after": "        transport = CountedTransport(DirectTransport(), profile, output / 'wire')"
+      },
+      {
+        "before": "    report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',\n                  directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,",
+        "after": "    report = dict(schema='res09-marian-installed-runtime-probe/1', status='APPLICATION_PATH_PASS',\n                  application_commit=source_commit, protocol='opus-marian-pair-ct2/1',\n                  directions=results, endpoint=origin_url, model_label=model_label,\n                  module_sha256=module_hashes, raw_wire=transport.wire,"
+      },
+      {
+        "before": "    parser.add_argument('--origin', required=True, type=origin)",
+        "after": "    parser.add_argument('--product', required=True, type=Path)\n    parser.add_argument('--source-commit', required=True)\n    parser.add_argument('--origin', required=True, type=origin)"
+      },
+      {
+        "before": "    parser.add_argument('--quality-review', action='store_true',\n                        help='Include frozen bilingual synthetic cases; emit review sheets, not a quality verdict.')\n    args = parser.parse_args(argv)\n    print(json.dumps(run(args.origin, args.model_label, args.output, quality_review=args.quality_review),",
+        "after": "    args = parser.parse_args(argv)\n    print(json.dumps(run(args.origin, args.model_label, args.output,\n                         product=args.product, source_commit=args.source_commit),"
+      }
+    ],
+    "forward_inverse_exact": true
+  },
+  "tests": {
+    "path": "carr-library/tests/qualification/test_marian_installed_probe.py",
+    "blob": "5ffce2f793165a0c294702392e47051ede795f96",
+    "bytes": 9810,
+    "sha256": "32fbad6a14073de00d27ab4a67ef97d9403aec6cb4f3a8adacc53723b1c2f623",
+    "methods": 8,
+    "executed": false,
+    "scope": "Actual source-selected observer methods, real ordinary files, exact delegation, failure evidence, refusal/no overwrite. No model/network import."
+  },
+  "scope": {
+    "workload": "Complete original generic matrix, all64 public authored cases, both long synthetic documents, approvals, pause/reopen, changed profile/cache refusal, receipt/ledger/source and six payloads plus provenance per direction remain.",
+    "installed_origin": "Exact current source-bound Windows installed application; original bind_source from reviewed Q3 probe with only application identity changed.",
+    "new_observation": "Every exact raw request is retained before the single original POST, every returned raw response is preserved, including failed/malformed transport observations. No output rewrite.",
+    "endpoint": "http://127.0.0.1:18091",
+    "model_label": "opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1",
+    "protocol": "opus-marian-pair-ct2/1",
+    "server_model_egress_attestation": "Owned outer controller remains required; not inferred by this probe."
+  },
+  "application_edits": 0,
+  "refs_changed": 0,
+  "model_acquisition": 0,
+  "native_execution": "NOT_RUN",
+  "quality": "NOT_EVALUATED",
+  "supersedes": "5b02989db64b1ff17331484bb29f5816051b0093",
+  "label_refinement": {
+    "before_blob": "ef3a127f37e6f227bf72be5b6f03c73d1314aada",
+    "before": "'opus-mt-en-uk-uk-en-ct2-int8'",
+    "after": "'opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1'",
+    "forward_inverse_exact": true,
+    "reason": "Bind generic provider/cache/job fingerprint to the fixed pair revision and recipe."
+  }
+}

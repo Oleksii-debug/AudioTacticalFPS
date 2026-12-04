@@ -1,0 +1,224 @@
+{
+  "schema": "translation-five-schema-fixtures-source-gate/1",
+  "source_packet": "c854324b50319c3b66185b5ae244f1a471734e7e",
+  "root_fixture_review": {
+    "all_five_complete_pairs_read": true,
+    "all_five_unique_inverses_and_utf8_sha256": true,
+    "provider_specific_schema_constants_verified_in_fixture_context": true,
+    "all170_cases_and_assertions_unchanged": true,
+    "production_legacy_refusal_unchanged": true
+  },
+  "base": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "base_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "branch": "resonance/translation-fixture-schema-20261204-764ac38",
+  "path": ".github/workflows/resonance-translation-fixture-schema.yml",
+  "baseline": {
+    "blob": "432e57db4a51d3749c53652eb666b1c48423afc2",
+    "actual_application": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+    "actual_cases": 883,
+    "actual_complete_modules": 32,
+    "windows_receipt": "ec8f0cc07ad19f063c8be4a1623105a7435eaed7",
+    "linux_receipt": "02c42e9fdb0e88042d2c39480d6be20b5b4abd3c"
+  },
+  "candidate": {
+    "blob": "7c93b47089183356a3df9a4a53928dd867d43328",
+    "bytes": 17502,
+    "sha256": "aa8923691ddb2d42bca02f0d0e1bff01431aa734c257a9cbf5324a597685719f"
+  },
+  "transforms": [
+    {
+      "before": "name: Qwen3 official sampler and historical translation contracts",
+      "after": "name: Translation job schemas and complete history contracts",
+      "count": 1
+    },
+    {
+      "before": "branches: [\"resonance/qwen3-official-sampler-source-20261204-764ac38\"]",
+      "after": "branches: [\"resonance/translation-fixture-schema-20261204-764ac38\"]",
+      "count": 1
+    },
+    {
+      "before": "base = \"5339dd90f0600028c3a8adfe97d7d161b6a2ad47\"",
+      "after": "base = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+      "count": 1
+    },
+    {
+      "before": "tree = \"1d8174ddc6fbec7f67500a9a914c0368906c709b\"",
+      "after": "tree = \"6e1784170dfb0e4fb5fe466c847e44d818ec24fa\"",
+      "count": 1
+    },
+    {
+      "before": "          expected = {\n              \"carr-library/src/carr_library/assistant/translation_qwen3.py\": \"892dbbb514aa7439767daad1cd012d99e888c5ea\",\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"140f2d78305add67cf2c1d3efbbad012766c2bf3\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"b407ae875ff13d06614941a49a0126aa1572c316\",\n              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"a77998a007ca03799f40d4d5e7fafda77f8a5c33\",\n              \"carr-library/tests/assistant/test_res12_translation_preflight.py\": \"6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2\"\n          }\n",
+      "after": "          expected = {\n              \"carr-library/tests/assistant/test_res09_catalog_and_ledger.py\": \"a9ead46c97e21ba359206501c8b6b280eb92b68a\",\n              \"carr-library/tests/assistant/test_res09_export_folder_binding.py\": \"13d24fca1df3678470079cc1277bf17013cda1aa\",\n              \"carr-library/tests/assistant/test_res09_ledger_inventory.py\": \"51d53314d1da755d7b42ebb653942f9f16a3be79\",\n              \"carr-library/tests/assistant/test_res09_resume_admission.py\": \"130e63e18f9a9ef58a760ddc2a0516647eda0336\",\n              \"carr-library/tests/assistant/test_res09_resume_catalog.py\": \"a2dc0e12fea73ad61e9c9537d800830e669b1f37\"\n          }\n",
+      "count": 1
+    },
+    {
+      "before": "          frozen = {\n",
+      "after": "          frozen = {\n              \"carr-library/src/carr_library/assistant/translation_qwen3.py\": \"892dbbb514aa7439767daad1cd012d99e888c5ea\",\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"140f2d78305add67cf2c1d3efbbad012766c2bf3\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"b407ae875ff13d06614941a49a0126aa1572c316\",\n              \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\": \"a77998a007ca03799f40d4d5e7fafda77f8a5c33\",\n              \"carr-library/tests/assistant/test_res12_translation_preflight.py\": \"6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2\",\n",
+      "count": 1
+    },
+    {
+      "before": "workflow = \".github/workflows/resonance-qwen3-translation-source.yml\"",
+      "after": "workflow = \".github/workflows/resonance-translation-fixture-schema.yml\"",
+      "count": 1
+    },
+    {
+      "before": "              \"show\", base + \":\" + old_path], timeout=30)",
+      "after": "              \"show\", \"5339dd90f0600028c3a8adfe97d7d161b6a2ad47:\" + old_path], timeout=30)",
+      "count": 1
+    },
+    {
+      "before": "          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object qwen3-source-results/offline-contracts.txt",
+      "after": "          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/assistant/test_res09_catalog_and_ledger.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_ledger_inventory.py tests/assistant/test_res09_resume_admission.py tests/assistant/test_res09_resume_catalog.py 2>&1 | Tee-Object qwen3-source-results/offline-contracts.txt",
+      "count": 1
+    },
+    {
+      "before": "          required_counts = {\n",
+      "after": "          required_counts = {\n              \"tests/assistant/test_res09_catalog_and_ledger.py\": 44,\n              \"tests/assistant/test_res09_export_folder_binding.py\": 20,\n              \"tests/assistant/test_res09_ledger_inventory.py\": 30,\n              \"tests/assistant/test_res09_resume_admission.py\": 49,\n              \"tests/assistant/test_res09_resume_catalog.py\": 27,\n",
+      "count": 1
+    },
+    {
+      "before": "qwen3-source-results",
+      "after": "translation-schema-source-results",
+      "count": 5
+    },
+    {
+      "before": "name: qwen3-translation-source-${{ matrix.os }}-${{ github.run_id }}",
+      "after": "name: translation-schema-source-${{ matrix.os }}-${{ github.run_id }}",
+      "count": 1
+    }
+  ],
+  "full_exact_forward_inverse": true,
+  "frozen_pins": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "sha": "892dbbb514aa7439767daad1cd012d99e888c5ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha": "140f2d78305add67cf2c1d3efbbad012766c2bf3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "sha": "b407ae875ff13d06614941a49a0126aa1572c316"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+      "sha": "a77998a007ca03799f40d4d5e7fafda77f8a5c33"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res12_translation_preflight.py",
+      "sha": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha": "ab2cc125e3d75efc2b857ae85a367c15f443d416"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "sha": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "sha": "7967860e9ce44ba47ff0da56763bf253c2c938f7"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "sha": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9"
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "sha": "19b4e3aa23c7699738d0a54776bb68334aaddcd4"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "sha": "7095e9161e5d2075dbf0baec2e83d6ea25a03016"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "sha": "74937cbfc9faa011810ce6a2ef55b49c2e488032"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_local_header_budget.py",
+      "sha": "297fd09bf01c84b4bf16160970dfb52d1d5044ba"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_plan_cache.py",
+      "sha": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "sha": "ebf4672138a88bb9d1d7c84ae875f74b7478342d"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "sha": "056417b51a8a61ae2d2783a532ae5830fc8d376f"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "sha": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "sha": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_setup.py",
+      "sha": "145b1165b7d061b064eb381da06e3b17b9b70732"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+      "sha": "5b8d886bdfb298638faaba949d56e9fb2e4b153e"
+    }
+  ],
+  "changed_fixture_pins": [
+    {
+      "path": "carr-library/tests/assistant/test_res09_catalog_and_ledger.py",
+      "before": "58ed33ba8e537f6fd33f9ca0e67cb6593ff05636",
+      "after": "a9ead46c97e21ba359206501c8b6b280eb92b68a",
+      "cases": 44
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_export_folder_binding.py",
+      "before": "1245756fbd9e0936c78b916a8f88a5cd77bd4481",
+      "after": "13d24fca1df3678470079cc1277bf17013cda1aa",
+      "cases": 20
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_ledger_inventory.py",
+      "before": "fdbab505a6380361725e1a47098c66d4dcfb45e6",
+      "after": "51d53314d1da755d7b42ebb653942f9f16a3be79",
+      "cases": 30
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_admission.py",
+      "before": "255b04076d506844d94cc3f2d2ab6413e57a5d87",
+      "after": "130e63e18f9a9ef58a760ddc2a0516647eda0336",
+      "cases": 49
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_catalog.py",
+      "before": "47d5f5d5515f6a5ba808b38326380c35e07f5899",
+      "after": "a2dc0e12fea73ad61e9c9537d800830e669b1f37",
+      "cases": 27
+    }
+  ],
+  "scope": {
+    "original32_complete_modules_retained": true,
+    "added5_complete_modules170": true,
+    "full_modules": 37,
+    "expected_cases_per_os": 1053,
+    "all_strict_original_counts_and_bounds_retained": true,
+    "no_skips_allowed": true,
+    "numeric_loopback4_complete_modules_unchanged": true,
+    "old_protocol_golden_vectors": "Original source remains explicitly5339/d8d6; moving applicationbase to9bb must not relabel legacy vectors.",
+    "no_model_acquisition_or_inference": true,
+    "no_native_ui": true,
+    "no_default_quality_promotion": true
+  },
+  "source_only": true,
+  "execution": "NOT_RUN"
+}

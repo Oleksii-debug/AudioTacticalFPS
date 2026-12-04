@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "status": "SOURCE_PEER_CLEAR_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "packet_blob": "a80b11fb7c76e38aaf96075354cf0984304ba5bb",
+  "baseline": {
+    "blob": "230074155f2ba666672a24350d52324ffb261b61",
+    "bytes": 12840,
+    "sha256": "deecaeb36d1b2352251fb2c35d597a7772d54db1967b5a2efe5ef9674bd6c839"
+  },
+  "candidate": {
+    "blob": "f263eed88c6f1862b2dce3e16d4818d2e65aeca3",
+    "bytes": 12855,
+    "sha256": "c1510e800c793bb5319d9d64a9f5a812ff36efda99ef03d041c426260536d497"
+  },
+  "exact_forward": true,
+  "exact_inverse": true,
+  "transforms": [
+    {
+      "before": "Inspect original audio120 JUnit evidence",
+      "after": "Inspect original delivery9bb audio JUnit evidence",
+      "occurrences": 1
+    },
+    {
+      "before": "resonance/inspect-audio120-junit-20261203-764ac38",
+      "after": "resonance/inspect-delivery9bb-audio-20261204-764ac38",
+      "occurrences": 1
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-audio120-junit.yml",
+      "after": ".github/workflows/resonance-inspect-delivery9bb-audio.yml",
+      "occurrences": 1
+    },
+    {
+      "before": "RUN = 47195643280",
+      "after": "RUN = 47248526086",
+      "occurrences": 1
+    },
+    {
+      "before": "JOB = 144572859504",
+      "after": "JOB = 144757905414",
+      "occurrences": 1
+    },
+    {
+      "before": "SOURCE = \"f88517d9f64c7b2139ba6d23f4796f8f987edf26\"",
+      "after": "SOURCE = \"9bb3a812678d4b58001db98bd7d06fcdfa0ae983\"",
+      "occurrences": 1
+    },
+    {
+      "before": "ARTIFACT_ID = 15778816711",
+      "after": "ARTIFACT_ID = 15804163555",
+      "occurrences": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 314851",
+      "after": "EXPECTED_SIZE = 313707",
+      "occurrences": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a\"",
+      "after": "EXPECTED_SHA = \"2332538a9728f6d5517834a054612be7eebc76cddd5c836312d91c8ff18eca48\"",
+      "occurrences": 1
+    }
+  ],
+  "review": "Complete baseline and candidate read; only nine title/branch/path/run/job/application/artifact identity literals change. All original strict run/job first14-success/step15-failure predicates, exact artifact metadata+content digests, one-hop no-auth redirect, no extraction/execution, bounded archive/CRC/JSON/JUnit parsers, full failure/error/skip retention and escaped log roundtrip remain byte-for-byte identical. Original failure cause is unknown until actual data reader. No source/native rerun.",
+  "publication": "NOT_YET",
+  "peer": "root",
+  "original_metadata_observed": {
+    "direct_run": {
+      "id": 47248526086,
+      "head_sha": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "path": ".github/workflows/carr-audio.yml"
+    },
+    "job": {
+      "id": 144757905414,
+      "name": "Windows / actual SAPI / FFmpeg / native Studio",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_id": 47248526086,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install pinned desktop and separately verified test audio runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Require fixture imports under the unchanged audio collection mode",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Require native MP3 decoded boundaries before the full audio selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify real offline SAPI output, native controls and OS credential vault",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check native player controls or record the unavailable audio device",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Exercise the installed native effect parameter dialogs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Exercise installed native capture, clip and audiobook controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Require recording state and native-control contracts without skips",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Require exact installed backup receipt integrity without skips",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Exercise installed book, structured translation and schedule windows",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Require actual numeric-loopback translation transport",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Run provider safety, source integrity and audio recovery regressions",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 15
+        },
+        {
+          "name": "Verify the installed library still works",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16
+        },
+        {
+          "name": "Preserve audio evidence without recordings or runtime payloads",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 33
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        }
+      ]
+    },
+    "artifact": {
+      "id": 15804163555,
+      "name": "carr-audio-9bb3a812678d4b58001db98bd7d06fcdfa0ae983-1",
+      "size_in_bytes": 313707,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15804163555",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15804163555/zip",
+      "expired": false,
+      "created_at": "2026-12-04T03:22:35Z",
+      "expires_at": "2026-12-11T03:22:34Z",
+      "updated_at": "2026-12-04T03:22:35Z",
+      "digest": "sha256:2332538a9728f6d5517834a054612be7eebc76cddd5c836312d91c8ff18eca48",
+      "workflow_run": {
+        "id": 47248526086,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/v3-acceptance-delivery-764ac38-20261204",
+        "head_sha": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+      }
+    }
+  }
+}

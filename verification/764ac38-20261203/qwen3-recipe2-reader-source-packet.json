@@ -1,0 +1,84 @@
+{
+  "schema": "resonance-qwen3-recipe2-original-evidence-reader/1",
+  "scope": "DATA_ONLY_EXACT_ORIGINAL_ARTIFACT_NO_EXECUTION",
+  "original": {
+    "run": 47248322867,
+    "job": 144757200883,
+    "status": "SUCCESS",
+    "qualification": "c57bb6f637657f096e4508f92e12d034005a1fb7",
+    "application": {
+      "commit": "140ca1836b71e6e8aafaca425020b739e4d47c97",
+      "tree": "a9c19eea819ef70806061606eacd1e5c55d3687b",
+      "parent": "bdb09cb875a738431769edcbc9fe7d6e47f466a2",
+      "adapter": "892dbbb514aa7439767daad1cd012d99e888c5ea"
+    },
+    "raw_log_blob": "d55cb2a02769a30c15b105f74400164b6a31ba14",
+    "artifact": {
+      "id": 15802990627,
+      "name": "qwen3-owner-native64-evidence-47248322867",
+      "size_in_bytes": 322800,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15802990627",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15802990627/zip",
+      "expired": false,
+      "created_at": "2026-12-04T02:26:46Z",
+      "expires_at": "2026-12-18T02:26:45Z",
+      "updated_at": "2026-12-04T02:26:46Z",
+      "digest": "sha256:3eaa896f0dccf4e0e4e8c9517072d6ac083d1056593a84c691fc9290a15ba9f9",
+      "workflow_run": {
+        "id": 47248322867,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/qwen3-recipe2-owner-native-20261204-764ac38",
+        "head_sha": "c57bb6f637657f096e4508f92e12d034005a1fb7"
+      }
+    }
+  },
+  "baseline": {
+    "blob": "367598a7b8eea4610942391cb5c34e9042259e49",
+    "commit": "a461f1c529f437895bcdee0aa348318282afa533",
+    "tree": "69c2bfd0e9e49b81746989cc4b21cacbbf6ec75f",
+    "executed_run": 47237072885
+  },
+  "candidate": {
+    "blob": "99add63650699a5fa6f64c0c091ab5e272bfa4de",
+    "bytes": 7472,
+    "sha256": "80a355910b776193287abcc15d5ff2661115256ceae7b4b1d6df81fa06efc450",
+    "branch": "resonance/inspect-qwen3-recipe2-native64-20261204-764ac38",
+    "path": ".github/workflows/resonance-inspect-qwen3-converted-inputs.yml"
+  },
+  "transforms": [
+    {
+      "before": "name: Inspect original Qwen3 installed full64 evidence",
+      "after": "name: Inspect original Qwen3 recipe2 installed full64 evidence"
+    },
+    {
+      "before": "branches: [resonance/inspect-qwen3-native64-20261203-764ac38]",
+      "after": "branches: [resonance/inspect-qwen3-recipe2-native64-20261204-764ac38]"
+    },
+    {
+      "before": "ARTIFACT_ID = 15789595488",
+      "after": "ARTIFACT_ID = 15802990627"
+    },
+    {
+      "before": "EXPECTED_SIZE = 320550",
+      "after": "EXPECTED_SIZE = 322800"
+    },
+    {
+      "before": "EXPECTED_SHA = \"f4162335a50d7facf06fe412f06669e323b4b4f61a85b33cbd353110f1b278cf\"",
+      "after": "EXPECTED_SHA = \"3eaa896f0dccf4e0e4e8c9517072d6ac083d1056593a84c691fc9290a15ba9f9\""
+    },
+    {
+      "before": "SOURCE = \"71bed41ae1ea74d7f2d95e93bc7a9e14e6482649\"",
+      "after": "SOURCE = \"c57bb6f637657f096e4508f92e12d034005a1fb7\""
+    },
+    {
+      "before": "\"original_run\": 47232743079",
+      "after": "\"original_run\": 47248322867"
+    }
+  ],
+  "unique_forward_inverse_exact": true,
+  "unchanged": "Entire network/auth/unsigned redirect/TLS download, exact artifact SHA-size, complete member CRC/size/hash/path/mode/limit checks, bounded original UTF8 text and safe log framing remain byte-exact. No extraction, import, application or model execution.",
+  "completeness": "Reader does not infer native or semantic scope. After actual recovery require complete64 and72 raw pairs against original source bindings before independent review.",
+  "source_only": true,
+  "execution": "NOT_RUN"
+}

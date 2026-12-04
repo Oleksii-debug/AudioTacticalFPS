@@ -1,0 +1,93 @@
+name: Official Marian pair metadata
+
+on:
+  push:
+    branches: ["resonance/marian-pair-metadata-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12.16"
+          architecture: x64
+      - name: Admit exact data-only sources and unchanged application tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 12, 16)
+          root = pathlib.Path.cwd()
+          app = "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+          tree = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30).decode().strip()
+          assert git("rev-parse", app + "^{tree}") == tree
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:] == [app]
+          names = {
+              "carr-library/scripts/qualification/marian_pair/prepare_marian_metadata.py": "4e2574c34f3a3733c7dda809262ec4bbd18d46c4",
+              "carr-library/scripts/qualification/marian_pair/marian-base-conversion-inputs.json": "26b573954a5da3ef9cad00c7c4fb6fa1c6972b10",
+              "carr-library/tests/qualification/test_marian_metadata.py": "2bd819d87bba55fe4ad54f655f9de129bb7915fd",
+          }
+          workflow = ".github/workflows/resonance-marian-pair-metadata.yml"
+          assert set(git("diff", "--name-status", app, "HEAD", "--").splitlines()) == {
+              "A\t" + path for path in (*names, workflow)
+          }
+          base_files = git("ls-tree", "-r", "--name-only", app).splitlines()
+          head_files = git("ls-tree", "-r", "--name-only", "HEAD").splitlines()
+          assert len(base_files) == 3258 and len(head_files) == 3262
+          assert set(head_files) == set(base_files) | set(names) | {workflow}
+          for path, expected in names.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert actual == expected == git("rev-parse", "HEAD:" + path), path
+              if path.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))
+                  compile(raw, path, "exec")
+          assert not git("status", "--porcelain")
+          print("Exact four additions and complete unchanged3258 application files admitted.")
+          PY
+      - name: Run all20 data and transport contracts before external metadata
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MARIAN_METADATA_HELPER="$GITHUB_WORKSPACE/carr-library/scripts/qualification/marian_pair/prepare_marian_metadata.py"
+          python -I -B "$GITHUB_WORKSPACE/carr-library/tests/qualification/test_marian_metadata.py" 2>&1
+          git diff --exit-code HEAD --
+      - name: Read only fixed official model and wheel metadata
+        timeout-minutes: 6
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          helper="$GITHUB_WORKSPACE/carr-library/scripts/qualification/marian_pair"
+          python -I -B "$helper/prepare_marian_metadata.py" \
+            --seed "$helper/marian-base-conversion-inputs.json" \
+            --output "$RUNNER_TEMP/marian-official-metadata" 2>&1
+          git diff --exit-code HEAD --
+      - name: Retain exact public metadata and license only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: marian-official-metadata-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/marian-official-metadata/marian-input-metadata.json
+            ${{ runner.temp }}/marian-official-metadata/marian-official-inputs.json
+            ${{ runner.temp }}/marian-official-metadata/marian-conversion-wheels.lock
+            ${{ runner.temp }}/marian-official-metadata/marian-runtime-wheels.lock
+            ${{ runner.temp }}/marian-official-metadata/APACHE-2.0.txt
+          if-no-files-found: warn
+          retention-days: 14

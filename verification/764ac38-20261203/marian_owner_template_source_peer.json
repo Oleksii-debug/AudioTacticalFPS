@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "PASS_SOURCE_API_LIFETIME_SCOPE",
+  "reviewer": "release_state",
+  "packet": "6a78ea7c4954d6ab3ce0594a3468ef0ca6c91284",
+  "files": [
+    {
+      "path": "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in",
+      "blob": "ce3099a60cfb5b18df5d944d590bf15100562965",
+      "sha256": "f8232630168b55706ed6bed6dd073d71f5c5b3b04e063eb6dc36cb751a9d7daf",
+      "bytes": 32611
+    },
+    {
+      "path": "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt",
+      "blob": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+      "sha256": "30de0ed01cea06a4cc019afe110dc9e5f4ebf114c79859b13bacf89482860402",
+      "bytes": 11983
+    },
+    {
+      "path": "carr-library/packaging/marian-owner.ps1",
+      "blob": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+      "sha256": "edecca5a52c2aaf3a953acc430c24df0c62cbe651f58f1b3d2d284debf2f29e5",
+      "bytes": 2085
+    },
+    {
+      "path": "carr-library/packaging/SetupMarianTranslation.cmd",
+      "blob": "653c359a9dc623454bbeda00125a78fd176ec434",
+      "sha256": "959598672ca447c824ae87494427be00188a06f2c197b6a98f57dc0314bd2413",
+      "bytes": 207
+    },
+    {
+      "path": "carr-library/packaging/StartMarianTranslation.cmd",
+      "blob": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+      "sha256": "c2af0fee851b103e9e0fdc61346c518da1e949df8398f8baa862b0463a2a15c1",
+      "bytes": 205
+    },
+    {
+      "path": "carr-library/tests/qualification/test_marian_owner_setup.py",
+      "blob": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+      "sha256": "3bb2560af6460d1ff80f227159d3687814d6376305902c5327a0e6ea45eaf50b",
+      "bytes": 20732
+    }
+  ],
+  "read_in_full": [
+    "template",
+    "PowerShell/CMD launchers",
+    "EN/UK owner guide",
+    "all23 unittest methods",
+    "worker main/serve and startup identity",
+    "core request contract",
+    "current capture_process ownership functions",
+    "installed_entrypoint"
+  ],
+  "dependencies": {
+    "worker": "d70a851ebb270110cab19f68caa06295250336bd",
+    "core": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+    "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "native_runtime": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+    "native_file_metadata": "148a20112a70b0543d14782061c83a9426246a18",
+    "metadata": "6e642b8e1e379442f018ab28a9182f338eec9521",
+    "official_contract": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+    "windows25_lock": "9b250e6fd94d3032588007cce7458979cedfe6b5"
+  },
+  "additional_dependencies": {
+    "installation_lease": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+    "generic_providers": "ab2cc125e3d75efc2b857ae85a367c15f443d416"
+  },
+  "checks": {
+    "same10_qualified_q3_functions": [
+      "_cancel",
+      "_unique",
+      "_decode",
+      "_read",
+      "_windows",
+      "_external",
+      "_copy_asset",
+      "_hold",
+      "_environment",
+      "_reserve_endpoint"
+    ],
+    "immutable_template_slot": "__MARIAN_SOURCE_LOCK_SHA256__",
+    "file_admission": "Exact complete ZIP member names/types/sizes/CRC/read hashes; zero-byte package initializers allowed; source manifest full equality and external new folder.",
+    "ownership": "Parent installed_entrypoint holds CORE lease around main. run reserves18091 before hashing; holds original manifest/archive; uses fresh owned temporary runtime; exact PID/nonce/model-pair/manifest readiness before callback. start_owned_process API matches; stop_owned_process waits for exact native family cleanup before returning, then output reader joins and stream closure precede final runtime audit/temp cleanup.",
+    "worker_api": "Exact -I -S -B/root/manifest-SHA argv and nonce+threads stdin match worker.main. Worker holds stdin lifetime and emits the exact owner identity/health fields consumed by template.",
+    "ui_route": "Existing libretranslate-local supports explicit model label/no credential/zero local budget. Both guides require separate profile and language-discovery/text-transfer approvals; no automatic registration or model-quality claim.",
+    "tests": "23 methods exercise actual AST-selected template functions with synthetic ordinary files and explicit owner/process doubles; signatures and assertions are coherent."
+  },
+  "limitations": [
+    "Measured archive/source-lock binding remains intentionally unfilled; this is not executable payload admission.",
+    "Source tests, native runtime/model inference, real Windows extraction and quality were NOT_RUN in this review.",
+    "No ref or application source mutation."
+  ],
+  "finding": "No concrete source/API/owned-lifetime blocker found in the reviewed boundary."
+}

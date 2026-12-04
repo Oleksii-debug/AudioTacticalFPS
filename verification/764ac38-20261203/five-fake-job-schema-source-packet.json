@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "scope": "Only populate the intended schema in five synthetic job fixtures; all original 170 cases/assertions and strict production legacy-history admission remain intact",
+  "base_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+  "base_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+  "actual_failure": {
+    "run_id": 47248526028,
+    "job_id": 144757905964,
+    "completed_utc": "2026-12-04T02:41:13Z",
+    "raw_blob": "7354ca69372016f56e0bd6b11060113bf0186242",
+    "artifact": {
+      "id": 15802827357,
+      "bytes": 507835,
+      "sha256": "53d9c9b65dd9b5add8ffc379c13e2c3b4058ac72ba0f04c861e36f241f885363",
+      "members": 333
+    },
+    "failed_module_cases": 170,
+    "passed": 41,
+    "failed": 129,
+    "skipped": 0,
+    "error": "All129 original failed rows are KeyError('schema') from old fake job load/export boundaries"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/assistant/test_res09_catalog_and_ledger.py",
+      "mode": "100644",
+      "type": "blob",
+      "before_blob": "58ed33ba8e537f6fd33f9ca0e67cb6593ff05636",
+      "sha": "a9ead46c97e21ba359206501c8b6b280eb92b68a",
+      "sha256": "d40ee2bd6db1649377becfc5f17eb4d7c9d10de7ba830e5c6a6e7f3e91735c7f",
+      "bytes": 15261,
+      "transforms": [
+        {
+          "before": "    obj.jobs.save({'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],",
+          "after": "    obj.jobs.save({'schema':{LOCAL:mod.LOCAL_SCHEMA, BASIC:mod.SCHEMA, ADVANCED:mod.ADVANCED_SCHEMA}[provider],\n        'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],",
+          "count": 1
+        }
+      ],
+      "original_cases": 44,
+      "original_failed": 41
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_export_folder_binding.py",
+      "mode": "100644",
+      "type": "blob",
+      "before_blob": "1245756fbd9e0936c78b916a8f88a5cd77bd4481",
+      "sha": "13d24fca1df3678470079cc1277bf17013cda1aa",
+      "sha256": "b89b0bc8cba9db218902a7d8af297d709d891195ea9670b92a2374868822f421",
+      "bytes": 10117,
+      "transforms": [
+        {
+          "before": "    job = {'status': 'complete', 'source_text': source,",
+          "after": "    job = {'schema': tr.LOCAL_SCHEMA, 'status': 'complete', 'source_text': source,",
+          "count": 1
+        }
+      ],
+      "original_cases": 20,
+      "original_failed": 16
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_ledger_inventory.py",
+      "mode": "100644",
+      "type": "blob",
+      "before_blob": "fdbab505a6380361725e1a47098c66d4dcfb45e6",
+      "sha": "51d53314d1da755d7b42ebb653942f9f16a3be79",
+      "sha256": "df1e2dea41069d97e4c096bec7748c11e6ba16a1ddb9eaeb73dd234e0b9365bc",
+      "bytes": 6110,
+      "transforms": [
+        {
+          "before": "    job = dict(id=ID, receipts=[dict(index=0, operation_id=operation,",
+          "after": "    job = dict(schema=mod.LOCAL_SCHEMA if local else mod.SCHEMA,\n               id=ID, receipts=[dict(index=0, operation_id=operation,",
+          "count": 1
+        }
+      ],
+      "original_cases": 30,
+      "original_failed": 2
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_admission.py",
+      "mode": "100644",
+      "type": "blob",
+      "before_blob": "255b04076d506844d94cc3f2d2ab6413e57a5d87",
+      "sha": "130e63e18f9a9ef58a760ddc2a0516647eda0336",
+      "sha256": "04dfd6369c8efcedca474087be91f115f03d1f207f27e8d5626ecf6e0a7ddec6",
+      "bytes": 9674,
+      "transforms": [
+        {
+          "before": "    value = {'status':'queued','pending':None,'receipts':[], 'approval':{},",
+          "after": "    value = {'schema':mod.SCHEMA,'status':'queued','pending':None,'receipts':[], 'approval':{},",
+          "count": 1
+        }
+      ],
+      "original_cases": 49,
+      "original_failed": 43
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_resume_catalog.py",
+      "mode": "100644",
+      "type": "blob",
+      "before_blob": "47d5f5d5515f6a5ba808b38326380c35e07f5899",
+      "sha": "a2dc0e12fea73ad61e9c9537d800830e669b1f37",
+      "sha256": "8dcaf72c1e636ecf31e052f517e81145c3910e8294ebdfb49e7effe8fb155bc8",
+      "bytes": 8202,
+      "transforms": [
+        {
+          "before": "    obj.jobs.save(dict(id=ID, title='Synthetic restart', status='paused', pending=None,",
+          "after": "    obj.jobs.save(dict(schema=mod.LOCAL_SCHEMA, id=ID, title='Synthetic restart', status='paused', pending=None,",
+          "count": 1
+        }
+      ],
+      "original_cases": 27,
+      "original_failed": 27
+    }
+  ],
+  "schema_choices": [
+    "Provider-specific existing LOCAL_SCHEMA/SCHEMA/ADVANCED_SCHEMA, matching actual scenario provider",
+    "Existing LOCAL_SCHEMA for completed local structured export",
+    "Existing LOCAL_SCHEMA for local fixture, SCHEMA for Google-v2 fixture",
+    "Existing SCHEMA for the Google-v2 mock profile",
+    "Existing LOCAL_SCHEMA for resumed local fixture"
+  ],
+  "proof": {
+    "each_exact_one_field_insertion": true,
+    "all_forward_inverse_byte_exact": true,
+    "full_readbacks_verified": true,
+    "original_all_assertions_and_cases_preserved": true,
+    "no_production_changes": true,
+    "no_schema_fallback_or_current_protocol_relabel": true
+  },
+  "execution": "NOT_RUN; complete five modules (170 cases) source gate in preparation"
+}

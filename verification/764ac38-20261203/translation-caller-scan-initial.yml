@@ -1,0 +1,81 @@
+name: Inspect translation fixture callers
+on:
+  push:
+    branches: ["resonance/inspect-translation-fixture-callers-20261204-764ac38"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-inspection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read exact tracked Python caller sources without importing them
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+
+          BASE = "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+          TREE = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+          WORKFLOW = ".github/workflows/resonance-inspect-translation-fixture-callers.yml"
+          root = Path.cwd().resolve(strict=True)
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=20)
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", BASE + "^{tree}").decode().strip() == TREE
+          assert git("diff", "--name-only", "-z", BASE, "HEAD", "--") == WORKFLOW.encode() + b"\0"
+          assert not git("diff", "--name-only", "-z", "HEAD", "--")
+          rows, hits = [], []
+          covered_other = ["carr-library/tests/e2e/test_provider_budget_transitions.py","carr-library/tests/e2e/test_provider_gateway.py","carr-library/tests/e2e/test_provider_ledger_lifetime.py","carr-library/tests/e2e/test_provider_transport_boundaries.py","carr-library/tests/e2e/test_provider_transport_contract.py","carr-library/tests/e2e/test_res06_local_llm_wait.py","carr-library/tests/e2e/test_res14_llm_response_admission.py","carr-library/tests/loopback/test_managed_translation.py","carr-library/tests/loopback/test_translation_local_adapter.py","carr-library/tests/loopback/test_translation_qwen3_adapter.py","carr-library/tests/loopback/test_translation_qwen_adapter.py","carr-library/tests/packaging/test_ci_check.py","carr-library/tests/storage/test_translation_structure_backup.py","carr-library/tests/test_translation_cli.py","carr-library/tests/ui/test_api_connections.py","carr-library/tests/ui/test_api_connections_locale.py","carr-library/tests/ui/test_res15_translation_lifecycle.py","carr-library/tests/ui/test_translation_advanced.py","carr-library/tests/ui/test_translation_dialog.py","carr-library/tests/ui/test_translation_locale.py","carr-library/tests/ui/test_translation_setup.py","carr-library/tests/ui/test_translation_structure.py"]
+          pattern = re.compile(r"TranslationService|TranslationStore|assistant\.translation|\bimport\s+translation\b|\.jobs\s*=|setattr\([^,\n]*\.jobs\b")
+          records = git("ls-tree", "-r", "-z", BASE, "--", "carr-library/tests").split(b"\0")
+          for record in records:
+              if not record:
+                  continue
+              metadata, encoded_path = record.split(b"\t", 1)
+              mode, kind, expected = metadata.decode("ascii").split()
+              path = encoded_path.decode("utf-8")
+              if not path.endswith(".py"):
+                  continue
+              assert kind == "blob" and mode in ("100644", "100755")
+              source = root / path
+              assert not source.is_symlink() and source.is_file()
+              raw = source.read_bytes()
+              assert len(raw) <= 512 * 1024
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert actual == expected, path
+              text = raw.decode("utf-8")
+              lines = text.splitlines()
+              assert all(len(line) <= 32768 for line in lines)
+              identity = dict(path=path, blob=actual, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              rows.append(identity)
+              matched = [index + 1 for index, line in enumerate(lines) if pattern.search(line)]
+              if matched:
+                  covered = path.startswith("carr-library/tests/assistant/") or path in covered_other
+                  hits.append(dict(**identity, already_covered=covered,
+                                   match_lines=[dict(number=index, text=lines[index-1]) for index in matched],
+                                   complete_source_lines=[] if covered else lines))
+          assert len(rows) == 1494 and len({row["path"] for row in rows}) == len(rows)
+          assert sum(row["path"].startswith("carr-library/tests/assistant/") or row["path"] in covered_other for row in rows) == 147
+          assert 1 <= len(hits) <= 250
+          assert not git("diff", "--name-only", "-z", "HEAD", "--")
+          result = dict(schema=1, status="SOURCE_READ_ONLY", base=BASE, tree=TREE,
+                        qualification_commit=os.environ["GITHUB_SHA"],
+                        test_python_files=len(rows), terms=pattern.pattern,
+                        inventory=rows, hit_files=len(hits), matches=hits,
+                        application_imports="NOT_RUN", tests="NOT_RUN", payload_acquisition="NOT_RUN")
+          encoded = json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2)
+          safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          assert json.loads(safe) == result and len(safe.encode("ascii")) <= 4 * 1024 * 1024
+          print("TRANSLATION_CALLERS_JSON_BEGIN", flush=True)
+          print(safe, flush=True)
+          print("TRANSLATION_CALLERS_JSON_END", flush=True)
+          PY
