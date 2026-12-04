@@ -13,6 +13,7 @@ import wave
 import pytest
 from carr_library.audio import player as player_module
 from carr_library.audio.player import WavePlayer
+from carr_library.ui.studio_labels import studio_text
 
 RATES = (8000, 16000, 22050, 24000, 44100, 48000, 96000)
 
@@ -49,8 +50,10 @@ def handler():
     tree = ast.parse(source.read_text(encoding='utf-8'), filename=str(source))
     method, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
                and node.name == '_play_after_progress']
-    module = ast.Module(body=[method], type_ignores=[])
-    namespace = {'Path': Path, '__package__': 'carr_library.ui'}
+    localize, = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                 and node.name == '_studio_text']
+    module = ast.Module(body=[localize, method], type_ignores=[])
+    namespace = {'Path': Path, 'studio_text': studio_text, '__package__': 'carr_library.ui'}
     exec(compile(module, str(source), 'exec'), namespace)
     return namespace[method.name]
 
