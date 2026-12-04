@@ -1,19 +1,20 @@
 {
   "schema": "carr-process-script-binding-source-cases/1",
   "source": {
-    "commit": "efbd142c416006a77b68c1d00272035d01b27442",
-    "tree": "0eac7b6f3e12835e24712041139e5dfd8f363e1d",
+    "commit": "e7b69570ea9918eccf299d1fee13e13457e464c3",
+    "tree": "3299cf4bec79ec28181ade8796e033c0df9e3718",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
   },
-  "required_methods": 140,
+  "required_methods": 144,
   "modules": [
     {
       "path": "carr-library/tests/ui/test_windows_process_loopback.py",
-      "git_blob_sha1": "b0e66ce08fa8e77053a90b8ce961c57d6ad62d4d",
-      "required_methods": 17,
+      "git_blob_sha1": "8b40ae58850f15bf14de117ead7409382f861a34",
+      "required_methods": 21,
       "test_methods": [
         "ProcessLoopbackContracts.test_actual_completion_vtable_and_free_threaded_marshaler_delegation",
+        "ProcessLoopbackContracts.test_agile_marker_uses_same_actual_iunknown_identity_and_balanced_reference",
         "ProcessLoopbackContracts.test_callback_refuses_unknown_interface_and_retains_duplicate_completion_error",
         "ProcessLoopbackContracts.test_caller_action_failure_retains_actual_worker_until_native_scope_closes",
         "ProcessLoopbackContracts.test_changed_target_during_capture_refuses_and_finalizes_owned_wav",
@@ -22,10 +23,13 @@
         "ProcessLoopbackContracts.test_late_real_callback_retains_outer_file_and_native_owners_past_deadline",
         "ProcessLoopbackContracts.test_malformed_packet_flags_lengths_limits_and_clocks_refuse_without_truncation",
         "ProcessLoopbackContracts.test_native_activation_hresult_failure_keeps_original_and_closes_owned_handles",
+        "ProcessLoopbackContracts.test_native_activation_observation_keeps_distinct_original_failure_operands",
         "ProcessLoopbackContracts.test_native_owner_activates_only_include_tree_and_balances_all_interfaces",
         "ProcessLoopbackContracts.test_no_arbitrary_pid_or_invalid_numeric_budget_can_start_native_work",
         "ProcessLoopbackContracts.test_owned_handle_identity_uses_duplicate_not_pid_lookup",
         "ProcessLoopbackContracts.test_owned_handle_refuses_dead_image_pid_and_creation_changes",
+        "ProcessLoopbackContracts.test_query_bookkeeping_failure_preserves_com_hresult_and_primary_capture_error",
+        "ProcessLoopbackContracts.test_query_observation_is_bounded_without_changing_actual_com_results",
         "ProcessLoopbackContracts.test_readiness_action_runs_on_caller_once_without_mutating_native_identity",
         "ProcessLoopbackContracts.test_real_wav_packets_keep_original_signal_hash_and_uint64_clocks",
         "ProcessLoopbackContracts.test_retained_predicate_interrupts_do_not_replace_original_or_unwind_file",

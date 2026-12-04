@@ -23,13 +23,13 @@ import unittest
 from uuid import uuid4
 
 SOURCE = {
-    "commit": "efbd142c416006a77b68c1d00272035d01b27442",
-    "tree": "0eac7b6f3e12835e24712041139e5dfd8f363e1d",
+    "commit": "e7b69570ea9918eccf299d1fee13e13457e464c3",
+    "tree": "3299cf4bec79ec28181ade8796e033c0df9e3718",
     "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
 }
-GATE_BLOB = "5117330b68cef8936786db33170d245faf2b0529"
-MANIFEST_BLOB = "6dd04f29367f31bcdd4265125aacaa3f9e83c104"
+GATE_BLOB = "780759bbb839c853ca2718ad0e95b0f0ca13a61d"
+MANIFEST_BLOB = "41e52926c3bd7c0416ee5aa186ccd39008c75851"
 CALLER_BLOB = "363c138285f858ac8faa0a611bd8c2e01ec3238e"
 CONTROL = Path(__file__).resolve().parents[2]
 GATE = CONTROL / "carr-library/scripts/qualify_process_script_binding_source.py"
@@ -66,13 +66,13 @@ ORIGINALS = {
     "dependencies.json": MAX_JSON, "pip-check.txt": MAX_JSON,
     "source-runtime.json": MAX_JSON, "source-inventory-before-prepare.txt": MAX_JSON,
     "source-inventory-final.txt": MAX_JSON,
-    "source140/qualification.json": MAX_JSON, "source140/unittest-original.log": MAX_JSON,
+    "source144/qualification.json": MAX_JSON, "source144/unittest-original.log": MAX_JSON,
     "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip": 1324680,
     "vbcable-prerequisites/vbcable-cleanup-pending.json": MAX_JSON,
     **{"vbcable-prerequisites/" + command + suffix: MAX_JSON
        for command in COMMANDS for suffix in (".log", ".log.stderr", ".log.request.json", ".log.process.json")},
 }
-PHASES = ("identity", "source140", "control_contracts", "dependencies", "prerequisites",
+PHASES = ("identity", "source144", "control_contracts", "dependencies", "prerequisites",
           "driver_contracts", "wdk_contracts", "prepare", "native", "cleanup")
 
 def require(value, message):
@@ -192,25 +192,25 @@ def context(args):
 
 def require_source_gate(record, raw_log, manifest, gate_raw, control_commit):
     require(type(record) is dict and record.get("schema") == "carr-process-script-binding-portable-contracts/1"
-            and record.get("status") == "PASS" and record.get("required_methods") == 140
-            and same(record.get("tests"), dict(run=140, failures=0, errors=0, skipped=0,
+            and record.get("status") == "PASS" and record.get("required_methods") == 144
+            and same(record.get("tests"), dict(run=144, failures=0, errors=0, skipped=0,
                                               expected_failures=0, unexpected_successes=0)),
-            "The complete actual source140 result did not pass.")
+            "The complete actual source144 result did not pass.")
     require(record.get("identity_before") == record.get("identity_after")
             and record["identity_before"]["source"] == SOURCE
             and record["identity_before"]["control"]["commit"] == control_commit
             and record.get("driver_sha256") == sha256(gate_raw).hexdigest(),
-            "The source140 receipt belongs to another source or controller.")
+            "The source144 receipt belongs to another source or controller.")
     require(record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest())
             and blob(gate_raw) == GATE_BLOB and manifest["source"] == SOURCE
-            and manifest["required_methods"] == 140,
+            and manifest["required_methods"] == 144,
             "The source gate's original log or immutable controller differs.")
     expected = [dict(module=row["path"], required_methods=row["required_methods"],
                      test_methods=["_process_script_binding_portable_contracts_" + str(i) + "." + name
                                    for name in row["test_methods"]])
                 for i, row in enumerate(manifest["modules"])]
     require(same(record.get("module_inventories"), expected)
-            and sum(row["required_methods"] for row in expected) == 140
+            and sum(row["required_methods"] for row in expected) == 144
             and len(expected) == 6, "The source gate omitted or replaced a complete method inventory.")
     require(set(record.get("compiled_source_files", {})) == set(manifest["compile_files"])
             and len(manifest["compile_files"]) == 19,
@@ -218,13 +218,13 @@ def require_source_gate(record, raw_log, manifest, gate_raw, control_commit):
     for row in manifest["modules"]:
         require(record["compiled_source_files"][row["path"]]["git_blob_sha1"] == row["git_blob_sha1"],
                 "The source gate tested another module.")
-    return dict(status="PASS", methods=140, original_log=record["original_log"])
+    return dict(status="PASS", methods=144, original_log=record["original_log"])
 
 def source_gate(evidence, gate, control_commit):
     manifest_raw = original(MANIFEST, 65536)
     require(blob(manifest_raw) == MANIFEST_BLOB, "The complete source manifest changed.")
-    result = decode(original(evidence / "source140/qualification.json", MAX_JSON))
-    log = original(evidence / "source140/unittest-original.log", MAX_JSON)
+    result = decode(original(evidence / "source144/qualification.json", MAX_JSON))
+    log = original(evidence / "source144/unittest-original.log", MAX_JSON)
     return require_source_gate(result, log, decode(manifest_raw), original(GATE, 256 * 1024), control_commit)
 
 def require_prerequisites(record, raw_log, control_commit):
@@ -247,7 +247,7 @@ def require_receiver_contracts(record, raw_log, control_commit):
             and record["identity_before"]["source"] == SOURCE
             and record["identity_before"]["control"]["commit"] == control_commit
             and record.get("modules") == ["test_process_script_binding_native_control.py"]
-            and same(record.get("tests"), dict(run=10, failures=0, errors=0, skipped=0,
+            and same(record.get("tests"), dict(run=11, failures=0, errors=0, skipped=0,
                                               expected_failures=0, unexpected_successes=0))
             and record.get("original_log") == dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest()),
             "The complete current native-controller source contracts did not pass.")
@@ -403,7 +403,7 @@ def run_suite(source, evidence, modules, expected, name, record):
         raise first
 
 def native(args, source, evidence, gate, record):
-    record["source140"] = source_gate(evidence, gate, args.control_commit)
+    record["source144"] = source_gate(evidence, gate, args.control_commit)
     require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
                                original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
     require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),
@@ -436,6 +436,45 @@ def native(args, source, evidence, gate, record):
         raise first
     record["native_observation"] = verify_native(source, evidence, caller, args.control_commit)
 
+def require_activation_observation(record):
+    """Re-admit the actual native operands without inferring them from success."""
+    expected = dict(schema="resonance-process-loopback-activation/1",
+        requested_apartment="COINIT_MULTITHREADED", requested_apartment_flag=0,
+        device_interface=r"VAD\Process_Loopback",
+        requested_interface="1cb9ad4c-dbfa-4c32-b178-c2f568a703b2",
+        activation_attempted=True, activation_returned=True, direct_hresult=0,
+        operation_returned=True, get_result_hresult=0, activation_result_hresult=0,
+        activation_result_valid=True, native_cleanup_complete=True)
+    require(type(record) is dict and set(record) == set(expected) | {"coinitialize_hresult", "callback"}
+            and same({key: record.get(key) for key in expected}, expected)
+            and type(record.get("coinitialize_hresult")) is int
+            and record["coinitialize_hresult"] in (0, 1),
+            "The actual native activation operands are absent, incomplete or unsuccessful.")
+    callback = record["callback"]
+    completed = dict(free_threaded_marshaler_hresult=0, completed_calls=1,
+        completion_signalled=True, closed=True, remaining_references=0,
+        query_overflow=0, error=None)
+    require(type(callback) is dict and set(callback) == set(completed) | {"query_interfaces"}
+            and same({key: callback.get(key) for key in completed}, completed),
+            "The native completion/FTM owner did not settle with a complete observation.")
+    queries = callback["query_interfaces"]
+    require(type(queries) is list and len(queries) <= 32,
+            "The complete actual query observation exceeds its finite bound.")
+    for row in queries:
+        require(type(row) is dict and set(row) == {"iid", "hresult", "route", "returned_interface"}
+                and (row["iid"] is None or
+                     (type(row["iid"]) is str and re.fullmatch(
+                         r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", row["iid"])))
+                and type(row["hresult"]) is int and 0 <= row["hresult"] < 2**32
+                and row["route"] in ("CALLBACK_IDENTITY", "FREE_THREADED_MARSHALER",
+                                     "NO_INTERFACE", "INVALID_ARGUMENT", "ERROR")
+                and type(row["returned_interface"]) is bool,
+                "An original native QI operand is absent, unbounded or mistyped.")
+    # Windows need not issue QI for every supported interface. The source proves
+    # the marker contract; this receipt preserves only queries actually observed.
+    return record
+
+
 def verify_native(source, evidence, caller, control_commit):
     raw = original(evidence / "native/report.json", MAX_JSON)
     report = decode(raw)
@@ -457,6 +496,7 @@ def verify_native(source, evidence, caller, control_commit):
             and report["nvda_shutdown"]["settled_exit_code"] == 0
             and report.get("process_capture", {}).get("caller_family_owner") == "CREATION_TIME_PRIVATE_WINDOWS_JOB",
             "The actual owner/caller/capture/normal shutdown differs.")
+    activation = require_activation_observation(report.get("process_capture", {}).get("activation"))
     reader = caller.load_source("windows_nvda_reader_smoke")
     prepared = decode(original(evidence / "nvda-runtime.json", MAX_JSON))
     reader.validate_runtime_receipt(prepared)
@@ -499,7 +539,7 @@ def verify_native(source, evidence, caller, control_commit):
             "Critical actual NVDA configuration changed.")
     return dict(status=value["status"], report=dict(bytes=len(raw), sha256=sha256(raw).hexdigest()),
                 binding=value, profile_bytes_unchanged=report["profile_bytes_unchanged"],
-                family_settlement=closed, **CLAIMS)
+                family_settlement=closed, activation=activation, **CLAIMS)
 
 def cleanup_admission(args, evidence, record):
     attempt_path = evidence / "native-attempt.json"
@@ -519,7 +559,7 @@ def final(args, source, evidence, gate, record):
     record["outcomes"] = {name: os.environ.get("OUTCOME_" + name.upper(), "absent") for name in PHASES}
     require(all(value == "success" for value in record["outcomes"].values()),
             "A required source, preparation, native observation or owned cleanup phase failed.")
-    record["source140"] = source_gate(evidence, gate, args.control_commit)
+    record["source144"] = source_gate(evidence, gate, args.control_commit)
     require_receiver_contracts(decode(original(evidence / "control-contracts.json", MAX_JSON)),
                                original(evidence / "control-contracts-original.log", MAX_JSON), args.control_commit)
     require_prerequisites(decode(original(evidence / "prerequisites.json", MAX_JSON)),
@@ -575,7 +615,7 @@ def main(argv=None):
         source, evidence, gate, before = context(args)
         record["identity_before"] = before
         if args.phase == "control-contracts":
-            run_suite(CONTROL, evidence, ("test_process_script_binding_native_control.py",), 10, "control-contracts", record)
+            run_suite(CONTROL, evidence, ("test_process_script_binding_native_control.py",), 11, "control-contracts", record)
         elif args.phase == "prerequisites":
             run_suite(source, evidence, PREREQUISITES, 190, "prerequisites", record)
         elif args.phase == "native":

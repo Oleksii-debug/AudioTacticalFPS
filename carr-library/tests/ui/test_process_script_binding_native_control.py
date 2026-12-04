@@ -38,7 +38,7 @@ def gate_fixture():
     for row in manifest["modules"]:
         files[row["path"]]["git_blob_sha1"] = row["git_blob_sha1"]
     record = dict(schema="carr-process-script-binding-portable-contracts/1", status="PASS",
-        required_methods=140, tests=dict(run=140, failures=0, errors=0, skipped=0,
+        required_methods=144, tests=dict(run=144, failures=0, errors=0, skipped=0,
             expected_failures=0, unexpected_successes=0),
         identity_before=deepcopy(identities), identity_after=deepcopy(identities),
         driver_sha256=sha256(gate_raw).hexdigest(), compiled_source_files=files,
@@ -73,13 +73,13 @@ def family_fixture():
 
 
 class ProcessNativeControlContracts(unittest.TestCase):
-    def test_complete_source140_requires_original_logs_all_methods_and_zero_skips(self):
+    def test_complete_source144_requires_original_logs_all_methods_and_zero_skips(self):
         record, raw, manifest, driver = gate_fixture()
-        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 140)
+        self.assertEqual(control.require_source_gate(record, raw, manifest, driver, CONTROL)["methods"], 144)
         changes = [
             lambda x: x.update(status="FAIL"),
-            lambda x: x.update(required_methods=139),
-            lambda x: x["tests"].update(run=139),
+            lambda x: x.update(required_methods=143),
+            lambda x: x["tests"].update(run=143),
             lambda x: x["tests"].update(failures=1),
             lambda x: x["tests"].update(errors=1),
             lambda x: x["tests"].update(skipped=1),
@@ -99,7 +99,7 @@ class ProcessNativeControlContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.require_source_gate(record, raw + b"changed", manifest, driver, CONTROL)
 
-    def test_source140_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
+    def test_source144_compilation_and_immutable_identity_cannot_be_rebound_by_a_receipt(self):
         record, raw, manifest, driver = gate_fixture()
         for change in (
             lambda x: x["identity_after"]["source"].update(commit="d" * 40),
@@ -124,10 +124,10 @@ class ProcessNativeControlContracts(unittest.TestCase):
         control.require_prerequisites(record, raw, CONTROL)
         receiver = deepcopy(record)
         receiver["modules"] = ["test_process_script_binding_native_control.py"]
-        receiver["tests"]["run"] = 10
+        receiver["tests"]["run"] = 11
         control.require_receiver_contracts(receiver, raw, CONTROL)
         for change in (
-            lambda x: x["tests"].update(run=9),
+            lambda x: x["tests"].update(run=10),
             lambda x: x["tests"].update(skipped=1),
             lambda x: x.update(modules=[]),
             lambda x: x.update(status="FAIL"),
@@ -203,7 +203,7 @@ class ProcessNativeControlContracts(unittest.TestCase):
                 (output / "prerequisites-original.log").write_bytes(raw)
                 receiver = deepcopy(value)
                 receiver["modules"] = ["test_process_script_binding_native_control.py"]
-                receiver["tests"]["run"] = 10
+                receiver["tests"]["run"] = 11
                 control.write_new(output / "control-contracts.json", receiver)
                 (output / "control-contracts-original.log").write_bytes(raw)
                 original_error = RuntimeError("original native action failure")
@@ -403,6 +403,90 @@ class ProcessNativeControlContracts(unittest.TestCase):
                     self.assertEqual(record["tests"][check], 1)
                     self.assertEqual(record["tests"]["run"], 1)
                     self.assertIn("test_case", raw.decode("utf-8"))
+
+
+    def test_actual_activation_readmission_requires_complete_distinct_operands_and_closed_callback(self):
+        value = dict(schema="resonance-process-loopback-activation/1",
+            requested_apartment="COINIT_MULTITHREADED", requested_apartment_flag=0,
+            coinitialize_hresult=0, device_interface=r"VAD\Process_Loopback",
+            requested_interface="1cb9ad4c-dbfa-4c32-b178-c2f568a703b2",
+            activation_attempted=True, activation_returned=True, direct_hresult=0,
+            operation_returned=True, get_result_hresult=0, activation_result_hresult=0,
+            activation_result_valid=True, native_cleanup_complete=True,
+            callback=dict(free_threaded_marshaler_hresult=0, completed_calls=1,
+                completion_signalled=True, closed=True, remaining_references=0,
+                query_overflow=0, error=None, query_interfaces=[]))
+        self.assertIs(control.require_activation_observation(value), value)
+        initialized = deepcopy(value)
+        initialized["coinitialize_hresult"] = 1
+        control.require_activation_observation(initialized)
+        queried = deepcopy(value)
+        queried["callback"]["query_interfaces"] = [
+            dict(iid="94ea2b94-e9cc-49e0-c0ff-ee64ca8f5b90", hresult=0,
+                 route="CALLBACK_IDENTITY", returned_interface=True),
+            dict(iid="00000003-0000-0000-c000-000000000046", hresult=0,
+                 route="FREE_THREADED_MARSHALER", returned_interface=True),
+            dict(iid="1cb9ad4c-dbfa-4c32-b178-c2f568a703b2", hresult=0x80004002,
+                 route="NO_INTERFACE", returned_interface=False),
+        ]
+        control.require_activation_observation(queried)
+        for field in tuple(value):
+            changed = deepcopy(value)
+            changed.pop(field)
+            with self.subTest(missing_operand=field), self.assertRaises(ValueError):
+                control.require_activation_observation(changed)
+        for change in (
+            lambda x: x.update(schema="inferred-from-success"),
+            lambda x: x.update(requested_apartment="COINIT_APARTMENTTHREADED"),
+            lambda x: x.update(requested_apartment_flag=False),
+            lambda x: x.update(coinitialize_hresult=True),
+            lambda x: x.update(coinitialize_hresult=0x80010106),
+            lambda x: x.update(device_interface="default endpoint"),
+            lambda x: x.update(requested_interface="00000000-0000-0000-c000-000000000046"),
+            lambda x: x.update(activation_attempted=False),
+            lambda x: x.update(activation_returned=False),
+            lambda x: x.update(direct_hresult=0x8000000E),
+            lambda x: x.update(operation_returned=False),
+            lambda x: x.update(get_result_hresult=0x80070005),
+            lambda x: x.update(activation_result_hresult=0x80070005),
+            lambda x: x.update(activation_result_valid=False),
+            lambda x: x.update(native_cleanup_complete=False),
+            lambda x: x.update(native_pointer=123),
+            lambda x: x["callback"].update(free_threaded_marshaler_hresult=0x80004005),
+            lambda x: x["callback"].update(completed_calls=0),
+            lambda x: x["callback"].update(completed_calls=True),
+            lambda x: x["callback"].update(completion_signalled=False),
+            lambda x: x["callback"].update(closed=False),
+            lambda x: x["callback"].update(remaining_references=1),
+            lambda x: x["callback"].update(query_overflow=1),
+            lambda x: x["callback"].update(error=dict(type="OSError", message="original failure")),
+            lambda x: x["callback"].pop("query_interfaces"),
+        ):
+            changed = deepcopy(value)
+            change(changed)
+            with self.subTest(operand=repr(change)), self.assertRaises(ValueError):
+                control.require_activation_observation(changed)
+        for change in (
+            lambda x: x.update(iid="not a canonical IID"),
+            lambda x: x.update(hresult=True),
+            lambda x: x.update(hresult=-1),
+            lambda x: x.update(hresult=2**32),
+            lambda x: x.update(route="UNOBSERVED"),
+            lambda x: x.update(returned_interface=1),
+            lambda x: x.update(pointer_address=123),
+            lambda x: x.pop("iid"),
+        ):
+            changed = deepcopy(queried)
+            change(changed["callback"]["query_interfaces"][0])
+            with self.subTest(query=repr(change)), self.assertRaises(ValueError):
+                control.require_activation_observation(changed)
+        bounded = deepcopy(value)
+        bounded["callback"]["query_interfaces"] = [deepcopy(queried["callback"]["query_interfaces"][0])
+                                                    for unused in range(32)]
+        control.require_activation_observation(bounded)
+        bounded["callback"]["query_interfaces"].append(deepcopy(queried["callback"]["query_interfaces"][0]))
+        with self.assertRaises(ValueError):
+            control.require_activation_observation(bounded)
 
 
 if __name__ == "__main__":

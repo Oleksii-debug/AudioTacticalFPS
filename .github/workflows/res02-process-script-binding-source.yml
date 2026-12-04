@@ -3,7 +3,7 @@ name: RES-02 script-synth-PCM portable source contracts
 on:
   push:
     branches:
-      - verification/res02-process-script-binding-source-20261203
+      - verification/res02-process-agile-source-20261203
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ env:
 
 jobs:
   portable:
-    name: ${{ matrix.os }} / complete 140 portable contracts
+    name: ${{ matrix.os }} / complete 144 portable contracts
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +51,7 @@ jobs:
       - name: Check out the immutable process-script-binding source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: efbd142c416006a77b68c1d00272035d01b27442
+          ref: e7b69570ea9918eccf299d1fee13e13457e464c3
           path: source
           fetch-depth: 1
           persist-credentials: false
@@ -83,7 +83,7 @@ jobs:
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
               stream.write('PROCESS_SCRIPT_BINDING_SOURCE_PYTHON=' + executable.as_posix() + '\n')
           PY
-      - name: Compile complete files and require all six modules with 140 zero-skip methods
+      - name: Compile complete files and require all six modules with 144 zero-skip methods
         timeout-minutes: 6
         run: |
           set -euo pipefail
