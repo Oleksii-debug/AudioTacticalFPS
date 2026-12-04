@@ -1,0 +1,186 @@
+name: Qualify the fixed existing MusicGen source-build prerequisites
+on:
+  push:
+    branches:
+      - resonance/musicgen-hosted-make-prerequisite-20261204
+permissions:
+  contents: read
+jobs:
+  prerequisite:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Reserve only the short prerequisite observation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('musicgen-hosted-make-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'Use a fresh owned prerequisite directory.' }
+          [IO.Directory]::CreateDirectory((Join-Path $work 'evidence')) | Out-Null
+          ('MUSICGEN_WORK=' + $work) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Admit only the fixed make package and original x64 toolchain
+        shell: pwsh
+        timeout-minutes: 4
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+          $OutputEncoding = [Console]::OutputEncoding
+          function Read-ToolFile($Path) {
+            $before = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+            if ($before.PSIsContainer -or ($before.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $before.Length -le 0 -or $before.Length -gt 67108864) { throw "A fixed tool is not an ordinary bounded file: $Path" }
+            $sha = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $after = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+            if ($after.PSIsContainer -or ($after.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $after.Length -ne $before.Length -or $after.LastWriteTimeUtc.Ticks -ne $before.LastWriteTimeUtc.Ticks) { throw "A tool changed during observation: $Path" }
+            return [ordered]@{ path = $after.FullName; bytes = $after.Length; sha256 = $sha }
+          }
+          function Invoke-ToolRecord($Program, [string[]]$Arguments, $Records) {
+            $output = @(& $Program @Arguments 2>&1)
+            $exitCode = $LASTEXITCODE
+            $lines = @($output | ForEach-Object { [string]$_ })
+            if ($lines.Count -gt 2048 -or [Text.Encoding]::UTF8.GetByteCount(($lines -join [char]10)) -gt 262144) { throw 'A fixed tool command exceeded its diagnostic bound.' }
+            $row = [ordered]@{ program = $Program; arguments = $Arguments; exit_code = $exitCode; lines = $lines }
+            $Records.Add($row)
+            if ($null -eq $exitCode -or $exitCode -ne 0) { throw "A fixed prerequisite command failed: $Program (exit $exitCode)" }
+            return $row
+          }
+          function Held-PackageHash($Stream) {
+            $Stream.Position = 0
+            $algorithm = [Security.Cryptography.SHA256]::Create()
+            try { return ([BitConverter]::ToString($algorithm.ComputeHash($Stream))).Replace('-', '').ToLowerInvariant() }
+            finally { $algorithm.Dispose(); $Stream.Position = 0 }
+          }
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'The original ordinary hosted runner is required.' }
+          $work = Get-Item -LiteralPath $env:MUSICGEN_WORK -Force -ErrorAction Stop
+          if (-not $work.PSIsContainer -or ($work.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'The owned work directory is not ordinary.' }
+          $inputRoot = Join-Path $work.FullName 'toolchain-inputs'
+          if (Test-Path -LiteralPath $inputRoot) { throw 'Use a fresh fixed toolchain input directory.' }
+          [IO.Directory]::CreateDirectory($inputRoot) | Out-Null
+          $package = Join-Path $inputRoot 'make-4.4.1-3-x86_64.pkg.tar.zst'
+          $packageSha = 'af0bdba17f06fe037f0194069adaa31a8fe45f1a11381501896aea1fae37bd5d'
+          $packageUrl = 'https://repo.msys2.org/msys/x86_64/make-4.4.1-3-x86_64.pkg.tar.zst'
+          $commands = [Collections.Generic.List[object]]::new()
+          $record = [ordered]@{
+            schema = 'resonance.musicgen-hosted-toolchain/1'; status = 'IN_PROGRESS'
+            scope = 'HOSTED_X64_SOURCE_MSVC_WITH_ONE_FIXED_MAKE_PACKAGE'
+            workflow_commit = $env:GITHUB_SHA; run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT
+            image_os = $env:ImageOS; image_version = $env:ImageVersion; powershell = $PSVersionTable.PSVersion.ToString()
+            package = [ordered]@{ url = $packageUrl; sha256 = $packageSha; maximum_bytes = 1048576; version = '4.4.1-3' }
+            commands = $commands; broad_package_update = $false; explicit_compiler_command = 'NOT_RUN_IN_THIS_STEP'
+          }
+          $held = $null
+          $primary = $null
+          try {
+            $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+            if (-not (Test-Path -LiteralPath $vswhere -PathType Leaf)) { throw 'The existing hosted MSVC discovery tool is absent.' }
+            $installationLines = @(& $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)
+            $discoveryExitCode = $LASTEXITCODE
+            $installation = $installationLines | Select-Object -First 1
+            $record.discovery = [ordered]@{ exit_code = $discoveryExitCode; lines = $installationLines; installation = $installation }
+            if ($null -eq $discoveryExitCode -or $discoveryExitCode -ne 0 -or [string]::IsNullOrEmpty($installation)) { throw 'The existing x64 MSVC discovery did not complete successfully.' }
+            Import-Module (Join-Path $installation 'Common7/Tools/Microsoft.VisualStudio.DevShell.dll')
+            Enter-VsDevShell -VsInstallPath $installation -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64' | Out-Null
+            $cl = (Get-Command cl.exe -CommandType Application -ErrorAction Stop).Source
+            $compiler = [IO.Path]::GetDirectoryName($cl)
+            $pacman = 'C:\msys64\usr\bin\pacman.exe'
+            $cygpath = 'C:\msys64\usr\bin\cygpath.exe'
+            $make = 'C:\msys64\usr\bin\make.exe'
+            if (Test-Path -LiteralPath $make) { throw 'The observed missing-make fixture unexpectedly already contains make.exe.' }
+            $record.pacman = Read-ToolFile $pacman
+            $record.cygpath_before = Read-ToolFile $cygpath
+            $env:LC_ALL = 'C'
+            $env:LANG = 'C'
+            $before = Invoke-ToolRecord $pacman @('-Q') $commands
+            if (@($before.lines | Where-Object { $_ -match '^make ' }).Count -ne 0) { throw 'The initial package inventory unexpectedly already contains make.' }
+            $dependencies = Invoke-ToolRecord $pacman @('-T', 'libintl', 'sh') $commands
+            if ($dependencies.lines.Count -ne 0) { throw 'The original make dependencies are not already installed.' }
+            $record.dependencies = 'EXISTING_LIBINTL_AND_SH_ADMITTED'
+            $handler = [Net.Http.HttpClientHandler]::new()
+            $handler.AllowAutoRedirect = $false
+            $client = [Net.Http.HttpClient]::new($handler)
+            $client.Timeout = [TimeSpan]::FromSeconds(120)
+            $cancel = [Threading.CancellationTokenSource]::new(120000)
+            $response = $null
+            $incoming = $null
+            $sink = $null
+            try {
+              $response = $client.GetAsync($packageUrl, [Net.Http.HttpCompletionOption]::ResponseHeadersRead, $cancel.Token).GetAwaiter().GetResult()
+              if ([int]$response.StatusCode -ne 200) { throw 'The fixed official package URL did not return HTTP 200 without redirection.' }
+              $length = $response.Content.Headers.ContentLength
+              if ($null -eq $length -or $length -le 0 -or $length -gt 1048576) { throw 'The fixed make archive has no bounded positive Content-Length.' }
+              $incoming = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+              $sink = [IO.FileStream]::new($package, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+              $buffer = [byte[]]::new(65536)
+              $total = 0
+              while (($count = $incoming.ReadAsync($buffer, 0, $buffer.Length, $cancel.Token).GetAwaiter().GetResult()) -gt 0) {
+                $total += $count
+                if ($total -gt $length -or $total -gt 1048576) { throw 'The fixed make download exceeded its admitted length.' }
+                $sink.Write($buffer, 0, $count)
+              }
+              if ($total -ne $length) { throw 'The fixed make download was incomplete.' }
+              $sink.Flush()
+              $record.package.bytes = $total
+            } finally {
+              if ($null -ne $sink) { $sink.Dispose() }
+              if ($null -ne $incoming) { $incoming.Dispose() }
+              if ($null -ne $response) { $response.Dispose() }
+              $cancel.Dispose()
+              $client.Dispose()
+              $handler.Dispose()
+            }
+            $packageBefore = Get-Item -LiteralPath $package -Force
+            if ($packageBefore.PSIsContainer -or ($packageBefore.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'The fixed package is not an ordinary file.' }
+            $held = [IO.FileStream]::new($package, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+            if ($held.Length -ne $record.package.bytes -or (Held-PackageHash $held) -cne $packageSha) { throw 'The independent official make package hash does not match.' }
+            $packageUnix = Invoke-ToolRecord $cygpath @('-u', $package) $commands
+            if ($packageUnix.lines.Count -ne 1) { throw 'The original cygpath did not return one package path.' }
+            $metadata = Invoke-ToolRecord $pacman @('-Qp', $packageUnix.lines[0]) $commands
+            if ($metadata.lines.Count -ne 1 -or $metadata.lines[0] -cne 'make 4.4.1-3') { throw 'The admitted package metadata differs from the fixed make version.' }
+            $install = Invoke-ToolRecord $pacman @('-U', '--noconfirm', '--needed', '--noprogressbar', $packageUnix.lines[0]) $commands
+            $after = Invoke-ToolRecord $pacman @('-Q') $commands
+            $added = @($after.lines | Where-Object { $_ -cnotin $before.lines })
+            $removed = @($before.lines | Where-Object { $_ -cnotin $after.lines })
+            if ($added.Count -ne 1 -or $added[0] -cne 'make 4.4.1-3' -or $removed.Count -ne 0 -or $after.lines.Count -ne $before.lines.Count + 1) { throw 'The local installation changed a package other than the single admitted make.' }
+            $record.package_delta = [ordered]@{ added = $added; removed = $removed; before = $before.lines.Count; after = $after.lines.Count }
+            $version = Invoke-ToolRecord $make @('--version') $commands
+            if ($version.lines.Count -lt 1 -or $version.lines[0] -cne 'GNU Make 4.4.1') { throw 'The installed original MSYS2 make did not report the expected version.' }
+            $programs = @($cl, (Join-Path $compiler 'link.exe'), (Join-Path $compiler 'lib.exe'), (Join-Path $compiler 'dumpbin.exe'), 'C:\msys64\usr\bin\bash.exe', $make, $cygpath)
+            $record.tools = @($programs | ForEach-Object { Read-ToolFile $_ })
+            if ($record.tools.Count -ne 7 -or $env:VSCMD_ARG_TGT_ARCH -cne 'x64') { throw 'The original seven-tool x64 source build prerequisite is incomplete.' }
+            foreach ($name in @('Path','INCLUDE','LIB','LIBPATH','WindowsSdkDir','WindowsSDKVersion','VCToolsInstallDir','VCINSTALLDIR','VisualStudioVersion','VSINSTALLDIR','UniversalCRTSdkDir','UCRTVersion','VSCMD_ARG_TGT_ARCH','VSCMD_ARG_HOST_ARCH')) {
+              $value = [Environment]::GetEnvironmentVariable($name)
+              if ($null -ne $value) {
+                if ($value.Contains([char]10) -or $value.Contains([char]13)) { throw 'Unexpected compiler environment line break.' }
+                ($name + '=' + $value) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+              }
+            }
+            $record.status = 'READY'
+          } catch {
+            $primary = $_
+            $record.status = 'FAIL'
+            $record.error = [ordered]@{ type = $_.Exception.GetType().FullName; message = $_.Exception.Message }
+          } finally {
+            if ($null -ne $held) {
+              try {
+                $packageAfter = Get-Item -LiteralPath $package -Force
+                if ($held.Length -ne $record.package.bytes -or $packageAfter.PSIsContainer -or ($packageAfter.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $packageAfter.Length -ne $packageBefore.Length -or $packageAfter.LastWriteTimeUtc.Ticks -ne $packageBefore.LastWriteTimeUtc.Ticks -or (Held-PackageHash $held) -cne $packageSha) { throw 'The held admitted make archive changed through installation.' }
+                $record.package.held_recheck = 'PASS'
+              } catch {
+                if ($null -eq $primary) { $primary = $_ }
+                $record.status = 'FAIL'
+                $record.held_recheck_error = $_.Exception.Message
+              } finally { $held.Dispose() }
+            }
+            $raw = $record | ConvertTo-Json -Depth 20 -Compress
+            if ([Text.Encoding]::UTF8.GetByteCount($raw) -gt 1048576) { throw 'The complete prerequisite record exceeded one MiB.' }
+            Write-Output ('MUSICGEN_TOOLCHAIN_JSON=' + $raw)
+            try {
+              $bytes = [Text.Encoding]::UTF8.GetBytes($raw + [char]10)
+              $receipt = [IO.FileStream]::new((Join-Path $work.FullName 'evidence/toolchain.json'), [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
+              try { $receipt.Write($bytes, 0, $bytes.Length); $receipt.Flush() } finally { $receipt.Dispose() }
+            } catch {
+              if ($null -eq $primary) { $primary = $_ } else { Write-Warning ('Secondary prerequisite receipt error: ' + $_.Exception.Message) }
+            }
+          }
+          if ($null -ne $primary) { throw $primary }
