@@ -1,0 +1,71 @@
+name: RES-02 collect exact current Reader service originals
+on:
+  push:
+    branches: [verification/res02-current-75ff-physical-worker-originals-20261204]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res02-current-product-native-originals-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    name: Inspect exact terminal archive and original126 inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.originals.outputs.shards }}
+      manifest_sha256: ${{ steps.originals.outputs.manifest_sha256 }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Compile both complete files and require all31 inert original-collection contracts
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 -c 'from pathlib import Path; paths = ("carr-library/scripts/read_current_product_nvda_originals.py", "carr-library/tests/test_read_current_product_nvda_originals.py"); [compile(Path(path).read_bytes(), path, "exec", dont_inherit=True) for path in paths]'
+          python3 -I -B -X utf8 carr-library/tests/test_read_current_product_nvda_originals.py 2>&1 | tee "$RUNNER_TEMP/current-reader-original-contracts.log"
+          git diff --exit-code
+      - name: Read only the pinned archive and emit its original inventory
+        id: originals
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase inspect
+          git diff --exit-code
+  original-shard:
+    name: Original shard ${{ matrix.shard }}
+    needs: inspect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.inspect.outputs.shards) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck the exact archive and inspect manifest before one bounded shard
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          COLLECTOR_SHARD: ${{ matrix.shard }}
+          COLLECTOR_MANIFEST_SHA256: ${{ needs.inspect.outputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_current_product_nvda_originals.py --phase shard --shard "$COLLECTOR_SHARD" --manifest-sha256 "$COLLECTOR_MANIFEST_SHA256"
+          git diff --exit-code
