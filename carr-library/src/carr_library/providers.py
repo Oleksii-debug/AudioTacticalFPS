@@ -16,6 +16,7 @@ from html import unescape
 import ctypes
 from ctypes import wintypes
 import http.client
+import io
 import ipaddress
 import json
 import math
@@ -1140,6 +1141,61 @@ def _await_local_llm_headers(sock, active):
             return
 
 
+class _ProviderResponseInput(io.RawIOBase):
+    """Check the one request deadline around each actual socket receive."""
+
+    def __init__(self, sock, active):
+        super().__init__()
+        self._socket, self._active, self._input = sock, active, None
+        # Keep the genuine SocketIO reference. HTTPConnection may detach and
+        # close its socket after headers; the response must still own its body.
+        self._input = sock.makefile('rb', buffering=0)
+
+    def readable(self):
+        return not self.closed
+
+    def readinto(self, buffer):
+        if self.closed:
+            raise ValueError('I/O operation on closed provider response.')
+        self._socket.settimeout(self._active())
+        try:
+            count = self._input.readinto(buffer)
+        except TimeoutError:
+            # A shorter ordinary I/O timeout remains an ordinary failure.
+            # If the complete budget expired, retain its safe specific error.
+            self._active()
+            raise
+        self._active()
+        return count
+
+    def close(self):
+        if self.closed:
+            return
+        try:
+            if self._input is not None:
+                self._input.close()
+        finally:
+            super().close()
+
+
+class _ProviderResponseSocket:
+    def __init__(self, sock, active):
+        self._socket, self._active = sock, active
+
+    def makefile(self, mode):
+        if mode != 'rb':
+            raise ProviderError('Invalid provider response stream mode.')
+        reader = _ProviderResponseInput(self._socket, self._active)
+        try:
+            return io.BufferedReader(reader)
+        except BaseException:
+            try:
+                reader.close()
+            except BaseException:
+                pass
+            raise
+
+
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
     def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
@@ -1231,6 +1287,11 @@ class DirectTransport:
                 # longer; check cancellation and the total budget while waiting.
                 _await_local_llm_headers(connection.sock, active)
                 active(connection)
+            # HTTPResponse can perform many underlying reads while parsing one
+            # header or one body block. Each receive spends the same remaining
+            # deadline, including after the connection transfers socket ownership.
+            connection.response_class = lambda sock, *args, **kwargs: http.client.HTTPResponse(
+                _ProviderResponseSocket(sock, active), *args, **kwargs)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
