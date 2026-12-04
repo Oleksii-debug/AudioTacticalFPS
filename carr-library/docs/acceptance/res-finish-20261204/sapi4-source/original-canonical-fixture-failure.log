@@ -1,0 +1,110 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_empty_reader_inventory_has_actionable_status_not_impossible_choice ____
+
+    def test_empty_reader_inventory_has_actionable_status_not_impossible_choice():
+>       reader, status = refresh([], [notice('sapi4', 'Legacy helper not supported.')], ['sapi5'])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../sapi4-baseline-check/test_voice_status_baseline.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../sapi4-baseline-check/test_voice_status_baseline.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+src/carr_library/ui/live_reading.py:442: in reload
+    self._work(discover, discovered)
+../../sapi4-baseline-check/test_voice_status_baseline.py:98: in <lambda>
+    reader._work = lambda action, done: done(action())
+                                        ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = ((), (), (('sapi4', 'Legacy helper not supported.'), ('sapi5', 'No usable installed voices were enumerated.')))
+
+    def discovered(result):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.cancelled.is_set()):
+            return
+        self.voice_rows = list(result[0])
+        self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
+                            for voice in self.voice_rows])
+        self.voice.SetSelection(self.wx.NOT_FOUND)
+        self.device_ids = [None] + [device.id for device in result[1]]
+>       self.device.SetItems([self._text('System default output')] + [device.name for device in result[1]])
+                              ^^^^^^^^^^
+E       AttributeError: 'types.SimpleNamespace' object has no attribute '_text'
+
+src/carr_library/ui/live_reading.py:430: AttributeError
+_ test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones _
+
+    def test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones():
+        good = engines.Voice('sapi5:uk', 'Український', ('uk-UA',), 'sapi5')
+        bad = engines.Voice('piper:en', 'English', ('en-US',), 'piper', available=False, reason='Model missing.')
+>       reader, status = refresh([good, bad], [notice('sapi4', 'Legacy helper missing.'),
+            notice('sapi4', 'Legacy helper missing.'), notice('sapi5', 'Old enumeration failure.')],
+            ['sapi5', 'piper'])
+
+../../sapi4-baseline-check/test_voice_status_baseline.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../sapi4-baseline-check/test_voice_status_baseline.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+src/carr_library/ui/live_reading.py:442: in reload
+    self._work(discover, discovered)
+../../sapi4-baseline-check/test_voice_status_baseline.py:98: in <lambda>
+    reader._work = lambda action, done: done(action())
+                                        ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = ((Voice(id='sapi5:uk', name='Український', languages=('uk-UA',), engine='sapi5', available=True, reason='', controls=(..., 'Legacy helper missing.'), ('piper', 'No usable installed voices were enumerated.'), ('piper:en', 'Model missing.')))
+
+    def discovered(result):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.cancelled.is_set()):
+            return
+        self.voice_rows = list(result[0])
+        self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
+                            for voice in self.voice_rows])
+        self.voice.SetSelection(self.wx.NOT_FOUND)
+        self.device_ids = [None] + [device.id for device in result[1]]
+>       self.device.SetItems([self._text('System default output')] + [device.name for device in result[1]])
+                              ^^^^^^^^^^
+E       AttributeError: 'types.SimpleNamespace' object has no attribute '_text'
+
+src/carr_library/ui/live_reading.py:430: AttributeError
+______ test_voice_without_reason_is_disclosed_and_no_automatic_selection _______
+
+    def test_voice_without_reason_is_disclosed_and_no_automatic_selection():
+        unavailable = engines.Voice('dordiai-voices:uk', 'Local', ('uk',), 'dordiai-voices', available=False)
+>       reader, status = refresh([unavailable], [], ['dordiai-voices'])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../../sapi4-baseline-check/test_voice_status_baseline.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../sapi4-baseline-check/test_voice_status_baseline.py:99: in refresh
+    live_reading.LiveReadingDialog.reload(reader)
+src/carr_library/ui/live_reading.py:442: in reload
+    self._work(discover, discovered)
+../../sapi4-baseline-check/test_voice_status_baseline.py:98: in <lambda>
+    reader._work = lambda action, done: done(action())
+                                        ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+result = ((), (), (('dordiai-voices', 'No usable installed voices were enumerated.'), ('dordiai-voices:uk', 'Voice unavailable.')))
+
+    def discovered(result):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.cancelled.is_set()):
+            return
+        self.voice_rows = list(result[0])
+        self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
+                            for voice in self.voice_rows])
+        self.voice.SetSelection(self.wx.NOT_FOUND)
+        self.device_ids = [None] + [device.id for device in result[1]]
+>       self.device.SetItems([self._text('System default output')] + [device.name for device in result[1]])
+                              ^^^^^^^^^^
+E       AttributeError: 'types.SimpleNamespace' object has no attribute '_text'
+
+src/carr_library/ui/live_reading.py:430: AttributeError
+=========================== short test summary info ============================
+FAILED ../../sapi4-baseline-check/test_voice_status_baseline.py::test_empty_reader_inventory_has_actionable_status_not_impossible_choice
+FAILED ../../sapi4-baseline-check/test_voice_status_baseline.py::test_reader_preserves_exact_engine_voice_locale_and_discloses_unavailable_ones
+FAILED ../../sapi4-baseline-check/test_voice_status_baseline.py::test_voice_without_reason_is_disclosed_and_no_automatic_selection
+3 failed in 0.20s

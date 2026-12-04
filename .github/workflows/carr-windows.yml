@@ -533,6 +533,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
             'tests/audio/test_audio_runtime.py',
+            'tests/audio/test_media_verification_coherence.py',
+            'tests/test_res08_read_cancellation.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
             'tests/ui/test_audio_playback_controls.py',
@@ -1543,6 +1545,8 @@ jobs:
             tests/audio/test_playback_devices.py \
             tests/ui/test_reader_playback_controls.py \
             tests/audio/test_media_conversion.py \
+            tests/audio/test_media_verification_coherence.py \
+            tests/test_res08_read_cancellation.py \
             tests/storage/test_media_conversion_backup.py \
             tests/ui/test_media_conversion.py \
             tests/audio/test_clip_input_ownership.py \
@@ -1619,6 +1623,8 @@ jobs:
             tests/reader/test_export_publication_boundary.py \
             tests/ui/test_academic_actions.py \
             tests/research/test_academic_editions.py \
+            tests/citations/test_bibliography_workbench.py \
+            tests/citations/test_custom_workbench.py \
             tests/storage/test_academic_edition_backup.py \
             tests/storage/test_res11_bibliographic_edition_compat.py \
             tests/ui/test_res11_academic_edition.py \
@@ -1688,6 +1694,7 @@ jobs:
             tests/assistant/test_dialog_lifecycle.py \
             tests/assistant/test_local_assistant.py \
             tests/assistant/test_execution_deadline.py \
+            tests/assistant/test_resume_control_ownership.py \
             tests/assistant/test_production_bridge.py \
             tests/e2e/test_provider_gateway.py \
             tests/e2e/test_google_translation_gateway.py \

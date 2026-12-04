@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from ..backup_files import local_path, optional_present, regular
 from ..ingest.writer_guard import exclusive_writer
+from ..native_file_metadata import stream_change_time
 from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
@@ -43,23 +44,59 @@ def read_definition(job):
     return validate_definition(read_json(job / 'definition.json', limit=MAX_METADATA_BYTES), job_id=job.name)
 
 
-def _hash(path, expected, cancelled):
+def _hash(path, expected, cancelled, *, observed=None):
     info = regular(path)
     if info.st_size != expected['bytes']:
         raise ValueError('A retained media file has changed size.')
-    with verified_reader(path, expected_identity=file_identity(info)) as stream:
+    identity = file_identity(info)
+    with verified_reader(path, expected_identity=identity) as stream:
         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
             raise ValueError('Retained media bytes differ from their verified checksum.')
+        if observed is not None:
+            observed.append((path, identity, stream_change_time(stream)))
     return info
 
 
-def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
+def _recheck_results(files, directories):
+    """Recheck the observed prefix after its last external stop callback.
+
+    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
+    inputs/results/receipts. Reopen one reader at a time for Windows change time;
+    no multi-thousand-handle lease or second full audio read is required.
+    """
+    for path, (owner, names) in directories.items():
+        if owner is None:
+            if optional_present(path):
+                raise ValueError('The verified media result inventory changed.')
+            continue
+        info = regular(local_path(path, exists=True), directory=True)
+        if (info.st_dev, info.st_ino) != owner:
+            raise ValueError('A verified media result directory changed.')
+        with os.scandir(path) as entries:
+            current = set()
+            for count, entry in enumerate(entries, 1):
+                if count > len(names) or entry.name not in names:
+                    raise ValueError('The verified media result inventory changed.')
+                current.add(entry.name)
+        if current != names:
+            raise ValueError('The verified media result inventory changed.')
+    for path, identity, native_change in files:
+        if file_identity(regular(path)) != identity:
+            raise ValueError('A verified media file changed before acceptance.')
+        with verified_reader(path, expected_identity=identity) as stream:
+            if stream_change_time(stream) != native_change:
+                raise ValueError('A verified media file changed before acceptance.')
+
+
+def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
     names = set()
+    files, directories = [], {results: (None, names)}
     if optional_present(results):
-        regular(results, directory=True)
+        info = regular(results, directory=True)
+        directories[results] = ((info.st_dev, info.st_ino), names)
         with os.scandir(results) as entries:
             for count, entry in enumerate(entries, 1):
                 media_worker.check(cancelled)
@@ -71,7 +108,7 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
     for row in definition['inputs']:
         media_worker.check(cancelled)
         if verify_inputs:
-            _hash(job / row['retained'], row, cancelled)
+            _hash(job / row['retained'], row, cancelled, observed=files)
         used += row['bytes']
         directory = results / f"{row['index']:06d}"
         if directory.name not in names:
@@ -79,6 +116,7 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
             continue
         if missing:
             raise ValueError('A media batch has an unacknowledged gap in its ordered results.')
+        info = regular(directory, directory=True)
         allowed_files = {'receipt.json', *output_names(row)}
         with os.scandir(directory) as entries:
             found = set()
@@ -89,14 +127,27 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
                 found.add(entry.name)
         if len(found) != 2 or 'receipt.json' not in found:
             raise ValueError('A completed media item is missing its audio or receipt.')
-        receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
+        directories[directory] = ((info.st_dev, info.st_ino), found)
+        receipt_path = directory / 'receipt.json'
+        receipt_identity = file_identity(regular(receipt_path))
+        with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
+            receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
+            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
-        _hash(directory / receipt['output']['path'], receipt['output'], cancelled)
+        _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
         used += receipt['output']['bytes']
         if used >= definition['allowance']['disk_bytes']:
             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         answer.append(receipt)
+    media_worker.check(cancelled)
+    # A non-stopping observer can change an earlier file while a later input
+    # is being checked. No external callbacks may follow this final sweep.
+    _recheck_results(files, directories)
+    if _observed is not None:
+        # Owning services with later cleanup/observation boundaries retain the
+        # same identities for a final metadata recheck, without hashing again.
+        _observed.append((files, directories))
     return tuple(answer)
 
 
@@ -364,18 +415,24 @@ class MediaConversionService:
     def verify(self, job_id, *, cancelled=lambda: False):
         media_worker.check(cancelled)
         job = self._job(job_id)
+        observed = []
         with project_lock(job):
             media_worker.check(cancelled)
             self._current()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
-            results = verified_results(job, definition, cancelled=cancelled)
+            results = verified_results(job, definition, cancelled=cancelled, _observed=observed)
             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
             summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
                         outputs=[dict(index=row['index'], **row['output']) for row in results])
         self._current()
         media_worker.check(cancelled)
+        # Preserve Stop after inventory verification and lock cleanup. Its last
+        # observer may change accepted files, so recheck the same observations
+        # after it returns, without another callback or full audio hash pass.
+        for files, directories in observed:
+            _recheck_results(files, directories)
         return summary
 
     def presets(self):
