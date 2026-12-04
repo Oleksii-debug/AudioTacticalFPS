@@ -771,3 +771,97 @@ def test_daisy_v2_ncc_empty_creator(rendered, tmp_path):
     export_test_book(service, result, target, kind='daisy', creator='')
     assert daisy.inspect_daisy(target)['creator'] == ''
     assert len(tone.calls) == 2
+
+
+def test_epub_v2_readable_content_binding(rendered, tmp_path, monkeypatch):
+    """Mutate actual EPUB XML without changing measured speech or audio hashes."""
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'readable-binding.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns = '{' + publishing.XHTML + '}'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = (
+        ('EPUB/content.xhtml', 'body-text'),
+        ('EPUB/content.xhtml', 'extra-paragraph'),
+        ('EPUB/content.xhtml', 'section-tail'),
+        ('EPUB/content.xhtml', 'heading-tail'),
+        ('EPUB/content.xhtml', 'notice'),
+        ('EPUB/content.xhtml', 'speaker'),
+        ('EPUB/content.xhtml', 'role-tail'),
+        ('EPUB/content.xhtml', 'paragraph-text'),
+        ('EPUB/content.xhtml', 'speech-tail'),
+        ('EPUB/content.xhtml', 'nested-speech'),
+        ('EPUB/content.xhtml', 'paragraph-class'),
+        ('EPUB/nav.xhtml', 'chapter-label'),
+        ('EPUB/nav.xhtml', 'source-label'),
+        ('EPUB/nav.xhtml', 'nav-text'),
+        ('EPUB/nav.xhtml', 'nav-heading'),
+        ('EPUB/nav.xhtml', 'nav-link-tail'),
+    )
+    for member_name, fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == member_name:
+                    root = ET.fromstring(raw)
+                    body = root.find(ns + 'body')
+                    if member_name == 'EPUB/content.xhtml':
+                        section = body.find(ns + 'section')
+                        para = next(p for p in section.findall(ns + 'p')
+                                    if p.get('class') == 'spoken')
+                        label, speech = para
+                        if fault == 'body-text':
+                            body.text = 'Unmeasured preface'
+                        elif fault == 'extra-paragraph':
+                            ET.SubElement(section, ns + 'p').text = 'Unmeasured passage'
+                        elif fault == 'section-tail':
+                            section.tail = 'Unmeasured chapter tail'
+                        elif fault == 'heading-tail':
+                            section[0].tail = 'Unmeasured heading tail'
+                        elif fault == 'notice':
+                            body[1].text = 'False synchronization claim'
+                        elif fault == 'speaker':
+                            label.text = 'Different speaker:'
+                        elif fault == 'role-tail':
+                            label.tail = 'Unmeasured role suffix'
+                        elif fault == 'paragraph-text':
+                            para.text = 'Unmeasured paragraph prefix'
+                        elif fault == 'speech-tail':
+                            speech.tail = 'Unmeasured speech suffix'
+                        elif fault == 'nested-speech':
+                            ET.SubElement(speech, ns + 'span').text = speech.text
+                            speech.text = None
+                        else:
+                            para.set('class', 'audio-interval')
+                    else:
+                        nav = body.find(ns + 'nav')
+                        listing = nav.find(ns + 'ol')
+                        if fault == 'chapter-label':
+                            listing[0][0].text = 'Different chapter'
+                        elif fault == 'source-label':
+                            listing[-1][0].text = 'Different source'
+                        elif fault == 'nav-text':
+                            nav.text = 'Unmeasured navigation prefix'
+                        elif fault == 'nav-heading':
+                            nav[0].text = 'Different contents'
+                        else:
+                            listing[0][0].tail = 'Unmeasured navigation suffix'
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_content', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        with pytest.raises(ValueError, match='EPUB content binding'):
+            publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2

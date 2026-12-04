@@ -407,7 +407,80 @@ def _safe_xhtml(root, *, names):
             raise ValueError('Publication points outside its packaged documents.')
 
 
-def _epub_v2_structure(content, overlay, nav, intervals, check):
+def _epub_v2_content(content, nav, intervals, provenance, check):
+    """Reject unmeasured readable text and role changes in our v2 presentation."""
+    ns = '{' + XHTML + '}'
+    epub_type = '{' + OPS + '}type'
+    def clean(node):
+        return not (node.text or '').strip() and not (node.tail or '').strip()
+
+    def leaf(node, tag, attributes, value):
+        return (node.tag == ns + tag and node.attrib == attributes and not len(node)
+                and node.text == value and not (node.tail or '').strip())
+
+    groups = []
+    for row in intervals:
+        check()
+        if not groups or groups[-1][0] != row['chapter']:
+            groups.append((row['chapter'], []))
+        groups[-1][1].append(row)
+
+    body = content.find(ns + 'body')
+    if (len(body) != len(groups) + 2 or not clean(body)
+            or not isinstance(provenance.get('timing_notice'), str)
+            or not provenance['timing_notice'].strip()
+            or not leaf(body[0], 'h1', {}, body[0].text)
+            or not (body[0].text or '').strip()
+            or not leaf(body[1], 'p', {}, provenance['timing_notice'])):
+        raise ValueError('EPUB content binding differs from its title or timing notice.')
+    titles = []
+    for section, (chapter, rows) in zip(list(body)[2:], groups):
+        check()
+        if (section.tag != ns + 'section'
+                or section.attrib != {'id': chapter, epub_type: 'chapter'}
+                or len(section) != len(rows) + 1 or not clean(section)
+                or not leaf(section[0], 'h2', {}, section[0].text)
+                or not (section[0].text or '').strip()):
+            raise ValueError('EPUB content binding differs from its chapter heading or intervals.')
+        titles.append(section[0].text)
+        for paragraph, row in zip(list(section)[1:], rows):
+            check()
+            role, kind = row.get('role'), row.get('kind')
+            if (kind not in ('line', 'audio-interval')
+                    or (kind == 'line' and not isinstance(role, str))
+                    or (kind == 'audio-interval' and role is not None)
+                    or paragraph.tag != ns + 'p'
+                    or paragraph.attrib != {'class': 'spoken' if kind == 'line' else 'audio-interval'}
+                    or len(paragraph) != (2 if role is not None else 1)
+                    or not clean(paragraph)):
+                raise ValueError('EPUB content binding differs from its measured paragraph.')
+            if role is not None:
+                label = paragraph[0]
+                if not leaf(label, 'span', {'class': 'role'}, role + ':'):
+                    raise ValueError('EPUB content binding differs from its declared role.')
+            span = paragraph[-1]
+            if (span.tag != ns + 'span' or span.attrib != {'id': row['id']}
+                    or len(span) or (span.tail or '').strip()):
+                raise ValueError('EPUB content binding differs from its measured text span.')
+    nav_body = nav.find(ns + 'body')
+    navigation = nav_body.find(ns + 'nav')
+    if (len(nav_body) != 1 or not clean(nav_body) or not clean(navigation)
+            or navigation.attrib != {'id': 'toc', epub_type: 'toc'}
+            or len(navigation) != 2 or not leaf(navigation[0], 'h1', {}, 'Contents')
+            or navigation[1].tag != ns + 'ol' or navigation[1].attrib
+            or not clean(navigation[1])):
+        raise ValueError('EPUB content binding differs from its navigation structure.')
+    titles.append('Original script and provenance')
+    for item, title in zip(navigation[1], titles):
+        check()
+        link = item[0]
+        if (item.attrib or not clean(item)
+                or not leaf(link, 'a', {'href': link.get('href')}, title)):
+            raise ValueError('EPUB content binding differs from its navigation label.')
+    check()
+
+
+def _epub_v2_structure(content, overlay, nav, intervals, provenance, check):
     """Bind the generated chapter hierarchy to measured intervals and navigation.
 
     This validates the publisher's own v2 profile, not arbitrary EPUBs.
@@ -477,6 +550,7 @@ def _epub_v2_structure(content, overlay, nav, intervals, check):
             raise ValueError('EPUB navigation structure differs from its ordered chapters.')
     if len(list(nav.iter(ns + 'a'))) != len(expected):
         raise ValueError('EPUB navigation structure contains unexpected links.')
+    _epub_v2_content(content, nav, intervals, provenance, check)
     check()
 
 
@@ -723,7 +797,7 @@ def _inspect_epub(path, *, cancelled=lambda: False, max_bytes=32 * 1024**3):
             if href != 'source.xhtml' and not (href.startswith('content.xhtml#') and href.split('#')[1] in text_nodes):
                 raise ValueError('EPUB navigation points outside the packaged text.')
         if provenance['schema'] == 'resonance-epub/2':
-            _epub_v2_structure(content, overlay, nav, intervals, check)
+            _epub_v2_structure(content, overlay, nav, intervals, provenance, check)
         digest, size = sha256(), 0
         with archive.open('EPUB/audio/master.mp3') as stream:
             while block := stream.read(1024 * 1024):
