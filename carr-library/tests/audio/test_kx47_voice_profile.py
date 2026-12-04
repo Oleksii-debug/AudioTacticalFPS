@@ -485,3 +485,37 @@ def test_distinct_geometry_or_late_pcm_difference_remains_eligible(input_data, d
     assert result['inputs_sha256'] == expected
     assert result['sha256'] == sha256(profile.read_bytes()).hexdigest()
     assert not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('kind', ['openvoice', 'omnivoice', 'managed'])
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+def test_derived_voice_cannot_be_registered_as_openvoice_carrier(input_data, monkeypatch, kind, locale):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.audio.kx47_omnivoice import OmniVoiceEngine
+    from carr_library.audio.voice_profiles import ManagedVoiceEngine
+
+    root, recording, profile = input_data
+    cls = {'openvoice': named.NamedOpenVoiceEngine, 'omnivoice': OmniVoiceEngine,
+           'managed': ManagedVoiceEngine}[kind]
+    # The full registry can expose these voices, but the reopened OpenVoice
+    # adapter has only the base carrier registry. No real weights are needed
+    # to reproduce admission of a carrier that would disappear on reopening.
+    engine = object.__new__(cls)
+    engine.id = 'fixture-derived'
+    identity = engine.id + ':voice'
+    monkeypatch.setattr(cls, 'voices', lambda *a, **k: (
+        engines.Voice(identity, 'Derived fixture', ('en', 'uk'), engine.id),))
+    monkeypatch.setattr(cls, 'cache_identity', lambda *a, **k: {'fixture': identity})
+    registry = engines.VoiceRegistry((engine,))
+    assert registry.voices()[0].id == identity
+    monkeypatch.setattr(named, 'openvoice_transfer_identity',
+                        lambda *a, **k: pytest.fail('A derived carrier reached runtime review'))
+    destination = profile.parent / 'unusable-profile'
+    original = recording.read_bytes()
+    with pytest.raises(engines.EngineUnavailable, match='base speech voice'):
+        named.prepare_named_voice(None, root, destination, name='Derived',
+                                  registry=registry, authorized=True,
+                                  carrier=identity, language=locale, recordings=(recording,))
+    assert not destination.exists()
+    assert not list(profile.parent.glob('.kx47-named-voice-*'))
+    assert recording.read_bytes() == original

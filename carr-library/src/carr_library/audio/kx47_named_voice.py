@@ -32,11 +32,18 @@ def _locale(value):
     return locale
 
 
+def is_base_carrier(engine):
+    """Match the base-only registry available to a reopened OpenVoice profile."""
+    from .kx47_omnivoice import OmniVoiceEngine
+    from .voice_profiles import ManagedVoiceEngine
+    return not isinstance(engine, (NamedOpenVoiceEngine, OmniVoiceEngine, ManagedVoiceEngine))
+
+
 def _carrier(registry, identity, language, cancelled):
     _stopped(cancelled)
     engine = registry._engine(identity)
     _stopped(cancelled)
-    if isinstance(engine, NamedOpenVoiceEngine):
+    if not is_base_carrier(engine):
         raise EngineUnavailable('Choose a base speech voice as the OpenVoice carrier.')
     review = getattr(engine, 'review_voice', None)
     paired = _invoke(review, identity, cancelled=cancelled) if callable(review) else None
