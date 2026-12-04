@@ -26,6 +26,7 @@ class SAPI4SetupDialog:
         self.dialog = wx.Dialog(parent or frame, title=self.t('Review installed SAPI 4'),
                                 size=(850, 850), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         try:
+            self.dialog.SetName(self.t('Review installed SAPI 4'))
             self._build()
             self.session = TranscriptionSession(frame, dispatch=wx.CallAfter,
                 changed=self.controls, report=self.report, close=self._finish_close)
@@ -44,7 +45,7 @@ class SAPI4SetupDialog:
     def _button(self, key, label, layout):
         wx = self.wx
         button = wx.Button(self.dialog, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=self.t(label))
-        button.SetName(accessible_caption(self.t(label)))
+        button.SetName(accessible_caption(self.t(label)).replace('...', ''))
         self.buttons[key] = button
         layout.Add(button, 0, wx.ALL, 4)
         return button
@@ -75,8 +76,10 @@ class SAPI4SetupDialog:
         self.license_path = self._text('Optional voice license document', layout, readonly=True)
         self._button('license', 'Choose and read license...', layout)
         self.license_text = self._text('Selected license text', layout, readonly=True, multiline=True, height=110)
-        self.accept = wx.CheckBox(self.dialog, label=self.t(
-            'I reviewed these terms and have permission for direct application synthesis and WAV export.'))
+        consent_caption = self.t(
+            'I reviewed these terms and have permission for direct application synthesis and WAV export.')
+        self.accept = wx.CheckBox(self.dialog, label=consent_caption)
+        self.accept.SetName(accessible_caption(consent_caption))
         layout.Add(self.accept, 0, wx.EXPAND | wx.ALL, 6)
         self._button('discover', '&Discover installed SAPI 4 voices', layout)
         layout.Add(wx.StaticText(self.dialog, label=self.t('Choose the exact voice and language')), 0, wx.ALL, 4)

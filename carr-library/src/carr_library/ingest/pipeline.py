@@ -94,17 +94,28 @@ class Ingest:
                         primary.add_note('SQLite import journal still active or unknown after rollback; '
                                          'transaction invalidated, reopen journal.')
 
-    def _record_failure(self, job, state, error, primary):
+    def _record_failure(self, job, state, error, primary, *, preserve_terminal=False):
         """Do not let a secondary status write hide the original operation error."""
         if getattr(self, '_journal_transaction_failed', False):
             raise primary
+        # Only callers that already verified publication and attempted its
+        # terminal status may retain a committed completion receipt. A failed
+        # source/checkpoint validation must still fail closed.
+        retained = False
         try:
             with self.transaction():
-                self._set(job, state, error)
+                if preserve_terminal:
+                    receipt = self.db.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()
+                    retained = receipt is not None and receipt[0] in ('complete', 'superseded')
+                if not retained:
+                    self._set(job, state, error)
         except (OSError, sqlite3.Error, RuntimeError) as cleanup:
             detail = (f'errno={cleanup.errno}' if isinstance(cleanup, OSError)
                       else type(cleanup).__name__)
             primary.add_note(f'Import journal failure status write also failed ({detail}); reopen and inspect journal.')
+            raise primary from None
+        if retained:
+            primary.add_note('Import journal retains a durable publication receipt; inspect journal before retry.')
             raise primary from None
 
     def _active(self, workspace, edition):
@@ -261,6 +272,7 @@ class Ingest:
             if hash_file(staged) != asset.digest:
                 raise IngestError('staging digest mismatch')
             for _ in range(max_steps):
+                completion_write = False
                 try:
                     with self.transaction():
                         row = self._job(workspace, job)
@@ -271,6 +283,7 @@ class Ingest:
                                 if record != expected or record['printed_label_verified'] is not False:
                                     raise IngestError('TXT checkpoint differs from exact original bytes')
                         if self._recover(row, records):
+                            completion_write = True
                             break
                         if row['state'] != 'pending':
                             break
@@ -291,6 +304,7 @@ class Ingest:
                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
                             self.storage.check()
+                            completion_write = True
                             self._set(job, 'complete')
                             break
                         i = len(records) + 1
@@ -310,6 +324,7 @@ class Ingest:
                     # Do not publish an exception string containing source paths.
                     # If the journal is unusable, retain the original failure and
                     # its last durable checkpoint rather than masking it.
-                    self._record_failure(job, 'failed', 'step_failed', primary)
+                    self._record_failure(job, 'failed', 'step_failed', primary,
+                                         preserve_terminal=completion_write)
                     raise
         return self.inspect(workspace, job)

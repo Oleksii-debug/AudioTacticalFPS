@@ -91,7 +91,8 @@ def test_offline():
     def test_empty_not_green(self):
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('pytest_exit=5', result.stdout)
+        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
 
     def test_skipped_not_green(self):
         result = self.run_fixture('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'test_sample.py')
@@ -257,7 +258,9 @@ def test_parallel_barrier():
                     raise subprocess.TimeoutExpired('synthetic required suite', .15)
                 report = Path(command[command.index('--junitxml') + 1])
                 report.write_text(
-                    '<testsuites><testsuite><testcase name="test_ok"/></testsuite></testsuites>',
+                    '<testsuites><testsuite tests="1" failures="0" errors="0" skipped="0">'
+                    '<testcase classname="test_sample" name="test_ok"/>'
+                    '</testsuite></testsuites>',
                     encoding='utf-8')
                 return 0
 
