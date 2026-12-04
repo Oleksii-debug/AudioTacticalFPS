@@ -44,10 +44,10 @@ jobs:
       EXPECTED_PYTHON: ${{ matrix.python }}
       PRODUCT_SHA: 2d67f6b5c4ab429462bb3185cb9462656551ef73
       PRODUCT_TREE: e480786e9cec0792e767a251bcd83f42cb8402de
-      SOURCE_SHA: cf1f9beb2ef2c180f277d52ead76d4cbd05015f2
-      SOURCE_TREE: de97026ca760ab834729f9e53a69f6e0a588571b
+      SOURCE_SHA: f34e67414cbe08fd7414734e19234545537ff521
+      SOURCE_TREE: 59967eb0997e486228668a40ba1629d7ad35e554
       SOURCE_PINS: >-
-        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/qualify_musicgen_continuation.py":"66ff3e78a1afa9200450d75a22ef5b55e0803dc8","tests/packaging/test_musicgen_continuation_probe.py":"c9a07b673118baafea8f3e3f7ae792ef24edf592","scripts/prepare_musicgen_windows_runtime.py":"80dfea28d6b38324f2b93090ec6f95e20326a032","packaging/setup_musicgen_models.py":"4cf8932531fab87f0cd7cd00450e3da230f59373","src/carr_library/audio/music.py":"2918ce6962e3f017f4cd40d359ac4bba4d785c9e","src/carr_library/audio/engines.py":"2494df057a05e7526cda671c32bb931444e38be4","src/carr_library/audio/jobs.py":"d542630569f30541e30fa628e3f3435fb19f746f","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/model_manifest.py":"15fb8234f64a53b9261765ef42cde9ce7f66f2d2","src/carr_library/audio/ffmpeg.py":"2895e13568f04be6b6627eb71205c50ca9066729","src/carr_library/security/_files.py":"a9bbef6b387d38bceba11c21861fa0eeaa16086b","src/carr_library/native_file_metadata.py":"148a20112a70b0543d14782061c83a9426246a18","src/carr_library/file_publication.py":"9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8","tests/packaging/test_musicgen_continuation_installed.py":"495f5b6d01e54b4387461a01f5ae884ba54d52a0","scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f"}
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/qualify_musicgen_continuation.py":"66ff3e78a1afa9200450d75a22ef5b55e0803dc8","tests/packaging/test_musicgen_continuation_probe.py":"c9a07b673118baafea8f3e3f7ae792ef24edf592","scripts/prepare_musicgen_windows_runtime.py":"80dfea28d6b38324f2b93090ec6f95e20326a032","packaging/setup_musicgen_models.py":"4cf8932531fab87f0cd7cd00450e3da230f59373","src/carr_library/audio/music.py":"2918ce6962e3f017f4cd40d359ac4bba4d785c9e","src/carr_library/audio/engines.py":"2494df057a05e7526cda671c32bb931444e38be4","src/carr_library/audio/jobs.py":"d542630569f30541e30fa628e3f3435fb19f746f","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/model_manifest.py":"15fb8234f64a53b9261765ef42cde9ce7f66f2d2","src/carr_library/audio/ffmpeg.py":"2895e13568f04be6b6627eb71205c50ca9066729","src/carr_library/security/_files.py":"a9bbef6b387d38bceba11c21861fa0eeaa16086b","src/carr_library/native_file_metadata.py":"148a20112a70b0543d14782061c83a9426246a18","src/carr_library/file_publication.py":"9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8","tests/packaging/test_musicgen_continuation_installed.py":"0dfa1b85805e925b72f97466e8c0d91dc1b11366","scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f"}
     steps:
       - name: Preserve exact original LF bytes
         working-directory: ${{ github.workspace }}
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: Oleksii-debug/AudioTacticalFPS
-          ref: cf1f9beb2ef2c180f277d52ead76d4cbd05015f2
+          ref: f34e67414cbe08fd7414734e19234545537ff521
           path: qa
           persist-credentials: false
           fetch-depth: 1
