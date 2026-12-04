@@ -1,0 +1,1053 @@
+RUN: required suite: tests/security/test_update_https.py
+PASS: isolated installed package bytes match this exact source checkout; 480 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent] PASSED [  3%]
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing] PASSED [  6%]
+tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache FAILED [  9%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] FAILED [ 12%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] FAILED [ 15%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] FAILED [ 18%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] FAILED [ 21%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] FAILED [ 24%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] FAILED [ 27%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] FAILED [ 30%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] FAILED [ 33%]
+tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata PASSED [ 36%]
+tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site FAILED [ 39%]
+tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix FAILED [ 42%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/] PASSED [ 45%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/] PASSED [ 48%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/] PASSED [ 51%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x] PASSED [ 54%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/] PASSED [ 57%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash] PASSED [ 60%]
+tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate FAILED [ 63%]
+tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package FAILED [ 66%]
+tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls PASSED [ 69%]
+tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix FAILED [ 72%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer] PASSED [ 75%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer] PASSED [ 78%]
+tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock PASSED [ 81%]
+tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt FAILED [ 84%]
+tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout PASSED [ 87%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] PASSED [ 90%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] PASSED [ 93%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] PASSED [ 96%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_tls_tuf_download_aut0')
+
+    def test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache(tmp_path):
+        repository = Repository(tmp_path / 'repo')
+        package = b'Synthetic signed update bytes' * 3000
+        repository.publish(package)
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_cancelled_real_transfer_r0')
+behavior = 'slow'
+
+    @pytest.mark.parametrize('behavior', ['slow', 'ignore-range'])
+    def test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        package = bytes(range(256)) * 3500
+        repository.publish(package)
+        stopped = threading.Event()
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_cancelled_real_transfer_r1')
+behavior = 'ignore-range'
+
+    @pytest.mark.parametrize('behavior', ['slow', 'ignore-range'])
+    def test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        package = bytes(range(256)) * 3500
+        repository.publish(package)
+        stopped = threading.Event()
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire0')
+behavior = 'redirect'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire1')
+behavior = 'compressed'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire2')
+behavior = 'tamper'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire3')
+behavior = 'duplicate-encoding'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire4')
+behavior = 'empty-transfer'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_real_https_refuses_redire5')
+behavior = 'empty-range'
+
+    @pytest.mark.parametrize('behavior', ['redirect', 'compressed', 'tamper', 'duplicate-encoding', 'empty-transfer', 'empty-range'])
+    def test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating(tmp_path, behavior):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'Exact reviewed synthetic bytes')
+        with site(tmp_path, repository, behavior=behavior) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_review_change_refuses_bef0')
+
+    def test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site(tmp_path):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(b'First reviewed package')
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_parent_deadline_reaps_act0')
+
+    def test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix(tmp_path):
+        repository = Repository(tmp_path / 'repo')
+        repository.publish(bytes(range(256)) * 3500)
+        with site(tmp_path, repository, behavior='slow') as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_ test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate _
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_returning_cancellation_ob0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9218e4df50>
+
+    def test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate(tmp_path, monkeypatch):
+        """Reuse the current final-publication integrity admission for HTTPS."""
+        from carr_library.security import updates
+    
+        repository = Repository(tmp_path / 'repo')
+        expected = b'Actual signed bytes must survive the last returning observer.' * 200
+        repository.publish(expected)
+        observed = {'candidate': None, 'mutated': False}
+        original = updates._verify_download_bytes
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+______ test_complete_review_refuses_changed_signed_notes_for_same_package ______
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_complete_review_refuses_c0')
+
+    def test_complete_review_refuses_changed_signed_notes_for_same_package(tmp_path):
+        repository = Repository(tmp_path / 'repo')
+        package = b'Exact package, changed signed description.'
+        repository.publish(package)
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+_____________ test_retry_recovers_complete_corrupt_private_prefix ______________
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_retry_recovers_complete_c0')
+
+    def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
+        repository = Repository(tmp_path / 'repo')
+        expected = b'Authentic retry bytes after the first corrupt reply.' * 100
+        repository.publish(expected)
+        with site(tmp_path, repository, behavior='tamper-once') as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+___________ test_expired_cached_verification_does_not_return_receipt ___________
+
+tmp_path = PosixPath('/tmp/carr-ci-4n8yg81k/pytest/test_expired_cached_verificati0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9218d64150>
+
+    def test_expired_cached_verification_does_not_return_receipt(tmp_path, monkeypatch):
+        from types import SimpleNamespace
+        from carr_library.security import update_transport as transport, updates
+    
+        repository = Repository(tmp_path / 'repo')
+        package = b'Exact signed cached bytes' * 100
+        repository.publish(package)
+        offset = [0]
+        monkeypatch.setattr(transport, 'time',
+                            SimpleNamespace(monotonic=lambda: time.monotonic() + offset[0]))
+        with site(tmp_path, repository) as (endpoint, ca, requests):
+            client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                           endpoint=endpoint, ca_pem=ca, timeout=30)
+>           review = client.check(endpoint, repository.target_path)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/security/test_update_https.py:429: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:65: in check
+    return super().check(repository, target, cancelled=guard)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/updates.py:369: in check
+    updater.refresh()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:174: in refresh
+    self._load_root()
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:410: in _load_root
+    data = self._download_metadata(
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/updater.py:318: in _download_metadata
+    return self._fetcher.download_bytes(url, length)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:139: in download_bytes
+    with self.download_file(url, max_length) as dl_file:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/tuf/ngclient/fetcher.py:102: in download_file
+    for chunk in chunks:
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:262: in _fetch
+    with self.source(url) as (path, identity):
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:244: in source
+    yield self._invoke(url, Path(temporary), maximum=maximum)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_transport.py:176: in _invoke
+    worker_before = read_bytes(worker, 65536)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:113: in read_bytes
+    before = file_info(path)
+             ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/update_http_worker.py')
+
+    def file_info(path):
+        path = Path(path)
+        directory(path.parent)
+        component(path.name)
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400):
+>           raise TrustError('Expected an ordinary, unlinked local file.')
+E           carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+
+../../final-b6-installed-venv/lib/python3.11/site-packages/carr_library/security/_files.py:65: TrustError
+------------- generated xml file: /tmp/carr-ci-4n8yg81k/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s call     tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range]
+0.15s call     tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True]
+0.14s call     tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed]
+0.13s call     tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate
+0.12s call     tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls
+=========================== short test summary info ============================
+FAILED tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+FAILED tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt - carr_library.security._files.TrustError: Expected an ordinary, unlinked local file.
+======================== 15 failed, 18 passed in 2.62s =========================
+FAIL: tests/security/test_update_https.py: junit_passed=18, failed=15, skipped=0, pytest_exit=1, elapsed_seconds=2.94
+Required suites complete: 1; passed=0; failed=1

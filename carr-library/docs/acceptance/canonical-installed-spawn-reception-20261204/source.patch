@@ -1,0 +1,207 @@
+diff --git a/carr-library/scripts/ci_check.py b/carr-library/scripts/ci_check.py
+--- a/carr-library/scripts/ci_check.py
++++ b/carr-library/scripts/ci_check.py
+@@ -283,7 +283,7 @@
+     return total
+ '''
+ 
+-PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + """
++PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + r"""
+ execution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)
+ if execution_mode not in ('source', 'installed'):
+     raise SystemExit('Invalid required-test package origin')
+@@ -297,6 +297,28 @@
+     checked = verify_packaged_python(source_checkout, selected)
+     print('PASS: isolated installed package bytes match this exact source checkout; '
+           + str(checked) + ' declared Python files', flush=True)
++    if globals().get('INSTALLED_SPAWN_MAIN'):
++        # A -c main has no file for multiprocessing.spawn to import. Give it
++        # a private guard that binds only the verified production roots before
++        # unpickling test targets, then restores the source test path order.
++        # Moving whole site directories ahead of tests would shadow helpers
++        # when a dependency also ships a regular package named tests.
++        guard = (
++            'import importlib\nfrom pathlib import Path\nimport sys\n'
++            + 'packages = ' + repr({name: str(path) for name, path in selected.items()}) + '\n'
++            + 'saved_path = sys.path[:]\n'
++            + 'try:\n'
++            + '    sys.path[:0] = list(dict.fromkeys(str(Path(path).parent) for path in packages.values()))\n'
++            + '    for name, directory in packages.items():\n'
++            + '        package = importlib.import_module(name)\n'
++            + '        if (Path(package.__file__).resolve(strict=True).parent != Path(directory)\n'
++            + '                or [Path(path).resolve(strict=True) for path in package.__path__] != [Path(directory)]):\n'
++            + '            raise SystemExit("Spawned installed package origin differs: " + name)\n'
++            + 'finally:\n'
++            + '    sys.path[:] = saved_path\n'
++        )
++        Path(INSTALLED_SPAWN_MAIN).write_text(guard, encoding='utf-8')
++        sys.modules['__main__'].__file__ = INSTALLED_SPAWN_MAIN
+ 
+ try:
+     import onnxruntime
+@@ -377,8 +399,13 @@
+                 # changing frame. Keep fatal handlers and the separate owned
+                 # 600-second process deadline; change no case or verdict gate.
+                 diagnostic_seconds = 0
++            child_code = 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD
++            if installed:
++                # The owned report directory outlives every test descendant.
++                child_code = ('INSTALLED_SPAWN_MAIN = ' + repr(str(Path(tmp) / 'installed-spawn.py'))
++                              + '\n' + child_code)
+             returncode = _run_test_process([
+-                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
++                sys.executable, *(['-I', '-B'] if installed else []), '-c', child_code,
+                 'numeric-loopback' if allow_loopback else 'offline',
+                 'installed' if installed else 'source', str(ROOT),
+                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
+diff --git a/carr-library/tests/packaging/test_ci_check_spawn_origins.py b/carr-library/tests/packaging/test_ci_check_spawn_origins.py
+new file mode 100644
+--- /dev/null
++++ b/carr-library/tests/packaging/test_ci_check_spawn_origins.py
+@@ -0,0 +1,134 @@
++"""Exercise the required-test runner with real spawned interpreters and packages."""
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import sysconfig
++import textwrap
++import venv
++
++import pytest
++
++
++SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
++
++
++@pytest.mark.parametrize(('installed', 'shadow_tests'), [
++    pytest.param(False, True, id='source-with-unrelated-tests-package'),
++    pytest.param(True, False, id='installed-spawned-package-origins'),
++    pytest.param(True, True, id='installed-with-unrelated-tests-package'),
++])
++def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, shadow_tests):
++    root = tmp_path / 'checkout'
++    (root / 'scripts').mkdir(parents=True)
++    shutil.copyfile(SCRIPT, root / 'scripts/ci_check.py')
++    owners = root / 'src/carr_library/audio'
++    owners.mkdir(parents=True)
++    for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
++        shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name, owners / name)
++
++    fresh = tmp_path / 'installed-environment'
++    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(fresh)
++    python = fresh / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
++    site = Path(subprocess.check_output([
++        str(python), '-I', '-B', '-c',
++        'import sysconfig; print(sysconfig.get_path("purelib"))',
++    ], text=True).strip())
++    # Reuse the test runner's dependencies without installing the application
++    # into that shared environment. Both small application roots live here.
++    (site / 'test_dependencies.pth').write_text(sysconfig.get_path('purelib') + '\n', encoding='utf-8')
++    for package, source in [('carr_library', root / 'src/carr_library'),
++                            ('bootstrap', root / 'bootstrap')]:
++        for directory in (source, site / package):
++            directory.mkdir(parents=True, exist_ok=True)
++            (directory / '__init__.py').write_text('', encoding='utf-8')
++            (directory / 'origin.py').write_text(
++                'from pathlib import Path\nORIGIN = str(Path(__file__).resolve())\n', encoding='utf-8')
++    (root / 'pyproject.toml').write_text(textwrap.dedent('''\
++        [tool.setuptools]
++        packages = ["carr_library", "bootstrap"]
++        [tool.pytest.ini_options]
++        pythonpath = ["src", "."]
++    '''), encoding='utf-8')
++    tests = root / 'tests'
++    tests.mkdir()
++    (tests / '__init__.py').write_text('', encoding='utf-8')
++    (tests / 'helpers.py').write_text('TOKEN = "checkout helper"\n', encoding='utf-8')
++    if shadow_tests:
++        foreign = site / 'tests'
++        foreign.mkdir()
++        (foreign / '__init__.py').write_text('UNRELATED_DEPENDENCY = True\n', encoding='utf-8')
++        (foreign / 'helpers.py').write_text('TOKEN = "unrelated dependency"\n', encoding='utf-8')
++
++    expected = {
++        'carr_library': str((site / 'carr_library/origin.py' if installed
++                             else root / 'src/carr_library/origin.py').resolve()),
++        'bootstrap': str((site / 'bootstrap/origin.py' if installed
++                          else root / 'bootstrap/origin.py').resolve()),
++        'helper': str((tests / 'helpers.py').resolve()),
++    }
++    fixture = '''\
++import json
++from multiprocessing import get_context
++import os
++from pathlib import Path
++import pytest
++from tests import helpers
++
++REPORT_ROOT = Path(__REPORT_ROOT__)
++EXPECTED = __EXPECTED__
++
++def child(report, abrupt):
++    from carr_library import origin as application
++    from bootstrap import origin as bootstrap
++    from tests import helpers as child_helpers
++    Path(report).write_text(json.dumps({
++        'carr_library': application.ORIGIN,
++        'bootstrap': bootstrap.ORIGIN,
++        'helper': str(Path(child_helpers.__file__).resolve()),
++        'token': child_helpers.TOKEN,
++        'pid': os.getpid(),
++    }), encoding='utf-8')
++    if abrupt:
++        os._exit(73)
++
++@pytest.mark.parametrize('abrupt', [False, True])
++def test_real_spawn(abrupt):
++    assert helpers.TOKEN == 'checkout helper'
++    report = REPORT_ROOT / ('abrupt.json' if abrupt else 'normal.json')
++    process = get_context('spawn').Process(target=child, args=(str(report), abrupt))
++    process.start()
++    try:
++        process.join(20)
++        assert not process.is_alive()
++        assert process.exitcode == (73 if abrupt else 0)
++    finally:
++        if process.is_alive():
++            process.kill()
++            process.join(10)
++        process.close()
++    result = json.loads(report.read_text(encoding='utf-8'))
++    assert result['pid'] != os.getpid()
++    assert result['token'] == 'checkout helper'
++    assert {name: result[name] for name in EXPECTED} == EXPECTED
++'''
++    fixture = fixture.replace('__REPORT_ROOT__', repr(str(root))).replace('__EXPECTED__', repr(expected))
++    (tests / 'test_spawn_fixture.py').write_text(fixture, encoding='utf-8')
++    environment = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1')
++    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS'):
++        environment.pop(name, None)
++    command = [str(python), *(['-I', '-B'] if installed else ['-B']),
++               str(root / 'scripts/ci_check.py'), *(['--installed'] if installed else []),
++               'tests/test_spawn_fixture.py']
++    result = subprocess.run(command, cwd=root, env=environment,
++                            capture_output=True, text=True, timeout=90)
++    assert result.returncode == 0, result.stdout + result.stderr
++    assert 'junit_passed=2, failed=0, skipped=0, pytest_exit=0' in result.stdout
++    if installed:
++        assert '4 declared Python files' in result.stdout
++    for name in ('normal.json', 'abrupt.json'):
++        report = json.loads((root / name).read_text(encoding='utf-8'))
++        assert {key: report[key] for key in expected} == expected
++
+diff --git a/.github/workflows/resonance-installed-bulk-controller-windows.yml b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -62,7 +62,7 @@
+           $pins = [ordered]@{
+             'carr-library/scripts/installed_bulk_qualification.py' = '1d9c14e76642dedc7f621e86376e58b32c0faba9'
+             'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7'
+-            'carr-library/scripts/ci_check.py' = 'd7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb'
++            'carr-library/scripts/ci_check.py' = '269ec41b58a8688b9ab743924ff755583be7e562'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+             'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
+             'carr-library/src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'

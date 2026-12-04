@@ -1,0 +1,150 @@
+{
+  "schema": "resonance.canonical-installed-spawn-reception/1",
+  "status": "SOURCE_AND_BOUNDED_LOCAL_ACCEPTANCE_PASS",
+  "observed_canonical": "4f08d75d1305667588c5649c6a5018d252933b3a",
+  "source_harness_base": "944c8a5eba8c33f015d6dccff9feec823faa448e",
+  "installed_application_tree": "419433f2d13a66a71c84bf51dd0dc009979d2a3c",
+  "donor": {
+    "pr": 2186,
+    "ci": "5304c1e6f715e7baa8d8c404422ac7718f8ec4b5",
+    "original_origin_failure": "ff00909f06b5631db0a004e6ffe27da89573ba48",
+    "bindings": "0eb5f6a445f9c08f0afa2a31e78261305a6e102c"
+  },
+  "changes": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "before": {
+        "blob": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+        "bytes": 20172,
+        "sha256": "d78cb16c128287ec576d6118a8b0624f367f29aea2adb0c6f0d507126013aca1"
+      },
+      "after": {
+        "blob": "269ec41b58a8688b9ab743924ff755583be7e562",
+        "bytes": 21923,
+        "sha256": "5997e2823616a43529e38cb4a7c170df8c333b25533900b0b0c5a576b169fced"
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check_spawn_origins.py",
+      "before": null,
+      "after": {
+        "blob": "b75ec9a731cf71532be96d6a1aac5113bc2b05c7",
+        "bytes": 5885,
+        "sha256": "6c16f9dd5082dcd583868abc05e23676f09822a399d8ed5eb388b5760954164d"
+      }
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "before": {
+        "blob": "5ee682151377b7f9eb165afab86439b38455f72d",
+        "bytes": 12619,
+        "sha256": "324997d4a11c34cea5890426b871ce2b0a6df3e1d4c2b9c85adbc3d9ea4c24a9"
+      },
+      "after": {
+        "blob": "251d4fbdab4b45bff7ab45cccb717b5e2bd2d479",
+        "bytes": 12619,
+        "sha256": "0f90bbdbf1a34fcdf73692aec3e71f12d34d8c9e688e426b88630eba1e1f027b"
+      }
+    }
+  ],
+  "inverse": {
+    "ci_equals_donor_with_exact_canonical_guard": true,
+    "guard_lines": 13,
+    "guard_bytes": 751,
+    "all_top_level_functions_except_run_suite_exact": true,
+    "actual_patch_apply_and_reverse": true,
+    "patch": {
+      "blob": "2e382b122f29cb36f574a015960ecaa7e25ef69d",
+      "bytes": 10674,
+      "sha256": "0433ef23f4322647d15d7fa4b4948bef31465fe728865f06e26ff7c81a1746ab"
+    },
+    "hunks": 5
+  },
+  "unchanged": [
+    "strict network policy",
+    "600-second per-suite deadline",
+    "owned family cleanup",
+    "strict JUnit verdict",
+    "report directory lifetime",
+    "application runtime and wheel bytes"
+  ],
+  "actual": {
+    "source_cases": 67,
+    "source_modules": 2,
+    "installed_death_cases": 15,
+    "installed_modules": 1,
+    "python_files": 479,
+    "wheel_payload_files": 551,
+    "pytest_parent": 1,
+    "real_spawn_children": 9,
+    "loaded_modules_each": 41,
+    "all_origins_and_hashes_pass": true,
+    "failures": 0,
+    "skips": 0,
+    "platform": "Linux",
+    "python": "3.11.18",
+    "pytest": "9.0.2"
+  },
+  "observer": {
+    "original_sha256": "c0431b11fe1502adeb42ff959d4b299ba09093561ee707ab619e650752d581ec",
+    "only_change": "OUT evidence-directory literal",
+    "production_preimport_or_path_prebinding": false,
+    "shared_environment_seal": {
+      "status": "PASS",
+      "regular_files": 5842,
+      "original_environment": "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final77-installed-venv",
+      "before": {
+        "blob": "6d24b054c8be8acc19cb16ffc664fdf87d67ff04",
+        "bytes": 797934,
+        "sha256": "e94789fd7e50813254c0cb238a5bbaca55128381f408e7efbd0b983ee531fad8"
+      },
+      "after": {
+        "blob": "6d24b054c8be8acc19cb16ffc664fdf87d67ff04",
+        "bytes": 797934,
+        "sha256": "e94789fd7e50813254c0cb238a5bbaca55128381f408e7efbd0b983ee531fad8"
+      },
+      "all_paths_and_bytes_equal": true,
+      "scope": "shared environment was never modified; isolated hard-link copy added observer files only"
+    }
+  },
+  "pin_closure": {
+    "canonical_controller": "6c9bb9b62321b41effa37be012c2ce87144a49bd",
+    "final_root_controller_before": "5ee682151377b7f9eb165afab86439b38455f72d",
+    "after": {
+      "blob": "251d4fbdab4b45bff7ab45cccb717b5e2bd2d479",
+      "bytes": 12619,
+      "sha256": "0f90bbdbf1a34fcdf73692aec3e71f12d34d8c9e688e426b88630eba1e1f027b"
+    },
+    "only_changed_pin": "ci_check.py d7f3c2c2 ->269ec41b",
+    "unchanged_selector_plan": "f0459db78b8ceab3137abcd036e26c18585b985f",
+    "unchanged_ci_test": "acf89cc23932950d66c71213c3458a6276a10297",
+    "unchanged_death_test": "df58998c23ebd3d03bcc89dd3d9a7f68a6757d4a",
+    "private_future_ci_sha256": "5997e2823616a43529e38cb4a7c170df8c333b25533900b0b0c5a576b169fced",
+    "historical_standalone_diagnostic": "left exact; not executed"
+  },
+  "root_owner_proposal": {
+    "before": "389d0d43a24c8bf8a708bb835730c4a2ba4be582",
+    "after": "da796c32529c85ad95691a11f48f9fc8f48c9ddc",
+    "source_added_modules": [
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py"
+    ],
+    "installed_added_module": "tests/ingest/test_res12_sqlite_commit_death.py",
+    "source_step_minutes": 20,
+    "installed_step_minutes": 25,
+    "projected_source_modules_cases": [
+      12,
+      333
+    ],
+    "projected_installed_modules_cases": [
+      10,
+      266
+    ],
+    "https_each": 33,
+    "actual_windows": "NOT_RUN"
+  },
+  "composition": "Three-file packet is over canonical d7 and the root pending final controller5ee. It does not replace current canonical control6c9 without the root final union.",
+  "no_application_recovery_or_diagnostic_count_patch": true,
+  "no_new_refs_commits_workflows_models": true
+}

@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | tee res14-https-results/tls.txt
-          grep -E '^PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt
+          grep -E '^PASS: tests/security/test_update_https.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

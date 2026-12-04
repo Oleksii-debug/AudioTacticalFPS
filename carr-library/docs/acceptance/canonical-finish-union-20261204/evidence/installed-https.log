@@ -1,0 +1,53 @@
+RUN: required suite: tests/security/test_update_https.py
+PASS: isolated installed package bytes match this exact source checkout; 476 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[absent] PASSED [  3%]
+tests/security/test_update_https.py::test_configured_ca_validation_does_not_create_or_modify_ambient_keylog[empty-existing] PASSED [  6%]
+tests/security/test_update_https.py::test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache PASSED [  9%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow] PASSED [ 12%]
+tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range] PASSED [ 15%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[redirect] PASSED [ 18%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[compressed] PASSED [ 21%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[tamper] PASSED [ 24%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[duplicate-encoding] PASSED [ 27%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-transfer] PASSED [ 30%]
+tests/security/test_update_https.py::test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating[empty-range] PASSED [ 33%]
+tests/security/test_update_https.py::test_actual_tls_certificate_is_required_before_any_signed_metadata PASSED [ 36%]
+tests/security/test_update_https.py::test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site PASSED [ 39%]
+tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix PASSED [ 42%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[http://localhost/] PASSED [ 45%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://localhost/] PASSED [ 48%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/%2e/] PASSED [ 51%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/path/?secret=x] PASSED [ 54%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://user:password@name.invalid/] PASSED [ 57%]
+tests/security/test_update_https.py::test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority[https://name.invalid/no-trailing-slash] PASSED [ 60%]
+tests/security/test_update_https.py::test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate PASSED [ 63%]
+tests/security/test_update_https.py::test_complete_review_refuses_changed_signed_notes_for_same_package PASSED [ 66%]
+tests/security/test_update_https.py::test_wrong_tuf_root_refuses_https_even_with_valid_tls PASSED [ 69%]
+tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix PASSED [ 72%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[before-observer] PASSED [ 75%]
+tests/security/test_update_https.py::test_operation_deadline_rejects_late_observer[after-observer] PASSED [ 78%]
+tests/security/test_update_https.py::test_fetcher_does_not_restart_the_operation_clock PASSED [ 81%]
+tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt PASSED [ 84%]
+tests/security/test_update_https.py::test_download_does_not_reclassify_committed_result_as_timeout PASSED [ 87%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-False] PASSED [ 90%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[False-True] PASSED [ 93%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-False] PASSED [ 96%]
+tests/security/test_update_https.py::test_direct_worker_tls_context_never_enables_ambient_keylog[True-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9gxb0pvm/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.40s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[ignore-range]
+2.34s call     tests/security/test_update_https.py::test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification[slow]
+1.67s call     tests/security/test_update_https.py::test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix
+1.30s call     tests/security/test_update_https.py::test_expired_cached_verification_does_not_return_receipt
+1.02s call     tests/security/test_update_https.py::test_retry_recovers_complete_corrupt_private_prefix
+============================= 33 passed in 17.50s ==============================
+PASS: tests/security/test_update_https.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.85
+Required suites complete: 1; passed=1; failed=0

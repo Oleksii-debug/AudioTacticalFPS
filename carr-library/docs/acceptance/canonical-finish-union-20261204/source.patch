@@ -1,0 +1,2028 @@
+diff --git a/carr-library/src/carr_library/audio/clip_consolidation.py b/carr-library/src/carr_library/audio/clip_consolidation.py
+index 085d47dd418a791ae326a4ddf8960c71854a16c9..07a748de1353f5835e5cc349b8b3459fade99cb8 100644
+--- a/carr-library/src/carr_library/audio/clip_consolidation.py
++++ b/carr-library/src/carr_library/audio/clip_consolidation.py
+@@ -46,9 +46,12 @@ def _audio(value, *, output=False):
+     Clip('receipt', value['asset'])
+     _hash(value['sha256'])
+     if (type(value['bytes']) is not int or not 0 < value['bytes'] <= MAX_SOURCE_BYTES
+-            or type(value['sample_rate']) is not int or not 1 <= value['sample_rate'] <= 384000
++            or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
+             or type(value['channels']) is not int or value['channels'] not in (1, 2)
+-            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2):
++            or type(value['frames']) is not int or not 0 < value['frames'] <= MAX_SOURCE_BYTES // 2
++            # PCM16 needs two bytes per channel per frame, plus at least
++            # the 44-byte RIFF/WAVE header; RF64 or extra chunks only add bytes.
++            or value['bytes'] < 44 + value['frames'] * value['channels'] * 2):
+         raise ValueError('Consolidation PCM bounds are invalid.')
+     if output and (value['asset'] != value['sha256'] + '.wav' or value['channels'] != 2):
+         raise ValueError('Consolidated PCM must be an independent named stereo asset.')
+diff --git a/carr-library/src/carr_library/audio/kx47_named_voice.py b/carr-library/src/carr_library/audio/kx47_named_voice.py
+index b79398580bc29f04c2685f0d1d5d9b6994eff471..a16dbc3d8c9b349ece94b4282b0b884291be5bce 100644
+--- a/carr-library/src/carr_library/audio/kx47_named_voice.py
++++ b/carr-library/src/carr_library/audio/kx47_named_voice.py
+@@ -1,4 +1,5 @@
+ """Present an approved OpenVoice profile as a local speech-registry voice."""
++from contextlib import ExitStack
+ from hashlib import sha256
+ from pathlib import Path
+ import os
+@@ -6,8 +7,9 @@ import re
+ from tempfile import TemporaryDirectory
+ 
+ from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+-                      _invoke, _number, _output, _publish, _wave_info)
+-from .jobs import _json_bytes, atomic_json, checked_directory, publish_noreplace
++                      _invoke, _number, _output, _wave_info)
++from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
++                   file_identity, publish_noreplace, regular_file, verified_reader)
+ from .kx47_voice_profile import (
+     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
+     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
+@@ -237,7 +239,7 @@ class NamedOpenVoiceEngine:
+         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
+-                'adapter': 'kx47-registered-voice-4'}
++                'adapter': 'kx47-registered-voice-5'}
+ 
+     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+         _cancelled(cancelled)
+@@ -264,19 +266,36 @@ class NamedOpenVoiceEngine:
+                                      cancelled=cancelled, volume=1, **settings)
+             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
+-            _wave_info(ready, cancelled=cancelled)
+-            if volume < 1:
+-                adjusted = ready.with_name('gain.wav')
+-                _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+-                ready = adjusted
+-                _wave_info(ready, cancelled=cancelled)
+-            current, _, _, _ = self._selected(voice, cancelled)
+-            if current.manifest_sha256 != manifest.manifest_sha256:
+-                raise EngineUnavailable('The local voice registration changed during synthesis.')
+-            self._verified_carrier(carriers[selected_language], selected_language, cancelled)
+-            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+-                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Keep the admitted transfer and gain output under the same reader
++            # fence used by OmniVoice until registration/runtime checks settle.
++            with ExitStack() as guard:
++                raw_stat = regular_file(ready)
++                guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
++                info = _wave_info(ready, cancelled=cancelled)
++                if info['channels'] != 1:
++                    raise ValueError('Unexpected OpenVoice output geometry.')
++                output_identity = _replacement_identity(raw_stat)
++                if volume < 1:
++                    adjusted = ready.with_name('gain.wav')
++                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
++                    adjusted_stat = regular_file(adjusted)
++                    guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
++                    if _wave_info(adjusted, cancelled=cancelled) != info:
++                        raise ValueError('OpenVoice gain changed output geometry.')
++                    ready = adjusted
++                    output_identity = _replacement_identity(adjusted_stat)
++                current, _, _, _ = self._selected(voice, cancelled)
++                if current.manifest_sha256 != manifest.manifest_sha256:
++                    raise EngineUnavailable('The local voice registration changed during synthesis.')
++                self._verified_carrier(carriers[selected_language], selected_language, cancelled)
++                if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
++                    raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Close readers before Windows rename, but preserve their identity
++            # in the no-replace publication contract.
++            _cancelled(cancelled)
+             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                 raise ValueError('The selected voice output directory changed during synthesis.')
+-            _publish(ready, output, cancelled=cancelled)
++            publish_noreplace(ready, output, cancelled=lambda: _cancelled(cancelled),
++                              expected_stage_identity=output_identity,
++                              expected_parent_identity=(parent.st_dev, parent.st_ino))
+         return output
+diff --git a/carr-library/src/carr_library/audio/media_conversion.py b/carr-library/src/carr_library/audio/media_conversion.py
+index 98f4baa8e023e202ee69b944624ce7396774e490..e5ce8b7583983c2d1115ba6085db732433a1c7b7 100644
+--- a/carr-library/src/carr_library/audio/media_conversion.py
++++ b/carr-library/src/carr_library/audio/media_conversion.py
+@@ -13,6 +13,7 @@ from uuid import uuid4
+ 
+ from ..backup_files import local_path, optional_present, regular
+ from ..ingest.writer_guard import exclusive_writer
++from ..native_file_metadata import stream_change_time
+ from ..operations.broker import ResourceBroker
+ from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
+ from .capture_types import AudioBudget, AudioCancelled
+@@ -43,23 +44,59 @@ def read_definition(job):
+     return validate_definition(read_json(job / 'definition.json', limit=MAX_METADATA_BYTES), job_id=job.name)
+ 
+ 
+-def _hash(path, expected, cancelled):
++def _hash(path, expected, cancelled, *, observed=None):
+     info = regular(path)
+     if info.st_size != expected['bytes']:
+         raise ValueError('A retained media file has changed size.')
+-    with verified_reader(path, expected_identity=file_identity(info)) as stream:
++    identity = file_identity(info)
++    with verified_reader(path, expected_identity=identity) as stream:
+         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
+             raise ValueError('Retained media bytes differ from their verified checksum.')
++        if observed is not None:
++            observed.append((path, identity, stream_change_time(stream)))
+     return info
+ 
+ 
+-def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
++def _recheck_results(files, directories):
++    """Recheck the observed prefix after its last external stop callback.
++
++    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
++    inputs/results/receipts. Reopen one reader at a time for Windows change time;
++    no multi-thousand-handle lease or second full audio read is required.
++    """
++    for path, (owner, names) in directories.items():
++        if owner is None:
++            if optional_present(path):
++                raise ValueError('The verified media result inventory changed.')
++            continue
++        info = regular(local_path(path, exists=True), directory=True)
++        if (info.st_dev, info.st_ino) != owner:
++            raise ValueError('A verified media result directory changed.')
++        with os.scandir(path) as entries:
++            current = set()
++            for count, entry in enumerate(entries, 1):
++                if count > len(names) or entry.name not in names:
++                    raise ValueError('The verified media result inventory changed.')
++                current.add(entry.name)
++        if current != names:
++            raise ValueError('The verified media result inventory changed.')
++    for path, identity, native_change in files:
++        if file_identity(regular(path)) != identity:
++            raise ValueError('A verified media file changed before acceptance.')
++        with verified_reader(path, expected_identity=identity) as stream:
++            if stream_change_time(stream) != native_change:
++                raise ValueError('A verified media file changed before acceptance.')
++
++
++def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
+     job = local_path(job, exists=True)
+     results = job / 'results'
+     expected = {f"{row['index']:06d}" for row in definition['inputs']}
+     names = set()
++    files, directories = [], {results: (None, names)}
+     if optional_present(results):
+-        regular(results, directory=True)
++        info = regular(results, directory=True)
++        directories[results] = ((info.st_dev, info.st_ino), names)
+         with os.scandir(results) as entries:
+             for count, entry in enumerate(entries, 1):
+                 media_worker.check(cancelled)
+@@ -71,14 +108,18 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
+     for row in definition['inputs']:
+         media_worker.check(cancelled)
+         if verify_inputs:
+-            _hash(job / row['retained'], row, cancelled)
++            _hash(job / row['retained'], row, cancelled, observed=files)
+         used += row['bytes']
++        # Pending inputs already occupy durable storage, even without results.
++        if used >= definition['allowance']['disk_bytes']:
++            raise ValueError('Saved media exceeds its reviewed job disk allowance.')
+         directory = results / f"{row['index']:06d}"
+         if directory.name not in names:
+             missing = True
+             continue
+         if missing:
+             raise ValueError('A media batch has an unacknowledged gap in its ordered results.')
++        info = regular(directory, directory=True)
+         allowed_files = {'receipt.json', *output_names(row)}
+         with os.scandir(directory) as entries:
+             found = set()
+@@ -89,14 +130,27 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
+                 found.add(entry.name)
+         if len(found) != 2 or 'receipt.json' not in found:
+             raise ValueError('A completed media item is missing its audio or receipt.')
+-        receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
++        directories[directory] = ((info.st_dev, info.st_ino), found)
++        receipt_path = directory / 'receipt.json'
++        receipt_identity = file_identity(regular(receipt_path))
++        with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
++            receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
++            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
+         if found != {'receipt.json', receipt['output']['path']}:
+             raise ValueError('A completed media item differs from its verified receipt.')
+-        _hash(directory / receipt['output']['path'], receipt['output'], cancelled)
++        _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
+         used += receipt['output']['bytes']
+         if used >= definition['allowance']['disk_bytes']:
+             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
+         answer.append(receipt)
++    media_worker.check(cancelled)
++    # A non-stopping observer can change an earlier file while a later input
++    # is being checked. No external callbacks may follow this final sweep.
++    _recheck_results(files, directories)
++    if _observed is not None:
++        # Owning services with later cleanup/observation boundaries retain the
++        # same identities for a final metadata recheck, without hashing again.
++        _observed.append((files, directories))
+     return tuple(answer)
+ 
+ 
+@@ -364,18 +418,24 @@ class MediaConversionService:
+     def verify(self, job_id, *, cancelled=lambda: False):
+         media_worker.check(cancelled)
+         job = self._job(job_id)
++        observed = []
+         with project_lock(job):
+             media_worker.check(cancelled)
+             self._current()
+             definition = read_definition(job)
+             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
+-            results = verified_results(job, definition, cancelled=cancelled)
++            results = verified_results(job, definition, cancelled=cancelled, _observed=observed)
+             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
+                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
+             summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
+                         outputs=[dict(index=row['index'], **row['output']) for row in results])
+         self._current()
+         media_worker.check(cancelled)
++        # Preserve Stop after inventory verification and lock cleanup. Its last
++        # observer may change accepted files, so recheck the same observations
++        # after it returns, without another callback or full audio hash pass.
++        for files, directories in observed:
++            _recheck_results(files, directories)
+         return summary
+ 
+     def presets(self):
+diff --git a/carr-library/src/carr_library/audio/production.py b/carr-library/src/carr_library/audio/production.py
+index 30aa8a0e222c55804d1563f740dc20a3a7b329f4..4600177424b2c0525e0d352dd6b89231b66456f3 100644
+--- a/carr-library/src/carr_library/audio/production.py
++++ b/carr-library/src/carr_library/audio/production.py
+@@ -1,6 +1,7 @@
+ """Typed script-to-audio orchestration with durable, independently cached steps."""
+ from __future__ import annotations
+ 
++from contextlib import ExitStack
+ from dataclasses import asdict, replace
+ import hashlib
+ import inspect
+@@ -20,7 +21,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
+ from .peak_guard import encode_peak_guard, peak_guard_matches
+ from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
+                    check_cancelled, file_identity, project_lock, publish_new,
+-                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
++                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader,
++                   _close_stage_resource)
+ from ..native_file_metadata import stream_change_time
+ from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
+                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
+@@ -1408,8 +1410,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
+         wait_for_production()
+ 
+     try:
+-        with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
+-            temp = Path(temporary)
++        with _close_stage_resource(tempfile.TemporaryDirectory(prefix='.work-', dir=root),
++                label='Audio production workspace', close=lambda directory: directory.cleanup()) as temporary:
++            temp = Path(temporary.name)
+ 
+             def verify_dependencies(dependencies, identities=None):
+                 identities = identities or [file_identity(regular_file(path)) for path, _ in dependencies]
+@@ -1433,7 +1436,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
+                 stage = temp / (key + '.wav')
+                 if stage.exists():
+                     stage.unlink()
+-                try:
++                with ExitStack() as cleanup:
++                    # Preserve Stop/engine errors if any temporary component
++                    # cannot be removed, while attempting every component.
++                    paths = (stage, *(stage.with_suffix(suffix) for suffix in companions))
++                    for path in reversed(paths):
++                        cleanup.enter_context(_close_stage_resource(path, label='Audio step stage',
++                            close=lambda leaf: leaf.unlink(missing_ok=True)))
+                     create(stage)
+                     check_cancelled(cancelled)
+                     verify_dependencies(dependencies, identities)
+@@ -1441,11 +1450,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
+                     result = cache.seal(key, stage, provenance=provenance, companions=companions)
+                     checkpoint('Completed and saved an audio step.')
+                     return result
+-                finally:
+-                    if stage.exists():
+-                        stage.unlink()
+-                    for suffix in companions:
+-                        stage.with_suffix(suffix).unlink(missing_ok=True)
+ 
+             def quiet(frames):
+                 return cached({'kind': 'silence', 'frames': frames, 'rate': plan.sample_rate},
+@@ -1909,5 +1913,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
+             return _public_result(result, output_dir)
+     except BaseException as exc:
+         state.update(state='cancelled' if isinstance(exc, (RenderCancelled, InterruptedError)) else 'failed', message=str(exc)[:2000])
+-        atomic_json(journal, state)
++        try:
++            atomic_json(journal, state)
++        except Exception as recovery:
++            # The journal is a recovery aid. A full disk or failed sync must
++            # not replace Stop/the rendering failure that caused this write.
++            # Completed chunks and published output keep their own receipts;
++            # the ordinary resume path verifies them and repairs the journal.
++            exc.add_note(f'Production recovery journal also failed ({type(recovery).__name__}); '
++                         'the last saved status may be stale until the project is reopened.')
+         raise
+diff --git a/carr-library/src/carr_library/security/update_http_worker.py b/carr-library/src/carr_library/security/update_http_worker.py
+index 499f63d4386441cdc9fabfec52d3e373094b4c73..0e5fcaa5da6eab9ea932ad9a0728491aaa8eb9f4 100644
+--- a/carr-library/src/carr_library/security/update_http_worker.py
++++ b/carr-library/src/carr_library/security/update_http_worker.py
+@@ -59,6 +59,20 @@ def _file_identity(info):
+     return [info.st_dev, info.st_ino, info.st_nlink]
+ 
+ 
++def _tls_context(ca):
++    """Use verified TLS without honoring the ambient session-key-log setting."""
++    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
++    # Preserve the stricter create_default_context policy on Python 3.13+.
++    if sys.version_info >= (3, 13):
++        context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_STRICT
++    if ca is None:
++        context.load_default_certs(ssl.Purpose.SERVER_AUTH)
++    else:
++        context.load_verify_locations(cadata=ca)
++    context.set_alpn_protocols(['http/1.1'])
++    return context
++
++
+ def transfer(request):
+     fields = {'schema', 'endpoint', 'url', 'maximum', 'total', 'offset',
+               'timeout', 'directories', 'file_identity', 'ca_pem'}
+@@ -116,8 +130,7 @@ def transfer(request):
+     ca = request['ca_pem']
+     if ca is not None and (type(ca) is not str or not 1 <= len(ca) <= 16384):
+         raise TrustError('Invalid explicitly configured TLS trust.')
+-    context = ssl.create_default_context(cadata=ca)
+-    context.set_alpn_protocols(['http/1.1'])
++    context = _tls_context(ca)
+     connection = http.client.HTTPSConnection(host, port, timeout=min(10, timeout), context=context)
+     response = None
+     try:
+diff --git a/carr-library/src/carr_library/security/update_transport.py b/carr-library/src/carr_library/security/update_transport.py
+index f18507117ed6597faafa157a2f85ccacffb2286a..80b191c184a25a9f18badafdcd6ac6296ab9a655 100644
+--- a/carr-library/src/carr_library/security/update_transport.py
++++ b/carr-library/src/carr_library/security/update_transport.py
+@@ -23,6 +23,24 @@ from .updates import LocalRepositoryClient, UpdateCancelled, _cancel, _release
+ from .update_http_worker import _directories, _endpoint, _file_identity
+ 
+ 
++class _OperationGuard:
++    """One cooperative deadline from admission through the last reversible check."""
++
++    def __init__(self, timeout, cancelled):
++        if type(timeout) not in (int, float) or not 1 <= timeout <= 3600:
++            raise TrustError('Invalid signed-update transfer deadline.')
++        self.deadline = time.monotonic() + timeout
++        self.cancelled = cancelled
++
++    def __call__(self):
++        if time.monotonic() >= self.deadline:
++            raise TimeoutError('The signed update reached its operation deadline.')
++        stopped = self.cancelled()
++        if time.monotonic() >= self.deadline:
++            raise TimeoutError('The signed update reached its operation deadline.')
++        return stopped
++
++
+ class HttpsRepositoryClient(LocalRepositoryClient):
+     """One explicitly configured site; no contact occurs during construction."""
+     def __init__(self, cache, policy, *, endpoint, timeout=1800, ca_pem=None):
+@@ -42,6 +60,19 @@ class HttpsRepositoryClient(LocalRepositoryClient):
+         self._active_fetcher = None
+         self.notice = None
+ 
++    def check(self, repository, target, *, cancelled=lambda: False):
++        guard = _OperationGuard(self.timeout, cancelled)
++        return super().check(repository, target, cancelled=guard)
++
++    def download(self, repository, target, *, reviewed_sha256, reviewed_release=None,
++                 cancelled=lambda: False, progress=None):
++        guard = _OperationGuard(self.timeout, cancelled)
++        # The common publisher deliberately disables cancellation after commit.
++        # Do not add a late deadline check that would report a saved package as failed.
++        return super().download(repository, target, reviewed_sha256=reviewed_sha256,
++                                reviewed_release=reviewed_release, cancelled=guard,
++                                progress=progress)
++
+     def _updater(self, repository, cancelled):
+         if repository != self.endpoint:
+             raise TrustError('Online checks require the exact configured repository.')
+@@ -69,7 +100,8 @@ def _fetcher(client, cancelled):
+ 
+     class FixedSiteFetcher(FetcherInterface):
+         def __init__(self):
+-            self.deadline = time.monotonic() + client.timeout
++            self.deadline = (cancelled.deadline if type(cancelled) is _OperationGuard
++                             else time.monotonic() + client.timeout)
+             self.target = None
+             self.progress = None
+             self.prefix = None
+diff --git a/carr-library/src/carr_library/ui/desktop_app.py b/carr-library/src/carr_library/ui/desktop_app.py
+index f5c106adaf8f611d8b29463928571a86dd806955..04ba2a4547a36228d4f5f3689ea23260d1d2f1e5 100644
+--- a/carr-library/src/carr_library/ui/desktop_app.py
++++ b/carr-library/src/carr_library/ui/desktop_app.py
+@@ -1099,18 +1099,52 @@ class DesktopFrame(WorkspaceFrame):
+         if (workspace, topic) in self.scopes:
+             self.choice.SetSelection(self.scopes.index((workspace, topic)))
+             self.open_selected()
++        return self.active == (workspace, topic)
++
++    def _library_text(self, message, **values):
++        from .library_lifecycle_labels import library_text
++        return library_text(self, message, **values)
++
++    def _library_context(self):
++        if getattr(self, '_closing', False):
++            raise ValueError(self._library_text('The library is closing.'))
++        if getattr(self, 'working', False) or getattr(self, 'busy', False):
++            raise ValueError(self._library_text(
++                'An operation is already running. Wait or choose Cancel current operation.'))
++        return self.library, self.library.root, getattr(self, 'active', None)
++
++    def _require_library_context(self, context):
++        library, root, active = self._library_context()
++        if library is not context[0] or root != context[1] or active != context[2]:
++            raise ValueError(self._library_text(
++                'The selected library or topic changed. Open the command again.'))
++
++    def _return_library_focus(self, context):
++        # A modal can dispatch another scope, a job or window teardown. Never
++        # focus its old notebook; retain a dirty note on its exact existing page.
++        if context is None:
++            return
++        try:
++            self._require_library_context(context)
++            if self._dirty():
++                self._restore_note_focus()
++            else:
++                self.choice.SetFocus()
++        except (AttributeError, RuntimeError, ValueError):
++            pass
+ 
+     def _open_data_root(self, path):
+         if self._closing:
+             return False
+         if self.working:
+-            self.report('An operation is already running. Wait or choose Cancel current operation.')
++            from .progress_labels import caption
++            self.report(caption(getattr(self, 'ui_language', 'en'), 'An operation is already running. Wait or choose Cancel current operation.'))
+             return False
+         from ..ingest.writer_guard import _private_root, _regular_if_present
+ 
+         path = Path(path).absolute()
+         if not (path / 'library.sqlite').is_file():
+-            raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
++            raise ValueError(self._library_text('Choose an existing research-library data folder containing library.sqlite.'))
+ 
+         def selected_identity():
+             # Retain the selected objects through validation and the UI handoff.
+@@ -1123,31 +1157,35 @@ class DesktopFrame(WorkspaceFrame):
+         selected = selected_identity()
+         library = self.library
+         library_root, ranker = library.root, library.semantic_ranker
++        active = getattr(self, 'active', None)
+         if not self._confirm():
++            self._return_library_focus((library, library_root, active))
+             return False
+         if self._closing or self.working:
+             return False
+         if self.library is not library or library.root != library_root:
+-            raise ValueError('The current library folder changed. Choose the folder again.')
++            raise ValueError(self._library_text('The current library folder changed. Choose the folder again.'))
++        if getattr(self, 'active', None) != active:
++            raise ValueError(self._library_text('The selected library or topic changed. Open the command again.'))
+ 
+         def require_selected():
+             if selected_identity() != selected:
+-                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
++                raise ValueError(self._library_text('The selected library folder or catalog changed. Choose the folder again.'))
+ 
+         require_selected()
+         cancel_event = self.cancel_event
+ 
+         def stopped():
+             return (cancel_event.is_set() or self._closing or self.library is not library
+-                    or library.root != library_root)
++                    or library.root != library_root or getattr(self, 'active', None) != active)
+ 
+-        cancelled_after_validation = ('Library validation finished; opening was cancelled. '
+-                                      'Any completed schema upgrade was retained.')
++        cancelled_after_validation = self._library_text(
++            'Library validation finished; opening was cancelled. Any completed schema upgrade was retained.')
+ 
+         def prepare():
+             # SQLite validation and any schema upgrade belong to the worker.
+             if stopped():
+-                raise InterruptedError('Opening the library folder was cancelled before validation.')
++                raise InterruptedError(self._library_text('Opening the library folder was cancelled before validation.'))
+             require_selected()
+             candidate = LibraryApp(path, semantic_ranker=ranker)
+             if stopped():
+@@ -1157,7 +1195,8 @@ class DesktopFrame(WorkspaceFrame):
+ 
+         def opened(candidate):
+             if stopped():
+-                self.report(cancelled_after_validation)
++                if not self._closing:
++                    self.report(cancelled_after_validation)
+                 return
+             require_selected()
+             if self.remember_data_dir is not None:
+@@ -1176,40 +1215,60 @@ class DesktopFrame(WorkspaceFrame):
+             if self.scopes:
+                 self.choice.SetSelection(0)
+                 self.open_selected()
+-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
++            self.report(self._library_text('Opened library folder: {path}', path=candidate.root)
++                        + ('\n' + keyboard_notice if keyboard_notice else ''))
+ 
+         return self.run_job('Checking library folder before opening', prepare, opened) is not None
+ 
+     def open_library_folder(self,event):
+-        dialog = wx.DirDialog(self,'Choose an existing research-library data folder')
+-        try:
+-            if dialog.ShowModal() != wx.ID_OK:
+-                return
+-            path = Path(dialog.GetPath())
+-        finally:
+-            dialog.Destroy()
++        context = None
+         try:
++            context = self._library_context()
++            dialog = wx.DirDialog(self, self._library_text('Choose an existing research-library data folder'),
++                                  style=wx.DD_DIR_MUST_EXIST)
++            try:
++                dialog.SetName(self._library_text('Open library folder'))
++                if dialog.ShowModal() != wx.ID_OK:
++                    return
++                self._require_library_context(context)
++                path = Path(dialog.GetPath())
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
+             self._open_data_root(path)
+         except Exception as exc:
+-            self.report(f'Library folder was not opened: {exc}')
++            if not getattr(self, '_closing', False):
++                self.report(self._library_text('Library folder was not opened: {error}',
++                                              error=self._library_text(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def new_library(self, event):
+-        from .studio_dialog_language import dialog_translator
+-        tr = dialog_translator(self, {
+-            'New library': 'Нова бібліотека',
+-            'Library name': 'Назва бібліотеки',
+-            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+-        })
+-        name = text_dialog(self, tr('New library'), tr('Library name'))
+-        if name is not None:
++        context, created = None, False
++        tr = self._library_text
++        try:
++            context = self._library_context()
++            name = text_dialog(self, tr('New library'), tr('Library name'))
++            if name is None:
++                return
++            self._require_library_context(context)
+             description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
+                                       multiline=True)
+             if description is None:
+                 return
+-            try:
+-                self._open_workspace(self.library.create_workspace(name, description))
+-            except Exception as exc:
+-                self.report(str(exc))
++            self._require_library_context(context)
++            workspace = context[0].create_workspace(name, description)
++            created = True
++            self._require_library_context(context)
++            if self._open_workspace(workspace) is False:
++                self.report(tr('Library "{name}" was created. Select it in Library and research topic when ready.', name=name))
++        except Exception as exc:
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was created, but its view could not be opened: {error}',
++                               name=name, error=tr(str(exc))) if created else
++                            tr('Library was not created: {error}', error=tr(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def rename_library(self, event):
+         try:
+@@ -1227,32 +1286,90 @@ class DesktopFrame(WorkspaceFrame):
+             self.report(str(exc))
+ 
+     def archive_library(self, event):
++        context, archived = None, False
++        tr = self._library_text
+         try:
++            context = self._library_context()
++            library = context[0]
+             workspace = self._workspace()
+-            name = next(w.name for w in self.library.workspaces() if w.id == workspace)
+-            if wx.MessageBox(f'Archive library "{name}"? Its sources and notes will be preserved.',
+-                'Archive library', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+-                return
++            rows = library.workspaces()
++            current = next((row for row in rows if row.id == workspace), None)
++            if current is None:
++                raise ValueError(tr('The library is no longer active.'))
++            labels = scope_labels(((row.id, None, row.name) for row in rows), translate=tr)
++            name = labels[rows.index(current)]
++            dialog = wx.MessageDialog(self, tr('Archive library "{name}"? Its sources and notes will be preserved.', name=name),
++                tr('Archive library'), wx.YES_NO | wx.CANCEL | wx.NO_DEFAULT | wx.ICON_QUESTION)
++            try:
++                dialog.SetName(tr('Archive library'))
++                dialog.SetYesNoCancelLabels(tr('Archive'), tr('Keep library'), tr('Cancel'))
++                if dialog.ShowModal() != wx.ID_YES:
++                    return
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
++            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
++                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+             if not self._confirm():
+                 return
+-            self.library.archive_workspace(workspace)
++            self._require_library_context(context)
++            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
++                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
++            library.archive_workspace(workspace)
++            archived = True
++            self._require_library_context(context)
+             self.refresh_scopes()
++            self.report(tr('Library "{name}" archived. Its sources and notes are preserved.', name=name))
++            self._return_library_focus(self._library_context())
+         except Exception as exc:
+-            self.report(str(exc))
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was archived, but its view could not be refreshed: {error}',
++                               name=name, error=tr(str(exc))) if archived else
++                            tr('Library was not archived: {error}', error=tr(str(exc))))
++        finally:
++            self._return_library_focus(context)
+ 
+     def unarchive_library(self, event):
+-        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
+-        if not rows:
+-            self.report('There are no archived libraries.')
+-            return
+-        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
++        context, restored = None, False
++        tr = self._library_text
+         try:
+-            if dialog.ShowModal() == wx.ID_OK:
+-                workspace = rows[dialog.GetSelection()].id
+-                self.library.restore_workspace(workspace)
+-                self._open_workspace(workspace)
++            context = self._library_context()
++            library = context[0]
++            rows = [row for row in library.workspaces(include_archived=True) if row.archived]
++            if not rows:
++                self.report(tr('There are no archived libraries.'))
++                return
++            labels = scope_labels(((row.id, None, row.name) for row in rows), translate=tr)
++            dialog = wx.SingleChoiceDialog(self, tr('Choose a library to restore.'), tr('Archived libraries'), labels)
++            try:
++                from .research_actions import localize_dialog_buttons
++                dialog.SetName(tr('Archived libraries'))
++                localize_dialog_buttons(dialog, self, wx)
++                if dialog.ShowModal() != wx.ID_OK:
++                    return
++                self._require_library_context(context)
++                index = dialog.GetSelection()
++                if type(index) is not int or not 0 <= index < len(rows):
++                    raise ValueError(tr('Choose one archived library.'))
++                current, name = rows[index], labels[index]
++            finally:
++                dialog.Destroy()
++            self._require_library_context(context)
++            fresh = next((row for row in library.workspaces(include_archived=True) if row.id == current.id), None)
++            if fresh != current or not fresh.archived:
++                raise ValueError(tr('The archived library changed. Open the archived library list again.'))
++            library.restore_workspace(current.id)
++            restored = True
++            self._require_library_context(context)
++            if self._open_workspace(current.id) is False:
++                self.report(tr('Library "{name}" was restored. Select it in Library and research topic when ready.', name=name))
++        except Exception as exc:
++            if not getattr(self, '_closing', False):
++                self.report(tr('Library "{name}" was restored, but its view could not be opened: {error}',
++                               name=name, error=tr(str(exc))) if restored else
++                            tr('Library was not restored: {error}', error=tr(str(exc))))
+         finally:
+-            dialog.Destroy()
++            self._return_library_focus(context)
+ 
+     def import_center(self, event=None):
+         try:
+diff --git a/carr-library/src/carr_library/ui/library_lifecycle_labels.py b/carr-library/src/carr_library/ui/library_lifecycle_labels.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb0bef0489b8a3e005b9202faba1ef53845112c7
+--- /dev/null
++++ b/carr-library/src/carr_library/ui/library_lifecycle_labels.py
+@@ -0,0 +1,67 @@
++"""Fixed library-lifecycle captions; stored names, descriptions and paths stay literal."""
++
++from .progress_labels import caption
++from .studio_dialog_language import dialog_translator
++
++
++_UK = {
++    'New library': 'Нова бібліотека',
++    'Library name': 'Назва бібліотеки',
++    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
++    'Open library folder': 'Відкрити папку бібліотеки',
++    'Choose an existing research-library data folder': 'Виберіть наявну папку даних дослідницької бібліотеки',
++    'Choose an existing research-library data folder containing library.sqlite.':
++        'Виберіть наявну папку даних дослідницької бібліотеки з файлом library.sqlite.',
++    'The current library folder changed. Choose the folder again.':
++        'Поточна папка бібліотеки змінилася. Виберіть папку знову.',
++    'The selected library folder or catalog changed. Choose the folder again.':
++        'Вибрана папка бібліотеки або її каталог змінилися. Виберіть папку знову.',
++    'Opened library folder: {path}': 'Відкрито папку бібліотеки: {path}',
++    'Library folder was not opened: {error}': 'Папку бібліотеки не відкрито: {error}',
++    'The library is closing.': 'Бібліотека закривається.',
++    'The selected library or topic changed. Open the command again.':
++        'Вибрана бібліотека або тема змінилася. Відкрийте команду знову.',
++    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
++    'Enter a name of 1 to 512 characters.': 'Введіть назву від 1 до 512 символів.',
++    'Library was not created: {error}': 'Бібліотеку не створено: {error}',
++    'Library "{name}" was created. Select it in Library and research topic when ready.':
++        'Бібліотеку «{name}» створено. Коли будете готові, виберіть її у списку «Бібліотека й дослідницька тема».',
++    'Library "{name}" was created, but its view could not be opened: {error}':
++        'Бібліотеку «{name}» створено, але відкрити її подання не вдалося: {error}',
++    'Archive library': 'Архівувати бібліотеку',
++    'Archive library "{name}"? Its sources and notes will be preserved.':
++        'Архівувати бібліотеку «{name}»? Її джерела й нотатки буде збережено.',
++    'Archive': 'Архівувати',
++    'Keep library': 'Залишити бібліотеку',
++    'Cancel': 'Скасувати',
++    'The library is no longer active.': 'Бібліотека більше не активна.',
++    'The library changed while the dialog was open. Review it and try again.':
++        'Бібліотека змінилася, поки діалог був відкритий. Перевірте дані й повторіть спробу.',
++    'Library "{name}" archived. Its sources and notes are preserved.':
++        'Бібліотеку «{name}» архівовано. Її джерела й нотатки збережено.',
++    'Library was not archived: {error}': 'Бібліотеку не архівовано: {error}',
++    'Library "{name}" was archived, but its view could not be refreshed: {error}':
++        'Бібліотеку «{name}» архівовано, але оновити її подання не вдалося: {error}',
++    'Archived libraries': 'Архівовані бібліотеки',
++    'Choose a library to restore.': 'Виберіть бібліотеку для відновлення.',
++    'Choose one archived library.': 'Виберіть одну архівовану бібліотеку.',
++    'The archived library changed. Open the archived library list again.':
++        'Архівована бібліотека змінилася. Відкрийте список архівованих бібліотек знову.',
++    'Library was not restored: {error}': 'Бібліотеку не відновлено: {error}',
++    'Library "{name}" was restored. Select it in Library and research topic when ready.':
++        'Бібліотеку «{name}» відновлено. Коли будете готові, виберіть її у списку «Бібліотека й дослідницька тема».',
++    'Library "{name}" was restored, but its view could not be opened: {error}':
++        'Бібліотеку «{name}» відновлено, але відкрити її подання не вдалося: {error}',
++    'library only': 'лише бібліотека',
++    'topic {topic}': 'тема {topic}',
++    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
++    '{original} (choice {number})': '{original} (варіант {number})',
++}
++
++
++def library_text(parent, message, **values):
++    # Existing shared operation/cancellation captions keep a single translation.
++    translated = dialog_translator(parent, _UK)(message)
++    if translated == message:
++        translated = caption(getattr(parent, 'ui_language', 'en'), message)
++    return translated.format(**values) if values else translated
+diff --git a/carr-library/tests/audio/test_media_verification_coherence.py b/carr-library/tests/audio/test_media_verification_coherence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f2d4e74c79142cb54d45620e5f5aede029373ad0
+--- /dev/null
++++ b/carr-library/tests/audio/test_media_verification_coherence.py
+@@ -0,0 +1,183 @@
++"""A verified media prefix must still match after later observer callbacks."""
++from contextlib import contextmanager
++import json
++import os
++from pathlib import Path
++import shutil
++
++import pytest
++
++from carr_library.audio import media_conversion as conversion
++from carr_library.audio.media_types import output_name
++from tests.audio.test_res12_media_graph import fixture
++
++
++@pytest.fixture
++def completed(tmp_path, monkeypatch):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
++    service = conversion.MediaConversionService(root)
++    hashed = []
++    original = conversion._hash
++
++    def observe(path, *args, **kwargs):
++        value = original(path, *args, **kwargs)
++        hashed.append(Path(path))
++        return value
++
++    monkeypatch.setattr(conversion, '_hash', observe)
++    first = job / 'results' / '000001'
++    return service, job, definition, hashed, {
++        'input': job / 'inputs' / '000001.media',
++        'output': first / output_name(definition['inputs'][0]),
++        'receipt': first / 'receipt.json',
++    }
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++@pytest.mark.parametrize('operation', ['helper', 'service'])
++def test_later_item_callback_cannot_invalidate_accepted_media(completed, target, operation):
++    service, job, definition, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if paths['output'] in hashed and not changed:
++            path = paths[target]
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            changed.append(path)
++        return False
++
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        if operation == 'helper':
++            conversion.verified_results(job, definition, cancelled=cancelled)
++        else:
++            service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++def test_final_verification_callback_cannot_invalidate_accepted_media(completed, target):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if len(hashed) == 6 and not changed:
++            path = paths[target]
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            changed.append(path)
++        return False
++
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output'])
++def test_restored_mtime_cannot_hide_same_size_media_changes(completed, target):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if len(hashed) == 6 and not changed:
++            path = paths[target]
++            before = path.stat()
++            original = path.read_bytes()
++            path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
++            after = path.stat()
++            assert (after.st_ino, after.st_size, after.st_mtime_ns) == (
++                before.st_ino, before.st_size, before.st_mtime_ns)
++            changed.append(path)
++        return False
++
++    # CPython 3.11 on Windows exposes creation time through ordinary stat;
++    # native change time must detect this write when its mtime is restored.
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [paths[target]]
++
++
++@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
++@pytest.mark.parametrize('phase', ['lock-exit', 'final-observer'])
++def test_verify_rechecks_files_after_releasing_its_job_lock(completed, monkeypatch, target, phase):
++    service, job, _, _, paths = completed
++    native_lock = conversion.project_lock
++    released, changed = [], []
++
++    def mutate():
++        path = paths[target]
++        original = path.read_bytes()
++        path.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
++        changed.append(path)
++
++    @contextmanager
++    def observed_lock(*args, **kwargs):
++        with native_lock(*args, **kwargs):
++            yield
++        released.append(True)
++        if phase == 'lock-exit':
++            mutate()
++
++    def cancelled():
++        if released and phase == 'final-observer' and not changed:
++            mutate()
++        return False
++
++    monkeypatch.setattr(conversion, 'project_lock', observed_lock)
++    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
++        service.verify(job.name, cancelled=cancelled)
++    assert released == [True] and changed == [paths[target]]
++
++
++@pytest.mark.parametrize('damage', ['added-item', 'added-file', 'removed-receipt', 'replaced-results'])
++def test_later_callback_cannot_change_verified_result_namespace(completed, damage):
++    service, job, _, hashed, paths = completed
++    changed = []
++
++    def cancelled():
++        if paths['output'] in hashed and not changed:
++            if damage == 'added-item':
++                (job / 'results' / 'unregistered').mkdir()
++            elif damage == 'added-file':
++                (paths['output'].parent / 'unregistered.txt').write_bytes(b'unregistered')
++            elif damage == 'removed-receipt':
++                paths['receipt'].unlink()
++            else:
++                (job / 'results').rename(job / 'former-results')
++                shutil.copytree(job / 'former-results', job / 'results')
++            changed.append(damage)
++        return False
++
++    with pytest.raises((OSError, ValueError, RuntimeError), match='changed|differs|No such file'):
++        service.verify(job.name, cancelled=cancelled)
++    assert changed == [damage]
++
++
++@pytest.mark.parametrize('committed,status', [(0, 'prepared'), (2, 'running'), (3, 'complete')])
++def test_unchanged_verified_media_prefix_remains_usable(tmp_path, committed, status):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=committed, acknowledged=committed, status=status)
++    before = {path: path.read_bytes() for path in job.rglob('*') if path.is_file()}
++    results = conversion.verified_results(job, definition)
++    summary = conversion.MediaConversionService(root).verify(job.name)
++    assert len(results) == summary['completed'] == committed
++    assert summary['status'] == status
++    assert {path: path.read_bytes() for path in before} == before
++
++
++def test_explicit_input_verification_optout_still_checks_results(tmp_path):
++    root = tmp_path / 'library'
++    job, definition = fixture(root, committed=3, acknowledged=3, status='complete')
++    shutil.rmtree(job / 'inputs')
++    assert len(conversion.verified_results(job, definition, verify_inputs=False)) == 3
++
++
++def test_final_cancel_preserves_completed_checkpoint(completed):
++    service, job, _, hashed, _ = completed
++    before = (job / 'job.json').read_bytes()
++    with pytest.raises(InterruptedError):
++        service.verify(job.name, cancelled=lambda: len(hashed) == 6)
++    assert (job / 'job.json').read_bytes() == before
++    assert json.loads(before)['status'] == 'complete'
+diff --git a/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b2f7798a879e9825fb9babbb83dbc9a6c5a632d
+--- /dev/null
++++ b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+@@ -0,0 +1,125 @@
++"""Named OpenVoice: bind the admitted PCM to final no-replace publication."""
++from pathlib import Path
++from types import SimpleNamespace
++import wave
++
++import pytest
++
++from carr_library.audio import jobs
++from carr_library.audio import kx47_named_voice as named
++
++
++def write_pcm(path, *, frames=2400, channels=1, sample=b'\x11\x12'):
++    with wave.open(str(path), 'wb') as stream:
++        stream.setparams((channels, 2, 24000, 0, 'NONE', 'not compressed'))
++        stream.writeframes(sample * frames * channels)
++
++
++@pytest.fixture
++def local_voice(tmp_path, monkeypatch):
++    engine = object.__new__(named.NamedOpenVoiceEngine)
++    engine.profile_id = 'fixture'
++    engine.voice_id = 'local-fixture:voice'
++    runtime = {'fixture': True}
++    manifest = SimpleNamespace(settings={'runtime': runtime},
++                               files={named._PROFILE: 'a' * 64},
++                               manifest_sha256='b' * 64,
++                               cache_identity=lambda: {})
++    carrier = SimpleNamespace(id='carrier:fixture')
++    carriers = {'uk': (carrier.id, 'c' * 64)}
++    engine.carriers = SimpleNamespace(synthesize=lambda text, output, **kw: write_pcm(output))
++    engine._selected = lambda voice, cancelled: (manifest, tmp_path, carriers, tmp_path / 'fixture.npz')
++    engine._verified_carrier = lambda *args: carrier
++    monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kw: runtime)
++    stages = []
++
++    def transfer(toolkit, recording, embedding, output, **kw):
++        assert kw['expected_runtime'] == runtime
++        assert kw['expected_profile_sha256'] == 'a' * 64
++        write_pcm(output)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
++    return engine, stages
++
++
++@pytest.mark.parametrize('volume', [1, .5, 0])
++def test_named_output_unchanged_control(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    target = tmp_path / 'take.wav'
++    assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
++    assert named._wave_info(target)['frames'] == 2400
++    assert not stages[0].parent.exists()
++    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_late_stage_substitution(local_voice, tmp_path, monkeypatch, volume):
++    engine, stages = local_voice
++    original = jobs.publish_noreplace
++
++    def replace_before_publication(source, destination, **kwargs):
++        replacement = Path(source).with_name('substitute.wav')
++        write_pcm(replacement, sample=b'\x21\x22')
++        replacement.replace(source)
++        return original(source, destination, **kwargs)
++
++    # The previous adapter delegated to jobs via engines._publish, while the
++    # corrected adapter calls the same publisher through its direct import.
++    monkeypatch.setattr(jobs, 'publish_noreplace', replace_before_publication)
++    monkeypatch.setattr(named, 'publish_noreplace', replace_before_publication)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Publication stage changed'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_stage_mutation_during_final_review(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    selected = engine._selected
++    calls = []
++
++    def changed(voice, cancelled):
++        calls.append(voice)
++        if len(calls) == 2:
++            ready = stages[0] if volume == 1 else stages[0].with_name('gain.wav')
++            # Windows may refuse the write due to the reader fence; on POSIX
++            # the fence detects the changed identity when the context exits.
++            write_pcm(ready, sample=b'\x21\x22')
++        return selected(voice, cancelled)
++
++    engine._selected = changed
++    target = tmp_path / 'take.wav'
++    with pytest.raises((OSError, RuntimeError, ValueError)):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
++def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
++    engine, stages = local_voice
++    monkeypatch.setattr(named, '_apply_pcm16_gain',
++                        lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='gain changed output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=.5)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
++    engine, stages = local_voice
++
++    def stereo(toolkit, recording, embedding, output, **kwargs):
++        write_pcm(output, channels=2)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', stereo)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk')
++    assert not target.exists()
++    assert not stages[0].parent.exists()
+diff --git a/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py b/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0fe24637bbc164ebf6c6819fa9523f02eb3658b0
+--- /dev/null
++++ b/carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py
+@@ -0,0 +1,47 @@
++"""Inert consolidation receipt bounds must match the existing PCM16 reader."""
++from dataclasses import asdict
++
++import pytest
++
++from carr_library.audio.clip_consolidation import decode_receipt
++from carr_library.audio.models import Clip
++
++
++def receipt(*, rate=8000, channels=1, header=44):
++    frames = rate // 4
++    def source(asset):
++        return dict(asset=asset, bytes=header + frames * channels * 2,
++                    sha256='a'*64, sample_rate=rate, channels=channels, frames=frames)
++    return dict(schema='carr-clip-consolidation/1', clip_revision=2, sample_rate=8000,
++                processor=dict(binary_sha256='b'*64, version='ffmpeg fixture',
++                               version_sha256='c'*64),
++                inputs=[
++                    dict(clip=asdict(Clip('one', 'one.wav', start=0)), audio=source('one.wav')),
++                    dict(clip=asdict(Clip('two', 'two.wav', start=.25)), audio=source('two.wav')),
++                ],
++                output=dict(asset='d'*64 + '.wav', bytes=44 + 4000*4, sha256='d'*64,
++                            sample_rate=8000, channels=2, frames=4000))
++
++
++@pytest.mark.parametrize('rate', [8000, 11025, 44100, 96000, 192000])
++@pytest.mark.parametrize('channels', [1, 2])
++@pytest.mark.parametrize('header', [44, 80])
++def test_valid_pcm_bounds(rate, channels, header):
++    value = receipt(rate=rate, channels=channels, header=header)
++    assert decode_receipt(value) == value
++
++
++@pytest.mark.parametrize('rate', [4000, 7996, 192004, 384000])
++def test_refuse_rate_outside_actual_pcm_reader(rate):
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(receipt(rate=rate))
++
++
++@pytest.mark.parametrize('row', [0, 1, 'output'])
++@pytest.mark.parametrize('missing', [1, 44, 45])
++def test_refuse_byte_count_that_cannot_contain_pcm16(row, missing):
++    value = receipt()
++    record = value['output'] if row == 'output' else value['inputs'][row]['audio']
++    record['bytes'] -= missing
++    with pytest.raises(ValueError, match='Consolidation PCM bounds'):
++        decode_receipt(value)
+diff --git a/carr-library/tests/audio/test_res12_production_journal_failure.py b/carr-library/tests/audio/test_res12_production_journal_failure.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..96e45c511b939d95616ce11defd1e62fbcd66172
+--- /dev/null
++++ b/carr-library/tests/audio/test_res12_production_journal_failure.py
+@@ -0,0 +1,135 @@
++"""Real render/resume behavior when the recovery journal cannot be persisted."""
++import errno
++import json
++import os
++from pathlib import Path
++import shutil
++import struct
++import wave
++
++import pytest
++
++from carr_library.audio import ffmpeg, production
++from carr_library.audio.jobs import RenderCancelled
++
++
++@pytest.fixture
++def encoder():
++    selected = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
++    if not selected or not Path(selected).is_file():
++        pytest.skip('Requires a real local FFmpeg executable.')
++    return Path(selected).resolve(strict=True)
++
++
++class _Engine:
++    """Synthetic PCM proves recovery only, not speech/model quality."""
++    def __init__(self, error=None):
++        self.error = error
++        self.calls = []
++
++    def cache_identity(self, voice):
++        return {'fixture': 'production-journal-recovery', 'voice': voice}
++
++    def synthesize(self, text, output, **kwargs):
++        self.calls.append(text)
++        if text == 'Second resumed.' and self.error is not None:
++            raise self.error
++        amplitude = 1000 if text == 'First kept.' else 2000
++        with wave.open(str(output), 'wb') as stream:
++            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
++            stream.writeframes(b''.join(struct.pack('<h', amplitude if i % 40 < 20 else -amplitude)
++                                       for i in range(1600)))
++        return output
++
++
++def _plan():
++    return production.parse_script('[output sample_rate=8000 stems=false]\n'
++                                   'Narrator: First kept.\nNarrator: Second resumed.',
++                                   voice='fixture')
++
++
++@pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
++@pytest.mark.parametrize('boundary', ['before-write', 'after-write'])
++def test_primary_render_failure_survives_failed_journal_and_resumes(
++        tmp_path, monkeypatch, encoder, kind, boundary):
++    primary = {'stop': RenderCancelled('Stop during the second line'),
++               'engine': RuntimeError('Synthetic engine failed on the second line'),
++               'interrupt': KeyboardInterrupt('Interrupt during the second line')}[kind]
++    engine, plan = _Engine(primary), _plan()
++    journal = tmp_path / 'render-journal.json'
++    original = production.atomic_json
++    terminal_attempts = []
++
++    def fail_terminal_write(path, value, **kwargs):
++        if Path(path) == journal and value.get('state') in ('cancelled', 'failed'):
++            terminal_attempts.append(dict(value))
++            if boundary == 'after-write':
++                original(path, value, **kwargs)
++            raise OSError(errno.ENOSPC, 'Injected recovery journal failure')
++        return original(path, value, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(production, 'atomic_json', fail_terminal_write)
++        with pytest.raises(type(primary)) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert len(terminal_attempts) == 1
++    assert terminal_attempts[0]['message'] == str(primary)
++    assert any('recovery journal' in note and 'OSError' in note for note in primary.__notes__)
++    state = json.loads(journal.read_text('utf-8'))
++    terminal_state = 'cancelled' if kind == 'stop' else 'failed'
++    assert state['state'] == (terminal_state if boundary == 'after-write' else 'running')
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    assert not list(tmp_path.glob('.work-*'))
++
++    # A real second run must reuse the first line and repair either stale
++    # journal state. A third run must reuse the complete published output.
++    engine.error = None
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First kept.', 'Second resumed.', 'Second resumed.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
++    repeated = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert repeated['output'] == completed['output']
++    assert engine.calls == ['First kept.', 'Second resumed.', 'Second resumed.']
++
++
++@pytest.mark.parametrize('recovery_fails', [False, True])
++def test_completed_render_reports_original_journal_error_and_reuses_published_output(
++        tmp_path, monkeypatch, encoder, recovery_fails):
++    plan, engine = _plan(), _Engine()
++    journal = tmp_path / 'render-journal.json'
++    primary = OSError(errno.ENOSPC, 'Injected completed journal failure')
++    original = production.atomic_json
++
++    def fail_completed_write(path, value, **kwargs):
++        if Path(path) == journal:
++            if value.get('state') == 'complete':
++                raise primary
++            if recovery_fails and value.get('state') == 'failed':
++                raise OSError(errno.EIO, 'Injected recovery journal failure')
++        return original(path, value, **kwargs)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(production, 'atomic_json', fail_completed_write)
++        with pytest.raises(OSError) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    outputs = list((tmp_path / 'renders').iterdir())
++    assert len(outputs) == 1
++    retained = {path: path.read_bytes() for path in outputs[0].iterdir() if path.is_file()}
++    assert (outputs[0] / 'complete.json') in retained
++    assert json.loads(journal.read_text('utf-8'))['state'] == ('running' if recovery_fails else 'failed')
++    assert bool(getattr(primary, '__notes__', ())) is recovery_fails
++
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert engine.calls == ['First kept.', 'Second resumed.']
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
+diff --git a/carr-library/tests/audio/test_res12_production_stage_failure.py b/carr-library/tests/audio/test_res12_production_stage_failure.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..4022446bd0fe58ba9c37964a3b5b37a087b40a8f
+--- /dev/null
++++ b/carr-library/tests/audio/test_res12_production_stage_failure.py
+@@ -0,0 +1,128 @@
++"""Keep render failure and retained audio across temporary-file cleanup faults."""
++import errno
++import json
++import os
++from pathlib import Path
++import shutil
++import tempfile
++import wave
++
++import pytest
++
++from carr_library.audio import ffmpeg, production
++from carr_library.audio.jobs import RenderCancelled
++
++
++@pytest.fixture
++def encoder():
++    selected = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
++    if not selected or not Path(selected).is_file():
++        pytest.skip('Requires a real local FFmpeg executable.')
++    return Path(selected).resolve(strict=True)
++
++
++class _PartialEngine:
++    def __init__(self, error=None):
++        self.error, self.calls = error, []
++
++    def cache_identity(self, voice):
++        return {'fixture': 'partial-synthetic-pcm', 'voice': voice}
++
++    def synthesize(self, text, output, **kwargs):
++        self.calls.append(text)
++        with wave.open(str(output), 'wb') as stream:
++            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
++            stream.writeframes((b'\x00\x01' if text == 'First.' else b'\x00\x02') * 1600)
++        if text == 'Second.' and self.error is not None:
++            raise self.error
++        return output
++
++
++def _plan():
++    return production.parse_script('[output sample_rate=8000 stems=false]\n'
++                                   'Narrator: First.\nNarrator: Second.', voice='fixture')
++
++
++@pytest.mark.parametrize('kind', ['stop', 'engine', 'interrupt'])
++@pytest.mark.parametrize('cleanup', ['step', 'workspace', 'both'])
++def test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails(
++        tmp_path, monkeypatch, encoder, kind, cleanup):
++    primary = {'stop': RenderCancelled('Stop after partial synthesis'),
++               'engine': RuntimeError('Engine failed after partial synthesis'),
++               'interrupt': KeyboardInterrupt('Interrupt after partial synthesis')}[kind]
++    engine, plan = _PartialEngine(primary), _plan()
++    unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
++    faults = []
++
++    def deny_step(path, *args, **kwargs):
++        if (cleanup in ('step', 'both') and engine.calls == ['First.', 'Second.']
++                and path.parent.name.startswith('.work-') and path.suffix == '.wav'):
++            faults.append('step')
++            raise PermissionError(errno.EACCES, 'Injected partial-stage cleanup failure')
++        return unlink(path, *args, **kwargs)
++
++    def fail_workspace(directory):
++        cleanup_directory(directory)
++        if cleanup in ('workspace', 'both') and Path(directory.name).parent == tmp_path:
++            faults.append('workspace')
++            raise OSError(errno.EIO, 'Injected workspace cleanup failure')
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, 'unlink', deny_step)
++        patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
++        with pytest.raises(type(primary)) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert set(faults) == ({'step', 'workspace'} if cleanup == 'both' else {cleanup})
++    notes = getattr(primary, '__notes__', ())
++    assert len(notes) == len(faults)
++    journal = tmp_path / 'render-journal.json'
++    assert json.loads(journal.read_text('utf-8'))['state'] == ('cancelled' if kind == 'stop' else 'failed')
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    assert not list(tmp_path.glob('.work-*'))
++    engine.error = None
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First.', 'Second.', 'Second.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
++    assert json.loads(journal.read_text('utf-8'))['state'] == 'complete'
++
++
++@pytest.mark.parametrize('cleanup', ['step', 'workspace'])
++def test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused(
++        tmp_path, monkeypatch, encoder, cleanup):
++    plan, engine = _plan(), _PartialEngine()
++    primary = OSError(errno.EIO, 'Injected successful-stage cleanup failure')
++    unlink, cleanup_directory = Path.unlink, tempfile.TemporaryDirectory.cleanup
++    failures = []
++
++    def fail_step(path, *args, **kwargs):
++        if (cleanup == 'step' and not failures and path.parent.name.startswith('.work-')
++                and path.suffix == '.wav'):
++            failures.append('step')
++            raise primary
++        return unlink(path, *args, **kwargs)
++
++    def fail_workspace(directory):
++        cleanup_directory(directory)
++        if cleanup == 'workspace' and Path(directory.name).parent == tmp_path:
++            failures.append('workspace')
++            raise primary
++
++    with monkeypatch.context() as patch:
++        patch.setattr(Path, 'unlink', fail_step)
++        patch.setattr(tempfile.TemporaryDirectory, 'cleanup', fail_workspace)
++        with pytest.raises(OSError) as raised:
++            production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++        assert raised.value is primary
++
++    assert failures == [cleanup]
++    assert not getattr(primary, '__notes__', ())
++    retained = {path: path.read_bytes() for path in (tmp_path / 'cache').iterdir() if path.is_file()}
++    assert any(path.suffix == '.wav' for path in retained)
++    completed = production.render_project(plan, tmp_path, engine=engine, ffmpeg=encoder)
++    assert engine.calls == ['First.', 'Second.']
++    assert ffmpeg.wav_info(completed['output']).frames == 3200
++    assert all(path.read_bytes() == value for path, value in retained.items())
+diff --git a/carr-library/tests/security/test_update_https.py b/carr-library/tests/security/test_update_https.py
+index e95d3cd167725329d08dd860daa9e4ef65dda8f1..bbbfc2b4f633af8b90bf8de7371b445fafb8db20 100644
+--- a/carr-library/tests/security/test_update_https.py
++++ b/carr-library/tests/security/test_update_https.py
+@@ -374,3 +374,116 @@ def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
+         assert not prefix.exists()
+         targets = [row for row in requests if '/targets/' in row[0]]
+         assert len(targets) == 2 and targets[1][1] is None
++
++
++@pytest.mark.parametrize('phase', ['before-observer', 'after-observer'])
++def test_operation_deadline_rejects_late_observer(monkeypatch, phase):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    calls = []
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++
++    def observer():
++        calls.append(True)
++        clock[0] = 15.0
++        return False
++
++    guard = transport._OperationGuard(5, observer)
++    if phase == 'before-observer':
++        clock[0] = 15.0
++    with pytest.raises(TimeoutError, match='operation deadline'):
++        guard()
++    assert len(calls) == (0 if phase == 'before-observer' else 1)
++
++
++def test_fetcher_does_not_restart_the_operation_clock(monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++    guard = transport._OperationGuard(5, lambda: False)
++    clock[0] = 14.0
++    fetcher = transport._fetcher(SimpleNamespace(timeout=5), guard)
++    assert fetcher.deadline == 15.0
++    clock[0] = 15.0
++    with pytest.raises(TimeoutError):
++        fetcher.check()
++
++
++def test_expired_cached_verification_does_not_return_receipt(tmp_path, monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport, updates
++
++    repository = Repository(tmp_path / 'repo')
++    package = b'Exact signed cached bytes' * 100
++    repository.publish(package)
++    offset = [0]
++    monkeypatch.setattr(transport, 'time',
++                        SimpleNamespace(monotonic=lambda: time.monotonic() + offset[0]))
++    with site(tmp_path, repository) as (endpoint, ca, requests):
++        client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
++                                       endpoint=endpoint, ca_pem=ca, timeout=30)
++        review = client.check(endpoint, repository.target_path)
++        saved = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
++        verify = updates._verify_download_bytes
++
++        def late_verify(path, release, cancelled, **kwargs):
++            if path == saved.path:
++                offset[0] = 31
++            return verify(path, release, cancelled, **kwargs)
++
++        with monkeypatch.context() as patch:
++            patch.setattr(updates, '_verify_download_bytes', late_verify)
++            with pytest.raises(TimeoutError, match='operation deadline'):
++                client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
++        assert saved.path.read_bytes() == package
++        offset[0] = 0
++        assert client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256) == saved
++        assert len([row for row in requests if '/targets/' in row[0]]) == 1
++
++
++def test_download_does_not_reclassify_committed_result_as_timeout(monkeypatch):
++    from types import SimpleNamespace
++    from carr_library.security import update_transport as transport
++
++    clock = [10.0]
++    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
++    client = object.__new__(HttpsRepositoryClient)
++    client.timeout = 5
++    committed = object()
++
++    def base_download(self, repository, target, *, cancelled, **kwargs):
++        assert not cancelled()
++        clock[0] = 16.0  # Simulate the common publisher's irreversible boundary.
++        return committed
++
++    monkeypatch.setattr(transport.LocalRepositoryClient, 'download', base_download)
++    assert client.download('repository', 'release.zip', reviewed_sha256='0' * 64) is committed
++
++
++@pytest.mark.parametrize('existing', [False, True])
++@pytest.mark.parametrize('configured_ca', [False, True])
++def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
++                                                              existing, configured_ca):
++    from carr_library.security.update_http_worker import _tls_context
++
++    ambient = tmp_path / 'outside-cache-keylog.txt'
++    marker = b'pre-existing synthetic log\n'
++    if existing:
++        ambient.write_bytes(marker)
++    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
++    repository = Repository(tmp_path / 'repo')
++    with site(tmp_path, repository) as (_, ca, requests):
++        context = _tls_context(ca if configured_ca else None)
++        assert context.verify_mode == ssl.CERT_REQUIRED
++        assert context.check_hostname
++        assert context.keylog_filename is None
++        assert requests == []
++    if existing:
++        assert ambient.read_bytes() == marker
++    else:
++        assert not ambient.exists()
++    assert os.environ['SSLKEYLOGFILE'] == str(ambient)
+diff --git a/carr-library/tests/storage/test_media_conversion_backup.py b/carr-library/tests/storage/test_media_conversion_backup.py
+index 7266f9fb84bf03a53da000c02e24a945981071de..0eb3bf4044284910867299b35845764f5c0e83ef 100644
+--- a/carr-library/tests/storage/test_media_conversion_backup.py
++++ b/carr-library/tests/storage/test_media_conversion_backup.py
+@@ -20,7 +20,7 @@ from carr_library.operations.models import ResourceLimits
+ from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Storage
+ 
+ 
+-def prepare(tmp_path, *, count=1):
++def prepare(tmp_path, *, count=1, frames=4800):
+     app = LibraryApp(tmp_path / 'library')
+     app.create_workspace('Synthetic media snapshot')
+     broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(
+@@ -32,7 +32,7 @@ def prepare(tmp_path, *, count=1):
+         path = tmp_path / ('Оригінал Ω ' + str(index) + '.wav')
+         with wave.open(str(path), 'wb') as output:
+             output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+-            output.writeframes(struct.pack('<h', 1000 + index) * 4800)
++            output.writeframes(struct.pack('<h', 1000 + index) * frames)
+         originals.append(path)
+     choices = [MediaChoice(row, row.streams[0].index, ConversionPreset())
+                for row in service.inspect(originals)]
+@@ -238,3 +238,56 @@ def test_only_exact_current_native_lock_locations_are_excluded(tmp_path, case):
+     with pytest.raises((ValueError, OSError)):
+         media_backup.state_paths(app.root)
+     assert path.read_bytes() == raw
++
++
++@pytest.mark.parametrize('slack', [-1, 0, 1], ids=['over-budget', 'exact-budget', 'within-budget'])
++def test_partial_media_budget_includes_every_retained_input(tmp_path, slack):
++    from carr_library.audio.media_conversion import verified_results
++    from carr_library.audio.media_types import digest, metadata_reserve, validate_definition
++
++    app, service, identity, _ = prepare(tmp_path, count=2, frames=150000)
++    stop = threading.Event()
++    with pytest.raises(InterruptedError):
++        service.run(identity, cancelled=stop.is_set,
++            progress=lambda done, total, state: stop.set() if done == 1 else None)
++    job = service.root / identity
++    definition = service.definition(identity)
++    receipt_path = job / 'results/000001/receipt.json'
++    receipt = read_json(receipt_path)
++    checkpoint = read_json(job / 'job.json')
++    assert checkpoint['completed'] == 1
++    assert not (job / 'results/000002').exists()
++    retained = sum(row['bytes'] for row in definition['inputs'])
++    output = receipt['output']['bytes']
++    # Bind the synthetic fixture to a new internally consistent reviewed budget.
++    # The serialized allowance can change the metadata reserve by a few bytes.
++    for _ in range(5):
++        definition['allowance']['disk_bytes'] = retained + output + metadata_reserve(definition) + slack
++    budget = definition['allowance']['disk_bytes']
++    assert budget == retained + output + metadata_reserve(definition) + slack
++    assert budget > definition['inputs'][0]['bytes'] + output + metadata_reserve(definition)
++    validate_definition(definition, job_id=identity)
++    checkpoint['definition_sha256'] = receipt['definition_sha256'] = digest(definition)
++    atomic_json(job / 'definition.json', definition)
++    atomic_json(job / 'job.json', checkpoint)
++    atomic_json(receipt_path, receipt)
++    archive = tmp_path / 'boundary-snapshot'
++    if slack <= 0:
++        for verify_inputs in (False, True):
++            with pytest.raises(ValueError, match='disk allowance'):
++                verified_results(job, definition, verify_inputs=verify_inputs)
++        with pytest.raises(ValueError, match='disk allowance'):
++            service.verify(identity)
++        with pytest.raises(ValueError, match='disk allowance'):
++            media_backup.validate_state_tree(None, app.root)
++        with pytest.raises((ValueError, RuntimeError), match='disk allowance'):
++            create_backup(app, archive)
++        assert not archive.exists()
++    else:
++        for verify_inputs in (False, True):
++            assert len(verified_results(job, definition, verify_inputs=verify_inputs)) == 1
++        summary = service.verify(identity)
++        backup = create_backup(app, archive)
++        verify_backup(archive, backup)
++        restored = restore_backup(archive, tmp_path / 'boundary-restored', backup)
++        assert MediaConversionService(restored).verify(identity) == summary
+diff --git a/carr-library/tests/ui/test_library_lifecycle.py b/carr-library/tests/ui/test_library_lifecycle.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ef5e41dfbf2091236de31925b50fbfa6de19836
+--- /dev/null
++++ b/carr-library/tests/ui/test_library_lifecycle.py
+@@ -0,0 +1,348 @@
++"""Actual desktop handlers and SQLite lifecycle; synthetic dialogs, not native/NVDA proof."""
++
++from concurrent.futures import Future
++from pathlib import Path
++from unittest.mock import Mock
++
++import pytest
++
++from carr_library.application import LibraryApp
++from tests.ui.test_desktop_handlers import classes, frame
++
++
++@pytest.fixture
++def desktop(classes, tmp_path):
++    value = frame(classes)
++    value.ui_language = 'en'
++    value.library = LibraryApp(tmp_path / 'library')
++    workspace = value.library.create_workspace('Current library')
++    value.active = workspace, None
++    value._dirty = Mock(return_value=False)
++    value._restore_note_focus = Mock()
++    value._confirm = Mock(return_value=True)
++    value._drop = Mock()
++    value.remember_data_dir = Mock()
++    value.choice.GetSelection.return_value = 0
++    value.choice.SetSelection.side_effect = lambda index: setattr(value.choice.GetSelection, 'return_value', index)
++
++    def refresh():
++        value.scopes = [(w, t) for w, t, _ in value.library.list_scopes()]
++        if value.active not in value.scopes:
++            value.active = None
++
++    def open_selected():
++        if value._confirm():
++            value.active = value.scopes[value.choice.GetSelection()]
++        else:
++            value._restore_note_focus()
++
++    # Only the native notebook construction is substituted. The real controller
++    # chooses its row, applies the real services, and checks its resulting scope.
++    value.refresh_scopes = Mock(side_effect=refresh)
++    value.open_selected = Mock(side_effect=open_selected)
++    refresh()
++    wx = classes[0]['wx']
++    wx.ID_CANCEL, wx.ID_YES, wx.CANCEL, wx.DD_DIR_MUST_EXIST = 2, 3, 16, 32
++    chooser = wx.SingleChoiceDialog.return_value
++    chooser.ShowModal.return_value = wx.ID_OK
++    chooser.GetSelection.return_value = 0
++    wx.MessageDialog = Mock(return_value=Mock())
++    wx.MessageDialog.return_value.ShowModal.return_value = wx.ID_YES
++    wx.DirDialog = Mock(return_value=Mock())
++    wx.DirDialog.return_value.ShowModal.return_value = wx.ID_OK
++    return value, classes[0]
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_create_archive_restore_reopen_preserves_original_source_and_saved_note(desktop, language):
++    value, env = desktop
++    value.ui_language = language
++    name, description = 'Research & Українська {raw}', 'Literal description {title} — 10.1234/Example'
++    env['text_dialog'].side_effect = name, description
++    value.new_library(None)
++    workspace = value.active[0]
++    row = next(row for row in value.library.workspaces() if row.id == workspace)
++    assert (row.name, row.description) == (name, description)
++    title = 'Нова бібліотека' if language == 'uk' else 'New library'
++    assert env['text_dialog'].call_args_list[0].args[1:] == (
++        title, 'Назва бібліотеки' if language == 'uk' else 'Library name')
++    assert env['text_dialog'].call_args_list[1].kwargs == {'multiline': True}
++    value.report.assert_not_called()
++    # A successful open keeps the search panel's focus rather than stealing it.
++    value.choice.SetFocus.assert_not_called()
++    topic = value.library.create_topic(workspace, 'Preserved topic')
++    text = 'Unchanged original source text.'
++    value.library.add_text(workspace, 'Source title', text, authors=('Original author',))
++    hit, = value.library.search(workspace, text)
++    evidence = value.library.save_hit(workspace, topic, hit.ref, hit.revision, 'Saved note — {note}')
++    value.archive_library(None)
++    assert all(row.id != workspace for row in value.library.workspaces())
++    archived = next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace)
++    assert archived.archived and (archived.name, archived.description) == (name, description)
++    assert value.active is None
++    value.unarchive_library(None)
++    assert value.active == (workspace, None)
++    reopened = LibraryApp(value.library.root)
++    restored_hit, = reopened.search(workspace, text)
++    assert restored_hit.quote == hit.quote == text
++    saved = reopened.get_notebook_hit(workspace, topic, evidence).evidence
++    assert saved.note == 'Saved note — {note}'
++    assert saved.anchors[0].quote == text
++    assert len(reopened.workspaces()) == 2
++    assert env['wx'].MessageDialog.call_args.args[1] == value._library_text(
++        'Archive library "{name}"? Its sources and notes will be preserved.', name=name)
++    env['wx'].MessageDialog.return_value.SetYesNoCancelLabels.assert_called_once_with(
++        value._library_text('Archive'), value._library_text('Keep library'), value._library_text('Cancel'))
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_duplicate_restore_announces_identity_and_restores_exact_chosen_row(desktop, language):
++    value, env = desktop
++    value.ui_language = language
++    identities = [value.library.create_workspace('Same {name}') for _ in range(2)]
++    for identity in identities:
++        value.library.archive_workspace(identity)
++    rows = [row for row in value.library.workspaces(include_archived=True) if row.archived]
++    env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = 1
++    value.unarchive_library(None)
++    labels = env['wx'].SingleChoiceDialog.call_args.args[3]
++    assert len(set(labels)) == 2
++    for label, row in zip(labels, rows):
++        assert row.id in label and row.name in label
++        assert ('бібліотека' if language == 'uk' else 'library') in label
++    assert value.active == (rows[1].id, None)
++    assert {row.id for row in value.library.workspaces(include_archived=True) if row.archived} == {rows[0].id}
++    env['wx'].SingleChoiceDialog.return_value.Destroy.assert_called_once()
++
++
++@pytest.mark.parametrize('index', [-1, 2, True, 0.0, '0', None])
++def test_invalid_restore_index_cannot_restore_another_library(desktop, index):
++    value, env = desktop
++    archived = value.library.create_workspace('Archived')
++    value.library.archive_workspace(archived)
++    env['wx'].SingleChoiceDialog.return_value.GetSelection.return_value = index
++    before = value.library.workspaces(include_archived=True)
++    value.unarchive_library(None)
++    assert value.library.workspaces(include_archived=True) == before
++    assert 'Choose one archived library.' in value.report.call_args.args[0]
++    value.open_selected.assert_not_called()
++
++
++@pytest.mark.parametrize('stage', ['name', 'description'])
++@pytest.mark.parametrize('mutation', ['library', 'root', 'topic', 'busy', 'closing'])
++def test_new_library_cannot_write_after_modal_context_changes(desktop, tmp_path, stage, mutation):
++    value, env = desktop
++    original = value.library
++    other = LibraryApp(tmp_path / 'other')
++    before = original.workspaces()
++
++    def change():
++        if mutation == 'library':
++            value.library = other
++        elif mutation == 'root':
++            original.root = tmp_path / 'changed-root'
++        elif mutation == 'topic':
++            value.active = value.active[0], 'another-topic'
++        else:
++            setattr(value, '_closing' if mutation == 'closing' else 'working', True)
++
++    def dialog(*args, **kwargs):
++        if bool(kwargs.get('multiline')) == (stage == 'description'):
++            change()
++        return 'Literal input'
++
++    env['text_dialog'].side_effect = dialog
++    original_root = original.root
++    value.new_library(None)
++    original.root = original_root
++    assert original.workspaces() == before and not other.workspaces()
++    assert env['text_dialog'].call_count == (1 if stage == 'name' else 2)
++    value.open_selected.assert_not_called()
++    value.choice.SetFocus.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
++@pytest.mark.parametrize('state', ['working', 'busy', '_closing'])
++def test_busy_or_closing_lifecycle_does_not_open_a_modal(desktop, handler, state):
++    value, env = desktop
++    setattr(value, state, True)
++    before = value.library.workspaces(include_archived=True)
++    getattr(value, handler)(None)
++    assert value.library.workspaces(include_archived=True) == before
++    env['text_dialog'].assert_not_called()
++    for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
++        getattr(env['wx'], name).assert_not_called()
++    if state == '_closing':
++        value.report.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'archive_library', 'unarchive_library', 'open_library_folder'])
++def test_cancel_returns_to_unsaved_note_without_writing(desktop, handler):
++    value, env = desktop
++    archived = value.library.create_workspace('Archived')
++    value.library.archive_workspace(archived)
++    before = value.library.workspaces(include_archived=True)
++    value._dirty.return_value = True
++    env['text_dialog'].return_value = None
++    for name in ('MessageDialog', 'SingleChoiceDialog', 'DirDialog'):
++        getattr(env['wx'], name).return_value.ShowModal.return_value = env['wx'].ID_CANCEL
++    getattr(value, handler)(None)
++    assert value.library.workspaces(include_archived=True) == before
++    value._restore_note_focus.assert_called_once()
++    value.choice.SetFocus.assert_not_called()
++    value._confirm.assert_not_called()
++
++
++@pytest.mark.parametrize('stage', ['archive-question', 'unsaved-note-question'])
++@pytest.mark.parametrize('mutation', ['scope', 'metadata'])
++def test_archive_rechecks_identity_and_metadata_after_every_confirmation(desktop, stage, mutation):
++    value, env = desktop
++    workspace = value.active[0]
++
++    def change():
++        if mutation == 'scope':
++            value.active = workspace, 'another-topic'
++        else:
++            value.library.rename_workspace(workspace, 'Changed after prompt')
++
++    if stage == 'archive-question':
++        env['wx'].MessageDialog.return_value.ShowModal.side_effect = lambda: (change(), env['wx'].ID_YES)[1]
++    else:
++        value._confirm.side_effect = lambda: (change(), True)[1]
++    value.archive_library(None)
++    assert next(row for row in value.library.workspaces(include_archived=True) if row.id == workspace).archived is False
++    value.refresh_scopes.assert_not_called()
++    assert 'not archived' in value.report.call_args.args[0]
++
++
++def test_archive_refusal_preserves_dirty_note_and_live_scope(desktop):
++    value, _ = desktop
++    before = value.library.workspaces()
++    active = value.active
++    value._dirty.return_value = True
++    value._confirm.return_value = False
++    value.archive_library(None)
++    assert value.library.workspaces() == before and value.active == active
++    value._restore_note_focus.assert_called_once()
++    value.refresh_scopes.assert_not_called()
++
++
++@pytest.mark.parametrize('handler', ['new_library', 'unarchive_library'])
++def test_committed_result_is_retained_when_dirty_note_prevents_open(desktop, handler):
++    value, env = desktop
++    active = value.active
++    value._dirty.return_value = True
++    value._confirm.return_value = False
++    env['text_dialog'].side_effect = 'Created', 'Description'
++    if handler == 'unarchive_library':
++        identity = value.library.create_workspace('Restored')
++        value.library.archive_workspace(identity)
++    getattr(value, handler)(None)
++    assert value.active == active
++    assert len(value.library.workspaces()) == 2
++    committed = 'was created.' if handler == 'new_library' else 'was restored.'
++    assert committed in value.report.call_args.args[0]
++    value._restore_note_focus.assert_called()
++
++
++@pytest.mark.parametrize('handler,committed', [('new_library', 'created'), ('archive_library', 'archived'), ('unarchive_library', 'restored')])
++def test_postcommit_view_failure_is_not_reported_as_failed_write(desktop, handler, committed):
++    value, env = desktop
++    env['text_dialog'].side_effect = 'Created', 'Description'
++    if handler == 'unarchive_library':
++        identity = value.library.create_workspace('Restored')
++        value.library.archive_workspace(identity)
++    value.refresh_scopes.side_effect = RuntimeError('view unavailable {literal}')
++    getattr(value, handler)(None)
++    assert f'was {committed}, but' in value.report.call_args.args[0]
++    assert 'view unavailable {literal}' in value.report.call_args.args[0]
++    if handler == 'archive_library':
++        assert all(row.archived for row in value.library.workspaces(include_archived=True))
++    else:
++        assert len(value.library.workspaces()) == 2
++
++
++@pytest.mark.parametrize('mutation', ['scope', 'metadata', 'already-restored'])
++def test_restore_revalidates_chosen_archived_row_after_dialog(desktop, mutation):
++    value, env = desktop
++    identity = value.library.create_workspace('Archived')
++    value.library.archive_workspace(identity)
++    restore = Mock(wraps=value.library.restore_workspace)
++
++    def change():
++        if mutation == 'scope':
++            value.active = value.active[0], 'another-topic'
++        else:
++            # Another controller may restore/rename the row while a modal runs.
++            value.library.restore_workspace(identity)
++            if mutation == 'metadata':
++                value.library.rename_workspace(identity, 'Changed')
++                value.library.archive_workspace(identity)
++        value.library.restore_workspace = restore
++        return env['wx'].ID_OK
++
++    env['wx'].SingleChoiceDialog.return_value.ShowModal.side_effect = change
++    value.unarchive_library(None)
++    restore.assert_not_called()
++    value.open_selected.assert_not_called()
++    assert 'not restored' in value.report.call_args.args[0]
++
++
++def test_folder_picker_rejects_context_change_before_any_validation(desktop, tmp_path):
++    value, env = desktop
++    value._open_data_root = Mock()
++    def change():
++        value.active = value.active[0], 'different-topic'
++        return env['wx'].ID_OK
++    dialog = env['wx'].DirDialog.return_value
++    dialog.ShowModal.side_effect = change
++    dialog.GetPath.return_value = str(tmp_path)
++    value.open_library_folder(None)
++    value._open_data_root.assert_not_called()
++    dialog.GetPath.assert_not_called()
++    dialog.Destroy.assert_called_once()
++
++
++def test_folder_worker_cannot_replace_scope_changed_after_validation(desktop, tmp_path):
++    value, env = desktop
++    path = tmp_path / 'selected-folder'
++    candidate = LibraryApp(path)
++    env['LibraryApp'].return_value = candidate
++    old = value.library
++    future = Future()
++    value.executor.submit.return_value = future
++    assert value._open_data_root(path)
++    prepared = value.executor.submit.call_args.args[0]()
++    value.active = value.active[0], 'different-topic'
++    future.set_result(prepared)
++    # The existing desktop job runner queues its real result callback.
++    env['wx'].CallAfter.__self__.pop(0)()
++    assert value.library is old
++    value._drop.assert_not_called()
++    value.remember_data_dir.assert_not_called()
++    assert 'opening was cancelled' in value.report.call_args.args[0]
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_existing_folder_dialog_and_completed_open_are_localized(desktop, tmp_path, language):
++    value, env = desktop
++    value.ui_language = language
++    path = tmp_path / 'Українська {path}'
++    candidate = LibraryApp(path)
++    old = value.library
++    value.active = None
++    dialog = env['wx'].DirDialog.return_value
++    dialog.GetPath.return_value = str(path)
++    env['LibraryApp'].return_value = candidate
++    future = Future()
++    value.executor.submit.return_value = future
++    value.open_library_folder(None)
++    assert value.library is old and value.working
++    assert env['wx'].DirDialog.call_args.args[1] == value._library_text('Choose an existing research-library data folder')
++    assert env['wx'].DirDialog.call_args.kwargs['style'] == env['wx'].DD_DIR_MUST_EXIST
++    dialog.SetName.assert_called_once_with(value._library_text('Open library folder'))
++    future.set_result(value.executor.submit.call_args.args[0]())
++    env['wx'].CallAfter.__self__.pop(0)()
++    assert value.library is candidate
++    assert value.report.call_args.args[0] == value._library_text('Opened library folder: {path}', path=candidate.root)
++    value.remember_data_dir.assert_called_once_with(candidate.root)
+diff --git a/carr-library/tests/ui/test_nvda_probe_contracts.py b/carr-library/tests/ui/test_nvda_probe_contracts.py
+index 13d7cb820902da98052cc7420ec68df43ce47202..a762837b02b2344aca781e8f7886b15b2209ecf9 100644
+--- a/carr-library/tests/ui/test_nvda_probe_contracts.py
++++ b/carr-library/tests/ui/test_nvda_probe_contracts.py
+@@ -89,16 +89,22 @@ def test_evidence_has_a_bounded_byte_budget(probe, tmp_path):
+ 
+ 
+ def new_library_handler(dialog):
++    from types import MethodType
+     source = ROOT / 'src/carr_library/ui/desktop_app.py'
+     module = ast.parse(source.read_text(encoding='utf-8'))
+     frame = next(row for row in module.body if isinstance(row, ast.ClassDef)
+                  and row.name == 'DesktopFrame')
+-    handler = next(row for row in frame.body if isinstance(row, ast.FunctionDef)
+-                   and row.name == 'new_library')
++    helper_names = {'_library_text', '_library_context', '_require_library_context', '_return_library_focus'}
++    handlers = [row for row in frame.body if isinstance(row, ast.FunctionDef)
++                and row.name in helper_names | {'new_library'}]
+     namespace = {'__name__': 'carr_library.ui._nvda_handler_contract',
+                  '__package__': 'carr_library.ui', 'text_dialog': dialog}
+-    exec(compile(ast.Module(body=[handler], type_ignores=[]), str(source), 'exec'), namespace)
+-    return namespace['new_library']
++    exec(compile(ast.Module(body=handlers, type_ignores=[]), str(source), 'exec'), namespace)
++    def invoke(value, event):
++        for name in helper_names:
++            setattr(value, name, MethodType(namespace[name], value))
++        return namespace['new_library'](value, event)
++    return invoke
+ 
+ 
+ @pytest.mark.parametrize('language,title,name,description', [

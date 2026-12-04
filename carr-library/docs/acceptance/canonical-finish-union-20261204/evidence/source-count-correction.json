@@ -1,0 +1,16 @@
+{
+  "original_records_retained": [
+    "source-offline-execution.json",
+    "source-https-execution.json"
+  ],
+  "original_field": "installed_python_projection",
+  "original_value": 478,
+  "interpretation": "This na\u00efve source-tree diagnostic counts every tracked .py under src and bootstrap, including two un-packaged bootstrap/semantic_compat files. It is not an actual installed inventory.",
+  "corrected_declared_and_actual_wheel_python_count": 476,
+  "actual_payload_files": 547,
+  "basis": "Every actual wheel payload member matched its exact source bytes;461 carr_library+15 bootstrap Python files.",
+  "excluded_tracked_source_paths": [
+    "bootstrap/semantic_compat/probe.py",
+    "bootstrap/semantic_compat/test_probe.py"
+  ]
+}

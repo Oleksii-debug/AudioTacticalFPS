@@ -1,0 +1,42 @@
+{
+  "label": "installed-https",
+  "base": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "index_tree": "419433f2d13a66a71c84bf51dd0dc009979d2a3c",
+  "command": [
+    "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final77-installed-venv/bin/python",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "--installed",
+    "--allow-loopback",
+    "tests/security/test_update_https.py"
+  ],
+  "installed": true,
+  "loopback": true,
+  "started_utc": "2026-12-04T23:14:00.266263+00:00",
+  "finished_utc": "2026-12-04T23:14:19.530901+00:00",
+  "exit_code": 0,
+  "elapsed_seconds": 19.213701255999695,
+  "tracked_inputs": 693,
+  "runtime_inputs": 690,
+  "tracked_source_bootstrap_python_count": 481,
+  "inputs_before_after_equal": true,
+  "log_bytes": 6043,
+  "log_sha256": "fdb8098dd895117875c79dbd76bb321a4dfea69cdc2a4009514ceffd98699adb",
+  "requested_modules": 1,
+  "terminal_records": [
+    {
+      "status": "PASS",
+      "module": "tests/security/test_update_https.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 19.16
+    }
+  ],
+  "no_partial_dots_counted": true,
+  "ci_check_blob": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+  "packaged_python_expected": 479,
+  "installed_spawn_attribution_scope": "Current canonical d7 parent identity only; later accepted spawn harness is a separate scope."
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "resonance.final77-named-fixture-control-review/1",
+  "source_base": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "qualified_index_tree": "419433f2d13a66a71c84bf51dd0dc009979d2a3c",
+  "patch_bytes": 113996,
+  "patch_sha256": "ac3ca560031a3261a24595d3a819f26ffa94b44ca2e7cf2ea69f463b8b7d7c5b",
+  "three_fixture_changes": [
+    "Two exact adapter4\u21925 assertions align with accepted named cache revision.",
+    "Publisher fixture accepts and asserts stage and parent identities, retains cancellation, then uses real no-replace publication."
+  ],
+  "controller_test": {
+    "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+      "original_test_function_names_preserved": [
+        "test_transfer_pcm_saturates_without_wrap",
+        "test_transfer_rejects_invalid_pcm",
+        "test_transfer_rejects_non_float_arrays",
+        "test_transfer_rejects_quantized_silence",
+        "test_enrollment_unaffected",
+        "test_openvoice_cache_identity_invalidates_old_pcm"
+      ],
+      "before_blob": "1026c76f95d89d46373b6b76e2f5f20da9e2bb8d",
+      "after_blob": "a29fc6e241eaf4e7dd460aae6433d38cf27cbed4"
+    },
+    "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+      "original_test_function_names_preserved": [
+        "test_integer_pcm_signal",
+        "test_cancel_during_long_silent_scan",
+        "test_new_admission_has_separate_cache_identity",
+        "test_cancel_after_final_silent_read_is_not_reported_as_bad_recording"
+      ],
+      "before_blob": "8027ba1a920f71e963e83e0f02648af3fd6e2224",
+      "after_blob": "7a5c83afde475b0e9b989e05e40b139df43cf76b"
+    },
+    "carr-library/tests/audio/test_res01_voice_final_admission.py": {
+      "original_test_function_names_preserved": [
+        "test_exact_pcm",
+        "test_declared_partial_frame",
+        "test_missing_final_frame",
+        "test_existing_duration_bounds",
+        "test_named_final_boundary"
+      ],
+      "before_blob": "c3cdfc0be97d37da07276d9ab4091e2e3b0ccf71",
+      "after_blob": "8c12ccafb7309bd3995d4fe112d564199816f4d7"
+    },
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": {
+      "original_test_function_names_preserved": [
+        "test_partition_keeps_every_occurrence_and_both_real_duplicates",
+        "test_missing_reordered_extra_or_filter_argument_is_refused_before_launch",
+        "test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour",
+        "test_prefix_only_or_swapped_completed_occurrence_is_refused",
+        "test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused",
+        "test_missing_teardown_is_not_complete_despite_equal_counts",
+        "test_equal_junit_count_with_wrong_case_or_failure_is_refused",
+        "test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate",
+        "test_subreport_ledger_rejects_adverse_or_foreign_parent_records",
+        "test_duplicate_ordinary_call_report_is_still_refused",
+        "test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence",
+        "test_junit_refuses_forged_totals_or_a_foreign_parent_allowance",
+        "test_real_pytest_keeps_original_duplicate_argument_collection_semantics",
+        "test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused",
+        "test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count",
+        "test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases",
+        "test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent",
+        "test_real_subtest_failures_skips_and_xfail_keep_original_reasons",
+        "test_two_real_children_complete_without_default_600_second_wrapper",
+        "test_failure_stops_parallel_waiting_family_and_preserves_original_trace",
+        "test_shared_deadline_stops_both_real_families_before_logs_close",
+        "test_completed_leader_cannot_leave_a_descendant_alive",
+        "test_failure_marker_cancels_both_before_the_leader_exits",
+        "test_deferred_cleanup_retains_both_streams_until_actual_family_settlement",
+        "test_second_stream_open_failure_closes_first_and_stops_existing_family",
+        "test_close_and_evidence_failures_do_not_replace_original_failure",
+        "test_output_overrun_stops_both_without_accepting_truncation"
+      ],
+      "before_blob": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+      "after_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7"
+    }
+  },
+  "bulk": {
+    "original239_selector_prefix_exact": true,
+    "original238_and_book239_prefix_hashes_retained": true,
+    "named_module_appended_at239_to_A": true,
+    "A": 6532,
+    "B": 120,
+    "total": 6652,
+    "python": 479,
+    "all_other_current_function_bodies_except_partition_exact": true,
+    "current_total_error_fstring_retained": true
+  },
+  "owner_current_SAPI4_Book_integrity_preserved": true,
+  "owner_named11_not_duplicated": true,
+  "current_final_plan_and_reader_unchanged": true,
+  "no_changes_to_quotas_or_remote_refs_or_ci_jobs": true,
+  "actual_tests_recorded_separately": true
+}

@@ -1,6 +1,7 @@
 """Typed script-to-audio orchestration with durable, independently cached steps."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import asdict, replace
 import hashlib
 import inspect
@@ -20,7 +21,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader,
+                   _close_stage_resource)
 from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
@@ -1408,8 +1410,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         wait_for_production()
 
     try:
-        with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
-            temp = Path(temporary)
+        with _close_stage_resource(tempfile.TemporaryDirectory(prefix='.work-', dir=root),
+                label='Audio production workspace', close=lambda directory: directory.cleanup()) as temporary:
+            temp = Path(temporary.name)
 
             def verify_dependencies(dependencies, identities=None):
                 identities = identities or [file_identity(regular_file(path)) for path, _ in dependencies]
@@ -1433,7 +1436,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stage = temp / (key + '.wav')
                 if stage.exists():
                     stage.unlink()
-                try:
+                with ExitStack() as cleanup:
+                    # Preserve Stop/engine errors if any temporary component
+                    # cannot be removed, while attempting every component.
+                    paths = (stage, *(stage.with_suffix(suffix) for suffix in companions))
+                    for path in reversed(paths):
+                        cleanup.enter_context(_close_stage_resource(path, label='Audio step stage',
+                            close=lambda leaf: leaf.unlink(missing_ok=True)))
                     create(stage)
                     check_cancelled(cancelled)
                     verify_dependencies(dependencies, identities)
@@ -1441,11 +1450,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     result = cache.seal(key, stage, provenance=provenance, companions=companions)
                     checkpoint('Completed and saved an audio step.')
                     return result
-                finally:
-                    if stage.exists():
-                        stage.unlink()
-                    for suffix in companions:
-                        stage.with_suffix(suffix).unlink(missing_ok=True)
 
             def quiet(frames):
                 return cached({'kind': 'silence', 'frames': frames, 'rate': plan.sample_rate},
@@ -1909,5 +1913,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             return _public_result(result, output_dir)
     except BaseException as exc:
         state.update(state='cancelled' if isinstance(exc, (RenderCancelled, InterruptedError)) else 'failed', message=str(exc)[:2000])
-        atomic_json(journal, state)
+        try:
+            atomic_json(journal, state)
+        except Exception as recovery:
+            # The journal is a recovery aid. A full disk or failed sync must
+            # not replace Stop/the rendering failure that caused this write.
+            # Completed chunks and published output keep their own receipts;
+            # the ordinary resume path verifies them and repairs the journal.
+            exc.add_note(f'Production recovery journal also failed ({type(recovery).__name__}); '
+                         'the last saved status may be stale until the project is reopened.')
         raise

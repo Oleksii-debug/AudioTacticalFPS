@@ -1,0 +1,229 @@
+{
+  "schema": "resonance.final-b6-union-acceptance/1",
+  "status": "ACTUAL_SOURCE_AND_INSTALLED_749_PASS",
+  "version": "0.2.0.dev3",
+  "source": {
+    "base": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
+    "base_tree": "00390d85c262f0561abb070367bddf478c616569",
+    "qualified_index_tree": "d477eec0cdca271fdee9790b39f867d4c4f17882",
+    "exact_changed_entry_count": 17,
+    "entry_file": "frozen-composition.json",
+    "current_application_and_ingest_recovery_preserved": true,
+    "ci_check": "269ec41b58a8688b9ab743924ff755583be7e562",
+    "death_fixture": "eaad1e2d9a2b53cd5dc713693b1eb54898ab63ac"
+  },
+  "actual": {
+    "runtime": "Linux CPython3.11.18 / pytest9.0.2",
+    "source": {
+      "full_modules": 22,
+      "unique_parents": 749,
+      "failed": 0,
+      "skipped": 0
+    },
+    "installed": {
+      "full_modules": 22,
+      "unique_parents": 749,
+      "failed": 0,
+      "skipped": 0
+    },
+    "composition_each_mode": "20 offline modules701 + one HTTPS module33 + current whole death module15",
+    "same_parent_ids_in_each_mode": true,
+    "controller_subreports_each_mode": 41,
+    "subreports_do_not_inflate_parent_count": true,
+    "four_main_execution_records": {
+      "source-offline": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/audio/test_res01_named_openvoice_output_authority.py",
+          "tests/audio/test_res12_production_journal_failure.py",
+          "tests/audio/test_res12_production_stage_failure.py",
+          "tests/ui/test_library_lifecycle.py",
+          "tests/ui/test_nvda_probe_contracts.py",
+          "tests/ui/test_res13_desktop_search_locale.py",
+          "tests/ui/test_desktop_handlers.py",
+          "tests/audio/test_production_integrity.py",
+          "tests/audio/test_res12_chunk_recovery.py",
+          "tests/audio/test_res12_media_recovery.py",
+          "tests/audio/test_music_directions.py",
+          "tests/audio/test_production.py",
+          "tests/storage/test_media_conversion_backup.py",
+          "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "tests/audio/test_clip_consolidation.py",
+          "tests/audio/test_media_verification_coherence.py",
+          "tests/audio/test_openvoice_pcm_output.py",
+          "tests/audio/test_openvoice_reference_signal.py",
+          "tests/audio/test_res01_voice_final_admission.py",
+          "tests/packaging/test_installed_bulk_qualification.py"
+        ],
+        "started_utc": "2026-12-04T23:32:58.794477+00:00",
+        "finished_utc": "2026-12-04T23:33:42.252491+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 43.36636836700018,
+        "log_bytes": 132512,
+        "log_sha256": "e830ea88ae122459f905f5eade01049acc443281878d0a2a2693772479eba611",
+        "requested_modules": 20,
+        "inputs_before_after_equal": true
+      },
+      "source-https": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "--allow-loopback",
+          "tests/security/test_update_https.py"
+        ],
+        "started_utc": "2026-12-04T23:32:58.770346+00:00",
+        "finished_utc": "2026-12-04T23:33:16.473198+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 17.629836398999032,
+        "log_bytes": 5920,
+        "log_sha256": "584553b2255bcd2c37ff24407485ad172295b240e0000269f967445b7ade1634",
+        "requested_modules": 1,
+        "inputs_before_after_equal": true
+      },
+      "installed-offline": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/bin/python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "--installed",
+          "tests/audio/test_res01_named_openvoice_output_authority.py",
+          "tests/audio/test_res12_production_journal_failure.py",
+          "tests/audio/test_res12_production_stage_failure.py",
+          "tests/ui/test_library_lifecycle.py",
+          "tests/ui/test_nvda_probe_contracts.py",
+          "tests/ui/test_res13_desktop_search_locale.py",
+          "tests/ui/test_desktop_handlers.py",
+          "tests/audio/test_production_integrity.py",
+          "tests/audio/test_res12_chunk_recovery.py",
+          "tests/audio/test_res12_media_recovery.py",
+          "tests/audio/test_music_directions.py",
+          "tests/audio/test_production.py",
+          "tests/storage/test_media_conversion_backup.py",
+          "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "tests/audio/test_clip_consolidation.py",
+          "tests/audio/test_media_verification_coherence.py",
+          "tests/audio/test_openvoice_pcm_output.py",
+          "tests/audio/test_openvoice_reference_signal.py",
+          "tests/audio/test_res01_voice_final_admission.py",
+          "tests/packaging/test_installed_bulk_qualification.py"
+        ],
+        "started_utc": "2026-12-04T23:33:54.990987+00:00",
+        "finished_utc": "2026-12-04T23:34:38.458538+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 43.39302774499993,
+        "log_bytes": 135090,
+        "log_sha256": "63179649f7506b7d10ae38ace17a6b60c323ee088f79a21804af10f4b93a3437",
+        "requested_modules": 20,
+        "inputs_before_after_equal": true
+      },
+      "installed-https-after-link-separation": {
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/bin/python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "--installed",
+          "--allow-loopback",
+          "tests/security/test_update_https.py"
+        ],
+        "started_utc": "2026-12-04T23:35:34.520884+00:00",
+        "finished_utc": "2026-12-04T23:35:53.240195+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 18.615109601001677,
+        "log_bytes": 6034,
+        "log_sha256": "ab623caa3e429f1112a6d423d24b305ac08c780337fc6fc4c93bef5fa8474639",
+        "requested_modules": 1,
+        "inputs_before_after_equal": true
+      }
+    },
+    "main_input_snapshots_lossless_map": "input-snapshot-map.json",
+    "complete_parent_ledger": "parent-ledger.json"
+  },
+  "death_module_originals": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "acceptance_blob": "cb01e990398bcc5cc91d1f12264e957e6e796ae6",
+    "source_original_blob": "e354f8d649048b989ab6d78ae4ba65e6343a47cb",
+    "installed_original_blob": "0a97e169cc38c988664cbb141bb5a02c9b17b1d9",
+    "source_cases": 15,
+    "installed_cases": 15,
+    "observed_installed_parent": 1,
+    "actual_spawn_children": 9,
+    "all_observed_installed_origins_and_hashes_pass": true,
+    "no_death_rerun": true
+  },
+  "wheel": {
+    "source_base": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
+    "source_index_tree": "d477eec0cdca271fdee9790b39f867d4c4f17882",
+    "wheel": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2771416,
+    "wheel_sha256": "3089390107f7d0b64ad0c71afcd4bd2781e95dff0a8e3dca02ce4678b92176de",
+    "crc_all_members": true,
+    "wheel_record_all_members_verified": true,
+    "payload_source_and_installed_bytes_all_exact": true,
+    "payload_files": 552,
+    "python_files": 480,
+    "application_python": 465,
+    "bootstrap_python": 15,
+    "installed_identity": {
+      "executable": "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/bin/python",
+      "prefix": "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv",
+      "application": "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/carr_library/__init__.py",
+      "bootstrap": "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-installed-venv/lib/python3.11/site-packages/bootstrap/__init__.py",
+      "version": "3.11.18 (main, Nov 11 2026, 00:16:37) [Clang 23.1.3 ]"
+    }
+  },
+  "wheel_complete_map": "wheel-identity.json",
+  "input_counts": {
+    "tracked_runtime_packaging_and_bootstrap": 691,
+    "tracked_source_bootstrap_python": 482,
+    "packaged_python": 480,
+    "excluded_by_existing_recipe": 2
+  },
+  "original_failure_history": [
+    {
+      "kind": "Sparse checkout materialization omitted top-level pyproject.toml",
+      "phase": "before any pytest process",
+      "record": "preexecution-missing-sparse-project.json",
+      "original_build_log": "wheel-build-missing-sparse-project.log",
+      "resolution": "Exact tracked parent files materialized with cone sparse checkout; index tree unchanged."
+    },
+    {
+      "kind": "Instrumentation environment hard-link collision",
+      "original_log": "installed-https.log",
+      "original_execution": "installed-https-execution.json",
+      "actual_result": {
+        "passed": 18,
+        "failed": 15,
+        "skipped": 0,
+        "exit_code": 1
+      },
+      "original_log_sha256": "48945bd8099faebc9b3887cc3772b93b6d48cd8e0f3edd7589448408fa1b5757",
+      "direct_evidence": "installed-https-application-hardlink-observation.json",
+      "cause": "The separate observer clone shared application file inodes with the main installed environment; the existing security file guard correctly rejected nlink2.",
+      "clone_repair_blob": "7d4c0ff7c2fdd3dfd363bf64c73ddffad54e5a44",
+      "clarification_blob": "a08a26423b0f582be08a8ca6944876ded0ebfe8c",
+      "repair": "Only clone copies replaced by independent byte-identical files; original application bytes and product guards unchanged.",
+      "main_all552_link_and_hash_check": "installed-payload-link-restoration.json",
+      "only_repeated_scope": "Whole installed HTTPS33 after all552 main payload files verified nlink1 and unchanged hashes",
+      "corrected_actual_log": "installed-https-after-link-separation.log",
+      "not_hidden_or_counted_as_extra_passes": true
+    }
+  ],
+  "preservation": {
+    "prior419_734_packet": "b5157eb704bb90040e893dd3331c979aedc2e0a0",
+    "prior419_checkout_and_environment_unchanged": true,
+    "all_completed_current_offline_and_source_and_death_results_not_repeated": true
+  },
+  "not_claimed": [
+    "No Windows native, physical audio, or manual NVDA qualification in this local packet.",
+    "The full6652 installed bulk is a controller requirement, not an execution in this packet.",
+    "No new Hy/96 corpus or optional model execution.",
+    "No repository ref, workflow activation, release or private budget mutation."
+  ]
+}

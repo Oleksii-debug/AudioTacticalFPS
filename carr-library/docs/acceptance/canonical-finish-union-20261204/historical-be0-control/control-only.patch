@@ -1,0 +1,132 @@
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -23,9 +23,9 @@
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+-EXPECTED_PYTHON_FILES = 475
+-EXPECTED_CASES = {'A': 6516, 'B': 117}
+-EXPECTED_TOTAL = 6633
++EXPECTED_PYTHON_FILES = 476
++EXPECTED_CASES = {'A': 6516, 'B': 120}
++EXPECTED_TOTAL = 6636
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+ WORKER_B = (
+     'tests/audio/test_media_conversion.py',
+@@ -852,7 +852,7 @@
+         raise primary
+     try:
+         counts = merge_results(evidence, final_report)
+-        require(sum(counts.values()) == EXPECTED_TOTAL, 'The complete installed total must be 6633.')
++        require(sum(counts.values()) == EXPECTED_TOTAL, 'The complete installed total must be 6636.')
+         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
+                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
+                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -61,12 +61,17 @@
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -m pip install --no-build-isolation '.[test,desktop]'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++          if ((Get-FileHash -LiteralPath 'packaging/trusted-client.lock' -Algorithm SHA256).Hash.ToLowerInvariant() -cne '51117188b2dbce9dac63c45ffdf0e913b19778eb8e44f1dcfb6a2a723d5ff856') { throw 'The reviewed trusted-client dependency lock changed.' }
++          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
+           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
++          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++          python -m pip download --only-binary=:all: --require-hashes --dest $testWheels -r packaging/trusted-client.lock
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Assemble current complete source and transferable first-party base
+@@ -124,6 +129,35 @@
+           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
+           if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
+           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
++          $finishAudioDir = Join-Path $work 'audio/runtime'
++          if (!(Test-Path -LiteralPath (Join-Path $finishAudioDir 'ffmpeg.exe') -PathType Leaf)) { throw 'The verified owner audio is required for finish contracts.' }
++          $finishSourcePath = $env:PATH
++          try {
++            $env:PATH = "$finishAudioDir;$env:PATH"
++            $finishSourceSuites = @(
++              'tests/audio/test_res01_named_openvoice_output_authority.py',
++              'tests/audio/test_res12_production_journal_failure.py',
++              'tests/audio/test_res12_production_stage_failure.py',
++              'tests/ui/test_library_lifecycle.py',
++              'tests/ui/test_desktop_handlers.py',
++              'tests/ui/test_nvda_probe_contracts.py',
++              'tests/ui/test_res13_desktop_search_locale.py',
++              'tests/audio/test_production.py',
++              'tests/audio/test_production_integrity.py',
++              'tests/audio/test_res12_chunk_recovery.py',
++              'tests/audio/test_res12_media_recovery.py',
++              'tests/audio/test_music_directions.py',
++              'tests/storage/test_media_conversion_backup.py',
++              'tests/audio/test_res04_consolidation_receipt_bounds.py',
++              'tests/audio/test_clip_consolidation.py',
++              'tests/audio/test_media_verification_coherence.py'
++            )
++            python -B scripts/ci_check.py --jobs 2 @finishSourceSuites 2>&1 | Tee-Object 'owner-install-results/source-finish-contracts.txt'
++            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            python -B scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | Tee-Object 'owner-install-results/source-https-contracts.txt'
++            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            if ((@(Select-String -LiteralPath 'owner-install-results/source-https-contracts.txt' -Pattern '^PASS: tests/security/test_update_https.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0,')).Count -ne 1) { throw 'The complete source HTTPS33 contracts are required.' }
++          } finally { $env:PATH = $finishSourcePath }
+ 
+       - name: Qualify SAPI voice identity against real prepared Windows audio
+         timeout-minutes: 6
+@@ -251,6 +285,9 @@
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            if ((Get-FileHash -LiteralPath 'packaging/trusted-client.lock' -Algorithm SHA256).Hash.ToLowerInvariant() -cne '51117188b2dbce9dac63c45ffdf0e913b19778eb8e44f1dcfb6a2a723d5ff856') { throw 'The installed trusted-client dependency lock changed.' }
++            & $installed -I -B -X utf8 -m pip install --no-index --no-compile --only-binary=:all: --require-hashes --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') -r packaging/trusted-client.lock
++            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             $env:PATH = "$audio;$env:PATH"
+             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+@@ -274,6 +311,29 @@
+             )
+             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 @integritySuites 2>&1 | Tee-Object 'owner-install-results/installed-integrity-contracts.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            $finishInstalledSuites = @(
++              'tests/audio/test_res01_named_openvoice_output_authority.py',
++              'tests/audio/test_res12_production_journal_failure.py',
++              'tests/audio/test_res12_production_stage_failure.py',
++              'tests/ui/test_library_lifecycle.py',
++              'tests/ui/test_desktop_handlers.py',
++              'tests/ui/test_nvda_probe_contracts.py',
++              'tests/ui/test_res13_desktop_search_locale.py',
++              'tests/audio/test_production.py',
++              'tests/audio/test_production_integrity.py',
++              'tests/audio/test_res12_chunk_recovery.py',
++              'tests/audio/test_res12_media_recovery.py',
++              'tests/audio/test_music_directions.py',
++              'tests/storage/test_media_conversion_backup.py',
++              'tests/audio/test_res04_consolidation_receipt_bounds.py',
++              'tests/audio/test_clip_consolidation.py',
++              'tests/audio/test_media_verification_coherence.py'
++            )
++            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @finishInstalledSuites 2>&1 | Tee-Object 'owner-install-results/installed-finish-contracts.txt'
++            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            & $installed -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | Tee-Object 'owner-install-results/installed-https-contracts.txt'
++            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++            if ((@(Select-String -LiteralPath 'owner-install-results/installed-https-contracts.txt' -Pattern '^PASS: tests/security/test_update_https.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0,')).Count -ne 1) { throw 'The complete installed HTTPS33 contracts are required.' }
+           } finally {
+             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+--- a/.github/workflows/res14-configured-https-source.yml
++++ b/.github/workflows/res14-configured-https-source.yml
+@@ -62,7 +62,7 @@
+         run: |
+           set -euo pipefail
+           python scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | tee res14-https-results/tls.txt
+-          grep -E '^PASS: tests/security/test_update_https.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt
++          grep -E '^PASS: tests/security/test_update_https.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0,' res14-https-results/tls.txt
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+         if: always()
+         with:
+

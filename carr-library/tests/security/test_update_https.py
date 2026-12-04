@@ -374,3 +374,116 @@ def test_retry_recovers_complete_corrupt_private_prefix(tmp_path):
         assert not prefix.exists()
         targets = [row for row in requests if '/targets/' in row[0]]
         assert len(targets) == 2 and targets[1][1] is None
+
+
+@pytest.mark.parametrize('phase', ['before-observer', 'after-observer'])
+def test_operation_deadline_rejects_late_observer(monkeypatch, phase):
+    from types import SimpleNamespace
+    from carr_library.security import update_transport as transport
+
+    clock = [10.0]
+    calls = []
+    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+
+    def observer():
+        calls.append(True)
+        clock[0] = 15.0
+        return False
+
+    guard = transport._OperationGuard(5, observer)
+    if phase == 'before-observer':
+        clock[0] = 15.0
+    with pytest.raises(TimeoutError, match='operation deadline'):
+        guard()
+    assert len(calls) == (0 if phase == 'before-observer' else 1)
+
+
+def test_fetcher_does_not_restart_the_operation_clock(monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.security import update_transport as transport
+
+    clock = [10.0]
+    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    guard = transport._OperationGuard(5, lambda: False)
+    clock[0] = 14.0
+    fetcher = transport._fetcher(SimpleNamespace(timeout=5), guard)
+    assert fetcher.deadline == 15.0
+    clock[0] = 15.0
+    with pytest.raises(TimeoutError):
+        fetcher.check()
+
+
+def test_expired_cached_verification_does_not_return_receipt(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.security import update_transport as transport, updates
+
+    repository = Repository(tmp_path / 'repo')
+    package = b'Exact signed cached bytes' * 100
+    repository.publish(package)
+    offset = [0]
+    monkeypatch.setattr(transport, 'time',
+                        SimpleNamespace(monotonic=lambda: time.monotonic() + offset[0]))
+    with site(tmp_path, repository) as (endpoint, ca, requests):
+        client = HttpsRepositoryClient(tmp_path / 'cache', repository.policy(),
+                                       endpoint=endpoint, ca_pem=ca, timeout=30)
+        review = client.check(endpoint, repository.target_path)
+        saved = client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
+        verify = updates._verify_download_bytes
+
+        def late_verify(path, release, cancelled, **kwargs):
+            if path == saved.path:
+                offset[0] = 31
+            return verify(path, release, cancelled, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(updates, '_verify_download_bytes', late_verify)
+            with pytest.raises(TimeoutError, match='operation deadline'):
+                client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256)
+        assert saved.path.read_bytes() == package
+        offset[0] = 0
+        assert client.download(endpoint, repository.target_path, reviewed_sha256=review.sha256) == saved
+        assert len([row for row in requests if '/targets/' in row[0]]) == 1
+
+
+def test_download_does_not_reclassify_committed_result_as_timeout(monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.security import update_transport as transport
+
+    clock = [10.0]
+    monkeypatch.setattr(transport, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    client = object.__new__(HttpsRepositoryClient)
+    client.timeout = 5
+    committed = object()
+
+    def base_download(self, repository, target, *, cancelled, **kwargs):
+        assert not cancelled()
+        clock[0] = 16.0  # Simulate the common publisher's irreversible boundary.
+        return committed
+
+    monkeypatch.setattr(transport.LocalRepositoryClient, 'download', base_download)
+    assert client.download('repository', 'release.zip', reviewed_sha256='0' * 64) is committed
+
+
+@pytest.mark.parametrize('existing', [False, True])
+@pytest.mark.parametrize('configured_ca', [False, True])
+def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkeypatch,
+                                                              existing, configured_ca):
+    from carr_library.security.update_http_worker import _tls_context
+
+    ambient = tmp_path / 'outside-cache-keylog.txt'
+    marker = b'pre-existing synthetic log\n'
+    if existing:
+        ambient.write_bytes(marker)
+    monkeypatch.setenv('SSLKEYLOGFILE', str(ambient))
+    repository = Repository(tmp_path / 'repo')
+    with site(tmp_path, repository) as (_, ca, requests):
+        context = _tls_context(ca if configured_ca else None)
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname
+        assert context.keylog_filename is None
+        assert requests == []
+    if existing:
+        assert ambient.read_bytes() == marker
+    else:
+        assert not ambient.exists()
+    assert os.environ['SSLKEYLOGFILE'] == str(ambient)

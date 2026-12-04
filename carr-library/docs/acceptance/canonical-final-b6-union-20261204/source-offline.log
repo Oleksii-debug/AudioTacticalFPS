@@ -1,0 +1,1074 @@
+RUN: required suite: tests/audio/test_res01_named_openvoice_output_authority.py
+RUN: required suite: tests/audio/test_res12_production_journal_failure.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1] PASSED [  9%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5] PASSED [ 18%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0] PASSED [ 27%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[1] PASSED [ 36%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5] PASSED [ 45%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[1] PASSED [ 54%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5] PASSED [ 63%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2399-1] PASSED [ 72%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2401-1] PASSED [ 81%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2400-2] PASSED [ 90%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_refuses_stereo_transfer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-i6zd01ea/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5]
+============================== 11 passed in 0.15s ==============================
+PASS: tests/audio/test_res01_named_openvoice_output_authority.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/audio/test_res12_production_stage_failure.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop] PASSED [ 12%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-engine] PASSED [ 25%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt] PASSED [ 37%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-stop] PASSED [ 50%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-engine] PASSED [ 62%]
+tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt] PASSED [ 75%]
+tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[False] PASSED [ 87%]
+tests/audio/test_res12_production_journal_failure.py::test_completed_render_reports_original_journal_error_and_reuses_published_output[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-l0ar6q6b/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.94s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-stop]
+0.82s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-interrupt]
+0.79s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[before-write-engine]
+0.73s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-engine]
+0.73s call     tests/audio/test_res12_production_journal_failure.py::test_primary_render_failure_survives_failed_journal_and_resumes[after-write-interrupt]
+============================== 8 passed in 6.15s ===============================
+PASS: tests/audio/test_res12_production_journal_failure.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.45
+RUN: required suite: tests/ui/test_library_lifecycle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop] PASSED [  9%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-engine] PASSED [ 18%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-interrupt] PASSED [ 27%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-stop] PASSED [ 36%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-engine] PASSED [ 45%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[workspace-interrupt] PASSED [ 54%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-stop] PASSED [ 63%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-engine] PASSED [ 72%]
+tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-interrupt] PASSED [ 81%]
+tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[step] PASSED [ 90%]
+tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[workspace] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-db0eafrv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.77s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-stop]
+0.75s call     tests/audio/test_res12_production_stage_failure.py::test_cleanup_failure_after_success_stays_visible_and_retained_work_is_reused[step]
+0.68s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[step-interrupt]
+0.66s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-interrupt]
+0.65s call     tests/audio/test_res12_production_stage_failure.py::test_partial_audio_failure_is_preserved_when_temporary_cleanup_fails[both-stop]
+============================== 11 passed in 7.29s ==============================
+PASS: tests/audio/test_res12_production_stage_failure.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.46
+RUN: required suite: tests/ui/test_nvda_probe_contracts.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 68 items
+
+tests/ui/test_nvda_probe_contracts.py::test_speech_requires_fresh_actual_owned_application_and_nvda PASSED [  1%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes0] PASSED [  2%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes1] PASSED [  4%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes2] PASSED [  5%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes3] PASSED [  7%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes4] PASSED [  8%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes5] PASSED [ 10%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes6] PASSED [ 11%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes7] PASSED [ 13%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes8] PASSED [ 14%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes9] PASSED [ 16%]
+tests/ui/test_nvda_probe_contracts.py::test_foreign_stale_or_non_speech_record_never_qualifies[changes10] PASSED [ 17%]
+tests/ui/test_nvda_probe_contracts.py::test_partial_writer_tail_is_not_accepted_until_newline PASSED [ 19%]
+tests/ui/test_nvda_probe_contracts.py::test_corrupt_or_duplicate_evidence_is_rejected[{"schema":1,"schema":1,"sequence":1,"target_pid":1234,"nvda_pid":5678}\n] PASSED [ 20%]
+tests/ui/test_nvda_probe_contracts.py::test_corrupt_or_duplicate_evidence_is_rejected[{"schema":1,"sequence":2,"target_pid":1234,"nvda_pid":5678}\n] PASSED [ 22%]
+tests/ui/test_nvda_probe_contracts.py::test_corrupt_or_duplicate_evidence_is_rejected[{"schema":1,"sequence":1,"target_pid":true,"nvda_pid":5678}\n] PASSED [ 23%]
+tests/ui/test_nvda_probe_contracts.py::test_corrupt_or_duplicate_evidence_is_rejected[not-json\n] PASSED [ 25%]
+tests/ui/test_nvda_probe_contracts.py::test_duplicate_sequences_are_rejected PASSED [ 26%]
+tests/ui/test_nvda_probe_contracts.py::test_evidence_has_a_bounded_byte_budget PASSED [ 27%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_handler_localizes_prompts_but_preserves_user_values[en-New library-Library name-Library description (optional)] PASSED [ 29%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_handler_localizes_prompts_but_preserves_user_values[uk-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430-\u041d\u0430\u0437\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0438-\u041e\u043f\u0438\u0441 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0438 (\u043d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u043e)] PASSED [ 30%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers0-en] PASSED [ 32%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers0-uk] PASSED [ 33%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers1-en] PASSED [ 35%]
+tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers1-uk] PASSED [ 36%]
+tests/ui/test_nvda_probe_contracts.py::test_runtime_pin_binds_official_bytes_without_shipping_nvda PASSED [ 38%]
+tests/ui/test_nvda_probe_contracts.py::test_explicit_real_synthesizer_profile_matches_its_actual_runtime[espeak] PASSED [ 39%]
+tests/ui/test_nvda_probe_contracts.py::test_explicit_real_synthesizer_profile_matches_its_actual_runtime[oneCore] PASSED [ 41%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes0] PASSED [ 42%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes1] PASSED [ 44%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes2] PASSED [ 45%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes3] PASSED [ 47%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes4] PASSED [ 48%]
+tests/ui/test_nvda_probe_contracts.py::test_real_runtime_fallback_or_other_process_is_still_refused[changes5] PASSED [ 50%]
+tests/ui/test_nvda_probe_contracts.py::test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode[silence] PASSED [ 51%]
+tests/ui/test_nvda_probe_contracts.py::test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode[auto] PASSED [ 52%]
+tests/ui/test_nvda_probe_contracts.py::test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode[oneCore\n[speech]] PASSED [ 54%]
+tests/ui/test_nvda_probe_contracts.py::test_mock_silent_or_unselected_synthesizer_is_not_an_acceptance_mode[None] PASSED [ 55%]
+tests/ui/test_nvda_probe_contracts.py::test_startup_identity_does_not_authorize_later_driver_fallback[silence] PASSED [ 57%]
+tests/ui/test_nvda_probe_contracts.py::test_startup_identity_does_not_authorize_later_driver_fallback[espeak] PASSED [ 58%]
+tests/ui/test_nvda_probe_contracts.py::test_startup_identity_does_not_authorize_later_driver_fallback[unselected-driver] PASSED [ 60%]
+tests/ui/test_nvda_probe_contracts.py::test_startup_identity_does_not_authorize_later_driver_fallback[None] PASSED [ 61%]
+tests/ui/test_nvda_probe_contracts.py::test_queued_speech_without_current_driver_identity_never_qualifies PASSED [ 63%]
+tests/ui/test_nvda_probe_contracts.py::test_queued_speech_matches_the_explicit_selected_real_driver[espeak] PASSED [ 64%]
+tests/ui/test_nvda_probe_contracts.py::test_queued_speech_matches_the_explicit_selected_real_driver[oneCore] PASSED [ 66%]
+tests/ui/test_nvda_probe_contracts.py::test_passive_observer_records_actual_driver_for_each_event PASSED [ 67%]
+tests/ui/test_nvda_probe_contracts.py::test_observer_uses_the_actual_owned_interpreter_not_its_venv_launcher PASSED [ 69%]
+tests/ui/test_nvda_probe_contracts.py::test_a_direct_interpreter_may_be_its_owned_launcher PASSED [ 70%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes0] PASSED [ 72%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes1] PASSED [ 73%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes2] PASSED [ 75%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes3] PASSED [ 76%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes4] PASSED [ 77%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes5] PASSED [ 79%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes6] PASSED [ 80%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes7] PASSED [ 82%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes8] PASSED [ 83%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_rejects_unbound_or_malformed_identity_before_native_lookup[changes9] PASSED [ 85%]
+tests/ui/test_nvda_probe_contracts.py::test_recorded_pid_needs_a_retained_live_member_of_the_exact_native_job[foreign-pid] PASSED [ 86%]
+tests/ui/test_nvda_probe_contracts.py::test_recorded_pid_needs_a_retained_live_member_of_the_exact_native_job[recycled-pid] PASSED [ 88%]
+tests/ui/test_nvda_probe_contracts.py::test_recorded_pid_needs_a_retained_live_member_of_the_exact_native_job[membership-query] PASSED [ 89%]
+tests/ui/test_nvda_probe_contracts.py::test_recorded_pid_needs_a_retained_live_member_of_the_exact_native_job[exited-child] PASSED [ 91%]
+tests/ui/test_nvda_probe_contracts.py::test_launcher_exit_cannot_authorize_a_later_pid_report PASSED [ 92%]
+tests/ui/test_nvda_probe_contracts.py::test_app_identity_requires_the_actual_job_owner_type PASSED [ 94%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_record_is_bounded_and_rejects_duplicate_fields[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ] PASSED [ 95%]
+tests/ui/test_nvda_probe_contracts.py::test_app_startup_record_is_bounded_and_rejects_duplicate_fields[{"schema":1,"schema":1}] PASSED [ 97%]
+tests/ui/test_nvda_probe_contracts.py::test_startup_publication_exposes_only_the_complete_private_record PASSED [ 98%]
+tests/ui/test_nvda_probe_contracts.py::test_actual_owned_app_launch_prefix_uses_utf8_for_redirected_diagnostics PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2agbq_ts/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_nvda_probe_contracts.py::test_real_new_library_handler_localizes_prompts_but_preserves_user_values[en-New library-Library name-Library description (optional)]
+0.02s call     tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers1-en]
+0.02s call     tests/ui/test_nvda_probe_contracts.py::test_actual_owned_app_launch_prefix_uses_utf8_for_redirected_diagnostics
+0.01s call     tests/ui/test_nvda_probe_contracts.py::test_real_new_library_cancellation_does_not_create_workspace[answers0-en]
+0.01s call     tests/ui/test_nvda_probe_contracts.py::test_real_new_library_handler_localizes_prompts_but_preserves_user_values[uk-\u041d\u043e\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0430-\u041d\u0430\u0437\u0432\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0438-\u041e\u043f\u0438\u0441 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0438 (\u043d\u0435\u043e\u0431\u043e\u0432\u2019\u044f\u0437\u043a\u043e\u0432\u043e)]
+============================== 68 passed in 0.28s ==============================
+PASS: tests/ui/test_nvda_probe_contracts.py: junit_passed=68, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/ui/test_res13_desktop_search_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 53 items
+
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en] PASSED [  1%]
+tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk] PASSED [  3%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[en] PASSED [  5%]
+tests/ui/test_library_lifecycle.py::test_duplicate_restore_announces_identity_and_restores_exact_chosen_row[uk] PASSED [  7%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[-1] PASSED [  9%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[2] PASSED [ 11%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[True] PASSED [ 13%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0.0] PASSED [ 15%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[0] PASSED [ 16%]
+tests/ui/test_library_lifecycle.py::test_invalid_restore_index_cannot_restore_another_library[None] PASSED [ 18%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-name] PASSED [ 20%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[library-description] PASSED [ 22%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-name] PASSED [ 24%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[root-description] PASSED [ 26%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-name] PASSED [ 28%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[topic-description] PASSED [ 30%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-name] PASSED [ 32%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[busy-description] PASSED [ 33%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-name] PASSED [ 35%]
+tests/ui/test_library_lifecycle.py::test_new_library_cannot_write_after_modal_context_changes[closing-description] PASSED [ 37%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-new_library] PASSED [ 39%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-archive_library] PASSED [ 41%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-unarchive_library] PASSED [ 43%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[working-open_library_folder] PASSED [ 45%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-new_library] PASSED [ 47%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-archive_library] PASSED [ 49%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-unarchive_library] PASSED [ 50%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[busy-open_library_folder] PASSED [ 52%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-new_library] PASSED [ 54%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-archive_library] PASSED [ 56%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-unarchive_library] PASSED [ 58%]
+tests/ui/test_library_lifecycle.py::test_busy_or_closing_lifecycle_does_not_open_a_modal[_closing-open_library_folder] PASSED [ 60%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[new_library] PASSED [ 62%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[archive_library] PASSED [ 64%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[unarchive_library] PASSED [ 66%]
+tests/ui/test_library_lifecycle.py::test_cancel_returns_to_unsaved_note_without_writing[open_library_folder] PASSED [ 67%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-archive-question] PASSED [ 69%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[scope-unsaved-note-question] PASSED [ 71%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-archive-question] PASSED [ 73%]
+tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question] PASSED [ 75%]
+tests/ui/test_library_lifecycle.py::test_archive_refusal_preserves_dirty_note_and_live_scope PASSED [ 77%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[new_library] PASSED [ 79%]
+tests/ui/test_library_lifecycle.py::test_committed_result_is_retained_when_dirty_note_prevents_open[unarchive_library] PASSED [ 81%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[new_library-created] PASSED [ 83%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[archive_library-archived] PASSED [ 84%]
+tests/ui/test_library_lifecycle.py::test_postcommit_view_failure_is_not_reported_as_failed_write[unarchive_library-restored] PASSED [ 86%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[scope] PASSED [ 88%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[metadata] PASSED [ 90%]
+tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[already-restored] PASSED [ 92%]
+tests/ui/test_library_lifecycle.py::test_folder_picker_rejects_context_change_before_any_validation PASSED [ 94%]
+tests/ui/test_library_lifecycle.py::test_folder_worker_cannot_replace_scope_changed_after_validation PASSED [ 96%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[en] PASSED [ 98%]
+tests/ui/test_library_lifecycle.py::test_existing_folder_dialog_and_completed_open_are_localized[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-542457sg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.11s setup    tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[uk]
+0.06s call     tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_archive_rechecks_identity_and_metadata_after_every_confirmation[metadata-unsaved-note-question]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_restore_revalidates_chosen_archived_row_after_dialog[scope]
+0.06s setup    tests/ui/test_library_lifecycle.py::test_create_archive_restore_reopen_preserves_original_source_and_saved_note[en]
+============================== 53 passed in 2.78s ==============================
+PASS: tests/ui/test_library_lifecycle.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.97
+RUN: required suite: tests/ui/test_desktop_handlers.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/ui/test_res13_desktop_search_locale.py::test_completed_page_translates_templates_and_preserves_raw_notes[en] PASSED [  3%]
+tests/ui/test_res13_desktop_search_locale.py::test_completed_page_translates_templates_and_preserves_raw_notes[uk] PASSED [  6%]
+tests/ui/test_res13_desktop_search_locale.py::test_completed_page_translates_templates_and_preserves_raw_notes[unknown] PASSED [  9%]
+tests/ui/test_res13_desktop_search_locale.py::test_failed_page_keeps_the_raw_exception_and_navigation_scope[en] PASSED [ 12%]
+tests/ui/test_res13_desktop_search_locale.py::test_failed_page_keeps_the_raw_exception_and_navigation_scope[uk] PASSED [ 15%]
+tests/ui/test_res13_desktop_search_locale.py::test_collection_projection_keeps_values_and_selected_identity[en] PASSED [ 18%]
+tests/ui/test_res13_desktop_search_locale.py::test_collection_projection_keeps_values_and_selected_identity[uk] PASSED [ 21%]
+tests/ui/test_res13_desktop_search_locale.py::test_collection_projection_keeps_values_and_selected_identity[unknown] PASSED [ 24%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[True-quote-en] PASSED [ 27%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[True-quote-uk] PASSED [ 30%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[True-citation-en] PASSED [ 33%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[True-citation-uk] PASSED [ 36%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-quote-en] PASSED [ 39%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-quote-uk] PASSED [ 42%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-citation-en] PASSED [ 45%]
+tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-citation-uk] PASSED [ 48%]
+tests/ui/test_res13_desktop_search_locale.py::test_topic_consent_keeps_literal_labels_and_exact_selected_id[False-en] PASSED [ 51%]
+tests/ui/test_res13_desktop_search_locale.py::test_topic_consent_keeps_literal_labels_and_exact_selected_id[False-uk] PASSED [ 54%]
+tests/ui/test_res13_desktop_search_locale.py::test_topic_consent_keeps_literal_labels_and_exact_selected_id[True-en] PASSED [ 57%]
+tests/ui/test_res13_desktop_search_locale.py::test_topic_consent_keeps_literal_labels_and_exact_selected_id[True-uk] PASSED [ 60%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[-1-en] PASSED [ 63%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[-1-uk] PASSED [ 66%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[2-en] PASSED [ 69%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[2-uk] PASSED [ 72%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[True-en] PASSED [ 75%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[True-uk] PASSED [ 78%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[1.0-en] PASSED [ 81%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[1.0-uk] PASSED [ 84%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[None-en] PASSED [ 87%]
+tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[None-uk] PASSED [ 90%]
+tests/ui/test_res13_desktop_search_locale.py::test_scope_label_translator_preserves_names_and_identity_order[en] PASSED [ 93%]
+tests/ui/test_res13_desktop_search_locale.py::test_scope_label_translator_preserves_names_and_identity_order[uk] PASSED [ 96%]
+tests/ui/test_res13_desktop_search_locale.py::test_scope_label_translator_preserves_names_and_identity_order[unknown] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wzfhg2py/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s setup    tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-citation-uk]
+0.04s setup    tests/ui/test_res13_desktop_search_locale.py::test_copy_job_translates_status_but_keeps_verified_clipboard_value[False-citation-en]
+0.04s setup    tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[-1-uk]
+0.04s setup    tests/ui/test_res13_desktop_search_locale.py::test_topic_consent_keeps_literal_labels_and_exact_selected_id[False-uk]
+0.03s setup    tests/ui/test_res13_desktop_search_locale.py::test_invalid_topic_selection_reports_localized_refusal_without_saving[True-en]
+============================== 33 passed in 0.93s ==============================
+PASS: tests/ui/test_res13_desktop_search_locale.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.11
+RUN: required suite: tests/audio/test_production_integrity.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/audio/test_production_integrity.py::test_builtin_discovery_can_be_cancelled_without_breaking_legacy_engine PASSED [ 10%]
+tests/audio/test_production_integrity.py::test_engine_identity_internal_typeerror_is_not_retried PASSED [ 20%]
+tests/audio/test_production_integrity.py::test_changed_source_after_preflight_does_not_seal_wrong_cache_key PASSED [ 30%]
+tests/audio/test_production_integrity.py::test_mutation_during_real_ffmpeg_processing_is_not_published PASSED [ 40%]
+tests/audio/test_production_integrity.py::test_caught_mutation_during_real_ffmpeg_can_only_publish_unchanged_source PASSED [ 50%]
+tests/audio/test_production_integrity.py::test_existing_project_storage_is_counted_before_render PASSED [ 60%]
+tests/audio/test_production_integrity.py::test_final_directory_race_preserves_other_empty_directory PASSED [ 70%]
+tests/audio/test_production_integrity.py::test_process_death_after_complete_directory_move_resumes_verified_output PASSED [ 80%]
+tests/audio/test_production_integrity.py::test_editing_export_cannot_damage_sealed_scene PASSED [ 90%]
+tests/audio/test_production_integrity.py::test_inherited_ffreport_does_not_create_unrequested_file PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-onmtp9ar/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.94s call     tests/audio/test_production_integrity.py::test_builtin_discovery_can_be_cancelled_without_breaking_legacy_engine
+0.64s call     tests/audio/test_production_integrity.py::test_editing_export_cannot_damage_sealed_scene
+0.50s call     tests/audio/test_production_integrity.py::test_process_death_after_complete_directory_move_resumes_verified_output
+0.40s call     tests/audio/test_production_integrity.py::test_final_directory_race_preserves_other_empty_directory
+0.19s call     tests/audio/test_production_integrity.py::test_inherited_ffreport_does_not_create_unrequested_file
+============================== 10 passed in 3.07s ==============================
+PASS: tests/audio/test_production_integrity.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.26
+RUN: required suite: tests/audio/test_res12_chunk_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes0] PASSED [  4%]
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes1] PASSED [  9%]
+tests/audio/test_res12_chunk_recovery.py::test_crash_before_wav_publication[suffixes2] PASSED [ 14%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[schema_version-True] PASSED [ 19%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[schema_version-1.0] PASSED [ 23%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[channels-True] PASSED [ 28%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[channels-1.0] PASSED [ 33%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[frames-16.0] PASSED [ 38%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[sample_rate-8000.0] PASSED [ 42%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[size-76.0] PASSED [ 47%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-value7] PASSED [ 52%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-] PASSED [ 57%]
+tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-None] PASSED [ 61%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[duplicate] PASSED [ 66%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[boolean-size] PASSED [ 71%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[undeclared] PASSED [ 76%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[missing] PASSED [ 80%]
+tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[changed] PASSED [ 85%]
+tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes0] PASSED [ 90%]
+tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes1] PASSED [ 95%]
+tests/audio/test_res12_chunk_recovery.py::test_cancel_before_orphan_recovery PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-92uzcf26/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-value7]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_malformed_receipt[companions-None]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[duplicate]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_verified_receipt_reused_without_changes[suffixes1]
+0.00s call     tests/audio/test_res12_chunk_recovery.py::test_companion_inventory[undeclared]
+============================== 21 passed in 0.12s ==============================
+PASS: tests/audio/test_res12_chunk_recovery.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+RUN: required suite: tests/audio/test_res12_media_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 73 items
+
+tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision PASSED [  1%]
+tests/ui/test_desktop_handlers.py::test_repeated_enter_does_not_clear_an_active_search PASSED [  2%]
+tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory PASSED [  4%]
+tests/ui/test_desktop_handlers.py::test_async_result_cannot_repopulate_changed_scope PASSED [  5%]
+tests/ui/test_desktop_handlers.py::test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope PASSED [  6%]
+tests/ui/test_desktop_handlers.py::test_job_disables_mutable_controls_and_restores_them_on_completion PASSED [  8%]
+tests/ui/test_desktop_handlers.py::test_failed_submit_does_not_leave_application_disabled PASSED [  9%]
+tests/ui/test_desktop_handlers.py::test_running_job_vetoes_normal_close PASSED [ 10%]
+tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[False] PASSED [ 12%]
+tests/ui/test_desktop_handlers.py::test_forced_close_blocks_late_ui_callbacks[True] PASSED [ 13%]
+tests/ui/test_desktop_handlers.py::test_saved_query_results_use_human_readable_source_and_notes PASSED [ 15%]
+tests/ui/test_desktop_handlers.py::test_pdf_review_delegates_to_the_source_review_controller PASSED [ 16%]
+tests/ui/test_desktop_handlers.py::test_unverified_preview_keeps_the_bound_topic_authorization PASSED [ 17%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_keeps_the_bound_topic_authorization PASSED [ 19%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[False] PASSED [ 20%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_distinguishes_same_name_topics_without_retargeting[True] PASSED [ 21%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_cancel_does_not_save_or_start_job PASSED [ 23%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[-1] PASSED [ 24%]
+tests/ui/test_desktop_handlers.py::test_save_quotation_rejects_missing_or_invalid_topic_choice[2] PASSED [ 26%]
+tests/ui/test_desktop_handlers.py::test_verified_context_loads_in_job_before_opening_page_dialog PASSED [ 27%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[scope] PASSED [ 28%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[selection] PASSED [ 30%]
+tests/ui/test_desktop_handlers.py::test_late_verified_copy_cannot_write_clipboard_after_selection_changes[epoch] PASSED [ 31%]
+tests/ui/test_desktop_handlers.py::test_copy_clipboard_work_happens_only_in_ui_completion PASSED [ 32%]
+tests/ui/test_desktop_handlers.py::test_cancelled_copy_does_not_publish_verified_text PASSED [ 34%]
+tests/ui/test_desktop_handlers.py::test_copy_cancelled_after_verification_keeps_clipboard_unchanged PASSED [ 35%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-eng] PASSED [ 36%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-ukr] PASSED [ 38%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[fast-eng+script/Latin] PASSED [ 39%]
+tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[best-ukr+slk] PASSED [ 41%]
+tests/ui/test_desktop_handlers.py::test_cancelled_recognition_choice_imports_nothing PASSED [ 42%]
+tests/ui/test_desktop_handlers.py::test_text_and_docx_import_reuse_helper_config_without_language_dialog PASSED [ 43%]
+tests/ui/test_desktop_handlers.py::test_recognition_configuration_error_prevents_import_and_is_readable PASSED [ 45%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[False-Person] PASSED [ 46%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-None] PASSED [ 47%]
+tests/ui/test_desktop_handlers.py::test_pending_import_review_requires_explicit_approval_of_displayed_page[True-Person] PASSED [ 49%]
+tests/ui/test_desktop_handlers.py::test_changed_pending_page_cannot_resume_after_failed_review PASSED [ 50%]
+tests/ui/test_desktop_handlers.py::test_no_pending_review_starts_no_approval PASSED [ 52%]
+tests/ui/test_desktop_handlers.py::test_failed_open_retains_current_library_and_draft PASSED [ 53%]
+tests/ui/test_desktop_handlers.py::test_folder_switch_remembers_only_valid_opened_library PASSED [ 54%]
+tests/ui/test_desktop_handlers.py::test_bound_services_recheck_topic_in_the_source_transaction PASSED [ 56%]
+tests/ui/test_desktop_handlers.py::test_import_uses_the_chosen_recognition_configuration PASSED [ 57%]
+tests/ui/test_desktop_handlers.py::test_cancelled_canonical_config_starts_no_import PASSED [ 58%]
+tests/ui/test_desktop_handlers.py::test_save_duplicate_topic_labels_route_by_original_id PASSED [ 60%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[0-0] PASSED [ 61%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1--1] PASSED [ 63%]
+tests/ui/test_desktop_handlers.py::test_save_topic_dialog_cancel_or_invalid_selection_never_saves[1-2] PASSED [ 64%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names0] PASSED [ 65%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names1] PASSED [ 67%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[0-names2] PASSED [ 68%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names0] PASSED [ 69%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names1] PASSED [ 71%]
+tests/ui/test_desktop_handlers.py::test_save_presentation_equivalent_topic_labels[1-names2] PASSED [ 72%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names0] PASSED [ 73%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names1] PASSED [ 75%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names2] PASSED [ 76%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names3] PASSED [ 78%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names4] PASSED [ 79%]
+tests/ui/test_desktop_handlers.py::test_real_topic_save_labels_are_distinct_without_changing_names_or_routing[names5] PASSED [ 80%]
+tests/ui/test_desktop_handlers.py::test_main_close_waits_for_save_all_and_only_retries_after_durable_success PASSED [ 82%]
+tests/ui/test_desktop_handlers.py::test_failed_save_all_cancels_main_close_without_shutting_down_workers PASSED [ 83%]
+tests/ui/test_desktop_handlers.py::test_frame_progress_retains_durable_success_after_late_cancel PASSED [ 84%]
+tests/ui/test_desktop_handlers.py::test_frame_progress_keeps_real_failure_after_cancel_request PASSED [ 86%]
+tests/ui/test_desktop_handlers.py::test_old_library_job_callback_cannot_touch_new_window_state PASSED [ 87%]
+tests/ui/test_desktop_handlers.py::test_progress_start_failure_does_not_cancel_actual_publication PASSED [ 89%]
+tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[finish_result] PASSED [ 90%]
+tests/ui/test_desktop_handlers.py::test_progress_completion_observer_failure_preserves_actual_publication[tick] PASSED [ 91%]
+tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[service-error] PASSED [ 93%]
+tests/ui/test_desktop_handlers.py::test_progress_failure_observer_cannot_hide_actual_service_error[acknowledged-cancellation] PASSED [ 94%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-enter] PASSED [ 95%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[success-exit] PASSED [ 97%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-enter] PASSED [ 98%]
+tests/ui/test_desktop_handlers.py::test_progress_binding_failure_runs_operation_once_without_masking_result[failure-exit] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rv21j741/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.61s call     tests/ui/test_desktop_handlers.py::test_actual_menu_installers_compose_before_keyboard_inventory
+0.14s setup    tests/ui/test_desktop_handlers.py::test_save_quotation_cancel_does_not_save_or_start_job
+0.10s call     tests/ui/test_desktop_handlers.py::test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision
+0.09s setup    tests/ui/test_desktop_handlers.py::test_progress_start_failure_does_not_cancel_actual_publication
+0.07s setup    tests/ui/test_desktop_handlers.py::test_scanned_pdf_import_reuses_canonical_recognition_config[installed-eng]
+============================== 73 passed in 3.95s ==============================
+PASS: tests/ui/test_desktop_handlers.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.18
+RUN: required suite: tests/audio/test_music_directions.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/audio/test_res12_media_recovery.py::test_process_crash_after_publication_resume_skips_committed PASSED [ 33%]
+tests/audio/test_res12_media_recovery.py::test_enospc_after_publication_resume_skips_committed PASSED [ 66%]
+tests/audio/test_res12_media_recovery.py::test_cancel_resume_ignores_old_run_control PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3bivz689/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     tests/audio/test_res12_media_recovery.py::test_process_crash_after_publication_resume_skips_committed
+0.06s call     tests/audio/test_res12_media_recovery.py::test_cancel_resume_ignores_old_run_control
+0.06s call     tests/audio/test_res12_media_recovery.py::test_enospc_after_publication_resume_skips_committed
+0.00s setup    tests/audio/test_res12_media_recovery.py::test_process_crash_after_publication_resume_skips_committed
+0.00s setup    tests/audio/test_res12_media_recovery.py::test_enospc_after_publication_resume_skips_committed
+============================== 3 passed in 0.48s ===============================
+PASS: tests/audio/test_res12_media_recovery.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/audio/test_production.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/audio/test_music_directions.py::test_native_music_form_returns_typed_choices_and_preserves_cancel PASSED [  6%]
+tests/audio/test_music_directions.py::test_scene_direction_roundtrips_with_markers_and_keeps_legacy_wire PASSED [ 13%]
+tests/audio/test_music_directions.py::test_directed_studio_scene_uses_current_mixer_and_music_receipt PASSED [ 20%]
+tests/audio/test_music_directions.py::test_absent_direction_preserves_the_original_midi_note_request_and_settings PASSED [ 26%]
+tests/audio/test_music_directions.py::test_actual_midi_and_pcm_keep_exact_selected_meter_key_and_instrument[3/4-\x03\x02\x18\x08-3] PASSED [ 33%]
+tests/audio/test_music_directions.py::test_actual_midi_and_pcm_keep_exact_selected_meter_key_and_instrument[4/4-\x04\x02\x18\x08-4] PASSED [ 40%]
+tests/audio/test_music_directions.py::test_actual_midi_and_pcm_keep_exact_selected_meter_key_and_instrument[6/8-\x06\x03\x18\x08-3] PASSED [ 46%]
+tests/audio/test_music_directions.py::test_composition_preset_and_intensity_affect_bounded_original_notes[ambient] PASSED [ 53%]
+tests/audio/test_music_directions.py::test_composition_preset_and_intensity_affect_bounded_original_notes[cinematic] PASSED [ 60%]
+tests/audio/test_music_directions.py::test_composition_preset_and_intensity_affect_bounded_original_notes[classical] PASSED [ 66%]
+tests/audio/test_music_directions.py::test_composition_preset_and_intensity_affect_bounded_original_notes[electronic] PASSED [ 73%]
+tests/audio/test_music_directions.py::test_actual_zero_intensity_and_exact_frame_fades_are_explicit_not_normalized PASSED [ 80%]
+tests/audio/test_music_directions.py::test_direction_changes_cannot_reuse_another_score_checkpoint PASSED [ 86%]
+tests/audio/test_music_directions.py::test_directed_cancel_and_resume_reuse_real_completed_pcm_chunk PASSED [ 93%]
+tests/audio/test_music_directions.py::test_excessive_fades_refuse_before_starting_any_native_process PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fwpkk3dg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.99s call     tests/audio/test_music_directions.py::test_actual_zero_intensity_and_exact_frame_fades_are_explicit_not_normalized
+0.88s call     tests/audio/test_music_directions.py::test_directed_studio_scene_uses_current_mixer_and_music_receipt
+0.64s call     tests/audio/test_music_directions.py::test_absent_direction_preserves_the_original_midi_note_request_and_settings
+0.56s call     tests/audio/test_music_directions.py::test_directed_cancel_and_resume_reuse_real_completed_pcm_chunk
+0.41s call     tests/audio/test_music_directions.py::test_direction_changes_cannot_reuse_another_score_checkpoint
+============================== 15 passed in 4.46s ==============================
+PASS: tests/audio/test_music_directions.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.64
+RUN: required suite: tests/storage/test_media_conversion_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/storage/test_media_conversion_backup.py::test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost PASSED [  4%]
+tests/storage/test_media_conversion_backup.py::test_partial_snapshot_keeps_completed_output_and_only_encodes_pending_item PASSED [  8%]
+tests/storage/test_media_conversion_backup.py::test_complete_restore_and_rebackup_are_offline_and_preserve_exact_receipts PASSED [ 13%]
+tests/storage/test_media_conversion_backup.py::test_snapshot_never_owns_or_copies_a_live_native_job_lock PASSED [ 17%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[retained-input] PASSED [ 21%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[receipt-binding] PASSED [ 26%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[output-checksum] PASSED [ 30%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[unregistered-file] PASSED [ 34%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[orphan-empty-job] PASSED [ 39%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[foreign-control] PASSED [ 43%]
+tests/storage/test_media_conversion_backup.py::test_invalid_media_namespace_is_refused_before_backup_publication[external-hardlink] PASSED [ 47%]
+tests/storage/test_media_conversion_backup.py::test_denied_optional_namespace_lookup_is_never_silently_omitted PASSED [ 52%]
+tests/storage/test_media_conversion_backup.py::test_snapshot_ignores_only_unacknowledged_exact_staging_and_refuses_linked_stage PASSED [ 56%]
+tests/storage/test_media_conversion_backup.py::test_stale_control_is_retained_as_data_and_cannot_cancel_a_new_restored_run PASSED [ 60%]
+tests/storage/test_media_conversion_backup.py::test_snapshot_guard_matches_actual_project_lock_without_exporting_native_lock_bytes PASSED [ 65%]
+tests/storage/test_media_conversion_backup.py::test_only_exact_current_native_lock_locations_are_excluded[obsolete-job-name] PASSED [ 69%]
+tests/storage/test_media_conversion_backup.py::test_only_exact_current_native_lock_locations_are_excluded[namespace-render-name] PASSED [ 73%]
+tests/storage/test_media_conversion_backup.py::test_only_exact_current_native_lock_locations_are_excluded[input-render-name] PASSED [ 78%]
+tests/storage/test_media_conversion_backup.py::test_only_exact_current_native_lock_locations_are_excluded[oversized-render] PASSED [ 82%]
+tests/storage/test_media_conversion_backup.py::test_only_exact_current_native_lock_locations_are_excluded[aliased-render] PASSED [ 86%]
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget] PASSED [ 91%]
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget] PASSED [ 95%]
+tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[within-budget] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-sqzrx6s1/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.13s call     tests/storage/test_media_conversion_backup.py::test_partial_snapshot_keeps_completed_output_and_only_encodes_pending_item
+1.02s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[within-budget]
+0.92s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[over-budget]
+0.85s call     tests/storage/test_media_conversion_backup.py::test_partial_media_budget_includes_every_retained_input[exact-budget]
+0.80s call     tests/storage/test_media_conversion_backup.py::test_complete_restore_and_rebackup_are_offline_and_preserve_exact_receipts
+============================= 23 passed in 12.01s ==============================
+PASS: tests/storage/test_media_conversion_backup.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.23
+RUN: required suite: tests/audio/test_res04_consolidation_receipt_bounds.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000] PASSED [  3%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-11025] PASSED [  6%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-44100] PASSED [  9%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-96000] PASSED [ 12%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-192000] PASSED [ 15%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-8000] PASSED [ 18%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-11025] PASSED [ 21%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-44100] PASSED [ 24%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-96000] PASSED [ 27%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-2-192000] PASSED [ 30%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-8000] PASSED [ 33%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-11025] PASSED [ 36%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-44100] PASSED [ 39%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-96000] PASSED [ 42%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-192000] PASSED [ 45%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-8000] PASSED [ 48%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-11025] PASSED [ 51%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-44100] PASSED [ 54%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-96000] PASSED [ 57%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-2-192000] PASSED [ 60%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[4000] PASSED [ 63%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[7996] PASSED [ 66%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[192004] PASSED [ 69%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_rate_outside_actual_pcm_reader[384000] PASSED [ 72%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-0] PASSED [ 75%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-1] PASSED [ 78%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[1-output] PASSED [ 81%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-0] PASSED [ 84%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-1] PASSED [ 87%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-output] PASSED [ 90%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-0] PASSED [ 93%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-1] PASSED [ 96%]
+tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[45-output] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xnklbgq0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-192000]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_refuse_byte_count_that_cannot_contain_pcm16[44-output]
+0.00s setup    tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[44-1-8000]
+0.00s call     tests/audio/test_res04_consolidation_receipt_bounds.py::test_valid_pcm_bounds[80-1-192000]
+============================== 33 passed in 0.10s ==============================
+PASS: tests/audio/test_res04_consolidation_receipt_bounds.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28
+RUN: required suite: tests/audio/test_clip_consolidation.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/audio/test_production.py::ProductionModelTests::test_bounded_speech_segments_preserve_every_character PASSED [  3%]
+tests/audio/test_production.py::ProductionModelTests::test_delivery_and_take_can_bind_the_same_unchanged_spoken_line 
+tests/audio/test_production.py::ProductionModelTests::test_delivery_and_take_can_bind_the_same_unchanged_spoken_line PASSED [  6%]
+tests/audio/test_production.py::ProductionModelTests::test_implicit_role_inserts_voice_before_pending_take_and_delivery PASSED [  9%]
+tests/audio/test_production.py::ProductionModelTests::test_late_role_changes_do_not_rewrite_previous_speech PASSED [ 12%]
+tests/audio/test_production.py::ProductionModelTests::test_line_language_preserves_words_take_delivery_and_role 
+tests/audio/test_production.py::ProductionModelTests::test_line_language_preserves_words_take_delivery_and_role PASSED [ 15%]
+tests/audio/test_production.py::ProductionModelTests::test_multi_hour_duration_is_not_rejected PASSED [ 18%]
+tests/audio/test_production.py::ProductionModelTests::test_rejects_plan_nan_bool_ranges_and_unknown_fields PASSED [ 21%]
+tests/audio/test_production.py::ProductionModelTests::test_rejects_unsafe_and_unknown_directives 
+tests/audio/test_production.py::ProductionModelTests::test_rejects_unsafe_and_unknown_directives PASSED [ 25%]
+tests/audio/test_production.py::ProductionModelTests::test_role_voice_keeps_prior_mixing_settings_and_spoken_events PASSED [ 28%]
+tests/audio/test_production.py::ProductionModelTests::test_round_trip_preserves_source_and_typed_directives PASSED [ 31%]
+tests/audio/test_production.py::ProductionModelTests::test_take_directive_preserves_source_and_existing_line_identity 
+tests/audio/test_production.py::ProductionModelTests::test_take_directive_preserves_source_and_existing_line_identity PASSED [ 34%]
+tests/audio/test_production.py::ProductionRenderTests::test_cancel_then_restart_reuses_sealed_speech PASSED [ 37%]
+tests/audio/test_production.py::ProductionRenderTests::test_changed_sound_asset_invalidates_completed_render PASSED [ 40%]
+tests/audio/test_production.py::ProductionRenderTests::test_completed_output_uses_effective_segment_limit_and_retains_short_cached_lines PASSED [ 43%]
+tests/audio/test_production.py::ProductionRenderTests::test_corrupted_speech_checkpoint_is_regenerated PASSED [ 46%]
+tests/audio/test_production.py::ProductionRenderTests::test_generated_music_companions_survive_complete_render PASSED [ 50%]
+tests/audio/test_production.py::ProductionRenderTests::test_incomplete_receipt_rebuilds_missing_chapter_without_new_speech PASSED [ 53%]
+tests/audio/test_production.py::ProductionRenderTests::test_line_delivery_uses_dsp_and_applies_exact_pause_outside_subtitle PASSED [ 56%]
+tests/audio/test_production.py::ProductionRenderTests::test_long_line_uses_bounded_cached_requests_and_complete_subtitle PASSED [ 59%]
+tests/audio/test_production.py::ProductionRenderTests::test_long_managed_voice_line_preserves_subtitle_and_reuses_all_other_language_chunks PASSED [ 62%]
+tests/audio/test_production.py::ProductionRenderTests::test_mixer_revision_rebuilds_mix_without_regenerating_speech_or_music PASSED [ 65%]
+tests/audio/test_production.py::ProductionRenderTests::test_music_cancellation_retains_engine_chunks_for_next_run PASSED [ 68%]
+tests/audio/test_production.py::ProductionRenderTests::test_only_changed_scene_speech_is_regenerated PASSED [ 71%]
+tests/audio/test_production.py::ProductionRenderTests::test_output_corruption_is_not_returned_as_success PASSED [ 75%]
+tests/audio/test_production.py::ProductionRenderTests::test_pause_persists_the_completed_chunk_and_accepts_stop PASSED [ 78%]
+tests/audio/test_production.py::ProductionRenderTests::test_real_ffmpeg_multiscene_output_stems_subtitles_and_cached_resume PASSED [ 81%]
+tests/audio/test_production.py::ProductionRenderTests::test_recorded_dialogue_renders_without_a_synthesis_engine PASSED [ 84%]
+tests/audio/test_production.py::ProductionRenderTests::test_replacing_a_selected_take_reuses_other_line_and_preserves_subtitles PASSED [ 87%]
+tests/audio/test_production.py::ProductionRenderTests::test_switching_a_line_language_preserves_the_clone_and_other_cached_lines PASSED [ 90%]
+tests/audio/test_production.py::ProductionRenderTests::test_symlink_project_rejected PASSED [ 93%]
+tests/audio/test_production.py::ProductionRenderTests::test_untrusted_completion_output_path_is_not_returned PASSED [ 96%]
+tests/audio/test_production.py::ProductionRenderTests::test_unused_default_voice_is_not_resolved PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0bqdtny1/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.99s call     tests/audio/test_production.py::ProductionRenderTests::test_long_managed_voice_line_preserves_subtitle_and_reuses_all_other_language_chunks
+1.50s call     tests/audio/test_production.py::ProductionRenderTests::test_completed_output_uses_effective_segment_limit_and_retains_short_cached_lines
+1.33s call     tests/audio/test_production.py::ProductionRenderTests::test_music_cancellation_retains_engine_chunks_for_next_run
+1.25s call     tests/audio/test_production.py::ProductionRenderTests::test_replacing_a_selected_take_reuses_other_line_and_preserves_subtitles
+1.22s call     tests/audio/test_production.py::ProductionRenderTests::test_only_changed_scene_speech_is_regenerated
+=================== 32 passed, 19 subtests passed in 19.83s ====================
+PASS: tests/audio/test_production.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=20.03
+RUN: required suite: tests/audio/test_media_verification_coherence.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-input] PASSED [  3%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-output] PASSED [  7%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[helper-receipt] PASSED [ 11%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-input] PASSED [ 15%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-output] PASSED [ 19%]
+tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-receipt] PASSED [ 23%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[input] PASSED [ 26%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[output] PASSED [ 30%]
+tests/audio/test_media_verification_coherence.py::test_final_verification_callback_cannot_invalidate_accepted_media[receipt] PASSED [ 34%]
+tests/audio/test_media_verification_coherence.py::test_restored_mtime_cannot_hide_same_size_media_changes[input] PASSED [ 38%]
+tests/audio/test_media_verification_coherence.py::test_restored_mtime_cannot_hide_same_size_media_changes[output] PASSED [ 42%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-input] PASSED [ 46%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-output] PASSED [ 50%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt] PASSED [ 53%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-input] PASSED [ 57%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-output] PASSED [ 61%]
+tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[final-observer-receipt] PASSED [ 65%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[added-item] PASSED [ 69%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[added-file] PASSED [ 73%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[removed-receipt] PASSED [ 76%]
+tests/audio/test_media_verification_coherence.py::test_later_callback_cannot_change_verified_result_namespace[replaced-results] PASSED [ 80%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[0-prepared] PASSED [ 84%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[2-running] PASSED [ 88%]
+tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[3-complete] PASSED [ 92%]
+tests/audio/test_media_verification_coherence.py::test_explicit_input_verification_optout_still_checks_results PASSED [ 96%]
+tests/audio/test_media_verification_coherence.py::test_final_cancel_preserves_completed_checkpoint PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-f8gslhay/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[3-complete]
+0.02s call     tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-receipt]
+0.02s call     tests/audio/test_media_verification_coherence.py::test_unchanged_verified_media_prefix_remains_usable[2-running]
+0.01s call     tests/audio/test_media_verification_coherence.py::test_later_item_callback_cannot_invalidate_accepted_media[service-output]
+0.01s call     tests/audio/test_media_verification_coherence.py::test_verify_rechecks_files_after_releasing_its_job_lock[lock-exit-receipt]
+============================== 26 passed in 0.41s ==============================
+PASS: tests/audio/test_media_verification_coherence.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+RUN: required suite: tests/audio/test_openvoice_pcm_output.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/audio/test_clip_consolidation.py::test_actual_different_rates_and_processing_bake_exact_ordered_pcm PASSED [  4%]
+tests/audio/test_clip_consolidation.py::test_existing_receipt_reuses_verified_pcm_without_repeating_native_processing PASSED [  8%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-gap] PASSED [ 12%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[timeline-overlap] PASSED [ 16%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[different-track] PASSED [ 20%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[same-identity] PASSED [ 25%]
+tests/audio/test_clip_consolidation.py::test_unreviewed_pair_is_refused_before_native_processing[unsupported-rate] PASSED [ 29%]
+tests/audio/test_clip_consolidation.py::test_cancellation_during_second_native_step_keeps_both_originals_and_no_receipt PASSED [ 33%]
+tests/audio/test_clip_consolidation.py::test_final_original_reader_refusal_prevents_asset_and_receipt_publication PASSED [ 37%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset] PASSED [ 41%]
+tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[receipt] PASSED [ 45%]
+tests/audio/test_clip_consolidation.py::test_changed_source_or_completed_output_is_never_reused_as_verified PASSED [ 50%]
+tests/audio/test_clip_consolidation.py::test_current_controller_uses_existing_undo_and_rejects_late_acceptance PASSED [ 54%]
+tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech PASSED [ 58%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[project] PASSED [ 62%]
+tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[library] PASSED [ 66%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[source-path] PASSED [ 70%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[frame-count] PASSED [ 75%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[processor-field] PASSED [ 79%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[boolean-rate] PASSED [ 83%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[receipt-name] PASSED [ 87%]
+tests/audio/test_clip_consolidation.py::test_forged_provenance_fails_typed_validation[unknown-field] PASSED [ 91%]
+tests/audio/test_clip_consolidation.py::test_resource_wait_revalidates_original_before_any_native_clip_processing PASSED [ 95%]
+tests/audio/test_clip_consolidation.py::test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ju7pjlpf/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.26s call     tests/audio/test_clip_consolidation.py::test_actual_full_render_preserves_adjacent_timeline_without_speech
+0.88s call     tests/audio/test_clip_consolidation.py::test_post_move_flush_failure_is_retried_before_completed_recipe_is_acknowledged[asset]
+0.57s call     tests/audio/test_clip_consolidation.py::test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe
+0.56s call     tests/audio/test_clip_consolidation.py::test_provenance_and_both_sources_survive_snapshots_with_offline_revalidation[library]
+0.52s call     tests/audio/test_clip_consolidation.py::test_actual_different_rates_and_processing_bake_exact_ordered_pcm
+============================== 24 passed in 8.49s ==============================
+PASS: tests/audio/test_clip_consolidation.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.71
+RUN: required suite: tests/audio/test_openvoice_reference_signal.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 73 items
+
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float16] PASSED [  1%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float32] PASSED [  2%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float64] PASSED [  4%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float16] PASSED [  5%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float32] PASSED [  6%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float64] PASSED [  8%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float16] PASSED [  9%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float32] PASSED [ 10%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float64] PASSED [ 12%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float16] PASSED [ 13%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float32] PASSED [ 15%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float64] PASSED [ 16%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float16] PASSED [ 17%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float32] PASSED [ 19%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float64] PASSED [ 20%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float16] PASSED [ 21%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float32] PASSED [ 23%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float64] PASSED [ 24%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float16] PASSED [ 26%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float32] PASSED [ 27%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float64] PASSED [ 28%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float16] PASSED [ 30%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float32] PASSED [ 31%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float64] PASSED [ 32%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float16] PASSED [ 34%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float32] PASSED [ 35%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float64] PASSED [ 36%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float16] PASSED [ 38%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float32] PASSED [ 39%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float64] PASSED [ 41%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float16] PASSED [ 42%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float32] PASSED [ 43%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float64] PASSED [ 45%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float16] PASSED [ 46%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float32] PASSED [ 47%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float64] PASSED [ 49%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float16] PASSED [ 50%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float32] PASSED [ 52%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float64] PASSED [ 53%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float16] PASSED [ 54%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float32] PASSED [ 56%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float64] PASSED [ 57%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float16] PASSED [ 58%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float32] PASSED [ 60%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float64] PASSED [ 61%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float16] PASSED [ 63%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float32] PASSED [ 64%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float64] PASSED [ 65%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float16] PASSED [ 67%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float32] PASSED [ 68%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float64] PASSED [ 69%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float16] PASSED [ 71%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float32] PASSED [ 72%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float64] PASSED [ 73%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float16] PASSED [ 75%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float32] PASSED [ 76%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float64] PASSED [ 78%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([1],dtype=np.int16)] PASSED [ 79%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([1+1j])] PASSED [ 80%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([True])] PASSED [ 82%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[[.5]] PASSED [ 83%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([.5],dtype=object)] PASSED [ 84%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float16] PASSED [ 86%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float32] PASSED [ 87%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float64] PASSED [ 89%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float16] PASSED [ 90%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float32] PASSED [ 91%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float64] PASSED [ 93%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float16] PASSED [ 94%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float32] PASSED [ 95%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float64] PASSED [ 97%]
+tests/audio/test_openvoice_pcm_output.py::test_enrollment_unaffected PASSED [ 98%]
+tests/audio/test_openvoice_pcm_output.py::test_openvoice_cache_identity_invalidates_old_pcm PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-tq91nna8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float16]
+0.17s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float64]
+0.09s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float32]
+0.09s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float64]
+0.09s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[[.5]]
+============================== 73 passed in 5.28s ==============================
+PASS: tests/audio/test_openvoice_pcm_output.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.49
+RUN: required suite: tests/audio/test_res01_voice_final_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 115 items
+
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-8000] PASSED [  0%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-48000] PASSED [  1%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-192000] PASSED [  2%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-8000] PASSED [  3%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-48000] PASSED [  4%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-192000] PASSED [  5%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-8000] PASSED [  6%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-48000] PASSED [  6%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-192000] PASSED [  7%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-8000] PASSED [  8%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-48000] PASSED [  9%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-192000] PASSED [ 10%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-8000] PASSED [ 11%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-48000] PASSED [ 12%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-192000] PASSED [ 13%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-8000] PASSED [ 13%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-48000] PASSED [ 14%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-192000] PASSED [ 15%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-8000] PASSED [ 16%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-48000] PASSED [ 17%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-192000] PASSED [ 18%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-8000] PASSED [ 19%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-48000] PASSED [ 20%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-192000] PASSED [ 20%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-8000] PASSED [ 21%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-48000] PASSED [ 22%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-192000] PASSED [ 23%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-8000] PASSED [ 24%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-48000] PASSED [ 25%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-192000] PASSED [ 26%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-8000] PASSED [ 26%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-48000] PASSED [ 27%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-192000] PASSED [ 28%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-8000] PASSED [ 29%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-48000] PASSED [ 30%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-192000] PASSED [ 31%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-8000] PASSED [ 32%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-48000] PASSED [ 33%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-192000] PASSED [ 33%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-8000] PASSED [ 34%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-48000] PASSED [ 35%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-192000] PASSED [ 36%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-8000] PASSED [ 37%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-48000] PASSED [ 38%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-192000] PASSED [ 39%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-8000] PASSED [ 40%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-48000] PASSED [ 40%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-192000] PASSED [ 41%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-8000] PASSED [ 42%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-48000] PASSED [ 43%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-192000] PASSED [ 44%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-8000] PASSED [ 45%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-48000] PASSED [ 46%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-192000] PASSED [ 46%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-8000] PASSED [ 47%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-48000] PASSED [ 48%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-192000] PASSED [ 49%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-8000] PASSED [ 50%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-48000] PASSED [ 51%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-192000] PASSED [ 52%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-8000] PASSED [ 53%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-48000] PASSED [ 53%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-192000] PASSED [ 54%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-8000] PASSED [ 55%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-48000] PASSED [ 56%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-192000] PASSED [ 57%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-8000] PASSED [ 58%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-48000] PASSED [ 59%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-192000] PASSED [ 60%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-8000] PASSED [ 60%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-48000] PASSED [ 61%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-192000] PASSED [ 62%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-8000] PASSED [ 63%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-48000] PASSED [ 64%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-192000] PASSED [ 65%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-8000] PASSED [ 66%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-48000] PASSED [ 66%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-192000] PASSED [ 67%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-8000] PASSED [ 68%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-48000] PASSED [ 69%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-192000] PASSED [ 70%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-8000] PASSED [ 71%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-48000] PASSED [ 72%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-192000] PASSED [ 73%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-8000] PASSED [ 73%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-48000] PASSED [ 74%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-192000] PASSED [ 75%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-8000] PASSED [ 76%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-48000] PASSED [ 77%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-192000] PASSED [ 78%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-8000] PASSED [ 79%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-48000] PASSED [ 80%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-192000] PASSED [ 80%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-8000] PASSED [ 81%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-48000] PASSED [ 82%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-192000] PASSED [ 83%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-1] PASSED [ 84%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-2] PASSED [ 85%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-3] PASSED [ 86%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-4] PASSED [ 86%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-1] PASSED [ 87%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-2] PASSED [ 88%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-3] PASSED [ 89%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-4] PASSED [ 90%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages0] PASSED [ 91%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages1] PASSED [ 92%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages2] PASSED [ 93%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-1] PASSED [ 93%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-2] PASSED [ 94%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-3] PASSED [ 95%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-4] PASSED [ 96%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-1] PASSED [ 97%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-2] PASSED [ 98%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-3] PASSED [ 99%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-4] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-g46mx7h4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-192000]
+0.02s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-192000]
+0.01s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-192000]
+0.01s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-192000]
+0.01s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-192000]
+============================= 115 passed in 0.50s ==============================
+PASS: tests/audio/test_openvoice_reference_signal.py: junit_passed=115, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.68
+RUN: required suite: tests/packaging/test_installed_bulk_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-1] PASSED [  2%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-2] PASSED [  4%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-3] PASSED [  7%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-4] PASSED [  9%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-1] PASSED [ 11%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-2] PASSED [ 14%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-3] PASSED [ 16%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-4] PASSED [ 19%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-2] PASSED [ 21%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-3] PASSED [ 23%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-4] PASSED [ 26%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-1] PASSED [ 28%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-2] PASSED [ 30%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-3] PASSED [ 33%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-4] PASSED [ 35%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-2] PASSED [ 38%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-3] PASSED [ 40%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-4] PASSED [ 42%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-1] PASSED [ 45%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-2] PASSED [ 47%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-3] PASSED [ 50%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-4] PASSED [ 52%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-1] PASSED [ 54%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-2] PASSED [ 57%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-3] PASSED [ 59%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-4] PASSED [ 61%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[2-2] PASSED [ 64%]
+tests/audio/test_res01_voice_final_admission.py::test_existing_duration_bounds[0.01-None] PASSED [ 66%]
+tests/audio/test_res01_voice_final_admission.py::test_existing_duration_bounds[0-0.001] PASSED [ 69%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-1] PASSED [ 71%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-1] PASSED [ 73%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[width-1] PASSED [ 76%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[truncated-1] PASSED [ 78%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[early-cancel-1] PASSED [ 80%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-1] PASSED [ 83%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-0.5] PASSED [ 85%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-0.5] PASSED [ 88%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[width-0.5] PASSED [ 90%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[truncated-0.5] PASSED [ 92%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[early-cancel-0.5] PASSED [ 95%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-0.5] PASSED [ 97%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[gain-0.5] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-jehgz6_t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-1]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[gain-0.5]
+============================== 42 passed in 0.14s ==============================
+PASS: tests/audio/test_res01_voice_final_admission.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/final-b6-receiver/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused PASSED [  3%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_duplicate_ordinary_call_report_is_still_refused PASSED [  7%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_equal_junit_count_with_wrong_case_or_failure_is_refused PASSED [ 11%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance PASSED [ 14%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence PASSED [ 18%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate PASSED [ 22%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch PASSED [ 25%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_teardown_is_not_complete_despite_equal_counts PASSED [ 29%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_partition_keeps_every_occurrence_and_both_real_duplicates PASSED [ 33%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused PASSED [ 37%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour PASSED [ 40%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records PASSED [ 44%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases PASSED [ 48%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count PASSED [ 51%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused PASSED [ 55%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics PASSED [ 59%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent PASSED [ 62%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons PASSED [ 66%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_close_and_evidence_failures_do_not_replace_original_failure PASSED [ 70%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_completed_leader_cannot_leave_a_descendant_alive PASSED [ 74%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_deferred_cleanup_retains_both_streams_until_actual_family_settlement PASSED [ 77%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_marker_cancels_both_before_the_leader_exits PASSED [ 81%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_stops_parallel_waiting_family_and_preserves_original_trace PASSED [ 85%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_output_overrun_stops_both_without_accepting_truncation PASSED [ 88%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_second_stream_open_failure_closes_first_and_stops_existing_family PASSED [ 92%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close PASSED [ 96%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_two_real_children_complete_without_default_600_second_wrapper PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5jke_xdh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.97s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons
+0.51s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused
+0.20s call     tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close
+0.17s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases
+0.15s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics
+==================== 27 passed, 41 subtests passed in 2.86s ====================
+PASS: tests/packaging/test_installed_bulk_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.15
+Required suites complete: 20; passed=20; failed=0

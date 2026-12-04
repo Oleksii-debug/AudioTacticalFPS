@@ -1,0 +1,39 @@
+{
+  "label": "installed-https",
+  "base": "be0fe100701518015299035cfa6b3948f691b40e",
+  "index_tree": "308ad433a5a7368ec0fe7c886af79a19619cc81d",
+  "command": [
+    "/workspace/scratch/fc3f3d8214b3/final-product-reconciliation-20261204/installed-venv/bin/python",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "--installed",
+    "--allow-loopback",
+    "tests/security/test_update_https.py"
+  ],
+  "installed": true,
+  "loopback": true,
+  "started_utc": "2026-12-04T22:34:15.813956+00:00",
+  "finished_utc": "2026-12-04T22:34:33.768258+00:00",
+  "exit_code": 0,
+  "elapsed_seconds": 17.891983973000606,
+  "tracked_inputs": 689,
+  "runtime_inputs": 686,
+  "tracked_source_bootstrap_python_count": 478,
+  "inputs_before_after_equal": true,
+  "log_bytes": 6001,
+  "log_sha256": "e07f45d6c523ef8a70110c6cb2ba9893ecc119726dd68d0b5dcb86d66456073a",
+  "requested_modules": 1,
+  "terminal_records": [
+    {
+      "status": "PASS",
+      "module": "tests/security/test_update_https.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 17.85
+    }
+  ],
+  "no_partial_dots_counted": true
+}

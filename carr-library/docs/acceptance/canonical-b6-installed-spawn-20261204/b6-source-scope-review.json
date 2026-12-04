@@ -1,0 +1,52 @@
+{
+  "schema": "resonance.b6-canonical-acceptance-scope-review/1",
+  "status": "SOURCE_AND_RETAINED_ORIGINALS_REVIEW_PASS",
+  "canonical_commit": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
+  "canonical_tree": "00390d85c262f0561abb070367bddf478c616569",
+  "qualified_commit": "298fb737a7db456c369206512faabd2d91eb13a8",
+  "qualified_tree": "32a53e1b12934a9ec630787d6fd8aef54acc8319",
+  "qualified_to_canonical_changes": 133,
+  "all_changes_documentation_only": true,
+  "non_document_source_workflow_test_bytes_exact": true,
+  "original_source_log": "8cb5b43b175134f2f88a5bc820dcb2cd10e6c576",
+  "original_installed_log": "b0aae1a56a6d7b38b8e5d2235545effcfc0be817",
+  "independently_parsed": {
+    "source_modules": 49,
+    "installed_modules": 49,
+    "source_parent_passes": 1813,
+    "installed_parent_passes": 1813,
+    "distinct_source_nodes": 1813,
+    "distinct_installed_nodes": 1813,
+    "exact_node_sets_equal": true,
+    "failures": 0,
+    "skipped": 0
+  },
+  "preserved_guards": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "2a91f4a0587ff13b3a845497b3985b65e298571c",
+      "details": "Foreign transaction ownership, invalidated transaction/savepoint guard, primary failure and deferred close remain unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "blob": "fec10c9afd2e34a3cad8baba05e4f2f028138533",
+      "details": "Journal invalidation and refusal to overwrite status on failed ownership/rollback remain; current checkpoints are revalidated under the recovery transaction."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_settlement.py",
+      "blob": "8dd5ebb8189eeb42a355ade6db67dfcee9cc6cc2",
+      "details": "Rejects active catalog transaction, rechecks current journal identity and full publication proof, preserves original error and pending receipt if recovery is uncertain."
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+      "blob": "7872fb415de05c0d26f3baa941e0b0d1844184f1",
+      "details": "18 concrete three-route regressions cover checkpoint/identity/index/foreign-open/invalidated/closed catalog states; current original records include their PASS."
+    }
+  ],
+  "retained_independent_acceptance": "569e7fe99620cffe1520d6fd0e4b9e530f50ccdc",
+  "retained_persistence_review": "1c1d5adebcc4a629080294543f4d48b84de15d2a",
+  "review_boundary": "Read-only source/original-log correspondence. The316-member historical archive was not re-decoded in this review; its independent persistence receipt is retained. No1813 rerun.",
+  "count_boundary": "1813 unique cases each mode, not3626 distinct cases. Frozen b6 acceptance is Linux3.12.16/479Python/551payload; new root composition480/552 is a separate current qualification.",
+  "recommendation": "Preserve all b6 canonical production and recovery guards. Add only the root reviewed union; do not restore an older recovery helper.",
+  "no_refs_code_changes_or_tests": true
+}

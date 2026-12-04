@@ -110,6 +110,9 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         if verify_inputs:
             _hash(job / row['retained'], row, cancelled, observed=files)
         used += row['bytes']
+        # Pending inputs already occupy durable storage, even without results.
+        if used >= definition['allowance']['disk_bytes']:
+            raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         directory = results / f"{row['index']:06d}"
         if directory.name not in names:
             missing = True

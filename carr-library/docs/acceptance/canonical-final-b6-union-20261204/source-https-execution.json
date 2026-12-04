@@ -1,0 +1,41 @@
+{
+  "label": "source-https",
+  "base": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
+  "index_tree": "d477eec0cdca271fdee9790b39f867d4c4f17882",
+  "command": [
+    "/workspace/scratch/fc3f3d8214b3/transport-canonical-20261204/venv/bin/python",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "--allow-loopback",
+    "tests/security/test_update_https.py"
+  ],
+  "installed": false,
+  "loopback": true,
+  "started_utc": "2026-12-04T23:32:58.770346+00:00",
+  "finished_utc": "2026-12-04T23:33:16.473198+00:00",
+  "exit_code": 0,
+  "elapsed_seconds": 17.629836398999032,
+  "tracked_inputs": 694,
+  "runtime_inputs": 691,
+  "tracked_source_bootstrap_python_count": 482,
+  "inputs_before_after_equal": true,
+  "log_bytes": 5920,
+  "log_sha256": "584553b2255bcd2c37ff24407485ad172295b240e0000269f967445b7ade1634",
+  "requested_modules": 1,
+  "terminal_records": [
+    {
+      "status": "PASS",
+      "module": "tests/security/test_update_https.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 17.55
+    }
+  ],
+  "no_partial_dots_counted": true,
+  "ci_check_blob": "269ec41b58a8688b9ab743924ff755583be7e562",
+  "packaged_python_expected": 480,
+  "installed_spawn_attribution_scope": "Canonical269 source/installed origin policy; exact current death15 parent/child observer is retained separately."
+}
