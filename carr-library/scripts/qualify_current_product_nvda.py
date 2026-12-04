@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
 from hashlib import sha1, sha256
 import importlib.metadata
@@ -35,12 +35,18 @@ PNP_PATH = "carr-library/scripts/observe_owned_devnode_cleanup.py"
 PNP_BLOB = "aac8d38d1de0649406d112ac7702a4ca4bcb56e9"
 LOADED_DRIVER_PATH = "carr-library/scripts/observe_owned_loaded_driver.py"
 LOADED_DRIVER_BLOB = "50971ca50108d92accd09ce7c983ee2666ab778f"
+OWNED_SERVICE_CORE_PATH = "carr-library/scripts/owned_vbcable_service.py"
+OWNED_SERVICE_CORE_BLOB = "f34765646e867af04a87aa4d1c81b32f229ec3f7"
+OWNED_SERVICE_PATH = "carr-library/scripts/qualify_owned_vbcable_cleanup.py"
+OWNED_SERVICE_BLOB = "3c414c4ba8221701fa0f2ceff8b11a3e5ed562af"
+OWNED_SERVICE_CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
+OWNED_SERVICE_CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
 DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "8681453828ae65cadfc1ddc76fce151cfad97d3b"
+MANIFEST_BLOB = "4c902069c58f1e451f93b12aa55feb04102cd1bb"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
-METHOD_COUNT = 180
+METHOD_COUNT = 260
 PRIOR_PRODUCT_GATE = {
     "product": {
         "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
@@ -72,7 +78,7 @@ CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
     "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
     "status": "PENDING_ROOT_ORIGINAL_REVIEW",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT343_ORIGINALS"
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT423_ORIGINALS"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",
@@ -80,6 +86,18 @@ SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_
     semantic_listening="NOT_RUN", acoustic_text_identity="NOT_ESTABLISHED",
     complete_product_acceptance="NOT_RUN", physical_hearing="NOT_RUN")
 EXTRA_ORIGINALS = {
+    "owned-service-baseline.json": MAX_JSON, "owned-service-finalize.json": MAX_JSON,
+    "owned-endpoint-cleanup.json": MAX_JSON,
+    **{"owned-service/" + mode + suffix: (MAX_JSON if suffix in (".audio.json", ".json")
+        else 65536 if suffix == ".request.json" else 256 * 1024)
+       for mode in ("baseline", "finalize")
+       for suffix in (".audio.json", ".request.json", ".json", ".stdout.bin", ".stderr.bin")},
+    "owned-service/cleanup.audio.json": MAX_JSON,
+    "owned-service/cleanup.request.json": 65536,
+    "owned-service/cleanup.owner.json": MAX_JSON,
+    "owned-service/cleanup.final-audio.json": MAX_JSON,
+    "owned-service/cleanup.stderr.bin": 256 * 1024,
+    "owned-service/finalize.handoff.json": 65536,
     "product-source/qualification.json": MAX_JSON,
     "product-source/unittest-original.log": MAX_JSON,
     "current-product-reader.json": MAX_JSON,
@@ -154,6 +172,28 @@ def load_file(path, name, expected):
             del sys.modules[name]
         raise
     return module
+
+
+
+@contextmanager
+def service_receiver():
+    name = "_current_reader_owned_service_" + uuid4().hex
+    module, first = None, None
+    try:
+        module = load_file(CONTROL / OWNED_SERVICE_PATH, name, OWNED_SERVICE_BLOB)
+        require(sys.modules.get(name) is module, "The exact service receiver has another module owner.")
+        yield module
+    except BaseException as error:
+        first = error
+    finally:
+        if module is not None:
+            try:
+                require(sys.modules.get(name) is module, "The private service receiver changed before close.")
+                del sys.modules[name]
+            except BaseException as error:
+                first = keep(first, error, "Owned service receiver namespace close")
+    if first is not None:
+        raise first
 
 
 def context(args):
@@ -252,6 +292,23 @@ def require_product_source(record, raw_log, manifest, controller_raw, manifest_r
                 and type(observed.get("bytes")) is int and observed["bytes"] == row["bytes"]
                 and type(observed.get("sha256")) is str and re.fullmatch(r"[0-9a-f]{64}", observed["sha256"]),
                 "A compiled current Reader source differs from its complete immutable inventory.")
+
+    interpreted = record.get("interpreted_sources")
+    rows = manifest.get("interpreted_files")
+    require(type(rows) is list and len(rows) == 2
+            and {(row["root"], row["path"], row["git_blob_sha1"]) for row in rows} == {
+                ("control", OWNED_SERVICE_CLEANUP_PATH, OWNED_SERVICE_CLEANUP_BLOB),
+                ("helpers", "carr-library/scripts/vbcable_audio.ps1", "ece0ea4366c1da1a4d83b3744640887bf257cbc7")}
+            and type(interpreted) is dict and set(interpreted) == {
+                row["root"] + ":" + row["path"] for row in rows},
+            "Both complete interpreted cleanup sources must be retained separately from Python compilation.")
+    for row in rows:
+        value = interpreted[row["root"] + ":" + row["path"]]
+        require(type(value) is dict and set(value) == {"bytes", "sha256", "git_blob_sha1"}
+                and type(value["bytes"]) is int and 0 < value["bytes"] == row["bytes"] <= 512 * 1024
+                and value["git_blob_sha1"] == row["git_blob_sha1"]
+                and type(value["sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}", value["sha256"]),
+                "A complete interpreted service cleanup source changed.")
     text = raw_log.decode("utf-8")
     actual = re.findall(r"^(test_\S+) \(([^)]+)\) \.\.\. (.*)$", text, re.MULTILINE)
     wanted = sorted(name for row in expected for name in row["test_methods"])
@@ -292,9 +349,18 @@ def source_contracts(args, product, helpers, evidence, driver, support, record):
         compile(raw, str(path), "exec", dont_inherit=True)
         compiled[row["root"] + ":" + row["path"]] = dict(
             bytes=len(raw), sha256=sha256(raw).hexdigest(), git_blob_sha1=blob(raw))
+    interpreted = {}
+    for row in manifest["interpreted_files"]:
+        require(row["root"] in roots, "An interpreted source names an unadmitted checkout.")
+        path = roots[row["root"]] / row["path"]
+        raw = driver.source_bytes(path)
+        require(driver.blob(raw) == row["git_blob_sha1"] and len(raw) == row["bytes"],
+                "A complete interpreted service cleanup source differs from its immutable pin.")
+        interpreted[row["root"] + ":" + row["path"]] = dict(
+            bytes=len(raw), sha256=sha256(raw).hexdigest(), git_blob_sha1=blob(raw))
     controller = driver.source_bytes(Path(__file__))
     compile(controller, str(Path(__file__)), "exec", dont_inherit=True)
-    record.update(required_methods=METHOD_COUNT, compiled_sources=compiled,
+    record.update(required_methods=METHOD_COUNT, compiled_sources=compiled, interpreted_sources=interpreted,
         controller_sha256=sha256(controller).hexdigest(),
         manifest=dict(bytes=len(manifest_raw), sha256=sha256(manifest_raw).hexdigest(),
                       git_blob_sha1=blob(manifest_raw)))
@@ -330,6 +396,12 @@ def source_contracts(args, product, helpers, evidence, driver, support, record):
     require(record["tests"] == dict(run=METHOD_COUNT, failures=0, errors=0, skipped=0,
                                     expected_failures=0, unexpected_successes=0),
             "The complete new current-product source contracts did not pass.")
+    # Re-read both interpreted inputs after every actual AST/child contract.
+    for row in manifest["interpreted_files"]:
+        raw = driver.source_bytes(roots[row["root"]] / row["path"])
+        require(interpreted[row["root"] + ":" + row["path"]] == dict(
+            bytes=len(raw), sha256=sha256(raw).hexdigest(), git_blob_sha1=blob(raw)),
+            "An interpreted service cleanup source changed during complete source qualification.")
     record["status"] = "PASS"
 
 
@@ -535,6 +607,12 @@ def final(args, product, helpers, evidence, driver, support, gate, record):
         record["current_product_reader"] = current
     except BaseException as error:
         first = keep(first, error, "Independent current-product original readmission")
+    try:
+        with service_receiver() as receiver:
+            record["owned_endpoint_cleanup"] = receiver.verify_cleanup(
+                evidence, product, helpers, args.control_commit, driver, support, sys.modules[__name__])
+    except BaseException as error:
+        first = keep(first, error, "Independent exact-owned service cleanup readmission")
     if first is not None:
         raise first
     record["status"] = "CURRENT_PRODUCT_READER_SCRIPT_SYNTH_PCM_OBSERVED_WITH_OWNED_CLEANUP"
@@ -661,8 +739,42 @@ def loaded_driver_worker(phase):
 
 
 
+
+def owned_service_worker(phase):
+    require(phase in ("baseline", "finalize"), "Only the two literal exact-owned service worker modes exist.")
+    args = SimpleNamespace(phase="owned-service-" + phase, product=Path(os.environ["CURRENT_PRODUCT_ROOT"]),
+        helpers=Path(os.environ["CURRENT_PRODUCT_HELPERS"]),
+        evidence=Path(os.environ["PROCESS_NATIVE_EVIDENCE"]), control_commit=os.environ["CONTROL_COMMIT"])
+    product, helpers, evidence, driver, support, gate, before = context(args)
+    first, result = None, None
+    try:
+        support.source_gate(evidence, gate, args.control_commit)
+        source_gate(evidence, driver, support, args.control_commit)
+        cleanup_admission(args, evidence, driver, support, {})
+        with service_receiver() as receiver:
+            result = receiver.worker(phase, evidence, product, helpers, args.control_commit,
+                                     driver, support, sys.modules[__name__])
+    except BaseException as error:
+        first = error
+    finally:
+        try:
+            after = dict(product=driver.identity(product, driver.PRODUCT),
+                         helpers=driver.identity(helpers, driver.HELPERS),
+                         control=driver.identity(CONTROL, {"commit": args.control_commit}))
+            require(before == after, "An exact service worker source checkout changed during its owned operation.")
+        except BaseException as error:
+            first = keep(first, error, "Owned service worker final source identity")
+    if first is not None:
+        raise first
+    require(type(result) is int and result == 0, "The exact service worker did not complete normally.")
+    return result
+
+
 def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ["--owned-service-worker"]:
+        require(len(arguments) == 2, "The service worker accepts exactly one literal phase.")
+        return owned_service_worker(arguments[1])
     if arguments[:1] == ["--loaded-driver-worker"]:
         require(len(arguments) == 2, "The loaded-image worker accepts only its one literal phase argument.")
         return loaded_driver_worker(arguments[1])
@@ -674,7 +786,8 @@ def main(argv=None):
         "source-contracts", "native", "cleanup-admission", "cleanup-readonly-admission",
         "device-relations", "service-after-refusal", "setupapi-after-refusal",
         "devnodes-before-removal", "devnodes-after-refusal",
-        "loaded-driver-before-removal", "loaded-driver-after-refusal", "final"))
+        "loaded-driver-before-removal", "loaded-driver-after-refusal",
+        "owned-service-baseline", "owned-service-finalize", "owned-endpoint-cleanup", "final"))
     parser.add_argument("--product", required=True, type=Path)
     parser.add_argument("--helpers", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
@@ -738,6 +851,25 @@ def main(argv=None):
                 args.phase, evidence, product, helpers, args.control_commit,
                 driver, support, sys.modules[__name__])
             record["status"] = record["loaded_driver_observation"]["status"]
+        elif args.phase in ("owned-service-baseline", "owned-service-finalize", "owned-endpoint-cleanup"):
+            cleanup_admission(args, evidence, driver, support, record)
+            record["source163"] = support.source_gate(evidence, gate, args.control_commit)
+            record["current_product_source"] = source_gate(evidence, driver, support, args.control_commit)
+            with service_receiver() as receiver:
+                if args.phase == "owned-endpoint-cleanup":
+                    value = receiver.cleanup(evidence, product, helpers, args.control_commit,
+                                             driver, support, sys.modules[__name__])
+                    record["owned_endpoint_cleanup"] = value
+                    expected = "COMPLETE_OWNED_CLEANUP"
+                else:
+                    phase = "baseline" if args.phase == "owned-service-baseline" else "finalize"
+                    value = receiver.operation(phase, evidence, product, helpers, args.control_commit,
+                                               driver, support, sys.modules[__name__])
+                    record["owned_service_observation"] = value
+                    expected = "COMPLETE_BASELINE" if phase == "baseline" else "READY_FOR_ORIGINAL_ABSENCE_GATE"
+                record["status"] = value["status"]
+                require(value["status"] == expected, value.get("error") or
+                        "The exact owned service/endpoint operation did not complete.")
         elif args.phase == "setupapi-after-refusal":
             cleanup_admission(args, evidence, driver, support, record)
             observer = load_file(CONTROL / SETUPAPI_PATH, "_current_reader_owned_setupapi", SETUPAPI_BLOB)

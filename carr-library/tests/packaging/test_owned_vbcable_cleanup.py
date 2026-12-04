@@ -660,17 +660,21 @@ class ServiceActualOwnerContracts(unittest.TestCase):
             process = original_start(*args, **kwargs)
             returned.append(process)
             original_wait, original_poll = process.wait, process.poll
-            first_poll = [True]
+            state = dict(in_wait=False, completed=False)
             def poll():
-                if first_poll[0]:
-                    first_poll[0] = False
-                    return None
-                return original_poll()
+                # Force only the receiver's outer poll into wait. Windows'
+                # real JobProcess.wait itself polls and must keep that behavior.
+                return original_poll() if state["in_wait"] or state["completed"] else None
             def wait(*args, **kwargs):
-                code = original_wait(*args, **kwargs)
-                if code == 7:
-                    waited.append(code)
-                return code
+                state["in_wait"] = True
+                try:
+                    code = original_wait(*args, **kwargs)
+                    state["completed"] = True
+                    if code == 7:
+                        waited.append(code)
+                    return code
+                finally:
+                    state["in_wait"] = False
             process.poll, process.wait = poll, wait
             return process
         with TemporaryDirectory() as tmp, patch.object(wiring.family.process, "start_owned_process", side_effect=start):

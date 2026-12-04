@@ -36,7 +36,15 @@ def source_fixture():
         product=product, helpers=helpers, required_methods=controller.METHOD_COUNT,
         modules=[dict(path="carr-library/tests/ui/fixture.py", required_methods=controller.METHOD_COUNT,
                       test_methods=methods, git_blob_sha1="9" * 40)],
-        compile_files=[dict(root="control", path="fixture.py", git_blob_sha1="a" * 40, bytes=12)])
+        compile_files=[dict(root="control", path="fixture.py", git_blob_sha1="a" * 40, bytes=12)],
+        interpreted_files=[
+            dict(root="control", path=controller.OWNED_SERVICE_CLEANUP_PATH,
+                 git_blob_sha1=controller.OWNED_SERVICE_CLEANUP_BLOB,
+                 bytes=len((controller.CONTROL / controller.OWNED_SERVICE_CLEANUP_PATH).read_bytes())),
+            dict(root="helpers", path="carr-library/scripts/vbcable_audio.ps1",
+                 git_blob_sha1="ece0ea4366c1da1a4d83b3744640887bf257cbc7",
+                 bytes=len((Path(os.environ["CURRENT_PRODUCT_HELPERS"]) /
+                     "carr-library/scripts/vbcable_audio.ps1").read_bytes()))])
     raw_manifest = json.dumps(manifest).encode("utf-8")
     inventories = controller.expected_inventories(manifest)
     raw_log = ("".join(name.rsplit(".", 1)[1] + " (" + name + ") ... ok\n"
@@ -57,7 +65,11 @@ def source_fixture():
                       git_blob_sha1=controller.blob(raw_manifest)),
         original_log=dict(bytes=len(raw_log), sha256=sha256(raw_log).hexdigest()),
         module_inventories=inventories,
-        compiled_sources={"control:fixture.py": dict(bytes=12, sha256="c" * 64, git_blob_sha1="a" * 40)})
+        compiled_sources={"control:fixture.py": dict(bytes=12, sha256="c" * 64, git_blob_sha1="a" * 40)},
+        interpreted_sources={row["root"] + ":" + row["path"]: dict(
+            bytes=row["bytes"], sha256=sha256(((controller.CONTROL if row["root"] == "control"
+                else Path(os.environ["CURRENT_PRODUCT_HELPERS"])) / row["path"]).read_bytes()).hexdigest(),
+            git_blob_sha1=row["git_blob_sha1"]) for row in manifest["interpreted_files"]})
     return record, raw_log, manifest, raw_controller, raw_manifest, control, product, helpers, "42", "1"
 
 
@@ -490,7 +502,7 @@ class CurrentProductInventoryRetentionContracts(unittest.TestCase):
                 evidence, originals = retention_fixture(Path(tmp))
                 if missing is not None:
                     (evidence / missing).unlink()
-                self.assertEqual(len(originals), 107)
+                self.assertEqual(len(originals), 126)
                 expected = [
                     dict(path=name, status="ABSENT") if name == missing else
                     dict(path=name, status="PRESENT", bytes=len(raw), sha256=sha256(raw).hexdigest())
@@ -516,7 +528,7 @@ class CurrentProductInventoryRetentionContracts(unittest.TestCase):
                 self.assertEqual(len(headers), 1)
                 header = headers[0]
                 self.assertEqual(header["schema"], 1)
-                self.assertEqual(header["rows"], 107)
+                self.assertEqual(header["rows"], 126)
                 parts = [value for kind, value in frames if kind == "CURRENT_PRODUCT_NVDA_INVENTORY_CHUNK"]
                 self.assertEqual([value["number"] for value in parts], list(range(header["chunks"])))
                 raw_inventory = b"".join(base64.b64decode(value["data_base64"], validate=True) for value in parts)
@@ -559,7 +571,7 @@ class CurrentProductInventoryRetentionContracts(unittest.TestCase):
                     self.assertEqual(final["status"], "FAIL")
                     self.assertEqual(final["error"], "ValueError: original strict endpoint cleanup refusal")
                     self.assertEqual([row["path"] for row in final["original_evidence"]], list(originals))
-                    self.assertEqual(len(final["original_evidence"]), 107)
+                    self.assertEqual(len(final["original_evidence"]), 126)
                     for row in final["original_evidence"]:
                         self.assertEqual(row, dict(path=row["path"], status="PRESENT",
                             bytes=len(originals[row["path"]]), sha256=sha256(originals[row["path"]]).hexdigest()))
@@ -615,7 +627,7 @@ class CurrentProductInventoryRetentionContracts(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "changed between complete inventory and emission"):
                     controller.retain_originals(evidence, retention_support, record)
             self.assertTrue(output.changed)
-            self.assertEqual(len(record["original_evidence"]), 107)
+            self.assertEqual(len(record["original_evidence"]), 126)
             self.assertEqual(record["original_evidence"][0],
                 dict(path=name, status="PRESENT", bytes=len(originals[name]),
                      sha256=sha256(originals[name]).hexdigest()))

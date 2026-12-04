@@ -3,7 +3,7 @@ name: RES-02 exact current product Reader script-synth-process PCM qualification
 on:
   push:
     branches:
-      - verification/res02-current-75ff-inventory-frames-native-20261204
+      - verification/res02-current-75ff-owned-service-native-20261204
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ env:
 
 jobs:
   qualify:
-    name: Windows / helper163 + Reader48 + SetupAPI32 + Devnode53 + LoadedImage47 + controller12 + prerequisite190
+    name: Windows / helper163 + current260 + controller12 + prerequisite190
     runs-on: windows-2022
     timeout-minutes: 35
     defaults:
@@ -116,10 +116,12 @@ jobs:
         run: |
           & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 (Join-Path $env:PROCESS_CONTROL_ROOT 'carr-library/scripts/qualify_process_script_binding_source.py') --source $env:PROCESS_SOURCE_ROOT --evidence (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'source163') --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all180 complete current Reader and bounded read-only diagnostic methods
+      - name: Require all260 complete current methods and existing PowerShell 7 service contracts
         id: current_product_source
         timeout-minutes: 4
         run: |
+          if ($PSVersionTable.PSVersion.Major -ne 7) { throw 'The complete source gate requires its existing PowerShell 7.' }
+          $PSVersionTable.PSVersion.ToString()
           & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase source-contracts --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete twelve native-controller source contracts before preparation
@@ -214,13 +216,18 @@ jobs:
           $env:GITHUB_SHA = $env:HELPER_SOURCE_COMMIT
           & $env:PROCESS_NATIVE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase native --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require positive family settlement before existing owned endpoint cleanup
+      - name: Require complete owned-service baseline and one exact owned endpoint cleanup
         id: cleanup
         if: ${{ always() && steps.identity.outcome == 'success' }}
         timeout-minutes: 3
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
+          # One original outer deadline covers the entire existing cleanup step.
+          $env:CURRENT_CLEANUP_QPC_STARTED = [string][Diagnostics.Stopwatch]::GetTimestamp()
+          $env:CURRENT_CLEANUP_QPC_FREQUENCY = [string][Diagnostics.Stopwatch]::Frequency
+          "CURRENT_CLEANUP_QPC_STARTED=$env:CURRENT_CLEANUP_QPC_STARTED" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CURRENT_CLEANUP_QPC_FREQUENCY=$env:CURRENT_CLEANUP_QPC_FREQUENCY" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $env:GITHUB_SHA = $env:HELPER_SOURCE_COMMIT
           $code = 1
           $firstFailure = $null
@@ -246,7 +253,8 @@ jobs:
               & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase cleanup-readonly-admission --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
               if ($LASTEXITCODE -ne 0) { throw 'The read-only query has no positive same-attempt family settlement; retain its endpoint.' }
               $ordinaryCleanupAttempted = $true
-              pwsh -NoProfile -NonInteractive -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:PROCESS_NATIVE_WORK -EvidenceDirectory $env:PROCESS_NATIVE_EVIDENCE -CleanupAudio 2>&1 | Tee-Object (Join-Path $env:PROCESS_NATIVE_EVIDENCE 'cleanup.txt')
+              # This is the only cleanup entry. A refused/incomplete baseline has no old-helper fallback.
+              & $env:PROCESS_SOURCE_PYTHON -I -B -X utf8 $env:CURRENT_PRODUCT_NVDA_CONTROLLER --phase owned-endpoint-cleanup --product $env:CURRENT_PRODUCT_ROOT --helpers $env:CURRENT_PRODUCT_HELPERS --evidence $env:PROCESS_NATIVE_EVIDENCE --control-commit $env:CONTROL_COMMIT
               $code = $LASTEXITCODE
               if ($code -ne 0) { throw "The exact owned endpoint cleanup exited $code." }
             } else {
