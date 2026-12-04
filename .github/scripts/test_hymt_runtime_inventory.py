@@ -53,8 +53,13 @@ class Contracts(unittest.TestCase):
 
     def test_unsafe_paths_and_reserved_names(self):
         for name in ('../x', '/x', 'a//b', 'a/./b', 'C:/x', 'a\\b', 'a./x', 'con.txt', 'lpt1/file'):
+            # ZipInfo normalizes os.sep on Windows before serialization. Exercise
+            # the actual forbidden wire name in both original ZIP headers instead.
+            wire_name = name.replace('\\', '/')
+            raw = archive([(wire_name, b'x')]).replace(wire_name.encode('ascii'), name.encode('ascii'))
+            self.assertIn(name.encode('ascii'), raw)
             with self.subTest(name=name), self.assertRaises(ValueError):
-                helper.archive_members(archive([(name, b'x')]))
+                helper.archive_members(raw)
 
     def test_raw_nul_name_alias_is_refused_before_read(self):
         raw = archive([('a.txt', b'original')]).replace(b'a.txt', b'a\x00txt')
