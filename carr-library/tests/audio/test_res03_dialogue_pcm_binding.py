@@ -104,7 +104,7 @@ def test_bad_receipt_never_exports(tmp_path, monkeypatch, mutation):
     assert sha256(master.read_bytes()).hexdigest() == original
 
 
-@pytest.mark.parametrize('stop_at', [1, 2, 3, 4, 5])
+@pytest.mark.parametrize('stop_at', [1, 2, 3, 4, 5, 6, 7, 8])
 def test_cancelled_verification_does_not_publish(tmp_path, monkeypatch, stop_at):
     service, master, receipt, _, out = _setup(tmp_path, monkeypatch, channels=2, rate=24000,
         frames=600000, before=17, after=33, start=25, end=100)
@@ -117,3 +117,31 @@ def test_cancelled_verification_does_not_publish(tmp_path, monkeypatch, stop_at)
         service.export_dialogue_line('run', 'line', out, cancelled=cancelled)
     assert not out.exists()
     assert sha256(master.read_bytes()).hexdigest() == receipt['sha256']
+
+
+@pytest.mark.parametrize('region', ['metadata', 'before', 'inside', 'after'])
+def test_physical_same_size_master_mutation_never_exports(tmp_path, monkeypatch, region):
+    service, master, receipt, _, out = _setup(
+        tmp_path, monkeypatch, channels=2, rate=24000, frames=4096,
+        before=16, after=32, start=25, end=100)
+    info = publishing.audio.wav_info(master)
+    offsets = {
+        'metadata': 44,  # payload of the leading JUNK chunk, not its header
+        'before': info.data_offset + 4,
+        'inside': info.data_offset + 25 * 4,
+        'after': info.data_offset + 4000 * 4,
+    }
+    with master.open('r+b') as stream:
+        stream.seek(offsets[region])
+        original = stream.read(1)
+        assert len(original) == 1
+        stream.seek(offsets[region])
+        stream.write(bytes([original[0] ^ 1]))
+    changed = master.read_bytes()
+    assert len(changed) == receipt['size']
+    assert sha256(changed).hexdigest() != receipt['sha256']
+    assert publishing.audio.wav_info(master) == info
+    with pytest.raises(ValueError, match='changed before the line could be exported'):
+        service.export_dialogue_line('run', 'line', out)
+    assert not out.exists()
+    assert master.read_bytes() == changed
