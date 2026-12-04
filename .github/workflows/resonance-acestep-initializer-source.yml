@@ -26,8 +26,8 @@ jobs:
       run:
         shell: pwsh
     env:
-      ACE_VALUE_SOURCE_REF: 48f92d4ae0c53e608df23aa348ab43eed5e5a24f
-      ACE_VALUE_SOURCE_TREE: 650b7090c95a1b54819dc050bc72e2865fb26775
+      ACE_VALUE_SOURCE_REF: e7c258639f078bad7ec3482ad58aacd71d5f78c7
+      ACE_VALUE_SOURCE_TREE: 4f11913b7aad89f1ed77f8c974474255e32cdbaa
       PRODUCT_REF: 763b4589646bb92a1cfdcfecb939874535f32a58
       PRODUCT_TREE: 4cd8b84137fd054684780d70d4d48ef72e5e97f2
       ACE_VALUE_PYTHON: ${{ matrix.python }}
@@ -39,7 +39,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 48f92d4ae0c53e608df23aa348ab43eed5e5a24f
+          ref: e7c258639f078bad7ec3482ad58aacd71d5f78c7
           path: source
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -76,7 +76,7 @@ jobs:
           pins={
               '.github/scripts/verify_acestep_loaded_values.py':'eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4',
               '.github/scripts/observe_acestep_loaded_values.py':'7562f623b9f08fc150e719ced7822ea3959463c1',
-              '.github/scripts/test_acestep_value_initializer.py':'df545ce5f389d0bc5428c1f1d0a72761e7209167',
+              '.github/scripts/test_acestep_value_initializer.py':'7e0cccd82927d896f7d6ee1c8080879d053f3227',
           }
           observed={}
           for name,expected in pins.items():
