@@ -1,0 +1,494 @@
+{
+  "actual_execution": {
+    "accepted_posts": 45,
+    "application_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+    "application_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+    "control_commit": "c886e7021527d247d87379931fcc353375005c1e",
+    "direction_posts": {
+      "en_uk": 18,
+      "uk_en": 27
+    },
+    "exported_files": 12,
+    "independent_artifact_review_blob": "cec3246fe736d5048d9268326f7017e5c0cccf07",
+    "job_id": 144629650850,
+    "native_calls": 136,
+    "proof_commit": "d41239179c4721333746ea76b1a884621295c9ab",
+    "proof_path": "carr-library/docs/acceptance/hymt3-installed-c886-positive-20261203",
+    "result": "SUCCESS",
+    "run_id": 47211456501,
+    "strict_eos_responses": 45,
+    "verified_installed_python": 471
+  },
+  "candidate": {
+    "commit": "c7a86a17466adc597a0a5f5102e12483cacb188a",
+    "same_tree_local_candidate": "bbe8c13f60d4eece623e5f7f3bd724293078cf72",
+    "tracked_files": 4087,
+    "tree": "3c1ce3ad2c7636be72bc9ff2cc90ee2984874b2f"
+  },
+  "candidate_component_files": 684,
+  "changed_or_added_component_paths": {
+    "bootstrap": [],
+    "packaging": [
+      {
+        "candidate_blob": "27ded38ca43536533d296c713e5b24f68a5fe982",
+        "historical_blob": null,
+        "path": "carr-library/packaging/SetupOnThisPC.cmd",
+        "reason": "New owner-install entry point; canonical LF normalized to the existing shipped-CMD CRLF rule."
+      },
+      {
+        "candidate_blob": "002a832fdc47682172e58e57946c90c92c003342",
+        "historical_blob": null,
+        "path": "carr-library/packaging/assemble_owner_delivery.py",
+        "reason": "New owner delivery assembly helper."
+      },
+      {
+        "candidate_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+        "historical_blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "reason": "Stages the new approved setup/helper sources through the existing sealed bundle builder. All existing Hy staging inputs remain exact, but complete builder bytes and the resulting bundle are different."
+      },
+      {
+        "candidate_blob": "a6b1dbe00e48d887924c8780531898431fb40138",
+        "historical_blob": "ffe41d093931165d0ed0949d85dfc3d601fee150",
+        "path": "carr-library/packaging/create_delivery.py",
+        "reason": "Retains the default two-archive path and verified Setup.cmd priority; adds explicit complete-archive mode and an admitted owner-setup fallback."
+      },
+      {
+        "candidate_blob": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+        "historical_blob": null,
+        "path": "carr-library/packaging/local-install-helper.lock.json",
+        "reason": "New finite public owner-install acquisition lock, separate from the unchanged Hy model/runtime lock."
+      },
+      {
+        "candidate_blob": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3",
+        "historical_blob": null,
+        "path": "carr-library/packaging/setup_local_install.py",
+        "reason": "New first-party owner setup orchestration, separate from setup_local_translation.py."
+      }
+    ],
+    "runtime": [
+      {
+        "candidate_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+        "historical_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+        "path": "carr-library/src/carr_library/audio/runtime.py",
+        "reason": "Adds verified owner-local FFmpeg receipt discovery; the existing explicit FFmpeg selection and bundled-runtime checks remain. This is audio setup, not the Hy translation request path."
+      },
+      {
+        "candidate_blob": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+        "historical_blob": "46fcb034b08d6fe2a478645eb85513b8a7a370bf",
+        "path": "carr-library/src/carr_library/reader/live_speech.py",
+        "reason": "Retains narration language across a hard chunk boundary, resetting at genuine punctuation/newlines; not TranslationService chunking."
+      },
+      {
+        "candidate_blob": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+        "historical_blob": null,
+        "path": "carr-library/src/carr_library/transcription_setup.py",
+        "reason": "New explicit preparation service for an existing supplied Whisper installation."
+      },
+      {
+        "candidate_blob": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+        "historical_blob": "068425203bc4b81b902d026db4d4ab2c1b637fa2",
+        "path": "carr-library/src/carr_library/ui/federated_search.py",
+        "reason": "Adds native checked-state/caret accessibility while retaining visible labels and modal guards."
+      },
+      {
+        "candidate_blob": "d987317241900754b0c384d785ce5e6158d11dea",
+        "historical_blob": "e4333c377372f6fc8ee508183c958bfeefb8070e",
+        "path": "carr-library/src/carr_library/ui/live_reading.py",
+        "reason": "Localizes fixed reading controls and statuses."
+      },
+      {
+        "candidate_blob": "b1a225000c282fc75aa658f24c499eb4d8906559",
+        "historical_blob": null,
+        "path": "carr-library/src/carr_library/ui/reader_labels.py",
+        "reason": "New reading translation table, including retained delivery-specific statuses."
+      },
+      {
+        "candidate_blob": "a333b312cc4cb19b38636b51393df53b662c9cba",
+        "historical_blob": "f5523bd10ccf6303c06e9591c59684884f91989b",
+        "path": "carr-library/src/carr_library/ui/reading_desk.py",
+        "reason": "Combines reader localization with existing modal, focus and reading-position guards; no translation-service invocation is added."
+      },
+      {
+        "candidate_blob": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+        "historical_blob": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+        "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+        "reason": "Localizes existing reader keyboard help."
+      },
+      {
+        "candidate_blob": "39d0b4ef5b3139523373a289536638131f45fafc",
+        "historical_blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "reason": "Adds explicit supplied-Whisper setup UI while retaining subtitles, saved-output actions and localized errors."
+      },
+      {
+        "candidate_blob": "5a2b657aa8452807d8ccb04135c8c04b31b05ffe",
+        "historical_blob": null,
+        "path": "carr-library/src/carr_library/ui/transcription_setup.py",
+        "reason": "New dialog for the explicit transcription preparation service."
+      }
+    ]
+  },
+  "compared_frozen_source": {
+    "commit": "afa9bf03f8ed3964d5edc1114d731d5479740e05",
+    "tree": "f8b54a9b01f9726c3298924f6685e318eb6ca105"
+  },
+  "component_counts": {
+    "bootstrap": {
+      "added": 0,
+      "candidate": 22,
+      "deleted": 0,
+      "historical": 22,
+      "historical_files_still_exact": 22,
+      "modified": 0
+    },
+    "packaging": {
+      "added": 4,
+      "candidate": 134,
+      "deleted": 0,
+      "historical": 130,
+      "historical_files_still_exact": 128,
+      "modified": 2
+    },
+    "runtime": {
+      "added": 3,
+      "candidate": 528,
+      "deleted": 0,
+      "historical": 525,
+      "historical_files_still_exact": 518,
+      "modified": 7
+    }
+  },
+  "declared_python": {
+    "candidate_installed_execution": "NOT_RUN_BY_THIS_REVIEW",
+    "candidate_source_inventory": {
+      "bootstrap": 15,
+      "carr_library": 459,
+      "total": 474
+    },
+    "historical": {
+      "bootstrap": 15,
+      "carr_library": 456,
+      "total": 471
+    }
+  },
+  "exact_hy_groups": {
+    "ordinary_probe_and_dedicated_guides": [
+      {
+        "git_blob": "c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1",
+        "path": "carr-library/scripts/res09_local_runtime_probe.py"
+      },
+      {
+        "git_blob": "e8e96913f26371fc6447c4f128e8917e9e91c736",
+        "path": "carr-library/docs/LOCAL_TRANSLATOR_SETUP_UK.txt"
+      },
+      {
+        "git_blob": "dbcd3a5c1ddcbd676ec2c6e36d36474d5ff8d519",
+        "path": "carr-library/docs/LOCAL_TRANSLATOR_SETUP_EN.txt"
+      }
+    ],
+    "owned_process_and_runtime_admission": [
+      {
+        "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+        "path": "carr-library/src/carr_library/audio/capture_process.py"
+      },
+      {
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "path": "carr-library/src/carr_library/audio/windows_job.py"
+      },
+      {
+        "git_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+        "path": "carr-library/src/carr_library/audio/jobs.py"
+      },
+      {
+        "git_blob": "fb23c16969c7d149f9db6ba1ae4377ff76b4a2dc",
+        "path": "carr-library/src/carr_library/audio/model_manifest.py"
+      },
+      {
+        "git_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+        "path": "carr-library/src/carr_library/native_runtime.py"
+      },
+      {
+        "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+        "path": "carr-library/src/carr_library/installation_lease.py"
+      },
+      {
+        "git_blob": "a821ff068a60d153bff45fc91f211ec45d449e72",
+        "path": "carr-library/src/carr_library/operations/broker.py"
+      },
+      {
+        "git_blob": "7db0208259f6292dca7a60314ffc4a290b036812",
+        "path": "carr-library/src/carr_library/operations/_locks.py"
+      }
+    ],
+    "profile_and_installed_user_route": [
+      {
+        "git_blob": "7f6f2d9f978c2aeedfe8b37e6cd63396316fe90b",
+        "path": "carr-library/src/carr_library/runtime_settings.py"
+      },
+      {
+        "git_blob": "b47167f2a0e2885e47852a4c5a91d52645a41c1d",
+        "path": "carr-library/src/carr_library/installed_setup.py"
+      },
+      {
+        "git_blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+        "path": "carr-library/src/carr_library/ui/api_connections.py"
+      },
+      {
+        "git_blob": "6cc85430618b9f677ef9cb48d7bcd26a4ff20179",
+        "path": "carr-library/src/carr_library/ui/api_connection_labels.py"
+      },
+      {
+        "git_blob": "883e7d4064d775bdc7fedec18c2790cf556d3957",
+        "path": "carr-library/src/carr_library/ui/engine_settings.py"
+      },
+      {
+        "git_blob": "0b9d78831fb49c28c814d2e3fc30a1bb5ca63608",
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py"
+      },
+      {
+        "git_blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+        "path": "carr-library/src/carr_library/ui/menu_localization.py"
+      },
+      {
+        "git_blob": "1f9b1d8c4fece97e187d4f2058e45f5909c458fd",
+        "path": "carr-library/src/carr_library/ui/translation_dialog.py"
+      },
+      {
+        "git_blob": "3266b67758e0f9d44588fc7def1bdd06d9e1546f",
+        "path": "carr-library/src/carr_library/ui/translation_labels.py"
+      },
+      {
+        "git_blob": "4a35be99e6fa69153ed077a5ced74dd177382d38",
+        "path": "carr-library/src/carr_library/ui/translation_sources.py"
+      }
+    ],
+    "shipped_hy_setup_protocol_bridge_and_lock": [
+      {
+        "git_blob": "8f058527087fc73a0662f7a4d9f8489378ff59be",
+        "path": "carr-library/packaging/SetupLocalTranslator.cmd"
+      },
+      {
+        "git_blob": "9fd67a9a70353f7e6bbc47697fc52bc54d85a4d3",
+        "path": "carr-library/packaging/StartLocalTranslator.cmd"
+      },
+      {
+        "git_blob": "ff56100d2ad7a8ae1b41ef77d8944be98e792811",
+        "path": "carr-library/packaging/hymt3-setup/NOTICES.txt"
+      },
+      {
+        "git_blob": "4e96c1818275c7ad42d127f2b9cc6b63f106b9cc",
+        "path": "carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py"
+      },
+      {
+        "git_blob": "8e887a131e31d5dbad5132fcbb347581dff99cf2",
+        "path": "carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py"
+      },
+      {
+        "git_blob": "66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04",
+        "path": "carr-library/packaging/hymt3-setup/source-lock.json"
+      },
+      {
+        "git_blob": "279adfef1273ae235ee08fec734e109b2f327541",
+        "path": "carr-library/packaging/setup_local_translation.py"
+      }
+    ],
+    "translation_state_structure_and_transport": [
+      {
+        "git_blob": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+        "path": "carr-library/src/carr_library/assistant/models.py"
+      },
+      {
+        "git_blob": "7475995dda031eeb8ef9eb7683ea62036150d968",
+        "path": "carr-library/src/carr_library/assistant/state.py"
+      },
+      {
+        "git_blob": "085f18f7da5ec2a5098e75e9f4f3233e9a25aef5",
+        "path": "carr-library/src/carr_library/assistant/translation.py"
+      },
+      {
+        "git_blob": "7660459bed43f87887fa943c085593459d0babb8",
+        "path": "carr-library/src/carr_library/assistant/translation_literals.py"
+      },
+      {
+        "git_blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+        "path": "carr-library/src/carr_library/assistant/translation_local.py"
+      },
+      {
+        "git_blob": "0ac6f4246ef9d76b69e996081132c2c942dcae8e",
+        "path": "carr-library/src/carr_library/assistant/translation_qwen.py"
+      },
+      {
+        "git_blob": "00d323fe37c248b492fa7f49d3276a4960e0c2d3",
+        "path": "carr-library/src/carr_library/assistant/translation_state.py"
+      },
+      {
+        "git_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+        "path": "carr-library/src/carr_library/assistant/translation_structure.py"
+      },
+      {
+        "git_blob": "2c6c9925fd3832212228462bfc447bc197448bdc",
+        "path": "carr-library/src/carr_library/assistant/validation.py"
+      },
+      {
+        "git_blob": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+        "path": "carr-library/src/carr_library/backup_historical.py"
+      },
+      {
+        "git_blob": "fa18bf9ae29e7dada874226867b9089afd236d98",
+        "path": "carr-library/src/carr_library/operations/facade.py"
+      },
+      {
+        "git_blob": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee",
+        "path": "carr-library/src/carr_library/providers.py"
+      },
+      {
+        "git_blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3",
+        "path": "carr-library/src/carr_library/research/export_file.py"
+      },
+      {
+        "git_blob": "8389dcd78aab5d918606f6b2b74b402835521a55",
+        "path": "carr-library/src/carr_library/translation_cli.py"
+      }
+    ]
+  },
+  "not_claimed": [
+    "whole677-file identity after reconciliation",
+    "new candidate model or installed Hy execution",
+    "Hy execution from a private delivery ZIP",
+    "whole bundle or ZIP byte identity",
+    "new linguistic acceptance or zero-error translation",
+    "new-source installed474 or native UI PASS"
+  ],
+  "preserved_model_profile": {
+    "family": "hy-mt3-7b-q8_0-llama-cpu-1",
+    "fixed_utf8_chunk_bytes": 512,
+    "model_bytes": 8725748608,
+    "model_sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+    "originals_count": 5,
+    "qualification": {
+      "cases": 96,
+      "corpus_sha256": "fd9a38663fd671b240f606bba54e192ff633ede17a1d8052da71e4ae3bd0ea39",
+      "known_errors": [
+        "en-uk/Q004",
+        "en-uk/Q028",
+        "uk-en/H005"
+      ],
+      "machine_translation": true,
+      "quality_receipt_sha256": "d3f49141bfb1ea39ce5b9463b430d183b85aa181fc80f6e9e0f0299db8befdae",
+      "review_required": true,
+      "runtime_receipt_sha256": "687aa29a79064d3421926dfd59be8e3aa10101ca0c7542b28e4fcf81632735c4",
+      "status": "ACCEPTED_FOR_EN_UK_PROFILE"
+    },
+    "runtime_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+    "schema": "carr-translation-job/6"
+  },
+  "qualification_advice": [
+    "No additional Hy model run or new translation regression is required by these exact source deltas. No inference or test was run for this receipt.",
+    "The current joint source scope already includes source-wheel, Windows bundle, staged-wheel, delivery/owner-setup, local-audio setup, reader/localization/MSAA, and transcription-setup modules for every changed seam. Preserve that scope and resolve only its observed fixture failure; do not duplicate it here.",
+    "The new source/build must independently seal and verify all474 declared Python files and its changed setup payload through the existing builder/installed-origin qualification. The historical471-file installed proof cannot certify the three new modules.",
+    "Current native reader/accessibility/setup acceptance belongs to the new producer and its existing native gates; it is not inherited from Hy."
+  ],
+  "review_inputs": {
+    "ci_docs_manifest_blob": "dcf6bef4dee93c4c421b68b74b2fda8c194cf85a",
+    "packaging_manifest_blob": "39fe0e700b655f0827e25433029c381d11198531",
+    "runtime_manifest_blob": "49828fe5af951a16076ac8494d0be7468575d339"
+  },
+  "schema": "resonance.hymt3-reconciled-source-applicability/1",
+  "scope_conclusion": "The accepted full ordinary translation result remains evidence for the byte-identical TranslationService/profile/chunk/export/bridge/model/owned-family component in the reconciled candidate. It is historical execution on source 724455, not a new whole-application execution.",
+  "shared_inputs": [
+    {
+      "candidate_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+      "candidate_sha256": "b9d7daf2e083f58ab43bfed3de55f68e379f9fb9fd58e0f9b6352d43439164ff",
+      "exact": false,
+      "historical_blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
+      "path": "carr-library/packaging/build_windows_bundle.py"
+    },
+    {
+      "candidate_blob": "4e96c1818275c7ad42d127f2b9cc6b63f106b9cc",
+      "candidate_sha256": "81dabd73ebbbabdb05f2261edea7277f667f8118bb1ef6857b76193f755b1041",
+      "exact": true,
+      "historical_blob": "4e96c1818275c7ad42d127f2b9cc6b63f106b9cc",
+      "path": "carr-library/packaging/hymt3-setup/resonance_hymt3_bridge.py"
+    },
+    {
+      "candidate_blob": "8e887a131e31d5dbad5132fcbb347581dff99cf2",
+      "candidate_sha256": "10a2bab2ef7faea25cdf483b8a4196afc789cc7f4d84e7b4b1acc9ff936fec9e",
+      "exact": true,
+      "historical_blob": "8e887a131e31d5dbad5132fcbb347581dff99cf2",
+      "path": "carr-library/packaging/hymt3-setup/resonance_hymt3_protocol.py"
+    },
+    {
+      "candidate_blob": "66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04",
+      "candidate_sha256": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51",
+      "exact": true,
+      "historical_blob": "66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04",
+      "path": "carr-library/packaging/hymt3-setup/source-lock.json"
+    },
+    {
+      "candidate_blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "candidate_sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8",
+      "exact": true,
+      "historical_blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "path": "carr-library/packaging/install_windows.py"
+    },
+    {
+      "candidate_blob": "279adfef1273ae235ee08fec734e109b2f327541",
+      "candidate_sha256": "5a6bd72d5b4f608bc43c931f86b842ba5227a84964afbcd3ae59bc3ca1e28d74",
+      "exact": true,
+      "historical_blob": "279adfef1273ae235ee08fec734e109b2f327541",
+      "path": "carr-library/packaging/setup_local_translation.py"
+    },
+    {
+      "candidate_blob": "8e74ae23a7f299824dcee67c326580738be98651",
+      "candidate_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c",
+      "exact": true,
+      "historical_blob": "8e74ae23a7f299824dcee67c326580738be98651",
+      "path": "carr-library/packaging/source_wheel.py"
+    },
+    {
+      "candidate_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "candidate_sha256": "5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b",
+      "exact": true,
+      "historical_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "path": "carr-library/packaging/windows-python.json"
+    },
+    {
+      "candidate_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "candidate_sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+      "exact": true,
+      "historical_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "path": "carr-library/packaging/windows-semantic-cp311.lock"
+    },
+    {
+      "candidate_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "candidate_sha256": "3a20c90221460285c7e0a8a4bbd5a753c528936e4eb85c96500d6d6d19d65cc9",
+      "exact": true,
+      "historical_blob": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json"
+    },
+    {
+      "candidate_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "candidate_sha256": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c",
+      "exact": true,
+      "historical_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "path": "carr-library/pyproject.toml"
+    },
+    {
+      "candidate_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "candidate_sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+      "exact": false,
+      "historical_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f",
+      "path": "carr-library/scripts/ci_check.py"
+    }
+  ],
+  "source_bound_identity": {
+    "bytes": 2542,
+    "exact_historical_function": true,
+    "selection": "Explicit setuptools packages determine all shipped Python paths; full missing/extra and per-file byte checks remain. No fixed471 assertion.",
+    "sha256": "0de42fa9e89cc31d86323b96ed7034c02137d78e703f81c0b0ad754b0d2b3ad2"
+  },
+  "status": "SOURCE_COMPONENT_APPLICABILITY_CONFIRMED",
+  "unchanged_historical_files": 668,
+  "whole_677_files_equal": false
+}

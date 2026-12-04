@@ -1,0 +1,550 @@
+{
+  "status": "SOURCE_REVIEW_ONLY",
+  "execution": "NOT_RUN",
+  "files": [
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 27,
+      "branches": {
+        "ours": {
+          "original_functions": 25,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 27,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 16,
+      "branches": {
+        "theirs": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_owner.py",
+      "resolution": "UNCHANGED_ALREADY_EQUAL",
+      "syntax": "PASS",
+      "test_functions": 4,
+      "branches": {
+        "ours": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_chunk_rollback_primary.py",
+      "resolution": "UNCHANGED_ALREADY_EQUAL",
+      "syntax": "PASS",
+      "test_functions": 3,
+      "branches": {
+        "ours": {
+          "original_functions": 3,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 3,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_worker_publication.py",
+      "resolution": "UNCHANGED_ALREADY_EQUAL",
+      "syntax": "PASS",
+      "test_functions": 11,
+      "branches": {
+        "ours": {
+          "original_functions": 11,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 11,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "resolution": "Three-way union: retain current-schema assertions and use canonical owned OCR process discovery.",
+      "syntax": "PASS",
+      "test_functions": 4,
+      "branches": {
+        "ours": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [
+            "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore"
+          ],
+          "changed_assertions": [
+            {
+              "function": "test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+              "assertions": [
+                "Assert(test=Compare(left=Subscript(value=Call(func=Name(id='verify_backup', ctx=Load()), args=[Name(id='backup', ctx=Load()), Name(id='digest', ctx=Load())], keywords=[]), slice=Constant(value='version'), ctx=Load()), ops=[Eq()], comparators=[Constant(value=5)]))",
+                "Assert(test=Compare(left=Subscript(value=Call(func=Name(id='verify_backup', ctx=Load()), args=[Name(id='published_backup', ctx=Load()), Name(id='published_digest', ctx=Load())], keywords=[]), slice=Constant(value='version'), ctx=Load()), ops=[Eq()], comparators=[Constant(value=5)]))",
+                "Assert(test=Compare(left=Subscript(value=Call(func=Attribute(value=Call(func=Attribute(value=Name(id='db', ctx=Load()), attr='execute', ctx=Load()), args=[Constant(value='PRAGMA user_version')], keywords=[]), attr='fetchone', ctx=Load()), args=[], keywords=[]), slice=Constant(value=0), ctx=Load()), ops=[Eq()], comparators=[Constant(value=5)]))"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/README.md",
+      "resolution": "EXACT_CANONICAL_BYTES"
+    },
+    {
+      "path": "carr-library/tests/nvda/ResonanceNvda.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/fixture_host.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/pins.json",
+      "resolution": "EXACT_CANONICAL_BYTES"
+    },
+    {
+      "path": "carr-library/tests/nvda/qualification.robot",
+      "resolution": "EXACT_CANONICAL_BYTES"
+    },
+    {
+      "path": "carr-library/tests/nvda/receipt.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/requirements.lock",
+      "resolution": "EXACT_CANONICAL_BYTES"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "resolution": "Retain all seven explicit-selector methods and the canonical exact watchdog exception method; no duplicate definitions.",
+      "syntax": "PASS",
+      "test_functions": 59,
+      "branches": {
+        "ours": {
+          "original_functions": 58,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 52,
+          "missing_functions": [],
+          "changed_bodies": [
+            "CIEntrypointTests.test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings"
+          ],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_delivery_archive.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 40,
+      "branches": {
+        "ours": {
+          "original_functions": 31,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 40,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_install_setup.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 19,
+      "branches": {
+        "theirs": {
+          "original_functions": 19,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "resolution": "UNCHANGED_ALREADY_EQUAL",
+      "syntax": "PASS",
+      "test_functions": 4,
+      "branches": {
+        "ours": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_delivery_assembly.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 7,
+      "branches": {
+        "theirs": {
+          "original_functions": 7,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res10_private_package.py",
+      "resolution": "Keep all ours staging/captured-receipt tests verbatim and append both distinct canonical refusal/late-receipt tests verbatim.",
+      "syntax": "PASS",
+      "test_functions": 8,
+      "branches": {
+        "ours": {
+          "original_functions": 6,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 6,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "resolution": "Retain exact revision-6 SBOM assertions/comments and canonical 128MiB full-checkout staging bound; delivered sdist retains 64MiB bound.",
+      "syntax": "PASS",
+      "test_functions": 16,
+      "branches": {
+        "ours": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [
+            "test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads"
+          ],
+          "changed_assertions": [
+            {
+              "function": "test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads",
+              "assertions": [
+                "Assert(test=Compare(left=Name(id='total', ctx=Load()), ops=[LtE()], comparators=[BinOp(left=BinOp(left=Constant(value=64), op=Mult(), right=Constant(value=1024)), op=Mult(), right=Constant(value=1024))]))"
+              ]
+            }
+          ]
+        },
+        "theirs": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_long_language_route.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 4,
+      "branches": {
+        "theirs": {
+          "original_functions": 4,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/test_transcription_setup.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 24,
+      "branches": {
+        "theirs": {
+          "original_functions": 24,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "resolution": "Retain ours byte-identical for existing signed owned-source callers; canonical API relocated intact under tests/nvda/.",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "ours": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/native_reading_desk_smoke.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "ours": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/nvda_capture_plugin.py",
+      "resolution": "Retain ours byte-identical for existing signed owned-source callers; canonical API relocated intact under tests/nvda/.",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {
+        "ours": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 0,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_labels.py",
+      "resolution": "Union canonical MSW accessibility fixture/tests with ours complete label and modal-lifetime checks; no duplicate test names.",
+      "syntax": "PASS",
+      "test_functions": 18,
+      "branches": {
+        "ours": {
+          "original_functions": 10,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [
+            "test_native_form_labels_precede_each_control_without_changing_focus"
+          ],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_managed_playback_queue.py",
+      "resolution": "Canonical generic keyword forwarding includes ours guard forwarding; all 19 test bodies/assertions otherwise unchanged.",
+      "syntax": "PASS",
+      "test_functions": 16,
+      "branches": {
+        "ours": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [
+            "test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write"
+          ],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_nvda_research_keyboard.py",
+      "resolution": "Exact canonical test bodies/decorators/assertions; only import target redirects to complete relocated canonical harness.",
+      "syntax": "PASS",
+      "test_functions": 16,
+      "branches": {
+        "theirs": {
+          "original_functions": 16,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_localization.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 8,
+      "branches": {
+        "theirs": {
+          "original_functions": 8,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "resolution": "UNCHANGED_ALREADY_EQUAL",
+      "syntax": "PASS",
+      "test_functions": 5,
+      "branches": {
+        "ours": {
+          "original_functions": 5,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        },
+        "theirs": {
+          "original_functions": 5,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 25,
+      "branches": {
+        "theirs": {
+          "original_functions": 25,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_setup.py",
+      "resolution": "EXACT_CANONICAL_BYTES",
+      "syntax": "PASS",
+      "test_functions": 7,
+      "branches": {
+        "theirs": {
+          "original_functions": 7,
+          "missing_functions": [],
+          "changed_bodies": [],
+          "changed_assertions": []
+        }
+      }
+    },
+    {
+      "path": "carr-library/tests/nvda/native_nvda_research_smoke.py",
+      "resolution": "Complete canonical harness retained separately; only usage path changes for relocated research harness.",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {}
+    },
+    {
+      "path": "carr-library/tests/nvda/nvda_capture_plugin.py",
+      "resolution": "Complete canonical harness retained separately; only usage path changes for relocated research harness.",
+      "syntax": "PASS",
+      "test_functions": 0,
+      "branches": {}
+    }
+  ]
+}
