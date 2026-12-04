@@ -90,7 +90,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural media extent and truncated-source contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -274,7 +274,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/audio/test_media_verification_coherence.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
       - name: Preserve isolated Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
