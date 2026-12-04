@@ -37,7 +37,9 @@ def test_system_route_status_is_explicit_and_never_confuses_sapi4(system, presen
     assert set(registry.engines) == {identities[directory] for directory in present}
     notices = {row['engine']: row for row in registry.notices}
     assert notices['sapi4']['available'] is False
-    assert 'not yet supported' in notices['sapi4']['reason']
+    assert notices['sapi4']['reason'] == (
+        'SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, '
+        'then Review installed SAPI 4. No voice is selected automatically.')
     for directory, identity in identities.items():
         if directory in present:
             assert identity not in notices
@@ -95,6 +97,7 @@ def refresh(voices, notices, registered):
         _stopped=lambda: False, player=SimpleNamespace(native=None), voice=Choice(), device=Choice(),
         wx=SimpleNamespace(NOT_FOUND=-1), _say=messages.append, closed=False, close_pending=False,
         cleanup_pending=False, future=None, session=None)
+    reader._text = live_reading.LiveReadingDialog._text.__get__(reader)
     reader._work = lambda action, done: done(action())
     live_reading.LiveReadingDialog.reload(reader)
     registry.voices.assert_called_once_with(refresh=True, cancelled=reader._stopped)
