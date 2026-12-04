@@ -1,6 +1,6 @@
 # Prospective Hy-MT3 original-artifact recovery
 
-Status: UNBOUND SOURCE CHECKPOINT. No workflow, branch, acquisition, archive processing, model download or execution is enabled by this checkpoint. The complete 24-method inert module is now present; the literal read-only control still needs review.
+Status: UNBOUND SOURCE PREPARATION. The complete 24-method inert module and narrowly triggered read-only workflow are present for review. No branch, acquisition, archive processing, model download or execution has occurred. Actual terminal artifact inputs must be fixed and independently reviewed before any publication.
 
 The producer is the corrected source94 carrier b884def79fb04474301e5ad85ba6aa60c48d4afe / tree55878ea612a366c35e5d6d03c7aaac7632118960, using product d5849eb878a165af5b0c29e10a7204253796c6fa / tree8c36dba0a83123d72825ad9ae5fbd96689877d42. Production owner 25a320c3aceeac0c4b44b1ced26848b268e88311 and probe 1bc046d4e5beb59576167bd408b85988474e05d3 remain exact. The current application source 832bfac916a5b0eb40007cdb0031b9f9670eab10 is unchanged.
 
@@ -35,3 +35,9 @@ New recovery contracts are NOT_RUN. No quality acceptance follows from the accep
 The archive is pinned by full compressed byte count and SHA256. Before payload reads, every member must be an ordinary unambiguous admitted path with no links/directories/encryption and supported stored/deflate compression. All members reach CRC-checked EOF and receive exact byte/SHA records; nothing is extracted or executed. The expanded cap is 128 MiB; member cap 32 MiB; selected-originals plus whole-ZIP cap 64 MiB. API metadata and manifest cap 512 KiB, frame cap 16 KiB, raw chunks 6 KiB, 128 chunks per shard and at most 128 shards remain unchanged. Each collector invocation retains its 240-second overall deadline and 25-second transport wait limit.
 
 Whole archive plus all selected originals are emitted through bounded independent jobs; a large model run is never repeated to recover lost evidence. A full successful artifact transfers 1,035 bodies including the ZIP. Actual count/size/shards remain unobserved until the separately reviewed binding and collection.
+
+## Prepared literal receiver
+
+The new workflow is `.github/workflows/res09-hymt3-originals.yml`, with sole push literal `verification/res09-hymt3-readme-originals-20261204`. It retains the existing read-only collector pattern: contents:read/actions:read; exact checkout action; no retained checkout credentials; no pip or runtime installation; full two-file compilation and all 24 methods before inspect. Each original-shard job depends on successful inspect and uses its exact manifest hash, bounded shard matrix, max-parallel 4 and five-minute job limit.
+
+The 66-workflow audit records all 65 inherited path/blob/on-block identities from the corrected b884 source control and the new full literal block. No inherited receiver matches this new branch, and no automatic downstream listener is present. Root still owns fresh ref/all-state PR checks, actual terminal binding, final source/trigger review and any publication. The source94 and native96 workflow and current product remain untouched.
