@@ -237,6 +237,33 @@ def main():
                           all(field.IsEnabled() for field in window.fields.values()))
                     press(window.buttons['prepare'])
                     check('second preparation starts as an owned background operation', window.busy)
+                    check('busy preparation disables competing media actions and permits Cancel',
+                          window.buttons['cancel'].IsEnabled()
+                          and all(not window.buttons[name].IsEnabled()
+                                  for name in ('prepare', 'reset', 'play', 'pause', 'seek', 'stop')))
+                    # This runs in the same GUI callback as Prepare. The worker's
+                    # CallAfter cannot adopt its result until this callback returns.
+                    press(window.buttons['cancel'])
+                    check('explicit native Cancel records cancellation without closing the modal',
+                          window.cancelled.is_set() and window.dialog.IsModal()
+                          and not window.close_requested)
+                    state['phase'] = 'cancelled'
+                elif phase == 'cancelled':
+                    if window.busy:
+                        schedule()
+                        return
+                    check('cancelled preparation never publishes a private playback selection',
+                          workspace.selection is None and player.path is None
+                          and player.status().state == 'stopped')
+                    check('cancelled preparation releases all shared resource reservations',
+                          ResourceBroker.for_app(library).snapshot()['leases'] == [])
+                    check('settled cancellation restores editable settings and permits retry',
+                          all(field.IsEnabled() for field in window.fields.values())
+                          and window.buttons['prepare'].IsEnabled()
+                          and not window.buttons['cancel'].IsEnabled())
+                    press(window.buttons['prepare'])
+                    check('retry clears cancellation and starts a fresh owned operation',
+                          window.busy and not window.cancelled.is_set())
                     state['phase'] = 'closing'
                     press(window.buttons['close'])
                     check('Close waits for the actual background operation',
