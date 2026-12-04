@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "kind": "windows-cmd-decline-stdin-fixture-independent-peer",
+  "status": "SOURCE_REVIEW_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_source": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+  "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+  "before": {
+    "bytes": 17916,
+    "sha256": "d66c806b5041bbd83938fafc0ca4d30f3bff0c7361dcb1bd38278dccd7c1bfde",
+    "git_blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660"
+  },
+  "candidate": {
+    "bytes": 18200,
+    "sha256": "eb2ab60f6be725c0b15480cb00915f34e00d4b23f5fe3bff67f4aa3840c5622a",
+    "git_blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18"
+  },
+  "original_failure_context": {
+    "run_id": 47264682033,
+    "job_id": 144812303190,
+    "step": 47,
+    "original_log_blob": "551091b9d96844a2834181a264e55fdb31ca1429",
+    "raw_log_retention_owner": "ocr_integration",
+    "peer_scope": "Source shape and ownership semantics; no independent runtime reproduction."
+  },
+  "product_contracts": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "bytes": 19714,
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d",
+      "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "bytes": 22256,
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "mechanical_checks": {
+    "only_function_changed": true,
+    "setup_replacement_and_four_space_indentation_only": true,
+    "full_inverse_bytes": true,
+    "all_other_bytes_unchanged": true
+  },
+  "findings": [
+    "The baseline passes the default writable binary TemporaryFile as stdin. The unchanged _stream(input_stream=True) requires an open readable, non-writable regular binary stream.",
+    "Path.write_bytes completes and closes its writer before input_path.open('rb'). The new source handle is genuinely read-only and begins at byte zero; the UTF-8 input bytes are unchanged.",
+    "JobProcess validates and duplicates the input descriptor, admits only explicit standard handles, and attaches the CMD child and descendants to its owned Job. No arbitrary handle or shell-expression path was introduced.",
+    "The input and captured-output context managers enclose the complete process start, existing 30-second wait, and finally stop_owned_process. The latter retains resources until the exact family confirms shutdown, including retry after transient cleanup failure.",
+    "Startup exceptions also unwind only after the existing start_owned_process/JobProcess startup-cleanup contract. The source fix does not weaken or replace that contract.",
+    "The unchanged output TemporaryFile remains writable for stdout/stderr. Both the polling and final 65,536-byte output limits remain byte-identical apart from indentation.",
+    "Returning from the inner block closes captured output and read-only input before the outer TemporaryDirectory removes responses.txt and its directory. Caller snapshot comparisons run after that unwind, so fixture input is absent from the retained-tree comparison.",
+    "CMD argv, cwd, environment, prompts, explicit decline responses, marker bytes, sealed helper checks and all caller assertions are unchanged. No product guard, runtime file, time budget or workflow selector is changed."
+  ],
+  "validation_boundary": {
+    "source_readback_and_inverse": "PASS",
+    "runtime_executions": 0,
+    "native_windows_executions": 0,
+    "models_started": 0,
+    "actual_corrected_full_CI_result": "PENDING",
+    "refs_mutated": 0
+  },
+  "public_runtime_change": false
+}

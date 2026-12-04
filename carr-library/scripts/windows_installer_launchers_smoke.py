@@ -74,26 +74,28 @@ def _run_model_decline(cmd, bundle, name, input_text, environment, temporary):
     # Use the product's existing owned family for CMD and its Python child.
     # Keep input/output handles until the entire family is confirmed stopped.
     from carr_library.audio.capture_process import start_owned_process, stop_owned_process
-    with TemporaryFile(dir=temporary) as source, TemporaryFile(dir=temporary) as captured:
-        source.write(input_text.encode('utf-8'))
-        source.seek(0)
-        process = start_owned_process([str(cmd), '/d', '/c', '.\\' + name],
-            cwd=bundle, env=environment, stdin_file=source, stdout=captured, stderr=captured)
-        try:
-            deadline = monotonic() + 30
-            while process.poll() is None:
-                _require(os.fstat(captured.fileno()).st_size <= 65536,
-                         'The decline helper exceeded its output limit.')
-                if monotonic() >= deadline:
-                    raise TimeoutError('The model decline helper did not finish within 30 seconds.')
-                sleep(.05)
-            code = process.poll()
-        finally:
-            stop_owned_process(process)
-        captured.seek(0)
-        raw = captured.read(65537)
-        _require(len(raw) <= 65536, 'The decline helper exceeded its output limit.')
-        return code, raw.decode('utf-8', 'replace')
+    with TemporaryDirectory(prefix='owned child input ', dir=temporary) as input_directory:
+        input_path = Path(input_directory) / 'responses.txt'
+        input_path.write_bytes(input_text.encode('utf-8'))
+        # Close the writer before admitting a genuinely read-only child input.
+        with input_path.open('rb') as source, TemporaryFile(dir=temporary) as captured:
+            process = start_owned_process([str(cmd), '/d', '/c', '.\\' + name],
+                cwd=bundle, env=environment, stdin_file=source, stdout=captured, stderr=captured)
+            try:
+                deadline = monotonic() + 30
+                while process.poll() is None:
+                    _require(os.fstat(captured.fileno()).st_size <= 65536,
+                             'The decline helper exceeded its output limit.')
+                    if monotonic() >= deadline:
+                        raise TimeoutError('The model decline helper did not finish within 30 seconds.')
+                    sleep(.05)
+                code = process.poll()
+            finally:
+                stop_owned_process(process)
+            captured.seek(0)
+            raw = captured.read(65537)
+            _require(len(raw) <= 65536, 'The decline helper exceeded its output limit.')
+            return code, raw.decode('utf-8', 'replace')
 
 
 def _model_declines(cmd, bundle):
