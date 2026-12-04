@@ -86,8 +86,11 @@ def test_unselected_skip(): pass
     def test_missing_explicit_function_does_not_fall_back_to_whole_module(self):
         result = self.run_fixture('def test_other(): pass\n', 'test_sample.py::test_missing')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('junit_passed=0', result.stdout)
-        self.assertIn('pytest_exit=4', result.stdout)
+        self.assertIn('ERROR: not found:', result.stderr)
+        self.assertIn('test_sample.py::test_missing', result.stderr)
+        self.assertIn('collected 0 items', result.stdout)
+        self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
+        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
         self.assertNotIn('test_other PASSED', result.stdout)
 
     def test_selected_adverse_outcomes_remain_failed_required_suites(self):
@@ -196,7 +199,8 @@ def test_unselected_skip(): pass
                         observed.append(command)
                         report = Path(command[command.index('--junitxml') + 1])
                         report.write_text(
-                            '<testsuite><testcase name="owned_fixture"/></testsuite>',
+                            '<testsuite tests="1" failures="0" errors="0" skipped="0">'
+                            '<testcase name="owned_fixture"/></testsuite>',
                             encoding='utf-8')
                         return 0
 
