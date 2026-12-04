@@ -374,6 +374,50 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertEqual(json.loads((evidence / "report.json").read_text())["inference_mode"],
                          "full-attention")
 
+    def test_development_segmentation_profiles_do_not_change_inference_mode(self):
+        for profile, flags in (("short-turns", ["--min-duration-on", "0.1"]),
+                               ("lower-threshold", ["--onset", "0.5", "--offset", "0.5"])):
+            with self.subTest(profile=profile):
+                args = probe.inference_args("local.exe", "fixed.wav", "local.gguf", "full-attention",
+                                            segmentation_profile=profile)
+                self.assertEqual(args, ["local.exe", "diarize", "fixed.wav", "--model",
+                    "local.gguf", "--backend", "cpu", "--offline", *flags, "--no-batching",
+                    "--format", "rttm", "--recording-id", probe.RECORDING_ID])
+        for mode, profile in (("streaming", "short-turns"), ("streaming", "lower-threshold"),
+                              ("full-attention", "arbitrary"), ("full-attention", ["default"])):
+            with self.subTest(mode=mode, profile=profile), self.assertRaises(ValueError):
+                probe.inference_args("local.exe", "fixed.wav", "local.gguf", mode,
+                                     segmentation_profile=profile)
+
+    def test_development_segmentation_options_are_retained_with_actual_command(self):
+        from carr_library.audio.capture_process import ProcessResult
+        score = dict(media_sha256="2"*64, duration_ms=30000, reference_sha256="3"*64,
+                     hypothesis_sha256="4"*64, metrics={})
+        work, evidence = self._mocked_native_run(ProcessResult(b"fixture", b"", .25, 0),
+            admission=lambda *a: score)
+        result = probe.qualify(work, evidence, "0"*64, "1"*40,
+                               inference_mode="full-attention", segmentation_profile="short-turns")
+        self.assertIn("--min-duration-on", probe.run_process.call_args.args[0])
+        self.assertEqual(result["segmentation_profile"], "short-turns")
+        self.assertEqual(result["segmentation_options"], ["--min-duration-on", "0.1"])
+        self.assertTrue(result["development_only"])
+        self.assertEqual(result["quality_gate"], "NOT_DEFINED")
+        retained = json.loads((evidence / "report.json").read_text())
+        self.assertEqual(retained["segmentation_defaults"]["min_duration_on"], 0.511)
+        self.assertEqual(retained["segmentation_options"], result["segmentation_options"])
+
+    def test_incompatible_segmentation_profile_never_launches(self):
+        work, evidence = self.root / "work", self.root / "evidence"
+        work.mkdir()
+        evidence.mkdir()
+        with mock.patch.object(probe, "run_process") as runner:
+            with self.assertRaisesRegex(ValueError, "segmentation profile"):
+                probe.qualify(work, evidence, "0"*64, "1"*40, segmentation_profile="short-turns")
+        runner.assert_not_called()
+        report = json.loads((evidence / "report.json").read_text())
+        self.assertEqual(report["phase"], "preflight")
+        self.assertEqual(report["inference"], "NOT_RUN")
+
     def test_manifest_rejects_an_alternate_engine_even_with_callers_hash(self):
         work = self.root / "work"
         work.mkdir()
