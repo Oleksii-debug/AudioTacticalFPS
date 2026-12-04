@@ -9,6 +9,11 @@ on:
       - '.github/workflows/res07-native-diarization.yml'
       - 'carr-library/scripts/qualification/res07/native_diarization_probe.py'
       - 'carr-library/scripts/qualification/res07/test_native_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/product_diarization_probe.py'
+      - 'carr-library/scripts/qualification/res07/test_product_diarization_probe.py'
+      - 'carr-library/src/carr_library/transcription_diarization.py'
+      - 'carr-library/src/carr_library/transcription_subtitles.py'
+      - 'carr-library/tests/test_transcription_diarization.py'
   push:
     branches: ['resonance/res07-product-final-20261203']
     paths:
@@ -57,6 +62,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the source-loaded product observer contracts
+        if: github.event_name == 'pull_request'
+        run: |
+          python -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Materialize exact public model, CPU runtime and attributed reference
         id: prepare
         run: |
@@ -97,6 +107,48 @@ jobs:
             if ($created) {
               Remove-NetFirewallRule -Name $rule -ErrorAction Stop
             }
+          }
+          exit $exitCode
+      - name: Compare exact source-loaded product service with the standalone native result
+        if: github.event_name == 'pull_request'
+        env:
+          RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res07-native-diar-work'
+          $evidence = Join-Path $env:RUNNER_TEMP 'res07-native-diar-evidence'
+          $output = python -B scripts/qualification/res07/product_diarization_probe.py prepare `
+            --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
+            --manifest-sha256 $env:RES07_MANIFEST_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($prepared.product_manifest_sha256 -notmatch '^[0-9a-f]{64}
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-native-diarization-${{ github.sha }}${{ matrix.mode == 'full-attention' && '-full-attention' || '' }}
+          path: ${{ runner.temp }}/res07-native-diar-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+) { throw 'Missing product pack identity' }
+          $rule = 'RES07-Product-' + [Guid]::NewGuid().ToString('N')
+          $created = $false
+          $exitCode = 1
+          try {
+            try {
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `
+                -Action Block -Program $prepared.executable -Profile Any -Enabled True `
+                -ErrorAction Stop | Out-Null
+              $created = $true
+            } catch {
+              Write-Warning 'Product executable firewall rule unavailable; do not claim isolation.'
+            }
+            python -B scripts/qualification/res07/product_diarization_probe.py qualify `
+              --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
+              --manifest-sha256 $env:RES07_MANIFEST_SHA --product-sha256 $prepared.product_manifest_sha256 `
+              --firewall-rule $rule --inference-mode $env:RES07_INFERENCE_MODE
+            $exitCode = $LASTEXITCODE
+          } finally {
+            if ($created) { Remove-NetFirewallRule -Name $rule -ErrorAction Stop }
           }
           exit $exitCode
       - name: Retain bounded public fixture observations, provenance and failures

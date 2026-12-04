@@ -127,7 +127,8 @@ def synthetic_project(media, duration_ms, name):
         cues=cues, speaker_annotation=None))
 
 
-def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, silence=False):
+def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, silence=False,
+                 inference_mode='streaming'):
     case_dir = Path(evidence) / name
     case_dir.mkdir()
     project = synthetic_project(media, duration_ms, name)
@@ -138,7 +139,7 @@ def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, 
     started = time.monotonic()
     revised = native.diarize_project(project, media, reviewed.manifest.path,
         expected_manifest_sha256=reviewed.manifest.manifest_sha256,
-        private_root=private_root, timeout=300)
+        private_root=private_root, timeout=300, inference_mode=inference_mode)
     elapsed = time.monotonic() - started
     if project != original or subtitles._bytes(project) != original_bytes or original_path.read_bytes() != original_bytes:
         raise ValueError('The product speaker operation mutated its original project.')
@@ -147,6 +148,8 @@ def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, 
     annotation = revised['speaker_annotation']
     if annotation['mode'] != 'native_intervals' or annotation['runtime']['manifest_sha256'] != reviewed.manifest.manifest_sha256:
         raise ValueError('The product did not retain the selected native provenance.')
+    if annotation['runtime'].get('inference_mode', 'streaming') != inference_mode:
+        raise ValueError('The product did not retain the selected inference mode.')
     speakers = annotation['observation']['speakers']
     labels = sorted({row['speaker'] for row in speakers})
     saved = subtitles.save_project(revised, case_dir / 'saved-project.json', private_root=private_root)
@@ -176,14 +179,14 @@ def observe_case(name, media, duration_ms, reviewed, private_root, evidence, *, 
     return report
 
 
-def observe_cases(reviewed, public_media, private_root, evidence):
+def observe_cases(reviewed, public_media, private_root, evidence, *, inference_mode='streaming'):
     private_root, evidence = Path(private_root), Path(evidence)
     private_root.mkdir(mode=0o700)
     evidence.mkdir(mode=0o700)
     ResourceBroker.for_app(private_root, limits=ResourceLimits(cpu_slots=2,
         memory_bytes=4 * 1024**3, disk_bytes=1024**3, min_free_disk_bytes=64 * 1024**2))
     results = [observe_case('ami-public', public_media, admitted.DURATION_MS,
-                           reviewed, private_root, evidence)]
+                           reviewed, private_root, evidence, inference_mode=inference_mode)]
     silence = evidence / 'silence-control.wav'
     with wave.open(str(silence), 'wb') as output:
         output.setnchannels(1)
@@ -191,7 +194,8 @@ def observe_cases(reviewed, public_media, private_root, evidence):
         output.setframerate(16000)
         output.writeframes(b'\0\0' * 80000)
     results.append(observe_case('silence-control', silence, 5000,
-                               reviewed, private_root, evidence, silence=True))
+                               reviewed, private_root, evidence, silence=True,
+                                inference_mode=inference_mode))
     if ResourceBroker.for_app(private_root).snapshot()['leases']:
         raise ValueError('The native product operation retained a shared resource lease.')
     if list((private_root / 'runtime').glob('diarization-*')):
@@ -212,10 +216,36 @@ def prepare(work, evidence, manifest_sha256, source_commit):
     return report
 
 
-def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, firewall_rule=None):
+def score_product_case(work, evidence, case):
+    """Score the actual saved product observation against the original pinned PCM."""
+    media = work / 'pack' / admitted.PCM_FILE
+    reference = work / 'pack' / admitted.REFERENCE_FILE
+    media_sha = admitted._digest(media)
+    if case['media_sha256'] != media_sha or case['runtime']['decoded_sha256'] != media_sha:
+        raise ValueError('Product observation is not bound to the exact public PCM.')
+    project, checksum = subtitles.load_project(evidence / 'product/ami-public/saved-project.json')
+    if checksum != case['project_sha256']:
+        raise ValueError('Saved product observation changed before scoring.')
+    annotation = project['speaker_annotation']
+    if annotation['sha256'] != case['native_observation_sha256'] or annotation['runtime'] != case['runtime']:
+        raise ValueError('Saved product provenance changed before scoring.')
+    ref = admitted.rttm_observation(media, reference, expected_media_sha256=media_sha,
+        expected_rttm_sha256=admitted._digest(reference), duration_ms=admitted.DURATION_MS,
+        recording_id=admitted.RECORDING_ID, role='reference', origin='independent_review')
+    ref_path = evidence / 'product-reference.observation.json'
+    hyp_path = evidence / 'product-hypothesis.observation.json'
+    admitted._json(ref_path, ref)
+    admitted._json(hyp_path, annotation['observation'])
+    score = admitted.score_pcm(media, ref_path, hyp_path, speaker_diagnostics=True)
+    admitted._json(evidence / 'product-score.json', score)
+    return score
+
+
+def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, firewall_rule=None,
+            *, inference_mode='streaming'):
     work, evidence = Path(work), Path(evidence)
     report = dict(schema=SCHEMA, status='FAIL', phase='preflight', source_commit=source_commit,
-        mode='source', synthetic_timed_text=True, asr_inference='NOT_RUN',
+        mode='source', inference_mode=inference_mode, synthetic_timed_text=True, asr_inference='NOT_RUN',
         native_inference='NOT_RUN', listening='NOT_RUN', ukrainian_quality='NOT_RUN',
         os_network_isolation=False, os_network_isolation_scope='ADMITTED_PRIMARY_EXECUTABLE_ONLY',
         quality_gate='NOT_DEFINED', general_acceptance='NOT_CERTIFIED', cases=[])
@@ -230,7 +260,8 @@ def qualify(work, evidence, manifest_sha256, product_sha256, source_commit, fire
         report['phase'] = 'actual_product_operations'
         report['native_inference'] = 'ATTEMPTED'
         report['cases'] = observe_cases(reviewed, work / 'pack' / admitted.PCM_FILE,
-            work / 'product-library', evidence / 'product')
+            work / 'product-library', evidence / 'product', inference_mode=inference_mode)
+        report['public_pcm_score'] = score_product_case(work, evidence, report['cases'][0])
         reviewed.manifest.verify(require_complete=True, require_unlinked=True)
         if admitted.inventory(reviewed.manifest.root) != before or admitted.review_pack(work, manifest_sha256, source_commit) != meta:
             raise ValueError('The measured or product native input inventory changed.')
@@ -264,6 +295,7 @@ def main():
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--product-sha256')
     parser.add_argument('--firewall-rule')
+    parser.add_argument('--inference-mode', choices=('streaming', 'full-attention'), default='streaming')
     args = parser.parse_args()
     if args.mode == 'prepare':
         result = prepare(args.work_dir, args.evidence_dir, args.manifest_sha256, args.source_commit)
@@ -271,7 +303,7 @@ def main():
         if args.product_sha256 is None:
             parser.error('qualify requires the exact --product-sha256 from preparation')
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
-            args.product_sha256, args.source_commit, args.firewall_rule)
+            args.product_sha256, args.source_commit, args.firewall_rule, inference_mode=args.inference_mode)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 
