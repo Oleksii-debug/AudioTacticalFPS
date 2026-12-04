@@ -1,0 +1,1231 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="27" time="3.510" timestamp="2026-12-04T20:59:52.695640+00:00" hostname="f1a2af1ffb2d"><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-io-ordinary]" time="0.013" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-io-streamed]" time="0.010" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-io-file-pdf]" time="0.866" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-stop-ordinary]" time="0.009" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-stop-streamed]" time="0.013" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-stop-file-pdf]" time="0.436" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-sqlite-ordinary]" time="0.008" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-sqlite-streamed]" time="0.010" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[before-sqlite-file-pdf]" time="0.388" /><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-io-ordinary]" time="0.004"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg9')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed077050&gt;
+route = 'ordinary', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-io-streamed]" time="0.006"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg10')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecc1dd10&gt;
+route = 'streamed', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-io-file-pdf]" time="0.285"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg11')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8eccdab90&gt;
+route = 'file-pdf', kind = 'io', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-stop-ordinary]" time="0.004"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg12')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecc67290&gt;
+route = 'ordinary', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-stop-streamed]" time="0.006"><failure message="Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg13')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed077f90&gt;
+route = 'streamed', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+&gt;                       with pytest.raises(type(primary)) as caught:
+E                       Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;
+
+tests/ingest/test_res12_catalog_commit_receipt.py:64: Failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-stop-file-pdf]" time="0.247"><failure message="Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg14')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed077f10&gt;
+route = 'file-pdf', kind = 'stop', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+&gt;                       with pytest.raises(type(primary)) as caught:
+E                       Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;
+
+tests/ingest/test_res12_catalog_commit_receipt.py:64: Failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-sqlite-ordinary]" time="0.005"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg15')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecccc3d0&gt;
+route = 'ordinary', kind = 'sqlite', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-sqlite-streamed]" time="0.007"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg16')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed7beb90&gt;
+route = 'streamed', kind = 'sqlite', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-sqlite-file-pdf]" time="0.233"><failure message="AssertionError: assert 'failed' == 'complete'&#10;  &#10;  - complete&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg17')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed074c90&gt;
+route = 'file-pdf', kind = 'sqlite', boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'complete'
+E                 
+E                 - complete
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-ordinary]" time="0.007"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg18')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecccff50&gt;
+route = 'ordinary', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-streamed]" time="0.007"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg19')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed066190&gt;
+route = 'streamed', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-io-file-pdf]" time="0.213"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg20')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecceb890&gt;
+route = 'file-pdf', kind = 'io', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-ordinary]" time="0.006"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg21')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ed076010&gt;
+route = 'ordinary', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-streamed]" time="0.007"><failure message="Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg22')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8eccda5d0&gt;
+route = 'streamed', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+&gt;                       with pytest.raises(type(primary)) as caught:
+E                       Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;
+
+tests/ingest/test_res12_catalog_commit_receipt.py:64: Failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-stop-file-pdf]" time="0.242"><failure message="Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg23')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8eccd8810&gt;
+route = 'file-pdf', kind = 'stop', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+&gt;                       with pytest.raises(type(primary)) as caught:
+E                       Failed: DID NOT RAISE &lt;class 'InterruptedError'&gt;
+
+tests/ingest/test_res12_catalog_commit_receipt.py:64: Failed</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-ordinary]" time="0.006"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg24')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8eccd9590&gt;
+route = 'ordinary', kind = 'sqlite', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-streamed]" time="0.006"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg25')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecc67490&gt;
+route = 'streamed', kind = 'sqlite', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase><testcase classname="tests.ingest.test_res12_catalog_commit_receipt" name="test_catalog_commit_acknowledgement_retains_publication[after-superseded-sqlite-file-pdf]" time="0.230"><failure message="AssertionError: assert 'failed' == 'superseded'&#10;  &#10;  - superseded&#10;  + failed">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-20/test_catalog_commit_acknowledg26')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fb8ecccfad0&gt;
+route = 'file-pdf', kind = 'sqlite', boundary = 'after-superseded'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('kind', ['io', 'stop', 'sqlite'])
+    @pytest.mark.parametrize('boundary', ['before', 'after', 'after-superseded'])
+    def test_catalog_commit_acknowledgement_retains_publication(tmp_path, monkeypatch, route, kind, boundary):
+        source = _source(tmp_path, route)
+        original = source.read_bytes()
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = {'io': OSError(errno.EIO, 'catalog commit acknowledgement'),
+                   'stop': InterruptedError('catalog commit acknowledgement'),
+                   'sqlite': sqlite3.OperationalError('catalog commit acknowledgement')}[kind]
+        original_connect = sqlite3.connect
+        armed, fired, cancelled = False, False, False
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, fired, cancelled
+                if armed:
+                    armed, fired = False, True
+                    if boundary != 'before':
+                        super().commit()
+                        if boundary == 'after-superseded':
+                            # Another genuine catalog writer wins after our commit.
+                            # Recovery may record history, but must not restore our head.
+                            with closing(Storage(target)) as other:
+                                other.publish_revision('A', 'edition', 'newer', 'b' * 64,
+                                                       'later source', [Page('Later exact source')])
+                    if kind == 'stop':
+                        cancelled = True
+                    raise primary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = Fault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                assert isinstance(storage.db, Fault)
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                steps = 1 if route == 'file-pdf' else 2
+                pending = ingest.run('A', job, tmp_path, source.name, max_steps=steps)
+                assert pending['state'] == 'pending'
+                assert pending['completed'] == pending['total'] == steps
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                try:
+                    if boundary == 'before' and kind == 'stop' and route != 'ordinary':
+                        assert ingest.run('A', job, tmp_path, source.name,
+                                          cancelled=lambda: cancelled)['state'] == 'cancelled'
+                    else:
+                        with pytest.raises(type(primary)) as caught:
+                            ingest.run('A', job, tmp_path, source.name, cancelled=lambda: cancelled)
+                        assert caught.value is primary
+                finally:
+                    armed = False
+                assert fired
+                terminal = 'superseded' if boundary == 'after-superseded' else 'complete'
+                expected = terminal if boundary != 'before' else (
+                    'cancelled' if kind == 'stop' and route != 'ordinary' else 'failed')
+&gt;               assert ingest.inspect('A', job)['state'] == expected
+E               AssertionError: assert 'failed' == 'superseded'
+E                 
+E                 - superseded
+E                 + failed
+
+tests/ingest/test_res12_catalog_commit_receipt.py:73: AssertionError</failure></testcase></testsuite></testsuites>

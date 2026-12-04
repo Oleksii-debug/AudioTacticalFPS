@@ -1,0 +1,497 @@
+.................................FFFFFF................................. [ 53%]
+..............................................................           [100%]
+=================================== FAILURES ===================================
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-ordinary] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f615aa26690>
+route = 'ordinary', journal_boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-streamed] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f615ac47ed0>
+route = 'streamed', journal_boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-file-pdf] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6158d73bd0>
+route = 'file-pdf', journal_boundary = 'before'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-ordinary] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f615acdf490>
+route = 'ordinary', journal_boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-streamed] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6158c0e5d0>
+route = 'streamed', journal_boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+_ test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-file-pdf] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-70/test_catalog_recovery_receipt_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6158e0be50>
+route = 'file-pdf', journal_boundary = 'after'
+
+    @pytest.mark.parametrize('route', ['ordinary', 'streamed', 'file-pdf'])
+    @pytest.mark.parametrize('journal_boundary', ['before', 'after'])
+    def test_catalog_recovery_receipt_error_retains_primary_and_durable_state(tmp_path, monkeypatch, route, journal_boundary):
+        source = _source(tmp_path, route)
+        target, journal = tmp_path / 'catalog.sqlite', tmp_path / 'imports.sqlite'
+        primary = OSError(errno.EIO, 'catalog commit acknowledgement')
+        secondary = OSError(errno.ENOSPC, 'journal recovery acknowledgement')
+        original_connect = sqlite3.connect
+        armed, receipt_armed, fired, receipt_fired = False, False, False, False
+    
+        class CatalogFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal armed, receipt_armed, fired
+                result = super().commit()
+                if armed:
+                    armed, receipt_armed, fired = False, True, True
+                    raise primary
+                return result
+    
+        class JournalFault(sqlite3.Connection):
+            def commit(self):
+                nonlocal receipt_armed, receipt_fired
+                if receipt_armed and self.execute('SELECT state FROM job WHERE id=?', (job,)).fetchone()[0] == 'complete':
+                    receipt_armed, receipt_fired = False, True
+                    if journal_boundary == 'after':
+                        super().commit()
+                    raise secondary
+                return super().commit()
+    
+        def connect(database, *args, **kwargs):
+            if database == target:
+                kwargs['factory'] = CatalogFault
+            elif database == journal:
+                kwargs['factory'] = JournalFault
+            return original_connect(database, *args, **kwargs)
+    
+        monkeypatch.setattr(sqlite3, 'connect', connect)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                job = ingest.start('A', 'edition', tmp_path, source.name)
+                ingest.run('A', job, tmp_path, source.name, max_steps=1 if route == 'file-pdf' else 2)
+                checkpoints = _checkpoints(ingest, job)
+                armed = True
+                with pytest.raises(OSError) as caught:
+                    ingest.run('A', job, tmp_path, source.name)
+                assert caught.value is primary and fired and receipt_fired
+                assert ingest.inspect('A', job)['state'] == ('complete' if journal_boundary == 'after' else 'pending')
+                assert any('failure status write also failed' in note for note in primary.__notes__)
+                assert _checkpoints(ingest, job) == checkpoints
+                assert not ingest.db.in_transaction and not storage.db.in_transaction
+                graph = _graph(storage)
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                monkeypatch.setattr(storage, 'publish_revision',
+                                    lambda *a, **k: pytest.fail('must retain the original catalog publication'))
+                for _ in range(2):
+                    assert ingest.run('A', job, tmp_path, source.name)['state'] == 'complete'
+                assert _graph(storage) == graph
+                assert _checkpoints(ingest, job) == checkpoints
+                storage.check()
+    
+        with closing(Storage(target)) as storage:
+            with closing(_engine(journal, storage, route)) as ingest:
+                publish, calls = storage.publish_revision, []
+    
+                def tracked(*args, **kwargs):
+                    calls.append(args[2])
+                    return publish(*args, **kwargs)
+    
+                monkeypatch.setattr(storage, 'publish_revision', tracked)
+>               if boundary == 'before':
+                   ^^^^^^^^
+E               NameError: name 'boundary' is not defined
+
+tests/ingest/test_res12_catalog_commit_receipt.py:216: NameError
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[before-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_receipt.py::test_catalog_recovery_receipt_error_retains_primary_and_durable_state[after-file-pdf]
+6 failed, 128 passed in 15.91s

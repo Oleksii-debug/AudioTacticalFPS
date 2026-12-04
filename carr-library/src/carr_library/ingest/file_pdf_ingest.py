@@ -136,6 +136,15 @@ class FilePdfIngest(RuntimeBoundIngest):
             return None
         return inspect_pdf(self.review_asset, self.profile, cancelled=self._cancelled).digest
 
+    def _published_after_commit(self, row):
+        # Late cancellation cannot undo committed pages. Keep every identity,
+        # checkpoint and review check while settling their journal receipt.
+        cancelled, self._cancelled = self._cancelled, lambda: False
+        try:
+            return self._published(row)
+        finally:
+            self._cancelled = cancelled
+
     def _render_review(self, physical):
         from ..citations.pdf_review_attestation import render_document_fingerprint
         if self._opened is not None:
@@ -162,6 +171,7 @@ class FilePdfIngest(RuntimeBoundIngest):
         row = self._job(workspace, job)
         self._cancelled = cancelled
         completion_write = False
+        publication = None
         try:
             path = self._path(root, relative)
             with self._open(path, asset=row['asset'], cancelled=cancelled) as (reader, document, snapshot):
@@ -216,16 +226,19 @@ class FilePdfIngest(RuntimeBoundIngest):
                 with self.transaction():
                     self._set(job, 'conflict', 'active_revision_changed')
                 return self.inspect(workspace, job)
+            publication = (row, self._published_after_commit)
             self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
                                           self._pages(row))
+            publication = None
             completion_write = True
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
         except InterruptedError as primary:
-            self._record_failure(job, 'cancelled', None, primary, preserve_terminal=completion_write)
+            self._record_failure(job, 'cancelled', None, primary,
+                                 preserve_terminal=completion_write, publication=publication)
             return self.inspect(workspace, job)
         except Exception as primary:
             self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary,
-                                 preserve_terminal=completion_write)
+                                 preserve_terminal=completion_write, publication=publication)
             raise
