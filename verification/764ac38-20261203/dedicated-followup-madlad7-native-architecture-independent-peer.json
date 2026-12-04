@@ -1,0 +1,159 @@
+{
+  "schema": "resonance-madlad7-native-architecture-independent-peer/1",
+  "verdict": "CLEAR_SOURCE_API",
+  "reviewer": "product_failures",
+  "packet": "7730f206c0129886d5fbb1a6287095e90c53a138",
+  "changes": [
+    {
+      "role": "helper",
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "baseline": {
+        "blob": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+        "bytes": 43425,
+        "sha256": "973dd4cbe722baf4079a2f9d36c89aa6f25c62b09c9a08c92847ad34b59f0089"
+      },
+      "current": {
+        "blob": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+        "bytes": 44892,
+        "sha256": "4b826f1832cfdfda09994e463cb44618180f180397c6901ed24a0aab85a3a1d2"
+      }
+    },
+    {
+      "role": "tests",
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "baseline": {
+        "blob": "fe3355f96c18108217fbab0cc57f98c17471b101",
+        "bytes": 21837,
+        "sha256": "386c2f05c2c983d377c1a6314036bdc952096645203eec04f7faffb8b6aaaab2"
+      },
+      "current": {
+        "blob": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+        "bytes": 26522,
+        "sha256": "8f39c9b66596a09371cb3fde6ec6ff6144b458ba3bc36979a878fc2faa1081ba"
+      }
+    }
+  ],
+  "full_transform_checks": [
+    {
+      "role": "helper",
+      "transforms": 3,
+      "forward": true,
+      "inverse": true,
+      "completeHash": true
+    },
+    {
+      "role": "tests",
+      "transforms": 2,
+      "forward": true,
+      "inverse": true,
+      "completeHash": true
+    }
+  ],
+  "all_original16_methods": [
+    {
+      "name": "test_exact_auditor_source_and_fixed_model_contract",
+      "sha256": "9e0d7cab09d5f7da6631f8c12f66f8103a9947af1e81ffc80900a546c9dfbe43",
+      "byte_exact": true
+    },
+    {
+      "name": "test_actual_four_wheel_crc_record_and_nested_owner",
+      "sha256": "368576af04f5129091222249f16b88db870b723be93e54671274d8d42d7e6a74",
+      "byte_exact": true
+    },
+    {
+      "name": "test_nested_record_tamper_and_foreign_owner_are_refused",
+      "sha256": "849135cb490d8f00ea0d6964da9528607239f268fada33e437d4e8c3c2c648fd",
+      "byte_exact": true
+    },
+    {
+      "name": "test_raw_nul_member_name_is_refused_before_donor",
+      "sha256": "48ffd15f62ace2479e5500567aabeceaabf06cc5ca3aca49c36880ac67af87f6",
+      "byte_exact": true
+    },
+    {
+      "name": "test_dependency_grammar_tags_and_missing_provider_fail_closed",
+      "sha256": "5530b4a66530c353b0c3ded0be027a3885bcbc8a82615ba24552b1d54108d253",
+      "byte_exact": true
+    },
+    {
+      "name": "test_exact_extraction_reaudit_tamper_and_extra_file",
+      "sha256": "08d68d2d3b8f5cd71599de670d045d0c97f7a966114c3c96e755ba099a45be8c",
+      "byte_exact": true
+    },
+    {
+      "name": "test_fresh_capacity_checks_physical_commit_cpu_and_disk",
+      "sha256": "09f685f7ee49762a1f51902389465cb1abc441a2b2efb83b2e541430e313bfae",
+      "byte_exact": true
+    },
+    {
+      "name": "test_exact_https_redirect_whole_hash_and_closed_connections",
+      "sha256": "b2f6757f8237efcc6ab337e05038d10fdb03883777cec930f12d926426c8ff4f",
+      "byte_exact": true
+    },
+    {
+      "name": "test_http_status_framing_tamper_and_foreign_redirect_refuse",
+      "sha256": "74d2165c0928d4829f32f8d26b2e5ef1345ee1c5bf1a43a553176a20e150738b",
+      "byte_exact": true
+    },
+    {
+      "name": "test_download_deadline_overrun_and_existing_output_preserved",
+      "sha256": "2af6f4e111a55bd3e6acd82d3c37c05b856f43f2b56a4f57d236b01f98ed158f",
+      "byte_exact": true
+    },
+    {
+      "name": "test_real_windows_held_input_blocks_write_and_replace",
+      "sha256": "446cb92a76f73d5685b1080d29a997c8defeb87826f38f7c90f76c3e96190e3b",
+      "byte_exact": true
+    },
+    {
+      "name": "test_real_hardlinked_input_and_exclusive_evidence_refusal",
+      "sha256": "d6261d9830eccba60afbdccd39aaed2d7eeacd5315231119d3c40177e116ab95",
+      "byte_exact": true
+    },
+    {
+      "name": "test_native_image_admission_uses_actual_shipped_paths_and_refuses_foreign",
+      "sha256": "85cf077e4b43791d259fce86523899abc28be02fe0d11d547e6c32e0c0ae8fbe",
+      "byte_exact": true
+    },
+    {
+      "name": "test_context_yields_exact_runtime_and_audits_held_bytes_after_unload",
+      "sha256": "3c0f60d972c76aaf2d30af579ea2bdeb6ffc7be1f359c60befc8addc39a24800",
+      "byte_exact": true
+    },
+    {
+      "name": "test_context_original_failure_retained_after_real_handle_audit",
+      "sha256": "05009d3a669704f3ae1165ac90ac6ae58f3b0800b10786b488e0b5d4274976bc",
+      "byte_exact": true
+    },
+    {
+      "name": "test_context_unload_failure_cannot_publish_after_pass",
+      "sha256": "8563985bcf60450e6c214d2637cdf592108fb10be546920b8ee9282f4af9c201",
+      "byte_exact": true
+    }
+  ],
+  "source_read": {
+    "complete_changed_regions": true,
+    "new_regression_complete": true,
+    "baseline_complete_peer": "78c5d2c46da7a04581ca560a48235c9a500812a9",
+    "original_exact8_recovery": "292a6f2e712c4957e3e37579f5296274ab4517dd"
+  },
+  "primary": {
+    "cpython_blob": "9b9d88bf584433a232a9d81e47e4c799c805ebb8",
+    "cpython_bytes": 42273,
+    "cpython_sha256": "4a3cc68ba7354f8d5cc28c55315a7d77b77dcdbbaa3a092572a636b5fb5b6938",
+    "microsoft_url": "https://learn.microsoft.com/en-us/windows/win32/api/wow64apiset/nf-wow64apiset-iswow64process2",
+    "microsoft_retrieval": "turn296902453view0",
+    "read_scope": "Complete process/host architecture output and success/failure signature; exact nonWOW64 UNKNOWN0/nativeAMD64 admission matches source."
+  },
+  "findings": [
+    "The measured original class-only pretry ValueError and exact minimal environment are retained; old empty machine is a deterministic pinned-source consequence, not a claimed recorded value.",
+    "Current process handle has explicit HANDLE ABI; both USHORT outputs have explicit WORD pointers and BOOL return; falseAPI or nonzeroProcessMachine or native nonAMD64 refuse.",
+    "Original Windows/CPython3.11/64bit/isolated/no-site/no-bytecode and linked-host checks remain; no invented environment architecture identity added.",
+    "Real new isolated child uses original54f75 minimal keys and cannot rely on ambient architecture hints; compares actual admitted executable wholeSHA.",
+    "Real CLI missingmetadata case proves safe fixed phase/errorclass rather than path disclosure; four finiteAPI/architecture refusals remain consequential.",
+    "All16 original method bodies/assertions remain byte-exact; newone gives17, and original27/core/93/model/4wheels/capacity/transfer/owned lifetime remain exact."
+  ],
+  "execution": "NOT_RUN_BY_PEER",
+  "required_actual_gate": "17 original-plus-regression runtime methods before payload",
+  "blockers": []
+}

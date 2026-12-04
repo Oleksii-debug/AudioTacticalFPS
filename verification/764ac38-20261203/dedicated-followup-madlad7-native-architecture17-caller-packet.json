@@ -1,0 +1,234 @@
+{
+  "schema": "resonance-madlad7-architecture-caller-continuation/1",
+  "status": "STAGED_NOT_PUBLISHED",
+  "baseline": {
+    "commit": "1d0412f126232de833d38dcd2ade61770db23f82",
+    "tree": "ae9bd706ea8898d3afc8963feeb5c7583f2331ee",
+    "workflow": "0a394e01a55dce0181b069aac29bf9459b868364",
+    "caller_peer": "c425849b7a522cc3ac88cd599566fc98ce7bcb6a",
+    "root_peer": "7333fa140f84dbf3e97ab4c85891bbce2891cb16",
+    "original_actual": "8ee72915442620f97d5a79fb07cfc769a8a31cd7",
+    "original8_recovery": "292a6f2e712c4957e3e37579f5296274ab4517dd"
+  },
+  "component": {
+    "packet": "7730f206c0129886d5fbb1a6287095e90c53a138",
+    "independent_peer": "eeef3a2b396905e393472654d49b9a47554eda3d",
+    "helper": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+    "tests": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+    "original_methods16": "BYTE_EXACT",
+    "new_method": 1
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+    "blob": "bb84b4f523c586b2aa5a74aecbdd33808e88e998",
+    "bytes": 33707,
+    "sha256": "dfa7fff650335c0edf888f3b736a07714f31787c472005a99f23b07067628502",
+    "lines": 461,
+    "transforms": [
+      {
+        "before": "fetch-depth: 2",
+        "after": "fetch-depth: 3",
+        "count": 1
+      },
+      {
+        "before": "assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [parent]",
+        "after": "previous = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [parent]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+        "count": 1
+      },
+      {
+        "before": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+        "after": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+        "count": 4
+      },
+      {
+        "before": "fe3355f96c18108217fbab0cc57f98c17471b101",
+        "after": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+        "count": 3
+      },
+      {
+        "before": "Execute sixteen runtime contracts",
+        "after": "Execute seventeen runtime contracts",
+        "count": 1
+      },
+      {
+        "before": "suite.countTestCases()==16",
+        "after": "suite.countTestCases()==17",
+        "count": 1
+      },
+      {
+        "before": "result.testsRun==16",
+        "after": "result.testsRun==17",
+        "count": 1
+      },
+      {
+        "before": "source16",
+        "after": "source17",
+        "count": 6
+      },
+      {
+        "before": "tests=16",
+        "after": "tests=17",
+        "count": 3
+      },
+      {
+        "before": "096bcda951c6498fab7e526d68f864b37d136981e1824122140ed868b15dede3",
+        "after": "a90061637ae19bae1765a3c164b16e40c3572060edc6e7226912b4bcd4444808",
+        "count": 1
+      }
+    ],
+    "complete_forward_inverse": "EXACT"
+  },
+  "candidate": {
+    "sha": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "node_id": "C_kwDOT_nmztoAKGYzZWU0NGQ1OWNmMzMwYjdhMTYxZjBlOWI3ZTZkZGI2YzJhMTQwYTE",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "author": {
+      "name": "Oleksii-debug",
+      "email": "oleksiy.az.09@gmail.com",
+      "date": "2026-12-04T17:04:22Z"
+    },
+    "committer": {
+      "name": "Oleksii-debug",
+      "email": "oleksiy.az.09@gmail.com",
+      "date": "2026-12-04T17:04:22Z"
+    },
+    "tree": {
+      "sha": "ca399268be7aa87e51d17cc94f9f742f4b43554c",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/ca399268be7aa87e51d17cc94f9f742f4b43554c"
+    },
+    "message": "Admit actual Windows architecture in isolated MADLAD7 diagnostics and retain preflight failure phase",
+    "parents": [
+      {
+        "sha": "1d0412f126232de833d38dcd2ade61770db23f82",
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/1d0412f126232de833d38dcd2ade61770db23f82",
+        "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1d0412f126232de833d38dcd2ade61770db23f82"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "full_tree_union": {
+    "before": 3270,
+    "after": 3270,
+    "replacements": [
+      {
+        "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+        "before": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0a394e01a55dce0181b069aac29bf9459b868364",
+          "size": 33420,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0a394e01a55dce0181b069aac29bf9459b868364"
+        },
+        "after": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bb84b4f523c586b2aa5a74aecbdd33808e88e998",
+          "size": 33707,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/bb84b4f523c586b2aa5a74aecbdd33808e88e998"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+        "before": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+          "size": 43425,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/ece9ffa006cedaf13f199704f28014888cbf02bc"
+        },
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+          "size": 44892,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4"
+        }
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+        "before": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fe3355f96c18108217fbab0cc57f98c17471b101",
+          "size": 21837,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/fe3355f96c18108217fbab0cc57f98c17471b101"
+        },
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+          "size": 26522,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0d1fa05814a59d0da7b5ec1e6b8054e67943c733"
+        }
+      }
+    ],
+    "unchanged": 3267,
+    "all_application_leaves_unchanged": 3259
+  },
+  "all_three_workflow_pin_maps": {
+    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",
+    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "carr-library/tests/qualification/test_translation_diagnostic.py": "7b298d1c68639f0f7118ad14ac5dcf5bfb547e28",
+    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+    "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "carr-library/tests/qualification/test_madlad7_runtime.py": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+    "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+    "carr-library/scripts/qualification/translation_diagnostic/source27-actual.json": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "carr-library/src/carr_library/audio/capture_process.py": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+  },
+  "retained": {
+    "source27_actual": "5de3106a13356e3aea22a86306c0ba5bdcf719b6",
+    "runtime_source_methods": 17,
+    "owned_inline": {
+      "blob": "54f75b28517ebd00cdf1450969f37cc01e6ef965",
+      "bytes": 7556,
+      "sha256": "7a4eb0ce3b70611c18a5352f281b5f08ec8be1eeeb2c7458aa298e8857af0049",
+      "unchanged": true
+    },
+    "child": {
+      "bytes": 1482,
+      "sha256": "a90061637ae19bae1765a3c164b16e40c3572060edc6e7226912b4bcd4444808",
+      "only_change": "Exact helper source identity"
+    },
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "backend": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "core": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "geometry": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "requests": 93,
+    "cases": 64,
+    "source_parts": 464,
+    "both_notes_and_complete_longs": true,
+    "model_and4wheel_identity_unchanged": true,
+    "work_bound_seconds": 7200,
+    "preparation_child_bound_seconds": 3900,
+    "stock_cleanup": "Retains ownership until whole family settles; no separate total cleanup bound claim",
+    "quality": "NOT_REVIEWED",
+    "owner_publication": "NOT_RUN"
+  },
+  "publication": {
+    "branch": "resonance/madlad7-frozen93-diagnostic-20261204-764ac38",
+    "expected_ref": "1d0412f126232de833d38dcd2ade61770db23f82",
+    "new_ref": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "not_done": true
+  }
+}

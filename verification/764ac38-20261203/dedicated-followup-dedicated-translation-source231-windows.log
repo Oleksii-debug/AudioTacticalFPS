@@ -1,0 +1,1022 @@
+﻿2026-12-04T17:23:25.4373272Z Current runner version: '2.338.2'
+2026-12-04T17:23:25.4397874Z ##[group]Runner Image Provisioner
+2026-12-04T17:23:25.4398685Z Hosted Compute Agent
+2026-12-04T17:23:25.4399144Z Version: 20261111.635
+2026-12-04T17:23:25.4399752Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T17:23:25.4400351Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T17:23:25.4401031Z Worker ID: {a5c38583-3ccf-49c9-bb12-64ac2aed0179}
+2026-12-04T17:23:25.4401615Z Region: centralus
+2026-12-04T17:23:25.4402035Z Cloud: Azure
+2026-12-04T17:23:25.4402497Z ##[endgroup]
+2026-12-04T17:23:25.4403708Z ##[group]Operating System
+2026-12-04T17:23:25.4404242Z Microsoft Windows Server 2025
+2026-12-04T17:23:25.4404821Z 10.0.26100
+2026-12-04T17:23:25.4405297Z Datacenter
+2026-12-04T17:23:25.4405805Z ##[endgroup]
+2026-12-04T17:23:25.4406222Z ##[group]Runner Image
+2026-12-04T17:23:25.4406739Z Image: windows-2025-vs2026
+2026-12-04T17:23:25.4407317Z Version: 20261129.326.1
+2026-12-04T17:23:25.4408738Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261129.326/images/windows/Windows2025-VS2026-Readme.md
+2026-12-04T17:23:25.4410185Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261129.326
+2026-12-04T17:23:25.4410991Z ##[endgroup]
+2026-12-04T17:23:25.4411842Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T17:23:25.4413725Z Contents: read
+2026-12-04T17:23:25.4414234Z Metadata: read
+2026-12-04T17:23:25.4414686Z ##[endgroup]
+2026-12-04T17:23:25.4417047Z Secret source: Actions
+2026-12-04T17:23:25.4418077Z Cache mode: write
+2026-12-04T17:23:25.4418678Z Prepare workflow directory
+2026-12-04T17:23:25.4805616Z Prepare all required actions
+2026-12-04T17:23:25.4869245Z Getting action download info
+2026-12-04T17:23:25.6998512Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T17:23:25.8028416Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T17:23:25.9383731Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T17:23:26.2532155Z Complete job name: windows-latest / exact profile identities and unchanged translation geometry
+2026-12-04T17:23:26.4011988Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T17:23:26.4013245Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T17:23:26.4014233Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot preserve source bytes.' }[0m
+2026-12-04T17:23:26.4612508Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T17:23:26.4613416Z env:
+2026-12-04T17:23:26.4613832Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:23:26.4614357Z   PYTHONUTF8: 1
+2026-12-04T17:23:26.4614787Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:23:26.4615254Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:23:26.4615734Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:23:26.4616203Z   OMP_NUM_THREADS: 1
+2026-12-04T17:23:26.4616630Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:23:26.4617039Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:23:26.4617493Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:23:26.4617910Z ##[endgroup]
+2026-12-04T17:23:27.3757022Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T17:23:27.3758010Z with:
+2026-12-04T17:23:27.3758475Z   ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+2026-12-04T17:23:27.3759095Z   fetch-depth: 2
+2026-12-04T17:23:27.3759566Z   persist-credentials: false
+2026-12-04T17:23:27.3760591Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T17:23:27.3764437Z   token: ***
+2026-12-04T17:23:27.3764867Z   ssh-strict: true
+2026-12-04T17:23:27.3765336Z   ssh-user: git
+2026-12-04T17:23:27.3765768Z   clean: true
+2026-12-04T17:23:27.3766224Z   sparse-checkout-cone-mode: true
+2026-12-04T17:23:27.3766804Z   fetch-tags: false
+2026-12-04T17:23:27.3767240Z   show-progress: true
+2026-12-04T17:23:27.3769318Z   lfs: false
+2026-12-04T17:23:27.3769753Z   submodules: false
+2026-12-04T17:23:27.3770226Z   set-safe-directory: true
+2026-12-04T17:23:27.3770749Z   allow-unsafe-pr-checkout: false
+2026-12-04T17:23:27.3771285Z env:
+2026-12-04T17:23:27.3771868Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:23:27.3772367Z   PYTHONUTF8: 1
+2026-12-04T17:23:27.3772807Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:23:27.3773341Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:23:27.3773859Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:23:27.3774393Z   OMP_NUM_THREADS: 1
+2026-12-04T17:23:27.3774840Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:23:27.3775293Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:23:27.3775787Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:23:27.3776237Z ##[endgroup]
+2026-12-04T17:23:27.5225367Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T17:23:27.5227214Z ##[group]Getting Git version info
+2026-12-04T17:23:27.5227914Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T17:23:27.5898917Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T17:23:27.6226594Z git version 2.56.1.windows.1
+2026-12-04T17:23:27.6272274Z ##[endgroup]
+2026-12-04T17:23:27.6281969Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\76f5e11f-015e-4dee-b372-34e8b6ae1aea\.gitconfig'
+2026-12-04T17:23:27.6304412Z Temporarily overriding HOME='D:\a\_temp\76f5e11f-015e-4dee-b372-34e8b6ae1aea' before making global git config changes
+2026-12-04T17:23:27.6305870Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T17:23:27.6312659Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T17:23:27.6676265Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T17:23:27.6682125Z ##[group]Determining repository object format
+2026-12-04T17:23:27.6685014Z ##[endgroup]
+2026-12-04T17:23:27.6686409Z ##[group]Initializing the repository
+2026-12-04T17:23:27.6693906Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T17:23:27.7572652Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T17:23:27.7627901Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T17:23:27.8294870Z ##[endgroup]
+2026-12-04T17:23:27.8296127Z ##[group]Disabling automatic garbage collection
+2026-12-04T17:23:27.8303272Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T17:23:27.8661068Z ##[endgroup]
+2026-12-04T17:23:27.8662526Z ##[group]Setting up auth
+2026-12-04T17:23:27.8663556Z Removing SSH command configuration
+2026-12-04T17:23:27.8672573Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T17:23:27.9034261Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T17:23:29.4289004Z Removing HTTP extra header
+2026-12-04T17:23:29.4301806Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T17:23:29.4667630Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T17:23:30.0328839Z Removing includeIf entries pointing to credentials config files
+2026-12-04T17:23:30.0339601Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T17:23:30.0685799Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T17:23:30.5923557Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T17:23:30.6295117Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:30.6645089Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:30.7105772Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:30.7526512Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:30.7904648Z ##[endgroup]
+2026-12-04T17:23:30.7905485Z ##[group]Fetching the repository
+2026-12-04T17:23:30.7917656Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+2026-12-04T17:23:33.4523640Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T17:23:33.4524337Z  * branch            016373a0dbb7270d5f2da8ba45112a91b4d784fa -> FETCH_HEAD
+2026-12-04T17:23:33.4580100Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 016373a0dbb7270d5f2da8ba45112a91b4d784fa^{object}
+2026-12-04T17:23:33.5000837Z 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+2026-12-04T17:23:33.5051050Z ##[endgroup]
+2026-12-04T17:23:33.5051805Z ##[group]Determining the checkout info
+2026-12-04T17:23:33.5052852Z ##[endgroup]
+2026-12-04T17:23:33.5064306Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T17:23:33.5656878Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T17:23:33.6013136Z ##[group]Checking out the ref
+2026-12-04T17:23:33.6021070Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+2026-12-04T17:23:34.2806981Z Note: switching to '016373a0dbb7270d5f2da8ba45112a91b4d784fa'.
+2026-12-04T17:23:34.2807615Z 
+2026-12-04T17:23:34.2807884Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T17:23:34.2809235Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T17:23:34.2810807Z state without impacting any branches by switching back to a branch.
+2026-12-04T17:23:34.2811277Z 
+2026-12-04T17:23:34.2811528Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T17:23:34.2812185Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T17:23:34.2812590Z 
+2026-12-04T17:23:34.2812825Z   git switch -c <new-branch-name>
+2026-12-04T17:23:34.2813068Z 
+2026-12-04T17:23:34.2813238Z Or undo this operation with:
+2026-12-04T17:23:34.2813432Z 
+2026-12-04T17:23:34.2813588Z   git switch -
+2026-12-04T17:23:34.2814655Z 
+2026-12-04T17:23:34.2814995Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T17:23:34.2815408Z 
+2026-12-04T17:23:34.2815913Z HEAD is now at 016373a Register distinct dedicated translation profiles with unchanged lossless request geometry and saved approval isolation
+2026-12-04T17:23:34.2900908Z ##[endgroup]
+2026-12-04T17:23:34.3343735Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T17:23:34.3671377Z 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+2026-12-04T17:23:34.3717928Z ##[group]Removing auth
+2026-12-04T17:23:34.3718341Z Removing SSH command configuration
+2026-12-04T17:23:34.3727183Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T17:23:34.4083969Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T17:23:35.0059130Z Removing HTTP extra header
+2026-12-04T17:23:35.0067961Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T17:23:35.0439396Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T17:23:35.5938311Z Removing includeIf entries pointing to credentials config files
+2026-12-04T17:23:35.5946245Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T17:23:35.6290426Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T17:23:35.6292198Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T17:23:35.6292921Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T17:23:35.6293457Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T17:23:35.6341359Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T17:23:35.6726845Z D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:35.6801238Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-6803666a\-eea2\-46b1\-9347\-52ddf2cb4922\.config
+2026-12-04T17:23:35.7219743Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T17:23:35.7541917Z D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:35.7593746Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-6803666a\-eea2\-46b1\-9347\-52ddf2cb4922\.config
+2026-12-04T17:23:35.7952902Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T17:23:35.8288219Z /github/runner_temp/git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:35.8350539Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6803666a\-eea2\-46b1\-9347\-52ddf2cb4922\.config
+2026-12-04T17:23:35.8719191Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T17:23:35.9027802Z /github/runner_temp/git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config
+2026-12-04T17:23:35.9071904Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6803666a\-eea2\-46b1\-9347\-52ddf2cb4922\.config
+2026-12-04T17:23:35.9432594Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T17:23:36.5018744Z Removing credentials config 'D:\a\_temp\git-credentials-6803666a-eea2-46b1-9347-52ddf2cb4922.config'
+2026-12-04T17:23:36.5030860Z ##[endgroup]
+2026-12-04T17:23:36.5414157Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T17:23:36.5414621Z with:
+2026-12-04T17:23:36.5414908Z   python-version: 3.11
+2026-12-04T17:23:36.5415175Z   check-latest: false
+2026-12-04T17:23:36.5417318Z   token: ***
+2026-12-04T17:23:36.5417668Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T17:23:36.5418262Z   update-environment: true
+2026-12-04T17:23:36.5418560Z   allow-prereleases: false
+2026-12-04T17:23:36.5418823Z   freethreaded: false
+2026-12-04T17:23:36.5419060Z env:
+2026-12-04T17:23:36.5419317Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:23:36.5419612Z   PYTHONUTF8: 1
+2026-12-04T17:23:36.5419876Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:23:36.5420139Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:23:36.5420409Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:23:36.5420683Z   OMP_NUM_THREADS: 1
+2026-12-04T17:23:36.5420927Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:23:36.5421304Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:23:36.5421573Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:23:36.5421848Z ##[endgroup]
+2026-12-04T17:23:36.6829635Z ##[group]Installed versions
+2026-12-04T17:23:36.7005006Z Successfully set up CPython (3.11.9)
+2026-12-04T17:23:36.7005844Z ##[endgroup]
+2026-12-04T17:23:36.7290164Z ##[group]Run @'
+2026-12-04T17:23:36.7290938Z [36;1m@'[0m
+2026-12-04T17:23:36.7291411Z [36;1mimport ast, hashlib, importlib.metadata as metadata, json, os, subprocess, sys, tomllib[0m
+2026-12-04T17:23:36.7291849Z [36;1mfrom pathlib import Path[0m
+2026-12-04T17:23:36.7292163Z [36;1m[0m
+2026-12-04T17:23:36.7292412Z [36;1mroot = Path.cwd().parent[0m
+2026-12-04T17:23:36.7292740Z [36;1mbase = "48f08eea2b57d42e83d45493fda24c9df9db3898"[0m
+2026-12-04T17:23:36.7293134Z [36;1mtree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"[0m
+2026-12-04T17:23:36.7293460Z [36;1mexpected = {[0m
+2026-12-04T17:23:36.7293962Z [36;1m    "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",[0m
+2026-12-04T17:23:36.7294632Z [36;1m    "carr-library/tests/loopback/test_translation_local_adapter.py": "8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4"[0m
+2026-12-04T17:23:36.7295089Z [36;1m}[0m
+2026-12-04T17:23:36.7295447Z [36;1mfrozen = {[0m
+2026-12-04T17:23:36.7295865Z [36;1m    "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5",[0m
+2026-12-04T17:23:36.7296507Z [36;1m    "carr-library/packaging/windows_installer/setup.iss.in": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",[0m
+2026-12-04T17:23:36.7297074Z [36;1m    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",[0m
+2026-12-04T17:23:36.7297696Z [36;1m    "carr-library/packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",[0m
+2026-12-04T17:23:36.7298234Z [36;1m    "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",[0m
+2026-12-04T17:23:36.7298772Z [36;1m    "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",[0m
+2026-12-04T17:23:36.7299392Z [36;1m    "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",[0m
+2026-12-04T17:23:36.7300095Z [36;1m    "carr-library/src/carr_library/assistant/translation_qwen3.py": "892dbbb514aa7439767daad1cd012d99e888c5ea",[0m
+2026-12-04T17:23:36.7300754Z [36;1m    "carr-library/src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",[0m
+2026-12-04T17:23:36.7301410Z [36;1m    "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",[0m
+2026-12-04T17:23:36.7302022Z [36;1m    "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",[0m
+2026-12-04T17:23:36.7302646Z [36;1m    "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",[0m
+2026-12-04T17:23:36.7303252Z [36;1m    "carr-library/src/carr_library/ui/translation_dialog.py": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",[0m
+2026-12-04T17:23:36.7303882Z [36;1m    "carr-library/src/carr_library/ui/translation_setup.py": "145b1165b7d061b064eb381da06e3b17b9b70732",[0m
+2026-12-04T17:23:36.7304523Z [36;1m    "carr-library/tests/assistant/test_local_llm.py": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b",[0m
+2026-12-04T17:23:36.7305830Z [36;1m    "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",[0m
+2026-12-04T17:23:36.7306913Z [36;1m    "carr-library/tests/assistant/test_res12_translation_preflight.py": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",[0m
+2026-12-04T17:23:36.7307832Z [36;1m    "carr-library/tests/assistant/test_translation.py": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",[0m
+2026-12-04T17:23:36.7308574Z [36;1m    "carr-library/tests/assistant/test_translation_advanced.py": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",[0m
+2026-12-04T17:23:36.7309224Z [36;1m    "carr-library/tests/assistant/test_translation_local_wire.py": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",[0m
+2026-12-04T17:23:36.7309891Z [36;1m    "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",[0m
+2026-12-04T17:23:36.7311743Z [36;1m    "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",[0m
+2026-12-04T17:23:36.7312456Z [36;1m    "carr-library/tests/assistant/test_translation_retained_page_fences.py": "7392a76a91fa86ebe8c02885e9f41e9dce39a530",[0m
+2026-12-04T17:23:36.7313193Z [36;1m    "carr-library/tests/assistant/test_translation_structure.py": "f04d575656d57b45dbcbe51bb3317c9704ef7124",[0m
+2026-12-04T17:23:36.7313828Z [36;1m    "carr-library/tests/e2e/test_provider_budget_transitions.py": "450092840cf6933d26d81deafcd62009428a3f07",[0m
+2026-12-04T17:23:36.7314428Z [36;1m    "carr-library/tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",[0m
+2026-12-04T17:23:36.7315057Z [36;1m    "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",[0m
+2026-12-04T17:23:36.7315698Z [36;1m    "carr-library/tests/e2e/test_provider_transport_boundaries.py": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",[0m
+2026-12-04T17:23:36.7316387Z [36;1m    "carr-library/tests/e2e/test_provider_transport_contract.py": "a17e7b8f9a150584c858967d3bf0c9ab85121772",[0m
+2026-12-04T17:23:36.7316997Z [36;1m    "carr-library/tests/e2e/test_res06_local_llm_wait.py": "f3d33e56e801335e98f3b5223a1d1f6158c7b290",[0m
+2026-12-04T17:23:36.7317604Z [36;1m    "carr-library/tests/e2e/test_res14_llm_response_admission.py": "ecf0f7a8875ab74bcf71845907277cbb6f7d0789",[0m
+2026-12-04T17:23:36.7318260Z [36;1m    "carr-library/tests/loopback/test_managed_translation.py": "a4cafda3c5a759078597f880ba290ec4e0e53096",[0m
+2026-12-04T17:23:36.7318921Z [36;1m    "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",[0m
+2026-12-04T17:23:36.7319623Z [36;1m    "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",[0m
+2026-12-04T17:23:36.7320236Z [36;1m    "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",[0m
+2026-12-04T17:23:36.7320901Z [36;1m    "carr-library/tests/storage/test_translation_structure_backup.py": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",[0m
+2026-12-04T17:23:36.7321543Z [36;1m    "carr-library/tests/test_translation_cli.py": "2edcd5308348700274c1c4954fcde1dc89253fe5",[0m
+2026-12-04T17:23:36.7322101Z [36;1m    "carr-library/tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",[0m
+2026-12-04T17:23:36.7322732Z [36;1m    "carr-library/tests/ui/test_api_connections_locale.py": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",[0m
+2026-12-04T17:23:36.7323351Z [36;1m    "carr-library/tests/ui/test_res15_translation_lifecycle.py": "5530166bd2048feb1644a3abd3a915109dbcd024",[0m
+2026-12-04T17:23:36.7323953Z [36;1m    "carr-library/tests/ui/test_translation_advanced.py": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a",[0m
+2026-12-04T17:23:36.7324624Z [36;1m    "carr-library/tests/ui/test_translation_dialog.py": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",[0m
+2026-12-04T17:23:36.7325211Z [36;1m    "carr-library/tests/ui/test_translation_locale.py": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",[0m
+2026-12-04T17:23:36.7325960Z [36;1m    "carr-library/tests/ui/test_translation_setup.py": "fbf2897181822067f7a88b6ae3601776b7bb41bd",[0m
+2026-12-04T17:23:36.7326575Z [36;1m    "carr-library/tests/ui/test_translation_structure.py": "fda75e652d975c47c56670e24ab17f48120f0453"[0m
+2026-12-04T17:23:36.7327307Z [36;1m}[0m
+2026-12-04T17:23:36.7327844Z [36;1mworkflow = ".github/workflows/resonance-dedicated-translation-profiles.yml"[0m
+2026-12-04T17:23:36.7328268Z [36;1mdef git(*args):[0m
+2026-12-04T17:23:36.7328748Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30).decode().strip()[0m
+2026-12-04T17:23:36.7329250Z [36;1mhead = git("rev-parse", "HEAD")[0m
+2026-12-04T17:23:36.7329608Z [36;1massert head == os.environ["GITHUB_SHA"][0m
+2026-12-04T17:23:36.7330457Z [36;1massert git("rev-list", "--parents", "-n", "1", head).split() == [head, base][0m
+2026-12-04T17:23:36.7330893Z [36;1massert git("rev-parse", base + "^{tree}") == tree[0m
+2026-12-04T17:23:36.7331372Z [36;1massert set(git("diff", "--name-only", base, head, "--").splitlines()) == set(expected) | {workflow}[0m
+2026-12-04T17:23:36.7331923Z [36;1msubprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)[0m
+2026-12-04T17:23:36.7332308Z [36;1mbefore = {}[0m
+2026-12-04T17:23:36.7332638Z [36;1mfor name, sha in {**expected, **frozen}.items():[0m
+2026-12-04T17:23:36.7333022Z [36;1m    raw = (root / name).read_bytes()[0m
+2026-12-04T17:23:36.7333538Z [36;1m    assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == sha == git("rev-parse", head + ":" + name), name[0m
+2026-12-04T17:23:36.7334048Z [36;1m    if name.endswith(".py"):[0m
+2026-12-04T17:23:36.7334344Z [36;1m        value = raw.decode("utf-8")[0m
+2026-12-04T17:23:36.7334734Z [36;1m        ast.parse(value, filename=name, feature_version=(3, 11))[0m
+2026-12-04T17:23:36.7335099Z [36;1m        compile(value, name, "exec")[0m
+2026-12-04T17:23:36.7335428Z [36;1m    before[name] = hashlib.sha256(raw).hexdigest()[0m
+2026-12-04T17:23:36.7335842Z [36;1mout = Path("dedicated-profile-results")[0m
+2026-12-04T17:23:36.7336137Z [36;1mout.mkdir()[0m
+2026-12-04T17:23:36.7336675Z [36;1m(out / "source-before.json").write_text(json.dumps({"base":base, "qualification_commit":head, "files":before}, indent=2) + "\n", encoding="utf-8")[0m
+2026-12-04T17:23:36.7337351Z [36;1mproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"][0m
+2026-12-04T17:23:36.7337809Z [36;1mrequirements = list(project["dependencies"])[0m
+2026-12-04T17:23:36.7338146Z [36;1mfor group in ("test", "sync"):[0m
+2026-12-04T17:23:36.7338546Z [36;1m    requirements.extend(project["optional-dependencies"][group])[0m
+2026-12-04T17:23:36.7339036Z [36;1msubprocess.run([sys.executable, "-m", "pip", "install", *requirements,[0m
+2026-12-04T17:23:36.7339507Z [36;1m               "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4"], check=True)[0m
+2026-12-04T17:23:36.7339870Z [36;1mtry:[0m
+2026-12-04T17:23:36.7340153Z [36;1m    metadata.distribution(project["name"])[0m
+2026-12-04T17:23:36.7340492Z [36;1mexcept metadata.PackageNotFoundError:[0m
+2026-12-04T17:23:36.7340833Z [36;1m    pass[0m
+2026-12-04T17:23:36.7341071Z [36;1melse:[0m
+2026-12-04T17:23:36.7341487Z [36;1m    raise SystemExit("This gate requires the exact source application, not an installed copy.")[0m
+2026-12-04T17:23:36.7342018Z [36;1msubprocess.run([sys.executable, "-m", "pip", "check"], check=True)[0m
+2026-12-04T17:23:36.7342480Z [36;1mwith (out / "dependencies.json").open("w", encoding="utf-8") as stream:[0m
+2026-12-04T17:23:36.7343029Z [36;1m    subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"], stdout=stream, check=True)[0m
+2026-12-04T17:23:36.7343604Z [36;1mprint(json.dumps({"status":"SOURCE_ADMITTED", "qualification_commit":head,[0m
+2026-12-04T17:23:36.7344226Z [36;1m                  "model_acquisition":"NOT_RUN", "runtime_inference":"NOT_RUN"}, sort_keys=True))[0m
+2026-12-04T17:23:36.7345320Z [36;1m'@ | python -I -B -X utf8 -[0m
+2026-12-04T17:23:36.7345757Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source or dependency admission failed.' }[0m
+2026-12-04T17:23:36.7471689Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T17:23:36.7472123Z env:
+2026-12-04T17:23:36.7472394Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:23:36.7472690Z   PYTHONUTF8: 1
+2026-12-04T17:23:36.7472937Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:23:36.7473250Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:23:36.7473553Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:23:36.7473810Z   OMP_NUM_THREADS: 1
+2026-12-04T17:23:36.7474063Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:23:36.7474388Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:23:36.7474642Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:23:36.7475222Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:23:36.7475714Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T17:23:36.7476148Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:23:36.7476610Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:23:36.7476998Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:23:36.7477387Z ##[endgroup]
+2026-12-04T17:23:44.3662968Z Collecting pypdf==7.1.1
+2026-12-04T17:23:44.5592864Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T17:23:44.7235232Z Collecting pypdfium2==5.13.0
+2026-12-04T17:23:44.7410238Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-04T17:23:44.8406851Z Collecting python-docx==1.2.0
+2026-12-04T17:23:44.8557528Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T17:23:44.9108077Z Collecting platformdirs==4.10.0
+2026-12-04T17:23:44.9254287Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-04T17:23:44.9873509Z Collecting filelock==3.29.0
+2026-12-04T17:23:45.0021748Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T17:23:45.2206219Z Collecting Pillow==13.0.0
+2026-12-04T17:23:45.2359811Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-04T17:23:45.3159865Z Collecting defusedxml==0.7.1
+2026-12-04T17:23:45.3306790Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-04T17:23:45.3879752Z Collecting bibtexparser==2.1.0
+2026-12-04T17:23:45.4025820Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-04T17:23:45.4543912Z Collecting pylatexenc==2.11
+2026-12-04T17:23:45.4687791Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-04T17:23:45.5246099Z Collecting quickjs-ng==0.18.0.2
+2026-12-04T17:23:45.5429472Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-04T17:23:45.6041066Z Collecting pytest==9.0.2
+2026-12-04T17:23:45.6191501Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T17:23:45.6817046Z Collecting beautifulsoup4<5,>=4.12
+2026-12-04T17:23:45.6975092Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-04T17:23:45.7506548Z Collecting openpyxl<4,>=3.1
+2026-12-04T17:23:45.7654970Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T17:23:45.8190260Z Collecting packaging<27,>=25
+2026-12-04T17:23:45.8355570Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T17:23:45.9115795Z Collecting huggingface-hub==1.16.1
+2026-12-04T17:23:45.9299683Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-04T17:23:46.1012174Z Collecting reportlab==4.4.9
+2026-12-04T17:23:46.1173281Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T17:23:46.1649420Z Collecting pytesseract==0.3.13
+2026-12-04T17:23:46.1795921Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-04T17:23:46.7022913Z Collecting rapidfuzz==3.14.6
+2026-12-04T17:23:46.7194742Z   Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl.metadata (12 kB)
+2026-12-04T17:23:46.7799193Z Collecting nltk==3.9.2
+2026-12-04T17:23:46.7946034Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-04T17:23:46.8994462Z Collecting zstandard==0.25.0
+2026-12-04T17:23:46.9143500Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl.metadata (3.3 kB)
+2026-12-04T17:23:47.1181240Z Collecting cryptography==50.0.2
+2026-12-04T17:23:47.1335961Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl.metadata (4.4 kB)
+2026-12-04T17:23:47.2387185Z Collecting setuptools==84.2.1
+2026-12-04T17:23:47.2561436Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-04T17:23:47.3476300Z Collecting wheel==0.48.0
+2026-12-04T17:23:47.3626584Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-04T17:23:47.6263510Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-04T17:23:47.6418836Z   Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl.metadata (4.7 kB)
+2026-12-04T17:23:47.6933269Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-04T17:23:47.7081399Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-04T17:23:47.7625425Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T17:23:47.7775072Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T17:23:47.8303377Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T17:23:47.8446543Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T17:23:47.8962492Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T17:23:47.9108900Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T17:23:47.9687831Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T17:23:47.9832232Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T17:23:48.0369106Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.0520378Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-04T17:23:48.1383342Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.1553682Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+2026-12-04T17:23:48.2126168Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.2279398Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T17:23:48.3065390Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.3218188Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+2026-12-04T17:23:48.3844660Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.3996450Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-04T17:23:48.4650204Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-04T17:23:48.4801316Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-04T17:23:48.6682102Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T17:23:48.6836329Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T17:23:48.7465064Z Collecting click (from nltk==3.9.2)
+2026-12-04T17:23:48.7618204Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T17:23:48.8142875Z Collecting joblib (from nltk==3.9.2)
+2026-12-04T17:23:48.8291349Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-04T17:23:49.2924677Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-04T17:23:49.3080041Z   Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl.metadata (42 kB)
+2026-12-04T17:23:49.4395493Z Collecting cffi>=2.0.0 (from cryptography==50.0.2)
+2026-12-04T17:23:49.4570562Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl.metadata (2.6 kB)
+2026-12-04T17:23:49.5145799Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-04T17:23:49.5295037Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-04T17:23:49.5776614Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-04T17:23:49.6449508Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-04T17:23:49.7024831Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:49.7176766Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-04T17:23:49.7744125Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:49.7889876Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T17:23:49.8475293Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:49.8629248Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-04T17:23:49.9143503Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:49.9295447Z   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-04T17:23:49.9878233Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.0035964Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-04T17:23:50.0544175Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2)
+2026-12-04T17:23:50.0696864Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-04T17:23:50.2013621Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.2162039Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-04T17:23:50.2848299Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.2995612Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T17:23:50.3654580Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.3800469Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-04T17:23:50.4296672Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.4452736Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-04T17:23:50.4961358Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:50.5111665Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-04T17:23:51.2183134Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:51.2339938Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl.metadata (6.7 kB)
+2026-12-04T17:23:51.2826630Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:51.3021490Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T17:23:51.3551807Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:51.3704655Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-04T17:23:51.4248113Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T17:23:51.4401703Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-04T17:23:51.4973625Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-04T17:23:51.5124589Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T17:23:51.5473594Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T17:23:51.7018957Z    ---------------------------------------- 7.3/7.3 MB 50.1 MB/s  0:00:00
+2026-12-04T17:23:51.7169752Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T17:23:51.7497206Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T17:23:51.7844408Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T17:23:51.8448691Z    ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-04T17:23:51.8595538Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T17:23:51.8952117Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T17:23:51.9251505Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T17:23:51.9582386Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T17:23:51.9892899Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T17:23:52.0215200Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T17:23:52.0535055Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T17:23:52.0964879Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T17:23:52.1336626Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-04T17:23:52.1640919Z    ---------------------------------------- 668.2/668.2 kB 13.1 MB/s  0:00:00
+2026-12-04T17:23:52.1796752Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T17:23:52.2236808Z    ---------------------------------------- 2.0/2.0 MB 36.0 MB/s  0:00:00
+2026-12-04T17:23:52.2411661Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-04T17:23:52.2724296Z Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl (1.7 MB)
+2026-12-04T17:23:52.3113443Z    ---------------------------------------- 1.7/1.7 MB 46.1 MB/s  0:00:00
+2026-12-04T17:23:52.3265586Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-04T17:23:52.5445110Z    ---------------------------------------- 1.5/1.5 MB 5.7 MB/s  0:00:00
+2026-12-04T17:23:52.5603872Z Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-04T17:23:52.5981803Z Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-04T17:23:52.6594589Z    ---------------------------------------- 3.8/3.8 MB 77.4 MB/s  0:00:00
+2026-12-04T17:23:52.6745458Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T17:23:52.7119842Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-04T17:23:52.7268236Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T17:23:52.7564274Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-04T17:23:52.7897006Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-04T17:23:52.8255710Z Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-04T17:23:52.8869011Z    ---------------------------------------- 3.9/3.9 MB 57.9 MB/s  0:00:00
+2026-12-04T17:23:52.9017926Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-04T17:23:52.9340147Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-04T17:23:52.9674278Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T17:23:53.0029445Z Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-04T17:23:53.0388280Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T17:23:53.0682149Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-04T17:23:53.1060290Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-04T17:23:53.1387380Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T17:23:53.1722407Z Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl (4.1 MB)
+2026-12-04T17:23:53.2387499Z    ---------------------------------------- 4.1/4.1 MB 49.2 MB/s  0:00:00
+2026-12-04T17:23:53.2538746Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T17:23:53.2875891Z    ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-04T17:23:53.3033797Z Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-04T17:23:53.3359549Z Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl (283 kB)
+2026-12-04T17:23:53.3727719Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-04T17:23:53.4075627Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-04T17:23:53.4400408Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-04T17:23:53.4712559Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-04T17:23:53.5070689Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-04T17:23:53.5423414Z Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-04T17:23:53.5898500Z    ---------------------------------------- 2.3/2.3 MB 42.8 MB/s  0:00:00
+2026-12-04T17:23:53.6046943Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-04T17:23:53.6365852Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-04T17:23:53.6710662Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-04T17:23:53.8381474Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-04T17:23:53.9183699Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-04T17:23:53.9528414Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T17:23:53.9854767Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-04T17:23:54.0205232Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-04T17:23:54.0584155Z Downloading idna-3.21-py3-none-any.whl (69 kB)
+2026-12-04T17:23:54.0924001Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-04T17:23:54.1295776Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T17:23:54.1677693Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-04T17:23:54.1999960Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-04T17:23:54.2291460Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-04T17:23:54.2728919Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-04T17:23:54.3027336Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-04T17:23:54.8358819Z Installing collected packages: pylatexenc, zstandard, typing_extensions, soupsieve, shellingham, setuptools, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, colorama, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, wheel, typing-inspection, tqdm, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-04T17:23:55.3115769Z   Attempting uninstall: setuptools
+2026-12-04T17:23:55.3140194Z     Found existing installation: setuptools 65.5.0
+2026-12-04T17:23:55.6944104Z     Uninstalling setuptools-65.5.0:
+2026-12-04T17:23:55.7591433Z       Successfully uninstalled setuptools-65.5.0
+2026-12-04T17:24:12.8013543Z 
+2026-12-04T17:24:12.8045918Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.21 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 setuptools-84.2.1 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 wheel-0.48.0 zstandard-0.25.0
+2026-12-04T17:24:13.3466965Z No broken requirements found.
+2026-12-04T17:24:13.8117758Z {"model_acquisition": "NOT_RUN", "qualification_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa", "runtime_inference": "NOT_RUN", "status": "SOURCE_ADMITTED"}
+2026-12-04T17:24:13.8881456Z ##[group]Run python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/assistant/test_translation.py tests/assistant/test_translation_structure.py tests/storage/test_translation_structure_backup.py 2>&1 | Tee-Object dedicated-profile-results/offline-contracts.txt
+2026-12-04T17:24:13.8883487Z [36;1mpython -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/assistant/test_translation.py tests/assistant/test_translation_structure.py tests/storage/test_translation_structure_backup.py 2>&1 | Tee-Object dedicated-profile-results/offline-contracts.txt[0m
+2026-12-04T17:24:13.8884563Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Complete offline translation contracts failed.' }[0m
+2026-12-04T17:24:13.8951083Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T17:24:13.8951456Z env:
+2026-12-04T17:24:13.8951764Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:24:13.8952072Z   PYTHONUTF8: 1
+2026-12-04T17:24:13.8952492Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:24:13.8952789Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:24:13.8953080Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:24:13.8953350Z   OMP_NUM_THREADS: 1
+2026-12-04T17:24:13.8953598Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:24:13.8953880Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:24:13.8954152Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:24:13.8954454Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:13.8954945Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T17:24:13.8955375Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:13.8955772Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:13.8956155Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:13.8956462Z ##[endgroup]
+2026-12-04T17:24:14.3234732Z RUN: required suite: tests/assistant/test_translation_plan_cache.py
+2026-12-04T17:24:14.3238245Z RUN: required suite: tests/assistant/test_translation.py
+2026-12-04T17:24:16.1133381Z ============================= test session starts =============================
+2026-12-04T17:24:16.1134643Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T17:24:16.1137458Z cachedir: .pytest_cache
+2026-12-04T17:24:16.1140211Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T17:24:16.1143106Z configfile: pyproject.toml
+2026-12-04T17:24:16.1145292Z collecting ... collected 89 items
+2026-12-04T17:24:16.1147292Z 
+2026-12-04T17:24:16.1150309Z tests/assistant/test_translation_plan_cache.py::test_unchanged_validation_reuses_only_the_immutable_plan[qwen] PASSED [  1%]
+2026-12-04T17:24:16.1156828Z tests/assistant/test_translation_plan_cache.py::test_unchanged_validation_reuses_only_the_immutable_plan[qwen3] PASSED [  2%]
+2026-12-04T17:24:16.1158991Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen-source] PASSED [  3%]
+2026-12-04T17:24:16.1161450Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen-structure-mask] PASSED [  4%]
+2026-12-04T17:24:16.1163396Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen-structure-title] PASSED [  5%]
+2026-12-04T17:24:16.1165594Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen3-source] PASSED [  6%]
+2026-12-04T17:24:16.1167694Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen3-structure-mask] PASSED [  7%]
+2026-12-04T17:24:16.1170440Z tests/assistant/test_translation_plan_cache.py::test_exact_source_and_structure_changes_rederive[qwen3-structure-title] PASSED [  8%]
+2026-12-04T17:24:16.1175830Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-_SYSTEM] PASSED [ 10%]
+2026-12-04T17:24:16.1177221Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-PROTOCOL] PASSED [ 11%]
+2026-12-04T17:24:16.1181694Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-MAX_PROMPT_TOKENS] PASSED [ 12%]
+2026-12-04T17:24:16.1187959Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-MAX_OUTPUT_TOKENS] PASSED [ 13%]
+2026-12-04T17:24:16.1200457Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-_NAMES] PASSED [ 14%]
+2026-12-04T17:24:16.1201757Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-_RESPONSE_FIELDS] PASSED [ 15%]
+2026-12-04T17:24:16.1203075Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-_CONTROL] PASSED [ 16%]
+2026-12-04T17:24:16.1204149Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-CONTEXT_TOKENS] PASSED [ 17%]
+2026-12-04T17:24:16.1205697Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen-MAX_RESPONSE] PASSED [ 19%]
+2026-12-04T17:24:16.1207138Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-_SYSTEM] PASSED [ 20%]
+2026-12-04T17:24:16.1208252Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-PROTOCOL] PASSED [ 21%]
+2026-12-04T17:24:16.1209596Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-MAX_PROMPT_TOKENS] PASSED [ 22%]
+2026-12-04T17:24:16.1211012Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-MAX_OUTPUT_TOKENS] PASSED [ 23%]
+2026-12-04T17:24:16.1212626Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-_NAMES] PASSED [ 24%]
+2026-12-04T17:24:16.1214298Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-_RESPONSE_FIELDS] PASSED [ 25%]
+2026-12-04T17:24:16.1215812Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-_CONTROL] PASSED [ 26%]
+2026-12-04T17:24:16.1217132Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-CONTEXT_TOKENS] PASSED [ 28%]
+2026-12-04T17:24:16.1221618Z tests/assistant/test_translation_plan_cache.py::test_effective_protocol_changes_cannot_reuse_an_old_plan[qwen3-MAX_RESPONSE] PASSED [ 29%]
+2026-12-04T17:24:16.1222822Z tests/assistant/test_translation_plan_cache.py::test_mutable_callable_closure_is_not_hidden_by_an_existing_hit[qwen] PASSED [ 30%]
+2026-12-04T17:24:16.1224986Z tests/assistant/test_translation_plan_cache.py::test_mutable_callable_closure_is_not_hidden_by_an_existing_hit[qwen3] PASSED [ 31%]
+2026-12-04T17:24:16.1226504Z tests/assistant/test_translation_plan_cache.py::test_replaced_request_fingerprint_cannot_reuse_old_hashes[qwen] PASSED [ 32%]
+2026-12-04T17:24:16.1227734Z tests/assistant/test_translation_plan_cache.py::test_replaced_request_fingerprint_cannot_reuse_old_hashes[qwen3] PASSED [ 33%]
+2026-12-04T17:24:16.1229051Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen-name-Changed profile] PASSED [ 34%]
+2026-12-04T17:24:16.1232119Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen-id-changed-profile] PASSED [ 35%]
+2026-12-04T17:24:16.1233653Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen-endpoint-http://127.0.0.1:18091] PASSED [ 37%]
+2026-12-04T17:24:16.1237639Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen3-name-Changed profile] PASSED [ 38%]
+2026-12-04T17:24:16.1240116Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen3-id-changed-profile] PASSED [ 39%]
+2026-12-04T17:24:16.1242110Z tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen3-endpoint-http://127.0.0.1:18091] PASSED [ 40%]
+2026-12-04T17:24:16.1243692Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen-reverse-languages] PASSED [ 41%]
+2026-12-04T17:24:16.1245152Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen-auto] PASSED [ 42%]
+2026-12-04T17:24:16.1246611Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen-glossary] PASSED [ 43%]
+2026-12-04T17:24:16.1248113Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen3-reverse-languages] PASSED [ 44%]
+2026-12-04T17:24:16.1249689Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen3-auto] PASSED [ 46%]
+2026-12-04T17:24:16.1251242Z tests/assistant/test_translation_plan_cache.py::test_languages_and_glossary_are_current_inputs[qwen3-glossary] PASSED [ 47%]
+2026-12-04T17:24:16.1254441Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-source-hash] PASSED [ 48%]
+2026-12-04T17:24:16.1255925Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-output-hash] PASSED [ 49%]
+2026-12-04T17:24:16.1257963Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-index] PASSED [ 50%]
+2026-12-04T17:24:16.1260076Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-operation] PASSED [ 51%]
+2026-12-04T17:24:16.1261558Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-request-hash] PASSED [ 52%]
+2026-12-04T17:24:16.1263850Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-response-hash] PASSED [ 53%]
+2026-12-04T17:24:16.1265010Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-detection] PASSED [ 55%]
+2026-12-04T17:24:16.1265787Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-literal] PASSED [ 56%]
+2026-12-04T17:24:16.1266660Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-extra-field] PASSED [ 57%]
+2026-12-04T17:24:16.1267494Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen-missing-tail] PASSED [ 58%]
+2026-12-04T17:24:16.1268262Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-source-hash] PASSED [ 59%]
+2026-12-04T17:24:16.1269113Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-output-hash] PASSED [ 60%]
+2026-12-04T17:24:16.1269968Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-index] PASSED [ 61%]
+2026-12-04T17:24:16.1270681Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-operation] PASSED [ 62%]
+2026-12-04T17:24:16.1271486Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-request-hash] PASSED [ 64%]
+2026-12-04T17:24:16.1272336Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-response-hash] PASSED [ 65%]
+2026-12-04T17:24:16.1273324Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-detection] PASSED [ 66%]
+2026-12-04T17:24:16.1274341Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-literal] PASSED [ 67%]
+2026-12-04T17:24:16.1275945Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-extra-field] PASSED [ 68%]
+2026-12-04T17:24:16.1277265Z tests/assistant/test_translation_plan_cache.py::test_every_accepted_receipt_is_rechecked_after_a_hit[qwen3-missing-tail] PASSED [ 69%]
+2026-12-04T17:24:16.1278412Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-source-hash] PASSED [ 70%]
+2026-12-04T17:24:16.1279531Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-approval] PASSED [ 71%]
+2026-12-04T17:24:16.1280627Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-job-id] PASSED [ 73%]
+2026-12-04T17:24:16.1281649Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-budget] PASSED [ 74%]
+2026-12-04T17:24:16.1282622Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-pending] PASSED [ 75%]
+2026-12-04T17:24:16.1283688Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-status] PASSED [ 76%]
+2026-12-04T17:24:16.1284747Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen-structure] PASSED [ 77%]
+2026-12-04T17:24:16.1285835Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-source-hash] PASSED [ 78%]
+2026-12-04T17:24:16.1288059Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-approval] PASSED [ 79%]
+2026-12-04T17:24:16.1289186Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-job-id] PASSED [ 80%]
+2026-12-04T17:24:16.1290304Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-budget] PASSED [ 82%]
+2026-12-04T17:24:16.1291404Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-pending] PASSED [ 83%]
+2026-12-04T17:24:16.1292455Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-status] PASSED [ 84%]
+2026-12-04T17:24:16.1294414Z tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-structure] PASSED [ 85%]
+2026-12-04T17:24:16.1295670Z tests/assistant/test_translation_plan_cache.py::test_entry_limit_evicts_without_changing_validation[qwen] PASSED [ 86%]
+2026-12-04T17:24:16.1296656Z tests/assistant/test_translation_plan_cache.py::test_entry_limit_evicts_without_changing_validation[qwen3] PASSED [ 87%]
+2026-12-04T17:24:16.1297666Z tests/assistant/test_translation_plan_cache.py::test_total_byte_budget_evicts_and_is_accounted[qwen] PASSED [ 88%]
+2026-12-04T17:24:16.1298691Z tests/assistant/test_translation_plan_cache.py::test_total_byte_budget_evicts_and_is_accounted[qwen3] PASSED [ 89%]
+2026-12-04T17:24:16.1299703Z tests/assistant/test_translation_plan_cache.py::test_oversized_derivation_uses_the_unchanged_uncached_path[qwen] PASSED [ 91%]
+2026-12-04T17:24:16.1300802Z tests/assistant/test_translation_plan_cache.py::test_oversized_derivation_uses_the_unchanged_uncached_path[qwen3] PASSED [ 92%]
+2026-12-04T17:24:16.1301870Z tests/assistant/test_translation_plan_cache.py::test_custom_string_input_is_not_retained_in_the_cache[qwen] PASSED [ 93%]
+2026-12-04T17:24:16.1302878Z tests/assistant/test_translation_plan_cache.py::test_custom_string_input_is_not_retained_in_the_cache[qwen3] PASSED [ 94%]
+2026-12-04T17:24:16.1303843Z tests/assistant/test_translation_plan_cache.py::test_old_and_new_protocols_never_share_a_plan PASSED [ 95%]
+2026-12-04T17:24:16.1305878Z tests/assistant/test_translation_plan_cache.py::test_cached_plan_does_not_accept_modified_checkpoint_file[qwen] PASSED [ 96%]
+2026-12-04T17:24:16.1308354Z tests/assistant/test_translation_plan_cache.py::test_cached_plan_does_not_accept_modified_checkpoint_file[qwen3] PASSED [ 97%]
+2026-12-04T17:24:16.1310465Z tests/assistant/test_translation_plan_cache.py::test_replaced_provider_class_cannot_hide_a_fresh_factory_refusal[qwen] PASSED [ 98%]
+2026-12-04T17:24:16.1312429Z tests/assistant/test_translation_plan_cache.py::test_replaced_provider_class_cannot_hide_a_fresh_factory_refusal[qwen3] PASSED [100%]
+2026-12-04T17:24:16.1313512Z 
+2026-12-04T17:24:16.1313913Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ijixy9lg\junit.xml -
+2026-12-04T17:24:16.1314583Z ============================= slowest 5 durations =============================
+2026-12-04T17:24:16.1316189Z 0.08s call     tests/assistant/test_translation_plan_cache.py::test_cached_plan_does_not_accept_modified_checkpoint_file[qwen]
+2026-12-04T17:24:16.1317283Z 0.08s call     tests/assistant/test_translation_plan_cache.py::test_cached_plan_does_not_accept_modified_checkpoint_file[qwen3]
+2026-12-04T17:24:16.1318005Z 0.02s setup    tests/assistant/test_translation_plan_cache.py::test_profile_identity_changes_are_not_hidden[qwen-id-changed-profile]
+2026-12-04T17:24:16.1318733Z 0.02s setup    tests/assistant/test_translation_plan_cache.py::test_entry_limit_evicts_without_changing_validation[qwen3]
+2026-12-04T17:24:16.1319418Z 0.02s setup    tests/assistant/test_translation_plan_cache.py::test_checkpoint_admission_remains_fresh_after_a_hit[qwen3-source-hash]
+2026-12-04T17:24:16.1320052Z ============================= 89 passed in 1.27s ==============================
+2026-12-04T17:24:16.1568211Z PASS: tests/assistant/test_translation_plan_cache.py: junit_passed=89, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.84
+2026-12-04T17:24:16.1569865Z RUN: required suite: tests/assistant/test_translation_structure.py
+2026-12-04T17:24:31.2926645Z ============================= test session starts =============================
+2026-12-04T17:24:31.2927887Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T17:24:31.2929021Z cachedir: .pytest_cache
+2026-12-04T17:24:31.2929540Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T17:24:31.2931281Z configfile: pyproject.toml
+2026-12-04T17:24:31.2932263Z collecting ... collected 41 items
+2026-12-04T17:24:31.2933136Z 
+2026-12-04T17:24:31.2935571Z tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  2%]
+2026-12-04T17:24:31.2936970Z tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  4%]
+2026-12-04T17:24:31.2938172Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  7%]
+2026-12-04T17:24:31.2939617Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  9%]
+2026-12-04T17:24:31.2941302Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [ 12%]
+2026-12-04T17:24:31.2942486Z tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 14%]
+2026-12-04T17:24:31.2945993Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 17%]
+2026-12-04T17:24:31.2947835Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 19%]
+2026-12-04T17:24:31.2948731Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 21%]
+2026-12-04T17:24:31.2950308Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 24%]
+2026-12-04T17:24:31.2953208Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 26%]
+2026-12-04T17:24:31.2954919Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 29%]
+2026-12-04T17:24:31.2956773Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 31%]
+2026-12-04T17:24:31.2959932Z tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 34%]
+2026-12-04T17:24:31.2961247Z tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 36%]
+2026-12-04T17:24:31.2962156Z tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 39%]
+2026-12-04T17:24:31.2963410Z tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 41%]
+2026-12-04T17:24:31.2966308Z tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 43%]
+2026-12-04T17:24:31.2967489Z tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 46%]
+2026-12-04T17:24:31.2968754Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 48%]
+2026-12-04T17:24:31.2970099Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 51%]
+2026-12-04T17:24:31.2971149Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 53%]
+2026-12-04T17:24:31.2972584Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 56%]
+2026-12-04T17:24:31.2973594Z tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 58%]
+2026-12-04T17:24:31.2975036Z tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 60%]
+2026-12-04T17:24:31.2976785Z tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 63%]
+2026-12-04T17:24:31.2978021Z tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 65%]
+2026-12-04T17:24:31.2978977Z tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 68%]
+2026-12-04T17:24:31.2980557Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 70%]
+2026-12-04T17:24:31.2982168Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 73%]
+2026-12-04T17:24:31.2983380Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 75%]
+2026-12-04T17:24:31.2984439Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 78%]
+2026-12-04T17:24:31.2986461Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 80%]
+2026-12-04T17:24:31.2988264Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 82%]
+2026-12-04T17:24:31.2989430Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 85%]
+2026-12-04T17:24:31.2990826Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 87%]
+2026-12-04T17:24:31.2992107Z tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 90%]
+2026-12-04T17:24:31.2993065Z tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 92%]
+2026-12-04T17:24:31.2994034Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 95%]
+2026-12-04T17:24:31.2995414Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 97%]
+2026-12-04T17:24:31.2996558Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [100%]
+2026-12-04T17:24:31.2997283Z 
+2026-12-04T17:24:31.2997647Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-i1bw2kds\junit.xml -
+2026-12-04T17:24:31.2998264Z ============================= slowest 5 durations =============================
+2026-12-04T17:24:31.2998941Z 1.07s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+2026-12-04T17:24:31.2999763Z 0.65s call     tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call
+2026-12-04T17:24:31.3000655Z 0.46s call     tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent]
+2026-12-04T17:24:31.3002626Z 0.45s call     tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding
+2026-12-04T17:24:31.3003602Z 0.44s call     tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash]
+2026-12-04T17:24:31.3004478Z ============================= 41 passed in 16.44s =============================
+2026-12-04T17:24:31.4028000Z PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.09
+2026-12-04T17:24:31.4031748Z RUN: required suite: tests/storage/test_translation_structure_backup.py
+2026-12-04T17:24:35.0918828Z ============================= test session starts =============================
+2026-12-04T17:24:35.0922636Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T17:24:35.0936662Z cachedir: .pytest_cache
+2026-12-04T17:24:35.0937461Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T17:24:35.0938167Z configfile: pyproject.toml
+2026-12-04T17:24:35.0939130Z collecting ... collected 17 items
+2026-12-04T17:24:35.0939759Z 
+2026-12-04T17:24:35.0941012Z tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export PASSED [  5%]
+2026-12-04T17:24:35.0942603Z tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls PASSED [ 11%]
+2026-12-04T17:24:35.0944228Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[text] PASSED [ 17%]
+2026-12-04T17:24:35.0946082Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level] PASSED [ 23%]
+2026-12-04T17:24:35.0947805Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt] PASSED [ 29%]
+2026-12-04T17:24:35.0949696Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[context] PASSED [ 35%]
+2026-12-04T17:24:35.0951486Z tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority PASSED [ 41%]
+2026-12-04T17:24:35.0954047Z tests/assistant/test_translation_structure.py::test_current_metadata_change_requires_recapture_before_structured_submission PASSED [ 47%]
+2026-12-04T17:24:35.0955425Z tests/assistant/test_translation_structure.py::test_source_structure_and_literal_budget_are_checked_before_combined_allocation PASSED [ 52%]
+2026-12-04T17:24:35.0956962Z tests/assistant/test_translation_structure.py::test_fence_like_line_with_info_does_not_resume_translation_inside_code PASSED [ 58%]
+2026-12-04T17:24:35.0958329Z tests/assistant/test_translation_structure.py::test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request PASSED [ 64%]
+2026-12-04T17:24:35.0960221Z tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections PASSED [ 70%]
+2026-12-04T17:24:35.0962746Z tests/assistant/test_translation_structure.py::test_structured_schema_cannot_drop_source_context_after_library_revocation PASSED [ 76%]
+2026-12-04T17:24:35.0964724Z tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[title] PASSED [ 82%]
+2026-12-04T17:24:35.0966491Z tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[source-kind] PASSED [ 88%]
+2026-12-04T17:24:35.0968117Z tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts PASSED [ 94%]
+2026-12-04T17:24:35.0970940Z tests/assistant/test_translation_structure.py::test_observer_exception_cannot_relabel_or_repeat_durable_structured_output PASSED [100%]
+2026-12-04T17:24:35.0971670Z 
+2026-12-04T17:24:35.0972323Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ge8xwm7j\junit.xml -
+2026-12-04T17:24:35.0973242Z ============================= slowest 5 durations =============================
+2026-12-04T17:24:35.0974669Z 1.36s call     tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export
+2026-12-04T17:24:35.0976340Z 1.33s call     tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts
+2026-12-04T17:24:35.0977706Z 1.29s call     tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level]
+2026-12-04T17:24:35.0979303Z 1.29s call     tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls
+2026-12-04T17:24:35.0981184Z 1.22s call     tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections
+2026-12-04T17:24:35.0982823Z ============================= 17 passed in 18.49s =============================
+2026-12-04T17:24:35.1441221Z PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=19.00
+2026-12-04T17:24:38.2326218Z ============================= test session starts =============================
+2026-12-04T17:24:38.2327213Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T17:24:38.2327907Z cachedir: .pytest_cache
+2026-12-04T17:24:38.2328337Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T17:24:38.2328817Z configfile: pyproject.toml
+2026-12-04T17:24:38.2329181Z collecting ... collected 3 items
+2026-12-04T17:24:38.2329424Z 
+2026-12-04T17:24:38.2330039Z tests/storage/test_translation_structure_backup.py::test_complete_structured_backup_restores_exact_sources_and_offline_exports_only PASSED [ 33%]
+2026-12-04T17:24:38.2331186Z tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[metadata] PASSED [ 66%]
+2026-12-04T17:24:38.2332214Z tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace] PASSED [100%]
+2026-12-04T17:24:38.2332898Z 
+2026-12-04T17:24:38.2333279Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pgc293wq\junit.xml -
+2026-12-04T17:24:38.2334014Z ============================= slowest 5 durations =============================
+2026-12-04T17:24:38.2334877Z 3.79s call     tests/storage/test_translation_structure_backup.py::test_complete_structured_backup_restores_exact_sources_and_offline_exports_only
+2026-12-04T17:24:38.2336076Z 0.63s call     tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace]
+2026-12-04T17:24:38.2337363Z 0.62s call     tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[metadata]
+2026-12-04T17:24:38.2338527Z 0.35s setup    tests/storage/test_translation_structure_backup.py::test_complete_structured_backup_restores_exact_sources_and_offline_exports_only
+2026-12-04T17:24:38.2339791Z 0.15s setup    tests/storage/test_translation_structure_backup.py::test_rehashed_structured_history_must_match_the_copied_database[workspace]
+2026-12-04T17:24:38.2340627Z ============================== 3 passed in 6.42s ==============================
+2026-12-04T17:24:38.2462507Z PASS: tests/storage/test_translation_structure_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.84
+2026-12-04T17:24:38.2463422Z Required suites complete: 4; passed=4; failed=0
+2026-12-04T17:24:38.3249324Z ##[group]Run python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object dedicated-profile-results/loopback-contracts.txt
+2026-12-04T17:24:38.3251136Z [36;1mpython -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object dedicated-profile-results/loopback-contracts.txt[0m
+2026-12-04T17:24:38.3252178Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Complete numeric-loopback contracts failed.' }[0m
+2026-12-04T17:24:38.3319251Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T17:24:38.3319693Z env:
+2026-12-04T17:24:38.3319957Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:24:38.3320271Z   PYTHONUTF8: 1
+2026-12-04T17:24:38.3320519Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:24:38.3320779Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:24:38.3321084Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:24:38.3321346Z   OMP_NUM_THREADS: 1
+2026-12-04T17:24:38.3321731Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:24:38.3321987Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:24:38.3322284Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:24:38.3322652Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:38.3323078Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T17:24:38.3323529Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:38.3323925Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:38.3324344Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:24:38.3324674Z ##[endgroup]
+2026-12-04T17:24:38.7237486Z RUN: required suite: tests/loopback/test_translation_local_adapter.py
+2026-12-04T17:25:19.4416228Z ============================= test session starts =============================
+2026-12-04T17:25:19.4418291Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T17:25:19.4422191Z cachedir: .pytest_cache
+2026-12-04T17:25:19.4424661Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T17:25:19.4426593Z configfile: pyproject.toml
+2026-12-04T17:25:19.4428520Z collecting ... collected 81 items
+2026-12-04T17:25:19.4429981Z 
+2026-12-04T17:25:19.4433087Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes0] PASSED [  1%]
+2026-12-04T17:25:19.4435059Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes1] PASSED [  2%]
+2026-12-04T17:25:19.4439355Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes2] PASSED [  3%]
+2026-12-04T17:25:19.4441351Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes3] PASSED [  4%]
+2026-12-04T17:25:19.4443306Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes4] PASSED [  6%]
+2026-12-04T17:25:19.4445092Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes5] PASSED [  7%]
+2026-12-04T17:25:19.4446731Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes6] PASSED [  8%]
+2026-12-04T17:25:19.4449812Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes7] PASSED [  9%]
+2026-12-04T17:25:19.4451963Z tests/loopback/test_translation_local_adapter.py::test_local_profile_refuses_remote_destinations_and_credentials[changes8] PASSED [ 11%]
+2026-12-04T17:25:19.4453125Z tests/loopback/test_translation_local_adapter.py::test_explicit_loopback_discovery_is_separate_and_local_jobs_keep_zero_remote_reservation PASSED [ 12%]
+2026-12-04T17:25:19.4457874Z tests/loopback/test_translation_local_adapter.py::test_pair_direction_glossary_price_and_credentials_are_refused_before_local_execution PASSED [ 13%]
+2026-12-04T17:25:19.4459001Z tests/loopback/test_translation_local_adapter.py::test_local_typed_request_cannot_be_sent_with_a_google_request_or_remote_permission PASSED [ 14%]
+2026-12-04T17:25:19.4460132Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[missing-en] PASSED [ 16%]
+2026-12-04T17:25:19.4461751Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[missing-auto] PASSED [ 17%]
+2026-12-04T17:25:19.4464054Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[hash-en] PASSED [ 18%]
+2026-12-04T17:25:19.4466265Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[hash-auto] PASSED [ 19%]
+2026-12-04T17:25:19.4468093Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[direction-en] PASSED [ 20%]
+2026-12-04T17:25:19.4469743Z tests/loopback/test_translation_local_adapter.py::test_resumed_local_job_checks_exact_direction_inventory_before_another_request[direction-auto] PASSED [ 22%]
+2026-12-04T17:25:19.4470995Z tests/loopback/test_translation_local_adapter.py::test_accepted_local_response_keeps_pre_request_inventory_even_if_cache_disappears PASSED [ 23%]
+2026-12-04T17:25:19.4472739Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[302] PASSED [ 24%]
+2026-12-04T17:25:19.4475944Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[401] PASSED [ 25%]
+2026-12-04T17:25:19.4477338Z tests/loopback/test_translation_local_adapter.py::test_actual_loopback_errors_never_redirect_fall_back_or_repeat_an_uncertain_attempt[500] PASSED [ 27%]
+2026-12-04T17:25:19.4479825Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"one","translatedText":"two"}] PASSED [ 28%]
+2026-12-04T17:25:19.4481757Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":NaN}}] PASSED [ 29%]
+2026-12-04T17:25:19.4483341Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":true}}] PASSED [ 30%]
+2026-12-04T17:25:19.4485397Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok"}] PASSED [ 32%]
+2026-12-04T17:25:19.4486685Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":101}}] PASSED [ 33%]
+2026-12-04T17:25:19.4489290Z tests/loopback/test_translation_local_adapter.py::test_local_detection_requires_one_finite_bounded_receipt[{"translatedText":"ok","detectedLanguage":{"language":"../en","confidence":90}}] PASSED [ 34%]
+2026-12-04T17:25:19.4491092Z tests/loopback/test_translation_local_adapter.py::test_local_structured_job_cannot_drop_its_immutable_source_context PASSED [ 35%]
+2026-12-04T17:25:19.4494693Z tests/loopback/test_translation_local_adapter.py::test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority PASSED [ 37%]
+2026-12-04T17:25:19.4496080Z tests/loopback/test_translation_local_adapter.py::test_actual_cli_local_review_queue_run_and_offline_export PASSED [ 38%]
+2026-12-04T17:25:19.4497319Z tests/loopback/test_translation_local_adapter.py::test_reserved_auto_is_not_a_declared_language_or_target[auto] PASSED [ 39%]
+2026-12-04T17:25:19.4500339Z tests/loopback/test_translation_local_adapter.py::test_reserved_auto_is_not_a_declared_language_or_target[AUTO] PASSED [ 40%]
+2026-12-04T17:25:19.4501719Z tests/loopback/test_translation_local_adapter.py::test_reserved_auto_is_not_a_declared_language_or_target[Auto] PASSED [ 41%]
+2026-12-04T17:25:19.4503699Z tests/loopback/test_translation_local_adapter.py::test_out_of_range_confidence_has_controlled_rejection[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 43%]
+2026-12-04T17:25:19.4507546Z tests/loopback/test_translation_local_adapter.py::test_out_of_range_confidence_has_controlled_rejection[-10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 44%]
+2026-12-04T17:25:19.4509604Z tests/loopback/test_translation_local_adapter.py::test_out_of_range_confidence_has_controlled_rejection[1e309] PASSED [ 45%]
+2026-12-04T17:25:19.4510444Z tests/loopback/test_translation_local_adapter.py::test_out_of_range_confidence_has_controlled_rejection[-1e309] PASSED [ 46%]
+2026-12-04T17:25:19.4511825Z tests/loopback/test_translation_local_adapter.py::test_bidirectional_long_structured_job_resume_and_immutable_export[uk-en-\u041e\u043b\u0435\u043d\u0430: 42 \u0433\u0440\u043d. \xab\u0426\u0438\u0442\u0430\u0442\u0430\xbb &amp; \u0421\u043b\u043e\u0432\u043e. -True] PASSED [ 48%]
+2026-12-04T17:25:19.4513570Z tests/loopback/test_translation_local_adapter.py::test_bidirectional_long_structured_job_resume_and_immutable_export[en-uk-Olena: UAH 42. \u201cQuote\u201d &amp; Word. -True] PASSED [ 49%]
+2026-12-04T17:25:19.4515769Z tests/loopback/test_translation_local_adapter.py::test_gemma4_short_unicode_context_is_one_unmodified_part[The full context remains together. It has a second sentence.] PASSED [ 50%]
+2026-12-04T17:25:19.4517749Z tests/loopback/test_translation_local_adapter.py::test_gemma4_short_unicode_context_is_one_unmodified_part[\u0423\u0432\u0435\u0441\u044c \u043a\u043e\u0440\u043e\u0442\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442 \u0437\u0430\u043b\u0438\u0448\u0430\u0454\u0442\u044c\u0441\u044f \u0440\u0430\u0437\u043e\u043c. \u0426\u0435 \u0434\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f.] PASSED [ 51%]
+2026-12-04T17:25:19.4520131Z tests/loopback/test_translation_local_adapter.py::test_gemma4_short_unicode_context_is_one_unmodified_part[A value of 3.14, the name Dr. Smith, and the literal &amp; stay exact.] PASSED [ 53%]
+2026-12-04T17:25:19.4521692Z tests/loopback/test_translation_local_adapter.py::test_gemma4_short_unicode_context_is_one_unmodified_part[\xab\u0426\u0438\u0442\u0430\u0442\u0430\xbb \u2014 e\u0301, \U0001f642 and <literal> are unchanged source characters.] PASSED [ 54%]
+2026-12-04T17:25:19.4523888Z tests/loopback/test_translation_local_adapter.py::test_gemma4_sentence_boundaries_keep_exact_separate_whitespace PASSED [ 55%]
+2026-12-04T17:25:19.4525865Z tests/loopback/test_translation_local_adapter.py::test_gemma4_common_abbreviations_and_initials_do_not_replace_a_sentence_boundary PASSED [ 56%]
+2026-12-04T17:25:19.4528640Z tests/loopback/test_translation_local_adapter.py::test_gemma4_quoted_ellipsis_and_paragraph_boundaries_are_preferred[.\u201d- ] PASSED [ 58%]
+2026-12-04T17:25:19.4530661Z tests/loopback/test_translation_local_adapter.py::test_gemma4_quoted_ellipsis_and_paragraph_boundaries_are_preferred[\u2026-\t] PASSED [ 59%]
+2026-12-04T17:25:19.4531835Z tests/loopback/test_translation_local_adapter.py::test_gemma4_quoted_ellipsis_and_paragraph_boundaries_are_preferred[...-\xa0] PASSED [ 60%]
+2026-12-04T17:25:19.4535051Z tests/loopback/test_translation_local_adapter.py::test_gemma4_quoted_ellipsis_and_paragraph_boundaries_are_preferred[-\r\n \r\n] PASSED [ 61%]
+2026-12-04T17:25:19.4537526Z tests/loopback/test_translation_local_adapter.py::test_gemma4_overlong_sentence_uses_whole_words_without_truncation PASSED [ 62%]
+2026-12-04T17:25:19.4539633Z tests/loopback/test_translation_local_adapter.py::test_gemma4_exact_limit_is_admitted_but_unbroken_overflow_is_never_cut PASSED [ 64%]
+2026-12-04T17:25:19.4540772Z tests/loopback/test_translation_local_adapter.py::test_gemma4_large_literal_whitespace_and_combining_characters_roundtrip PASSED [ 65%]
+2026-12-04T17:25:19.4541861Z tests/loopback/test_translation_local_adapter.py::test_gemma4_geometry_selects_only_exact_local_model_and_keeps_qwen_dispatch PASSED [ 66%]
+2026-12-04T17:25:19.4545044Z tests/loopback/test_translation_local_adapter.py::test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan[gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 67%]
+2026-12-04T17:25:19.4547197Z tests/loopback/test_translation_local_adapter.py::test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [ 69%]
+2026-12-04T17:25:19.4549080Z tests/loopback/test_translation_local_adapter.py::test_gemma4_preview_approval_real_wire_and_export_share_the_same_exact_plan[translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 70%]
+2026-12-04T17:25:19.4550712Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[gemma4-12b-qat-q4_0-29d0977-translation-v1-en-uk-True] PASSED [ 71%]
+2026-12-04T17:25:19.4552720Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[gemma4-12b-qat-q4_0-29d0977-translation-v1-uk-en-True] PASSED [ 72%]
+2026-12-04T17:25:19.4555178Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1-en-uk-True] PASSED [ 74%]
+2026-12-04T17:25:19.4557055Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1-uk-en-True] PASSED [ 75%]
+2026-12-04T17:25:19.4559045Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[translategemma-12b-q6_k-41d7c8a-translation-v1-en-uk-True] PASSED [ 76%]
+2026-12-04T17:25:19.4560920Z tests/loopback/test_translation_local_adapter.py::test_gemma4_real_pause_reopen_and_resume_does_not_repeat_accepted_parts[translategemma-12b-q6_k-41d7c8a-translation-v1-uk-en-True] PASSED [ 77%]
+2026-12-04T17:25:19.4563273Z tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 79%]
+2026-12-04T17:25:19.4565184Z tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [ 80%]
+2026-12-04T17:25:19.4566819Z tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 81%]
+2026-12-04T17:25:19.4568421Z tests/loopback/test_translation_local_adapter.py::test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval[gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 82%]
+2026-12-04T17:25:19.4570072Z tests/loopback/test_translation_local_adapter.py::test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [ 83%]
+2026-12-04T17:25:19.4571515Z tests/loopback/test_translation_local_adapter.py::test_gemma4_new_model_requires_fresh_discovery_and_exact_translation_approval[translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 85%]
+2026-12-04T17:25:19.4573030Z tests/loopback/test_translation_local_adapter.py::test_gemma4_resealed_legacy_geometry_cannot_be_rebound_as_a_new_recipe PASSED [ 86%]
+2026-12-04T17:25:19.4574790Z tests/loopback/test_translation_local_adapter.py::test_gemma4_unbroken_overflow_refuses_before_job_or_provider_mutation PASSED [ 87%]
+2026-12-04T17:25:19.4575804Z tests/loopback/test_translation_local_adapter.py::test_gemma4_resealed_separator_mutation_is_not_a_translation_receipt PASSED [ 88%]
+2026-12-04T17:25:19.4576969Z tests/loopback/test_translation_local_adapter.py::test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network[gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 90%]
+2026-12-04T17:25:19.4579312Z tests/loopback/test_translation_local_adapter.py::test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [ 91%]
+2026-12-04T17:25:19.4581144Z tests/loopback/test_translation_local_adapter.py::test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network[translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 92%]
+2026-12-04T17:25:19.4583038Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[gemma4-12b-qat-q4_0-29d0977-translation-v1-madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [ 93%]
+2026-12-04T17:25:19.4585168Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[gemma4-12b-qat-q4_0-29d0977-translation-v1-translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 95%]
+2026-12-04T17:25:19.4586818Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1-gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 96%]
+2026-12-04T17:25:19.4589185Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1-translategemma-12b-q6_k-41d7c8a-translation-v1] PASSED [ 97%]
+2026-12-04T17:25:19.4592160Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[translategemma-12b-q6_k-41d7c8a-translation-v1-gemma4-12b-qat-q4_0-29d0977-translation-v1] PASSED [ 98%]
+2026-12-04T17:25:19.4594528Z tests/loopback/test_translation_local_adapter.py::test_equal_geometry_does_not_reuse_another_models_discovery_or_approval[translategemma-12b-q6_k-41d7c8a-translation-v1-madlad7b-mt-bt-int8_float32-3a41f00-translation-v1] PASSED [100%]
+2026-12-04T17:25:19.4595468Z 
+2026-12-04T17:25:19.4595799Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-istl8nux\junit.xml -
+2026-12-04T17:25:19.4596431Z ============================= slowest 5 durations =============================
+2026-12-04T17:25:19.4597920Z 3.01s call     tests/loopback/test_translation_local_adapter.py::test_complete_local_translation_backup_restores_derivatives_without_endpoint_authority
+2026-12-04T17:25:19.4599533Z 1.57s call     tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[translategemma-12b-q6_k-41d7c8a-translation-v1]
+2026-12-04T17:25:19.4601328Z 1.56s call     tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[gemma4-12b-qat-q4_0-29d0977-translation-v1]
+2026-12-04T17:25:19.4603671Z 1.55s call     tests/loopback/test_translation_local_adapter.py::test_gemma4_protected_code_and_identifiers_keep_exact_structured_exports[madlad7b-mt-bt-int8_float32-3a41f00-translation-v1]
+2026-12-04T17:25:19.4606461Z 1.36s call     tests/loopback/test_translation_local_adapter.py::test_gemma4_backup_retains_new_literal_parts_and_exports_without_new_network[gemma4-12b-qat-q4_0-29d0977-translation-v1]
+2026-12-04T17:25:19.4607436Z ============================= 81 passed in 40.31s =============================
+2026-12-04T17:25:19.5862229Z PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=81, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=40.88
+2026-12-04T17:25:19.5863866Z Required suites complete: 1; passed=1; failed=0
+2026-12-04T17:25:19.6614394Z ##[group]Run @'
+2026-12-04T17:25:19.6615094Z [36;1m@'[0m
+2026-12-04T17:25:19.6615450Z [36;1mimport hashlib, json, os, runpy, subprocess, sys, zipfile[0m
+2026-12-04T17:25:19.6615850Z [36;1mfrom pathlib import Path[0m
+2026-12-04T17:25:19.6616887Z [36;1mroot = Path.cwd().parent[0m
+2026-12-04T17:25:19.6617264Z [36;1mout = Path("dedicated-profile-results")[0m
+2026-12-04T17:25:19.6617716Z [36;1mbefore = json.loads((out / "source-before.json").read_text(encoding="utf-8"))[0m
+2026-12-04T17:25:19.6618312Z [36;1mafter = {name:hashlib.sha256((root / name).read_bytes()).hexdigest() for name in before["files"]}[0m
+2026-12-04T17:25:19.6618761Z [36;1massert before["files"] == after[0m
+2026-12-04T17:25:19.6619138Z [36;1msubprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)[0m
+2026-12-04T17:25:19.6619731Z [36;1massert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == before["qualification_commit"][0m
+2026-12-04T17:25:19.6620338Z [36;1mrequired_counts = {[0m
+2026-12-04T17:25:19.6620694Z [36;1m    "tests/assistant/test_translation_plan_cache.py": 89,[0m
+2026-12-04T17:25:19.6621095Z [36;1m    "tests/assistant/test_translation.py": 41,[0m
+2026-12-04T17:25:19.6621460Z [36;1m    "tests/assistant/test_translation_structure.py": 17,[0m
+2026-12-04T17:25:19.6621903Z [36;1m    "tests/storage/test_translation_structure_backup.py": 3,[0m
+2026-12-04T17:25:19.6622433Z [36;1m    "tests/loopback/test_translation_local_adapter.py": 81[0m
+2026-12-04T17:25:19.6622932Z [36;1m}[0m
+2026-12-04T17:25:19.6623420Z [36;1mlogs = "\n".join((out / name).read_text(encoding="utf-8-sig") for name in ("offline-contracts.txt", "loopback-contracts.txt"))[0m
+2026-12-04T17:25:19.6623971Z [36;1mfor suite, expected_count in required_counts.items():[0m
+2026-12-04T17:25:19.6624504Z [36;1m    prefix = "PASS: " + suite + ": junit_passed=" + str(expected_count) + ", failed=0, skipped=0, pytest_exit=0,"[0m
+2026-12-04T17:25:19.6625090Z [36;1m    assert sum(line.startswith(prefix) for line in logs.splitlines()) == 1, suite[0m
+2026-12-04T17:25:19.6625649Z [36;1massert len(required_counts) == 5 and sum(required_counts.values()) == 231[0m
+2026-12-04T17:25:19.6626157Z [36;1massert sum(line.startswith("PASS: tests/") for line in logs.splitlines()) == 5[0m
+2026-12-04T17:25:19.6626556Z [36;1m[0m
+2026-12-04T17:25:19.6627101Z [36;1mresult = dict(status="PASS", scope="Complete affected source contracts; all original local63 plus18 new model-identity cases", source=before,[0m
+2026-12-04T17:25:19.6627779Z [36;1m              model_acquisition="NOT_RUN", real_model_inference="NOT_RUN", native_ui="NOT_RUN",[0m
+2026-12-04T17:25:19.6628288Z [36;1m              old_qwen2_adapter_unchanged=True, generic_provider_unchanged=True,[0m
+2026-12-04T17:25:19.6628739Z [36;1m              historical_protocol_one_read_only=True,[0m
+2026-12-04T17:25:19.6629146Z [36;1m              selected_model_labels=["gemma4-12b-qat-q4_0-29d0977-translation-v1",[0m
+2026-12-04T17:25:19.6629857Z [36;1m                  "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",[0m
+2026-12-04T17:25:19.6630282Z [36;1m                  "translategemma-12b-q6_k-41d7c8a-translation-v1"],[0m
+2026-12-04T17:25:19.6630731Z [36;1m              semantic_acceptance="NOT_REVIEWED", default_profile_changed=False,[0m
+2026-12-04T17:25:19.6631382Z [36;1m              selected_request_character_limit=1000, whitespace_boundaries="unchanged literal parts",[0m
+2026-12-04T17:25:19.6632013Z [36;1m              transport_budget_unchanged=True, required_counts=required_counts)[0m
+2026-12-04T17:25:19.6632512Z [36;1mtarget = Path(os.environ["RUNNER_TEMP"]) / "dedicated-profile-source-wheel"[0m
+2026-12-04T17:25:19.6632919Z [36;1mtarget.mkdir()[0m
+2026-12-04T17:25:19.6633315Z [36;1msubprocess.run([sys.executable, "-I", "-B", "-m", "pip", "wheel", "--no-build-isolation",[0m
+2026-12-04T17:25:19.6635380Z [36;1m                "--no-deps", "--wheel-dir", str(target), "."], check=True)[0m
+2026-12-04T17:25:19.6635798Z [36;1mwheels = list(target.glob("*.whl"))[0m
+2026-12-04T17:25:19.6636135Z [36;1massert len(wheels) == 1[0m
+2026-12-04T17:25:19.6636882Z [36;1mverify = runpy.run_path(str(Path("packaging/source_wheel.py")))["verify_application_wheel"][0m
+2026-12-04T17:25:19.6637392Z [36;1mproof = verify(wheels[0], root, before["qualification_commit"])[0m
+2026-12-04T17:25:19.6637780Z [36;1massert proof["required_runtime_files"] == 475[0m
+2026-12-04T17:25:19.6638107Z [36;1mwith zipfile.ZipFile(wheels[0]) as archive:[0m
+2026-12-04T17:25:19.6638509Z [36;1m    members = [row for row in archive.infolist() if not row.is_dir()][0m
+2026-12-04T17:25:19.6639008Z [36;1m    assert "carr_library/assistant/translation_qwen3.py" in {row.filename for row in members}[0m
+2026-12-04T17:25:19.6639720Z [36;1m    assert archive.read("carr_library/assistant/translation_qwen3.py") == Path("src/carr_library/assistant/translation_qwen3.py").read_bytes()[0m
+2026-12-04T17:25:19.6640327Z [36;1m    for filename in ("translation_state.py", "translation.py"):[0m
+2026-12-04T17:25:19.6640859Z [36;1m        assert archive.read("carr_library/assistant/" + filename) == Path("src/carr_library/assistant", filename).read_bytes()[0m
+2026-12-04T17:25:19.6641554Z [36;1m    proof.update(wheel_members=len(members), python_members=sum(row.filename.endswith(".py") for row in members),[0m
+2026-12-04T17:25:19.6642157Z [36;1m                 sql_members=sum(row.filename.endswith(".sql") for row in members))[0m
+2026-12-04T17:25:19.6642589Z [36;1mretained = out / wheels[0].name[0m
+2026-12-04T17:25:19.6642964Z [36;1mretained.write_bytes(wheels[0].read_bytes())[0m
+2026-12-04T17:25:19.6643379Z [36;1massert hashlib.sha256(retained.read_bytes()).hexdigest() == proof["wheel_sha256"][0m
+2026-12-04T17:25:19.6643914Z [36;1mproof.update(wheel_bytes=wheels[0].stat().st_size, retained_wheel_file=retained.name,[0m
+2026-12-04T17:25:19.6644350Z [36;1m             application_installation="NOT_RUN")[0m
+2026-12-04T17:25:19.6644826Z [36;1m(out / "source-wheel.json").write_text(json.dumps(proof, indent=2, sort_keys=True) + "\n", encoding="utf-8")[0m
+2026-12-04T17:25:19.6645387Z [36;1mprint("DEDICATED_PROFILE_SOURCE_WHEEL " + json.dumps(proof, sort_keys=True))[0m
+2026-12-04T17:25:19.6645942Z [36;1m(out / "result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")[0m
+2026-12-04T17:25:19.6646415Z [36;1mprint(json.dumps(result, sort_keys=True))[0m
+2026-12-04T17:25:19.6646732Z [36;1m'@ | python -I -B -X utf8 -[0m
+2026-12-04T17:25:19.6647133Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Post-run source or actual wheel verification failed.' }[0m
+2026-12-04T17:25:19.6710835Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T17:25:19.6711265Z env:
+2026-12-04T17:25:19.6711532Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:25:19.6711805Z   PYTHONUTF8: 1
+2026-12-04T17:25:19.6712073Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:25:19.6712380Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:25:19.6712871Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:25:19.6713143Z   OMP_NUM_THREADS: 1
+2026-12-04T17:25:19.6713385Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:25:19.6713650Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:25:19.6713914Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:25:19.6714251Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:19.6714678Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T17:25:19.6715138Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:19.6715545Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:19.6715934Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:19.6716295Z ##[endgroup]
+2026-12-04T17:25:21.1595921Z Processing .\.
+2026-12-04T17:25:21.1624463Z   Preparing metadata (pyproject.toml): started
+2026-12-04T17:25:21.9068573Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-04T17:25:21.9131289Z Building wheels for collected packages: universal-research-library
+2026-12-04T17:25:21.9151445Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-04T17:25:23.5591311Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-04T17:25:23.5683923Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2737463 sha256=86d886218a3d78de09b2e9d4e019f7493c96b13b7c3ab9929d3791434436600f
+2026-12-04T17:25:23.5685469Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-mjkexm4g\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-04T17:25:23.5752437Z Successfully built universal-research-library
+2026-12-04T17:25:43.7013023Z DEDICATED_PROFILE_SOURCE_WHEEL {"application_installation": "NOT_RUN", "payload_files": 547, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "python_members": 475, "required_runtime_files": 475, "retained_wheel_file": "universal_research_library-0.2.0.dev3-py3-none-any.whl", "source_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa", "source_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203", "sql_members": 0, "wheel_bytes": 2737463, "wheel_members": 564, "wheel_sha256": "86d886218a3d78de09b2e9d4e019f7493c96b13b7c3ab9929d3791434436600f"}
+2026-12-04T17:25:43.7046782Z {"default_profile_changed": false, "generic_provider_unchanged": true, "historical_protocol_one_read_only": true, "model_acquisition": "NOT_RUN", "native_ui": "NOT_RUN", "old_qwen2_adapter_unchanged": true, "real_model_inference": "NOT_RUN", "required_counts": {"tests/assistant/test_translation.py": 41, "tests/assistant/test_translation_plan_cache.py": 89, "tests/assistant/test_translation_structure.py": 17, "tests/loopback/test_translation_local_adapter.py": 81, "tests/storage/test_translation_structure_backup.py": 3}, "scope": "Complete affected source contracts; all original local63 plus18 new model-identity cases", "selected_model_labels": ["gemma4-12b-qat-q4_0-29d0977-translation-v1", "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1", "translategemma-12b-q6_k-41d7c8a-translation-v1"], "selected_request_character_limit": 1000, "semantic_acceptance": "NOT_REVIEWED", "source": {"base": "48f08eea2b57d42e83d45493fda24c9df9db3898", "files": {"carr-library/packaging/setup_local_model.py": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36", "carr-library/packaging/windows_installer/setup.iss.in": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3", "carr-library/pyproject.toml": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c", "carr-library/scripts/ci_check.py": "75cf03ac283c1c226db36bf2ede9cbd265dbf0be45becc390b4fbe48040323e0", "carr-library/src/carr_library/assistant/llm.py": "e9a1e65aa8c067c6084d579a7df0ef5551ad103c8b7191fb148637819ee44315", "carr-library/src/carr_library/assistant/translation.py": "0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6", "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce", "carr-library/src/carr_library/assistant/translation_qwen3.py": "5d0284b11adf7469e4bbc15da83e30eda00c8a3522e0b3922156f42f9bb8140c", "carr-library/src/carr_library/assistant/translation_setup.py": "1fc61e2f0aa2b40e2dc0936e63f182be864c795420308d7370703a49567746a9", "carr-library/src/carr_library/assistant/translation_state.py": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa", "carr-library/src/carr_library/providers.py": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95", "carr-library/src/carr_library/ui/api_connection_labels.py": "3e46c174a95046ac9e67cbd72f8bc088ce271d8075073ccccc63e24e03969cfe", "carr-library/src/carr_library/ui/api_connections.py": "e4ac7915ccc31ccf2512af8b1759eb73fc2f6c3e903c03c866b66323382986ad", "carr-library/src/carr_library/ui/translation_dialog.py": "5fd9ccbaece5acf66a8349f64e4948caf936fb2f459f304d9f7fb49409f9becd", "carr-library/src/carr_library/ui/translation_setup.py": "83400beb7ab08f4d82c3daa56031906fd4e507c54f3cb4c934a272c06cfd4575", "carr-library/tests/assistant/test_local_llm.py": "cc7a9ff1fca974ff2bca924fb33bc1ac8d8b25c3df7b6d89abab96c979c9afec", "carr-library/tests/assistant/test_res09_local_header_budget.py": "5985d44b8c824c7625c504dc2d111fd5c3335d44bda4feafa32edb26905a4bdf", "carr-library/tests/assistant/test_res12_translation_preflight.py": "d9d42f37987013a9f8e2a97817c0d67d5b8411cc2e11c348665bee79b92c8b9d", "carr-library/tests/assistant/test_translation.py": "59db80909b7c08d783c0e472c495f988dbbfa5bac59d0a8b7e8d24852cbd0b75", "carr-library/tests/assistant/test_translation_advanced.py": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b", "carr-library/tests/assistant/test_translation_local_wire.py": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c", "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8", "carr-library/tests/assistant/test_translation_plan_cache.py": "8fee0f290a683acd65b5851fcb4172a5a228e95ab2e765966781c8c8326437a9", "carr-library/tests/assistant/test_translation_retained_page_fences.py": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba", "carr-library/tests/assistant/test_translation_structure.py": "6ba323c09ce52241e4dc99f6c6e118df422dabaddf0861ed987c88e566747322", "carr-library/tests/e2e/test_provider_budget_transitions.py": "8d957ac62c03021f8f6fd2c4c51c93ae093bde2b1e4d46859182cd075614b60c", "carr-library/tests/e2e/test_provider_gateway.py": "4f60f8df2c25a59d817b7c9bee85b4c65d474d0e7f5d78bc585ec33ed3899bdc", "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "6ea1494886075921ca8481a1d71e858c110fe763dbf310e577e713d460a0fb0c", "carr-library/tests/e2e/test_provider_transport_boundaries.py": "b1a8e85cb37e87c2712474282d6839fd56be4ca128c81cbc0136deabdc9d0c31", "carr-library/tests/e2e/test_provider_transport_contract.py": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0", "carr-library/tests/e2e/test_res06_local_llm_wait.py": "b254556d8e0a3e2ab964f64df7a1d65e0858ef88cb85c33d3d9857ac69a3b958", "carr-library/tests/e2e/test_res14_llm_response_admission.py": "6151674dd13de15008572ce2317a221fa447fe3f6ebdc544fc5072309418b694", "carr-library/tests/loopback/test_managed_translation.py": "15eab20422025d7c904bf081fe609aa9acaa663bb42ec35bf102bd0b75066121", "carr-library/tests/loopback/test_translation_local_adapter.py": "be742a78aedd16c54e76b02675f30d1aa4dc563582c68c9408526cab5a390bf1", "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "08c87ec9f7a924a541685fa088e3e3d56b7b616c6f5eec90128b3e7d904614fb", "carr-library/tests/loopback/test_translation_qwen_adapter.py": "9e71d88460397635ec7c04f7b0768aacf1ed82dbe2276a5e49427ec45fd61a3c", "carr-library/tests/packaging/test_ci_check.py": "975a590d2b6ac67936f1af67cb499b69cf8609a67959f8ad5afaf02fb4ada8cf", "carr-library/tests/storage/test_translation_structure_backup.py": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa", "carr-library/tests/test_translation_cli.py": "824cce432e5acdc6d811f62599ab9972a9e81e7b9e337a9bd89b714989d851b8", "carr-library/tests/ui/test_api_connections.py": "8e9ded8ba736afa7f7d21832b73a78abc6dfd98e7284b82f31f30874c5782a84", "carr-library/tests/ui/test_api_connections_locale.py": "4d5c61a61ca3bb9f243993808c811be3dac0a107337201d65e6822538451b8be", "carr-library/tests/ui/test_res15_translation_lifecycle.py": "2004fdd38e068bd619a899f6bbc4a4d54efd6145601f7e591b7480336c7a86ea", "carr-library/tests/ui/test_translation_advanced.py": "77c1a9d77876e2b2586f3592d55cb276da5fe49e48a31e2337188e0f91e3dc61", "carr-library/tests/ui/test_translation_dialog.py": "3bf5afa13947a95b2e3c1cc59e331c6d80b984d645e8fa4268a586e54df16185", "carr-library/tests/ui/test_translation_locale.py": "213e53d21a8571232a300310c5258c7abb6414027ba5f15d475a5d8ddd8abbd6", "carr-library/tests/ui/test_translation_setup.py": "669415a8a718b9d093da4467190563f923c257e5aa1747a5897e1fd57821e1cd", "carr-library/tests/ui/test_translation_structure.py": "fb1525214f86db574f7d8df45cf4fe0187d9bf6087f6eb25ecd58117d8453a10"}, "qualification_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"}, "status": "PASS", "transport_budget_unchanged": true, "whitespace_boundaries": "unchanged literal parts"}
+2026-12-04T17:25:43.7822875Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T17:25:43.7823426Z with:
+2026-12-04T17:25:43.7823795Z   name: dedicated-translation-profiles-windows-latest-47386413781
+2026-12-04T17:25:43.7824214Z   path: carr-library/dedicated-profile-results/
+2026-12-04T17:25:43.7824522Z   if-no-files-found: warn
+2026-12-04T17:25:43.7824817Z   retention-days: 14
+2026-12-04T17:25:43.7825073Z   compression-level: 6
+2026-12-04T17:25:43.7825396Z   overwrite: false
+2026-12-04T17:25:43.7825648Z   include-hidden-files: false
+2026-12-04T17:25:43.7825905Z env:
+2026-12-04T17:25:43.7826185Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T17:25:43.7826464Z   PYTHONUTF8: 1
+2026-12-04T17:25:43.7826727Z   PYTHONUNBUFFERED: 1
+2026-12-04T17:25:43.7827015Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T17:25:43.7827300Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T17:25:43.7827568Z   OMP_NUM_THREADS: 1
+2026-12-04T17:25:43.7827810Z   HF_HUB_OFFLINE: 1
+2026-12-04T17:25:43.7828228Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T17:25:43.7828495Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T17:25:43.7828823Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:43.7829269Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T17:25:43.7829692Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:43.7830096Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:43.7830486Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T17:25:43.7830796Z ##[endgroup]
+2026-12-04T17:25:43.9581021Z (node:8520) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T17:25:43.9581723Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T17:25:43.9654006Z With the provided path, there will be 7 files uploaded
+2026-12-04T17:25:43.9658540Z Artifact name is valid!
+2026-12-04T17:25:43.9660004Z Root directory input is valid!
+2026-12-04T17:25:44.2588429Z Beginning upload of artifact content to blob storage
+2026-12-04T17:25:44.3760357Z (node:8520) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T17:25:44.9027910Z Uploaded bytes 2699717
+2026-12-04T17:25:44.9452085Z Finished uploading artifact content to blob storage!
+2026-12-04T17:25:44.9453102Z SHA256 digest of uploaded artifact zip is 5238e1f8705ca6df2492a8ed59a6871feb27c5599749e25b66455fc1f6c8b125
+2026-12-04T17:25:44.9455673Z Finalizing artifact upload
+2026-12-04T17:25:45.3470150Z Artifact dedicated-translation-profiles-windows-latest-47386413781.zip successfully finalized. Artifact ID 15868742304
+2026-12-04T17:25:45.3471709Z Artifact dedicated-translation-profiles-windows-latest-47386413781 has been successfully uploaded! Final size is 2699717 bytes. Artifact ID is 15868742304
+2026-12-04T17:25:45.3483085Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47386413781/artifacts/15868742304
+2026-12-04T17:25:45.3862779Z Post job cleanup.
+2026-12-04T17:25:45.5778880Z Post job cleanup.
+2026-12-04T17:25:45.7514978Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T17:25:45.7851571Z git version 2.56.1.windows.1
+2026-12-04T17:25:45.7908054Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\88cb0697-0ca7-4700-be18-ba2d228d3abe\.gitconfig'
+2026-12-04T17:25:45.7928722Z Temporarily overriding HOME='D:\a\_temp\88cb0697-0ca7-4700-be18-ba2d228d3abe' before making global git config changes
+2026-12-04T17:25:45.7929536Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T17:25:45.7939432Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T17:25:45.8294757Z Removing SSH command configuration
+2026-12-04T17:25:45.8306475Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T17:25:45.8670045Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T17:25:46.4380237Z Removing HTTP extra header
+2026-12-04T17:25:46.4391280Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T17:25:46.4765991Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T17:25:47.0360587Z Removing includeIf entries pointing to credentials config files
+2026-12-04T17:25:47.0372292Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T17:25:47.0734457Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T17:25:47.6499284Z Cleaning up orphan processes
+2026-12-04T17:25:47.6582970Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

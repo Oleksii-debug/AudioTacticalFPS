@@ -1,0 +1,135 @@
+{
+  "schema": "resonance-madlad7-architecture-continuation-root-peer/1",
+  "status": "CLEAR_TREE_PINS_AND_EXACT_CALLER_DELTA",
+  "packet": "60e3b9f990545f96f611f7caa1cb23439ee9bca8",
+  "candidate": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+  "workflow": "bb84b4f523c586b2aa5a74aecbdd33808e88e998",
+  "checks": {
+    "full_forward_inverse": true,
+    "transforms": [
+      {
+        "before": "fetch-depth: 2",
+        "after": "fetch-depth: 3",
+        "count": 1
+      },
+      {
+        "before": "assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [parent]",
+        "after": "previous = \"1d0412f126232de833d38dcd2ade61770db23f82\"\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", \"HEAD\").decode().split()[1:] == [previous]\n          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", previous).decode().split()[1:] == [parent]\n          assert git(\"rev-parse\", previous + \"^{tree}\").decode().strip() == \"ae9bd706ea8898d3afc8963feeb5c7583f2331ee\"",
+        "count": 1
+      },
+      {
+        "before": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+        "after": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+        "count": 4
+      },
+      {
+        "before": "fe3355f96c18108217fbab0cc57f98c17471b101",
+        "after": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+        "count": 3
+      },
+      {
+        "before": "Execute sixteen runtime contracts",
+        "after": "Execute seventeen runtime contracts",
+        "count": 1
+      },
+      {
+        "before": "suite.countTestCases()==16",
+        "after": "suite.countTestCases()==17",
+        "count": 1
+      },
+      {
+        "before": "result.testsRun==16",
+        "after": "result.testsRun==17",
+        "count": 1
+      },
+      {
+        "before": "source16",
+        "after": "source17",
+        "count": 6
+      },
+      {
+        "before": "tests=16",
+        "after": "tests=17",
+        "count": 3
+      },
+      {
+        "before": "096bcda951c6498fab7e526d68f864b37d136981e1824122140ed868b15dede3",
+        "after": "a90061637ae19bae1765a3c164b16e40c3572060edc6e7226912b4bcd4444808",
+        "count": 1
+      }
+    ],
+    "tree": "ca399268be7aa87e51d17cc94f9f742f4b43554c",
+    "sole_parent": "1d0412f126232de833d38dcd2ade61770db23f82",
+    "baseLeaves": 3270,
+    "currentLeaves": 3270,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+        "before": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0a394e01a55dce0181b069aac29bf9459b868364",
+          "size": 33420,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0a394e01a55dce0181b069aac29bf9459b868364"
+        },
+        "after": {
+          "path": ".github/workflows/resonance-madlad7-frozen93-diagnostic.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bb84b4f523c586b2aa5a74aecbdd33808e88e998",
+          "size": 33707,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/bb84b4f523c586b2aa5a74aecbdd33808e88e998"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+        "before": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+          "size": 43425,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/ece9ffa006cedaf13f199704f28014888cbf02bc"
+        },
+        "after": {
+          "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+          "size": 44892,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4"
+        }
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+        "before": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "fe3355f96c18108217fbab0cc57f98c17471b101",
+          "size": 21837,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/fe3355f96c18108217fbab0cc57f98c17471b101"
+        },
+        "after": {
+          "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+          "size": 26522,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/0d1fa05814a59d0da7b5ec1e6b8054e67943c733"
+        }
+      }
+    ],
+    "unchanged_application_leaves": 3259,
+    "pin_maps": 3,
+    "pins_each": 16,
+    "workflow_sha256": "dfa7fff650335c0edf888f3b736a07714f31787c472005a99f23b07067628502",
+    "workflow_bytes": 33707
+  },
+  "component_peer": "eeef3a2b396905e393472654d49b9a47554eda3d",
+  "baseline_root_peer": "7333fa140f84dbf3e97ab4c85891bbce2891cb16",
+  "original_actual": "8ee72915442620f97d5a79fb07cfc769a8a31cd7",
+  "complete_original8": "c37b0918c21d0025d210c6919f4999c0ebc717a9",
+  "scope": "Narrow actual Windows architecture correction and fixed phase visibility. Original full driver/adapter27/source16 preserved; same source93/64/464/model/recipe/capacity/transfer/owned Job unchanged. Actual17 required before payload; no semantic claim."
+}

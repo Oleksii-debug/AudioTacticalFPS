@@ -1,0 +1,291 @@
+{
+  "schema": "resonance-dedicated-translation-profiles-source-qualification/1",
+  "status": "PASS_AFFECTED_SOURCE_CONTRACTS_AND_MEASURED_WHEELS",
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "source_packet": "791a6b6e273d348488c734ee4a8f0bae047b1433",
+    "caller_packet": "d299d3e47a2cefb20ddcd42fcd033a86c4aaef71",
+    "independent_source_caller_tree_peer": "786db01ee240993837e1d04a6d34bbf8045a259c"
+  },
+  "actual": {
+    "run": 47386413781,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "workflow": "e0e8b34d9235ba138dd113844f6428e514916747"
+  },
+  "systems": [
+    {
+      "os": "Windows",
+      "job": 145227814910,
+      "status": "PASS",
+      "passed": 231,
+      "failed": 0,
+      "skipped": 0,
+      "case_rows": [
+        "PASS: tests/assistant/test_translation_plan_cache.py: junit_passed=89, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.84\r",
+        "PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.09\r",
+        "PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=19.00\r",
+        "PASS: tests/storage/test_translation_structure_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.84\r",
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=81, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=40.88\r"
+      ],
+      "result": {
+        "default_profile_changed": false,
+        "generic_provider_unchanged": true,
+        "historical_protocol_one_read_only": true,
+        "model_acquisition": "NOT_RUN",
+        "native_ui": "NOT_RUN",
+        "old_qwen2_adapter_unchanged": true,
+        "real_model_inference": "NOT_RUN",
+        "required_counts": {
+          "tests/assistant/test_translation.py": 41,
+          "tests/assistant/test_translation_plan_cache.py": 89,
+          "tests/assistant/test_translation_structure.py": 17,
+          "tests/loopback/test_translation_local_adapter.py": 81,
+          "tests/storage/test_translation_structure_backup.py": 3
+        },
+        "scope": "Complete affected source contracts; all original local63 plus18 new model-identity cases",
+        "selected_model_labels": [
+          "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+          "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+          "translategemma-12b-q6_k-41d7c8a-translation-v1"
+        ],
+        "selected_request_character_limit": 1000,
+        "semantic_acceptance": "NOT_REVIEWED",
+        "source": {
+          "base": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "files": {
+            "carr-library/packaging/setup_local_model.py": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36",
+            "carr-library/packaging/windows_installer/setup.iss.in": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3",
+            "carr-library/pyproject.toml": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c",
+            "carr-library/scripts/ci_check.py": "75cf03ac283c1c226db36bf2ede9cbd265dbf0be45becc390b4fbe48040323e0",
+            "carr-library/src/carr_library/assistant/llm.py": "e9a1e65aa8c067c6084d579a7df0ef5551ad103c8b7191fb148637819ee44315",
+            "carr-library/src/carr_library/assistant/translation.py": "0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6",
+            "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+            "carr-library/src/carr_library/assistant/translation_qwen3.py": "5d0284b11adf7469e4bbc15da83e30eda00c8a3522e0b3922156f42f9bb8140c",
+            "carr-library/src/carr_library/assistant/translation_setup.py": "1fc61e2f0aa2b40e2dc0936e63f182be864c795420308d7370703a49567746a9",
+            "carr-library/src/carr_library/assistant/translation_state.py": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa",
+            "carr-library/src/carr_library/providers.py": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95",
+            "carr-library/src/carr_library/ui/api_connection_labels.py": "3e46c174a95046ac9e67cbd72f8bc088ce271d8075073ccccc63e24e03969cfe",
+            "carr-library/src/carr_library/ui/api_connections.py": "e4ac7915ccc31ccf2512af8b1759eb73fc2f6c3e903c03c866b66323382986ad",
+            "carr-library/src/carr_library/ui/translation_dialog.py": "5fd9ccbaece5acf66a8349f64e4948caf936fb2f459f304d9f7fb49409f9becd",
+            "carr-library/src/carr_library/ui/translation_setup.py": "83400beb7ab08f4d82c3daa56031906fd4e507c54f3cb4c934a272c06cfd4575",
+            "carr-library/tests/assistant/test_local_llm.py": "cc7a9ff1fca974ff2bca924fb33bc1ac8d8b25c3df7b6d89abab96c979c9afec",
+            "carr-library/tests/assistant/test_res09_local_header_budget.py": "5985d44b8c824c7625c504dc2d111fd5c3335d44bda4feafa32edb26905a4bdf",
+            "carr-library/tests/assistant/test_res12_translation_preflight.py": "d9d42f37987013a9f8e2a97817c0d67d5b8411cc2e11c348665bee79b92c8b9d",
+            "carr-library/tests/assistant/test_translation.py": "59db80909b7c08d783c0e472c495f988dbbfa5bac59d0a8b7e8d24852cbd0b75",
+            "carr-library/tests/assistant/test_translation_advanced.py": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b",
+            "carr-library/tests/assistant/test_translation_local_wire.py": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c",
+            "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8",
+            "carr-library/tests/assistant/test_translation_plan_cache.py": "8fee0f290a683acd65b5851fcb4172a5a228e95ab2e765966781c8c8326437a9",
+            "carr-library/tests/assistant/test_translation_retained_page_fences.py": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba",
+            "carr-library/tests/assistant/test_translation_structure.py": "6ba323c09ce52241e4dc99f6c6e118df422dabaddf0861ed987c88e566747322",
+            "carr-library/tests/e2e/test_provider_budget_transitions.py": "8d957ac62c03021f8f6fd2c4c51c93ae093bde2b1e4d46859182cd075614b60c",
+            "carr-library/tests/e2e/test_provider_gateway.py": "4f60f8df2c25a59d817b7c9bee85b4c65d474d0e7f5d78bc585ec33ed3899bdc",
+            "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "6ea1494886075921ca8481a1d71e858c110fe763dbf310e577e713d460a0fb0c",
+            "carr-library/tests/e2e/test_provider_transport_boundaries.py": "b1a8e85cb37e87c2712474282d6839fd56be4ca128c81cbc0136deabdc9d0c31",
+            "carr-library/tests/e2e/test_provider_transport_contract.py": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0",
+            "carr-library/tests/e2e/test_res06_local_llm_wait.py": "b254556d8e0a3e2ab964f64df7a1d65e0858ef88cb85c33d3d9857ac69a3b958",
+            "carr-library/tests/e2e/test_res14_llm_response_admission.py": "6151674dd13de15008572ce2317a221fa447fe3f6ebdc544fc5072309418b694",
+            "carr-library/tests/loopback/test_managed_translation.py": "15eab20422025d7c904bf081fe609aa9acaa663bb42ec35bf102bd0b75066121",
+            "carr-library/tests/loopback/test_translation_local_adapter.py": "be742a78aedd16c54e76b02675f30d1aa4dc563582c68c9408526cab5a390bf1",
+            "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "08c87ec9f7a924a541685fa088e3e3d56b7b616c6f5eec90128b3e7d904614fb",
+            "carr-library/tests/loopback/test_translation_qwen_adapter.py": "9e71d88460397635ec7c04f7b0768aacf1ed82dbe2276a5e49427ec45fd61a3c",
+            "carr-library/tests/packaging/test_ci_check.py": "975a590d2b6ac67936f1af67cb499b69cf8609a67959f8ad5afaf02fb4ada8cf",
+            "carr-library/tests/storage/test_translation_structure_backup.py": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+            "carr-library/tests/test_translation_cli.py": "824cce432e5acdc6d811f62599ab9972a9e81e7b9e337a9bd89b714989d851b8",
+            "carr-library/tests/ui/test_api_connections.py": "8e9ded8ba736afa7f7d21832b73a78abc6dfd98e7284b82f31f30874c5782a84",
+            "carr-library/tests/ui/test_api_connections_locale.py": "4d5c61a61ca3bb9f243993808c811be3dac0a107337201d65e6822538451b8be",
+            "carr-library/tests/ui/test_res15_translation_lifecycle.py": "2004fdd38e068bd619a899f6bbc4a4d54efd6145601f7e591b7480336c7a86ea",
+            "carr-library/tests/ui/test_translation_advanced.py": "77c1a9d77876e2b2586f3592d55cb276da5fe49e48a31e2337188e0f91e3dc61",
+            "carr-library/tests/ui/test_translation_dialog.py": "3bf5afa13947a95b2e3c1cc59e331c6d80b984d645e8fa4268a586e54df16185",
+            "carr-library/tests/ui/test_translation_locale.py": "213e53d21a8571232a300310c5258c7abb6414027ba5f15d475a5d8ddd8abbd6",
+            "carr-library/tests/ui/test_translation_setup.py": "669415a8a718b9d093da4467190563f923c257e5aa1747a5897e1fd57821e1cd",
+            "carr-library/tests/ui/test_translation_structure.py": "fb1525214f86db574f7d8df45cf4fe0187d9bf6087f6eb25ecd58117d8453a10"
+          },
+          "qualification_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+        },
+        "status": "PASS",
+        "transport_budget_unchanged": true,
+        "whitespace_boundaries": "unchanged literal parts"
+      },
+      "wheel": {
+        "application_installation": "NOT_RUN",
+        "payload_files": 547,
+        "project_name": "universal-research-library",
+        "project_version": "0.2.0.dev3",
+        "python_members": 475,
+        "required_runtime_files": 475,
+        "retained_wheel_file": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "source_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+        "source_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+        "sql_members": 0,
+        "wheel_bytes": 2737463,
+        "wheel_members": 564,
+        "wheel_sha256": "86d886218a3d78de09b2e9d4e019f7493c96b13b7c3ab9929d3791434436600f"
+      },
+      "raw": {
+        "git_blob": "79cedb5e7403a3ad7e2865225c9487b622be95a9",
+        "bytes": 125923,
+        "sha256": "ec0d965f5d59e3a3c3dce1a879316f9e1cab79e8f5e86979b2c971d43cd45de4"
+      }
+    },
+    {
+      "os": "Linux",
+      "job": 145227815542,
+      "status": "PASS",
+      "passed": 231,
+      "failed": 0,
+      "skipped": 0,
+      "case_rows": [
+        "PASS: tests/assistant/test_translation_plan_cache.py: junit_passed=89, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.10",
+        "PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.69",
+        "PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.96",
+        "PASS: tests/storage/test_translation_structure_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.37",
+        "PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=81, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.37"
+      ],
+      "result": {
+        "default_profile_changed": false,
+        "generic_provider_unchanged": true,
+        "historical_protocol_one_read_only": true,
+        "model_acquisition": "NOT_RUN",
+        "native_ui": "NOT_RUN",
+        "old_qwen2_adapter_unchanged": true,
+        "real_model_inference": "NOT_RUN",
+        "required_counts": {
+          "tests/assistant/test_translation.py": 41,
+          "tests/assistant/test_translation_plan_cache.py": 89,
+          "tests/assistant/test_translation_structure.py": 17,
+          "tests/loopback/test_translation_local_adapter.py": 81,
+          "tests/storage/test_translation_structure_backup.py": 3
+        },
+        "scope": "Complete affected source contracts; all original local63 plus18 new model-identity cases",
+        "selected_model_labels": [
+          "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+          "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+          "translategemma-12b-q6_k-41d7c8a-translation-v1"
+        ],
+        "selected_request_character_limit": 1000,
+        "semantic_acceptance": "NOT_REVIEWED",
+        "source": {
+          "base": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "files": {
+            "carr-library/packaging/setup_local_model.py": "85dc6efe8b6bec21e0b76403004f2e54ab0f98cfb6c052cdee6c2105ccd98c36",
+            "carr-library/packaging/windows_installer/setup.iss.in": "bcd8f927f88bf1f0d5d2bf2c1cb11a84d3ddc00ee5fa585a157239de76d14bf3",
+            "carr-library/pyproject.toml": "dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c",
+            "carr-library/scripts/ci_check.py": "75cf03ac283c1c226db36bf2ede9cbd265dbf0be45becc390b4fbe48040323e0",
+            "carr-library/src/carr_library/assistant/llm.py": "e9a1e65aa8c067c6084d579a7df0ef5551ad103c8b7191fb148637819ee44315",
+            "carr-library/src/carr_library/assistant/translation.py": "0bb503545b8d740db54f74aec765517bd617da7b2e1f3bee316f87f6d903c8a6",
+            "carr-library/src/carr_library/assistant/translation_qwen.py": "c3c990ad025cea208ed647fc547d7653e9c942a49368caca8759230f9c9968ce",
+            "carr-library/src/carr_library/assistant/translation_qwen3.py": "5d0284b11adf7469e4bbc15da83e30eda00c8a3522e0b3922156f42f9bb8140c",
+            "carr-library/src/carr_library/assistant/translation_setup.py": "1fc61e2f0aa2b40e2dc0936e63f182be864c795420308d7370703a49567746a9",
+            "carr-library/src/carr_library/assistant/translation_state.py": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa",
+            "carr-library/src/carr_library/providers.py": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95",
+            "carr-library/src/carr_library/ui/api_connection_labels.py": "3e46c174a95046ac9e67cbd72f8bc088ce271d8075073ccccc63e24e03969cfe",
+            "carr-library/src/carr_library/ui/api_connections.py": "e4ac7915ccc31ccf2512af8b1759eb73fc2f6c3e903c03c866b66323382986ad",
+            "carr-library/src/carr_library/ui/translation_dialog.py": "5fd9ccbaece5acf66a8349f64e4948caf936fb2f459f304d9f7fb49409f9becd",
+            "carr-library/src/carr_library/ui/translation_setup.py": "83400beb7ab08f4d82c3daa56031906fd4e507c54f3cb4c934a272c06cfd4575",
+            "carr-library/tests/assistant/test_local_llm.py": "cc7a9ff1fca974ff2bca924fb33bc1ac8d8b25c3df7b6d89abab96c979c9afec",
+            "carr-library/tests/assistant/test_res09_local_header_budget.py": "5985d44b8c824c7625c504dc2d111fd5c3335d44bda4feafa32edb26905a4bdf",
+            "carr-library/tests/assistant/test_res12_translation_preflight.py": "d9d42f37987013a9f8e2a97817c0d67d5b8411cc2e11c348665bee79b92c8b9d",
+            "carr-library/tests/assistant/test_translation.py": "59db80909b7c08d783c0e472c495f988dbbfa5bac59d0a8b7e8d24852cbd0b75",
+            "carr-library/tests/assistant/test_translation_advanced.py": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b",
+            "carr-library/tests/assistant/test_translation_local_wire.py": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c",
+            "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8",
+            "carr-library/tests/assistant/test_translation_plan_cache.py": "8fee0f290a683acd65b5851fcb4172a5a228e95ab2e765966781c8c8326437a9",
+            "carr-library/tests/assistant/test_translation_retained_page_fences.py": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba",
+            "carr-library/tests/assistant/test_translation_structure.py": "6ba323c09ce52241e4dc99f6c6e118df422dabaddf0861ed987c88e566747322",
+            "carr-library/tests/e2e/test_provider_budget_transitions.py": "8d957ac62c03021f8f6fd2c4c51c93ae093bde2b1e4d46859182cd075614b60c",
+            "carr-library/tests/e2e/test_provider_gateway.py": "4f60f8df2c25a59d817b7c9bee85b4c65d474d0e7f5d78bc585ec33ed3899bdc",
+            "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "6ea1494886075921ca8481a1d71e858c110fe763dbf310e577e713d460a0fb0c",
+            "carr-library/tests/e2e/test_provider_transport_boundaries.py": "b1a8e85cb37e87c2712474282d6839fd56be4ca128c81cbc0136deabdc9d0c31",
+            "carr-library/tests/e2e/test_provider_transport_contract.py": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0",
+            "carr-library/tests/e2e/test_res06_local_llm_wait.py": "b254556d8e0a3e2ab964f64df7a1d65e0858ef88cb85c33d3d9857ac69a3b958",
+            "carr-library/tests/e2e/test_res14_llm_response_admission.py": "6151674dd13de15008572ce2317a221fa447fe3f6ebdc544fc5072309418b694",
+            "carr-library/tests/loopback/test_managed_translation.py": "15eab20422025d7c904bf081fe609aa9acaa663bb42ec35bf102bd0b75066121",
+            "carr-library/tests/loopback/test_translation_local_adapter.py": "be742a78aedd16c54e76b02675f30d1aa4dc563582c68c9408526cab5a390bf1",
+            "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "08c87ec9f7a924a541685fa088e3e3d56b7b616c6f5eec90128b3e7d904614fb",
+            "carr-library/tests/loopback/test_translation_qwen_adapter.py": "9e71d88460397635ec7c04f7b0768aacf1ed82dbe2276a5e49427ec45fd61a3c",
+            "carr-library/tests/packaging/test_ci_check.py": "975a590d2b6ac67936f1af67cb499b69cf8609a67959f8ad5afaf02fb4ada8cf",
+            "carr-library/tests/storage/test_translation_structure_backup.py": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+            "carr-library/tests/test_translation_cli.py": "824cce432e5acdc6d811f62599ab9972a9e81e7b9e337a9bd89b714989d851b8",
+            "carr-library/tests/ui/test_api_connections.py": "8e9ded8ba736afa7f7d21832b73a78abc6dfd98e7284b82f31f30874c5782a84",
+            "carr-library/tests/ui/test_api_connections_locale.py": "4d5c61a61ca3bb9f243993808c811be3dac0a107337201d65e6822538451b8be",
+            "carr-library/tests/ui/test_res15_translation_lifecycle.py": "2004fdd38e068bd619a899f6bbc4a4d54efd6145601f7e591b7480336c7a86ea",
+            "carr-library/tests/ui/test_translation_advanced.py": "77c1a9d77876e2b2586f3592d55cb276da5fe49e48a31e2337188e0f91e3dc61",
+            "carr-library/tests/ui/test_translation_dialog.py": "3bf5afa13947a95b2e3c1cc59e331c6d80b984d645e8fa4268a586e54df16185",
+            "carr-library/tests/ui/test_translation_locale.py": "213e53d21a8571232a300310c5258c7abb6414027ba5f15d475a5d8ddd8abbd6",
+            "carr-library/tests/ui/test_translation_setup.py": "669415a8a718b9d093da4467190563f923c257e5aa1747a5897e1fd57821e1cd",
+            "carr-library/tests/ui/test_translation_structure.py": "fb1525214f86db574f7d8df45cf4fe0187d9bf6087f6eb25ecd58117d8453a10"
+          },
+          "qualification_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+        },
+        "status": "PASS",
+        "transport_budget_unchanged": true,
+        "whitespace_boundaries": "unchanged literal parts"
+      },
+      "wheel": {
+        "application_installation": "NOT_RUN",
+        "payload_files": 547,
+        "project_name": "universal-research-library",
+        "project_version": "0.2.0.dev3",
+        "python_members": 475,
+        "required_runtime_files": 475,
+        "retained_wheel_file": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "source_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+        "source_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+        "sql_members": 0,
+        "wheel_bytes": 2737284,
+        "wheel_members": 564,
+        "wheel_sha256": "53b9f4707d6dd57c13a88f52f6ebcf09bdaa90965056aa31a3ad904318d3e3c8"
+      },
+      "raw": {
+        "git_blob": "58030e437ae81f8b51fb6f9da994124b40530ed6",
+        "bytes": 127700,
+        "sha256": "f6015e5b0dd2e6d526c0f31a10c7fcd1d10bb2bd12c265b6047d25184c27efa5"
+      }
+    }
+  ],
+  "retained_artifacts": [
+    {
+      "id": 15868742304,
+      "name": "dedicated-translation-profiles-windows-latest-47386413781",
+      "bytes": 2699717,
+      "sha256": "5238e1f8705ca6df2492a8ed59a6871feb27c5599749e25b66455fc1f6c8b125",
+      "expired": false,
+      "workflow_run": {
+        "id": 47386413781,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/dedicated-translation-profiles-20261204-764ac38",
+        "head_sha": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+      }
+    },
+    {
+      "id": 15867332382,
+      "name": "dedicated-translation-profiles-ubuntu-24.04-47386413781",
+      "bytes": 2699306,
+      "sha256": "bb76966fed4a10e2110fe131c400c8c530ce2ebe457e54682c7612742ea683f5",
+      "expired": false,
+      "workflow_run": {
+        "id": 47386413781,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/dedicated-translation-profiles-20261204-764ac38",
+        "head_sha": "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+      }
+    }
+  ],
+  "scope": {
+    "tests": "Complete five affected modules231 on EACH OS. Every original local63 plus18 additional identity cases; all zero failures/skips.",
+    "wheel": "Original actual source-built475-runtime-file proof on each OS; full wheel retained by original uploader and fresh artifact API metadata. Archive payload is not independently downloaded by this receipt.",
+    "application_installation": "NOT_RUN",
+    "installed_CORE_authority": "NOT_ESTABLISHED",
+    "model_acquisition": "NOT_RUN",
+    "real_model_inference": "NOT_RUN",
+    "semantic_acceptance": "NOT_REVIEWED",
+    "default_promotion": "NONE"
+  }
+}

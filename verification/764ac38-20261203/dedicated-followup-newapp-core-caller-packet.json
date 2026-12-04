@@ -1,0 +1,440 @@
+{
+  "schema": "resonance-dedicated-translation-installed-core-caller/1",
+  "status": "SOURCE_COMPOSED_NOT_EXECUTED",
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "source_gate_run": 47386413781,
+    "source_gate_jobs": [
+      145227814910,
+      145227815542
+    ],
+    "source_gate_status": "BOTH_OS_231_PASS_SOURCE_ONLY"
+  },
+  "qualification": {
+    "commit": "116155b85265c3ee09fbd14b3831eebea237e5de",
+    "tree": "9630c0895c2a884eeb7b0bf1ac7cc6243b0c6028",
+    "parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "branch": "resonance/application-core-admission-20261204-764ac38"
+  },
+  "scope": "Actual separate Windows CORE3.11.18 build, ordinary offline installation, full installed source/wheel identity and separate private two-file wheel receipt. No model execution, translation acceptance, Setup acceptance or default promotion.",
+  "sources": [
+    {
+      "key": "prepare",
+      "path": "carr-library/scripts/qualification/application/prepare_core.ps1",
+      "blob": "73ca87203dc039b20122d561326933cad14b3ffa",
+      "base": "c8c9845088f496737dc923e7a3c5864494ff2849",
+      "bytes": 10352,
+      "sha256": "f74b981618acbe7afa57ab1949194579aedd132693481ac3a746bcec2d9bf156",
+      "changes": [
+        {
+          "from": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "to": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 1
+        },
+        {
+          "from": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "to": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "count": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "identity",
+      "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+      "blob": "616f06032d08fc65b543ac1f5ddf569210171f37",
+      "base": "196445d357f173b0f79ae520c8619ee46ec20643",
+      "bytes": 25426,
+      "sha256": "05dbb26961ccd62313c8d0ae49c890d6401d8c92738f8642c06dca25572c803b",
+      "changes": [
+        {
+          "from": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "to": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 1
+        },
+        {
+          "from": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "to": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "count": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "measure",
+      "path": "carr-library/scripts/qualification/application/measure_windows_application_wheel.py",
+      "blob": "2dcee2b4c38cfb344de9c8b2af476ac90efc36e9",
+      "base": "5071525d12844a4473499f6691f313e37b0355b1",
+      "bytes": 2242,
+      "sha256": "af5c92d7f3844a58c8f47576d1abead828c6442b517a4ee61cf5738a895d00ca",
+      "changes": [
+        {
+          "from": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "to": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 1
+        },
+        {
+          "from": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "to": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_OWNER_STAGE",
+          "to": "CORE_ADMISSION_STAGE",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_OWNER_EVIDENCE",
+          "to": "CORE_ADMISSION_EVIDENCE",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_WHEEL_SOURCE_SHA256",
+          "to": "CORE_WHEEL_SOURCE_SHA256",
+          "count": 1
+        },
+        {
+          "from": "_gemma4_host_wheel_handoff_proof",
+          "to": "_application_host_wheel_handoff_proof",
+          "count": 1
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "retain",
+      "path": "carr-library/scripts/qualification/application/retain_windows_application_wheel.py",
+      "blob": "43436b987a160588585415e27b72f01c8793433a",
+      "base": "6805500203409e6aafb120ac62703a3c7e101d45",
+      "bytes": 6115,
+      "sha256": "88c8a31752bb681b4dc6c815a6369d053788c83a044e40c8cdef4c8aae8e20ee",
+      "changes": [
+        {
+          "from": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "to": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 1
+        },
+        {
+          "from": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "to": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "count": 1
+        },
+        {
+          "from": "196445d357f173b0f79ae520c8619ee46ec20643",
+          "to": "616f06032d08fc65b543ac1f5ddf569210171f37",
+          "count": 1
+        },
+        {
+          "from": "Resonance-WindowsApplicationWheel-48f08eea2b57.json",
+          "to": "Resonance-WindowsApplicationWheel-016373a0dbb7.json",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_OWNER_STAGE",
+          "to": "CORE_ADMISSION_STAGE",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_OWNER_EVIDENCE",
+          "to": "CORE_ADMISSION_EVIDENCE",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_WHEEL_SOURCE_SHA256",
+          "to": "CORE_WHEEL_SOURCE_SHA256",
+          "count": 1
+        },
+        {
+          "from": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+          "to": "carr-library/scripts/qualification/application/installed_core_identity.py",
+          "count": 1
+        },
+        {
+          "from": "_gemma4_current_core_wheel_handoff",
+          "to": "_application_current_core_wheel_handoff",
+          "count": 1
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/resonance-application-core-admission.yml",
+    "blob": "3b48377683891f2c5a38ab45ceb3deb4e3ab241b",
+    "base": "e5610f53ae870907a93e2254da975d56c75ee779",
+    "bytes": 11809,
+    "sha256": "1c5c191cbe56992119f956e292ee407ed4cc380dbc5ec37ecc3d87b98cd1e3a1",
+    "composition": {
+      "donor_chunks": [
+        {
+          "i": 0,
+          "bytes": 467,
+          "sha256": "ebc02235836e295cd3a670313337134fec7c779253526d52f6c7087bdfb4a09a"
+        },
+        {
+          "i": 1,
+          "bytes": 134,
+          "sha256": "c5f4198c8c988adca722824492230dbccc3a3d9ccc2a278d584702f0d6f9020b"
+        },
+        {
+          "i": 2,
+          "bytes": 178,
+          "sha256": "27a3d6de8a3eed45a2a706e796dc41546a1dcb07c97fd54b32704f9c0656d8b8"
+        },
+        {
+          "i": 3,
+          "bytes": 285,
+          "sha256": "dd5e418f2f1c92f267b0a56cb2587208003784592c051f712490e3d70ae904ca"
+        },
+        {
+          "i": 4,
+          "bytes": 153,
+          "sha256": "00fe7bf4628d04427bd3e42146653460b7975f0451e2e5d653d633ec711b6ae9"
+        },
+        {
+          "i": 5,
+          "bytes": 1327,
+          "sha256": "222075518e0e798609617042fb10228762732287d3292e71dc6af2efebbc21bc"
+        },
+        {
+          "i": 6,
+          "bytes": 14023,
+          "sha256": "299dc9b0f90a107a7d0504ecf65b252831e58c3b232f74758cb081afbdb799f2"
+        },
+        {
+          "i": 7,
+          "bytes": 527,
+          "sha256": "7540ef7e5d1061c9a278c7d53f4c8b24845d3651ff27b498e60a7e616e4108f9"
+        },
+        {
+          "i": 8,
+          "bytes": 389,
+          "sha256": "52b206247154f4f3d8385aad8fabe7bd7f2be8a7dbd8d15f17e3f60d4762046c"
+        },
+        {
+          "i": 9,
+          "bytes": 499,
+          "sha256": "285b7ce2c3edd79e981a849cd36b0009422bc8c23c37ee4a383760967b255048"
+        },
+        {
+          "i": 10,
+          "bytes": 1074,
+          "sha256": "cc6bd55a8d0bde52960f774b335e7d8507746662c26894a946247553b0580340"
+        },
+        {
+          "i": 11,
+          "bytes": 2564,
+          "sha256": "a713fb1e0e79a7c52543c70cc0b6e831207be0ab55102b0fb66e93fb825b7975"
+        },
+        {
+          "i": 12,
+          "bytes": 839,
+          "sha256": "25ca413231b02c66ea9ff632af29e1c8db2b1ded0dbc73bfd13d0d98539d0573"
+        },
+        {
+          "i": 13,
+          "bytes": 1890,
+          "sha256": "61a00f31f6697332233793193ebbf72367b9e925d64857318dcb4b593ee09a62"
+        },
+        {
+          "i": 14,
+          "bytes": 565,
+          "sha256": "c7658c24f61d9586dcff16b1a38a21166bd8d77ca0183422469e5ab413dff8e9"
+        },
+        {
+          "i": 15,
+          "bytes": 1057,
+          "sha256": "8e0c931b9fdf68ff0102ed67c68250ce0ca0b2c6e585d37ecf2819bb35882c70"
+        },
+        {
+          "i": 16,
+          "bytes": 962,
+          "sha256": "1e6fce314dd5bbcdf3459d9eaac48c3e2981d6a252d2f8b6d69b3c27db2942b9"
+        },
+        {
+          "i": 17,
+          "bytes": 413,
+          "sha256": "ca4e98e2b2cfe6ca0d37bb12d2a428a862ccf0868d36eec1ce716710e2389d68"
+        }
+      ],
+      "retained_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        14,
+        10,
+        17
+      ],
+      "source_gate_replaced_index": 6,
+      "new_source_gate": "      - name: Bind exact application and finite installed CORE tooling\n        timeout-minutes: 5\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $program = @'\n          import ast, hashlib, json, os, pathlib, subprocess, sys\n          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode\n          root=pathlib.Path.cwd()\n          base=\"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\n          tree=\"a3f2de3c828f153484be9fb28efb37d6c1051203\"\n          expected={\n              \"carr-library/scripts/qualification/application/prepare_core.ps1\": \"73ca87203dc039b20122d561326933cad14b3ffa\",\n              \"carr-library/scripts/qualification/application/installed_core_identity.py\": \"616f06032d08fc65b543ac1f5ddf569210171f37\",\n              \"carr-library/scripts/qualification/application/measure_windows_application_wheel.py\": \"2dcee2b4c38cfb344de9c8b2af476ac90efc36e9\",\n              \"carr-library/scripts/qualification/application/retain_windows_application_wheel.py\": \"43436b987a160588585415e27b72f01c8793433a\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/packaging/source_wheel.py\": \"8e74ae23a7f299824dcee67c326580738be98651\",\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"488c9c23209933b86d266e0548064cbf8171cb5e\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"732563c8c34108cd33702894375cf8c27c5001a5\"\n          }\n          workflow=\".github/workflows/resonance-application-core-admission.yml\"\n          additions=[\"carr-library/scripts/qualification/application/prepare_core.ps1\",\"carr-library/scripts/qualification/application/installed_core_identity.py\",\"carr-library/scripts/qualification/application/measure_windows_application_wheel.py\",\"carr-library/scripts/qualification/application/retain_windows_application_wheel.py\",\"carr-library/scripts/observe_owner_publisher.py\",\"carr-library/scripts/wait_owner_publisher.py\"]+[workflow]\n          def git(*args):\n              return subprocess.check_output([\"git\",\"--no-replace-objects\",*args],timeout=30).decode().strip()\n          def leaves(ref):\n              raw=subprocess.check_output([\"git\",\"--no-replace-objects\",\"ls-tree\",\"-r\",\"-z\",\"--full-tree\",ref],timeout=30)\n              result={}\n              for row in raw.split(b\"\\0\"):\n                  if row:\n                      metadata,path=row.split(b\"\\t\",1)\n                      mode,kind,sha=metadata.decode(\"ascii\").split()\n                      path=path.decode(\"utf-8\")\n                      assert path not in result\n                      result[path]=(mode,kind,sha)\n              return result\n          assert git(\"rev-parse\",base+\"^{tree}\")==tree\n          assert git(\"rev-parse\",\"HEAD\")==os.environ[\"GITHUB_SHA\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[base]\n          old,new=leaves(base),leaves(\"HEAD\")\n          assert len(old)==3260 and len(new)==3267\n          assert set(new)-set(old)==set(additions)\n          assert all(new[path]==value for path,value in old.items())\n          assert all(new[path]==(\"100644\",\"blob\",value) for path,value in expected.items())\n          sources={}\n          for name in (*expected,workflow):\n              source=root/name\n              assert source.is_file() and not source.is_symlink()\n              raw=source.read_bytes()\n              blob=hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\\0\"+raw).hexdigest()\n              assert blob==git(\"rev-parse\",\"HEAD:\"+name)\n              if name in expected:\n                  assert blob==expected[name]\n              if name.endswith(\".py\"):\n                  ast.parse(raw.decode(\"utf-8\"),filename=name,feature_version=(3,11))\n                  compile(raw,name,\"exec\")\n              sources[name]={\"bytes\":len(raw),\"sha256\":hashlib.sha256(raw).hexdigest(),\"git_blob\":blob}\n          assert not git(\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          report={\"schema\":\"resonance-application-core-source-admission/1\",\"status\":\"PASS\",\n              \"qualification_commit\":os.environ[\"GITHUB_SHA\"],\"application_commit\":base,\"application_tree\":tree,\n              \"whole_base_leaves_unchanged\":3260,\"qualification_additions\":additions,\n              \"sources\":sources,\"installed_core_execution\":\"NOT_RUN\",\"translation_acceptance\":\"PENDING\"}\n          evidence=pathlib.Path(os.environ[\"CORE_ADMISSION_EVIDENCE\"])\n          with (evidence/\"core-source-admission.json\").open(\"x\",encoding=\"utf-8\",newline=\"\\n\") as output:\n              json.dump(report,output,sort_keys=True,indent=2);output.write(\"\\n\")\n          print(json.dumps(report,sort_keys=True))\n          '@\n          $program | python -I -B -X utf8 -\n          if ($LASTEXITCODE -ne 0) { throw 'Installed CORE source admission failed.' }\n          $path = 'carr-library/scripts/qualification/application/prepare_core.ps1'\n          $tokens = $null\n          $errors = $null\n          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location).Path $path), [ref]$tokens, [ref]$errors)\n          if ($errors.Count) { throw 'The complete CORE preparation PowerShell failed to parse.' }\n          foreach ($name in @('Get-FileHash','Get-NetFirewallProfile','Set-NetFirewallProfile','New-NetFirewallRule','Get-NetFirewallRule','Get-NetFirewallApplicationFilter','Remove-NetFirewallRule')) {\n            [void](Get-Command $name -ErrorAction Stop)\n          }\n",
+      "removed_indices": [
+        11,
+        12,
+        13,
+        15,
+        16
+      ],
+      "changes": [
+        {
+          "from": "name: Gemma 4 delivered Setup and installed full64 qualification",
+          "to": "name: Dedicated translation application installed CORE admission",
+          "count": 1
+        },
+        {
+          "from": "resonance/gemma4-owner-native-20261204-764ac38",
+          "to": "resonance/application-core-admission-20261204-764ac38",
+          "count": 1
+        },
+        {
+          "from": "  native64:\n",
+          "to": "  installed_core:\n",
+          "count": 1
+        },
+        {
+          "from": "    timeout-minutes: 360\n",
+          "to": "    timeout-minutes: 150\n",
+          "count": 1
+        },
+        {
+          "from": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "to": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+          "count": 3
+        },
+        {
+          "from": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "to": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+          "count": 1
+        },
+        {
+          "from": "resonance-gemma4-owner-",
+          "to": "resonance-application-core-",
+          "count": 1
+        },
+        {
+          "from": "GEMMA_OWNER_STAGE",
+          "to": "CORE_ADMISSION_STAGE",
+          "count": 6
+        },
+        {
+          "from": "GEMMA_OWNER_EVIDENCE",
+          "to": "CORE_ADMISSION_EVIDENCE",
+          "count": 7
+        },
+        {
+          "from": "carr-library/scripts/prepare_owner_engine_core.ps1",
+          "to": "carr-library/scripts/qualification/application/prepare_core.ps1",
+          "count": 2
+        },
+        {
+          "from": "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py",
+          "to": "carr-library/scripts/qualification/application/measure_windows_application_wheel.py",
+          "count": 1
+        },
+        {
+          "from": "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py",
+          "to": "carr-library/scripts/qualification/application/retain_windows_application_wheel.py",
+          "count": 1
+        },
+        {
+          "from": "Recheck the complete current CORE after the owned native scope",
+          "to": "Recheck the complete current CORE after the retained wheel handoff",
+          "count": 1
+        },
+        {
+          "from": "Retain original source receipts and complete synthetic full64 evidence",
+          "to": "Retain complete installed CORE and private wheel handoff evidence",
+          "count": 1
+        },
+        {
+          "from": "gemma4-owner-native64-evidence-",
+          "to": "application-core-admission-evidence-",
+          "count": 1
+        }
+      ]
+    },
+    "pins": {
+      "carr-library/scripts/qualification/application/prepare_core.ps1": "73ca87203dc039b20122d561326933cad14b3ffa",
+      "carr-library/scripts/qualification/application/installed_core_identity.py": "616f06032d08fc65b543ac1f5ddf569210171f37",
+      "carr-library/scripts/qualification/application/measure_windows_application_wheel.py": "2dcee2b4c38cfb344de9c8b2af476ac90efc36e9",
+      "carr-library/scripts/qualification/application/retain_windows_application_wheel.py": "43436b987a160588585415e27b72f01c8793433a",
+      "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+      "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+      "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+      "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",
+      "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",
+      "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5"
+    }
+  },
+  "whole_tree": {
+    "before": 3260,
+    "after": 3267,
+    "only_additions": [
+      {
+        "path": "carr-library/scripts/qualification/application/prepare_core.ps1",
+        "sha": "73ca87203dc039b20122d561326933cad14b3ffa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/application/installed_core_identity.py",
+        "sha": "616f06032d08fc65b543ac1f5ddf569210171f37",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/application/measure_windows_application_wheel.py",
+        "sha": "2dcee2b4c38cfb344de9c8b2af476ac90efc36e9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualification/application/retain_windows_application_wheel.py",
+        "sha": "43436b987a160588585415e27b72f01c8793433a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": ".github/workflows/resonance-application-core-admission.yml",
+        "sha": "3b48377683891f2c5a38ab45ceb3deb4e3ab241b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "all_original_mode_type_blob_equal": true
+  },
+  "gates": {
+    "actual_installed_interpreter": "CPython3.11.18 x64 isolated",
+    "dependencies": 18,
+    "application_python": 475,
+    "payload_files": 547,
+    "wheel_members": 564,
+    "installed_wheel_members": 563,
+    "source_proof": "Fresh complete verify_application_wheel on original build host",
+    "identity": "Original installed_identity invoked before and after exact private wheel copy",
+    "private_receipt_stage": "INSTALLED_CORE_SOURCE_IDENTITY_PASS",
+    "verify_before_private_publication": true,
+    "private_publisher": "Unchanged original wait/observe/publish helpers; owner-only draft pair",
+    "deadline_minutes": 150
+  },
+  "execution": "NOT_RUN"
+}

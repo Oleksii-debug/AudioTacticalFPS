@@ -1,0 +1,302 @@
+{
+  "schema": "resonance-dedicated-translation-profile-application-caller/1",
+  "status": "STAGED_PENDING_INDEPENDENT_SOURCE_CALLER_PEER",
+  "source_packet": "791a6b6e273d348488c734ee4a8f0bae047b1433",
+  "source_peer": "PENDING",
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "sole_parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "base_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "default_promoted": false
+  },
+  "branch": "resonance/dedicated-translation-profiles-20261204-764ac38",
+  "workflow": {
+    "path": ".github/workflows/resonance-dedicated-translation-profiles.yml",
+    "blob": "e0e8b34d9235ba138dd113844f6428e514916747",
+    "bytes": 16309,
+    "sha256": "cef43cd9e9b3a519a8724578b461691df05194e87f390a02f553469c5ff6637b",
+    "baseline": "1cd3548d56b86c9814d1ef73c18d1843e4b11471",
+    "changes": [
+      {
+        "before": "name: Gemma4 lossless request sizing and complete translation contracts",
+        "after": "name: Dedicated translation profiles and affected application contracts",
+        "count": 1
+      },
+      {
+        "before": "branches: [\"resonance/gemma4-lossless-source-20261204-764ac38\"]",
+        "after": "branches: [\"resonance/dedicated-translation-profiles-20261204-764ac38\"]",
+        "count": 1
+      },
+      {
+        "before": "name: ${{ matrix.os }} / exact bounded sizing and existing translation contracts",
+        "after": "name: ${{ matrix.os }} / exact profile identities and unchanged translation geometry",
+        "count": 1
+      },
+      {
+        "before": "fetch-depth: 0",
+        "after": "fetch-depth: 2",
+        "count": 1
+      },
+      {
+        "before": "base = \"6556e370c7b179161148c03ee74c375ccdf99be5\"",
+        "after": "base = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"",
+        "count": 1
+      },
+      {
+        "before": "tree = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+        "after": "tree = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"",
+        "count": 1
+      },
+      {
+        "before": "          expected = {\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef\",\n              \"carr-library/src/carr_library/assistant/translation.py\": \"732563c8c34108cd33702894375cf8c27c5001a5\",\n              \"carr-library/tests/loopback/test_translation_local_adapter.py\": \"6d25f8fd1b72750771707f6e75fe8bcbab476bf2\",\n              \"carr-library/packaging/windows_installer/setup.iss.in\": \"ec76a937afaf5b8288e93e556de9bcdf6bf22da3\"\n          }",
+        "after": "          expected = {\n              \"carr-library/src/carr_library/assistant/translation_state.py\": \"488c9c23209933b86d266e0548064cbf8171cb5e\",\n              \"carr-library/tests/loopback/test_translation_local_adapter.py\": \"8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4\"\n          }",
+        "count": 1
+      },
+      {
+        "before": "          frozen = {\n",
+        "after": "          frozen = {\n              \"carr-library/src/carr_library/assistant/translation.py\": \"732563c8c34108cd33702894375cf8c27c5001a5\",\n              \"carr-library/packaging/windows_installer/setup.iss.in\": \"ec76a937afaf5b8288e93e556de9bcdf6bf22da3\",\n              \"carr-library/pyproject.toml\": \"af9a5c2571cb9577740fdaacc2d67e560893ecf0\",\n",
+        "count": 1
+      },
+      {
+        "before": "workflow = \".github/workflows/resonance-gemma4-translation-source.yml\"",
+        "after": "workflow = \".github/workflows/resonance-dedicated-translation-profiles.yml\"",
+        "count": 1
+      },
+      {
+        "before": "          # Execute only the exact original stdlib adapter's pure wire builder.\n          # Golden hashes in the current contracts must match its real old bytes.\n          old_path = \"carr-library/src/carr_library/assistant/translation_qwen3.py\"\n          old_raw = subprocess.check_output([\"git\", \"--no-replace-objects\", \"-C\", str(root),\n              \"show\", \"5339dd90f0600028c3a8adfe97d7d161b6a2ad47:\" + old_path], timeout=30)\n          assert hashlib.sha1(b\"blob \" + str(len(old_raw)).encode() + b\"\\0\" + old_raw).hexdigest() == \"d8d6ae195d47445b8fa03823c036d9d475e7a06e\"\n          old = {\"__name__\": \"_frozen_qwen3_protocol_one\"}\n          exec(compile(old_raw.decode(\"utf-8\"), old_path, \"exec\"), old)\n          current_tests = ast.parse((root / \"carr-library/tests/loopback/test_translation_qwen3_adapter.py\").read_text(encoding=\"utf-8\"))\n          vectors = [node for node in current_tests.body if isinstance(node, ast.Assign)\n                     and any(isinstance(target, ast.Name) and target.id == \"LEGACY_QWEN3_VECTORS\" for target in node.targets)]\n          assert len(vectors) == 1\n          vectors = ast.literal_eval(vectors[0].value)\n          assert len(vectors) == 2 and {(row[1], row[2]) for row in vectors} == {(\"en\", \"uk\"), (\"uk\", \"en\")}\n          def digest(value):\n              return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,\n                  separators=(\",\", \":\"), allow_nan=False).encode(\"utf-8\")).hexdigest()\n          original_profile = dict(id=\"qwen3-translator\", name=\"Synthetic Qwen3 protocol\",\n              provider=\"qwen3-local-translation\", endpoint=\"http://127.0.0.1:18090\",\n              model=\"qwen3-4b-instruct-2507-q8_0\", capabilities=[\"translation\"],\n              credential_ref=None, local=True)\n          old_vectors = []\n          for text, source, target, expected_hash in vectors:\n              actual_hash = digest({\"profile\":digest(original_profile),\n                  \"request\":dict(text=text, source=source, target=target, operation=\"text\"),\n                  \"protocol\":old[\"PROTOCOL\"], \"route\":\"/completion\",\n                  \"body\":old[\"wire\"](text, source, target)})\n              assert actual_hash == expected_hash\n              old_vectors.append(dict(source=source, target=target, fingerprint=actual_hash))\n          (out / \"historical-recipe-vectors.json\").write_text(\n              json.dumps({\"original_blob\":\"d8d6ae195d47445b8fa03823c036d9d475e7a06e\",\n                  \"protocol\":old[\"PROTOCOL\"], \"vectors\":old_vectors}, indent=2) + \"\\n\", encoding=\"utf-8\")\n\n          project = tomllib.loads",
+        "after": "          project = tomllib.loads",
+        "count": 1
+      },
+      {
+        "before": "gemma4-source-results",
+        "after": "dedicated-profile-results",
+        "count": 5
+      },
+      {
+        "before": "      - name: Require all complete offline provider, translation and UI modules",
+        "after": "      - name: Require complete affected translation state cache and backup contracts",
+        "count": 1
+      },
+      {
+        "before": "          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_llm_response_admission.py tests/assistant/test_local_llm.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_translation_structure.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py tests/test_translation_cli.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_dialog.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_setup.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_ci_check.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object dedicated-profile-results/offline-contracts.txt",
+        "after": "          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_translation_plan_cache.py tests/assistant/test_translation.py tests/assistant/test_translation_structure.py tests/storage/test_translation_structure_backup.py 2>&1 | Tee-Object dedicated-profile-results/offline-contracts.txt",
+        "count": 1
+      },
+      {
+        "before": "      - name: Require exact bounded local requests and all existing Qwen and managed routes",
+        "after": "      - name: Require complete local adapter with all three distinct profiles",
+        "count": 1
+      },
+      {
+        "before": "          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_qwen3_adapter.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_managed_translation.py 2>&1 | Tee-Object dedicated-profile-results/loopback-contracts.txt",
+        "after": "          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object dedicated-profile-results/loopback-contracts.txt",
+        "count": 1
+      },
+      {
+        "before": "          required_counts = {\n              \"tests/e2e/test_provider_gateway.py\": 18,\n              \"tests/assistant/test_translation_plan_cache.py\": 89,\n              \"tests/e2e/test_provider_budget_transitions.py\": 26,\n              \"tests/e2e/test_provider_ledger_lifetime.py\": 2,\n              \"tests/e2e/test_provider_transport_contract.py\": 2,\n              \"tests/e2e/test_provider_transport_boundaries.py\": 12,\n              \"tests/e2e/test_res14_llm_response_admission.py\": 23,\n              \"tests/assistant/test_local_llm.py\": 81,\n              \"tests/assistant/test_translation.py\": 41,\n              \"tests/assistant/test_translation_local_wire.py\": 34,\n              \"tests/assistant/test_translation_markdown_boundaries.py\": 49,\n              \"tests/assistant/test_translation_advanced.py\": 17,\n              \"tests/assistant/test_translation_retained_page_fences.py\": 19,\n              \"tests/assistant/test_res12_translation_preflight.py\": 28,\n              \"tests/storage/test_translation_structure_backup.py\": 3,\n              \"tests/assistant/test_translation_structure.py\": 17,\n              \"tests/ui/test_api_connections.py\": 5,\n              \"tests/ui/test_api_connections_locale.py\": 19,\n              \"tests/test_translation_cli.py\": 12,\n              \"tests/ui/test_translation_dialog.py\": 16,\n              \"tests/ui/test_translation_advanced.py\": 10,\n              \"tests/ui/test_translation_locale.py\": 10,\n              \"tests/ui/test_translation_setup.py\": 11,\n              \"tests/ui/test_res15_translation_lifecycle.py\": 16,\n              \"tests/ui/test_translation_structure.py\": 9,\n              \"tests/assistant/test_res09_local_header_budget.py\": 27,\n              \"tests/e2e/test_res06_local_llm_wait.py\": 31,\n              \"tests/packaging/test_ci_check.py\": 53,\n              \"tests/loopback/test_translation_qwen_adapter.py\": 38,\n              \"tests/loopback/test_translation_qwen3_adapter.py\": 77,\n              \"tests/loopback/test_translation_local_adapter.py\": 63,\n              \"tests/loopback/test_managed_translation.py\": 48\n          }",
+        "after": "          required_counts = {\n              \"tests/assistant/test_translation_plan_cache.py\": 89,\n              \"tests/assistant/test_translation.py\": 41,\n              \"tests/assistant/test_translation_structure.py\": 17,\n              \"tests/storage/test_translation_structure_backup.py\": 3,\n              \"tests/loopback/test_translation_local_adapter.py\": 81\n          }",
+        "count": 1
+      },
+      {
+        "before": "assert len(required_counts) == 32 and sum(required_counts.values()) == 906",
+        "after": "assert len(required_counts) == 5 and sum(required_counts.values()) == 231",
+        "count": 1
+      },
+      {
+        "before": "assert sum(line.startswith(\"PASS: tests/\") for line in logs.splitlines()) == 32",
+        "after": "assert sum(line.startswith(\"PASS: tests/\") for line in logs.splitlines()) == 5",
+        "count": 1
+      },
+      {
+        "before": "scope=\"Complete synthetic source contracts\"",
+        "after": "scope=\"Complete affected source contracts; all original local63 plus18 new model-identity cases\"",
+        "count": 1
+      },
+      {
+        "before": "selected_model_label=\"gemma4-12b-qat-q4_0-29d0977-translation-v1\",",
+        "after": "selected_model_labels=[\"gemma4-12b-qat-q4_0-29d0977-translation-v1\",\n                            \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\",\n                            \"translategemma-12b-q6_k-41d7c8a-translation-v1\"],\n                        semantic_acceptance=\"NOT_REVIEWED\", default_profile_changed=False,",
+        "count": 1
+      },
+      {
+        "before": "\"gemma4-source-wheel\"",
+        "after": "\"dedicated-profile-source-wheel\"",
+        "count": 1
+      },
+      {
+        "before": "          if os.environ[\"RUNNER_OS\"] == \"Linux\":\n              target = Path(os.environ[\"RUNNER_TEMP\"]) / \"dedicated-profile-source-wheel\"\n              target.mkdir()\n              subprocess.run([sys.executable, \"-I\", \"-B\", \"-m\", \"pip\", \"wheel\", \"--no-build-isolation\",\n                              \"--no-deps\", \"--wheel-dir\", str(target), \".\"], check=True)\n              wheels = list(target.glob(\"*.whl\"))\n              assert len(wheels) == 1\n              verify = runpy.run_path(str(Path(\"packaging/source_wheel.py\")))[\"verify_application_wheel\"]\n              proof = verify(wheels[0], root, before[\"qualification_commit\"])\n              assert proof[\"required_runtime_files\"] == 475\n              with zipfile.ZipFile(wheels[0]) as archive:\n                  members = [row for row in archive.infolist() if not row.is_dir()]\n                  assert \"carr_library/assistant/translation_qwen3.py\" in {row.filename for row in members}\n                  assert archive.read(\"carr_library/assistant/translation_qwen3.py\") == Path(\"src/carr_library/assistant/translation_qwen3.py\").read_bytes()\n                  for filename in (\"translation_state.py\", \"translation.py\"):\n                      assert archive.read(\"carr_library/assistant/\" + filename) == Path(\"src/carr_library/assistant\", filename).read_bytes()\n                  proof.update(wheel_members=len(members), python_members=sum(row.filename.endswith(\".py\") for row in members),\n                               sql_members=sum(row.filename.endswith(\".sql\") for row in members))\n              retained = out / wheels[0].name\n              retained.write_bytes(wheels[0].read_bytes())\n              assert hashlib.sha256(retained.read_bytes()).hexdigest() == proof[\"wheel_sha256\"]\n              proof.update(wheel_bytes=wheels[0].stat().st_size, retained_wheel_file=retained.name,\n                           application_installation=\"NOT_RUN\")\n              (out / \"source-wheel.json\").write_text(json.dumps(proof, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n              print(\"GEMMA4_SOURCE_WHEEL \" + json.dumps(proof, sort_keys=True))\n",
+        "after": "          target = Path(os.environ[\"RUNNER_TEMP\"]) / \"dedicated-profile-source-wheel\"\n          target.mkdir()\n          subprocess.run([sys.executable, \"-I\", \"-B\", \"-m\", \"pip\", \"wheel\", \"--no-build-isolation\",\n                          \"--no-deps\", \"--wheel-dir\", str(target), \".\"], check=True)\n          wheels = list(target.glob(\"*.whl\"))\n          assert len(wheels) == 1\n          verify = runpy.run_path(str(Path(\"packaging/source_wheel.py\")))[\"verify_application_wheel\"]\n          proof = verify(wheels[0], root, before[\"qualification_commit\"])\n          assert proof[\"required_runtime_files\"] == 475\n          with zipfile.ZipFile(wheels[0]) as archive:\n              members = [row for row in archive.infolist() if not row.is_dir()]\n              assert \"carr_library/assistant/translation_qwen3.py\" in {row.filename for row in members}\n              assert archive.read(\"carr_library/assistant/translation_qwen3.py\") == Path(\"src/carr_library/assistant/translation_qwen3.py\").read_bytes()\n              for filename in (\"translation_state.py\", \"translation.py\"):\n                  assert archive.read(\"carr_library/assistant/\" + filename) == Path(\"src/carr_library/assistant\", filename).read_bytes()\n              proof.update(wheel_members=len(members), python_members=sum(row.filename.endswith(\".py\") for row in members),\n                           sql_members=sum(row.filename.endswith(\".sql\") for row in members))\n          retained = out / wheels[0].name\n          retained.write_bytes(wheels[0].read_bytes())\n          assert hashlib.sha256(retained.read_bytes()).hexdigest() == proof[\"wheel_sha256\"]\n          proof.update(wheel_bytes=wheels[0].stat().st_size, retained_wheel_file=retained.name,\n                       application_installation=\"NOT_RUN\")\n          (out / \"source-wheel.json\").write_text(json.dumps(proof, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n          print(\"GEMMA4_SOURCE_WHEEL \" + json.dumps(proof, sort_keys=True))\n",
+        "count": 1
+      },
+      {
+        "before": "\"GEMMA4_SOURCE_WHEEL \"",
+        "after": "\"DEDICATED_PROFILE_SOURCE_WHEEL \"",
+        "count": 1
+      },
+      {
+        "before": "name: gemma4-translation-source-${{ matrix.os }}-${{ github.run_id }}",
+        "after": "name: dedicated-translation-profiles-${{ matrix.os }}-${{ github.run_id }}",
+        "count": 1
+      }
+    ],
+    "full_forward_reverse": true
+  },
+  "full_union": {
+    "before": 3259,
+    "after": 3260,
+    "changes": [
+      {
+        "path": ".github/workflows/resonance-dedicated-translation-profiles.yml",
+        "before": null,
+        "after": {
+          "path": ".github/workflows/resonance-dedicated-translation-profiles.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e0e8b34d9235ba138dd113844f6428e514916747",
+          "size": 16309,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/e0e8b34d9235ba138dd113844f6428e514916747"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "before": {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef",
+          "size": 40898,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef"
+        },
+        "after": {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "488c9c23209933b86d266e0548064cbf8171cb5e",
+          "size": 41216,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/488c9c23209933b86d266e0548064cbf8171cb5e"
+        }
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+        "before": {
+          "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6d25f8fd1b72750771707f6e75fe8bcbab476bf2",
+          "size": 37861,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/6d25f8fd1b72750771707f6e75fe8bcbab476bf2"
+        },
+        "after": {
+          "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4",
+          "size": 41048,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4"
+        }
+      }
+    ],
+    "all_other_leaves_modes_types_unchanged": true
+  },
+  "elements": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "488c9c23209933b86d266e0548064cbf8171cb5e"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4"
+    },
+    {
+      "path": ".github/workflows/resonance-dedicated-translation-profiles.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e0e8b34d9235ba138dd113844f6428e514916747"
+    }
+  ],
+  "pins": {
+    "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",
+    "carr-library/tests/loopback/test_translation_local_adapter.py": "8ece40abfbd67c1c6dff0d1ff084d4e7e62800d4",
+    "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5",
+    "carr-library/packaging/windows_installer/setup.iss.in": "ec76a937afaf5b8288e93e556de9bcdf6bf22da3",
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "carr-library/packaging/setup_local_model.py": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+    "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+    "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+    "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+    "carr-library/src/carr_library/assistant/translation_qwen3.py": "892dbbb514aa7439767daad1cd012d99e888c5ea",
+    "carr-library/src/carr_library/assistant/translation_setup.py": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+    "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+    "carr-library/src/carr_library/ui/api_connection_labels.py": "7967860e9ce44ba47ff0da56763bf253c2c938f7",
+    "carr-library/src/carr_library/ui/api_connections.py": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+    "carr-library/src/carr_library/ui/translation_dialog.py": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+    "carr-library/src/carr_library/ui/translation_setup.py": "145b1165b7d061b064eb381da06e3b17b9b70732",
+    "carr-library/tests/assistant/test_local_llm.py": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b",
+    "carr-library/tests/assistant/test_res09_local_header_budget.py": "297fd09bf01c84b4bf16160970dfb52d1d5044ba",
+    "carr-library/tests/assistant/test_res12_translation_preflight.py": "6f0f83cc9ffeebc9ce449b18ff8e8c7cd6a867d2",
+    "carr-library/tests/assistant/test_translation.py": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",
+    "carr-library/tests/assistant/test_translation_advanced.py": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+    "carr-library/tests/assistant/test_translation_local_wire.py": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",
+    "carr-library/tests/assistant/test_translation_markdown_boundaries.py": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",
+    "carr-library/tests/assistant/test_translation_plan_cache.py": "069bdd4e88fb103194251d3ab4e48f8aac3a9e70",
+    "carr-library/tests/assistant/test_translation_retained_page_fences.py": "7392a76a91fa86ebe8c02885e9f41e9dce39a530",
+    "carr-library/tests/assistant/test_translation_structure.py": "f04d575656d57b45dbcbe51bb3317c9704ef7124",
+    "carr-library/tests/e2e/test_provider_budget_transitions.py": "450092840cf6933d26d81deafcd62009428a3f07",
+    "carr-library/tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+    "carr-library/tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+    "carr-library/tests/e2e/test_provider_transport_boundaries.py": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+    "carr-library/tests/e2e/test_provider_transport_contract.py": "a17e7b8f9a150584c858967d3bf0c9ab85121772",
+    "carr-library/tests/e2e/test_res06_local_llm_wait.py": "f3d33e56e801335e98f3b5223a1d1f6158c7b290",
+    "carr-library/tests/e2e/test_res14_llm_response_admission.py": "ecf0f7a8875ab74bcf71845907277cbb6f7d0789",
+    "carr-library/tests/loopback/test_managed_translation.py": "a4cafda3c5a759078597f880ba290ec4e0e53096",
+    "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "a77998a007ca03799f40d4d5e7fafda77f8a5c33",
+    "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+    "carr-library/tests/packaging/test_ci_check.py": "74937cbfc9faa011810ce6a2ef55b49c2e488032",
+    "carr-library/tests/storage/test_translation_structure_backup.py": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+    "carr-library/tests/test_translation_cli.py": "2edcd5308348700274c1c4954fcde1dc89253fe5",
+    "carr-library/tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+    "carr-library/tests/ui/test_api_connections_locale.py": "19b4e3aa23c7699738d0a54776bb68334aaddcd4",
+    "carr-library/tests/ui/test_res15_translation_lifecycle.py": "5530166bd2048feb1644a3abd3a915109dbcd024",
+    "carr-library/tests/ui/test_translation_advanced.py": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a",
+    "carr-library/tests/ui/test_translation_dialog.py": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+    "carr-library/tests/ui/test_translation_locale.py": "7095e9161e5d2075dbf0baec2e83d6ea25a03016",
+    "carr-library/tests/ui/test_translation_setup.py": "fbf2897181822067f7a88b6ae3601776b7bb41bd",
+    "carr-library/tests/ui/test_translation_structure.py": "fda75e652d975c47c56670e24ab17f48120f0453"
+  },
+  "gate": {
+    "systems": [
+      "windows-latest",
+      "ubuntu-24.04"
+    ],
+    "complete_modules": 5,
+    "expected_cases": 231,
+    "counts": {
+      "tests/assistant/test_translation_plan_cache.py": 89,
+      "tests/assistant/test_translation.py": 41,
+      "tests/assistant/test_translation_structure.py": 17,
+      "tests/storage/test_translation_structure_backup.py": 3,
+      "tests/loopback/test_translation_local_adapter.py": 81
+    },
+    "reason": "Only source dispatcher gains two fixed exact local aliases; all affected existing adapter/model-profile/job/approval/backup paths covered, original63 adapter controls retained plus18 new identity cases; no unrelated broad rerun.",
+    "dependency_acquisition": "Exact original declared pyproject/test/sync dependencies and tooling recipe unchanged",
+    "no_skips": true
+  },
+  "wheel": {
+    "systems": [
+      "Windows",
+      "Linux"
+    ],
+    "source_bytes": "Unchanged complete475 runtime-file verifier, plus exact changedtranslation_state and unchangedtranslation bytes in full wheel.",
+    "scope": "A separately measured wheel on each system retained as original artifact with entire source proof; not an installed product or model semantic qualification."
+  },
+  "original_inputs": {
+    "frozen93": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "algorithm_unchanged": true,
+    "profile_identity": "Distinct exact labels; no existing job rebind or defaultprofile change"
+  },
+  "native_and_semantic_acceptance": "PENDING_SEPARATE_ACTUAL_DIAGNOSTICS_AND_INSTALLED_OWNER_QUALIFICATION"
+}

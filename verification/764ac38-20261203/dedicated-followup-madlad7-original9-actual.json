@@ -1,0 +1,207 @@
+{
+  "schema": "resonance-madlad7-original-preparation-evidence/2",
+  "status": "COMPLETE_ORIGINAL_DATA_RECOVERY",
+  "original": {
+    "qualification": "f3ee44d59cf330b7a161f0e9b7e6ddb6c2a140a1",
+    "run": 47383751160,
+    "job": 145218461092,
+    "conclusion": "FAILURE",
+    "artifact": {
+      "id": 15864942195,
+      "bytes": 6109,
+      "sha256": "29bef57ea984cc3c548f4e68998637b74ef27b14135d26f7ef7d558f3a3f88a3"
+    },
+    "failure_receipt": "2eed64da3fb93596d78787fc40d21a77f626feee"
+  },
+  "reader": {
+    "qualification": "93fea5a61df96eed4001954ee399b37f6577792d",
+    "run": 47385048291,
+    "job": 145223037210,
+    "conclusion": "SUCCESS",
+    "publication": "925b118b883db7a1c91892c41bc9e31ae4f079a9",
+    "packet": "2625f98992016be461d6fbbe7fb3aa115ec08cd3",
+    "peer": "f1a7d86b7891a288e0aaafec8b22ecc620416c88",
+    "raw": "44391735e91f5527dbf1af2825bd457e1e1002da",
+    "index": "3f22dbb8baf0638c281bcd4b5c76f18f5cb1b4a9",
+    "whole_report": {
+      "blob": "1fea2c024196e0e3115700fe286c15060524e01c",
+      "bytes": 19255,
+      "sha256": "dfce301bf4d831a4a024b24465b4ac61f91e154d21f9f9078d4ff2f221f7a0c9"
+    }
+  },
+  "original_files": {
+    "evidence-inventory.json": {
+      "bytes": 1294,
+      "sha256": "b45bf0809471ae31cc83fb3b89f96fcc3bfee48ea6b57185c5327bc2cc192ed8"
+    },
+    "preparation/preparation-failure.json": {
+      "bytes": 1170,
+      "sha256": "abf35e8124512402bcea45161925cbb9c89e12d678929de6b8a4305fdcbd3b6e"
+    },
+    "prepare-child.json": {
+      "bytes": 1695,
+      "sha256": "a1fcd036e8130a59beb308bd59373794b5b8ba37b8a3805cfba07245e6c953f2"
+    },
+    "prepare.stderr.log": {
+      "bytes": 86,
+      "sha256": "3c17f8ed3e5bf20818de60b3bef24c0e6f7d27b46d06c907f8577fc7284e888d"
+    },
+    "prepare.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "runtime-source17.json": {
+      "bytes": 86,
+      "sha256": "5bf9eea7a27b35e5c85f0a6f91ddd937dd21db121a7085ec25e04a6c2a0c8544"
+    },
+    "runtime-source17.stderr.log": {
+      "bytes": 3057,
+      "sha256": "3b595bf5c04ece244197b0e3e920bc688391090377f5189f0ed96a29a4847fbd"
+    },
+    "runtime-source17.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "source-admission.json": {
+      "bytes": 7297,
+      "sha256": "103eeb7335e67c5e0bfc55c8d5d39df887df77d9d46464e8e7452f28a12ff694"
+    }
+  },
+  "independent_validation": {
+    "all_file_count": 9,
+    "all_file_bytes": 14685,
+    "all_original_utf8_hashes": true,
+    "whole_chunk_hashes": true,
+    "omissions": 0,
+    "projections": 0,
+    "original_failure_preserved": true
+  },
+  "observations": {
+    "source": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 17
+    },
+    "preparation_stderr": "MADLAD7 runtime preparation refused: {\"error_type\": \"ValueError\", \"phase\": \"inputs\"}\r\n",
+    "preparation_failure": {
+      "acquired": {
+        "wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl": {
+          "bytes": 23103840,
+          "final_host": "files.pythonhosted.org",
+          "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+          "status": "PASS"
+        },
+        "wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl": {
+          "bytes": 12608406,
+          "final_host": "files.pythonhosted.org",
+          "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+          "status": "PASS"
+        },
+        "wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl": {
+          "bytes": 161819,
+          "final_host": "files.pythonhosted.org",
+          "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+          "status": "PASS"
+        },
+        "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl": {
+          "bytes": 1653925,
+          "final_host": "files.pythonhosted.org",
+          "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+          "status": "PASS"
+        }
+      },
+      "active_input": "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+      "error_type": "ValueError",
+      "inference": "NOT_RUN",
+      "model_import": "NOT_RUN",
+      "status": "FAIL"
+    },
+    "owned_child": {
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-I",
+        "-S",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\qualification\\madlad7\\prepare_madlad7_runtime.py",
+        "--root",
+        "D:\\a\\_temp\\madlad7-frozen93-47383751160-1\\runtime",
+        "--metadata",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\qualification\\madlad7\\model-input-metadata.json",
+        "--evidence",
+        "D:\\a\\_temp\\madlad7-frozen93-47383751160-1\\evidence\\preparation"
+      ],
+      "cleanup_error_type": null,
+      "elapsed_seconds": 1.9839999999999804,
+      "error_type": "RuntimeError",
+      "initial_job_process_ids": [
+        1356
+      ],
+      "job_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+      "ownership_sources": {
+        "capture_process": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      "parent_pid": 2136,
+      "pid": 1356,
+      "private_creation_time_job": true,
+      "quality": "NOT_REVIEWED",
+      "returncode": 1,
+      "schema": "resonance-owned-translation-diagnostic-child/1",
+      "settled_returncode": 1,
+      "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "status": "FAIL",
+      "stderr": {
+        "bytes": 86,
+        "sha256": "3c17f8ed3e5bf20818de60b3bef24c0e6f7d27b46d06c907f8577fc7284e888d"
+      },
+      "stdin": "DEVNULL_NO_LEASE_READER",
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 3900
+    },
+    "quality_presence": {
+      "diagnostic-qualification.json": null,
+      "diagnostic/all64-review.json": null,
+      "diagnostic/cleanup-failure.json": null,
+      "diagnostic/en-uk/long-review.json": null,
+      "diagnostic/en-uk/note-introduction-review.json": null,
+      "diagnostic/en-uk/quality-review.json": null,
+      "diagnostic/events.jsonl": null,
+      "diagnostic/failure.json": null,
+      "diagnostic/summary.json": null,
+      "diagnostic/uk-en/long-review.json": null,
+      "diagnostic/uk-en/note-introduction-review.json": null,
+      "diagnostic/uk-en/quality-review.json": null,
+      "evidence-inventory.json": "evidence-inventory.json",
+      "native-child.json": null,
+      "native.stderr.log": null,
+      "native.stdout.log": null,
+      "preparation/preparation-failure.json": "preparation/preparation-failure.json",
+      "preparation/preparation.json": null,
+      "preparation/wheel-audit.json": null,
+      "prepare-child.json": "prepare-child.json",
+      "prepare.stderr.log": "prepare.stderr.log",
+      "prepare.stdout.log": "prepare.stdout.log",
+      "runtime-context/runtime-admission.json": null,
+      "runtime-context/runtime-after-failure.json": null,
+      "runtime-context/runtime-after.json": null,
+      "runtime-source17.json": "runtime-source17.json",
+      "source-admission.json": "source-admission.json"
+    }
+  },
+  "scope": {
+    "cause": "Fixed original phase inputs/ValueError; all4 wheel transfers PASS. Exact post-transfer audit cause requires source review.",
+    "new_native_execution": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "quality": "NOT_REVIEWED",
+    "retry": "NONE"
+  }
+}

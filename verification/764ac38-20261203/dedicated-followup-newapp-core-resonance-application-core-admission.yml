@@ -1,0 +1,179 @@
+name: Dedicated translation application installed CORE admission
+
+on:
+  push:
+    branches: ["resonance/application-core-admission-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed_core:
+    runs-on: windows-2022
+    timeout-minutes: 150
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: qualification
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Preserve exact committed source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+          path: application
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Create only fresh owned runtime and evidence roots
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP ('resonance-application-core-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $stage) { throw 'The complete owned stage must be new.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $evidence = Join-Path $stage 'evidence'
+          New-Item -ItemType Directory -Path $evidence,(Join-Path $evidence 'core'),(Join-Path $evidence 'control') | Out-Null
+          "CORE_ADMISSION_STAGE=$stage" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "CORE_ADMISSION_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $application = Join-Path $env:GITHUB_WORKSPACE 'application'
+          if ((git -C $application rev-parse HEAD).Trim() -cne '016373a0dbb7270d5f2da8ba45112a91b4d784fa') { throw 'The consuming application commit differs.' }
+          if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne 'a3f2de3c828f153484be9fb28efb37d6c1051203') { throw 'The consuming application tree differs.' }
+          git -C $application diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'The consuming checkout is not immutable.' }
+      - name: Bind exact application and finite installed CORE tooling
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $program = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          root=pathlib.Path.cwd()
+          base="016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          tree="a3f2de3c828f153484be9fb28efb37d6c1051203"
+          expected={
+              "carr-library/scripts/qualification/application/prepare_core.ps1": "73ca87203dc039b20122d561326933cad14b3ffa",
+              "carr-library/scripts/qualification/application/installed_core_identity.py": "616f06032d08fc65b543ac1f5ddf569210171f37",
+              "carr-library/scripts/qualification/application/measure_windows_application_wheel.py": "2dcee2b4c38cfb344de9c8b2af476ac90efc36e9",
+              "carr-library/scripts/qualification/application/retain_windows_application_wheel.py": "43436b987a160588585415e27b72f01c8793433a",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",
+              "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",
+              "carr-library/src/carr_library/assistant/translation.py": "732563c8c34108cd33702894375cf8c27c5001a5"
+          }
+          workflow=".github/workflows/resonance-application-core-admission.yml"
+          additions=["carr-library/scripts/qualification/application/prepare_core.ps1","carr-library/scripts/qualification/application/installed_core_identity.py","carr-library/scripts/qualification/application/measure_windows_application_wheel.py","carr-library/scripts/qualification/application/retain_windows_application_wheel.py","carr-library/scripts/observe_owner_publisher.py","carr-library/scripts/wait_owner_publisher.py"]+[workflow]
+          def git(*args):
+              return subprocess.check_output(["git","--no-replace-objects",*args],timeout=30).decode().strip()
+          def leaves(ref):
+              raw=subprocess.check_output(["git","--no-replace-objects","ls-tree","-r","-z","--full-tree",ref],timeout=30)
+              result={}
+              for row in raw.split(b"\0"):
+                  if row:
+                      metadata,path=row.split(b"\t",1)
+                      mode,kind,sha=metadata.decode("ascii").split()
+                      path=path.decode("utf-8")
+                      assert path not in result
+                      result[path]=(mode,kind,sha)
+              return result
+          assert git("rev-parse",base+"^{tree}")==tree
+          assert git("rev-parse","HEAD")==os.environ["GITHUB_SHA"]
+          assert git("rev-list","--parents","-n","1","HEAD").split()[1:]==[base]
+          old,new=leaves(base),leaves("HEAD")
+          assert len(old)==3260 and len(new)==3267
+          assert set(new)-set(old)==set(additions)
+          assert all(new[path]==value for path,value in old.items())
+          assert all(new[path]==("100644","blob",value) for path,value in expected.items())
+          sources={}
+          for name in (*expected,workflow):
+              source=root/name
+              assert source.is_file() and not source.is_symlink()
+              raw=source.read_bytes()
+              blob=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+              assert blob==git("rev-parse","HEAD:"+name)
+              if name in expected:
+                  assert blob==expected[name]
+              if name.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,11))
+                  compile(raw,name,"exec")
+              sources[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":blob}
+          assert not git("diff","--name-only","HEAD","--")
+          report={"schema":"resonance-application-core-source-admission/1","status":"PASS",
+              "qualification_commit":os.environ["GITHUB_SHA"],"application_commit":base,"application_tree":tree,
+              "whole_base_leaves_unchanged":3260,"qualification_additions":additions,
+              "sources":sources,"installed_core_execution":"NOT_RUN","translation_acceptance":"PENDING"}
+          evidence=pathlib.Path(os.environ["CORE_ADMISSION_EVIDENCE"])
+          with (evidence/"core-source-admission.json").open("x",encoding="utf-8",newline="\n") as output:
+              json.dump(report,output,sort_keys=True,indent=2);output.write("\n")
+          print(json.dumps(report,sort_keys=True))
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Installed CORE source admission failed.' }
+          $path = 'carr-library/scripts/qualification/application/prepare_core.ps1'
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location).Path $path), [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw 'The complete CORE preparation PowerShell failed to parse.' }
+          foreach ($name in @('Get-FileHash','Get-NetFirewallProfile','Set-NetFirewallProfile','New-NetFirewallRule','Get-NetFirewallRule','Get-NetFirewallApplicationFilter','Remove-NetFirewallRule')) {
+            [void](Get-Command $name -ErrorAction Stop)
+          }
+      - name: Build and admit the separate installed CORE3.11.18
+        id: core
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./carr-library/scripts/qualification/application/prepare_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:CORE_ADMISSION_STAGE 'core') -Evidence (Join-Path $env:CORE_ADMISSION_EVIDENCE 'core') -Stage Prepare
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }
+      - name: Measure the exact Windows application wheel on the original build host
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/qualification/application/measure_windows_application_wheel.py
+          if ($LASTEXITCODE -ne 0) { throw 'The exact fresh Windows application source-wheel proof failed.' }
+      - name: Retain the actual consumed Windows wheel under complete installed CORE identity
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installed = Join-Path $env:CORE_ADMISSION_STAGE 'core/prepared/.venv/Scripts/python.exe'
+          & $installed -I -B -X utf8 carr-library/scripts/qualification/application/retain_windows_application_wheel.py
+          if ($LASTEXITCODE -ne 0) { throw 'The exact installed Windows application wheel handoff failed.' }
+      - name: Recheck the complete current CORE after the retained wheel handoff
+        if: always() && steps.core.outcome == 'success'
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./carr-library/scripts/qualification/application/prepare_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:CORE_ADMISSION_STAGE 'core') -Evidence (Join-Path $env:CORE_ADMISSION_EVIDENCE 'core') -Stage Verify
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE changed.' }
+      - name: Retain the Windows application wheel and proof as a separately guarded private pair
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --observation (Join-Path $env:CORE_ADMISSION_EVIDENCE 'private-windows-application-wheel-rate-wait.json') -- --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 016373a0dbb7270d5f2da8ba45112a91b4d784fa --artifact-dir (Join-Path $env:CORE_ADMISSION_STAGE 'private-windows-application-wheel') --manifest (Join-Path $env:CORE_ADMISSION_STAGE 'private-windows-application-wheel/private-handoff-manifest.json') --receipt (Join-Path $env:CORE_ADMISSION_EVIDENCE 'private-windows-application-wheel-publication.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The unchanged private publisher refused the Windows application wheel pair.' }
+      - name: Retain complete installed CORE and private wheel handoff evidence
+        if: always() && env.CORE_ADMISSION_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: application-core-admission-evidence-${{ github.run_id }}
+          path: ${{ env.CORE_ADMISSION_EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 14

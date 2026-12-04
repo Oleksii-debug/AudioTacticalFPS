@@ -1,0 +1,134 @@
+{
+  "schema": "resonance-madlad7-native-architecture-correction/1",
+  "status": "SOURCE_ONLY_AWAITING_PEER",
+  "purpose": "Correct the demonstrated minimal-environment/CPython architecture incompatibility before any model acquisition; preserve every model, tokenizer, decoding, capacity, transfer, ownership and full93 requirement.",
+  "original": {
+    "run": 47378693405,
+    "job": 145200601111,
+    "artifact": 15862816551,
+    "full_original8": "c37b0918c21d0025d210c6919f4999c0ebc717a9",
+    "recovery": "292a6f2e712c4957e3e37579f5296274ab4517dd",
+    "all8_original_bytes_independently_rehashed": 13095,
+    "source16": "PASS",
+    "prepare_stderr_utf8": "MADLAD7 runtime preparation refused: ValueError\r\n",
+    "prepare_seconds": 0.125,
+    "exit_code": 1,
+    "owned_family_settlement": "PASS_ALL_OWNED_HANDLES_AND_JOB_CLOSED",
+    "model_acquisition": "NOT_REACHED",
+    "model_inference": "NOT_REACHED",
+    "actual_old_platform_machine_value": "NOT_RECORDED; deterministic source consequence, not an observed trace value."
+  },
+  "primary": {
+    "cpython": {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Lib/platform.py",
+      "blob": "9b9d88bf584433a232a9d81e47e4c799c805ebb8",
+      "bytes": 42273,
+      "sha256": "4a3cc68ba7354f8d5cc28c55315a7d77b77dcdbbaa3a092572a636b5fb5b6938",
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Lib/platform.py",
+      "findings": [
+        "Windows lacks os.uname; uname starts machine empty and then calls _get_machine_win32.",
+        "_get_machine_win32 reads only PROCESSOR_ARCHITEW6432 and PROCESSOR_ARCHITECTURE.",
+        "Both keys are absent from exact shared54f75 child_environment. Fresh isolated helper process therefore cannot satisfy its old platform.machine AMD64 guard."
+      ]
+    },
+    "owned_environment": {
+      "blob": "54f75b28517ebd00cdf1450969f37cc01e6ef965",
+      "peer": "1287512275a8d292499cbafd91e99db259d94c1b",
+      "unchanged": true
+    },
+    "microsoft": {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wow64apiset/nf-wow64apiset-iswow64process2",
+      "signature": "BOOL IsWow64Process2(HANDLE, USHORT*, USHORT*)",
+      "process_machine_unknown": 0,
+      "native_amd64": 34404,
+      "scope": "The exact current process must be non-WOW64 and nativeWindowsAMD64; API failure and other architectures refuse. Supported on admittedWindowsServer2022."
+    }
+  },
+  "changes": [
+    {
+      "role": "helper",
+      "path": "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+      "baseline": {
+        "blob": "ece9ffa006cedaf13f199704f28014888cbf02bc",
+        "bytes": 43425,
+        "sha256": "973dd4cbe722baf4079a2f9d36c89aa6f25c62b09c9a08c92847ad34b59f0089"
+      },
+      "current": {
+        "blob": "bf7ffadff0c2e78d93362eb5f0dd6b956c631dd4",
+        "bytes": 44892,
+        "sha256": "4b826f1832cfdfda09994e463cb44618180f180397c6901ed24a0aab85a3a1d2"
+      },
+      "full_forward_and_inverse": true,
+      "transforms": [
+        {
+          "name": "native_architecture_and_host",
+          "old_text": "def host():\n    require(sys.platform == \"win32\" and sys.implementation.name == \"cpython\"\n            and sys.version_info[:2] == (3, 11) and struct.calcsize(\"P\") == 8\n            and platform.machine().casefold() in (\"amd64\", \"x86_64\")\n            and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,\n            \"use isolated no-site Windows x64 CPython3.11\")\n    executable = Path(sys.executable).absolute()\n    require(executable.resolve(strict=True) == executable, \"linked host interpreter\")\n    return {\"version\": sys.version, \"version_info\": list(sys.version_info[:3]),\n            \"executable\": str(executable), \"executable_sha256\": digest(executable),\n            \"platform\": sys.platform, \"machine\": platform.machine(),\n            \"scope\": \"Standalone setup-python host; not installed CORE\"}\n",
+          "new_text": "def native_architecture():\n    \"\"\"Observe this process and native Windows architecture without env hints.\"\"\"\n    require(sys.platform == \"win32\", \"native Windows architecture observation required\")\n    kernel = ctypes.WinDLL(\"kernel32\", use_last_error=True)\n    kernel.GetCurrentProcess.argtypes = []\n    kernel.GetCurrentProcess.restype = wintypes.HANDLE\n    kernel.IsWow64Process2.argtypes = [wintypes.HANDLE,\n        ctypes.POINTER(wintypes.WORD), ctypes.POINTER(wintypes.WORD)]\n    kernel.IsWow64Process2.restype = wintypes.BOOL\n    process_machine, native_machine = wintypes.WORD(), wintypes.WORD()\n    require(kernel.IsWow64Process2(kernel.GetCurrentProcess(),\n            ctypes.byref(process_machine), ctypes.byref(native_machine)),\n            \"native architecture observation failed\")\n    require(process_machine.value == 0 and native_machine.value == 0x8664,\n            \"native AMD64 process and operating system required\")\n    return {\"api\": \"IsWow64Process2\", \"process_machine\": process_machine.value,\n            \"native_machine\": native_machine.value, \"machine\": \"AMD64\"}\n\n\ndef host():\n    require(sys.platform == \"win32\" and sys.implementation.name == \"cpython\"\n            and sys.version_info[:2] == (3, 11) and struct.calcsize(\"P\") == 8\n            and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,\n            \"use isolated no-site Windows x64 CPython3.11\")\n    architecture = native_architecture()\n    executable = Path(sys.executable).absolute()\n    require(executable.resolve(strict=True) == executable, \"linked host interpreter\")\n    return {\"version\": sys.version, \"version_info\": list(sys.version_info[:3]),\n            \"executable\": str(executable), \"executable_sha256\": digest(executable),\n            \"platform\": sys.platform, \"machine\": architecture[\"machine\"],\n            \"native_architecture\": architecture,\n            \"scope\": \"Standalone setup-python host; not installed CORE\"}"
+        },
+        {
+          "name": "preflight_fixed_phase",
+          "old_text": "def prepare(root, metadata, evidence):\n    host_identity = host()\n    report = decode(read_pinned(metadata, METADATA_BYTES, METADATA_SHA256))\n    require(report[\"schema\"] == \"resonance-madlad7-metadata/1\"\n            and report[\"status\"] == \"IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION\"\n            and report[\"input_contract\"][\"files\"] == MODEL_FILES\n            and report[\"repository\"] == REPOSITORY and report[\"revision\"] == REVISION,\n            \"measured complete metadata required\")\n    root, evidence = Path(root).absolute(), Path(evidence).absolute()\n    plain(root.parent, directory=True)\n    plain(evidence, directory=True)\n    require(not evidence.is_relative_to(root) and not root.is_relative_to(evidence),\n            \"preparation evidence must be outside runtime\")\n    require(not root.exists() and not root.is_symlink(), \"diagnostic runtime must be new\")\n    capacity_before = capacity(root.parent, downloading=True)\n",
+          "new_text": "PREPARATION_PHASE = \"not_started\"\n\n\ndef prepare(root, metadata, evidence):\n    global PREPARATION_PHASE\n    PREPARATION_PHASE = \"host\"\n    host_identity = host()\n    PREPARATION_PHASE = \"metadata\"\n    report = decode(read_pinned(metadata, METADATA_BYTES, METADATA_SHA256))\n    require(report[\"schema\"] == \"resonance-madlad7-metadata/1\"\n            and report[\"status\"] == \"IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION\"\n            and report[\"input_contract\"][\"files\"] == MODEL_FILES\n            and report[\"repository\"] == REPOSITORY and report[\"revision\"] == REVISION,\n            \"measured complete metadata required\")\n    PREPARATION_PHASE = \"paths\"\n    root, evidence = Path(root).absolute(), Path(evidence).absolute()\n    plain(root.parent, directory=True)\n    plain(evidence, directory=True)\n    require(not evidence.is_relative_to(root) and not root.is_relative_to(evidence),\n            \"preparation evidence must be outside runtime\")\n    require(not root.exists() and not root.is_symlink(), \"diagnostic runtime must be new\")\n    PREPARATION_PHASE = \"capacity\"\n    capacity_before = capacity(root.parent, downloading=True)\n    PREPARATION_PHASE = \"inputs\"\n"
+        },
+        {
+          "name": "fixed_safe_refusal_detail",
+          "old_text": "    except Exception as error:\n        raise SystemExit(\"MADLAD7 runtime preparation refused: \" + type(error).__name__) from None\n",
+          "new_text": "    except Exception as error:\n        detail = {\"phase\": PREPARATION_PHASE, \"error_type\": type(error).__name__}\n        raise SystemExit(\"MADLAD7 runtime preparation refused: \"\n                         + json.dumps(detail, sort_keys=True)) from None\n"
+        }
+      ]
+    },
+    {
+      "role": "tests",
+      "path": "carr-library/tests/qualification/test_madlad7_runtime.py",
+      "baseline": {
+        "blob": "fe3355f96c18108217fbab0cc57f98c17471b101",
+        "bytes": 21837,
+        "sha256": "386c2f05c2c983d377c1a6314036bdc952096645203eec04f7faffb8b6aaaab2"
+      },
+      "current": {
+        "blob": "0d1fa05814a59d0da7b5ec1e6b8054e67943c733",
+        "bytes": 26522,
+        "sha256": "8f39c9b66596a09371cb3fde6ec6ff6144b458ba3bc36979a878fc2faa1081ba"
+      },
+      "full_forward_and_inverse": true,
+      "transforms": [
+        {
+          "name": "stdlib_real_child_imports",
+          "old_text": "import shutil\nimport tempfile\n",
+          "new_text": "import shutil\nimport subprocess\nimport sys\nimport tempfile\n"
+        },
+        {
+          "name": "one_meaningful_architecture_and_phase_regression",
+          "old_text": "    def test_exact_auditor_source_and_fixed_model_contract(self):\n",
+          "new_text": "    def test_real_minimal_environment_native_architecture_and_preflight_refusal_detail(self):\n        # Exact54f75 environment construction: no architecture hints or tokens.\n        system = Path(os.environ[\"SystemRoot\"]).resolve(strict=True)\n        base = Path(sys.base_prefix).resolve(strict=True)\n        environment = {\n            \"SystemRoot\": str(system), \"WINDIR\": str(system),\n            \"COMSPEC\": str(system / \"System32/cmd.exe\"),\n            \"PATH\": os.pathsep.join(map(str, (base, base / \"DLLs\", system / \"System32\", system))),\n            \"TEMP\": str(self.root), \"TMP\": str(self.root),\n            \"OMP_NUM_THREADS\": \"2\", \"MKL_NUM_THREADS\": \"2\", \"OPENBLAS_NUM_THREADS\": \"2\",\n        }\n        if \"SystemDrive\" in os.environ:\n            environment[\"SystemDrive\"] = os.environ[\"SystemDrive\"]\n        self.assertNotIn(\"PROCESSOR_ARCHITECTURE\", environment)\n        self.assertNotIn(\"PROCESSOR_ARCHITEW6432\", environment)\n        code = (\n            \"import importlib.util,json,platform,sys\\n\"\n            \"spec=importlib.util.spec_from_file_location('actual_architecture_child',sys.argv[1])\\n\"\n            \"module=importlib.util.module_from_spec(spec)\\n\"\n            \"spec.loader.exec_module(module)\\n\"\n            \"value={'legacy_machine':platform.machine(),'host':module.host()}\\n\"\n            \"print(json.dumps(value,sort_keys=True))\\n\")\n        command = [sys.executable, \"-I\", \"-S\", \"-B\", \"-X\", \"utf8\"]\n        result = subprocess.run(command + [\"-c\", code, str(PATH)],\n            env=environment, cwd=self.root, stdin=subprocess.DEVNULL,\n            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)\n        self.assertEqual(result.returncode, 0, result.stderr.decode(\"utf-8\", errors=\"replace\"))\n        self.assertLessEqual(len(result.stdout), 8192)\n        self.assertEqual(result.stderr, b\"\")\n        value = json.loads(result.stdout)\n        self.assertEqual(value[\"legacy_machine\"], \"\")\n        self.assertEqual(value[\"host\"][\"machine\"], \"AMD64\")\n        self.assertEqual(value[\"host\"][\"native_architecture\"], {\n            \"api\": \"IsWow64Process2\", \"process_machine\": 0,\n            \"native_machine\": 0x8664, \"machine\": \"AMD64\"})\n        self.assertEqual(value[\"host\"][\"executable_sha256\"],\n                         hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest())\n        # The real CLI must retain a fixed pretry phase/class without path text.\n        private = self.root / \"private-qualification-input-must-not-be-printed.json\"\n        result = subprocess.run(command + [str(PATH), \"--root\", str(self.root / \"new-runtime\"),\n            \"--metadata\", str(private), \"--evidence\", str(self.root)],\n            env=environment, cwd=self.root, stdin=subprocess.DEVNULL,\n            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)\n        self.assertEqual(result.returncode, 1)\n        self.assertEqual(result.stdout, b\"\")\n        refusal = result.stderr.decode(\"utf-8\").strip()\n        prefix = \"MADLAD7 runtime preparation refused: \"\n        self.assertTrue(refusal.startswith(prefix))\n        self.assertEqual(json.loads(refusal[len(prefix):]),\n                         {\"phase\": \"metadata\", \"error_type\": \"FileNotFoundError\"})\n        self.assertNotIn(str(private), refusal)\n        self.assertNotIn(private.name, refusal)\n        self.assertFalse((self.root / \"new-runtime\").exists())\n        # Consequential native failures cannot be rescued by environment hints.\n        class Function:\n            def __init__(self, call):\n                self.call = call\n            def __call__(self, *args):\n                return self.call(*args)\n        for success, process_machine, native_machine in (\n                (False, 0, 0), (True, 0x14c, 0x8664),\n                (True, 0, 0xaa64), (True, 0x8664, 0x8664)):\n            with self.subTest(success=success, process=process_machine, native=native_machine):\n                def observe(handle, process, native):\n                    self.assertEqual(handle, -1)\n                    process._obj.value, native._obj.value = process_machine, native_machine\n                    return success\n                kernel = types.SimpleNamespace(\n                    GetCurrentProcess=Function(lambda: -1),\n                    IsWow64Process2=Function(observe))\n                with patch.object(runtime.ctypes, \"WinDLL\", return_value=kernel), \\\n                        patch.dict(os.environ, {\"PROCESSOR_ARCHITECTURE\": \"AMD64\",\n                                                \"PROCESSOR_ARCHITEW6432\": \"AMD64\"}):\n                    with self.assertRaises(ValueError):\n                        runtime.native_architecture()\n\n    def test_exact_auditor_source_and_fixed_model_contract(self):\n"
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "methods_before": 16,
+    "methods_after": 17,
+    "all16_original_bodies_and_assertions_byte_exact": true,
+    "new_method": "test_real_minimal_environment_native_architecture_and_preflight_refusal_detail",
+    "checks": [
+      "Fresh real15-second-bounded isolated Python child with exact original minimalenvironment: absentarchitecturehints, legacyplatformmachine empty, actualnativeAMD64 host admission with fullinterpreterSHA.",
+      "Second realCLI child with deliberately absentmetadata retains only fixedphase metadata/errorclassFileNotFoundError, never path or privatefilename; rootnotcreated/no transfer.",
+      "Finite nativeAPI failure, WOW64process, ARM64host and inconsistentnonzero processmachine refuse even with spoofedAMD64 environment variables."
+    ],
+    "actual_execution": "NOT_RUN"
+  },
+  "preserved": {
+    "core": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "driver": "26a853377dedac3431f49d5206d333908486bee8",
+    "backend": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "all93_and64_and_longs": true,
+    "model_weights_and4wheels": true,
+    "all_capacity_predicates": true,
+    "all_transfer_and_site_guards": true,
+    "owned_inline_and_lifetime_bounds": true,
+    "reused_actual27": true
+  },
+  "caller_required_changes": "Only helper/testpins,16→17 explicitsourcegate count and exactchild ancestry; keep actual27 reuse/full93/inference recipe and owned semantics byte-exact."
+}
