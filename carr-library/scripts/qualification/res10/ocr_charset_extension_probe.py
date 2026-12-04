@@ -188,14 +188,17 @@ def main():
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--script-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--train-config", type=Path, default=Path("/usr/share/tesseract-ocr/5/tessdata/configs/lstm.train"))
     parser.add_argument("--iterations", type=int, default=600)
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     lang, old = args.lang, args.base.resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
+    if not args.train_config.is_file():
+        raise ValueError("native lstm.train config is required")
     started = time.monotonic()
-    report = {"lang": lang, "base_sha256": sha(old), "target": TARGET[lang],
+    report = {"lang": lang, "base_sha256": sha(old), "target": TARGET[lang], "train_config_sha256": sha(args.train_config),
               "engine": subprocess.check_output(["tesseract", "--version"], text=True).splitlines()[0],
               "training_fonts": {f: sha(font_path(f)) for f in TRAIN_FONTS},
               "holdout_fonts": {f: sha(font_path(f)) for f in EVAL_FONTS},
@@ -224,7 +227,7 @@ def main():
             raise ValueError("missing generated ground truth")
         # Ground truth comes from the box file, not OCR output.
         run(["tesseract", stem.with_suffix(".tif"), stem, "-l", lang,
-             "--tessdata-dir", old.parent, "--psm", "6", "lstm.train"],
+             "--tessdata-dir", old.parent, "--psm", "6", args.train_config.resolve()],
             out/f"sample-{index}.log")
         sample = stem.with_suffix(".lstmf")
         if not sample.is_file() or not sample.stat().st_size:
