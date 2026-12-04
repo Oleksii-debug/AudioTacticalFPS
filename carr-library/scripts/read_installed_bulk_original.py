@@ -1,4 +1,4 @@
-"""Read one retained failed public CI artifact without extracting or running its payload."""
+"""Read one retained successful public CI artifact without extracting or running its payload."""
 from __future__ import annotations
 
 import base64
@@ -15,21 +15,33 @@ import zipfile
 import zlib
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-SOURCE = "a23d033720d1917d99fd27113c48e69ce02df9c2"
-TREE = "c1c00ea9b05b61abdea5681e036160314d05a996"
-RUN = 47365789504
-JOB = 145155079924
-ARTIFACT = 15862699206
+SOURCE = "43f0305b5c38ac38a56a29ef33a8d68e886538eb"
+TREE = "670ad581867e27b8476e3a69df6734c7dd5b8bad"
+RUN = 47386082267
+JOB = 145226659858
+ARTIFACT = 15881525658
 ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
-ZIP_BYTES = 1303478
-ZIP_SHA256 = "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546"
+ZIP_BYTES = 4751487
+ZIP_SHA256 = "aece6432e2acec46ee77d2fb65effcebd343cb5e799c2464b5accdd68fd9c57d"
 TRANSPORT_GIT = "6a3bc5d92584aa570b5b7145bfb89cff64755885"
 TRANSPORT_SHA256 = "fa8618d2f51a00cf7b4fb1fd5da7248806ec5c9e6cf543660700f76d4c5aff98"
 TARGETS = (
-    "installed-bulk-workers/A/failure.json",
     "installed-bulk-workers/result.json",
-    "installed-bulk-workers/B/result.json",
     "installed-bulk-workers/processes.json",
+    "installed-bulk-workers/deadline.json",
+    "installed-bulk-workers/A/result.json",
+    "installed-bulk-workers/A/installed-before.json",
+    "installed-bulk-workers/A/installed-after.json",
+    "installed-bulk-workers/B/result.json",
+    "installed-bulk-workers/B/installed-before.json",
+    "installed-bulk-workers/B/installed-after.json",
+    "full-bundle-workflows.json",
+    "full-bundle-verified.json",
+    "full-bundle-after-test-dependencies-seal.txt",
+    "full-bundle-after-embedded-fixtures-seal.txt",
+    "full-bundle-after-local-translation-seal.txt",
+    "tested-application-wheel.json",
+    "standard-installer/result.json",
 )
 MAX_MEMBERS = 2048
 MAX_EXPANDED = 128 * 1024 * 1024
@@ -49,7 +61,7 @@ def main():
     started = time.monotonic()
     deadline = started + 110.0  # The enclosing Actions step still has a hard 120-second cap.
     root = Path(__file__).resolve().parents[2]
-    output = root / "carr-library/ci-results/controller-contracts/original-full-T"
+    output = root / "carr-library/ci-results/controller-contracts/original-full-U"
     output.mkdir(exist_ok=False)
     report = {
         "schema": "resonance.original-installed-bulk-artifact/1",
@@ -57,7 +69,7 @@ def main():
         "reader_source_commit": os.environ.get("GITHUB_SHA"),
         "original_source": SOURCE, "original_tree": TREE,
         "original_run": RUN, "original_attempt": 1, "original_job": JOB,
-        "original_result": "FAILURE", "artifact_id": ARTIFACT,
+        "original_result": "SUCCESS", "artifact_id": ARTIFACT,
         "artifact_bytes": ZIP_BYTES, "artifact_sha256": ZIP_SHA256,
         "deadline_seconds": 110, "actions_step_limit_seconds": 120,
         "archive_payload_executed": False, "archive_members_extracted": False,
@@ -107,14 +119,14 @@ def main():
                 "Original source/tree identity changed")
         require(run.get("id") == RUN and run.get("run_attempt") == 1
                 and run.get("head_sha") == SOURCE and run.get("status") == "completed"
-                and run.get("conclusion") == "failure"
+                and run.get("conclusion") == "success"
                 and run.get("path") == ".github/workflows/carr-windows.yml",
-                "Original failed run identity changed")
+                "Original successful run identity changed")
         require(job.get("id") == JOB and job.get("run_id") == RUN
                 and job.get("head_sha") == SOURCE and job.get("run_attempt") == 1
                 and job.get("name") == "Windows x64 / CPython 3.11 / integrated desktop"
-                and job.get("status") == "completed" and job.get("conclusion") == "failure",
-                "Original failed integrated job identity changed")
+                and job.get("status") == "completed" and job.get("conclusion") == "success",
+                "Original successful integrated job identity changed")
         original_run = artifact.get("workflow_run", {})
         require(artifact.get("id") == ARTIFACT and artifact.get("name") == ARTIFACT_NAME
                 and artifact.get("size_in_bytes") == ZIP_BYTES
@@ -131,7 +143,7 @@ def main():
             "transport_git": TRANSPORT_GIT, "transport_sha256": TRANSPORT_SHA256,
         }
         retain("provenance.json", report["provenance"])
-        item = {"id": ARTIFACT, "name": "original-full-T.zip",
+        item = {"id": ARTIFACT, "name": "original-full-U.zip",
                 "bytes": ZIP_BYTES, "sha256": ZIP_SHA256}
         report["download"] = client.download(item, output)
         raw = (output / item["name"]).read_bytes()

@@ -1,4 +1,4 @@
-name: Read the retained original installed-bulk failure
+name: Read the retained original installed-bulk success
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   original-reader:
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/installed-bulk-original-reader-20261204'
-    name: Windows x64 / read original installed-bulk failure
+    name: Windows x64 / read original installed-bulk success
     runs-on: windows-2022
     timeout-minutes: 3
     defaults:
@@ -62,7 +62,7 @@ jobs:
           }
           $readerPins = [ordered]@{
             'carr-library/scripts/retain_owner_release.py' = '6a3bc5d92584aa570b5b7145bfb89cff64755885'
-            'carr-library/scripts/read_installed_bulk_original.py' = '3022086c14b00746ae80133ae386fc8391495f9d'
+            'carr-library/scripts/read_installed_bulk_original.py' = '7b2560d13baf9426a87ab23320baee0a809108a1'
           }
           foreach ($pins in @($acceptedPins, $readerPins)) {
             foreach ($path in $pins.Keys) {
@@ -78,20 +78,20 @@ jobs:
             prior_controller_run = 47361725494; prior_controller_job = 145140752201;
             prior_controller_cases = 27; prior_controller_step = 'SUCCESS'; prior_job = 'FAILURE_AT_READER_HTTP_415';
             controller_tests_this_job = 'NOT_RUN'; application = 'NOT_INSTALLED'; models = 'NOT_RUN';
-            original_artifact = 15862699206; original_source = 'a23d033720d1917d99fd27113c48e69ce02df9c2'
+            original_artifact = 15881525658; original_source = '43f0305b5c38ac38a56a29ef33a8d68e886538eb'
           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/source.json'
           & python -I -B -c "import json,platform,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),utf8_mode=sys.flags.utf8_mode)))" | Tee-Object 'carr-library/ci-results/controller-contracts/runtime.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Read the exact original failed T artifact without executing payloads
+      - name: Read the exact original successful U artifact without executing payloads
         timeout-minutes: 2
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325') { throw 'The original-artifact reader digest changed.' }
-          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-T-console.txt'
+          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d') { throw 'The original-artifact reader digest changed.' }
+          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-U-console.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain source identity after the read-only attempt
