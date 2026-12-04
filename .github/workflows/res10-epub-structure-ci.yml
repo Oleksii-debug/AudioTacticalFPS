@@ -1,0 +1,37 @@
+name: RES-10 EPUB structural fidelity qualification
+on:
+  push:
+    branches: [resonance/res10-ci-epub-structure-f8f69e6]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest==9.0.2 defusedxml==0.7.1
+      - name: Exact source and negative controls
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ../res10-evidence
+          git rev-parse HEAD | tee ../res10-evidence/head.txt
+          git rev-parse HEAD:./src/carr_library/extract/epub_ordered.py | tee ../res10-evidence/blob.txt
+          sha256sum src/carr_library/extract/epub_ordered.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py | tee ../res10-evidence/sha256.txt
+          python -B -m pytest -q -rs --junitxml=../res10-evidence/result.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py | tee ../res10-evidence/pytest.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('../res10-evidence/result.xml').getroot()
+          assert len(list(root.iter('testcase'))) > 25
+          assert not any(node.tag in {'failure','error','skipped'} for node in root.iter())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res10-epub-structure
+          path: res10-evidence/
