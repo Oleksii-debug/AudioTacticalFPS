@@ -1,0 +1,406 @@
+﻿2026-12-04T13:21:23.4892202Z Current runner version: '2.338.2'
+2026-12-04T13:21:23.4908943Z ##[group]Runner Image Provisioner
+2026-12-04T13:21:23.4909619Z Hosted Compute Agent
+2026-12-04T13:21:23.4910027Z Version: 20261111.635
+2026-12-04T13:21:23.4910468Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T13:21:23.4911056Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T13:21:23.4911538Z Worker ID: {7aee416d-107b-439b-a59f-83f7ed418311}
+2026-12-04T13:21:23.4912055Z Region: us-west-2
+2026-12-04T13:21:23.4912740Z Cloud: AWS
+2026-12-04T13:21:23.4913123Z ##[endgroup]
+2026-12-04T13:21:23.4914074Z ##[group]Operating System
+2026-12-04T13:21:23.4914566Z Ubuntu
+2026-12-04T13:21:23.4914937Z 24.04.5
+2026-12-04T13:21:23.4915284Z LTS
+2026-12-04T13:21:23.4915621Z ##[endgroup]
+2026-12-04T13:21:23.4916035Z ##[group]Runner Image
+2026-12-04T13:21:23.4916466Z Image: ubuntu-24.04
+2026-12-04T13:21:23.4916859Z Version: 20261129.29.1
+2026-12-04T13:21:23.4917741Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T13:21:23.4918808Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T13:21:23.4919509Z ##[endgroup]
+2026-12-04T13:21:23.4920269Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T13:21:23.4921776Z Contents: read
+2026-12-04T13:21:23.4922199Z Metadata: read
+2026-12-04T13:21:23.4922854Z ##[endgroup]
+2026-12-04T13:21:23.4924306Z Secret source: Actions
+2026-12-04T13:21:23.4924978Z Cache mode: write
+2026-12-04T13:21:23.4925440Z Prepare workflow directory
+2026-12-04T13:21:23.5194449Z Prepare all required actions
+2026-12-04T13:21:23.5245035Z Getting action download info
+2026-12-04T13:21:23.9135393Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T13:21:25.4719968Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T13:21:25.7089336Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T13:21:26.0345398Z Complete job name: inspect
+2026-12-04T13:21:26.0948321Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T13:21:26.0949191Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T13:21:26.8926608Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T13:21:26.8927685Z env:
+2026-12-04T13:21:26.8928173Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:26.8928706Z   PYTHONUTF8: 1
+2026-12-04T13:21:26.8929202Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:26.8929692Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:26.8930186Z ##[endgroup]
+2026-12-04T13:21:27.1763325Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T13:21:27.1763742Z with:
+2026-12-04T13:21:27.1764086Z   ref: 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:27.1764398Z   fetch-depth: 2
+2026-12-04T13:21:27.1764697Z   persist-credentials: false
+2026-12-04T13:21:27.1765053Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T13:21:27.1767163Z   token: ***
+2026-12-04T13:21:27.1767434Z   ssh-strict: true
+2026-12-04T13:21:27.1767691Z   ssh-user: git
+2026-12-04T13:21:27.1767978Z   clean: true
+2026-12-04T13:21:27.1768305Z   sparse-checkout-cone-mode: true
+2026-12-04T13:21:27.1768588Z   fetch-tags: false
+2026-12-04T13:21:27.1768898Z   show-progress: true
+2026-12-04T13:21:27.1769147Z   lfs: false
+2026-12-04T13:21:27.1769374Z   submodules: false
+2026-12-04T13:21:27.1769665Z   set-safe-directory: true
+2026-12-04T13:21:27.1769946Z   allow-unsafe-pr-checkout: false
+2026-12-04T13:21:27.1770237Z env:
+2026-12-04T13:21:27.1770577Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:27.1770859Z   PYTHONUTF8: 1
+2026-12-04T13:21:27.1771132Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:27.1771389Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:27.1771674Z ##[endgroup]
+2026-12-04T13:21:30.5453214Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T13:21:30.5454793Z ##[group]Getting Git version info
+2026-12-04T13:21:30.5455463Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T13:21:30.5456009Z [command]/usr/bin/git version
+2026-12-04T13:21:30.5479415Z git version 2.56.1
+2026-12-04T13:21:30.5491720Z ##[endgroup]
+2026-12-04T13:21:30.5496847Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/7ffdf309-68bf-4539-b5ba-e487b62cb3f5/.gitconfig'
+2026-12-04T13:21:30.5501859Z Temporarily overriding HOME='/home/runner/work/_temp/7ffdf309-68bf-4539-b5ba-e487b62cb3f5' before making global git config changes
+2026-12-04T13:21:30.5502901Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T13:21:30.5506055Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T13:21:30.5532997Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T13:21:30.5535613Z ##[group]Determining repository object format
+2026-12-04T13:21:30.5536748Z ##[endgroup]
+2026-12-04T13:21:30.5537464Z ##[group]Initializing the repository
+2026-12-04T13:21:30.5540665Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T13:21:30.7187932Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T13:21:30.7188410Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T13:21:30.7188917Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T13:21:30.7189237Z hint: call:
+2026-12-04T13:21:30.7189420Z hint:
+2026-12-04T13:21:30.7189723Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T13:21:30.7190031Z hint:
+2026-12-04T13:21:30.7190338Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T13:21:30.7190748Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T13:21:30.7191066Z hint:
+2026-12-04T13:21:30.7191343Z hint: 	git branch -m <name>
+2026-12-04T13:21:30.7191644Z hint:
+2026-12-04T13:21:30.7192007Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T13:21:30.7199852Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T13:21:30.7207307Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T13:21:30.7255258Z ##[endgroup]
+2026-12-04T13:21:30.7255665Z ##[group]Disabling automatic garbage collection
+2026-12-04T13:21:30.7257422Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T13:21:30.7280080Z ##[endgroup]
+2026-12-04T13:21:30.7280573Z ##[group]Setting up auth
+2026-12-04T13:21:30.7281391Z Removing SSH command configuration
+2026-12-04T13:21:30.7285256Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T13:21:30.7312042Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T13:21:31.2076315Z Removing HTTP extra header
+2026-12-04T13:21:31.2082682Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T13:21:31.2099444Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T13:21:31.2250350Z Removing includeIf entries pointing to credentials config files
+2026-12-04T13:21:31.2251624Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T13:21:31.2275167Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T13:21:31.2420331Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T13:21:31.2447772Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:31.2469014Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:31.2491091Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:31.2513410Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:31.2532059Z ##[endgroup]
+2026-12-04T13:21:31.2532769Z ##[group]Fetching the repository
+2026-12-04T13:21:31.2537080Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:33.4372017Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T13:21:33.4372605Z  * branch            2a83d42c4eb5bf03c5129df7fcd8985ca87316f5 -> FETCH_HEAD
+2026-12-04T13:21:33.4380375Z [command]/usr/bin/git rev-parse --verify --quiet 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5^{object}
+2026-12-04T13:21:33.4411547Z 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:33.4413050Z ##[endgroup]
+2026-12-04T13:21:33.4413508Z ##[group]Determining the checkout info
+2026-12-04T13:21:33.4414009Z ##[endgroup]
+2026-12-04T13:21:33.4420921Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T13:21:33.4470625Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T13:21:33.4492511Z ##[group]Checking out the ref
+2026-12-04T13:21:33.4495527Z [command]/usr/bin/git checkout --progress --force 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:33.6872930Z Note: switching to '2a83d42c4eb5bf03c5129df7fcd8985ca87316f5'.
+2026-12-04T13:21:33.6873226Z 
+2026-12-04T13:21:33.6873499Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T13:21:33.6873978Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T13:21:33.6874568Z state without impacting any branches by switching back to a branch.
+2026-12-04T13:21:33.6874895Z 
+2026-12-04T13:21:33.6875106Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T13:21:33.6875681Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T13:21:33.6875955Z 
+2026-12-04T13:21:33.6876386Z   git switch -c <new-branch-name>
+2026-12-04T13:21:33.6876695Z 
+2026-12-04T13:21:33.6876837Z Or undo this operation with:
+2026-12-04T13:21:33.6877057Z 
+2026-12-04T13:21:33.6877216Z   git switch -
+2026-12-04T13:21:33.6877388Z 
+2026-12-04T13:21:33.6877637Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T13:21:33.6877989Z 
+2026-12-04T13:21:33.6878269Z HEAD is now at 2a83d42 Prepare fixed public OmniVoice model notice originals receiver
+2026-12-04T13:21:33.6900575Z ##[endgroup]
+2026-12-04T13:21:33.6919591Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T13:21:33.6938277Z 2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:33.6944357Z ##[group]Removing auth
+2026-12-04T13:21:33.6944665Z Removing SSH command configuration
+2026-12-04T13:21:33.6947153Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T13:21:33.6971822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T13:21:33.7123415Z Removing HTTP extra header
+2026-12-04T13:21:33.7126568Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T13:21:33.7149837Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T13:21:33.7297930Z Removing includeIf entries pointing to credentials config files
+2026-12-04T13:21:33.7300378Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T13:21:33.7321440Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T13:21:33.7322974Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T13:21:33.7329024Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T13:21:33.7329549Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T13:21:33.7330934Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T13:21:33.7345787Z /home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:33.7352461Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-be856290\-a8de\-48d6\-81f1\-1d817175fa53\.config
+2026-12-04T13:21:33.7377749Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T13:21:33.7394917Z /home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:33.7400705Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-be856290\-a8de\-48d6\-81f1\-1d817175fa53\.config
+2026-12-04T13:21:33.7424462Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T13:21:33.7443303Z /github/runner_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:33.7446797Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-be856290\-a8de\-48d6\-81f1\-1d817175fa53\.config
+2026-12-04T13:21:33.7470409Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T13:21:33.7487292Z /github/runner_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config
+2026-12-04T13:21:33.7491558Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-be856290\-a8de\-48d6\-81f1\-1d817175fa53\.config
+2026-12-04T13:21:33.7514994Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T13:21:33.7658315Z Removing credentials config '/home/runner/work/_temp/git-credentials-be856290-a8de-48d6-81f1-1d817175fa53.config'
+2026-12-04T13:21:33.7663913Z ##[endgroup]
+2026-12-04T13:21:33.7810536Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T13:21:33.7810840Z with:
+2026-12-04T13:21:33.7811058Z   python-version: 3.11.9
+2026-12-04T13:21:33.7811270Z   architecture: x64
+2026-12-04T13:21:33.7811466Z   check-latest: false
+2026-12-04T13:21:33.7813686Z   token: ***
+2026-12-04T13:21:33.7813960Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T13:21:33.7814310Z   update-environment: true
+2026-12-04T13:21:33.7814527Z   allow-prereleases: false
+2026-12-04T13:21:33.7814743Z   freethreaded: false
+2026-12-04T13:21:33.7814962Z env:
+2026-12-04T13:21:33.7815163Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:33.7815446Z   PYTHONUTF8: 1
+2026-12-04T13:21:33.7815669Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:33.7815876Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:33.7816096Z ##[endgroup]
+2026-12-04T13:21:33.8637768Z ##[group]Installed versions
+2026-12-04T13:21:33.9258887Z Version 3.11.9 was not found in the local cache
+2026-12-04T13:21:34.6560461Z Version 3.11.9 is available for downloading
+2026-12-04T13:21:34.6561021Z Download from "https://github.com/actions/python-versions/releases/download/3.11.9-9947079978/python-3.11.9-linux-24.04-x64.tar.gz"
+2026-12-04T13:21:35.3199355Z Extract downloaded archive
+2026-12-04T13:21:35.3321876Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/004af278-c3fd-453a-92ed-de8fe0e66ee1 -f /home/runner/work/_temp/e799a30a-7c0f-48fd-9e4d-c526ae047a06
+2026-12-04T13:21:37.0784406Z Execute installation script
+2026-12-04T13:21:37.0864789Z Check if Python hostedtoolcache folder exist...
+2026-12-04T13:21:37.0865255Z Create Python 3.11.9 folder
+2026-12-04T13:21:37.0873172Z Copy Python binaries to hostedtoolcache folder
+2026-12-04T13:21:37.3074517Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-04T13:21:37.3102551Z Upgrading pip...
+2026-12-04T13:21:39.2525096Z Looking in links: /tmp/tmp7o_znkva
+2026-12-04T13:21:39.2532791Z Requirement already satisfied: setuptools in /opt/hostedtoolcache/Python/3.11.9/x64/lib/python3.11/site-packages (65.5.0)
+2026-12-04T13:21:39.2537818Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.11.9/x64/lib/python3.11/site-packages (24.0)
+2026-12-04T13:21:40.8771000Z Collecting pip
+2026-12-04T13:21:40.9251030Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-04T13:21:40.9366301Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-04T13:21:40.9915073Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 38.2 MB/s eta 0:00:00
+2026-12-04T13:21:40.9915469Z 
+2026-12-04T13:21:41.0211108Z Installing collected packages: pip
+2026-12-04T13:21:41.0211551Z Attempting uninstall: pip
+2026-12-04T13:21:41.0223049Z Found existing installation: pip 24.0
+2026-12-04T13:21:41.0420904Z Uninstalling pip-24.0:
+2026-12-04T13:21:41.0453413Z Successfully uninstalled pip-24.0
+2026-12-04T13:21:41.5827707Z Successfully installed pip-26.3
+2026-12-04T13:21:41.6402008Z Create complete file
+2026-12-04T13:21:41.6426566Z Successfully set up CPython (3.11.9)
+2026-12-04T13:21:41.6427497Z ##[endgroup]
+2026-12-04T13:21:41.6536805Z ##[group]Run set -euo pipefail
+2026-12-04T13:21:41.6537116Z [36;1mset -euo pipefail[0m
+2026-12-04T13:21:41.6537371Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T13:21:41.6537696Z [36;1mimport os, pathlib, sys[0m
+2026-12-04T13:21:41.6537975Z [36;1mif sys.version_info[:3] != (3, 11, 9):[0m
+2026-12-04T13:21:41.6538328Z [36;1m    raise RuntimeError("Require the exact inspector CPython.")[0m
+2026-12-04T13:21:41.6538790Z [36;1mdestination = pathlib.Path(os.environ["RUNNER_TEMP"]) / "omnivoice-notice-env"[0m
+2026-12-04T13:21:41.6539180Z [36;1mif os.path.lexists(destination):[0m
+2026-12-04T13:21:41.6539534Z [36;1m    raise FileExistsError("The standard-library-only environment must be new.")[0m
+2026-12-04T13:21:41.6539884Z [36;1mPY[0m
+2026-12-04T13:21:41.6540182Z [36;1mpython -I -B -X utf8 -m venv --without-pip "$RUNNER_TEMP/omnivoice-notice-env"[0m
+2026-12-04T13:21:41.6572166Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T13:21:41.6572792Z env:
+2026-12-04T13:21:41.6573028Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:41.6573279Z   PYTHONUTF8: 1
+2026-12-04T13:21:41.6573554Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:41.6573777Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:41.6574041Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.6574422Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-04T13:21:41.6574777Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.6575124Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.6575441Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.6575748Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-04T13:21:41.6576077Z ##[endgroup]
+2026-12-04T13:21:41.8450836Z ##[group]Run set -euo pipefail
+2026-12-04T13:21:41.8451250Z [36;1mset -euo pipefail[0m
+2026-12-04T13:21:41.8451716Z [36;1m"$RUNNER_TEMP/omnivoice-notice-env/bin/python" -I -B -X utf8 - <<'PY' 2>&1 | tee "$RUNNER_TEMP/omnivoice-notice-source-original.log"[0m
+2026-12-04T13:21:41.8452228Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-04T13:21:41.8453076Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T13:21:41.8453430Z [36;1mfiles = [root / 'carr-library/scripts/capture_omnivoice_model_notices.py',[0m
+2026-12-04T13:21:41.8453870Z [36;1m         root / 'carr-library/tests/test_capture_omnivoice_model_notices.py'][0m
+2026-12-04T13:21:41.8454226Z [36;1mfor path in files:[0m
+2026-12-04T13:21:41.8454534Z [36;1m    compile(path.read_bytes(), str(path), 'exec', dont_inherit=True)[0m
+2026-12-04T13:21:41.8454957Z [36;1mspec = importlib.util.spec_from_file_location('omnivoice_notice_contracts', files[1])[0m
+2026-12-04T13:21:41.8455440Z [36;1mtests = importlib.util.module_from_spec(spec)[0m
+2026-12-04T13:21:41.8455751Z [36;1mspec.loader.exec_module(tests)[0m
+2026-12-04T13:21:41.8456037Z [36;1mbefore = tests.subject.source_identity()[0m
+2026-12-04T13:21:41.8456382Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromModule(tests)[0m
+2026-12-04T13:21:41.8456769Z [36;1mif suite.countTestCases() != 20:[0m
+2026-12-04T13:21:41.8457172Z [36;1m    raise RuntimeError('Require the complete fixed 20-method inspector module.')[0m
+2026-12-04T13:21:41.8457690Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T13:21:41.8458027Z [36;1mafter = tests.subject.source_identity()[0m
+2026-12-04T13:21:41.8458376Z [36;1mif (result.testsRun != 20 or not result.wasSuccessful() or result.skipped[0m
+2026-12-04T13:21:41.8458800Z [36;1m        or result.expectedFailures or result.unexpectedSuccesses or after != before):[0m
+2026-12-04T13:21:41.8459297Z [36;1m    raise RuntimeError('The complete inert source contracts or exact source identity failed.')[0m
+2026-12-04T13:21:41.8459794Z [36;1mprint('OMNIVOICE_NOTICE_SOURCE ' + json.dumps(dict(status='PASS', tests=20,[0m
+2026-12-04T13:21:41.8460214Z [36;1m    failures=0, errors=0, skipped=0, source_before=before, source_after=after,[0m
+2026-12-04T13:21:41.8460607Z [36;1m    compiled_files=[str(path.relative_to(root)) for path in files],[0m
+2026-12-04T13:21:41.8460949Z [36;1m    native_execution='NOT_RUN', model_download='NOT_RUN',[0m
+2026-12-04T13:21:41.8461330Z [36;1m    redistribution_rights='NOT_ESTABLISHED'), sort_keys=True), flush=True)[0m
+2026-12-04T13:21:41.8461660Z [36;1mPY[0m
+2026-12-04T13:21:41.8488595Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T13:21:41.8488937Z env:
+2026-12-04T13:21:41.8489198Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:41.8489440Z   PYTHONUTF8: 1
+2026-12-04T13:21:41.8489670Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:41.8489892Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:41.8490157Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.8490539Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-04T13:21:41.8490918Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.8491281Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.8491596Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:41.8491904Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-04T13:21:41.8492222Z ##[endgroup]
+2026-12-04T13:21:42.3247143Z test_changed_after_revision_tree_or_card_is_retained_and_refused (omnivoice_notice_contracts.NoticeContracts.test_changed_after_revision_tree_or_card_is_retained_and_refused) ... ok
+2026-12-04T13:21:42.3252886Z test_changed_final_source_retains_original_capture_and_marks_failure (omnivoice_notice_contracts.NoticeContracts.test_changed_final_source_retains_original_capture_and_marks_failure) ... ok
+2026-12-04T13:21:42.3255973Z test_complete_capture_preserves_disagreeing_api_and_readme_declarations (omnivoice_notice_contracts.NoticeContracts.test_complete_capture_preserves_disagreeing_api_and_readme_declarations) ... ok
+2026-12-04T13:21:42.3272128Z test_complete_collection_performs_no_process_or_received_code_execution (omnivoice_notice_contracts.NoticeContracts.test_complete_collection_performs_no_process_or_received_code_execution) ... ok
+2026-12-04T13:21:42.3273990Z test_duplicate_nonfinite_json_and_complete_retention_caps_refuse (omnivoice_notice_contracts.NoticeContracts.test_duplicate_nonfinite_json_and_complete_retention_caps_refuse) ... ok
+2026-12-04T13:21:42.3275466Z test_exact_public_revision_is_bound_without_inferring_license_clearance (omnivoice_notice_contracts.NoticeContracts.test_exact_public_revision_is_bound_without_inferring_license_clearance) ... ok
+2026-12-04T13:21:42.3284243Z test_exact_raw_notice_redirect_closes_original_and_refuses_second_or_foreign_hop (omnivoice_notice_contracts.NoticeContracts.test_exact_raw_notice_redirect_closes_original_and_refuses_second_or_foreign_hop) ... ok
+2026-12-04T13:21:42.3290981Z test_fixed_transport_never_copies_tokens_or_proxy_settings_to_hf (omnivoice_notice_contracts.NoticeContracts.test_fixed_transport_never_copies_tokens_or_proxy_settings_to_hf) ... ok
+2026-12-04T13:21:42.3294138Z test_irrelevant_api_counter_change_is_original_data_not_a_false_binding_change (omnivoice_notice_contracts.NoticeContracts.test_irrelevant_api_counter_change_is_original_data_not_a_false_binding_change) ... ok
+2026-12-04T13:21:42.3295951Z test_missing_readme_and_nonordinary_notice_metadata_are_refused (omnivoice_notice_contracts.NoticeContracts.test_missing_readme_and_nonordinary_notice_metadata_are_refused) ... ok
+2026-12-04T13:21:42.3297866Z test_notice_original_git_blob_length_utf8_and_non_lfs_identity (omnivoice_notice_contracts.NoticeContracts.test_notice_original_git_blob_length_utf8_and_non_lfs_identity) ... ok
+2026-12-04T13:21:42.3299339Z test_only_tree_listed_small_allowlisted_notices_are_selected (omnivoice_notice_contracts.NoticeContracts.test_only_tree_listed_small_allowlisted_notices_are_selected) ... ok
+2026-12-04T13:21:42.3300854Z test_original_failure_remains_first_across_source_and_all_emission_failures (omnivoice_notice_contracts.NoticeContracts.test_original_failure_remains_first_across_source_and_all_emission_failures) ... ok
+2026-12-04T13:21:42.3306238Z test_original_primary_frames_roundtrip_and_footer_never_promote_rights (omnivoice_notice_contracts.NoticeContracts.test_original_primary_frames_roundtrip_and_footer_never_promote_rights) ... ok
+2026-12-04T13:21:42.3307881Z test_readme_front_matter_stays_original_lines_without_yaml_or_instruction_execution (omnivoice_notice_contracts.NoticeContracts.test_readme_front_matter_stays_original_lines_without_yaml_or_instruction_execution) ... ok
+2026-12-04T13:21:42.3309464Z test_rejected_notice_bytes_are_retained_before_original_identity_refusal (omnivoice_notice_contracts.NoticeContracts.test_rejected_notice_bytes_are_retained_before_original_identity_refusal) ... ok
+2026-12-04T13:21:42.3311017Z test_response_deadline_and_primary_read_error_survive_close_error (omnivoice_notice_contracts.NoticeContracts.test_response_deadline_and_primary_read_error_survive_close_error) ... ok
+2026-12-04T13:21:42.3320671Z test_source_identity_enforces_exact_parent_and_sanitized_read_only_git (omnivoice_notice_contracts.NoticeContracts.test_source_identity_enforces_exact_parent_and_sanitized_read_only_git) ... ok
+2026-12-04T13:21:42.3335328Z test_status_encoding_ranges_pagination_and_oversized_responses_refuse_and_close (omnivoice_notice_contracts.NoticeContracts.test_status_encoding_ranges_pagination_and_oversized_responses_refuse_and_close) ... ok
+2026-12-04T13:21:42.3337775Z test_tree_duplicates_noncanonical_paths_and_entry_caps_are_refused (omnivoice_notice_contracts.NoticeContracts.test_tree_duplicates_noncanonical_paths_and_entry_caps_are_refused) ... ok
+2026-12-04T13:21:42.3338639Z 
+2026-12-04T13:21:42.3339026Z ----------------------------------------------------------------------
+2026-12-04T13:21:42.3339791Z Ran 20 tests in 0.011s
+2026-12-04T13:21:42.3340039Z 
+2026-12-04T13:21:42.3340199Z OK
+2026-12-04T13:21:42.4800216Z OMNIVOICE_NOTICE_SOURCE {"compiled_files": ["carr-library/scripts/capture_omnivoice_model_notices.py", "carr-library/tests/test_capture_omnivoice_model_notices.py"], "errors": 0, "failures": 0, "model_download": "NOT_RUN", "native_execution": "NOT_RUN", "redistribution_rights": "NOT_ESTABLISHED", "skipped": 0, "source_after": {"clean": true, "commit": "2a83d42c4eb5bf03c5129df7fcd8985ca87316f5", "tree": "c3d9aefed0c4b204a845be79d669ee3378693ea8"}, "source_before": {"clean": true, "commit": "2a83d42c4eb5bf03c5129df7fcd8985ca87316f5", "tree": "c3d9aefed0c4b204a845be79d669ee3378693ea8"}, "status": "PASS", "tests": 20}
+2026-12-04T13:21:42.4954139Z ##[group]Run set -euo pipefail
+2026-12-04T13:21:42.4954427Z [36;1mset -euo pipefail[0m
+2026-12-04T13:21:42.4954767Z [36;1m"$RUNNER_TEMP/omnivoice-notice-env/bin/python" -I -B -X utf8 \[0m
+2026-12-04T13:21:42.4955167Z [36;1m  carr-library/scripts/capture_omnivoice_model_notices.py \[0m
+2026-12-04T13:21:42.4955552Z [36;1m  2>&1 | tee "$RUNNER_TEMP/omnivoice-notice-capture-original.log"[0m
+2026-12-04T13:21:42.4981116Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T13:21:42.4981429Z env:
+2026-12-04T13:21:42.4981660Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:42.4981916Z   PYTHONUTF8: 1
+2026-12-04T13:21:42.4982129Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:42.4982526Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:42.4982820Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:42.4983173Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-04T13:21:42.4983613Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:42.4983943Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:42.4984300Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:42.4984626Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-04T13:21:42.4984901Z ##[endgroup]
+2026-12-04T13:21:43.5817333Z RES14_OMNIVOICE_NOTICES {"bytes":1604,"chunks":1,"kind":"file","path":"api/after/info.json","sha256":"8d8cfcfdd4767f2d4fba8c32f54a9079c2988f1a382c2248381e24174fb7457d"}
+2026-12-04T13:21:43.5850181Z RES14_OMNIVOICE_NOTICES {"base64":"eyJfaWQiOiI2OWVmM2NkZTgwNWVmYmE0NTg0MTQzNzIiLCJpZCI6IlNlcnZldXJwZXJzby9PbW5pVm9pY2UtR0dVRiIsInByaXZhdGUiOmZhbHNlLCJwaXBlbGluZV90YWciOiJ0ZXh0LXRvLXNwZWVjaCIsImxpYnJhcnlfbmFtZSI6ImdndWYiLCJ0YWdzIjpbImdndWYiLCJ0dHMiLCJ0ZXh0LXRvLXNwZWVjaCIsInZvaWNlLWNsb25pbmciLCJ2b2ljZS1kZXNpZ24iLCJnZ21sIiwib21uaXZvaWNlIiwiY3BwIiwiZW4iLCJmciIsImRlIiwiZXMiLCJpdCIsInB0IiwiemgiLCJqYSIsImtvIiwiYXIiLCJydSIsImJhc2VfbW9kZWw6azItZnNhL09tbmlWb2ljZSIsImJhc2VfbW9kZWw6cXVhbnRpemVkOmsyLWZzYS9PbW5pVm9pY2UiLCJsaWNlbnNlOmFwYWNoZS0yLjAiLCJlbmRwb2ludHNfY29tcGF0aWJsZSIsInJlZ2lvbjp1cyJdLCJkb3dubG9hZHMiOjY4MjAwOCwibGlrZXMiOjkzLCJtb2RlbElkIjoiU2VydmV1cnBlcnNvL09tbmlWb2ljZS1HR1VGIiwiYXV0aG9yIjoiU2VydmV1cnBlcnNvIiwic2hhIjoiMzYxNjA5Mzg4YWU1NzJhODIwZDA4NTE4NWJiYmUyYTJhYWM0YjMwZSIsImxhc3RNb2RpZmllZCI6IjIwMjYtMDQtMzBUMTM6Mzk6MTAuMDAwWiIsImdhdGVkIjpmYWxzZSwiZGlzYWJsZWQiOmZhbHNlLCJtb2RlbC1pbmRleCI6bnVsbCwiY29uZmlnIjp7fSwiY2FyZERhdGEiOnsibGljZW5zZSI6ImFwYWNoZS0yLjAiLCJsaWJyYXJ5X25hbWUiOiJnZ3VmIiwicGlwZWxpbmVfdGFnIjoidGV4dC10by1zcGVlY2giLCJ0YWdzIjpbInR0cyIsInRleHQtdG8tc3BlZWNoIiwidm9pY2UtY2xvbmluZyIsInZvaWNlLWRlc2lnbiIsImdnbWwiLCJnZ3VmIiwib21uaXZvaWNlIiwiY3BwIl0sImxhbmd1YWdlIjpbImVuIiwiZnIiLCJkZSIsImVzIiwiaXQiLCJwdCIsInpoIiwiamEiLCJrbyIsImFyIiwicnUiXSwiYmFzZV9tb2RlbCI6ImsyLWZzYS9PbW5pVm9pY2UifSwiZ2d1ZiI6eyJ0b3RhbCI6NjEyNTc3MjgwLCJhcmNoaXRlY3R1cmUiOiJvbW5pdm9pY2UtbG0iLCJjb250ZXh0X2xlbmd0aCI6NDA5NjAsInRvdGFsRmlsZVNpemUiOjEyMzA2MjQ3Njh9LCJzaWJsaW5ncyI6W3sicmZpbGVuYW1lIjoiLmdpdGF0dHJpYnV0ZXMifSx7InJmaWxlbmFtZSI6IlJFQURNRS5tZCJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLWJhc2UtQkYxNi5nZ3VmIn0seyJyZmlsZW5hbWUiOiJvbW5pdm9pY2UtYmFzZS1GMzIuZ2d1ZiJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLWJhc2UtUTRfS19NLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS1iYXNlLVE4XzAuZ2d1ZiJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLXRva2VuaXplci1CRjE2LmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItRjMyLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItUTRfS19NLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItUThfMC5nZ3VmIn1dLCJzcGFjZXMiOlsiQXRoc3BpLWFpdG9vbHMvQWl0dHNnIiwibWljaHNldGhvd3VzdS9vbW5pdm9pY2UtZGVtbyJdLCJjcmVhdGVkQXQiOiIyMDI2LTA0LTI3VDEwOjM5OjI2LjAwMFoiLCJ1c2VkU3RvcmFnZSI6NzIyNzkzNzEyMH0=","index":0,"kind":"data","path":"api/after/info.json"}
+2026-12-04T13:21:43.5883025Z RES14_OMNIVOICE_NOTICES {"bytes":1604,"chunks":1,"kind":"complete","path":"api/after/info.json","sha256":"8d8cfcfdd4767f2d4fba8c32f54a9079c2988f1a382c2248381e24174fb7457d"}
+2026-12-04T13:21:43.5883907Z RES14_OMNIVOICE_NOTICES {"bytes":2696,"chunks":1,"kind":"file","path":"api/after/tree.json","sha256":"607f0d176d806f93f9aa36b8284584875febbac514097f85c30596e1592ae075"}
+2026-12-04T13:21:43.5968422Z RES14_OMNIVOICE_NOTICES {"base64":"W3sidHlwZSI6ImZpbGUiLCJvaWQiOiI5NTA3Y2E0OTQ2MmZlNjVkOWNmMTM5NGQzY2IzZDgzY2VhODNmNTVlIiwic2l6ZSI6MjAyOSwicGF0aCI6Ii5naXRhdHRyaWJ1dGVzIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6IjcyMjkxN2FkNGNmYTE1NjgxZTZkYmY2YmRlYWVmMTRkZWI4OGI1YmUiLCJzaXplIjozMDMxLCJwYXRoIjoiUkVBRE1FLm1kIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6ImVlZjU5ODRiMDZhNzgyZTJlZWYwYWIzYWFhMzA1YjU5MDYwYWE3ZjciLCJzaXplIjoxMjMwNjI0NzY4LCJsZnMiOnsib2lkIjoiYzRkMmU0ZTY1MDZhODhmOWM5OTAwNjIxNjA2NDcwYmNhNmE1MjNjNzI4MTliZjRhNWU1ZGFjODA5NjEwNzViZiIsInNpemUiOjEyMzA2MjQ3NjgsInBvaW50ZXJTaXplIjoxMzV9LCJ4ZXRIYXNoIjoiNjA3YzNiNTA2ZGU2YmVlZGI2MWM1NWMyYTQ4NDMwM2MyMTFlN2ZlZGVlYjUwM2UyYmZmMmI0Nzk1OTgwNjk1MiIsInBhdGgiOiJvbW5pdm9pY2UtYmFzZS1CRjE2LmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiYWI3ZjJlMDYxNjMwMzhkMjg0Y2QwYjllMzRhMTUzZWE4YWJlNTMyMCIsInNpemUiOjI0NTU2NDgxNjAsImxmcyI6eyJvaWQiOiIyOWQ5NWM1MjY5MmU3MDEyMThiODIzZWQ2MzUxOWY3ZDNiYmY4ZTYxM2JjYTM5OWI3NDEyZTkxODc4NDE1NWM1Iiwic2l6ZSI6MjQ1NTY0ODE2MCwicG9pbnRlclNpemUiOjEzNX0sInhldEhhc2giOiI2MGI0MWJjOGFiODdjMjMzNjk1MTYzYjg2ZmQ3ZWZhYmY0MjRjMjhlM2ZlZGM4MGJlZGZmZDcwN2JjZDhkMzllIiwicGF0aCI6Im9tbml2b2ljZS1iYXNlLUYzMi5nZ3VmIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6ImZiN2E1YWEwZWFkNzE0NjgwNGVmYWJiNmY1NzdiNWNhMzY2YzhiZWQiLCJzaXplIjo0MDc0ODUyMTYsImxmcyI6eyJvaWQiOiI0ODM2YmE1YWZmY2I4M2MwNGQwOGIzZTk2YjZlNDhhYzgzOTk0N2VlMzg2NDE4ODczOTgwN2I2OGUwZTE1OWM2Iiwic2l6ZSI6NDA3NDg1MjE2LCJwb2ludGVyU2l6ZSI6MTM0fSwieGV0SGFzaCI6IjM1YTNkZDYxYjdiMjhhYmU2Y2IwODQ5MzE4NzJiZDFiOTAwYzU1ODhjMDE0MjAyMThiM2YyM2JlMmExNjNjM2MiLCJwYXRoIjoib21uaXZvaWNlLWJhc2UtUTRfS19NLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiOWQwMDQ0MzI1Mjc1YTM3ZDA4NTc2NGQxYWFlZThkYjAwZTdiOWMzZCIsInNpemUiOjY1NjM5NTAwOCwibGZzIjp7Im9pZCI6IjI4ODJkODg3OTIxNzk4YWVhMTNkNDUyMzY1NTZiZGY4MDEyODQyYWI2ZjhjZDI2OTA5NDNlZWFkNjI4OWYyOTgiLCJzaXplIjo2NTYzOTUwMDgsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiZjhhMmJkMjIzYjQ0YzU0ODU1ZDNjYzc3MTUwYTkzN2E0MDhiYzA0ZDJlMDY2NzBlMjZlNTU1OGZjNTE4YmFiNCIsInBhdGgiOiJvbW5pdm9pY2UtYmFzZS1ROF8wLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiOWRkYzk5NTU5NGEyZTdiNTEwMTRhNGY4YzA4NTgxMDk3MjZhYjJjMiIsInNpemUiOjM3MzMwODE2MCwibGZzIjp7Im9pZCI6ImMyMTc5ZTRjZjUyOGIxOWZlYTIyYTViZTk0YzM0YzA4Mzg3N2JiNWZjMjhhYzAyNDVkMmI0Mjk5YTI2MmRjZWMiLCJzaXplIjozNzMzMDgxNjAsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiMTQ0YzMxNDE3NjMxZDFjNDljNTgzYzFkYTEyMjg1MDFjZTAxY2Y2MWE4YjZlYzEzZGY5ZmNjNjlhZTY4NjFhOCIsInBhdGgiOiJvbW5pdm9pY2UtdG9rZW5pemVyLUJGMTYuZ2d1ZiJ9LHsidHlwZSI6ImZpbGUiLCJvaWQiOiI5ZmU2MmE4MDgzNTdmMDRlMTM1MDEyOTdiYzA0MmFlMTQyY2M2MzE1Iiwic2l6ZSI6NzM0MzAwNzA0LCJsZnMiOnsib2lkIjoiODM4MjBjNjMxNmRhMDIzMDc2YWY3YzFkMDZkZTVlMzhkY2QwOWFlOWY0MjIwMzY3NWJmOGIzYmQ5YTU4ZTMzMCIsInNpemUiOjczNDMwMDcwNCwicG9pbnRlclNpemUiOjEzNH0sInhldEhhc2giOiI2MmRiMTNlZjdkZTcxMzUwYTQzZWU4OWNkNTMzZDkxOWM2YTM4NGQ3NDg4YTc2M2EwZDY1ZmExMjIzNjk1NGRkIiwicGF0aCI6Im9tbml2b2ljZS10b2tlbml6ZXItRjMyLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiNzQ3MTQwNDBlZTYxNTE5YTBjOGNiMjI0MGE4ODA4Y2MxMDdhMDJmZSIsInNpemUiOjI1MjQ3NDExMiwibGZzIjp7Im9pZCI6Ijk4OGZjMzJiYzY5OWJjZTM2MWM0NGU5YWY4MzgzYmU5ODExOTYwNDQxZjI5M2ViNWFiNGVjNmJmNjM4NjM3OGQiLCJzaXplIjoyNTI0NzQxMTIsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiY2VlMjRhNGMxZWJjNjQ1YzcxNDg0ZTRkOTc4YWJkMjA0YzA5Zjk2OTkzNzAzZGRhNzExYzA2MGIyMWU3NzU5NyIsInBhdGgiOiJvbW5pdm9pY2UtdG9rZW5pemVyLVE0X0tfTS5nZ3VmIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6IjJjNjVjN2FkZjdjZjNhNDYzNDQ2NjdhN2FjMmRjNDA0OTE2YWQ1MWYiLCJzaXplIjoyODg4ODk2MDAsImxmcyI6eyJvaWQiOiI3NTIwNGZhNTY2YThlMzA5ODRlN2ExMDY2ZGE2NTU3MTg0YzlmZDA5OWM4ZjFiYzBjYjViOTQxNWVkZmVjMjU1Iiwic2l6ZSI6Mjg4ODg5NjAwLCJwb2ludGVyU2l6ZSI6MTM0fSwieGV0SGFzaCI6IjAwODUzZjE2ZTQwNDUxMDE0YjBiMWMxMTVjYTMwMTg5NGRjMmMwYzZiOTQ4MjMzMGU5NDczZmE4OGJiMmM2ZWMiLCJwYXRoIjoib21uaXZvaWNlLXRva2VuaXplci1ROF8wLmdndWYifV0=","index":0,"kind":"data","path":"api/after/tree.json"}
+2026-12-04T13:21:43.6052724Z RES14_OMNIVOICE_NOTICES {"bytes":2696,"chunks":1,"kind":"complete","path":"api/after/tree.json","sha256":"607f0d176d806f93f9aa36b8284584875febbac514097f85c30596e1592ae075"}
+2026-12-04T13:21:43.6053625Z RES14_OMNIVOICE_NOTICES {"bytes":1604,"chunks":1,"kind":"file","path":"api/before/info.json","sha256":"8d8cfcfdd4767f2d4fba8c32f54a9079c2988f1a382c2248381e24174fb7457d"}
+2026-12-04T13:21:43.6086042Z RES14_OMNIVOICE_NOTICES {"base64":"eyJfaWQiOiI2OWVmM2NkZTgwNWVmYmE0NTg0MTQzNzIiLCJpZCI6IlNlcnZldXJwZXJzby9PbW5pVm9pY2UtR0dVRiIsInByaXZhdGUiOmZhbHNlLCJwaXBlbGluZV90YWciOiJ0ZXh0LXRvLXNwZWVjaCIsImxpYnJhcnlfbmFtZSI6ImdndWYiLCJ0YWdzIjpbImdndWYiLCJ0dHMiLCJ0ZXh0LXRvLXNwZWVjaCIsInZvaWNlLWNsb25pbmciLCJ2b2ljZS1kZXNpZ24iLCJnZ21sIiwib21uaXZvaWNlIiwiY3BwIiwiZW4iLCJmciIsImRlIiwiZXMiLCJpdCIsInB0IiwiemgiLCJqYSIsImtvIiwiYXIiLCJydSIsImJhc2VfbW9kZWw6azItZnNhL09tbmlWb2ljZSIsImJhc2VfbW9kZWw6cXVhbnRpemVkOmsyLWZzYS9PbW5pVm9pY2UiLCJsaWNlbnNlOmFwYWNoZS0yLjAiLCJlbmRwb2ludHNfY29tcGF0aWJsZSIsInJlZ2lvbjp1cyJdLCJkb3dubG9hZHMiOjY4MjAwOCwibGlrZXMiOjkzLCJtb2RlbElkIjoiU2VydmV1cnBlcnNvL09tbmlWb2ljZS1HR1VGIiwiYXV0aG9yIjoiU2VydmV1cnBlcnNvIiwic2hhIjoiMzYxNjA5Mzg4YWU1NzJhODIwZDA4NTE4NWJiYmUyYTJhYWM0YjMwZSIsImxhc3RNb2RpZmllZCI6IjIwMjYtMDQtMzBUMTM6Mzk6MTAuMDAwWiIsImdhdGVkIjpmYWxzZSwiZGlzYWJsZWQiOmZhbHNlLCJtb2RlbC1pbmRleCI6bnVsbCwiY29uZmlnIjp7fSwiY2FyZERhdGEiOnsibGljZW5zZSI6ImFwYWNoZS0yLjAiLCJsaWJyYXJ5X25hbWUiOiJnZ3VmIiwicGlwZWxpbmVfdGFnIjoidGV4dC10by1zcGVlY2giLCJ0YWdzIjpbInR0cyIsInRleHQtdG8tc3BlZWNoIiwidm9pY2UtY2xvbmluZyIsInZvaWNlLWRlc2lnbiIsImdnbWwiLCJnZ3VmIiwib21uaXZvaWNlIiwiY3BwIl0sImxhbmd1YWdlIjpbImVuIiwiZnIiLCJkZSIsImVzIiwiaXQiLCJwdCIsInpoIiwiamEiLCJrbyIsImFyIiwicnUiXSwiYmFzZV9tb2RlbCI6ImsyLWZzYS9PbW5pVm9pY2UifSwiZ2d1ZiI6eyJ0b3RhbCI6NjEyNTc3MjgwLCJhcmNoaXRlY3R1cmUiOiJvbW5pdm9pY2UtbG0iLCJjb250ZXh0X2xlbmd0aCI6NDA5NjAsInRvdGFsRmlsZVNpemUiOjEyMzA2MjQ3Njh9LCJzaWJsaW5ncyI6W3sicmZpbGVuYW1lIjoiLmdpdGF0dHJpYnV0ZXMifSx7InJmaWxlbmFtZSI6IlJFQURNRS5tZCJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLWJhc2UtQkYxNi5nZ3VmIn0seyJyZmlsZW5hbWUiOiJvbW5pdm9pY2UtYmFzZS1GMzIuZ2d1ZiJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLWJhc2UtUTRfS19NLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS1iYXNlLVE4XzAuZ2d1ZiJ9LHsicmZpbGVuYW1lIjoib21uaXZvaWNlLXRva2VuaXplci1CRjE2LmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItRjMyLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItUTRfS19NLmdndWYifSx7InJmaWxlbmFtZSI6Im9tbml2b2ljZS10b2tlbml6ZXItUThfMC5nZ3VmIn1dLCJzcGFjZXMiOlsiQXRoc3BpLWFpdG9vbHMvQWl0dHNnIiwibWljaHNldGhvd3VzdS9vbW5pdm9pY2UtZGVtbyJdLCJjcmVhdGVkQXQiOiIyMDI2LTA0LTI3VDEwOjM5OjI2LjAwMFoiLCJ1c2VkU3RvcmFnZSI6NzIyNzkzNzEyMH0=","index":0,"kind":"data","path":"api/before/info.json"}
+2026-12-04T13:21:43.6118653Z RES14_OMNIVOICE_NOTICES {"bytes":1604,"chunks":1,"kind":"complete","path":"api/before/info.json","sha256":"8d8cfcfdd4767f2d4fba8c32f54a9079c2988f1a382c2248381e24174fb7457d"}
+2026-12-04T13:21:43.6119447Z RES14_OMNIVOICE_NOTICES {"bytes":2696,"chunks":1,"kind":"file","path":"api/before/tree.json","sha256":"607f0d176d806f93f9aa36b8284584875febbac514097f85c30596e1592ae075"}
+2026-12-04T13:21:43.6203346Z RES14_OMNIVOICE_NOTICES {"base64":"W3sidHlwZSI6ImZpbGUiLCJvaWQiOiI5NTA3Y2E0OTQ2MmZlNjVkOWNmMTM5NGQzY2IzZDgzY2VhODNmNTVlIiwic2l6ZSI6MjAyOSwicGF0aCI6Ii5naXRhdHRyaWJ1dGVzIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6IjcyMjkxN2FkNGNmYTE1NjgxZTZkYmY2YmRlYWVmMTRkZWI4OGI1YmUiLCJzaXplIjozMDMxLCJwYXRoIjoiUkVBRE1FLm1kIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6ImVlZjU5ODRiMDZhNzgyZTJlZWYwYWIzYWFhMzA1YjU5MDYwYWE3ZjciLCJzaXplIjoxMjMwNjI0NzY4LCJsZnMiOnsib2lkIjoiYzRkMmU0ZTY1MDZhODhmOWM5OTAwNjIxNjA2NDcwYmNhNmE1MjNjNzI4MTliZjRhNWU1ZGFjODA5NjEwNzViZiIsInNpemUiOjEyMzA2MjQ3NjgsInBvaW50ZXJTaXplIjoxMzV9LCJ4ZXRIYXNoIjoiNjA3YzNiNTA2ZGU2YmVlZGI2MWM1NWMyYTQ4NDMwM2MyMTFlN2ZlZGVlYjUwM2UyYmZmMmI0Nzk1OTgwNjk1MiIsInBhdGgiOiJvbW5pdm9pY2UtYmFzZS1CRjE2LmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiYWI3ZjJlMDYxNjMwMzhkMjg0Y2QwYjllMzRhMTUzZWE4YWJlNTMyMCIsInNpemUiOjI0NTU2NDgxNjAsImxmcyI6eyJvaWQiOiIyOWQ5NWM1MjY5MmU3MDEyMThiODIzZWQ2MzUxOWY3ZDNiYmY4ZTYxM2JjYTM5OWI3NDEyZTkxODc4NDE1NWM1Iiwic2l6ZSI6MjQ1NTY0ODE2MCwicG9pbnRlclNpemUiOjEzNX0sInhldEhhc2giOiI2MGI0MWJjOGFiODdjMjMzNjk1MTYzYjg2ZmQ3ZWZhYmY0MjRjMjhlM2ZlZGM4MGJlZGZmZDcwN2JjZDhkMzllIiwicGF0aCI6Im9tbml2b2ljZS1iYXNlLUYzMi5nZ3VmIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6ImZiN2E1YWEwZWFkNzE0NjgwNGVmYWJiNmY1NzdiNWNhMzY2YzhiZWQiLCJzaXplIjo0MDc0ODUyMTYsImxmcyI6eyJvaWQiOiI0ODM2YmE1YWZmY2I4M2MwNGQwOGIzZTk2YjZlNDhhYzgzOTk0N2VlMzg2NDE4ODczOTgwN2I2OGUwZTE1OWM2Iiwic2l6ZSI6NDA3NDg1MjE2LCJwb2ludGVyU2l6ZSI6MTM0fSwieGV0SGFzaCI6IjM1YTNkZDYxYjdiMjhhYmU2Y2IwODQ5MzE4NzJiZDFiOTAwYzU1ODhjMDE0MjAyMThiM2YyM2JlMmExNjNjM2MiLCJwYXRoIjoib21uaXZvaWNlLWJhc2UtUTRfS19NLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiOWQwMDQ0MzI1Mjc1YTM3ZDA4NTc2NGQxYWFlZThkYjAwZTdiOWMzZCIsInNpemUiOjY1NjM5NTAwOCwibGZzIjp7Im9pZCI6IjI4ODJkODg3OTIxNzk4YWVhMTNkNDUyMzY1NTZiZGY4MDEyODQyYWI2ZjhjZDI2OTA5NDNlZWFkNjI4OWYyOTgiLCJzaXplIjo2NTYzOTUwMDgsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiZjhhMmJkMjIzYjQ0YzU0ODU1ZDNjYzc3MTUwYTkzN2E0MDhiYzA0ZDJlMDY2NzBlMjZlNTU1OGZjNTE4YmFiNCIsInBhdGgiOiJvbW5pdm9pY2UtYmFzZS1ROF8wLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiOWRkYzk5NTU5NGEyZTdiNTEwMTRhNGY4YzA4NTgxMDk3MjZhYjJjMiIsInNpemUiOjM3MzMwODE2MCwibGZzIjp7Im9pZCI6ImMyMTc5ZTRjZjUyOGIxOWZlYTIyYTViZTk0YzM0YzA4Mzg3N2JiNWZjMjhhYzAyNDVkMmI0Mjk5YTI2MmRjZWMiLCJzaXplIjozNzMzMDgxNjAsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiMTQ0YzMxNDE3NjMxZDFjNDljNTgzYzFkYTEyMjg1MDFjZTAxY2Y2MWE4YjZlYzEzZGY5ZmNjNjlhZTY4NjFhOCIsInBhdGgiOiJvbW5pdm9pY2UtdG9rZW5pemVyLUJGMTYuZ2d1ZiJ9LHsidHlwZSI6ImZpbGUiLCJvaWQiOiI5ZmU2MmE4MDgzNTdmMDRlMTM1MDEyOTdiYzA0MmFlMTQyY2M2MzE1Iiwic2l6ZSI6NzM0MzAwNzA0LCJsZnMiOnsib2lkIjoiODM4MjBjNjMxNmRhMDIzMDc2YWY3YzFkMDZkZTVlMzhkY2QwOWFlOWY0MjIwMzY3NWJmOGIzYmQ5YTU4ZTMzMCIsInNpemUiOjczNDMwMDcwNCwicG9pbnRlclNpemUiOjEzNH0sInhldEhhc2giOiI2MmRiMTNlZjdkZTcxMzUwYTQzZWU4OWNkNTMzZDkxOWM2YTM4NGQ3NDg4YTc2M2EwZDY1ZmExMjIzNjk1NGRkIiwicGF0aCI6Im9tbml2b2ljZS10b2tlbml6ZXItRjMyLmdndWYifSx7InR5cGUiOiJmaWxlIiwib2lkIjoiNzQ3MTQwNDBlZTYxNTE5YTBjOGNiMjI0MGE4ODA4Y2MxMDdhMDJmZSIsInNpemUiOjI1MjQ3NDExMiwibGZzIjp7Im9pZCI6Ijk4OGZjMzJiYzY5OWJjZTM2MWM0NGU5YWY4MzgzYmU5ODExOTYwNDQxZjI5M2ViNWFiNGVjNmJmNjM4NjM3OGQiLCJzaXplIjoyNTI0NzQxMTIsInBvaW50ZXJTaXplIjoxMzR9LCJ4ZXRIYXNoIjoiY2VlMjRhNGMxZWJjNjQ1YzcxNDg0ZTRkOTc4YWJkMjA0YzA5Zjk2OTkzNzAzZGRhNzExYzA2MGIyMWU3NzU5NyIsInBhdGgiOiJvbW5pdm9pY2UtdG9rZW5pemVyLVE0X0tfTS5nZ3VmIn0seyJ0eXBlIjoiZmlsZSIsIm9pZCI6IjJjNjVjN2FkZjdjZjNhNDYzNDQ2NjdhN2FjMmRjNDA0OTE2YWQ1MWYiLCJzaXplIjoyODg4ODk2MDAsImxmcyI6eyJvaWQiOiI3NTIwNGZhNTY2YThlMzA5ODRlN2ExMDY2ZGE2NTU3MTg0YzlmZDA5OWM4ZjFiYzBjYjViOTQxNWVkZmVjMjU1Iiwic2l6ZSI6Mjg4ODg5NjAwLCJwb2ludGVyU2l6ZSI6MTM0fSwieGV0SGFzaCI6IjAwODUzZjE2ZTQwNDUxMDE0YjBiMWMxMTVjYTMwMTg5NGRjMmMwYzZiOTQ4MjMzMGU5NDczZmE4OGJiMmM2ZWMiLCJwYXRoIjoib21uaXZvaWNlLXRva2VuaXplci1ROF8wLmdndWYifV0=","index":0,"kind":"data","path":"api/before/tree.json"}
+2026-12-04T13:21:43.6287485Z RES14_OMNIVOICE_NOTICES {"bytes":2696,"chunks":1,"kind":"complete","path":"api/before/tree.json","sha256":"607f0d176d806f93f9aa36b8284584875febbac514097f85c30596e1592ae075"}
+2026-12-04T13:21:43.6288349Z RES14_OMNIVOICE_NOTICES {"bytes":5506,"chunks":1,"kind":"file","path":"capture.json","sha256":"01898b31e6c097df6f6f82869c6ae8458e03137c0e70a420d26f79c19cf9a2fa"}
+2026-12-04T13:21:43.6623547Z RES14_OMNIVOICE_NOTICES {"base64":"ewogICJkZWxpdmVyeV9jbGVhcmFuY2UiOiAiTk9UX0VTVEFCTElTSEVEIiwKICAibGVnYWxfY2xlYXJhbmNlIjogIk5PVF9FU1RBQkxJU0hFRCIsCiAgIm1vZGVsX2Rvd25sb2FkIjogIk5PVF9SVU4iLAogICJuYXRpdmVfZXhlY3V0aW9uIjogIk5PVF9SVU4iLAogICJvcmlnaW5hbHMiOiB7CiAgICAiYXBpL2FmdGVyL2luZm8uanNvbiI6IHsKICAgICAgImJ5dGVzIjogMTYwNCwKICAgICAgImdpdF9ibG9iX3NoYTEiOiAiMTZjNjU3OGJkMzE2OTM3NjNjODQ3ZmYxM2Y3MDExN2ZlNmJiZjk5NiIsCiAgICAgICJzaGEyNTYiOiAiOGQ4Y2ZjZmRkNDc2N2YyZDRmYmE4YzMyZjU0YTkwNzljMjk4OGYxYTM4MmMyMjQ4MzgxZTI0MTc0ZmI3NDU3ZCIKICAgIH0sCiAgICAiYXBpL2FmdGVyL3RyZWUuanNvbiI6IHsKICAgICAgImJ5dGVzIjogMjY5NiwKICAgICAgImdpdF9ibG9iX3NoYTEiOiAiZjY5NjI3Yjg5MTljZTQ3YzE0NGRmNWYzOGQzNDFlM2ZmY2UyODQ2ZiIsCiAgICAgICJzaGEyNTYiOiAiNjA3ZjBkMTc2ZDgwNmY5M2Y5YWEzNmI4Mjg0NTg0ODc1ZmViYmFjNTE0MDk3Zjg1YzMwNTk2ZTE1OTJhZTA3NSIKICAgIH0sCiAgICAiYXBpL2JlZm9yZS9pbmZvLmpzb24iOiB7CiAgICAgICJieXRlcyI6IDE2MDQsCiAgICAgICJnaXRfYmxvYl9zaGExIjogIjE2YzY1NzhiZDMxNjkzNzYzYzg0N2ZmMTNmNzAxMTdmZTZiYmY5OTYiLAogICAgICAic2hhMjU2IjogIjhkOGNmY2ZkZDQ3NjdmMmQ0ZmJhOGMzMmY1NGE5MDc5YzI5ODhmMWEzODJjMjI0ODM4MWUyNDE3NGZiNzQ1N2QiCiAgICB9LAogICAgImFwaS9iZWZvcmUvdHJlZS5qc29uIjogewogICAgICAiYnl0ZXMiOiAyNjk2LAogICAgICAiZ2l0X2Jsb2Jfc2hhMSI6ICJmNjk2MjdiODkxOWNlNDdjMTQ0ZGY1ZjM4ZDM0MWUzZmZjZTI4NDZmIiwKICAgICAgInNoYTI1NiI6ICI2MDdmMGQxNzZkODA2ZjkzZjlhYTM2YjgyODQ1ODQ4NzVmZWJiYWM1MTQwOTdmODVjMzA1OTZlMTU5MmFlMDc1IgogICAgfSwKICAgICJub3RpY2VzL1JFQURNRS5tZCI6IHsKICAgICAgImJ5dGVzIjogMzAzMSwKICAgICAgImdpdF9ibG9iX3NoYTEiOiAiNzIyOTE3YWQ0Y2ZhMTU2ODFlNmRiZjZiZGVhZWYxNGRlYjg4YjViZSIsCiAgICAgICJzaGEyNTYiOiAiZjQ4YzM5MThmMzc2MDNjYzI4MjE0MzNkMGE1YzQ1NGQwOTdlM2RmZDRhODlmZTQ2MzA1NjcxOWJhYjZhZTAwYiIKICAgIH0KICB9LAogICJyZWNlaXZlZF9jb2RlX2V4ZWN1dGlvbiI6ICJORVZFUiIsCiAgInJlZGlzdHJpYnV0aW9uX3JpZ2h0cyI6ICJOT1RfRVNUQUJMSVNIRUQiLAogICJyZXBvc2l0b3J5IjogIlNlcnZldXJwZXJzby9PbW5pVm9pY2UtR0dVRiIsCiAgInJlc3VsdCI6IHsKICAgICJhcGlfb3JpZ2luYWxfYnl0ZXNfZXF1YWwiOiB7CiAgICAgICJpbmZvIjogdHJ1ZSwKICAgICAgInRyZWUiOiB0cnVlCiAgICB9LAogICAgImJlZm9yZV9hZnRlcl9iaW5kaW5nc19lcXVhbCI6IHRydWUsCiAgICAiYmluZGluZyI6IHsKICAgICAgImxlZ2FsX2NsZWFyYW5jZSI6ICJOT1RfRVNUQUJMSVNIRUQiLAogICAgICAibm90aWNlcyI6IHsKICAgICAgICAiUkVBRE1FLm1kIjogewogICAgICAgICAgImJ5dGVzIjogMzAzMSwKICAgICAgICAgICJnaXRfYmxvYl9zaGExIjogIjcyMjkxN2FkNGNmYTE1NjgxZTZkYmY2YmRlYWVmMTRkZWI4OGI1YmUiCiAgICAgICAgfQogICAgICB9LAogICAgICAib3B0aW9uYWxfbm90aWNlX2ZpbGVzX2Fic2VudCI6IFsKICAgICAgICAiTElDRU5TRSIsCiAgICAgICAgIkxJQ0VOU0UudHh0IiwKICAgICAgICAiTElDRU5TRS5tZCIsCiAgICAgICAgIkxJQ0VOU0UtTU9ERUwiLAogICAgICAgICJOT1RJQ0UiLAogICAgICAgICJOT1RJQ0UudHh0IiwKICAgICAgICAiTk9USUNFLm1kIiwKICAgICAgICAiVVNFX1BPTElDWS5tZCIsCiAgICAgICAgIlVTRV9SRVNUUklDVElPTlMubWQiLAogICAgICAgICJBQ0NFUFRBQkxFX1VTRV9QT0xJQ1kubWQiLAogICAgICAgICJNT0RFTF9MSUNFTlNFLnR4dCIKICAgICAgXSwKICAgICAgIm9yaWdpbmFsX2FwaV9jYXJkX2RhdGEiOiB7CiAgICAgICAgImJhc2VfbW9kZWwiOiAiazItZnNhL09tbmlWb2ljZSIsCiAgICAgICAgImxhbmd1YWdlIjogWwogICAgICAgICAgImVuIiwKICAgICAgICAgICJmciIsCiAgICAgICAgICAiZGUiLAogICAgICAgICAgImVzIiwKICAgICAgICAgICJpdCIsCiAgICAgICAgICAicHQiLAogICAgICAgICAgInpoIiwKICAgICAgICAgICJqYSIsCiAgICAgICAgICAia28iLAogICAgICAgICAgImFyIiwKICAgICAgICAgICJydSIKICAgICAgICBdLAogICAgICAgICJsaWJyYXJ5X25hbWUiOiAiZ2d1ZiIsCiAgICAgICAgImxpY2Vuc2UiOiAiYXBhY2hlLTIuMCIsCiAgICAgICAgInBpcGVsaW5lX3RhZyI6ICJ0ZXh0LXRvLXNwZWVjaCIsCiAgICAgICAgInRhZ3MiOiBbCiAgICAgICAgICAidHRzIiwKICAgICAgICAgICJ0ZXh0LXRvLXNwZWVjaCIsCiAgICAgICAgICAidm9pY2UtY2xvbmluZyIsCiAgICAgICAgICAidm9pY2UtZGVzaWduIiwKICAgICAgICAgICJnZ21sIiwKICAgICAgICAgICJnZ3VmIiwKICAgICAgICAgICJvbW5pdm9pY2UiLAogICAgICAgICAgImNwcCIKICAgICAgICBdCiAgICAgIH0sCiAgICAgICJvcmlnaW5hbF9hcGlfZGVjbGFyZWRfbGljZW5zZSI6ICJhcGFjaGUtMi4wIiwKICAgICAgIm9yaWdpbmFsX3RvcF9sZXZlbF9wYXRocyI6IFsKICAgICAgICAiLmdpdGF0dHJpYnV0ZXMiLAogICAgICAgICJSRUFETUUubWQiLAogICAgICAgICJvbW5pdm9pY2UtYmFzZS1CRjE2LmdndWYiLAogICAgICAgICJvbW5pdm9pY2UtYmFzZS1GMzIuZ2d1ZiIsCiAgICAgICAgIm9tbml2b2ljZS1iYXNlLVE0X0tfTS5nZ3VmIiwKICAgICAgICAib21uaXZvaWNlLWJhc2UtUThfMC5nZ3VmIiwKICAgICAgICAib21uaXZvaWNlLXRva2VuaXplci1CRjE2LmdndWYiLAogICAgICAgICJvbW5pdm9pY2UtdG9rZW5pemVyLUYzMi5nZ3VmIiwKICAgICAgICAib21uaXZvaWNlLXRva2VuaXplci1RNF9LX00uZ2d1ZiIsCiAgICAgICAgIm9tbml2b2ljZS10b2tlbml6ZXItUThfMC5nZ3VmIgogICAgICBdLAogICAgICAicmVwb3NpdG9yeSI6ICJTZXJ2ZXVycGVyc28vT21uaVZvaWNlLUdHVUYiLAogICAgICAicmV2aXNpb24iOiAiMzYxNjA5Mzg4YWU1NzJhODIwZDA4NTE4NWJiYmUyYTJhYWM0YjMwZSIKICAgIH0sCiAgICAiZGVsaXZlcnlfY2xlYXJhbmNlIjogIk5PVF9FU1RBQkxJU0hFRCIsCiAgICAiZmlsZXMiOiB7CiAgICAgICJSRUFETUUubWQiOiB7CiAgICAgICAgImJ5dGVzIjogMzAzMSwKICAgICAgICAiZ2l0X2Jsb2Jfc2hhMSI6ICI3MjI5MTdhZDRjZmExNTY4MWU2ZGJmNmJkZWFlZjE0ZGViODhiNWJlIiwKICAgICAgICAic2hhMjU2IjogImY0OGMzOTE4ZjM3NjAzY2MyODIxNDMzZDBhNWM0NTRkMDk3ZTNkZmQ0YTg5ZmU0NjMwNTY3MTliYWI2YWUwMGIiCiAgICAgIH0KICAgIH0sCiAgICAibGljZW5zZV9pbnRlcnByZXRhdGlvbiI6ICJOT1RfUEVSRk9STUVEIiwKICAgICJtb2RlbF9kb3dubG9hZCI6ICJOT1RfUlVOIiwKICAgICJuYXRpdmVfZXhlY3V0aW9uIjogIk5PVF9SVU4iLAogICAgIm9wdGlvbmFsX25vdGljZV9maWxlc19hYnNlbnQiOiBbCiAgICAgICJMSUNFTlNFIiwKICAgICAgIkxJQ0VOU0UudHh0IiwKICAgICAgIkxJQ0VOU0UubWQiLAogICAgICAiTElDRU5TRS1NT0RFTCIsCiAgICAgICJOT1RJQ0UiLAogICAgICAiTk9USUNFLnR4dCIsCiAgICAgICJOT1RJQ0UubWQiLAogICAgICAiVVNFX1BPTElDWS5tZCIsCiAgICAgICJVU0VfUkVTVFJJQ1RJT05TLm1kIiwKICAgICAgIkFDQ0VQVEFCTEVfVVNFX1BPTElDWS5tZCIsCiAgICAgICJNT0RFTF9MSUNFTlNFLnR4dCIKICAgIF0sCiAgICAib3JpZ2luYWxfYXBpX2RlY2xhcmVkX2xpY2Vuc2UiOiAiYXBhY2hlLTIuMCIsCiAgICAib3JpZ2luYWxfcmVhZG1lX2xpY2Vuc2VfbGluZXMiOiBbCiAgICAgICJsaWNlbnNlOiBhcGFjaGUtMi4wIgogICAgXSwKICAgICJyZWFkbWUiOiB7CiAgICAgICJpbnRlcnByZXRhdGlvbiI6ICJOT1RfUEVSRk9STUVEIiwKICAgICAgIm9yaWdpbmFsX2Zyb250X21hdHRlcl9saW5lcyI6IFsKICAgICAgICAibGljZW5zZTogYXBhY2hlLTIuMCIsCiAgICAgICAgImxpYnJhcnlfbmFtZTogZ2d1ZiIsCiAgICAgICAgInBpcGVsaW5lX3RhZzogdGV4dC10by1zcGVlY2giLAogICAgICAgICJ0YWdzOiIsCiAgICAgICAgIiAgLSB0dHMiLAogICAgICAgICIgIC0gdGV4dC10by1zcGVlY2giLAogICAgICAgICIgIC0gdm9pY2UtY2xvbmluZyIsCiAgICAgICAgIiAgLSB2b2ljZS1kZXNpZ24iLAogICAgICAgICIgIC0gZ2dtbCIsCiAgICAgICAgIiAgLSBnZ3VmIiwKICAgICAgICAiICAtIG9tbml2b2ljZSIsCiAgICAgICAgIiAgLSBjcHAiLAogICAgICAgICJsYW5ndWFnZToiLAogICAgICAgICIgIC0gZW4iLAogICAgICAgICIgIC0gZnIiLAogICAgICAgICIgIC0gZGUiLAogICAgICAgICIgIC0gZXMiLAogICAgICAgICIgIC0gaXQiLAogICAgICAgICIgIC0gcHQiLAogICAgICAgICIgIC0gemgiLAogICAgICAgICIgIC0gamEiLAogICAgICAgICIgIC0ga28iLAogICAgICAgICIgIC0gYXIiLAogICAgICAgICIgIC0gcnUiLAogICAgICAgICJiYXNlX21vZGVsOiBrMi1mc2EvT21uaVZvaWNlIgogICAgICBdLAogICAgICAib3JpZ2luYWxfdG9wX2xldmVsX2xpY2Vuc2VfbGluZXMiOiBbCiAgICAgICAgImxpY2Vuc2U6IGFwYWNoZS0yLjAiCiAgICAgIF0sCiAgICAgICJyYXdfcmVhZG1lX3NoYTI1NiI6ICJmNDhjMzkxOGYzNzYwM2NjMjgyMTQzM2QwYTVjNDU0ZDA5N2UzZGZkNGE4OWZlNDYzMDU2NzE5YmFiNmFlMDBiIiwKICAgICAgInJlZGlzdHJpYnV0aW9uX3JpZ2h0cyI6ICJOT1RfRVNUQUJMSVNIRUQiCiAgICB9LAogICAgInJlZGlzdHJpYnV0aW9uX3JpZ2h0cyI6ICJOT1RfRVNUQUJMSVNIRUQiLAogICAgInJ1bnRpbWVfZG93bmxvYWQiOiAiTk9UX1JVTiIsCiAgICAic2VsZWN0ZWRfd2VpZ2h0cyI6IFtdCiAgfSwKICAicmV2aXNpb24iOiAiMzYxNjA5Mzg4YWU1NzJhODIwZDA4NTE4NWJiYmUyYTJhYWM0YjMwZSIsCiAgInJ1bnRpbWVfZG93bmxvYWQiOiAiTk9UX1JVTiIsCiAgInNjaGVtYSI6ICJyZXNvbmFuY2Utb21uaXZvaWNlLXBpbm5lZC1tb2RlbC1ub3RpY2VzLzEiLAogICJzb3VyY2VfYWZ0ZXIiOiB7CiAgICAiY2xlYW4iOiB0cnVlLAogICAgImNvbW1pdCI6ICIyYTgzZDQyYzRlYjViZjAzYzUxMjlkZjdmY2Q4OTg1Y2E4NzMxNmY1IiwKICAgICJ0cmVlIjogImMzZDlhZWZlZDBjNGIyMDRhODQ1YmU3OWQ2NjllZTMzNzg2OTNlYTgiCiAgfSwKICAic291cmNlX2JlZm9yZSI6IHsKICAgICJjbGVhbiI6IHRydWUsCiAgICAiY29tbWl0IjogIjJhODNkNDJjNGViNWJmMDNjNTEyOWRmN2ZjZDg5ODVjYTg3MzE2ZjUiLAogICAgInRyZWUiOiAiYzNkOWFlZmVkMGM0YjIwNGE4NDViZTc5ZDY2OWVlMzM3ODY5M2VhOCIKICB9LAogICJzdGF0dXMiOiAiQ0FQVFVSRURfT1JJR0lOQUxTIgp9Cg==","index":0,"kind":"data","path":"capture.json"}
+2026-12-04T13:21:43.6959673Z RES14_OMNIVOICE_NOTICES {"bytes":5506,"chunks":1,"kind":"complete","path":"capture.json","sha256":"01898b31e6c097df6f6f82869c6ae8458e03137c0e70a420d26f79c19cf9a2fa"}
+2026-12-04T13:21:43.6960519Z RES14_OMNIVOICE_NOTICES {"bytes":3031,"chunks":1,"kind":"file","path":"notices/README.md","sha256":"f48c3918f37603cc2821433d0a5c454d097e3dfd4a89fe463056719bab6ae00b"}
+2026-12-04T13:21:43.7064428Z RES14_OMNIVOICE_NOTICES {"base64":"LS0tCmxpY2Vuc2U6IGFwYWNoZS0yLjAKbGlicmFyeV9uYW1lOiBnZ3VmCnBpcGVsaW5lX3RhZzogdGV4dC10by1zcGVlY2gKdGFnczoKICAtIHR0cwogIC0gdGV4dC10by1zcGVlY2gKICAtIHZvaWNlLWNsb25pbmcKICAtIHZvaWNlLWRlc2lnbgogIC0gZ2dtbAogIC0gZ2d1ZgogIC0gb21uaXZvaWNlCiAgLSBjcHAKbGFuZ3VhZ2U6CiAgLSBlbgogIC0gZnIKICAtIGRlCiAgLSBlcwogIC0gaXQKICAtIHB0CiAgLSB6aAogIC0gamEKICAtIGtvCiAgLSBhcgogIC0gcnUKYmFzZV9tb2RlbDogazItZnNhL09tbmlWb2ljZQotLS0KCiMgT21uaVZvaWNlIEdHVUYKCkdHVUYgd2VpZ2h0cyBmb3IgW29tbml2b2ljZS5jcHBdKGh0dHBzOi8vZ2l0aHViLmNvbS9TZXJ2ZXVycGVyc29Db20vb21uaXZvaWNlLmNwcCksCmEgQysrMTcvR0dNTCBwb3J0IG9mIE9tbmlWb2ljZSAoazItZnNhL09tbmlWb2ljZSkuIE11bHRpbGluZ3VhbCB6ZXJvCnNob3QgVFRTLCA2NDYgbGFuZ3VhZ2VzLCAyNCBrSHogbW9uby4gUnVucyBvbiBDUFUsIENVREEsIFJPQ20sIE1ldGFsLApWdWxrYW4uCgojIyBGaWxlcwoKVHdvIEdHVUZzIGxvYWQgdG9nZXRoZXIgOgoKICBvbW5pdm9pY2UtYmFzZS17dmFyaWFudH0uZ2d1ZiAgICAgICBRd2VuMyAwLjZCIGJhY2tib25lLCB0ZXh0IC0+IHRva2VucwogIG9tbml2b2ljZS10b2tlbml6ZXIte3ZhcmlhbnR9LmdndWYgIEh1QkVSVCArIERBQyArIFJWUSwgdG9rZW5zIDwtPiAyNCBrSHogYXVkaW8KCnwgdmFyaWFudCB8IGJhc2UgICAgfCB0b2tlbml6ZXIgfCB1c2UgY2FzZSAgICAgICAgICAgICAgICAgICAgICAgfAp8LS0tLS0tLS0tfC0tLS0tLS0tLXwtLS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLXwKfCBGMzIgICAgIHwgMi40NiBHQiB8IDczNCBNQiAgICB8IHJlZmVyZW5jZSwgZGVidWcsIGNvbnZlcnNpb24gICB8CnwgQkYxNiAgICB8IDEuMjMgR0IgfCAzNzMgTUIgICAgfCBzb3VyY2UgZmFpdGhmdWwsIG1heCBwcmVjaXNpb24gfAp8IFE4XzAgICAgfCA2NTYgTUIgIHwgMjg5IE1CICAgIHwgcmVjb21tZW5kZWQgZGVmYXVsdCAgICAgICAgICAgIHwKfCBRNF9LX00gIHwgNDA3IE1CICB8IDI1MiBNQiAgICB8IGxvd2VzdCBWUkFNICAgICAgICAgICAgICAgICAgICB8CgojIyBRdWljayBzdGFydAoKYGBgCmdpdCBjbG9uZSAtLXJlY3Vyc2Utc3VibW9kdWxlcyBodHRwczovL2dpdGh1Yi5jb20vU2VydmV1cnBlcnNvQ29tL29tbml2b2ljZS5jcHAuZ2l0CmNkIG9tbml2b2ljZS5jcHAgJiYgLi9idWlsZGN1ZGEuc2gKCm1rZGlyIC1wIG1vZGVscwpodWdnaW5nZmFjZS1jbGkgZG93bmxvYWQgU2VydmV1cnBlcnNvL09tbmlWb2ljZS1HR1VGIFwKICAgIG9tbml2b2ljZS1iYXNlLVE4XzAuZ2d1ZiBvbW5pdm9pY2UtdG9rZW5pemVyLVE4XzAuZ2d1ZiBcCiAgICAtLWxvY2FsLWRpciBtb2RlbHMKCmNkIGV4YW1wbGVzCi4vdHRzLnNoICAgICAgICAjIHZvaWNlIGRlc2lnbiAgIC0+IHR0cy53YXYKLi9jbG9uZS5zaCAgICAgICMgdm9pY2UgY2xvbmluZyAgLT4gY2xvbmUud2F2CmBgYAoKIyMgQmFja2VuZHMKClNldCBgR0dNTF9CQUNLRU5EYCB0byBmb3JjZSBhIGRldmljZSwgb3RoZXJ3aXNlIHRoZSBydW50aW1lIHBpY2tzIHRoZQpiZXN0IG9uZSBhdmFpbGFibGUuCgp8IHZhbHVlICAgICB8IHRhcmdldCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHwKfC0tLS0tLS0tLS0tfC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS18CnwgYENVREEwYCAgIHwgTlZJRElBIEdQVSwgZmFzdGVzdCBwYXRoIG9uIEFkYSAvIEJsYWNrd2VsbCAgfAp8IGBWdWxrYW4wYCB8IENyb3NzIHZlbmRvciBHUFUgKEFNRCAvIEludGVsIC8gTlZJRElBKSAgICAgIHwKfCBgTWV0YWxgICAgfCBBcHBsZSBTaWxpY29uIEdQVSAgICAgICAgICAgICAgICAgICAgICAgICAgICB8CnwgYENQVWAgICAgIHwgQ1BVIGZhbGxiYWNrLCB4ODYgdmFyaWFudCBhdXRvIHNlbGVjdGVkICAgICAgfAoKIyMgUXVhbnRpemF0aW9uIHBvbGljeQoKVG9rZW5pemVyIEdHVUZzIGFyZSBub3QgdW5pZm9ybSBxdWFudHMuIFRocmVlIGNhdGVnb3JpZXMgZ2V0IGEKZGVkaWNhdGVkIHRyZWF0bWVudCA6Cgp8IHRlbnNvciAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCBkdHlwZSBhY3Jvc3MgYWxsIHZhcmlhbnRzIHwKfC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS18CnwgUlZRIGNvZGVib29rcywgZmMsIGZjMiwgcHJvamVjdF9pbiAvIHByb2plY3Rfb3V0ICB8IEYzMiAgICAgICAgICAgICAgICAgICAgICAgfAp8IFNuYWtlIGFjdGl2YXRpb24gYWxwaGEgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCBGMzIgICAgICAgICAgICAgICAgICAgICAgIHwKfCBDb252IGtlcm5lbHMgd2l0aCBub24gYWxpZ25hYmxlIHJvd3MgKEs9NywzLDEpICAgIHwgRjE2IChpbiBRKiB2YXJpYW50cykgICAgICB8CgpTYW1lIGZhbGxiYWNrIGFzIGxsYW1hLmNwcCBgdGVuc29yX3R5cGVfZmFsbGJhY2tgIDogRjE2IGhhcyBubyBibG9jawpzaXplIGFuZCBtYXRjaGVzIHRoZSBydW50aW1lIHRhcmdldCBkdHlwZSBvbiBldmVyeSBiYWNrZW5kLiBUaGUgYmFzZQpMTSAoUXdlbjMgMC42QiwgaGlkZGVuID0gMTAyNCkgaGFzIGFsbCBkaW1lbnNpb25zIGRpdmlzaWJsZSBieSAyNTYgc28KdGhlIGZhbGxiYWNrIG5ldmVyIHRyaWdnZXJzLCB0aGUgTE0gZm9sbG93cyBzdGFuZGFyZCBsbGFtYS5jcHAgSy1xdWFudAphY3Jvc3MgdmFyaWFudHMuCgojIyBMaWNlbnNlCgogIFVwc3RyZWFtIG1vZGVsIDogT21uaVZvaWNlIGJ5IFhpYW9taSAvIGsyLWZzYSwgQXBhY2hlIDIuMAogIEF1ZGlvIGNvZGVjICAgIDogSGlnZ3MgQXVkaW8gdjIgKGJvc29uYWkvaGlnZ3MtYXVkaW8tdjItdG9rZW5pemVyKSwgQXBhY2hlIDIuMAogIEdHVUYgdG9vbGluZyAgIDogb21uaXZvaWNlLmNwcCwgTUlUCg==","index":0,"kind":"data","path":"notices/README.md"}
+2026-12-04T13:21:43.7168440Z RES14_OMNIVOICE_NOTICES {"bytes":3031,"chunks":1,"kind":"complete","path":"notices/README.md","sha256":"f48c3918f37603cc2821433d0a5c454d097e3dfd4a89fe463056719bab6ae00b"}
+2026-12-04T13:21:43.7169593Z RES14_OMNIVOICE_NOTICES {"files":6,"kind":"notice-capture-complete","model_download":"NOT_RUN","native_execution":"NOT_RUN","redistribution_rights":"NOT_ESTABLISHED","source":{"clean":true,"commit":"2a83d42c4eb5bf03c5129df7fcd8985ca87316f5","tree":"c3d9aefed0c4b204a845be79d669ee3378693ea8"},"status":"CAPTURED_ORIGINALS"}
+2026-12-04T13:21:43.7228275Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T13:21:43.7228614Z with:
+2026-12-04T13:21:43.7228961Z   name: omnivoice-fixed-notice-originals-2a83d42c4eb5bf03c5129df7fcd8985ca87316f5
+2026-12-04T13:21:43.7229544Z   path: /home/runner/work/_temp/omnivoice-notice-source-original.log
+/home/runner/work/_temp/omnivoice-notice-capture-original.log
+
+2026-12-04T13:21:43.7230107Z   if-no-files-found: error
+2026-12-04T13:21:43.7230336Z   retention-days: 14
+2026-12-04T13:21:43.7230582Z   compression-level: 6
+2026-12-04T13:21:43.7230821Z   overwrite: false
+2026-12-04T13:21:43.7231040Z   include-hidden-files: false
+2026-12-04T13:21:43.7231279Z   archive: true
+2026-12-04T13:21:43.7231477Z env:
+2026-12-04T13:21:43.7231669Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T13:21:43.7231936Z   PYTHONUTF8: 1
+2026-12-04T13:21:43.7232141Z   PYTHONNOUSERSITE: 1
+2026-12-04T13:21:43.7232581Z   PYTHONUNBUFFERED: 1
+2026-12-04T13:21:43.7232944Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:43.7233490Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-04T13:21:43.7233879Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:43.7234182Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:43.7234522Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-04T13:21:43.7234848Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-04T13:21:43.7235139Z ##[endgroup]
+2026-12-04T13:21:43.8299545Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T13:21:43.8301521Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T13:21:43.8302552Z With the provided path, there will be 2 files uploaded
+2026-12-04T13:21:43.8303490Z Artifact name is valid!
+2026-12-04T13:21:43.8304065Z Root directory input is valid!
+2026-12-04T13:21:44.4311299Z Uploading artifact: omnivoice-fixed-notice-originals-2a83d42c4eb5bf03c5129df7fcd8985ca87316f5.zip
+2026-12-04T13:21:44.4335621Z Beginning upload of artifact content to blob storage
+2026-12-04T13:21:44.8417371Z Uploaded bytes 9727
+2026-12-04T13:21:44.9374406Z Finished uploading artifact content to blob storage!
+2026-12-04T13:21:44.9375124Z SHA256 digest of uploaded artifact is 10eb40477de138ea3ed3dbc1db52091486b338b2fb3c63bf2d7b52bf8961dd21
+2026-12-04T13:21:44.9375711Z Finalizing artifact upload
+2026-12-04T13:21:45.5349303Z Artifact omnivoice-fixed-notice-originals-2a83d42c4eb5bf03c5129df7fcd8985ca87316f5 successfully finalized. Artifact ID 15846457163
+2026-12-04T13:21:45.5350402Z Artifact omnivoice-fixed-notice-originals-2a83d42c4eb5bf03c5129df7fcd8985ca87316f5 has been successfully uploaded! Final size is 9727 bytes. Artifact ID is 15846457163
+2026-12-04T13:21:45.5351942Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47342933206/artifacts/15846457163
+2026-12-04T13:21:45.5484006Z Post job cleanup.
+2026-12-04T13:21:45.6451993Z Post job cleanup.
+2026-12-04T13:21:45.7097238Z [command]/usr/bin/git version
+2026-12-04T13:21:45.7125287Z git version 2.56.1
+2026-12-04T13:21:45.7145066Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/27c2c2d7-579d-4860-86d2-98410d986ec7/.gitconfig'
+2026-12-04T13:21:45.7150822Z Temporarily overriding HOME='/home/runner/work/_temp/27c2c2d7-579d-4860-86d2-98410d986ec7' before making global git config changes
+2026-12-04T13:21:45.7151825Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T13:21:45.7155567Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T13:21:45.7177502Z Removing SSH command configuration
+2026-12-04T13:21:45.7181895Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T13:21:45.7206204Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T13:21:45.7366471Z Removing HTTP extra header
+2026-12-04T13:21:45.7370004Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T13:21:45.7400625Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T13:21:45.7559960Z Removing includeIf entries pointing to credentials config files
+2026-12-04T13:21:45.7564306Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T13:21:45.7585870Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T13:21:45.7863956Z Cleaning up orphan processes
