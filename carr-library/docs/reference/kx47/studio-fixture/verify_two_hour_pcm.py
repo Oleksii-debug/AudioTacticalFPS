@@ -16,6 +16,7 @@ from carr_library.audio.ffmpeg import wav_info
 from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.production import render_project
 from carr_library.ui.audio_studio import StudioController
+from verify_role_pcm import verify_role_pcm
 
 RATE = 8000
 CHAPTERS = 12
@@ -220,6 +221,8 @@ def main():
         info = wav_info(folder / name)
         require((info.rate, info.channels, info.frames) == (RATE, 2, cursor),
                 'Stem geometry mismatch')
+    role_pcm = verify_role_pcm(folder, result, expected_requests, RATE, LINE_SECONDS,
+                               wav_info=wav_info)
     containers = {}
     pcm_hashes = {}
     if mode == 'rf64':
@@ -289,6 +292,7 @@ def main():
     usage('replay')
     receipt = {'source_sha': source_sha, 'status': 'PASS', 'synthetic_pcm_only': True,
                'mode': mode, 'containers': containers, 'native_pcm_sha256': pcm_hashes,
+               **role_pcm,
                'ordered_chapter_pcm_sha256': chapter_pcm_sha,
                'master_pcm_sha256': master_pcm_sha, 'exact_voice_language_requests': len(expected_requests),
                'exact_line_intervals': len(lines),
