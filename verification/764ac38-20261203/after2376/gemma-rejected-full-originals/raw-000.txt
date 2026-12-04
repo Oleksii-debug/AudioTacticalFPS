@@ -1,0 +1,2495 @@
+﻿2026-12-04T15:56:38.3886126Z Current runner version: '2.338.2'
+2026-12-04T15:56:38.3905489Z ##[group]Runner Image Provisioner
+2026-12-04T15:56:38.3906062Z Hosted Compute Agent
+2026-12-04T15:56:38.3906494Z Version: 20261111.635
+2026-12-04T15:56:38.3906886Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T15:56:38.3907316Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T15:56:38.3907838Z Worker ID: {8748511c-a72e-4951-9d97-b106473403c1}
+2026-12-04T15:56:38.3908271Z Region: centralus
+2026-12-04T15:56:38.3908639Z Cloud: Azure
+2026-12-04T15:56:38.3909023Z ##[endgroup]
+2026-12-04T15:56:38.3909807Z ##[group]Operating System
+2026-12-04T15:56:38.3910398Z Ubuntu
+2026-12-04T15:56:38.3910729Z 24.04.5
+2026-12-04T15:56:38.3911073Z LTS
+2026-12-04T15:56:38.3911410Z ##[endgroup]
+2026-12-04T15:56:38.3911760Z ##[group]Runner Image
+2026-12-04T15:56:38.3912456Z Image: ubuntu-24.04
+2026-12-04T15:56:38.3912819Z Version: 20261129.29.1
+2026-12-04T15:56:38.3913641Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T15:56:38.3914532Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T15:56:38.3915173Z ##[endgroup]
+2026-12-04T15:56:38.3915908Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T15:56:38.3917327Z Actions: read
+2026-12-04T15:56:38.3917714Z Contents: write
+2026-12-04T15:56:38.3918133Z Metadata: read
+2026-12-04T15:56:38.3918495Z ##[endgroup]
+2026-12-04T15:56:38.3919866Z Secret source: Actions
+2026-12-04T15:56:38.3920687Z Cache mode: write
+2026-12-04T15:56:38.3921390Z Prepare workflow directory
+2026-12-04T15:56:38.4139977Z Prepare all required actions
+2026-12-04T15:56:38.4217179Z Complete job name: inspect
+2026-12-04T15:56:38.4973642Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T15:56:38.4975425Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T15:56:38.4975967Z [36;1mimport base64[0m
+2026-12-04T15:56:38.4976342Z [36;1mimport hashlib[0m
+2026-12-04T15:56:38.4976728Z [36;1mimport io[0m
+2026-12-04T15:56:38.4977241Z [36;1mimport json[0m
+2026-12-04T15:56:38.4977617Z [36;1mimport os[0m
+2026-12-04T15:56:38.4978088Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-04T15:56:38.4978968Z [36;1mimport stat[0m
+2026-12-04T15:56:38.4979502Z [36;1mimport unittest[0m
+2026-12-04T15:56:38.4980282Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T15:56:38.4980941Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T15:56:38.4981797Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-04T15:56:38.4982539Z [36;1mimport zipfile[0m
+2026-12-04T15:56:38.4983088Z [36;1m[0m
+2026-12-04T15:56:38.4983594Z [36;1mARTIFACT_ID = 15856263002[0m
+2026-12-04T15:56:38.4984222Z [36;1mEXPECTED_SIZE = 1384710[0m
+2026-12-04T15:56:38.4985091Z [36;1mEXPECTED_SHA = "6d75b70e4644c2588899cdc909f674731be8cdcb80d8fe7f764defed9f6cd33e"[0m
+2026-12-04T15:56:38.4985992Z [36;1mEXPECTED_FILES = 276[0m
+2026-12-04T15:56:38.4986775Z [36;1mSOURCE = "0f84beaee09d6350050f658528a926abf91c4ec6"[0m
+2026-12-04T15:56:38.4987488Z [36;1mORIGINAL_RUN = 47351833378[0m
+2026-12-04T15:56:38.4988078Z [36;1mORIGINAL_STATUS = "SUCCESS"[0m
+2026-12-04T15:56:38.4988653Z [36;1mORIGINAL_JOB = 145106005399[0m
+2026-12-04T15:56:38.4989391Z [36;1mINVENTORY_BLOB = "a898a6d97978185899977cc6e92fae08fbd113e1"[0m
+2026-12-04T15:56:38.4990278Z [36;1mINVENTORY_BYTES = 52959[0m
+2026-12-04T15:56:38.4991095Z [36;1mINVENTORY_SHA256 = "4ebf8c82bb71213e41acafad12874ae164da85733a60c2410f30dabd5dfbdb9e"[0m
+2026-12-04T15:56:38.4992013Z [36;1mEXPECTED_EXPANDED_BYTES = 17369043[0m
+2026-12-04T15:56:38.4992605Z [36;1mROLE_BYTES = 8 * 1024**2[0m
+2026-12-04T15:56:38.4993228Z [36;1mORIGINAL_ROLES = {[0m
+2026-12-04T15:56:38.4993890Z [36;1m    "native_qualification": ("native/qualification.json", 8026824,[0m
+2026-12-04T15:56:38.4994816Z [36;1m        "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"),[0m
+2026-12-04T15:56:38.4995865Z [36;1m    "native_live_after": ("native/run/native-live-after.json", 1095996,[0m
+2026-12-04T15:56:38.4997074Z [36;1m        "c96e7c8a7644c69634b415c7f93563ecfc10c93512a81c99d76582b045126995"),[0m
+2026-12-04T15:56:38.4997932Z [36;1m}[0m
+2026-12-04T15:56:38.4998633Z [36;1mEXPORT_NAMES = ("bilingual.txt", "original.txt", "structured-bilingual.html",[0m
+2026-12-04T15:56:38.4999532Z [36;1m                "structured-translation.json", "translated.txt",[0m
+2026-12-04T15:56:38.5000485Z [36;1m                "translation-provenance.json", "translation.narration.json")[0m
+2026-12-04T15:56:38.5001346Z [36;1mEXPORT_PATHS = tuple("native/run/matrix/" + direction + "/" + name[0m
+2026-12-04T15:56:38.5002286Z [36;1m                     for direction in ("en-uk", "uk-en") for name in EXPORT_NAMES)[0m
+2026-12-04T15:56:38.5003020Z [36;1m[0m
+2026-12-04T15:56:38.5003535Z [36;1mdef require(value, message):[0m
+2026-12-04T15:56:38.5004184Z [36;1m    if not value:[0m
+2026-12-04T15:56:38.5004772Z [36;1m        raise RuntimeError(message)[0m
+2026-12-04T15:56:38.5005476Z [36;1m[0m
+2026-12-04T15:56:38.5006014Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T15:56:38.5006719Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T15:56:38.5007271Z [36;1m        return None[0m
+2026-12-04T15:56:38.5007696Z [36;1m[0m
+2026-12-04T15:56:38.5008072Z [36;1mdef unique(pairs):[0m
+2026-12-04T15:56:38.5008459Z [36;1m    result = {}[0m
+2026-12-04T15:56:38.5008889Z [36;1m    for key, value in pairs:[0m
+2026-12-04T15:56:38.5009428Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-04T15:56:38.5010005Z [36;1m        result[key] = value[0m
+2026-12-04T15:56:38.5010884Z [36;1m    return result[0m
+2026-12-04T15:56:38.5011246Z [36;1m[0m
+2026-12-04T15:56:38.5011565Z [36;1mdef bad_constant(value):[0m
+2026-12-04T15:56:38.5012104Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-04T15:56:38.5012636Z [36;1m[0m
+2026-12-04T15:56:38.5013092Z [36;1mrequire(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0[0m
+2026-12-04T15:56:38.5013659Z [36;1m        and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2[0m
+2026-12-04T15:56:38.5014307Z [36;1m        and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)[0m
+2026-12-04T15:56:38.5015055Z [36;1m        and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE)[0m
+2026-12-04T15:56:38.5015792Z [36;1m        and EXPECTED_FILES == 276 and ORIGINAL_RUN == 47351833378[0m
+2026-12-04T15:56:38.5016530Z [36;1m        and ORIGINAL_JOB == 145106005399 and ORIGINAL_STATUS == "SUCCESS"[0m
+2026-12-04T15:56:38.5017123Z [36;1m        and len(EXPORT_PATHS) == len(set(EXPORT_PATHS)) == 14,[0m
+2026-12-04T15:56:38.5017719Z [36;1m        "The actual original Gemma 4 artifact authority has not been bound.")[0m
+2026-12-04T15:56:38.5018308Z [36;1m[0m
+2026-12-04T15:56:38.5018825Z [36;1mREPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T15:56:38.5019417Z [36;1mCHUNK_BYTES = 190000[0m
+2026-12-04T15:56:38.5019817Z [36;1m[0m
+2026-12-04T15:56:38.5020325Z [36;1mdef blob_identity(raw):[0m
+2026-12-04T15:56:38.5020913Z [36;1m    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T15:56:38.5021482Z [36;1m[0m
+2026-12-04T15:56:38.5021859Z [36;1mdef chunks(text):[0m
+2026-12-04T15:56:38.5022338Z [36;1m    require(type(text) is str, "Complete original text must be a string.")[0m
+2026-12-04T15:56:38.5022878Z [36;1m    raw = text.encode("utf-8")[0m
+2026-12-04T15:56:38.5023448Z [36;1m    require(0 < len(raw) <= ROLE_BYTES, "Complete original role exceeds its fixed bound.")[0m
+2026-12-04T15:56:38.5024053Z [36;1m    parts, start = [], 0[0m
+2026-12-04T15:56:38.5024498Z [36;1m    while start < len(raw):[0m
+2026-12-04T15:56:38.5024932Z [36;1m        end = min(start + CHUNK_BYTES, len(raw))[0m
+2026-12-04T15:56:38.5025446Z [36;1m        while end < len(raw) and raw[end] & 0xc0 == 0x80:[0m
+2026-12-04T15:56:38.5026310Z [36;1m            end -= 1[0m
+2026-12-04T15:56:38.5026988Z [36;1m        require(end > start, "A UTF-8 chunk boundary did not advance.")[0m
+2026-12-04T15:56:38.5027779Z [36;1m        part = raw[start:end][0m
+2026-12-04T15:56:38.5028486Z [36;1m        require(part.decode("utf-8").encode("utf-8") == part,[0m
+2026-12-04T15:56:38.5115467Z [36;1m                "An original UTF-8 chunk did not round-trip.")[0m
+2026-12-04T15:56:38.5116169Z [36;1m        parts.append(part)[0m
+2026-12-04T15:56:38.5116607Z [36;1m        start = end[0m
+2026-12-04T15:56:38.5117076Z [36;1m    require(parts and b"".join(parts) == raw[0m
+2026-12-04T15:56:38.5117736Z [36;1m            and all(0 < len(part) <= CHUNK_BYTES for part in parts),[0m
+2026-12-04T15:56:38.5118171Z [36;1m            "Exact original evidence chunking failed.")[0m
+2026-12-04T15:56:38.5118529Z [36;1m    return raw, parts[0m
+2026-12-04T15:56:38.5118809Z [36;1m[0m
+2026-12-04T15:56:38.5119074Z [36;1mdef export_bundle(contents, expected):[0m
+2026-12-04T15:56:38.5119481Z [36;1m    require(type(contents) is dict and type(expected) is dict[0m
+2026-12-04T15:56:38.5119941Z [36;1m            and set(contents) == set(expected) == set(EXPORT_PATHS),[0m
+2026-12-04T15:56:38.5120510Z [36;1m            "All fourteen exact original exports are required.")[0m
+2026-12-04T15:56:38.5120880Z [36;1m    rows = [][0m
+2026-12-04T15:56:38.5121174Z [36;1m    for path in sorted(EXPORT_PATHS):[0m
+2026-12-04T15:56:38.5121565Z [36;1m        data, metadata = contents[path], expected[path][0m
+2026-12-04T15:56:38.5121986Z [36;1m        require(type(data) is bytes and type(metadata) is dict[0m
+2026-12-04T15:56:38.5122728Z [36;1m                and set(metadata) == {"bytes", "sha256"}[0m
+2026-12-04T15:56:38.5123182Z [36;1m                and type(metadata["bytes"]) is int and metadata["bytes"] == len(data)[0m
+2026-12-04T15:56:38.5123623Z [36;1m                and 0 < len(data) <= 133165[0m
+2026-12-04T15:56:38.5124026Z [36;1m                and metadata["sha256"] == hashlib.sha256(data).hexdigest(),[0m
+2026-12-04T15:56:38.5124499Z [36;1m                "An exact original export identity differs.")[0m
+2026-12-04T15:56:38.5124868Z [36;1m        text = data.decode("utf-8")[0m
+2026-12-04T15:56:38.5125309Z [36;1m        require(text.encode("utf-8") == data, "Original export UTF-8 bytes changed.")[0m
+2026-12-04T15:56:38.5125790Z [36;1m        rows.append({"path": path, "bytes": len(data),[0m
+2026-12-04T15:56:38.5126193Z [36;1m                     "sha256": metadata["sha256"], "utf8": text})[0m
+2026-12-04T15:56:38.5126626Z [36;1m    result = {"schema": "resonance-original-matrix-exports/1",[0m
+2026-12-04T15:56:38.5127133Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T15:56:38.5127641Z [36;1m        "original_job": ORIGINAL_JOB, "artifact_id": ARTIFACT_ID,[0m
+2026-12-04T15:56:38.5128122Z [36;1m        "artifact_bytes": EXPECTED_SIZE, "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T15:56:38.5128665Z [36;1m        "file_count": len(rows), "original_total_bytes": sum(row["bytes"] for row in rows),[0m
+2026-12-04T15:56:38.5129239Z [36;1m        "original_files": rows, "encoding": "UTF-8 text, including any original BOM",[0m
+2026-12-04T15:56:38.5129747Z [36;1m        "semantic_acceptance": "NOT_INFERRED_BY_DATA_RETENTION"}[0m
+2026-12-04T15:56:38.5130503Z [36;1m    raw = (json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-12-04T15:56:38.5131155Z [36;1m    require(0 < len(raw) <= ROLE_BYTES, "The complete export aggregate exceeds its bound.")[0m
+2026-12-04T15:56:38.5131715Z [36;1m    restored = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T15:56:38.5132162Z [36;1m                          parse_constant=bad_constant)[0m
+2026-12-04T15:56:38.5132552Z [36;1m    require({row["path"]: row["utf8"].encode("utf-8")[0m
+2026-12-04T15:56:38.5132969Z [36;1m             for row in restored["original_files"]} == contents,[0m
+2026-12-04T15:56:38.5133554Z [36;1m            "The export aggregate did not retain every exact original byte.")[0m
+2026-12-04T15:56:38.5133964Z [36;1m    return raw[0m
+2026-12-04T15:56:38.5134224Z [36;1m[0m
+2026-12-04T15:56:38.5134494Z [36;1mdef blob_response(raw, status, expected):[0m
+2026-12-04T15:56:38.5134936Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,[0m
+2026-12-04T15:56:38.5135465Z [36;1m            "Immutable evidence blob creation did not return its bounded success.")[0m
+2026-12-04T15:56:38.5135990Z [36;1m    value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T15:56:38.5136424Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T15:56:38.5136842Z [36;1m    require(type(value) is dict and value.get("sha") == expected[0m
+2026-12-04T15:56:38.5137325Z [36;1m            and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,[0m
+2026-12-04T15:56:38.5137815Z [36;1m            "Immutable evidence blob identity or repository differs.")[0m
+2026-12-04T15:56:38.5138216Z [36;1m    return expected[0m
+2026-12-04T15:56:38.5138486Z [36;1m[0m
+2026-12-04T15:56:38.5138755Z [36;1mclass ChunkContracts(unittest.TestCase):[0m
+2026-12-04T15:56:38.5139152Z [36;1m    def test_exact_chunk_boundaries_and_roundtrip(self):[0m
+2026-12-04T15:56:38.5139676Z [36;1m        original = "\ufeff" + "x" * (CHUNK_BYTES - 5) + "\u0410\U0001f642::#" + "z" * (CHUNK_BYTES + 7)[0m
+2026-12-04T15:56:38.5140305Z [36;1m        raw, parts = chunks(original)[0m
+2026-12-04T15:56:38.5140769Z [36;1m        self.assertEqual(raw, original.encode("utf-8"))[0m
+2026-12-04T15:56:38.5141548Z [36;1m        self.assertEqual(b"".join(parts).decode("utf-8"), original)[0m
+2026-12-04T15:56:38.5142178Z [36;1m        self.assertEqual(parts[0], raw[:CHUNK_BYTES])[0m
+2026-12-04T15:56:38.5142721Z [36;1m        self.assertEqual(len(parts), 3)[0m
+2026-12-04T15:56:38.5143385Z [36;1m        self.assertTrue(all(0 < len(part) <= CHUNK_BYTES for part in parts))[0m
+2026-12-04T15:56:38.5144390Z [36;1m        self.assertEqual("".join(part.decode("utf-8") for part in parts), original)[0m
+2026-12-04T15:56:38.5145053Z [36;1m        for boundary in range(1, 4):[0m
+2026-12-04T15:56:38.5145647Z [36;1m            text = "x" * (CHUNK_BYTES - boundary) + "\U0001f642" + "\u0410"[0m
+2026-12-04T15:56:38.5146290Z [36;1m            data, split = chunks(text)[0m
+2026-12-04T15:56:38.5146839Z [36;1m            self.assertEqual(b"".join(split), data)[0m
+2026-12-04T15:56:38.5147535Z [36;1m            self.assertTrue(all(len(part) <= CHUNK_BYTES for part in split))[0m
+2026-12-04T15:56:38.5148391Z [36;1m            self.assertEqual("".join(part.decode("utf-8") for part in split), text)[0m
+2026-12-04T15:56:38.5149232Z [36;1m        self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])[0m
+2026-12-04T15:56:38.5149881Z [36;1m        for invalid in ("", b"x", "\ud800", "x" * (ROLE_BYTES + 1)):[0m
+2026-12-04T15:56:38.5150521Z [36;1m            with self.subTest(kind=type(invalid).__name__, length=len(invalid)):[0m
+2026-12-04T15:56:38.5151042Z [36;1m                with self.assertRaises((RuntimeError, UnicodeEncodeError)):[0m
+2026-12-04T15:56:38.5151484Z [36;1m                    chunks(invalid)[0m
+2026-12-04T15:56:38.5151798Z [36;1m[0m
+2026-12-04T15:56:38.5152178Z [36;1m    def test_all_fourteen_export_bytes_roundtrip_and_refuse_changed_geometry(self):[0m
+2026-12-04T15:56:38.5152739Z [36;1m        contents = {path: ("\ufeff\u0410::#\r\n" + path + "\n").encode("utf-8")[0m
+2026-12-04T15:56:38.5153182Z [36;1m                    for path in EXPORT_PATHS}[0m
+2026-12-04T15:56:38.5153652Z [36;1m        expected = {path: {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-04T15:56:38.5154138Z [36;1m                    for path, data in contents.items()}[0m
+2026-12-04T15:56:38.5154600Z [36;1m        result = json.loads(export_bundle(contents, expected).decode("utf-8"))[0m
+2026-12-04T15:56:38.5155289Z [36;1m        self.assertEqual(result["file_count"], 14)[0m
+2026-12-04T15:56:38.5155796Z [36;1m        self.assertEqual(result["original_total_bytes"], sum(map(len, contents.values())))[0m
+2026-12-04T15:56:38.5156342Z [36;1m        self.assertEqual({row["path"]: row["utf8"].encode("utf-8")[0m
+2026-12-04T15:56:38.5156798Z [36;1m                          for row in result["original_files"]}, contents)[0m
+2026-12-04T15:56:38.5157238Z [36;1m        self.assertTrue(all(row["utf8"].startswith("\ufeff")[0m
+2026-12-04T15:56:38.5157658Z [36;1m                            for row in result["original_files"]))[0m
+2026-12-04T15:56:38.5158026Z [36;1m        first = EXPORT_PATHS[0][0m
+2026-12-04T15:56:38.5158337Z [36;1m        variants = [[0m
+2026-12-04T15:56:38.5158706Z [36;1m            {key: value for key, value in contents.items() if key != first},[0m
+2026-12-04T15:56:38.5159135Z [36;1m            dict(contents, foreign=b"foreign"),[0m
+2026-12-04T15:56:38.5159542Z [36;1m            dict(contents, **{first: contents[first] + b"x"}),[0m
+2026-12-04T15:56:38.5159988Z [36;1m            dict(contents, **{first: contents[first].decode("utf-8")}),[0m
+2026-12-04T15:56:38.5160578Z [36;1m        ][0m
+2026-12-04T15:56:38.5160840Z [36;1m        for changed in variants:[0m
+2026-12-04T15:56:38.5161285Z [36;1m            with self.subTest(count=len(changed), kind=type(changed.get(first)).__name__):[0m
+2026-12-04T15:56:38.5161784Z [36;1m                with self.assertRaises(RuntimeError):[0m
+2026-12-04T15:56:38.5162164Z [36;1m                    export_bundle(changed, expected)[0m
+2026-12-04T15:56:38.5162723Z [36;1m        bad_hash = dict(expected, **{first: dict(expected[first], sha256="0" * 64)})[0m
+2026-12-04T15:56:38.5163180Z [36;1m        with self.assertRaises(RuntimeError):[0m
+2026-12-04T15:56:38.5163540Z [36;1m            export_bundle(contents, bad_hash)[0m
+2026-12-04T15:56:38.5163855Z [36;1m[0m
+2026-12-04T15:56:38.5164225Z [36;1m    def test_blob_response_refuses_changed_status_repository_and_identity(self):[0m
+2026-12-04T15:56:38.5164739Z [36;1m        expected = blob_identity(b"retained original bytes\n")[0m
+2026-12-04T15:56:38.5165227Z [36;1m        value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}[0m
+2026-12-04T15:56:38.5165684Z [36;1m        good = json.dumps(value).encode("utf-8")[0m
+2026-12-04T15:56:38.5166119Z [36;1m        self.assertEqual(blob_response(good, 201, expected), expected)[0m
+2026-12-04T15:56:38.5166522Z [36;1m        negatives = [[0m
+2026-12-04T15:56:38.5166806Z [36;1m            (good, 200),[0m
+2026-12-04T15:56:38.5167184Z [36;1m            (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),[0m
+2026-12-04T15:56:38.5167865Z [36;1m            (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),[0m
+2026-12-04T15:56:38.5168485Z [36;1m            (b'{"sha":"a","sha":"b"}', 201),[0m
+2026-12-04T15:56:38.5168822Z [36;1m            (b'{"sha":NaN}', 201),[0m
+2026-12-04T15:56:38.5169134Z [36;1m            (b'[]', 201),[0m
+2026-12-04T15:56:38.5169420Z [36;1m            (b'', 201),[0m
+2026-12-04T15:56:38.5169705Z [36;1m            (b'x' * 65537, 201),[0m
+2026-12-04T15:56:38.5170000Z [36;1m        ][0m
+2026-12-04T15:56:38.5170511Z [36;1m        for data, status in negatives:[0m
+2026-12-04T15:56:38.5170896Z [36;1m            with self.subTest(status=status, bytes=len(data)):[0m
+2026-12-04T15:56:38.5171338Z [36;1m                with self.assertRaises((RuntimeError, ValueError)):[0m
+2026-12-04T15:56:38.5171758Z [36;1m                    blob_response(data, status, expected)[0m
+2026-12-04T15:56:38.5172106Z [36;1m[0m
+2026-12-04T15:56:38.5172416Z [36;1msource_result = unittest.TextTestRunner(verbosity=2).run([0m
+2026-12-04T15:56:38.5172920Z [36;1m    unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))[0m
+2026-12-04T15:56:38.5173461Z [36;1mrequire(source_result.testsRun == 3 and source_result.wasSuccessful()[0m
+2026-12-04T15:56:38.5174107Z [36;1m        and not source_result.skipped and not source_result.expectedFailures[0m
+2026-12-04T15:56:38.5174574Z [36;1m        and not source_result.unexpectedSuccesses,[0m
+2026-12-04T15:56:38.5175020Z [36;1m        "The three source-only chunk/response/export contracts failed.")[0m
+2026-12-04T15:56:38.5175417Z [36;1m[0m
+2026-12-04T15:56:38.5175652Z [36;1mdef api_json(path):[0m
+2026-12-04T15:56:38.5176098Z [36;1m    request = Request("https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS" + path,[0m
+2026-12-04T15:56:38.5176755Z [36;1m        headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T15:56:38.5177256Z [36;1m                 "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T15:56:38.5177680Z [36;1m                 "User-Agent": "Resonance-original-Setup-observation"})[0m
+2026-12-04T15:56:38.5178059Z [36;1m    try:[0m
+2026-12-04T15:56:38.5178365Z [36;1m        with opener.open(request, timeout=30) as response:[0m
+2026-12-04T15:56:38.5178903Z [36;1m            require(response.status == 200, "Original public execution metadata was not returned.")[0m
+2026-12-04T15:56:38.5179410Z [36;1m            raw_metadata = response.read(1024**2 + 1)[0m
+2026-12-04T15:56:38.5179762Z [36;1m    except HTTPError as error:[0m
+2026-12-04T15:56:38.5180067Z [36;1m        error.close()[0m
+2026-12-04T15:56:38.5180679Z [36;1m        raise RuntimeError("Original public execution metadata request failed.") from None[0m
+2026-12-04T15:56:38.5181188Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T15:56:38.5181782Z [36;1m        raise RuntimeError("Original public execution metadata was not retrieved.") from None[0m
+2026-12-04T15:56:38.5182388Z [36;1m    require(len(raw_metadata) <= 1024**2, "Execution metadata exceeds the fixed bound.")[0m
+2026-12-04T15:56:38.5182953Z [36;1m    value = json.loads(raw_metadata.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T15:56:38.5183413Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T15:56:38.5183850Z [36;1m    require(type(value) is dict, "Execution metadata is not an object.")[0m
+2026-12-04T15:56:38.5184253Z [36;1m    return value[0m
+2026-12-04T15:56:38.5184506Z [36;1m[0m
+2026-12-04T15:56:38.5184756Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-04T15:56:38.5185092Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T15:56:38.5185461Z [36;1mrun = api_json("/actions/runs/" + str(ORIGINAL_RUN))[0m
+2026-12-04T15:56:38.5185929Z [36;1mjobs = api_json("/actions/runs/" + str(ORIGINAL_RUN) + "/jobs?per_page=100")[0m
+2026-12-04T15:56:38.5186433Z [36;1martifact = api_json("/actions/artifacts/" + str(ARTIFACT_ID))[0m
+2026-12-04T15:56:38.5186960Z [36;1mrequire(run["id"] == ORIGINAL_RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1[0m
+2026-12-04T15:56:38.5187500Z [36;1m        and run["status"] == "completed" and run["conclusion"] == "success"[0m
+2026-12-04T15:56:38.5188012Z [36;1m        and run["path"] == ".github/workflows/resonance-gemma4-owner-native.yml",[0m
+2026-12-04T15:56:38.5188513Z [36;1m        "The original successful technical run identity differs.")[0m
+2026-12-04T15:56:38.5188993Z [36;1mrequire(jobs["total_count"] == 1 and len(jobs["jobs"]) == 1,[0m
+2026-12-04T15:56:38.5189437Z [36;1m        "The original native qualification job is ambiguous.")[0m
+2026-12-04T15:56:38.5189806Z [36;1mjob = jobs["jobs"][0][0m
+2026-12-04T15:56:38.5190250Z [36;1mrequire(job["id"] == ORIGINAL_JOB and job["run_id"] == ORIGINAL_RUN[0m
+2026-12-04T15:56:38.5190707Z [36;1m        and job["run_attempt"] == 1 and job["head_sha"] == SOURCE[0m
+2026-12-04T15:56:38.5191157Z [36;1m        and job["name"] == "native64" and job["status"] == "completed"[0m
+2026-12-04T15:56:38.5191565Z [36;1m        and job["conclusion"] == "success",[0m
+2026-12-04T15:56:38.5191979Z [36;1m        "The original successful technical job identity differs.")[0m
+2026-12-04T15:56:38.5192415Z [36;1msteps = {row["number"]: row for row in job["steps"]}[0m
+2026-12-04T15:56:38.5192910Z [36;1mrequire(len(steps) == len(job["steps"]) == 21[0m
+2026-12-04T15:56:38.5193296Z [36;1m        and set(steps) == set(range(1, 18)) | {32, 33, 34, 35}[0m
+2026-12-04T15:56:38.5193745Z [36;1m        and all(row["status"] == "completed" and row["conclusion"] == "success"[0m
+2026-12-04T15:56:38.5194170Z [36;1m                for row in job["steps"])[0m
+2026-12-04T15:56:38.5194624Z [36;1m        and steps[7]["name"] == "Bind every source and run all276 isolated stdlib contracts"[0m
+2026-12-04T15:56:38.5195260Z [36;1m        and steps[13]["name"] == "Execute delivered one-download Setup then moved Start and complete93POST64"[0m
+2026-12-04T15:56:38.5195939Z [36;1m        and steps[15]["name"] == "Bind exact full93POST64 live evidence and retain three small owner assets"[0m
+2026-12-04T15:56:38.5196622Z [36;1m        and steps[16]["name"] == "Retain the three small owner assets only in a separately guarded private draft",[0m
+2026-12-04T15:56:38.5197213Z [36;1m        "The original complete technical execution boundary differs.")[0m
+2026-12-04T15:56:38.5197623Z [36;1mrequire(artifact["id"] == ARTIFACT_ID[0m
+2026-12-04T15:56:38.5198064Z [36;1m        and artifact["name"] == "gemma4-owner-native64-evidence-" + str(ORIGINAL_RUN)[0m
+2026-12-04T15:56:38.5198579Z [36;1m        and artifact["size_in_bytes"] == EXPECTED_SIZE[0m
+2026-12-04T15:56:38.5199056Z [36;1m        and artifact["digest"] == "sha256:" + EXPECTED_SHA and artifact["expired"] is False[0m
+2026-12-04T15:56:38.5199547Z [36;1m        and artifact["workflow_run"]["id"] == ORIGINAL_RUN[0m
+2026-12-04T15:56:38.5200378Z [36;1m        and artifact["workflow_run"]["head_sha"] == SOURCE,[0m
+2026-12-04T15:56:38.5200810Z [36;1m        "The exact original evidence artifact metadata differs.")[0m
+2026-12-04T15:56:38.5201262Z [36;1minventory_value = api_json("/git/blobs/" + INVENTORY_BLOB)[0m
+2026-12-04T15:56:38.5201906Z [36;1mrequire(inventory_value.get("sha") == INVENTORY_BLOB[0m
+2026-12-04T15:56:38.5202518Z [36;1m        and inventory_value.get("encoding") == "base64"[0m
+2026-12-04T15:56:38.5203157Z [36;1m        and inventory_value.get("size") == INVENTORY_BYTES[0m
+2026-12-04T15:56:38.5203802Z [36;1m        and type(inventory_value.get("content")) is str,[0m
+2026-12-04T15:56:38.5204441Z [36;1m        "The fixed prior complete inventory identity differs.")[0m
+2026-12-04T15:56:38.5205321Z [36;1minventory_raw = base64.b64decode(inventory_value["content"].replace("\n", ""), validate=True)[0m
+2026-12-04T15:56:38.5206154Z [36;1mrequire(len(inventory_raw) == INVENTORY_BYTES[0m
+2026-12-04T15:56:38.5206766Z [36;1m        and blob_identity(inventory_raw) == INVENTORY_BLOB[0m
+2026-12-04T15:56:38.5207412Z [36;1m        and hashlib.sha256(inventory_raw).hexdigest() == INVENTORY_SHA256,[0m
+2026-12-04T15:56:38.5207877Z [36;1m        "The fixed prior complete inventory bytes differ.")[0m
+2026-12-04T15:56:38.5208376Z [36;1minventory = json.loads(inventory_raw.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T15:56:38.5208853Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T15:56:38.5209314Z [36;1mrequire(inventory["schema"] == "resonance-original-native-evidence-chunks/1"[0m
+2026-12-04T15:56:38.5209871Z [36;1m        and inventory["status"] == "PASS" and inventory["artifact_id"] == ARTIFACT_ID[0m
+2026-12-04T15:56:38.5210545Z [36;1m        and inventory["artifact_bytes"] == EXPECTED_SIZE[0m
+2026-12-04T15:56:38.5210947Z [36;1m        and inventory["artifact_sha256"] == EXPECTED_SHA[0m
+2026-12-04T15:56:38.5211341Z [36;1m        and inventory["original_run"] == ORIGINAL_RUN[0m
+2026-12-04T15:56:38.5211763Z [36;1m        and inventory["original_qualification_commit"] == SOURCE[0m
+2026-12-04T15:56:38.5212204Z [36;1m        and inventory["original_file_count"] == EXPECTED_FILES[0m
+2026-12-04T15:56:38.5212618Z [36;1m        and type(inventory["original_files"]) is dict[0m
+2026-12-04T15:56:38.5213026Z [36;1m        and len(inventory["original_files"]) == EXPECTED_FILES,[0m
+2026-12-04T15:56:38.5213656Z [36;1m        "The prior full inventory does not describe this exact original artifact.")[0m
+2026-12-04T15:56:38.5214132Z [36;1mexpected_files = inventory["original_files"][0m
+2026-12-04T15:56:38.5214559Z [36;1mrequire(all(type(row) is dict and set(row) == {"bytes", "sha256"}[0m
+2026-12-04T15:56:38.5215039Z [36;1m            and type(row["bytes"]) is int and 0 <= row["bytes"] <= ROLE_BYTES[0m
+2026-12-04T15:56:38.5215509Z [36;1m            and type(row["sha256"]) is str and len(row["sha256"]) == 64[0m
+2026-12-04T15:56:38.5215960Z [36;1m            and all(char in "0123456789abcdef" for char in row["sha256"])[0m
+2026-12-04T15:56:38.5216382Z [36;1m            for row in expected_files.values())[0m
+2026-12-04T15:56:38.5216854Z [36;1m        and sum(row["bytes"] for row in expected_files.values()) == EXPECTED_EXPANDED_BYTES,[0m
+2026-12-04T15:56:38.5217366Z [36;1m        "The complete original inventory geometry differs.")[0m
+2026-12-04T15:56:38.5217784Z [36;1mfor path, size, digest in ORIGINAL_ROLES.values():[0m
+2026-12-04T15:56:38.5218240Z [36;1m    require(expected_files.get(path) == {"bytes": size, "sha256": digest},[0m
+2026-12-04T15:56:38.5218752Z [36;1m            "An exact full original role is absent from the prior inventory.")[0m
+2026-12-04T15:56:38.5219211Z [36;1mrequire(set(EXPORT_PATHS).issubset(expected_files)[0m
+2026-12-04T15:56:38.5219681Z [36;1m        and sum(expected_files[path]["bytes"] for path in EXPORT_PATHS) == 696891,[0m
+2026-12-04T15:56:38.5220267Z [36;1m        "The complete original fourteen-export geometry differs.")[0m
+2026-12-04T15:56:38.5220654Z [36;1mevidence_token = token[0m
+2026-12-04T15:56:38.5221034Z [36;1mrequest = Request([0m
+2026-12-04T15:56:38.5221458Z [36;1m    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"[0m
+2026-12-04T15:56:38.5221921Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-04T15:56:38.5222377Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T15:56:38.5223046Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T15:56:38.5223561Z [36;1mresponse = None[0m
+2026-12-04T15:56:38.5223821Z [36;1mtry:[0m
+2026-12-04T15:56:38.5224101Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-04T15:56:38.5224450Z [36;1mexcept HTTPError as error:[0m
+2026-12-04T15:56:38.5224745Z [36;1m    if error.code != 302:[0m
+2026-12-04T15:56:38.5225034Z [36;1m        error.close()[0m
+2026-12-04T15:56:38.5225501Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-04T15:56:38.5226026Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-04T15:56:38.5226369Z [36;1m    error.close()[0m
+2026-12-04T15:56:38.5226651Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-04T15:56:38.5227083Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-04T15:56:38.5227581Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-04T15:56:38.5228200Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-04T15:56:38.5229101Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T15:56:38.5229907Z [36;1m    try:[0m
+2026-12-04T15:56:38.5230500Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-04T15:56:38.5231071Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-04T15:56:38.5231857Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-04T15:56:38.5232646Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-04T15:56:38.5233335Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-04T15:56:38.5234016Z [36;1mfinally:[0m
+2026-12-04T15:56:38.5234546Z [36;1m    del token[0m
+2026-12-04T15:56:38.5234921Z [36;1mtry:[0m
+2026-12-04T15:56:38.5235276Z [36;1m    with response:[0m
+2026-12-04T15:56:38.5235665Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-04T15:56:38.5236009Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-04T15:56:38.5236455Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-04T15:56:38.5237049Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-04T15:56:38.5237678Z [36;1m        "The original artifact bytes differ from the actual installed owner qualification run.")[0m
+2026-12-04T15:56:38.5238220Z [36;1m[0m
+2026-12-04T15:56:38.5238472Z [36;1mselected, files = {}, {}[0m
+2026-12-04T15:56:38.5238887Z [36;1mselected_paths = {row[0] for row in ORIGINAL_ROLES.values()} | set(EXPORT_PATHS)[0m
+2026-12-04T15:56:38.5239373Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-04T15:56:38.5239748Z [36;1m    entries = archive.infolist()[0m
+2026-12-04T15:56:38.5240237Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-04T15:56:38.5240692Z [36;1m    require(0 < len(entries) <= 2000 and len(set(names)) == len(names),[0m
+2026-12-04T15:56:38.5241129Z [36;1m            "Unexpected original evidence inventory.")[0m
+2026-12-04T15:56:38.5241586Z [36;1m    require(sum(row.file_size for row in entries) == EXPECTED_EXPANDED_BYTES,[0m
+2026-12-04T15:56:38.5242070Z [36;1m            "The complete original expanded byte count differs.")[0m
+2026-12-04T15:56:38.5242446Z [36;1m    for entry in entries:[0m
+2026-12-04T15:56:38.5242874Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-04T15:56:38.5243250Z [36;1m        require(entry.filename == entry.orig_filename[0m
+2026-12-04T15:56:38.5243718Z [36;1m                and not name.is_absolute() and not PureWindowsPath(entry.filename).drive[0m
+2026-12-04T15:56:38.5244214Z [36;1m                and ".." not in name.parts and "\\" not in entry.filename[0m
+2026-12-04T15:56:38.5244618Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-04T15:56:38.5245071Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-04T15:56:38.5245542Z [36;1m                and 0 <= entry.file_size <= ROLE_BYTES,[0m
+2026-12-04T15:56:38.5245921Z [36;1m                "Unexpected original archive member.")[0m
+2026-12-04T15:56:38.5246263Z [36;1m        if entry.is_dir():[0m
+2026-12-04T15:56:38.5246550Z [36;1m            continue[0m
+2026-12-04T15:56:38.5246860Z [36;1m        require(entry.filename in expected_files,[0m
+2026-12-04T15:56:38.5247309Z [36;1m                "An original archive path is not in the fixed complete inventory.")[0m
+2026-12-04T15:56:38.5247738Z [36;1m        data = archive.read(entry)[0m
+2026-12-04T15:56:38.5248161Z [36;1m        identity = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-04T15:56:38.5248728Z [36;1m        require(len(data) == entry.file_size and identity == expected_files[entry.filename],[0m
+2026-12-04T15:56:38.5249300Z [36;1m                "An exact original member differs from its complete prior inventory.")[0m
+2026-12-04T15:56:38.5249833Z [36;1m        files[entry.filename] = dict(identity, crc32=format(entry.CRC, "08x"),[0m
+2026-12-04T15:56:38.5250467Z [36;1m                                     compressed_bytes=entry.compress_size)[0m
+2026-12-04T15:56:38.5250853Z [36;1m        if entry.filename in selected_paths:[0m
+2026-12-04T15:56:38.5251248Z [36;1m            require(data.decode("utf-8").encode("utf-8") == data,[0m
+2026-12-04T15:56:38.5251686Z [36;1m                    "A complete original role is not lossless UTF-8.")[0m
+2026-12-04T15:56:38.5252075Z [36;1m            selected[entry.filename] = data[0m
+2026-12-04T15:56:38.5252679Z [36;1mrequire(set(files) == set(expected_files) and len(files) == EXPECTED_FILES[0m
+2026-12-04T15:56:38.5253364Z [36;1m        and set(selected) == selected_paths,[0m
+2026-12-04T15:56:38.5254155Z [36;1m        "The complete original archive or selected role set differs.")[0m
+2026-12-04T15:56:38.5254788Z [36;1marchive_wrapper = {[0m
+2026-12-04T15:56:38.5255326Z [36;1m    "schema": "resonance-complete-original-artifact/1",[0m
+2026-12-04T15:56:38.5256124Z [36;1m    "scope": "LOSSLESS_REJECTED_CANDIDATE_EVIDENCE; not accepted-role authority",[0m
+2026-12-04T15:56:38.5257027Z [36;1m    "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T15:56:38.5257841Z [36;1m    "original_job": ORIGINAL_JOB, "artifact_id": ARTIFACT_ID,[0m
+2026-12-04T15:56:38.5258585Z [36;1m    "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T15:56:38.5259336Z [36;1m    "original_files": files, "original_file_count": len(files),[0m
+2026-12-04T15:56:38.5260039Z [36;1m    "original_expanded_bytes": EXPECTED_EXPANDED_BYTES,[0m
+2026-12-04T15:56:38.5260970Z [36;1m    "archive_encoding": "base64", "archive_base64": base64.b64encode(raw).decode("ascii"),[0m
+2026-12-04T15:56:38.5261758Z [36;1m    "new_native_execution": "NOT_RUN",[0m
+2026-12-04T15:56:38.5262379Z [36;1m    "semantic_acceptance": "REJECTED_BY_INDEPENDENT_REVIEW"}[0m
+2026-12-04T15:56:38.5263201Z [36;1marchive_body = (json.dumps(archive_wrapper, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T15:56:38.5263943Z [36;1m                + "\n").encode("ascii")[0m
+2026-12-04T15:56:38.5264645Z [36;1mrestored_wrapper = json.loads(archive_body.decode("ascii"), object_pairs_hook=unique,[0m
+2026-12-04T15:56:38.5265398Z [36;1m                              parse_constant=bad_constant)[0m
+2026-12-04T15:56:38.5266130Z [36;1mrequire(0 < len(archive_body) <= ROLE_BYTES[0m
+2026-12-04T15:56:38.5266839Z [36;1m        and base64.b64decode(restored_wrapper["archive_base64"], validate=True) == raw[0m
+2026-12-04T15:56:38.5267592Z [36;1m        and restored_wrapper["original_files"] == files,[0m
+2026-12-04T15:56:38.5268419Z [36;1m        "The lossless complete original artifact wrapper changed its archive or inventory.")[0m
+2026-12-04T15:56:38.5269251Z [36;1mroles = {"full_original_artifact": archive_body}[0m
+2026-12-04T15:56:38.5270060Z [36;1mroles.update({key: selected[path] for key, (path, size, digest) in ORIGINAL_ROLES.items()})[0m
+2026-12-04T15:56:38.5271018Z [36;1mroles["all14_exports"] = export_bundle([0m
+2026-12-04T15:56:38.5271618Z [36;1m    {path: selected[path] for path in EXPORT_PATHS},[0m
+2026-12-04T15:56:38.5272293Z [36;1m    {path: expected_files[path] for path in EXPORT_PATHS})[0m
+2026-12-04T15:56:38.5272878Z [36;1m[0m
+2026-12-04T15:56:38.5273244Z [36;1mdef put_blob(data):[0m
+2026-12-04T15:56:38.5273809Z [36;1m    require(type(data) is bytes and 0 < len(data) <= ROLE_BYTES,[0m
+2026-12-04T15:56:38.5274594Z [36;1m            "Immutable full-role evidence exceeds its fixed byte bound.")[0m
+2026-12-04T15:56:38.5275281Z [36;1m    expected = blob_identity(data)[0m
+2026-12-04T15:56:38.5275966Z [36;1m    request_body = json.dumps({"encoding": "utf-8", "content": data.decode("utf-8")},[0m
+2026-12-04T15:56:38.5276795Z [36;1m                              ensure_ascii=True, separators=(",", ":")).encode("ascii")[0m
+2026-12-04T15:56:38.5277412Z [36;1m    require(len(request_body) <= 64 * 1024**2,[0m
+2026-12-04T15:56:38.5277821Z [36;1m            "The UTF-8 Git blob transport exceeds its fixed bound.")[0m
+2026-12-04T15:56:38.5278341Z [36;1m    request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",[0m
+2026-12-04T15:56:38.5278858Z [36;1m        headers={"Authorization": "Bearer " + evidence_token,[0m
+2026-12-04T15:56:38.5279372Z [36;1m                 "Accept": "application/vnd.github+json", "Content-Type": "application/json",[0m
+2026-12-04T15:56:38.5279858Z [36;1m                 "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T15:56:38.5280755Z [36;1m                 "User-Agent": "Resonance-immutable-original-observation-retention"})[0m
+2026-12-04T15:56:38.5281424Z [36;1m    try:[0m
+2026-12-04T15:56:38.5281969Z [36;1m        with opener.open(request, timeout=30) as response:[0m
+2026-12-04T15:56:38.5282449Z [36;1m            return blob_response(response.read(65537), response.status, expected)[0m
+2026-12-04T15:56:38.5282889Z [36;1m    except HTTPError as error:[0m
+2026-12-04T15:56:38.5283196Z [36;1m        error.close()[0m
+2026-12-04T15:56:38.5283598Z [36;1m        raise RuntimeError("Immutable evidence blob creation failed.") from None[0m
+2026-12-04T15:56:38.5284064Z [36;1m    except (URLError, TimeoutError, OSError):[0m
+2026-12-04T15:56:38.5284550Z [36;1m        raise RuntimeError("Immutable evidence blob creation did not complete.") from None[0m
+2026-12-04T15:56:38.5285005Z [36;1m[0m
+2026-12-04T15:56:38.5285238Z [36;1mretained_roles = {}[0m
+2026-12-04T15:56:38.5285505Z [36;1mtry:[0m
+2026-12-04T15:56:38.5285760Z [36;1m    for name, data in roles.items():[0m
+2026-12-04T15:56:38.5286131Z [36;1m        complete, parts = chunks(data.decode("utf-8"))[0m
+2026-12-04T15:56:38.5286637Z [36;1m        require(complete == data, "A full original role changed before immutable retention.")[0m
+2026-12-04T15:56:38.5287111Z [36;1m        whole_blob = put_blob(complete)[0m
+2026-12-04T15:56:38.5287433Z [36;1m        chunk_index = [][0m
+2026-12-04T15:56:38.5287749Z [36;1m        for number, part in enumerate(parts):[0m
+2026-12-04T15:56:38.5288093Z [36;1m            created = put_blob(part)[0m
+2026-12-04T15:56:38.5288484Z [36;1m            chunk_index.append({"part": number, "bytes": len(part),[0m
+2026-12-04T15:56:38.5288974Z [36;1m                "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})[0m
+2026-12-04T15:56:38.5289650Z [36;1m        retained_roles[name] = {"kind": ("EXACT_ORIGINAL_MEMBER" if name in ORIGINAL_ROLES[0m
+2026-12-04T15:56:38.5290373Z [36;1m            else "LOSSLESS_WHOLE_ORIGINAL_ZIP_WITH_COMPLETE_INVENTORY"[0m
+2026-12-04T15:56:38.5290825Z [36;1m            if name == "full_original_artifact"[0m
+2026-12-04T15:56:38.5291222Z [36;1m            else "LOSSLESS_AGGREGATE_OF_ALL_14_ORIGINAL_EXPORTS"),[0m
+2026-12-04T15:56:38.5291738Z [36;1m            "original_path": ORIGINAL_ROLES[name][0] if name in ORIGINAL_ROLES else None,[0m
+2026-12-04T15:56:38.5292279Z [36;1m            "bytes": len(complete), "sha256": hashlib.sha256(complete).hexdigest(),[0m
+2026-12-04T15:56:38.5292793Z [36;1m            "git_blob": whole_blob, "encoding": "UTF-8; original BOM preserved",[0m
+2026-12-04T15:56:38.5293271Z [36;1m            "chunks": chunk_index, "max_chunk_bytes": CHUNK_BYTES,[0m
+2026-12-04T15:56:38.5293800Z [36;1m            "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity"}[0m
+2026-12-04T15:56:38.5294396Z [36;1m        retained_notice = json.dumps({"role": name, "retained": retained_roles[name]},[0m
+2026-12-04T15:56:38.5294877Z [36;1m                                     ensure_ascii=True, sort_keys=True)[0m
+2026-12-04T15:56:38.5295301Z [36;1m        require(len(retained_notice.encode("ascii")) <= 190000,[0m
+2026-12-04T15:56:38.5295746Z [36;1m                "A completed-role notice exceeds its fixed bound.")[0m
+2026-12-04T15:56:38.5296226Z [36;1m        print("GEMMA4_ORIGINAL_ROLE_RETAINED " + retained_notice, flush=True)[0m
+2026-12-04T15:56:38.5296733Z [36;1m    index = {"schema": "resonance-original-gemma-evidence-roles/1",[0m
+2026-12-04T15:56:38.5297158Z [36;1m        "status": "PASS_DATA_RETENTION_ONLY",[0m
+2026-12-04T15:56:38.5297598Z [36;1m        "source_retention_contracts": {"passed": 3, "failed": 0, "skipped": 0},[0m
+2026-12-04T15:56:38.5298134Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T15:56:38.5298648Z [36;1m        "original_job": ORIGINAL_JOB, "original_run_attempt": 1,[0m
+2026-12-04T15:56:38.5299068Z [36;1m        "original_technical_status": ORIGINAL_STATUS,[0m
+2026-12-04T15:56:38.5299507Z [36;1m        "original_steps": job["steps"], "new_native_execution": "NOT_RUN",[0m
+2026-12-04T15:56:38.5300059Z [36;1m        "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T15:56:38.5300907Z [36;1m        "prior_complete_inventory": {"git_blob": INVENTORY_BLOB, "bytes": INVENTORY_BYTES,[0m
+2026-12-04T15:56:38.5301393Z [36;1m                                     "sha256": INVENTORY_SHA256},[0m
+2026-12-04T15:56:38.5301819Z [36;1m        "original_files": files, "original_file_count": len(files),[0m
+2026-12-04T15:56:38.5302263Z [36;1m        "original_expanded_bytes": EXPECTED_EXPANDED_BYTES,[0m
+2026-12-04T15:56:38.5302699Z [36;1m        "complete_roles": retained_roles, "projection_roles": [],[0m
+2026-12-04T15:56:38.5303241Z [36;1m        "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",[0m
+2026-12-04T15:56:38.5303818Z [36;1m        "semantic_acceptance": "REJECTED_BY_INDEPENDENT_REVIEW; no promotion",[0m
+2026-12-04T15:56:38.5304425Z [36;1m        "data_retention_scope": "FULL_ORIGINAL_BYTES_ONLY; no new model execution or accepted authority",[0m
+2026-12-04T15:56:38.5305076Z [36;1m        "transport_only_bounds": {"full_role_bytes": ROLE_BYTES, "chunk_bytes": CHUNK_BYTES,[0m
+2026-12-04T15:56:38.5305575Z [36;1m                                 "compact_index_ascii_bytes": 190000}}[0m
+2026-12-04T15:56:38.5306045Z [36;1m    safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T15:56:38.5306601Z [36;1m    safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a") + "\n"[0m
+2026-12-04T15:56:38.5307188Z [36;1m    require(len(safe_index.encode("ascii")) <= 190000 and json.loads(safe_index) == index,[0m
+2026-12-04T15:56:38.5307755Z [36;1m            "Compact retention index changed.")[0m
+2026-12-04T15:56:38.5308134Z [36;1m    index_blob = put_blob(safe_index.encode("ascii"))[0m
+2026-12-04T15:56:38.5308511Z [36;1mfinally:[0m
+2026-12-04T15:56:38.5308759Z [36;1m    del evidence_token[0m
+2026-12-04T15:56:38.5309131Z [36;1mprint("GEMMA4_COMPLETE_ORIGINAL_ROLES_INDEX_BEGIN", flush=True)[0m
+2026-12-04T15:56:38.5309560Z [36;1mprint(safe_index, end="", flush=True)[0m
+2026-12-04T15:56:38.5309959Z [36;1mprint("GEMMA4_COMPLETE_ORIGINAL_ROLES_INDEX_END", flush=True)[0m
+2026-12-04T15:56:38.5310841Z [36;1mprint(json.dumps({"index_git_blob": index_blob, "index_bytes": len(safe_index.encode("ascii")),[0m
+2026-12-04T15:56:38.5311443Z [36;1m                  "index_sha256": hashlib.sha256(safe_index.encode("ascii")).hexdigest()},[0m
+2026-12-04T15:56:38.5311902Z [36;1m                 sort_keys=True), flush=True)[0m
+2026-12-04T15:56:38.5312215Z [36;1mPY[0m
+2026-12-04T15:56:38.6288308Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T15:56:38.6288906Z env:
+2026-12-04T15:56:38.6291527Z   GH_TOKEN: ***
+2026-12-04T15:56:38.6291774Z ##[endgroup]
+2026-12-04T15:56:38.7169232Z test_all_fourteen_export_bytes_roundtrip_and_refuse_changed_geometry (__main__.ChunkContracts.test_all_fourteen_export_bytes_roundtrip_and_refuse_changed_geometry) ... ok
+2026-12-04T15:56:38.7170742Z test_blob_response_refuses_changed_status_repository_and_identity (__main__.ChunkContracts.test_blob_response_refuses_changed_status_repository_and_identity) ... ok
+2026-12-04T15:56:38.7276617Z test_exact_chunk_boundaries_and_roundtrip (__main__.ChunkContracts.test_exact_chunk_boundaries_and_roundtrip) ... ok
+2026-12-04T15:56:38.7277098Z 
+2026-12-04T15:56:38.7277265Z ----------------------------------------------------------------------
+2026-12-04T15:56:38.7277665Z Ran 3 tests in 0.013s
+2026-12-04T15:56:38.7277822Z 
+2026-12-04T15:56:38.7277920Z OK
+2026-12-04T15:56:49.6654223Z GEMMA4_ORIGINAL_ROLE_RETAINED {"retained": {"bytes": 1906647, "chunks": [{"bytes": 190000, "git_blob": "661b3bc2d5843d295ac1e8a439b4e85b87ed1e3a", "part": 0, "sha256": "339e3dad38e270d8238effaa25228618ff55ca0b73ed0de53a9c58a0486b7955"}, {"bytes": 190000, "git_blob": "f74a6ff4dc6ccc908d95d4432acce74a8d4015b5", "part": 1, "sha256": "33ca3a9cdf38968443b851cfa78232d1a8b5d489118d28b8ff40ec243fbb54e5"}, {"bytes": 190000, "git_blob": "e098982f4d3f27f25298891f1c837791ba81155f", "part": 2, "sha256": "6084694279911cde08cbb3a606ca963a6acee3fd18252248305e33add763c330"}, {"bytes": 190000, "git_blob": "d558a0fb56ad24d57b9e2b772f51927dcb0d9241", "part": 3, "sha256": "6064d19957923162bba166c526e88d7413cb4dc5361b42857d905edeab552d4b"}, {"bytes": 190000, "git_blob": "c0c7fa4279eac0168b68591d1662b333fd03aac2", "part": 4, "sha256": "2c2213f92ffba335eafd853ea5879be5bd10b92a5010f487b1f77d7e3979613a"}, {"bytes": 190000, "git_blob": "59960d7ae6c4134e434debf51d87a43913d63664", "part": 5, "sha256": "9d2b9b78a87bbe753fe9edeab23cf2feaa28e56b2dcbbfa0ae89e6c16f956bcf"}, {"bytes": 190000, "git_blob": "8299385a4d681cbde3f978d662b61423e11a6194", "part": 6, "sha256": "45560ea9b9df8bd16816b06d85e661ac858c0a9da9fe4195b705a333b7d4990b"}, {"bytes": 190000, "git_blob": "51702681b9283387e342dce684a76a6e99b51d38", "part": 7, "sha256": "1634ddb2cd47c679b58319ebba568c6e51b3b0095bca43403a7bb097d3383860"}, {"bytes": 190000, "git_blob": "f82b9b36f5d7b3d83a2dfbaf97ffe1eb2fe92b17", "part": 8, "sha256": "93c94f176f7c73397fd8de852036cc7d4ef8c43fe11bd893aba4488d40a8f583"}, {"bytes": 190000, "git_blob": "6a9b389b91657cf0496ce4e10897fd32c3072605", "part": 9, "sha256": "b327854134cec9b341f3a25ae962fd2505b8b28ef43d110f5c4a20b8a07967db"}, {"bytes": 6647, "git_blob": "f646cd56ebf6ab4df0ad9f7ffd048a59620f477e", "part": 10, "sha256": "b63dd6308b5fead54f76d320763075cc35a91c5e1b7bf97bd8d27f89d16484f1"}], "encoding": "UTF-8; original BOM preserved", "git_blob": "f3debe6c4786315ec2b8043d2176cf61841b1aff", "kind": "LOSSLESS_WHOLE_ORIGINAL_ZIP_WITH_COMPLETE_INVENTORY", "max_chunk_bytes": 190000, "original_path": null, "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity", "sha256": "f3ecc5e227ba0f1efd4c3da0654f379ba41d5b02777cf5060a7bf5cb6f4dbafb"}, "role": "full_original_artifact"}
+2026-12-04T15:57:23.0452534Z GEMMA4_ORIGINAL_ROLE_RETAINED {"retained": {"bytes": 8026824, "chunks": [{"bytes": 190000, "git_blob": "5866308cf6a53dd0e1845d9e39c93a84972013ed", "part": 0, "sha256": "d511cb441c57b8c82a257bb71f30206a17bbd376352fcbc0086c2fa1e12014cc"}, {"bytes": 190000, "git_blob": "3af72b22ac6dc700497bdd4ec453b304dfad7fb9", "part": 1, "sha256": "73a6ae72732418b8d52f4a7d1dcb48f7d9392c672fb31ba2da191d09425f7173"}, {"bytes": 190000, "git_blob": "3508fb5f46bfbfade894ce91c665295d09b6c0fd", "part": 2, "sha256": "c2bdec1eedf897604cb4d6a6303daabc4586d164f80fd161e65e304945469c40"}, {"bytes": 190000, "git_blob": "a758fa6f8c7efa47b72c2d8eb38f31e86c5b6ade", "part": 3, "sha256": "cb75d56d3856810679d5d06180dabfdcf28fe9744e76eb4b4d74154120cbde92"}, {"bytes": 190000, "git_blob": "bd9e427f6c96c76367b969308c1a5e5647ea3a08", "part": 4, "sha256": "49c000e5b00adc792523644192dd929a9a77f0ee0ac2834f65f194ec46da3474"}, {"bytes": 190000, "git_blob": "8e64439ee72fad5519a61ed8010c1b2be66dc14a", "part": 5, "sha256": "14f35a3de4d564e261c2d292d2e4dc9564cb33cc1325c439bb3c54d186b03683"}, {"bytes": 190000, "git_blob": "faed663e8193e825a6cb0759b0827ee22006b66b", "part": 6, "sha256": "9f665372130677fdefac4c6657116395f94336814e6f94f0e12f4e6b38b580de"}, {"bytes": 190000, "git_blob": "8d17559c42fb4f1d21eebc416a3b956b2cda5d4c", "part": 7, "sha256": "46a671c608f7f6325ffa7623b234f17aed4b3ca32f37be41ea511a2ce6f63120"}, {"bytes": 190000, "git_blob": "1544492b9c04b8913e8d9ea1441c85b7431dd302", "part": 8, "sha256": "bcadc7a1cb402878a61d13135d13291f4aaa5eab14b69dd9caedec116f57e1d0"}, {"bytes": 190000, "git_blob": "d7b99f85f7541d537001f99f7847b43f8df9c92e", "part": 9, "sha256": "5207c5443e0878db0cf43d5ca6b9daf459c51c1281b46cfc5027d55dd2319275"}, {"bytes": 190000, "git_blob": "244f841ad728053f2a03980bd1825d21916e2568", "part": 10, "sha256": "3d88b08bd2c6f69ebbc61b22fdfc715c590295b864d876de24e7b0fe8258bb1e"}, {"bytes": 190000, "git_blob": "299177defe77a529d2cab5a65eb45526cdcaec63", "part": 11, "sha256": "b7f765e92cac8c817d154e497e2e62eb2a1c43a9dbd8ba60050571f673013598"}, {"bytes": 190000, "git_blob": "a14240a6586a2d64802a669c46804111e3979c20", "part": 12, "sha256": "0fb917cf4dc895f90ca05883e0504040652a145926cc1261dfe7a4c48e2dcecc"}, {"bytes": 190000, "git_blob": "fc6d5dc7237da5616d0ada7e77f32022370924fb", "part": 13, "sha256": "b8687239de0a41c8dcd0c86e2e310d72ea668cd81dba159d08df2aaf08c4bef0"}, {"bytes": 190000, "git_blob": "128427a9e6daa720da1ca0da17e537f38d2eaf62", "part": 14, "sha256": "702d7c4206ab79b450564d48a1b6938ae82ff07e5a1b5fc54ca390a251aa4f88"}, {"bytes": 190000, "git_blob": "28ed779650516c366f699a5fdb72a516b3817361", "part": 15, "sha256": "ab9eef74b1befdbc09364a56ee4cfb46ef8ad80131c63dfc9a3ccc572b280459"}, {"bytes": 190000, "git_blob": "7cce52c2af6ec57dddc71fdba7388993b841561c", "part": 16, "sha256": "3a4c2c47776953291694996f1af3875de2f0ec41a99f009bc7c367524c0cce42"}, {"bytes": 190000, "git_blob": "114a67ed254c13a8fd7f2cb17c329b3aadcccffd", "part": 17, "sha256": "b7d979e04540c382e65b12262e5098433c22bacf93b620d10221d48f8e2b3133"}, {"bytes": 190000, "git_blob": "3b010a66586f5e19f42d55e9e3cb6035ed4c0106", "part": 18, "sha256": "4cc9e21526935fef60cd1e9aa04532d9761530490203ad46d2effc0e03d9b081"}, {"bytes": 190000, "git_blob": "a72a783e0ad2a9f65f93be4a92eea5e827ba9dc1", "part": 19, "sha256": "7f41225265a4d07b91ad37d3f04023c8767a02fb0e93fa5c0dbc981f0ff0d61b"}, {"bytes": 190000, "git_blob": "f6d2885310377462d7e1272a35b469e1b20e9021", "part": 20, "sha256": "6734517b688a426757cd1243f75dd978a63ab082be85caf41b6f7f3bb3f5ce44"}, {"bytes": 190000, "git_blob": "b3903faeb6891ee5f86baa6a3b4541745963b1e7", "part": 21, "sha256": "d3a47ff3dfebca28e87cbc5c312fbcb760e88276d5213ae286c98dcbdd4fd13e"}, {"bytes": 190000, "git_blob": "9438af636d9147e53dae9f06817acbb8a78bce14", "part": 22, "sha256": "cf62ac9cdb26f03f2febb3f99738a12142f6cdf9c155667c645a915e2c62621e"}, {"bytes": 190000, "git_blob": "248156f6c59c28555b082912a18679cbc599e2b3", "part": 23, "sha256": "acd441d6b3e7b80b339ba7850dcb521bc52669f53a1e22ccab21b3e42ccbcb9c"}, {"bytes": 190000, "git_blob": "f68e529234466865e833d711b3441e2a47c3633b", "part": 24, "sha256": "f5501a6e2a4c61f77fb7d7ec73ce5cc5173ae82c944b94163f789247db4a8071"}, {"bytes": 190000, "git_blob": "04abb703b8f08c0d0528f8a958ef4559279ece78", "part": 25, "sha256": "fa62890ebb6a35c4e51e7ed6b084d35c7caa6c73f07911141772f3d88b7f4215"}, {"bytes": 190000, "git_blob": "62819e7f2c3271bcdc6475a03defbc2d79be35d8", "part": 26, "sha256": "92db40240c77455bc1fcb5b12308d97634c545a9ef54761d0281abfc69188711"}, {"bytes": 190000, "git_blob": "0689df62b5ebdfbd9e8c71a13f922077acf98686", "part": 27, "sha256": "45ed197fa055c8d6c4e419ff084c8f4aebcd2cc6c77cd98ca5718f260fb661e4"}, {"bytes": 190000, "git_blob": "4a20a4a786955b486a7de534a2b5c8e0b297fabe", "part": 28, "sha256": "a3c1ae0a93db1c7e2a7e2f1d1dd8035e126818212cc577b19d158830af509366"}, {"bytes": 190000, "git_blob": "baf3e11ef46cc6158adac8cdc9e823fc3132efe3", "part": 29, "sha256": "17861262a4ad4514fb2a0b7b1d59755f9d5c21a9b31121d5953c159826bfdc52"}, {"bytes": 190000, "git_blob": "9f8537d24d41733d01a800f26767f202c5799e41", "part": 30, "sha256": "fbb3e5007da17a3e16850d0869cb53dcb46546670f05a5e1da8083d0d07640df"}, {"bytes": 190000, "git_blob": "d84966e22ad124b928818bbb88012f3d75f39988", "part": 31, "sha256": "1f28b478b2af414fd2a060ba376e52e74ffbbbba245c8a166e3ea4d6e5bbde87"}, {"bytes": 190000, "git_blob": "621049f5b6743ad0214fa20cabd4612336a4d56e", "part": 32, "sha256": "6b8c36e37be29c02066b3b3f3e7602b73b0fccf81adff20b2b0227efc4a24682"}, {"bytes": 190000, "git_blob": "3a6ab9ad32689006f083254fa5850c1e442cfc84", "part": 33, "sha256": "3ae3be5723daac1b74407b126e4d2c2090005f5a1ac7c1fbfa5815a66a610ec4"}, {"bytes": 190000, "git_blob": "ad557273cbc3a894d29da2c7feedf32326e6367c", "part": 34, "sha256": "9c28246dc7e493016864d78b6d516156ef95476d9656c647c9677c44aff9a699"}, {"bytes": 190000, "git_blob": "b3790067bd0d865f932d748c7c7e76e7d91f777f", "part": 35, "sha256": "d54068a916b7311ce7deeb3ae52ef7dca39ebcbff1243371f57b022808bfeabb"}, {"bytes": 190000, "git_blob": "041a7c3ce07704f38638e93b8523d7698ddb56e8", "part": 36, "sha256": "ea4ddb1c69bcc65d279e979717c22ad3e5aedb8406d20c32caa466a26c75f9a3"}, {"bytes": 190000, "git_blob": "c327e2be32e943eff248cb8769fd8e71408a0d53", "part": 37, "sha256": "b629ab14067a0b11dc05d864b5eca9df80a25087fb869e0dff1049d9613b221c"}, {"bytes": 190000, "git_blob": "7e49eb0a60a6b36867bffbf44270b908362743a7", "part": 38, "sha256": "9bc4f569c924b116f25e7c7b6b9de5f174c87595ec0c2f9965402feb95781c54"}, {"bytes": 190000, "git_blob": "a7f4ef420457eb756593f4fcf74e43936d8055e4", "part": 39, "sha256": "b82e0f8c9f2cba396cd1b50616ab922082938e20277842b89be8cd0830a7c284"}, {"bytes": 190000, "git_blob": "123f0056e056a20a43d15fc719fa536fd6fc3c51", "part": 40, "sha256": "81f2e941d638a40894b7951b9630b4db199265056f23a77c9e6aef2cca00c36f"}, {"bytes": 190000, "git_blob": "7631eab43fc80fcc77714453535c90659b3f5b05", "part": 41, "sha256": "da6e5953207a0e77b96f1d29285325cd38a62055607368f780bb3a7779e601f6"}, {"bytes": 46824, "git_blob": "4491d90c395ee30f82d26ce2941e221a232052f6", "part": 42, "sha256": "8096e51fbd688f1fce711b3892d98f94e4b93b2afa8ad2846d3aa147dad52b03"}], "encoding": "UTF-8; original BOM preserved", "git_blob": "3c9a15852878b8b6d5992d515e7b6564dc675f7e", "kind": "EXACT_ORIGINAL_MEMBER", "max_chunk_bytes": 190000, "original_path": "native/qualification.json", "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity", "sha256": "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"}, "role": "native_qualification"}
+2026-12-04T15:57:27.9276688Z GEMMA4_ORIGINAL_ROLE_RETAINED {"retained": {"bytes": 1095996, "chunks": [{"bytes": 190000, "git_blob": "84af803a09766f85cb27cb65d0eb7560d97f8ab3", "part": 0, "sha256": "36e650dda970a6a044ea33753ec9d2c48148fe75deac98e5d5f49eb0e07650af"}, {"bytes": 190000, "git_blob": "ad61a9064593e0d9c0ce40b096048867fbfda137", "part": 1, "sha256": "552c572e840b6dda781338d47f5b094f2947ea7445abe5df2cf0ec9d3e8687bb"}, {"bytes": 190000, "git_blob": "e4d73e5701bfa5def2aea497ef7b74de4153ebd0", "part": 2, "sha256": "95b3d568d4b76267fb145b3956dd52535329b3b3ae54adf375c9fb7ef25c0ca3"}, {"bytes": 190000, "git_blob": "ed8a65206f9116937aea232ab76ca1907432796d", "part": 3, "sha256": "20208dda0053fe99246619b1a53024b8b0b20926f17810bd5cecb7deff488994"}, {"bytes": 190000, "git_blob": "66f1b95cad92329c3a561455103fa8138c34c022", "part": 4, "sha256": "224977b592c01cb04ae762950d276315e47f0ad7d1e7b0047b69e181664fd0ec"}, {"bytes": 145996, "git_blob": "64cc61004bb95d2a512c843ae5c48fcd43c56a08", "part": 5, "sha256": "c0f73f774d1cf39a61f093c399f5aac1e5f52aa4894d14414342a5f705d445bf"}], "encoding": "UTF-8; original BOM preserved", "git_blob": "ea3f7551d0e7c779bf7bd8bf506c63dcab92cc81", "kind": "EXACT_ORIGINAL_MEMBER", "max_chunk_bytes": 190000, "original_path": "native/run/native-live-after.json", "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity", "sha256": "c96e7c8a7644c69634b415c7f93563ecfc10c93512a81c99d76582b045126995"}, "role": "native_live_after"}
+2026-12-04T15:57:31.6343622Z GEMMA4_ORIGINAL_ROLE_RETAINED {"retained": {"bytes": 738074, "chunks": [{"bytes": 190000, "git_blob": "0592445ec32047db56f71b82ea07862adecb09c9", "part": 0, "sha256": "0fa973462c7f6ade84f08fbb14ff24d91931ae35ee0c0f65fb9047f202db4485"}, {"bytes": 190000, "git_blob": "791335805148317d6cbf4063b8ad2d26cca65244", "part": 1, "sha256": "983c573f8173d4df30aaebf8d6407b5e0fc8328ec06913d5c668d83f0cf4611e"}, {"bytes": 190000, "git_blob": "e5b6cfb478b3a2e62ed68653e229f3fe6d759eef", "part": 2, "sha256": "a6a06978492352e722aed1d0c76170fe89fcd9f7c433c5fb633f9d9a8d5fd357"}, {"bytes": 168074, "git_blob": "551443a58437945cde2164a033f9b19c548fb831", "part": 3, "sha256": "618cb1fc6bbb3e51fe9d1c443d61fdd9935d527ffc2be3a4f11e698118156ab9"}], "encoding": "UTF-8; original BOM preserved", "git_blob": "1378fcaed32da127c3ebe3a6cc735d069a994eb7", "kind": "LOSSLESS_AGGREGATE_OF_ALL_14_ORIGINAL_EXPORTS", "max_chunk_bytes": 190000, "original_path": null, "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity", "sha256": "cc209263e08b5493899aaf36b135d4983150243829668ae3d6d17bcfd0301e1a"}, "role": "all14_exports"}
+2026-12-04T15:57:32.1257929Z GEMMA4_COMPLETE_ORIGINAL_ROLES_INDEX_BEGIN
+2026-12-04T15:57:32.1258333Z {
+2026-12-04T15:57:32.1258559Z   "artifact_bytes": 1384710,
+2026-12-04T15:57:32.1259249Z   "artifact_id": 15856263002,
+2026-12-04T15:57:32.1259688Z   "artifact_sha256": "6d75b70e4644c2588899cdc909f674731be8cdcb80d8fe7f764defed9f6cd33e",
+2026-12-04T15:57:32.1260348Z   "complete_roles": {
+2026-12-04T15:57:32.1260590Z     "all14_exports": {
+2026-12-04T15:57:32.1260851Z       "bytes": 738074,
+2026-12-04T15:57:32.1261093Z       "chunks": [
+2026-12-04T15:57:32.1261310Z         {
+2026-12-04T15:57:32.1261552Z           "bytes": 190000,
+2026-12-04T15:57:32.1261878Z           "git_blob": "0592445ec32047db56f71b82ea07862adecb09c9",
+2026-12-04T15:57:32.1262195Z           "part": 0,
+2026-12-04T15:57:32.1262585Z           "sha256": "0fa973462c7f6ade84f08fbb14ff24d91931ae35ee0c0f65fb9047f202db4485"
+2026-12-04T15:57:32.1262983Z         },
+2026-12-04T15:57:32.1263177Z         {
+2026-12-04T15:57:32.1263369Z           "bytes": 190000,
+2026-12-04T15:57:32.1263643Z           "git_blob": "791335805148317d6cbf4063b8ad2d26cca65244",
+2026-12-04T15:57:32.1263985Z           "part": 1,
+2026-12-04T15:57:32.1264330Z           "sha256": "983c573f8173d4df30aaebf8d6407b5e0fc8328ec06913d5c668d83f0cf4611e"
+2026-12-04T15:57:32.1264716Z         },
+2026-12-04T15:57:32.1264910Z         {
+2026-12-04T15:57:32.1265106Z           "bytes": 190000,
+2026-12-04T15:57:32.1265388Z           "git_blob": "e5b6cfb478b3a2e62ed68653e229f3fe6d759eef",
+2026-12-04T15:57:32.1266098Z           "part": 2,
+2026-12-04T15:57:32.1266485Z           "sha256": "a6a06978492352e722aed1d0c76170fe89fcd9f7c433c5fb633f9d9a8d5fd357"
+2026-12-04T15:57:32.1266896Z         },
+2026-12-04T15:57:32.1267078Z         {
+2026-12-04T15:57:32.1267286Z           "bytes": 168074,
+2026-12-04T15:57:32.1267700Z           "git_blob": "551443a58437945cde2164a033f9b19c548fb831",
+2026-12-04T15:57:32.1267993Z           "part": 3,
+2026-12-04T15:57:32.1268315Z           "sha256": "618cb1fc6bbb3e51fe9d1c443d61fdd9935d527ffc2be3a4f11e698118156ab9"
+2026-12-04T15:57:32.1268701Z         }
+2026-12-04T15:57:32.1268884Z       ],
+2026-12-04T15:57:32.1269103Z       "encoding": "UTF-8; original BOM preserved",
+2026-12-04T15:57:32.1269443Z       "git_blob": "1378fcaed32da127c3ebe3a6cc735d069a994eb7",
+2026-12-04T15:57:32.1269815Z       "kind": "LOSSLESS_AGGREGATE_OF_ALL_14_ORIGINAL_EXPORTS",
+2026-12-04T15:57:32.1270255Z       "max_chunk_bytes": 190000,
+2026-12-04T15:57:32.1270508Z       "original_path": null,
+2026-12-04T15:57:32.1270875Z       "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity",
+2026-12-04T15:57:32.1271386Z       "sha256": "cc209263e08b5493899aaf36b135d4983150243829668ae3d6d17bcfd0301e1a"
+2026-12-04T15:57:32.1271743Z     },
+2026-12-04T15:57:32.1271948Z     "full_original_artifact": {
+2026-12-04T15:57:32.1272194Z       "bytes": 1906647,
+2026-12-04T15:57:32.1272422Z       "chunks": [
+2026-12-04T15:57:32.1272619Z         {
+2026-12-04T15:57:32.1272809Z           "bytes": 190000,
+2026-12-04T15:57:32.1273077Z           "git_blob": "661b3bc2d5843d295ac1e8a439b4e85b87ed1e3a",
+2026-12-04T15:57:32.1273379Z           "part": 0,
+2026-12-04T15:57:32.1273699Z           "sha256": "339e3dad38e270d8238effaa25228618ff55ca0b73ed0de53a9c58a0486b7955"
+2026-12-04T15:57:32.1274068Z         },
+2026-12-04T15:57:32.1337128Z         {
+2026-12-04T15:57:32.1337393Z           "bytes": 190000,
+2026-12-04T15:57:32.1337742Z           "git_blob": "f74a6ff4dc6ccc908d95d4432acce74a8d4015b5",
+2026-12-04T15:57:32.1338100Z           "part": 1,
+2026-12-04T15:57:32.1338452Z           "sha256": "33ca3a9cdf38968443b851cfa78232d1a8b5d489118d28b8ff40ec243fbb54e5"
+2026-12-04T15:57:32.1338847Z         },
+2026-12-04T15:57:32.1339082Z         {
+2026-12-04T15:57:32.1339314Z           "bytes": 190000,
+2026-12-04T15:57:32.1339613Z           "git_blob": "e098982f4d3f27f25298891f1c837791ba81155f",
+2026-12-04T15:57:32.1339914Z           "part": 2,
+2026-12-04T15:57:32.1340361Z           "sha256": "6084694279911cde08cbb3a606ca963a6acee3fd18252248305e33add763c330"
+2026-12-04T15:57:32.1340748Z         },
+2026-12-04T15:57:32.1340950Z         {
+2026-12-04T15:57:32.1341158Z           "bytes": 190000,
+2026-12-04T15:57:32.1341671Z           "git_blob": "d558a0fb56ad24d57b9e2b772f51927dcb0d9241",
+2026-12-04T15:57:32.1341988Z           "part": 3,
+2026-12-04T15:57:32.1342320Z           "sha256": "6064d19957923162bba166c526e88d7413cb4dc5361b42857d905edeab552d4b"
+2026-12-04T15:57:32.1342710Z         },
+2026-12-04T15:57:32.1342905Z         {
+2026-12-04T15:57:32.1343108Z           "bytes": 190000,
+2026-12-04T15:57:32.1343393Z           "git_blob": "c0c7fa4279eac0168b68591d1662b333fd03aac2",
+2026-12-04T15:57:32.1343711Z           "part": 4,
+2026-12-04T15:57:32.1344057Z           "sha256": "2c2213f92ffba335eafd853ea5879be5bd10b92a5010f487b1f77d7e3979613a"
+2026-12-04T15:57:32.1344450Z         },
+2026-12-04T15:57:32.1344654Z         {
+2026-12-04T15:57:32.1344861Z           "bytes": 190000,
+2026-12-04T15:57:32.1345149Z           "git_blob": "59960d7ae6c4134e434debf51d87a43913d63664",
+2026-12-04T15:57:32.1345465Z           "part": 5,
+2026-12-04T15:57:32.1345820Z           "sha256": "9d2b9b78a87bbe753fe9edeab23cf2feaa28e56b2dcbbfa0ae89e6c16f956bcf"
+2026-12-04T15:57:32.1346223Z         },
+2026-12-04T15:57:32.1346419Z         {
+2026-12-04T15:57:32.1346625Z           "bytes": 190000,
+2026-12-04T15:57:32.1346973Z           "git_blob": "8299385a4d681cbde3f978d662b61423e11a6194",
+2026-12-04T15:57:32.1347286Z           "part": 6,
+2026-12-04T15:57:32.1347628Z           "sha256": "45560ea9b9df8bd16816b06d85e661ac858c0a9da9fe4195b705a333b7d4990b"
+2026-12-04T15:57:32.1348029Z         },
+2026-12-04T15:57:32.1348227Z         {
+2026-12-04T15:57:32.1348468Z           "bytes": 190000,
+2026-12-04T15:57:32.1348763Z           "git_blob": "51702681b9283387e342dce684a76a6e99b51d38",
+2026-12-04T15:57:32.1349070Z           "part": 7,
+2026-12-04T15:57:32.1349538Z           "sha256": "1634ddb2cd47c679b58319ebba568c6e51b3b0095bca43403a7bb097d3383860"
+2026-12-04T15:57:32.1349928Z         },
+2026-12-04T15:57:32.1350232Z         {
+2026-12-04T15:57:32.1350437Z           "bytes": 190000,
+2026-12-04T15:57:32.1350727Z           "git_blob": "f82b9b36f5d7b3d83a2dfbaf97ffe1eb2fe92b17",
+2026-12-04T15:57:32.1351050Z           "part": 8,
+2026-12-04T15:57:32.1351391Z           "sha256": "93c94f176f7c73397fd8de852036cc7d4ef8c43fe11bd893aba4488d40a8f583"
+2026-12-04T15:57:32.1351772Z         },
+2026-12-04T15:57:32.1351974Z         {
+2026-12-04T15:57:32.1352177Z           "bytes": 190000,
+2026-12-04T15:57:32.1352462Z           "git_blob": "6a9b389b91657cf0496ce4e10897fd32c3072605",
+2026-12-04T15:57:32.1352773Z           "part": 9,
+2026-12-04T15:57:32.1353115Z           "sha256": "b327854134cec9b341f3a25ae962fd2505b8b28ef43d110f5c4a20b8a07967db"
+2026-12-04T15:57:32.1353497Z         },
+2026-12-04T15:57:32.1353695Z         {
+2026-12-04T15:57:32.1353902Z           "bytes": 6647,
+2026-12-04T15:57:32.1354194Z           "git_blob": "f646cd56ebf6ab4df0ad9f7ffd048a59620f477e",
+2026-12-04T15:57:32.1354516Z           "part": 10,
+2026-12-04T15:57:32.1354868Z           "sha256": "b63dd6308b5fead54f76d320763075cc35a91c5e1b7bf97bd8d27f89d16484f1"
+2026-12-04T15:57:32.1355254Z         }
+2026-12-04T15:57:32.1355455Z       ],
+2026-12-04T15:57:32.1355694Z       "encoding": "UTF-8; original BOM preserved",
+2026-12-04T15:57:32.1356041Z       "git_blob": "f3debe6c4786315ec2b8043d2176cf61841b1aff",
+2026-12-04T15:57:32.1356424Z       "kind": "LOSSLESS_WHOLE_ORIGINAL_ZIP_WITH_COMPLETE_INVENTORY",
+2026-12-04T15:57:32.1356777Z       "max_chunk_bytes": 190000,
+2026-12-04T15:57:32.1357040Z       "original_path": null,
+2026-12-04T15:57:32.1357431Z       "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity",
+2026-12-04T15:57:32.1357973Z       "sha256": "f3ecc5e227ba0f1efd4c3da0654f379ba41d5b02777cf5060a7bf5cb6f4dbafb"
+2026-12-04T15:57:32.1358362Z     },
+2026-12-04T15:57:32.1358576Z     "native_live_after": {
+2026-12-04T15:57:32.1358815Z       "bytes": 1095996,
+2026-12-04T15:57:32.1359040Z       "chunks": [
+2026-12-04T15:57:32.1359250Z         {
+2026-12-04T15:57:32.1359453Z           "bytes": 190000,
+2026-12-04T15:57:32.1359743Z           "git_blob": "84af803a09766f85cb27cb65d0eb7560d97f8ab3",
+2026-12-04T15:57:32.1360357Z           "part": 0,
+2026-12-04T15:57:32.1360703Z           "sha256": "36e650dda970a6a044ea33753ec9d2c48148fe75deac98e5d5f49eb0e07650af"
+2026-12-04T15:57:32.1361101Z         },
+2026-12-04T15:57:32.1361303Z         {
+2026-12-04T15:57:32.1361507Z           "bytes": 190000,
+2026-12-04T15:57:32.1361793Z           "git_blob": "ad61a9064593e0d9c0ce40b096048867fbfda137",
+2026-12-04T15:57:32.1362105Z           "part": 1,
+2026-12-04T15:57:32.1362448Z           "sha256": "552c572e840b6dda781338d47f5b094f2947ea7445abe5df2cf0ec9d3e8687bb"
+2026-12-04T15:57:32.1362828Z         },
+2026-12-04T15:57:32.1363021Z         {
+2026-12-04T15:57:32.1363222Z           "bytes": 190000,
+2026-12-04T15:57:32.1363511Z           "git_blob": "e4d73e5701bfa5def2aea497ef7b74de4153ebd0",
+2026-12-04T15:57:32.1363822Z           "part": 2,
+2026-12-04T15:57:32.1364155Z           "sha256": "95b3d568d4b76267fb145b3956dd52535329b3b3ae54adf375c9fb7ef25c0ca3"
+2026-12-04T15:57:32.1364538Z         },
+2026-12-04T15:57:32.1364734Z         {
+2026-12-04T15:57:32.1364944Z           "bytes": 190000,
+2026-12-04T15:57:32.1365226Z           "git_blob": "ed8a65206f9116937aea232ab76ca1907432796d",
+2026-12-04T15:57:32.1365539Z           "part": 3,
+2026-12-04T15:57:32.1365875Z           "sha256": "20208dda0053fe99246619b1a53024b8b0b20926f17810bd5cecb7deff488994"
+2026-12-04T15:57:32.1366247Z         },
+2026-12-04T15:57:32.1366440Z         {
+2026-12-04T15:57:32.1366643Z           "bytes": 190000,
+2026-12-04T15:57:32.1366921Z           "git_blob": "66f1b95cad92329c3a561455103fa8138c34c022",
+2026-12-04T15:57:32.1367234Z           "part": 4,
+2026-12-04T15:57:32.1367684Z           "sha256": "224977b592c01cb04ae762950d276315e47f0ad7d1e7b0047b69e181664fd0ec"
+2026-12-04T15:57:32.1368057Z         },
+2026-12-04T15:57:32.1368251Z         {
+2026-12-04T15:57:32.1368451Z           "bytes": 145996,
+2026-12-04T15:57:32.1368731Z           "git_blob": "64cc61004bb95d2a512c843ae5c48fcd43c56a08",
+2026-12-04T15:57:32.1369044Z           "part": 5,
+2026-12-04T15:57:32.1369388Z           "sha256": "c0f73f774d1cf39a61f093c399f5aac1e5f52aa4894d14414342a5f705d445bf"
+2026-12-04T15:57:32.1369765Z         }
+2026-12-04T15:57:32.1369960Z       ],
+2026-12-04T15:57:32.1370317Z       "encoding": "UTF-8; original BOM preserved",
+2026-12-04T15:57:32.1370670Z       "git_blob": "ea3f7551d0e7c779bf7bd8bf506c63dcab92cc81",
+2026-12-04T15:57:32.1371005Z       "kind": "EXACT_ORIGINAL_MEMBER",
+2026-12-04T15:57:32.1371280Z       "max_chunk_bytes": 190000,
+2026-12-04T15:57:32.1371587Z       "original_path": "native/run/native-live-after.json",
+2026-12-04T15:57:32.1372045Z       "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity",
+2026-12-04T15:57:32.1372585Z       "sha256": "c96e7c8a7644c69634b415c7f93563ecfc10c93512a81c99d76582b045126995"
+2026-12-04T15:57:32.1372976Z     },
+2026-12-04T15:57:32.1373188Z     "native_qualification": {
+2026-12-04T15:57:32.1373437Z       "bytes": 8026824,
+2026-12-04T15:57:32.1373660Z       "chunks": [
+2026-12-04T15:57:32.1373867Z         {
+2026-12-04T15:57:32.1374066Z           "bytes": 190000,
+2026-12-04T15:57:32.1374343Z           "git_blob": "5866308cf6a53dd0e1845d9e39c93a84972013ed",
+2026-12-04T15:57:32.1374648Z           "part": 0,
+2026-12-04T15:57:32.1374983Z           "sha256": "d511cb441c57b8c82a257bb71f30206a17bbd376352fcbc0086c2fa1e12014cc"
+2026-12-04T15:57:32.1375352Z         },
+2026-12-04T15:57:32.1375535Z         {
+2026-12-04T15:57:32.1375723Z           "bytes": 190000,
+2026-12-04T15:57:32.1375998Z           "git_blob": "3af72b22ac6dc700497bdd4ec453b304dfad7fb9",
+2026-12-04T15:57:32.1376300Z           "part": 1,
+2026-12-04T15:57:32.1376635Z           "sha256": "73a6ae72732418b8d52f4a7d1dcb48f7d9392c672fb31ba2da191d09425f7173"
+2026-12-04T15:57:32.1377007Z         },
+2026-12-04T15:57:32.1377193Z         {
+2026-12-04T15:57:32.1377389Z           "bytes": 190000,
+2026-12-04T15:57:32.1377665Z           "git_blob": "3508fb5f46bfbfade894ce91c665295d09b6c0fd",
+2026-12-04T15:57:32.1377972Z           "part": 2,
+2026-12-04T15:57:32.1378432Z           "sha256": "c2bdec1eedf897604cb4d6a6303daabc4586d164f80fd161e65e304945469c40"
+2026-12-04T15:57:32.1378810Z         },
+2026-12-04T15:57:32.1378999Z         {
+2026-12-04T15:57:32.1379198Z           "bytes": 190000,
+2026-12-04T15:57:32.1379481Z           "git_blob": "a758fa6f8c7efa47b72c2d8eb38f31e86c5b6ade",
+2026-12-04T15:57:32.1379791Z           "part": 3,
+2026-12-04T15:57:32.1380219Z           "sha256": "cb75d56d3856810679d5d06180dabfdcf28fe9744e76eb4b4d74154120cbde92"
+2026-12-04T15:57:32.1380590Z         },
+2026-12-04T15:57:32.1380780Z         {
+2026-12-04T15:57:32.1380978Z           "bytes": 190000,
+2026-12-04T15:57:32.1381254Z           "git_blob": "bd9e427f6c96c76367b969308c1a5e5647ea3a08",
+2026-12-04T15:57:32.1381562Z           "part": 4,
+2026-12-04T15:57:32.1381892Z           "sha256": "49c000e5b00adc792523644192dd929a9a77f0ee0ac2834f65f194ec46da3474"
+2026-12-04T15:57:32.1382264Z         },
+2026-12-04T15:57:32.1382457Z         {
+2026-12-04T15:57:32.1382663Z           "bytes": 190000,
+2026-12-04T15:57:32.1382942Z           "git_blob": "8e64439ee72fad5519a61ed8010c1b2be66dc14a",
+2026-12-04T15:57:32.1383261Z           "part": 5,
+2026-12-04T15:57:32.1383611Z           "sha256": "14f35a3de4d564e261c2d292d2e4dc9564cb33cc1325c439bb3c54d186b03683"
+2026-12-04T15:57:32.1384018Z         },
+2026-12-04T15:57:32.1384215Z         {
+2026-12-04T15:57:32.1384417Z           "bytes": 190000,
+2026-12-04T15:57:32.1384712Z           "git_blob": "faed663e8193e825a6cb0759b0827ee22006b66b",
+2026-12-04T15:57:32.1385042Z           "part": 6,
+2026-12-04T15:57:32.1385391Z           "sha256": "9f665372130677fdefac4c6657116395f94336814e6f94f0e12f4e6b38b580de"
+2026-12-04T15:57:32.1385771Z         },
+2026-12-04T15:57:32.1386081Z         {
+2026-12-04T15:57:32.1386279Z           "bytes": 190000,
+2026-12-04T15:57:32.1386558Z           "git_blob": "8d17559c42fb4f1d21eebc416a3b956b2cda5d4c",
+2026-12-04T15:57:32.1386875Z           "part": 7,
+2026-12-04T15:57:32.1387220Z           "sha256": "46a671c608f7f6325ffa7623b234f17aed4b3ca32f37be41ea511a2ce6f63120"
+2026-12-04T15:57:32.1387621Z         },
+2026-12-04T15:57:32.1387810Z         {
+2026-12-04T15:57:32.1388030Z           "bytes": 190000,
+2026-12-04T15:57:32.1388298Z           "git_blob": "1544492b9c04b8913e8d9ea1441c85b7431dd302",
+2026-12-04T15:57:32.1388591Z           "part": 8,
+2026-12-04T15:57:32.1388937Z           "sha256": "bcadc7a1cb402878a61d13135d13291f4aaa5eab14b69dd9caedec116f57e1d0"
+2026-12-04T15:57:32.1389328Z         },
+2026-12-04T15:57:32.1389520Z         {
+2026-12-04T15:57:32.1389720Z           "bytes": 190000,
+2026-12-04T15:57:32.1390003Z           "git_blob": "d7b99f85f7541d537001f99f7847b43f8df9c92e",
+2026-12-04T15:57:32.1390451Z           "part": 9,
+2026-12-04T15:57:32.1390793Z           "sha256": "5207c5443e0878db0cf43d5ca6b9daf459c51c1281b46cfc5027d55dd2319275"
+2026-12-04T15:57:32.1391169Z         },
+2026-12-04T15:57:32.1391369Z         {
+2026-12-04T15:57:32.1391576Z           "bytes": 190000,
+2026-12-04T15:57:32.1391863Z           "git_blob": "244f841ad728053f2a03980bd1825d21916e2568",
+2026-12-04T15:57:32.1392188Z           "part": 10,
+2026-12-04T15:57:32.1392550Z           "sha256": "3d88b08bd2c6f69ebbc61b22fdfc715c590295b864d876de24e7b0fe8258bb1e"
+2026-12-04T15:57:32.1392936Z         },
+2026-12-04T15:57:32.1393132Z         {
+2026-12-04T15:57:32.1393336Z           "bytes": 190000,
+2026-12-04T15:57:32.1393611Z           "git_blob": "299177defe77a529d2cab5a65eb45526cdcaec63",
+2026-12-04T15:57:32.1393926Z           "part": 11,
+2026-12-04T15:57:32.1394275Z           "sha256": "b7f765e92cac8c817d154e497e2e62eb2a1c43a9dbd8ba60050571f673013598"
+2026-12-04T15:57:32.1394662Z         },
+2026-12-04T15:57:32.1394851Z         {
+2026-12-04T15:57:32.1395057Z           "bytes": 190000,
+2026-12-04T15:57:32.1395344Z           "git_blob": "a14240a6586a2d64802a669c46804111e3979c20",
+2026-12-04T15:57:32.1395654Z           "part": 12,
+2026-12-04T15:57:32.1395984Z           "sha256": "0fb917cf4dc895f90ca05883e0504040652a145926cc1261dfe7a4c48e2dcecc"
+2026-12-04T15:57:32.1396366Z         },
+2026-12-04T15:57:32.1396684Z         {
+2026-12-04T15:57:32.1396883Z           "bytes": 190000,
+2026-12-04T15:57:32.1397156Z           "git_blob": "fc6d5dc7237da5616d0ada7e77f32022370924fb",
+2026-12-04T15:57:32.1397465Z           "part": 13,
+2026-12-04T15:57:32.1397820Z           "sha256": "b8687239de0a41c8dcd0c86e2e310d72ea668cd81dba159d08df2aaf08c4bef0"
+2026-12-04T15:57:32.1398215Z         },
+2026-12-04T15:57:32.1398418Z         {
+2026-12-04T15:57:32.1398624Z           "bytes": 190000,
+2026-12-04T15:57:32.1398915Z           "git_blob": "128427a9e6daa720da1ca0da17e537f38d2eaf62",
+2026-12-04T15:57:32.1399244Z           "part": 14,
+2026-12-04T15:57:32.1399589Z           "sha256": "702d7c4206ab79b450564d48a1b6938ae82ff07e5a1b5fc54ca390a251aa4f88"
+2026-12-04T15:57:32.1399988Z         },
+2026-12-04T15:57:32.1400320Z         {
+2026-12-04T15:57:32.1400529Z           "bytes": 190000,
+2026-12-04T15:57:32.1400816Z           "git_blob": "28ed779650516c366f699a5fdb72a516b3817361",
+2026-12-04T15:57:32.1401129Z           "part": 15,
+2026-12-04T15:57:32.1401480Z           "sha256": "ab9eef74b1befdbc09364a56ee4cfb46ef8ad80131c63dfc9a3ccc572b280459"
+2026-12-04T15:57:32.1401878Z         },
+2026-12-04T15:57:32.1402068Z         {
+2026-12-04T15:57:32.1402267Z           "bytes": 190000,
+2026-12-04T15:57:32.1402555Z           "git_blob": "7cce52c2af6ec57dddc71fdba7388993b841561c",
+2026-12-04T15:57:32.1402875Z           "part": 16,
+2026-12-04T15:57:32.1403208Z           "sha256": "3a4c2c47776953291694996f1af3875de2f0ec41a99f009bc7c367524c0cce42"
+2026-12-04T15:57:32.1403575Z         },
+2026-12-04T15:57:32.1403769Z         {
+2026-12-04T15:57:32.1403964Z           "bytes": 190000,
+2026-12-04T15:57:32.1404376Z           "git_blob": "114a67ed254c13a8fd7f2cb17c329b3aadcccffd",
+2026-12-04T15:57:32.1404694Z           "part": 17,
+2026-12-04T15:57:32.1405033Z           "sha256": "b7d979e04540c382e65b12262e5098433c22bacf93b620d10221d48f8e2b3133"
+2026-12-04T15:57:32.1405424Z         },
+2026-12-04T15:57:32.1405619Z         {
+2026-12-04T15:57:32.1405812Z           "bytes": 190000,
+2026-12-04T15:57:32.1406094Z           "git_blob": "3b010a66586f5e19f42d55e9e3cb6035ed4c0106",
+2026-12-04T15:57:32.1406399Z           "part": 18,
+2026-12-04T15:57:32.1406733Z           "sha256": "4cc9e21526935fef60cd1e9aa04532d9761530490203ad46d2effc0e03d9b081"
+2026-12-04T15:57:32.1407104Z         },
+2026-12-04T15:57:32.1407291Z         {
+2026-12-04T15:57:32.1407490Z           "bytes": 190000,
+2026-12-04T15:57:32.1407772Z           "git_blob": "a72a783e0ad2a9f65f93be4a92eea5e827ba9dc1",
+2026-12-04T15:57:32.1408080Z           "part": 19,
+2026-12-04T15:57:32.1408416Z           "sha256": "7f41225265a4d07b91ad37d3f04023c8767a02fb0e93fa5c0dbc981f0ff0d61b"
+2026-12-04T15:57:32.1408798Z         },
+2026-12-04T15:57:32.1408992Z         {
+2026-12-04T15:57:32.1409194Z           "bytes": 190000,
+2026-12-04T15:57:32.1409469Z           "git_blob": "f6d2885310377462d7e1272a35b469e1b20e9021",
+2026-12-04T15:57:32.1409777Z           "part": 20,
+2026-12-04T15:57:32.1410284Z           "sha256": "6734517b688a426757cd1243f75dd978a63ab082be85caf41b6f7f3bb3f5ce44"
+2026-12-04T15:57:32.1410651Z         },
+2026-12-04T15:57:32.1410836Z         {
+2026-12-04T15:57:32.1411030Z           "bytes": 190000,
+2026-12-04T15:57:32.1411309Z           "git_blob": "b3903faeb6891ee5f86baa6a3b4541745963b1e7",
+2026-12-04T15:57:32.1411634Z           "part": 21,
+2026-12-04T15:57:32.1411992Z           "sha256": "d3a47ff3dfebca28e87cbc5c312fbcb760e88276d5213ae286c98dcbdd4fd13e"
+2026-12-04T15:57:32.1412363Z         },
+2026-12-04T15:57:32.1412546Z         {
+2026-12-04T15:57:32.1412738Z           "bytes": 190000,
+2026-12-04T15:57:32.1413012Z           "git_blob": "9438af636d9147e53dae9f06817acbb8a78bce14",
+2026-12-04T15:57:32.1413329Z           "part": 22,
+2026-12-04T15:57:32.1413672Z           "sha256": "cf62ac9cdb26f03f2febb3f99738a12142f6cdf9c155667c645a915e2c62621e"
+2026-12-04T15:57:32.1414062Z         },
+2026-12-04T15:57:32.1414251Z         {
+2026-12-04T15:57:32.1414449Z           "bytes": 190000,
+2026-12-04T15:57:32.1414728Z           "git_blob": "248156f6c59c28555b082912a18679cbc599e2b3",
+2026-12-04T15:57:32.1415177Z           "part": 23,
+2026-12-04T15:57:32.1415530Z           "sha256": "acd441d6b3e7b80b339ba7850dcb521bc52669f53a1e22ccab21b3e42ccbcb9c"
+2026-12-04T15:57:32.1415927Z         },
+2026-12-04T15:57:32.1416110Z         {
+2026-12-04T15:57:32.1416297Z           "bytes": 190000,
+2026-12-04T15:57:32.1416563Z           "git_blob": "f68e529234466865e833d711b3441e2a47c3633b",
+2026-12-04T15:57:32.1416858Z           "part": 24,
+2026-12-04T15:57:32.1417188Z           "sha256": "f5501a6e2a4c61f77fb7d7ec73ce5cc5173ae82c944b94163f789247db4a8071"
+2026-12-04T15:57:32.1417561Z         },
+2026-12-04T15:57:32.1417757Z         {
+2026-12-04T15:57:32.1417953Z           "bytes": 190000,
+2026-12-04T15:57:32.1418229Z           "git_blob": "04abb703b8f08c0d0528f8a958ef4559279ece78",
+2026-12-04T15:57:32.1418534Z           "part": 25,
+2026-12-04T15:57:32.1418866Z           "sha256": "fa62890ebb6a35c4e51e7ed6b084d35c7caa6c73f07911141772f3d88b7f4215"
+2026-12-04T15:57:32.1419246Z         },
+2026-12-04T15:57:32.1419440Z         {
+2026-12-04T15:57:32.1419639Z           "bytes": 190000,
+2026-12-04T15:57:32.1419917Z           "git_blob": "62819e7f2c3271bcdc6475a03defbc2d79be35d8",
+2026-12-04T15:57:32.1420325Z           "part": 26,
+2026-12-04T15:57:32.1420657Z           "sha256": "92db40240c77455bc1fcb5b12308d97634c545a9ef54761d0281abfc69188711"
+2026-12-04T15:57:32.1421031Z         },
+2026-12-04T15:57:32.1421225Z         {
+2026-12-04T15:57:32.1421425Z           "bytes": 190000,
+2026-12-04T15:57:32.1421710Z           "git_blob": "0689df62b5ebdfbd9e8c71a13f922077acf98686",
+2026-12-04T15:57:32.1422019Z           "part": 27,
+2026-12-04T15:57:32.1422461Z           "sha256": "45ed197fa055c8d6c4e419ff084c8f4aebcd2cc6c77cd98ca5718f260fb661e4"
+2026-12-04T15:57:32.1422835Z         },
+2026-12-04T15:57:32.1423024Z         {
+2026-12-04T15:57:32.1423220Z           "bytes": 190000,
+2026-12-04T15:57:32.1423498Z           "git_blob": "4a20a4a786955b486a7de534a2b5c8e0b297fabe",
+2026-12-04T15:57:32.1423801Z           "part": 28,
+2026-12-04T15:57:32.1424135Z           "sha256": "a3c1ae0a93db1c7e2a7e2f1d1dd8035e126818212cc577b19d158830af509366"
+2026-12-04T15:57:32.1424505Z         },
+2026-12-04T15:57:32.1424692Z         {
+2026-12-04T15:57:32.1424889Z           "bytes": 190000,
+2026-12-04T15:57:32.1425177Z           "git_blob": "baf3e11ef46cc6158adac8cdc9e823fc3132efe3",
+2026-12-04T15:57:32.1425492Z           "part": 29,
+2026-12-04T15:57:32.1425825Z           "sha256": "17861262a4ad4514fb2a0b7b1d59755f9d5c21a9b31121d5953c159826bfdc52"
+2026-12-04T15:57:32.1426194Z         },
+2026-12-04T15:57:32.1426381Z         {
+2026-12-04T15:57:32.1426576Z           "bytes": 190000,
+2026-12-04T15:57:32.1426852Z           "git_blob": "9f8537d24d41733d01a800f26767f202c5799e41",
+2026-12-04T15:57:32.1427151Z           "part": 30,
+2026-12-04T15:57:32.1427484Z           "sha256": "fbb3e5007da17a3e16850d0869cb53dcb46546670f05a5e1da8083d0d07640df"
+2026-12-04T15:57:32.1427856Z         },
+2026-12-04T15:57:32.1428053Z         {
+2026-12-04T15:57:32.1428255Z           "bytes": 190000,
+2026-12-04T15:57:32.1428529Z           "git_blob": "d84966e22ad124b928818bbb88012f3d75f39988",
+2026-12-04T15:57:32.1428828Z           "part": 31,
+2026-12-04T15:57:32.1429157Z           "sha256": "1f28b478b2af414fd2a060ba376e52e74ffbbbba245c8a166e3ea4d6e5bbde87"
+2026-12-04T15:57:32.1429539Z         },
+2026-12-04T15:57:32.1429724Z         {
+2026-12-04T15:57:32.1429915Z           "bytes": 190000,
+2026-12-04T15:57:32.1430346Z           "git_blob": "621049f5b6743ad0214fa20cabd4612336a4d56e",
+2026-12-04T15:57:32.1430662Z           "part": 32,
+2026-12-04T15:57:32.1431011Z           "sha256": "6b8c36e37be29c02066b3b3f3e7602b73b0fccf81adff20b2b0227efc4a24682"
+2026-12-04T15:57:32.1431396Z         },
+2026-12-04T15:57:32.1431591Z         {
+2026-12-04T15:57:32.1431790Z           "bytes": 190000,
+2026-12-04T15:57:32.1432073Z           "git_blob": "3a6ab9ad32689006f083254fa5850c1e442cfc84",
+2026-12-04T15:57:32.1432386Z           "part": 33,
+2026-12-04T15:57:32.1432845Z           "sha256": "3ae3be5723daac1b74407b126e4d2c2090005f5a1ac7c1fbfa5815a66a610ec4"
+2026-12-04T15:57:32.1433228Z         },
+2026-12-04T15:57:32.1433420Z         {
+2026-12-04T15:57:32.1433634Z           "bytes": 190000,
+2026-12-04T15:57:32.1433917Z           "git_blob": "ad557273cbc3a894d29da2c7feedf32326e6367c",
+2026-12-04T15:57:32.1434233Z           "part": 34,
+2026-12-04T15:57:32.1434562Z           "sha256": "9c28246dc7e493016864d78b6d516156ef95476d9656c647c9677c44aff9a699"
+2026-12-04T15:57:32.1434933Z         },
+2026-12-04T15:57:32.1435126Z         {
+2026-12-04T15:57:32.1435326Z           "bytes": 190000,
+2026-12-04T15:57:32.1435606Z           "git_blob": "b3790067bd0d865f932d748c7c7e76e7d91f777f",
+2026-12-04T15:57:32.1435915Z           "part": 35,
+2026-12-04T15:57:32.1436258Z           "sha256": "d54068a916b7311ce7deeb3ae52ef7dca39ebcbff1243371f57b022808bfeabb"
+2026-12-04T15:57:32.1436636Z         },
+2026-12-04T15:57:32.1436818Z         {
+2026-12-04T15:57:32.1437016Z           "bytes": 190000,
+2026-12-04T15:57:32.1437303Z           "git_blob": "041a7c3ce07704f38638e93b8523d7698ddb56e8",
+2026-12-04T15:57:32.1437610Z           "part": 36,
+2026-12-04T15:57:32.1437954Z           "sha256": "ea4ddb1c69bcc65d279e979717c22ad3e5aedb8406d20c32caa466a26c75f9a3"
+2026-12-04T15:57:32.1438341Z         },
+2026-12-04T15:57:32.1438535Z         {
+2026-12-04T15:57:32.1438735Z           "bytes": 190000,
+2026-12-04T15:57:32.1439017Z           "git_blob": "c327e2be32e943eff248cb8769fd8e71408a0d53",
+2026-12-04T15:57:32.1439328Z           "part": 37,
+2026-12-04T15:57:32.1439667Z           "sha256": "b629ab14067a0b11dc05d864b5eca9df80a25087fb869e0dff1049d9613b221c"
+2026-12-04T15:57:32.1440283Z         },
+2026-12-04T15:57:32.1440481Z         {
+2026-12-04T15:57:32.1440679Z           "bytes": 190000,
+2026-12-04T15:57:32.1440957Z           "git_blob": "7e49eb0a60a6b36867bffbf44270b908362743a7",
+2026-12-04T15:57:32.1441264Z           "part": 38,
+2026-12-04T15:57:32.1441601Z           "sha256": "9bc4f569c924b116f25e7c7b6b9de5f174c87595ec0c2f9965402feb95781c54"
+2026-12-04T15:57:32.1441988Z         },
+2026-12-04T15:57:32.1442182Z         {
+2026-12-04T15:57:32.1442381Z           "bytes": 190000,
+2026-12-04T15:57:32.1442650Z           "git_blob": "a7f4ef420457eb756593f4fcf74e43936d8055e4",
+2026-12-04T15:57:32.1442937Z           "part": 39,
+2026-12-04T15:57:32.1443267Z           "sha256": "b82e0f8c9f2cba396cd1b50616ab922082938e20277842b89be8cd0830a7c284"
+2026-12-04T15:57:32.1443525Z         },
+2026-12-04T15:57:32.1443651Z         {
+2026-12-04T15:57:32.1443781Z           "bytes": 190000,
+2026-12-04T15:57:32.1443959Z           "git_blob": "123f0056e056a20a43d15fc719fa536fd6fc3c51",
+2026-12-04T15:57:32.1444159Z           "part": 40,
+2026-12-04T15:57:32.1444370Z           "sha256": "81f2e941d638a40894b7951b9630b4db199265056f23a77c9e6aef2cca00c36f"
+2026-12-04T15:57:32.1444602Z         },
+2026-12-04T15:57:32.1444727Z         {
+2026-12-04T15:57:32.1444858Z           "bytes": 190000,
+2026-12-04T15:57:32.1445038Z           "git_blob": "7631eab43fc80fcc77714453535c90659b3f5b05",
+2026-12-04T15:57:32.1445238Z           "part": 41,
+2026-12-04T15:57:32.1445445Z           "sha256": "da6e5953207a0e77b96f1d29285325cd38a62055607368f780bb3a7779e601f6"
+2026-12-04T15:57:32.1445699Z         },
+2026-12-04T15:57:32.1445827Z         {
+2026-12-04T15:57:32.1445956Z           "bytes": 46824,
+2026-12-04T15:57:32.1446138Z           "git_blob": "4491d90c395ee30f82d26ce2941e221a232052f6",
+2026-12-04T15:57:32.1446576Z           "part": 42,
+2026-12-04T15:57:32.1446951Z           "sha256": "8096e51fbd688f1fce711b3892d98f94e4b93b2afa8ad2846d3aa147dad52b03"
+2026-12-04T15:57:32.1447320Z         }
+2026-12-04T15:57:32.1447512Z       ],
+2026-12-04T15:57:32.1447748Z       "encoding": "UTF-8; original BOM preserved",
+2026-12-04T15:57:32.1448068Z       "git_blob": "3c9a15852878b8b6d5992d515e7b6564dc675f7e",
+2026-12-04T15:57:32.1448277Z       "kind": "EXACT_ORIGINAL_MEMBER",
+2026-12-04T15:57:32.1448452Z       "max_chunk_bytes": 190000,
+2026-12-04T15:57:32.1448638Z       "original_path": "native/qualification.json",
+2026-12-04T15:57:32.1449006Z       "reconstruction": "JOIN_ALL_CHUNK_BYTES_IN_PART_ORDER; exact full Git blob identity",
+2026-12-04T15:57:32.1449328Z       "sha256": "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"
+2026-12-04T15:57:32.1449561Z     }
+2026-12-04T15:57:32.1449686Z   },
+2026-12-04T15:57:32.1449948Z   "data_retention_scope": "FULL_ORIGINAL_BYTES_ONLY; no new model execution or accepted authority",
+2026-12-04T15:57:32.1450403Z   "new_native_execution": "NOT_RUN",
+2026-12-04T15:57:32.1450584Z   "original_expanded_bytes": 17369043,
+2026-12-04T15:57:32.1450810Z   "original_file_count": 276,
+2026-12-04T15:57:32.1451055Z   "original_files": {
+2026-12-04T15:57:32.1451287Z     "control/installed-owner.log": {
+2026-12-04T15:57:32.1451538Z       "bytes": 786,
+2026-12-04T15:57:32.1451755Z       "compressed_bytes": 555,
+2026-12-04T15:57:32.1451995Z       "crc32": "b9b8b013",
+2026-12-04T15:57:32.1452332Z       "sha256": "14280e0b361b8bfe4421be4d13020bb30bf6c4c9a41c690bd8ec3099055489e3"
+2026-12-04T15:57:32.1452707Z     },
+2026-12-04T15:57:32.1452924Z     "core/core-native-checks.txt": {
+2026-12-04T15:57:32.1453181Z       "bytes": 390,
+2026-12-04T15:57:32.1453403Z       "compressed_bytes": 245,
+2026-12-04T15:57:32.1453668Z       "crc32": "93c3eb26",
+2026-12-04T15:57:32.1454013Z       "sha256": "a565b50cdff9a099f873bdf4560d9e1fbfb6e05d2e02b387f1bef2d298732718"
+2026-12-04T15:57:32.1454381Z     },
+2026-12-04T15:57:32.1454561Z     "core/core-native-plan.txt": {
+2026-12-04T15:57:32.1454731Z       "bytes": 837,
+2026-12-04T15:57:32.1454876Z       "compressed_bytes": 514,
+2026-12-04T15:57:32.1455035Z       "crc32": "1f6c1830",
+2026-12-04T15:57:32.1455391Z       "sha256": "d9ce813cce4a97afecb869fbb5c0efcec6938237e914d03536e5e54f85109d44"
+2026-12-04T15:57:32.1455632Z     },
+2026-12-04T15:57:32.1455776Z     "core/core-native-prepare.txt": {
+2026-12-04T15:57:32.1455948Z       "bytes": 989,
+2026-12-04T15:57:32.1456093Z       "compressed_bytes": 535,
+2026-12-04T15:57:32.1456256Z       "crc32": "eb8128a3",
+2026-12-04T15:57:32.1456471Z       "sha256": "0894b11999871de492f6375d01aa8c0d78a162248ab7a252af7bcb1dea5d4074"
+2026-12-04T15:57:32.1456702Z     },
+2026-12-04T15:57:32.1456840Z     "core/core-offline-install.txt": {
+2026-12-04T15:57:32.1457010Z       "bytes": 8788,
+2026-12-04T15:57:32.1457160Z       "compressed_bytes": 1328,
+2026-12-04T15:57:32.1457320Z       "crc32": "35814962",
+2026-12-04T15:57:32.1457538Z       "sha256": "c2ed0fb9b6262695096d8bc3a738349035551f2d72771abb272c4f9584f8dfef"
+2026-12-04T15:57:32.1457766Z     },
+2026-12-04T15:57:32.1457903Z     "core/core-pip-check.txt": {
+2026-12-04T15:57:32.1458067Z       "bytes": 31,
+2026-12-04T15:57:32.1458220Z       "compressed_bytes": 33,
+2026-12-04T15:57:32.1458379Z       "crc32": "5a361a81",
+2026-12-04T15:57:32.1458595Z       "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+2026-12-04T15:57:32.1458822Z     },
+2026-12-04T15:57:32.1458958Z     "core/core-self-test.txt": {
+2026-12-04T15:57:32.1459121Z       "bytes": 272,
+2026-12-04T15:57:32.1459269Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1459428Z       "crc32": "6f13943f",
+2026-12-04T15:57:32.1459638Z       "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+2026-12-04T15:57:32.1459862Z     },
+2026-12-04T15:57:32.1459996Z     "core/core-state.json": {
+2026-12-04T15:57:32.1460326Z       "bytes": 637,
+2026-12-04T15:57:32.1460468Z       "compressed_bytes": 351,
+2026-12-04T15:57:32.1460624Z       "crc32": "b47a678f",
+2026-12-04T15:57:32.1460837Z       "sha256": "578efe0922e7722184da2ae73dcf7afe82dd834082974204e4e3d40e6d4f8cd1"
+2026-12-04T15:57:32.1461068Z     },
+2026-12-04T15:57:32.1461210Z     "core/source-wheel-after.json": {
+2026-12-04T15:57:32.1461380Z       "bytes": 653,
+2026-12-04T15:57:32.1461524Z       "compressed_bytes": 396,
+2026-12-04T15:57:32.1461683Z       "crc32": "a3b1b84a",
+2026-12-04T15:57:32.1461899Z       "sha256": "76adac2a041167a00d878274301deee90ef797fe4149dd571e516dabbf0ade82"
+2026-12-04T15:57:32.1462279Z     },
+2026-12-04T15:57:32.1462423Z     "core/source-wheel-after.json.txt": {
+2026-12-04T15:57:32.1462598Z       "bytes": 617,
+2026-12-04T15:57:32.1462744Z       "compressed_bytes": 388,
+2026-12-04T15:57:32.1462904Z       "crc32": "fff5f0a1",
+2026-12-04T15:57:32.1463135Z       "sha256": "c08c8c6fc3adcdf6da8b763973e8309d3344dadceccddeca2a1fe0c0ee99c281"
+2026-12-04T15:57:32.1463373Z     },
+2026-12-04T15:57:32.1463513Z     "core/source-wheel-before.json": {
+2026-12-04T15:57:32.1463682Z       "bytes": 653,
+2026-12-04T15:57:32.1463827Z       "compressed_bytes": 396,
+2026-12-04T15:57:32.1463985Z       "crc32": "a3b1b84a",
+2026-12-04T15:57:32.1464210Z       "sha256": "76adac2a041167a00d878274301deee90ef797fe4149dd571e516dabbf0ade82"
+2026-12-04T15:57:32.1464443Z     },
+2026-12-04T15:57:32.1464587Z     "core/source-wheel-before.json.txt": {
+2026-12-04T15:57:32.1464763Z       "bytes": 617,
+2026-12-04T15:57:32.1464907Z       "compressed_bytes": 388,
+2026-12-04T15:57:32.1465090Z       "crc32": "fff5f0a1",
+2026-12-04T15:57:32.1465325Z       "sha256": "c08c8c6fc3adcdf6da8b763973e8309d3344dadceccddeca2a1fe0c0ee99c281"
+2026-12-04T15:57:32.1465566Z     },
+2026-12-04T15:57:32.1465737Z     "core/windows-application-wheel-source-proof.json": {
+2026-12-04T15:57:32.1465943Z       "bytes": 353,
+2026-12-04T15:57:32.1466086Z       "compressed_bytes": 238,
+2026-12-04T15:57:32.1466246Z       "crc32": "16ffdd48",
+2026-12-04T15:57:32.1466472Z       "sha256": "a7d6c03bfe04571ebbe5fbfc5fb6e48c27efebf15f00c5479609afb576c64c55"
+2026-12-04T15:57:32.1466707Z     },
+2026-12-04T15:57:32.1466836Z     "kit-build.json": {
+2026-12-04T15:57:32.1466984Z       "bytes": 3630456,
+2026-12-04T15:57:32.1467226Z       "compressed_bytes": 260854,
+2026-12-04T15:57:32.1467392Z       "crc32": "9ab2b563",
+2026-12-04T15:57:32.1467612Z       "sha256": "40bcd2a96ba8fbe5748269b6546bb0c3cae4ac869f56098e25ba8ab790bfbe14"
+2026-12-04T15:57:32.1467843Z     },
+2026-12-04T15:57:32.1468050Z     "native-dependency-inspection.json": {
+2026-12-04T15:57:32.1468231Z       "bytes": 3395078,
+2026-12-04T15:57:32.1468387Z       "compressed_bytes": 250022,
+2026-12-04T15:57:32.1468551Z       "crc32": "eb9e5e72",
+2026-12-04T15:57:32.1468775Z       "sha256": "1dfe25d6245fff8fcaadedf2962e08b758aaf5c7d52c8851e22b8aa7911a273f"
+2026-12-04T15:57:32.1469011Z     },
+2026-12-04T15:57:32.1469149Z     "native/qualification.json": {
+2026-12-04T15:57:32.1469318Z       "bytes": 8026824,
+2026-12-04T15:57:32.1469468Z       "compressed_bytes": 582724,
+2026-12-04T15:57:32.1469629Z       "crc32": "84285693",
+2026-12-04T15:57:32.1469852Z       "sha256": "54f29b7a7fe19cbfa8263fc46f0971b2974ceed11747fc7453f0ed83474e6118"
+2026-12-04T15:57:32.1470221Z     },
+2026-12-04T15:57:32.1470403Z     "native/run/all64-review.json": {
+2026-12-04T15:57:32.1470571Z       "bytes": 54942,
+2026-12-04T15:57:32.1470724Z       "compressed_bytes": 10820,
+2026-12-04T15:57:32.1470887Z       "crc32": "858ff0a3",
+2026-12-04T15:57:32.1471106Z       "sha256": "0166001ff69e622269cea681b43ac89c5b3e8e4a8f44741dcbb7826b0b7e256e"
+2026-12-04T15:57:32.1471340Z     },
+2026-12-04T15:57:32.1471494Z     "native/run/firewall-0-Apply-stderr.log": {
+2026-12-04T15:57:32.1471682Z       "bytes": 0,
+2026-12-04T15:57:32.1471827Z       "compressed_bytes": 2,
+2026-12-04T15:57:32.1471984Z       "crc32": "00000000",
+2026-12-04T15:57:32.1472201Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T15:57:32.1472436Z     },
+2026-12-04T15:57:32.1472584Z     "native/run/firewall-0-Apply-stdout.log": {
+2026-12-04T15:57:32.1472771Z       "bytes": 15537,
+2026-12-04T15:57:32.1472919Z       "compressed_bytes": 870,
+2026-12-04T15:57:32.1473078Z       "crc32": "0e026f07",
+2026-12-04T15:57:32.1473300Z       "sha256": "d83ab0cbfed4b3c057039cf701dd89b144630846953478ec27d9bcbc6c89243f"
+2026-12-04T15:57:32.1473532Z     },
+2026-12-04T15:57:32.1473679Z     "native/run/firewall-1-Check-stderr.log": {
+2026-12-04T15:57:32.1473861Z       "bytes": 0,
+2026-12-04T15:57:32.1474007Z       "compressed_bytes": 2,
+2026-12-04T15:57:32.1474163Z       "crc32": "00000000",
+2026-12-04T15:57:32.1474478Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T15:57:32.1474708Z     },
+2026-12-04T15:57:32.1474855Z     "native/run/firewall-1-Check-stdout.log": {
+2026-12-04T15:57:32.1475038Z       "bytes": 15537,
+2026-12-04T15:57:32.1475188Z       "compressed_bytes": 877,
+2026-12-04T15:57:32.1475349Z       "crc32": "60349cd8",
+2026-12-04T15:57:32.1475566Z       "sha256": "70f49b50f5e8eefc5a14222333cdcb367f518a8e30d8f582d4e95c5155fe3c49"
+2026-12-04T15:57:32.1475796Z     },
+2026-12-04T15:57:32.1475948Z     "native/run/firewall-2-Cleanup-stderr.log": {
+2026-12-04T15:57:32.1476137Z       "bytes": 0,
+2026-12-04T15:57:32.1476281Z       "compressed_bytes": 2,
+2026-12-04T15:57:32.1476437Z       "crc32": "00000000",
+2026-12-04T15:57:32.1476652Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T15:57:32.1476883Z     },
+2026-12-04T15:57:32.1477035Z     "native/run/firewall-2-Cleanup-stdout.log": {
+2026-12-04T15:57:32.1477229Z       "bytes": 1617,
+2026-12-04T15:57:32.1477376Z       "compressed_bytes": 242,
+2026-12-04T15:57:32.1477537Z       "crc32": "38dc0e5f",
+2026-12-04T15:57:32.1477755Z       "sha256": "3b64f6ed02c7c52f597e3d3cdbf3aa7a9baa32c0c12931dda388b2683bf846f2"
+2026-12-04T15:57:32.1477989Z     },
+2026-12-04T15:57:32.1478185Z     "native/run/firewall-apply-e1de57e96eeb462086b20f273c151e0a.json": {
+2026-12-04T15:57:32.1478416Z       "bytes": 15536,
+2026-12-04T15:57:32.1478565Z       "compressed_bytes": 867,
+2026-12-04T15:57:32.1478724Z       "crc32": "48e9d087",
+2026-12-04T15:57:32.1478944Z       "sha256": "b1f929f382ff0518c42eada39feb8bbf12c44c586beac98353081ad34e422789"
+2026-12-04T15:57:32.1479268Z     },
+2026-12-04T15:57:32.1479458Z     "native/run/firewall-check-8c6338124d684917ba902d9bd4d29243.json": {
+2026-12-04T15:57:32.1479684Z       "bytes": 15536,
+2026-12-04T15:57:32.1479831Z       "compressed_bytes": 876,
+2026-12-04T15:57:32.1479989Z       "crc32": "151ce810",
+2026-12-04T15:57:32.1480364Z       "sha256": "cbf718b056f852242fdb41412c39d9bd463670cb79a52bc7c2416aa7bc35753a"
+2026-12-04T15:57:32.1480600Z     },
+2026-12-04T15:57:32.1480796Z     "native/run/firewall-cleanup-abd51a01dc5d435e95ce747f5c5b995d.json": {
+2026-12-04T15:57:32.1481034Z       "bytes": 1616,
+2026-12-04T15:57:32.1481183Z       "compressed_bytes": 240,
+2026-12-04T15:57:32.1481346Z       "crc32": "95c27e2d",
+2026-12-04T15:57:32.1481568Z       "sha256": "540099d37a0267a14c1acd2fe3a7483fd0074ed1cb6bfb4def47f26f95c63da5"
+2026-12-04T15:57:32.1481800Z     },
+2026-12-04T15:57:32.1481941Z     "native/run/firewall-config.json": {
+2026-12-04T15:57:32.1482114Z       "bytes": 3159,
+2026-12-04T15:57:32.1482266Z       "compressed_bytes": 378,
+2026-12-04T15:57:32.1482423Z       "crc32": "f0b14652",
+2026-12-04T15:57:32.1482644Z       "sha256": "8f5bd07d7c64fc648e1bfa1ebed1ff7b60849a4d24a7e4dd8a4c843f1eee60ff"
+2026-12-04T15:57:32.1482879Z     },
+2026-12-04T15:57:32.1483018Z     "native/run/firewall-state.json": {
+2026-12-04T15:57:32.1483192Z       "bytes": 4652,
+2026-12-04T15:57:32.1483344Z       "compressed_bytes": 568,
+2026-12-04T15:57:32.1483503Z       "crc32": "de325f4b",
+2026-12-04T15:57:32.1483717Z       "sha256": "b760e158b9b5c190dac290b0c9526c18957608778935306ff3c97b54b5ad8a9e"
+2026-12-04T15:57:32.1483947Z     },
+2026-12-04T15:57:32.1484093Z     "native/run/matrix/en-uk/bilingual.txt": {
+2026-12-04T15:57:32.1484275Z       "bytes": 32283,
+2026-12-04T15:57:32.1484425Z       "compressed_bytes": 3581,
+2026-12-04T15:57:32.1484584Z       "crc32": "7fe4c2d8",
+2026-12-04T15:57:32.1484800Z       "sha256": "a291c9d664d03f40f831b5f9627359cbbfe6c6067ae3d928afa91324d76a5849"
+2026-12-04T15:57:32.1485029Z     },
+2026-12-04T15:57:32.1485175Z     "native/run/matrix/en-uk/original.txt": {
+2026-12-04T15:57:32.1485356Z       "bytes": 9968,
+2026-12-04T15:57:32.1485507Z       "compressed_bytes": 1302,
+2026-12-04T15:57:32.1485667Z       "crc32": "da078a93",
+2026-12-04T15:57:32.1485882Z       "sha256": "024352f061da8ad698f2beb5d15ed4794de80fd0ca2e95470b57f0423424b2c5"
+2026-12-04T15:57:32.1486222Z     },
+2026-12-04T15:57:32.1486385Z     "native/run/matrix/en-uk/structured-bilingual.html": {
+2026-12-04T15:57:32.1486589Z       "bytes": 45876,
+2026-12-04T15:57:32.1486739Z       "compressed_bytes": 3851,
+2026-12-04T15:57:32.1486900Z       "crc32": "ae00d11f",
+2026-12-04T15:57:32.1487120Z       "sha256": "72a4f659c8daa25b8af19e93beb510404ddd6ce77ca83e621e5d15e20c9eeb13"
+2026-12-04T15:57:32.1487355Z     },
+2026-12-04T15:57:32.1487524Z     "native/run/matrix/en-uk/structured-translation.json": {
+2026-12-04T15:57:32.1487729Z       "bytes": 133165,
+2026-12-04T15:57:32.1487880Z       "compressed_bytes": 6924,
+2026-12-04T15:57:32.1488042Z       "crc32": "e72bb4e3",
+2026-12-04T15:57:32.1488262Z       "sha256": "624dbfeb218c2dba7b3dad595773442981cc88d38aac256399c2c2d99b92b06c"
+2026-12-04T15:57:32.1488497Z     },
+2026-12-04T15:57:32.1488643Z     "native/run/matrix/en-uk/translated.txt": {
+2026-12-04T15:57:32.1488824Z       "bytes": 16661,
+2026-12-04T15:57:32.1488972Z       "compressed_bytes": 1817,
+2026-12-04T15:57:32.1489137Z       "crc32": "45c229ec",
+2026-12-04T15:57:32.1489356Z       "sha256": "87780d8a0ec0f12709f4b4e2d14abddbdfb5d82b98ac1c7827f86709aaad3ace"
+2026-12-04T15:57:32.1489588Z     },
+2026-12-04T15:57:32.1489757Z     "native/run/matrix/en-uk/translation-provenance.json": {
+2026-12-04T15:57:32.1489964Z       "bytes": 71822,
+2026-12-04T15:57:32.1490262Z       "compressed_bytes": 10465,
+2026-12-04T15:57:32.1490457Z       "crc32": "8512ed32",
+2026-12-04T15:57:32.1490672Z       "sha256": "856338ee1b4a1ced578ad2a4c01f985f33b1634c3a130c329355b245c0ba6980"
+2026-12-04T15:57:32.1490901Z     },
+2026-12-04T15:57:32.1491166Z     "native/run/matrix/en-uk/translation.narration.json": {
+2026-12-04T15:57:32.1491369Z       "bytes": 37600,
+2026-12-04T15:57:32.1491520Z       "compressed_bytes": 3572,
+2026-12-04T15:57:32.1491677Z       "crc32": "46291322",
+2026-12-04T15:57:32.1491893Z       "sha256": "57febb3a83a741e2233fc4fd215f055ea3312ce03ea6920cd919a5e47d73d71a"
+2026-12-04T15:57:32.1492129Z     },
+2026-12-04T15:57:32.1492288Z     "native/run/matrix/quality-review-en-uk.json": {
+2026-12-04T15:57:32.1492481Z       "bytes": 27846,
+2026-12-04T15:57:32.1492630Z       "compressed_bytes": 7352,
+2026-12-04T15:57:32.1492787Z       "crc32": "387a2c7d",
+2026-12-04T15:57:32.1493006Z       "sha256": "4e8c974ec6f35ec4dbdfd88a50d8595d9ed4fe6c68fc211f6ce57052233e6149"
+2026-12-04T15:57:32.1493239Z     },
+2026-12-04T15:57:32.1493396Z     "native/run/matrix/quality-review-uk-en.json": {
+2026-12-04T15:57:32.1493586Z       "bytes": 26525,
+2026-12-04T15:57:32.1493736Z       "compressed_bytes": 7334,
+2026-12-04T15:57:32.1493894Z       "crc32": "6a3d4b2b",
+2026-12-04T15:57:32.1494114Z       "sha256": "3e3549803ef41a843b02bb0ccdf3363a44d80b5cc1280b2fe883c3472a26574e"
+2026-12-04T15:57:32.1494344Z     },
+2026-12-04T15:57:32.1494493Z     "native/run/matrix/runtime-evidence.json": {
+2026-12-04T15:57:32.1494678Z       "bytes": 51339,
+2026-12-04T15:57:32.1494826Z       "compressed_bytes": 13622,
+2026-12-04T15:57:32.1494991Z       "crc32": "ff2116d5",
+2026-12-04T15:57:32.1495206Z       "sha256": "c9a80ac231f3d8c7745f845e4d488d4336af27f08e5085d7ba33b773524ca826"
+2026-12-04T15:57:32.1495436Z     },
+2026-12-04T15:57:32.1495580Z     "native/run/matrix/uk-en/bilingual.txt": {
+2026-12-04T15:57:32.1495759Z       "bytes": 31491,
+2026-12-04T15:57:32.1495907Z       "compressed_bytes": 3582,
+2026-12-04T15:57:32.1496067Z       "crc32": "3ac94775",
+2026-12-04T15:57:32.1496281Z       "sha256": "3874ae0e171f4feea7cf09de8268122056b0c56ad857776b8074b2d755e66220"
+2026-12-04T15:57:32.1496509Z     },
+2026-12-04T15:57:32.1496652Z     "native/run/matrix/uk-en/original.txt": {
+2026-12-04T15:57:32.1496830Z       "bytes": 16537,
+2026-12-04T15:57:32.1496982Z       "compressed_bytes": 1809,
+2026-12-04T15:57:32.1497141Z       "crc32": "84271abe",
+2026-12-04T15:57:32.1497355Z       "sha256": "ef3a7942232d444c3b29d9b85dd6cad9d4b65775d969c4f45ae38d37035976a9"
+2026-12-04T15:57:32.1497586Z     },
+2026-12-04T15:57:32.1497748Z     "native/run/matrix/uk-en/structured-bilingual.html": {
+2026-12-04T15:57:32.1498049Z       "bytes": 45152,
+2026-12-04T15:57:32.1498197Z       "compressed_bytes": 3887,
+2026-12-04T15:57:32.1498355Z       "crc32": "1d12af63",
+2026-12-04T15:57:32.1498568Z       "sha256": "6e2737601e08cae4052755b74a54fe8d1e60880a9748525bca80a198f6e5d9b7"
+2026-12-04T15:57:32.1498792Z     },
+2026-12-04T15:57:32.1498960Z     "native/run/matrix/uk-en/structured-translation.json": {
+2026-12-04T15:57:32.1499167Z       "bytes": 132435,
+2026-12-04T15:57:32.1499317Z       "compressed_bytes": 6970,
+2026-12-04T15:57:32.1499476Z       "crc32": "8c9cdd00",
+2026-12-04T15:57:32.1499696Z       "sha256": "0903db3c80c8653abb853958de0f04b097b4d451005fb093417acb973b5696f0"
+2026-12-04T15:57:32.1499925Z     },
+2026-12-04T15:57:32.1500070Z     "native/run/matrix/uk-en/translated.txt": {
+2026-12-04T15:57:32.1500405Z       "bytes": 9348,
+2026-12-04T15:57:32.1500553Z       "compressed_bytes": 1336,
+2026-12-04T15:57:32.1500711Z       "crc32": "83100f9e",
+2026-12-04T15:57:32.1500931Z       "sha256": "6dba982ae91f66ffa07e9bc7262a9c8ccdf71b364e4e0d90b0941dcbade95593"
+2026-12-04T15:57:32.1501169Z     },
+2026-12-04T15:57:32.1501338Z     "native/run/matrix/uk-en/translation-provenance.json": {
+2026-12-04T15:57:32.1512706Z       "bytes": 71122,
+2026-12-04T15:57:32.1512901Z       "compressed_bytes": 10302,
+2026-12-04T15:57:32.1513071Z       "crc32": "0b62a67f",
+2026-12-04T15:57:32.1513298Z       "sha256": "512030c0fbe1b4328e4971c78d59e5d2995cf709cf7877b329de880dea96f2db"
+2026-12-04T15:57:32.1513532Z     },
+2026-12-04T15:57:32.1513702Z     "native/run/matrix/uk-en/translation.narration.json": {
+2026-12-04T15:57:32.1513908Z       "bytes": 43431,
+2026-12-04T15:57:32.1514182Z       "compressed_bytes": 3656,
+2026-12-04T15:57:32.1514344Z       "crc32": "9299deae",
+2026-12-04T15:57:32.1514569Z       "sha256": "62d7f4b04f2ce0d94cde5a67ce309ebcde7aba51be88cee705865020e8e3c118"
+2026-12-04T15:57:32.1514808Z     },
+2026-12-04T15:57:32.1514955Z     "native/run/matrix/wire/request-10.json": {
+2026-12-04T15:57:32.1515142Z       "bytes": 93,
+2026-12-04T15:57:32.1515289Z       "compressed_bytes": 82,
+2026-12-04T15:57:32.1515451Z       "crc32": "1aee2796",
+2026-12-04T15:57:32.1515667Z       "sha256": "f5b21b2f3e22e8209507a07e3d311bd0088cd28855dc06d342123c978ab0bfa5"
+2026-12-04T15:57:32.1515898Z     },
+2026-12-04T15:57:32.1516044Z     "native/run/matrix/wire/request-11.json": {
+2026-12-04T15:57:32.1516223Z       "bytes": 95,
+2026-12-04T15:57:32.1516367Z       "compressed_bytes": 83,
+2026-12-04T15:57:32.1516528Z       "crc32": "1da5b380",
+2026-12-04T15:57:32.1516741Z       "sha256": "58fa56f52018180a62d52cc239a2f92d19378640d6d798f3d823a3ce1aa4d9c6"
+2026-12-04T15:57:32.1516966Z     },
+2026-12-04T15:57:32.1517114Z     "native/run/matrix/wire/request-12.json": {
+2026-12-04T15:57:32.1517292Z       "bytes": 94,
+2026-12-04T15:57:32.1517434Z       "compressed_bytes": 83,
+2026-12-04T15:57:32.1517591Z       "crc32": "36eb583f",
+2026-12-04T15:57:32.1517806Z       "sha256": "a812775f3650e2c61ef59a48c874f052f0b77fcc3178d59d6fdd628dc669ed9e"
+2026-12-04T15:57:32.1518039Z     },
+2026-12-04T15:57:32.1518182Z     "native/run/matrix/wire/request-13.json": {
+2026-12-04T15:57:32.1518360Z       "bytes": 108,
+2026-12-04T15:57:32.1518507Z       "compressed_bytes": 100,
+2026-12-04T15:57:32.1518668Z       "crc32": "28712ddb",
+2026-12-04T15:57:32.1518883Z       "sha256": "276e9ed67c9eb3623ee75162ed079b5e693232e097e09fdede605178af823eea"
+2026-12-04T15:57:32.1519114Z     },
+2026-12-04T15:57:32.1519259Z     "native/run/matrix/wire/request-14.json": {
+2026-12-04T15:57:32.1519435Z       "bytes": 104,
+2026-12-04T15:57:32.1519578Z       "compressed_bytes": 91,
+2026-12-04T15:57:32.1519735Z       "crc32": "2ee84e2b",
+2026-12-04T15:57:32.1519954Z       "sha256": "4154aab133ef0cc878515b653c7d5f6ed420588471a36c4613c8e0cb592d8aa9"
+2026-12-04T15:57:32.1520277Z     },
+2026-12-04T15:57:32.1520421Z     "native/run/matrix/wire/request-15.json": {
+2026-12-04T15:57:32.1520598Z       "bytes": 108,
+2026-12-04T15:57:32.1520743Z       "compressed_bytes": 100,
+2026-12-04T15:57:32.1520999Z       "crc32": "51124af7",
+2026-12-04T15:57:32.1521212Z       "sha256": "1bdf04595a717b1f2e0d31553f8b49837f856340ce4d2fcedd17be67bb1a9643"
+2026-12-04T15:57:32.1521440Z     },
+2026-12-04T15:57:32.1521583Z     "native/run/matrix/wire/request-16.json": {
+2026-12-04T15:57:32.1521760Z       "bytes": 98,
+2026-12-04T15:57:32.1521902Z       "compressed_bytes": 87,
+2026-12-04T15:57:32.1522057Z       "crc32": "3aced275",
+2026-12-04T15:57:32.1522274Z       "sha256": "b6a0a6c6b9a84e43ca2efb6432bb45fda3d00df895c57239882d09d22b055d2e"
+2026-12-04T15:57:32.1522509Z     },
+2026-12-04T15:57:32.1522652Z     "native/run/matrix/wire/request-17.json": {
+2026-12-04T15:57:32.1522833Z       "bytes": 103,
+2026-12-04T15:57:32.1522976Z       "compressed_bytes": 92,
+2026-12-04T15:57:32.1523134Z       "crc32": "6e030b1c",
+2026-12-04T15:57:32.1523347Z       "sha256": "616aecdf23f0821ebb557512e02de5e6d651447455d6a018a69a86f9206df2bf"
+2026-12-04T15:57:32.1523575Z     },
+2026-12-04T15:57:32.1523718Z     "native/run/matrix/wire/request-18.json": {
+2026-12-04T15:57:32.1523901Z       "bytes": 105,
+2026-12-04T15:57:32.1524046Z       "compressed_bytes": 91,
+2026-12-04T15:57:32.1524202Z       "crc32": "084a4f1d",
+2026-12-04T15:57:32.1524416Z       "sha256": "d53311dc3dedfbd6978fa1711317910d59050cd718537e4a1418f9748cd254e9"
+2026-12-04T15:57:32.1524643Z     },
+2026-12-04T15:57:32.1524783Z     "native/run/matrix/wire/request-19.json": {
+2026-12-04T15:57:32.1524961Z       "bytes": 114,
+2026-12-04T15:57:32.1525105Z       "compressed_bytes": 97,
+2026-12-04T15:57:32.1525262Z       "crc32": "5e88c323",
+2026-12-04T15:57:32.1525475Z       "sha256": "b55b6d06d37e9c6a16da016f9b4b25fd62e794110a86d953f1b60f25f979fab2"
+2026-12-04T15:57:32.1525794Z     },
+2026-12-04T15:57:32.1525937Z     "native/run/matrix/wire/request-2.json": {
+2026-12-04T15:57:32.1526116Z       "bytes": 65,
+2026-12-04T15:57:32.1526262Z       "compressed_bytes": 63,
+2026-12-04T15:57:32.1526419Z       "crc32": "23c13e99",
+2026-12-04T15:57:32.1526632Z       "sha256": "b23a4f10e0932002ec22ce1716032af3a0adf37bbdad965a263a636202469eed"
+2026-12-04T15:57:32.1526867Z     },
+2026-12-04T15:57:32.1527008Z     "native/run/matrix/wire/request-20.json": {
+2026-12-04T15:57:32.1527186Z       "bytes": 107,
+2026-12-04T15:57:32.1527328Z       "compressed_bytes": 92,
+2026-12-04T15:57:32.1527487Z       "crc32": "b9d673c7",
+2026-12-04T15:57:32.1527700Z       "sha256": "f98e43d8c6e5b780b1943b0791a1600eaa1607f44d90aa1502a0505d2ec14d30"
+2026-12-04T15:57:32.1527926Z     },
+2026-12-04T15:57:32.1528067Z     "native/run/matrix/wire/request-21.json": {
+2026-12-04T15:57:32.1528245Z       "bytes": 108,
+2026-12-04T15:57:32.1528389Z       "compressed_bytes": 94,
+2026-12-04T15:57:32.1528549Z       "crc32": "4cb25564",
+2026-12-04T15:57:32.1528766Z       "sha256": "07e1d485a9e77fee4ae749a4e28272e364489ceb525cb1165ad4e049040ebda0"
+2026-12-04T15:57:32.1528997Z     },
+2026-12-04T15:57:32.1529139Z     "native/run/matrix/wire/request-22.json": {
+2026-12-04T15:57:32.1529316Z       "bytes": 105,
+2026-12-04T15:57:32.1529459Z       "compressed_bytes": 92,
+2026-12-04T15:57:32.1529618Z       "crc32": "bc1845c7",
+2026-12-04T15:57:32.1529833Z       "sha256": "3ec4b0a0a2c943dcc0ff7749438e5e88b2ab17f93b1e6755845419024b890166"
+2026-12-04T15:57:32.1530064Z     },
+2026-12-04T15:57:32.1530285Z     "native/run/matrix/wire/request-23.json": {
+2026-12-04T15:57:32.1530463Z       "bytes": 129,
+2026-12-04T15:57:32.1530605Z       "compressed_bytes": 99,
+2026-12-04T15:57:32.1530760Z       "crc32": "60a728bf",
+2026-12-04T15:57:32.1530977Z       "sha256": "54edc92f05031b701c890d99b0a6fe4c0aa21d71665f03fecddc0806ff57b2ac"
+2026-12-04T15:57:32.1531206Z     },
+2026-12-04T15:57:32.1531347Z     "native/run/matrix/wire/request-24.json": {
+2026-12-04T15:57:32.1531530Z       "bytes": 107,
+2026-12-04T15:57:32.1531672Z       "compressed_bytes": 91,
+2026-12-04T15:57:32.1531829Z       "crc32": "4ec5a0d6",
+2026-12-04T15:57:32.1532042Z       "sha256": "37a6254783a633a4e49c1306b4372cb086e25c095f0090d378fd1d75e73843fb"
+2026-12-04T15:57:32.1532265Z     },
+2026-12-04T15:57:32.1532520Z     "native/run/matrix/wire/request-25.json": {
+2026-12-04T15:57:32.1532696Z       "bytes": 112,
+2026-12-04T15:57:32.1532839Z       "compressed_bytes": 102,
+2026-12-04T15:57:32.1532999Z       "crc32": "97652497",
+2026-12-04T15:57:32.1533211Z       "sha256": "8c3cc8203c6861c97b73f7be4266118f6abdf95617f88155cf648dff0bc6a441"
+2026-12-04T15:57:32.1533437Z     },
+2026-12-04T15:57:32.1533582Z     "native/run/matrix/wire/request-26.json": {
+2026-12-04T15:57:32.1533757Z       "bytes": 117,
+2026-12-04T15:57:32.1533903Z       "compressed_bytes": 106,
+2026-12-04T15:57:32.1534061Z       "crc32": "95305dc6",
+2026-12-04T15:57:32.1534276Z       "sha256": "f3509c9d13a9b0f3c690316fc5f43711bb545cf57495dc96d86fb41bc987d212"
+2026-12-04T15:57:32.1534504Z     },
+2026-12-04T15:57:32.1534645Z     "native/run/matrix/wire/request-27.json": {
+2026-12-04T15:57:32.1534822Z       "bytes": 59,
+2026-12-04T15:57:32.1534963Z       "compressed_bytes": 59,
+2026-12-04T15:57:32.1535121Z       "crc32": "53c9f160",
+2026-12-04T15:57:32.1535342Z       "sha256": "180afadd715d7d4c75b4958def334495fcbcb493e155c69d2601e769ee83f3eb"
+2026-12-04T15:57:32.1535572Z     },
+2026-12-04T15:57:32.1535714Z     "native/run/matrix/wire/request-28.json": {
+2026-12-04T15:57:32.1535892Z       "bytes": 92,
+2026-12-04T15:57:32.1536033Z       "compressed_bytes": 80,
+2026-12-04T15:57:32.1536188Z       "crc32": "956787b9",
+2026-12-04T15:57:32.1536402Z       "sha256": "ba43525d9417fbcd5a98c97803b24d8ad1f109a4fa85ede1339ca558d37be0a2"
+2026-12-04T15:57:32.1536632Z     },
+2026-12-04T15:57:32.1536773Z     "native/run/matrix/wire/request-29.json": {
+2026-12-04T15:57:32.1536950Z       "bytes": 61,
+2026-12-04T15:57:32.1537091Z       "compressed_bytes": 61,
+2026-12-04T15:57:32.1537344Z       "crc32": "71ca334c",
+2026-12-04T15:57:32.1537564Z       "sha256": "f0fbec74017a50c16c8d5ee516319c5aaa00adf90fa82b287dd10c9fdaa0633f"
+2026-12-04T15:57:32.1537801Z     },
+2026-12-04T15:57:32.1537945Z     "native/run/matrix/wire/request-3.json": {
+2026-12-04T15:57:32.1538124Z       "bytes": 110,
+2026-12-04T15:57:32.1538271Z       "compressed_bytes": 95,
+2026-12-04T15:57:32.1538427Z       "crc32": "a765e564",
+2026-12-04T15:57:32.1538640Z       "sha256": "67521534f2489f9e88b05b09e54ab0fcf9936c69b06edeb83b1af6e346aa7ebf"
+2026-12-04T15:57:32.1538870Z     },
+2026-12-04T15:57:32.1539012Z     "native/run/matrix/wire/request-30.json": {
+2026-12-04T15:57:32.1539188Z       "bytes": 79,
+2026-12-04T15:57:32.1539331Z       "compressed_bytes": 72,
+2026-12-04T15:57:32.1539488Z       "crc32": "50f8e4c1",
+2026-12-04T15:57:32.1539703Z       "sha256": "f4327825f7cc304309a70e16e49237eb429c0cb637da8da8b2660b0ad173fa99"
+2026-12-04T15:57:32.1539933Z     },
+2026-12-04T15:57:32.1540195Z     "native/run/matrix/wire/request-31.json": {
+2026-12-04T15:57:32.1540372Z       "bytes": 103,
+2026-12-04T15:57:32.1540516Z       "compressed_bytes": 90,
+2026-12-04T15:57:32.1540672Z       "crc32": "c5750c4b",
+2026-12-04T15:57:32.1540888Z       "sha256": "c1e6e4c6b0fa82c71d312a40fa7e69826162f7a8d911a3a4f4087168a8cb81fc"
+2026-12-04T15:57:32.1541123Z     },
+2026-12-04T15:57:32.1541263Z     "native/run/matrix/wire/request-32.json": {
+2026-12-04T15:57:32.1541440Z       "bytes": 114,
+2026-12-04T15:57:32.1541583Z       "compressed_bytes": 97,
+2026-12-04T15:57:32.1541740Z       "crc32": "2ac1d208",
+2026-12-04T15:57:32.1541956Z       "sha256": "c0a2fc5e5bcb8177ab7c3cf3b7026b7739fa34e06fc91f894906fbe4ee715952"
+2026-12-04T15:57:32.1542187Z     },
+2026-12-04T15:57:32.1542329Z     "native/run/matrix/wire/request-33.json": {
+2026-12-04T15:57:32.1542505Z       "bytes": 117,
+2026-12-04T15:57:32.1542647Z       "compressed_bytes": 98,
+2026-12-04T15:57:32.1542804Z       "crc32": "ffadb02d",
+2026-12-04T15:57:32.1543022Z       "sha256": "5c363249192905c8ce9fd77a81109a17bbd9fac8da808fd41d742335af3b3838"
+2026-12-04T15:57:32.1543250Z     },
+2026-12-04T15:57:32.1543390Z     "native/run/matrix/wire/request-34.json": {
+2026-12-04T15:57:32.1543568Z       "bytes": 107,
+2026-12-04T15:57:32.1543709Z       "compressed_bytes": 91,
+2026-12-04T15:57:32.1543864Z       "crc32": "ea11dd0b",
+2026-12-04T15:57:32.1544170Z       "sha256": "eb152c5f6016b429f60f42618739b893999da62a3b12780c14884dacea23d625"
+2026-12-04T15:57:32.1544395Z     },
+2026-12-04T15:57:32.1544534Z     "native/run/matrix/wire/request-35.json": {
+2026-12-04T15:57:32.1544708Z       "bytes": 93,
+2026-12-04T15:57:32.1544850Z       "compressed_bytes": 82,
+2026-12-04T15:57:32.1545005Z       "crc32": "d32171dc",
+2026-12-04T15:57:32.1545231Z       "sha256": "ac3fefcbcde86a7c5abbc1cc1be79ef7e0dcde087cefabc4a947937383a0b2c9"
+2026-12-04T15:57:32.1545470Z     },
+2026-12-04T15:57:32.1545609Z     "native/run/matrix/wire/request-36.json": {
+2026-12-04T15:57:32.1545784Z       "bytes": 131,
+2026-12-04T15:57:32.1545929Z       "compressed_bytes": 102,
+2026-12-04T15:57:32.1546086Z       "crc32": "d5880799",
+2026-12-04T15:57:32.1546298Z       "sha256": "9025fcfd14e70156fe4b06142f2e52d8672bd0657eb7c2249b19f253abd39c0b"
+2026-12-04T15:57:32.1546525Z     },
+2026-12-04T15:57:32.1546666Z     "native/run/matrix/wire/request-37.json": {
+2026-12-04T15:57:32.1546845Z       "bytes": 122,
+2026-12-04T15:57:32.1547017Z       "compressed_bytes": 101,
+2026-12-04T15:57:32.1547173Z       "crc32": "76f40f2e",
+2026-12-04T15:57:32.1547388Z       "sha256": "b5c14ec95fd787f4a4f3b9fcf880cfb718af9bbf8ad9fa66630a7d5768a9075d"
+2026-12-04T15:57:32.1547620Z     },
+2026-12-04T15:57:32.1547760Z     "native/run/matrix/wire/request-38.json": {
+2026-12-04T15:57:32.1547934Z       "bytes": 104,
+2026-12-04T15:57:32.1548074Z       "compressed_bytes": 89,
+2026-12-04T15:57:32.1548229Z       "crc32": "91bf93f5",
+2026-12-04T15:57:32.1548436Z       "sha256": "26012717caab162098651e06c9a50f593de0676bc76394892826fece255b6f7b"
+2026-12-04T15:57:32.1548662Z     },
+2026-12-04T15:57:32.1548899Z     "native/run/matrix/wire/request-39.json": {
+2026-12-04T15:57:32.1549075Z       "bytes": 77,
+2026-12-04T15:57:32.1549216Z       "compressed_bytes": 71,
+2026-12-04T15:57:32.1549372Z       "crc32": "3f654805",
+2026-12-04T15:57:32.1549587Z       "sha256": "1fde510c681c7c4f4860a218aaee4b7a1d51fb467e1c41813ccf065867711c76"
+2026-12-04T15:57:32.1549817Z     },
+2026-12-04T15:57:32.1549956Z     "native/run/matrix/wire/request-4.json": {
+2026-12-04T15:57:32.1550211Z       "bytes": 136,
+2026-12-04T15:57:32.1550353Z       "compressed_bytes": 107,
+2026-12-04T15:57:32.1550510Z       "crc32": "98ada205",
+2026-12-04T15:57:32.1550719Z       "sha256": "9d05ab141217e3b27329f10275e6dff75b88dad7e361f7eb43475612aff8b1d5"
+2026-12-04T15:57:32.1550944Z     },
+2026-12-04T15:57:32.1551084Z     "native/run/matrix/wire/request-40.json": {
+2026-12-04T15:57:32.1551256Z       "bytes": 118,
+2026-12-04T15:57:32.1551397Z       "compressed_bytes": 100,
+2026-12-04T15:57:32.1551553Z       "crc32": "9b0f1f85",
+2026-12-04T15:57:32.1551769Z       "sha256": "25769865ecdb46099b2acebcc65943a9356d50a51bbd5458b576da2505dbaf6c"
+2026-12-04T15:57:32.1551994Z     },
+2026-12-04T15:57:32.1552134Z     "native/run/matrix/wire/request-41.json": {
+2026-12-04T15:57:32.1552310Z       "bytes": 1040,
+2026-12-04T15:57:32.1552455Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1552612Z       "crc32": "29a91811",
+2026-12-04T15:57:32.1552824Z       "sha256": "30b51b8daa318457d2637776f852fbd19f4e838e7fc4f9fccee5ef4c0e5f3ac7"
+2026-12-04T15:57:32.1553051Z     },
+2026-12-04T15:57:32.1553190Z     "native/run/matrix/wire/request-42.json": {
+2026-12-04T15:57:32.1553365Z       "bytes": 1003,
+2026-12-04T15:57:32.1553509Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1553665Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1553875Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1554101Z     },
+2026-12-04T15:57:32.1554244Z     "native/run/matrix/wire/request-43.json": {
+2026-12-04T15:57:32.1554423Z       "bytes": 1003,
+2026-12-04T15:57:32.1554567Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1554722Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1554932Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1555158Z     },
+2026-12-04T15:57:32.1555298Z     "native/run/matrix/wire/request-44.json": {
+2026-12-04T15:57:32.1555608Z       "bytes": 1003,
+2026-12-04T15:57:32.1555752Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1555906Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1556116Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1556341Z     },
+2026-12-04T15:57:32.1556480Z     "native/run/matrix/wire/request-45.json": {
+2026-12-04T15:57:32.1556655Z       "bytes": 1003,
+2026-12-04T15:57:32.1556798Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1556951Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1557163Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1557387Z     },
+2026-12-04T15:57:32.1557525Z     "native/run/matrix/wire/request-46.json": {
+2026-12-04T15:57:32.1557702Z       "bytes": 1003,
+2026-12-04T15:57:32.1557845Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1558003Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1558212Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1558444Z     },
+2026-12-04T15:57:32.1558584Z     "native/run/matrix/wire/request-47.json": {
+2026-12-04T15:57:32.1558759Z       "bytes": 1003,
+2026-12-04T15:57:32.1558903Z       "compressed_bytes": 143,
+2026-12-04T15:57:32.1559058Z       "crc32": "1e041fa0",
+2026-12-04T15:57:32.1559266Z       "sha256": "199854fbaf303baa6721eb0277772bfba69801897df584a3bfcc607477bcc4d5"
+2026-12-04T15:57:32.1559491Z     },
+2026-12-04T15:57:32.1559634Z     "native/run/matrix/wire/request-48.json": {
+2026-12-04T15:57:32.1559810Z       "bytes": 490,
+2026-12-04T15:57:32.1559953Z       "compressed_bytes": 139,
+2026-12-04T15:57:32.1560279Z       "crc32": "9924ef68",
+2026-12-04T15:57:32.1560492Z       "sha256": "f35a65eaeac112453188c36817b80ab803f947ba4a5b53db864ee6b9393a3fcc"
+2026-12-04T15:57:32.1560720Z     },
+2026-12-04T15:57:32.1560859Z     "native/run/matrix/wire/request-49.json": {
+2026-12-04T15:57:32.1561035Z       "bytes": 81,
+2026-12-04T15:57:32.1561178Z       "compressed_bytes": 83,
+2026-12-04T15:57:32.1561335Z       "crc32": "2a473a49",
+2026-12-04T15:57:32.1561542Z       "sha256": "4b63c4d40702801861b80b680c29d236f57b2af1f9610b77134cc70735690e62"
+2026-12-04T15:57:32.1561766Z     },
+2026-12-04T15:57:32.1561909Z     "native/run/matrix/wire/request-5.json": {
+2026-12-04T15:57:32.1562084Z       "bytes": 116,
+2026-12-04T15:57:32.1562227Z       "compressed_bytes": 99,
+2026-12-04T15:57:32.1562383Z       "crc32": "9ac14a64",
+2026-12-04T15:57:32.1562597Z       "sha256": "5b231aa433dd9fe258cccaec976ec9b7d5e16c35d586b297d5197d4d8f669808"
+2026-12-04T15:57:32.1562828Z     },
+2026-12-04T15:57:32.1562976Z     "native/run/matrix/wire/request-50.json": {
+2026-12-04T15:57:32.1563152Z       "bytes": 154,
+2026-12-04T15:57:32.1563294Z       "compressed_bytes": 136,
+2026-12-04T15:57:32.1563450Z       "crc32": "4f1672cf",
+2026-12-04T15:57:32.1563663Z       "sha256": "a5fa317284e60dc2e4c208009bf85d360504cc34227a8b6d47d7c3bf4e8bf5c1"
+2026-12-04T15:57:32.1563891Z     },
+2026-12-04T15:57:32.1564032Z     "native/run/matrix/wire/request-51.json": {
+2026-12-04T15:57:32.1564208Z       "bytes": 191,
+2026-12-04T15:57:32.1564348Z       "compressed_bytes": 152,
+2026-12-04T15:57:32.1564504Z       "crc32": "dea13b2e",
+2026-12-04T15:57:32.1564712Z       "sha256": "cca3a59f2c5987c2464c78a090a3089fe0c37113cb5b272126f6e11467dfca9f"
+2026-12-04T15:57:32.1564937Z     },
+2026-12-04T15:57:32.1565077Z     "native/run/matrix/wire/request-52.json": {
+2026-12-04T15:57:32.1565253Z       "bytes": 159,
+2026-12-04T15:57:32.1565394Z       "compressed_bytes": 139,
+2026-12-04T15:57:32.1565551Z       "crc32": "d7c3eab2",
+2026-12-04T15:57:32.1565768Z       "sha256": "14dd4208c7bb9f9e5918e0b766e665e9032a844697c76ca70a9a51556428663b"
+2026-12-04T15:57:32.1565993Z     },
+2026-12-04T15:57:32.1566132Z     "native/run/matrix/wire/request-53.json": {
+2026-12-04T15:57:32.1566308Z       "bytes": 130,
+2026-12-04T15:57:32.1566450Z       "compressed_bytes": 115,
+2026-12-04T15:57:32.1566605Z       "crc32": "ec4cc3fc",
+2026-12-04T15:57:32.1566913Z       "sha256": "d3d3f25f797bea01e20fd2082fc0f03a0b55525bd2a31b00ad524cd1f6564e2a"
+2026-12-04T15:57:32.1567142Z     },
+2026-12-04T15:57:32.1567282Z     "native/run/matrix/wire/request-54.json": {
+2026-12-04T15:57:32.1567456Z       "bytes": 134,
+2026-12-04T15:57:32.1567598Z       "compressed_bytes": 117,
+2026-12-04T15:57:32.1567755Z       "crc32": "9f5716b4",
+2026-12-04T15:57:32.1567972Z       "sha256": "e12aba9731e97b95dcff52ba8719a2afca1323c0c3ae182c5f30dd370adcac31"
+2026-12-04T15:57:32.1568203Z     },
+2026-12-04T15:57:32.1568343Z     "native/run/matrix/wire/request-55.json": {
+2026-12-04T15:57:32.1568518Z       "bytes": 123,
+2026-12-04T15:57:32.1568665Z       "compressed_bytes": 114,
+2026-12-04T15:57:32.1568820Z       "crc32": "c184af58",
+2026-12-04T15:57:32.1569030Z       "sha256": "f0d5dd4c671013945558c261dacfb49644b9a33f0b7f9b6bdaca9778d4a318f5"
+2026-12-04T15:57:32.1569259Z     },
+2026-12-04T15:57:32.1569400Z     "native/run/matrix/wire/request-56.json": {
+2026-12-04T15:57:32.1569582Z       "bytes": 144,
+2026-12-04T15:57:32.1569722Z       "compressed_bytes": 131,
+2026-12-04T15:57:32.1569876Z       "crc32": "105b1acd",
+2026-12-04T15:57:32.1570172Z       "sha256": "9499d1c5dec4bf8f97a52a2f1e749a165749131b498b157dc460622adf8831da"
+2026-12-04T15:57:32.1570397Z     },
+2026-12-04T15:57:32.1570536Z     "native/run/matrix/wire/request-57.json": {
+2026-12-04T15:57:32.1570709Z       "bytes": 107,
+2026-12-04T15:57:32.1570848Z       "compressed_bytes": 109,
+2026-12-04T15:57:32.1571003Z       "crc32": "bb9b3043",
+2026-12-04T15:57:32.1571210Z       "sha256": "2ce51907b416db9fa96a61b317423e65393798d6b25ae5677894fe051eb3f176"
+2026-12-04T15:57:32.1571266Z     },
+2026-12-04T15:57:32.1571434Z     "native/run/matrix/wire/request-58.json": {
+2026-12-04T15:57:32.1571491Z       "bytes": 143,
+2026-12-04T15:57:32.1571557Z       "compressed_bytes": 129,
+2026-12-04T15:57:32.1571616Z       "crc32": "401c4fb8",
+2026-12-04T15:57:32.1571740Z       "sha256": "a2a6636d37ba0d24256e43f89dd6c566a8b9f656a172579805af65b005092d2e"
+2026-12-04T15:57:32.1571799Z     },
+2026-12-04T15:57:32.1571877Z     "native/run/matrix/wire/request-59.json": {
+2026-12-04T15:57:32.1571937Z       "bytes": 151,
+2026-12-04T15:57:32.1572001Z       "compressed_bytes": 136,
+2026-12-04T15:57:32.1572062Z       "crc32": "4e4426d9",
+2026-12-04T15:57:32.1572181Z       "sha256": "6329961e51e6bcfe659a114c2863109d2307aa51211a89620bb2748246fefcd1"
+2026-12-04T15:57:32.1572237Z     },
+2026-12-04T15:57:32.1572313Z     "native/run/matrix/wire/request-6.json": {
+2026-12-04T15:57:32.1572375Z       "bytes": 103,
+2026-12-04T15:57:32.1572438Z       "compressed_bytes": 87,
+2026-12-04T15:57:32.1572501Z       "crc32": "43e7ecbd",
+2026-12-04T15:57:32.1572634Z       "sha256": "6d882e08bcc398178c9c36f3ecaada79eddbb58bc160bc39580301b1d3905f94"
+2026-12-04T15:57:32.1572689Z     },
+2026-12-04T15:57:32.1572764Z     "native/run/matrix/wire/request-60.json": {
+2026-12-04T15:57:32.1572821Z       "bytes": 149,
+2026-12-04T15:57:32.1572888Z       "compressed_bytes": 140,
+2026-12-04T15:57:32.1572949Z       "crc32": "3d512f21",
+2026-12-04T15:57:32.1573075Z       "sha256": "fb9fb258078d6561e86aef81131586e0c66e9b49249cecb85985295202e9dfb9"
+2026-12-04T15:57:32.1573131Z     },
+2026-12-04T15:57:32.1573205Z     "native/run/matrix/wire/request-61.json": {
+2026-12-04T15:57:32.1573265Z       "bytes": 144,
+2026-12-04T15:57:32.1573329Z       "compressed_bytes": 126,
+2026-12-04T15:57:32.1573392Z       "crc32": "4daf6f1b",
+2026-12-04T15:57:32.1573515Z       "sha256": "b58270530d0f25505b1d08e8c54bfad7ba9a45064fc9ee63048be9e653a3500f"
+2026-12-04T15:57:32.1573575Z     },
+2026-12-04T15:57:32.1573649Z     "native/run/matrix/wire/request-62.json": {
+2026-12-04T15:57:32.1573712Z       "bytes": 148,
+2026-12-04T15:57:32.1573778Z       "compressed_bytes": 135,
+2026-12-04T15:57:32.1573838Z       "crc32": "12cccf82",
+2026-12-04T15:57:32.1573967Z       "sha256": "9a8e4169f724ebe05663b9cf39c1e12460b1b8be514c508064fbcd9bbce9ac8a"
+2026-12-04T15:57:32.1574021Z     },
+2026-12-04T15:57:32.1574098Z     "native/run/matrix/wire/request-63.json": {
+2026-12-04T15:57:32.1574240Z       "bytes": 158,
+2026-12-04T15:57:32.1574305Z       "compressed_bytes": 136,
+2026-12-04T15:57:32.1574368Z       "crc32": "5b29ca86",
+2026-12-04T15:57:32.1574496Z       "sha256": "fc74c34c4aa2ba04fc0905a721029b3158abaf3ebef5b60098fcd7eb43f9cd7d"
+2026-12-04T15:57:32.1574554Z     },
+2026-12-04T15:57:32.1574628Z     "native/run/matrix/wire/request-64.json": {
+2026-12-04T15:57:32.1574686Z       "bytes": 135,
+2026-12-04T15:57:32.1574749Z       "compressed_bytes": 125,
+2026-12-04T15:57:32.1574814Z       "crc32": "cd2db568",
+2026-12-04T15:57:32.1574940Z       "sha256": "d4785fbebf6459815145cdbfa848af60096f8b87038edd26945c4b9875f771b5"
+2026-12-04T15:57:32.1574996Z     },
+2026-12-04T15:57:32.1575072Z     "native/run/matrix/wire/request-65.json": {
+2026-12-04T15:57:32.1575130Z       "bytes": 149,
+2026-12-04T15:57:32.1575196Z       "compressed_bytes": 130,
+2026-12-04T15:57:32.1575256Z       "crc32": "327ddeba",
+2026-12-04T15:57:32.1575380Z       "sha256": "bf313d45126a003b7e94871813cae5eb285cc1f81ae69ee6434433b4f873ecbd"
+2026-12-04T15:57:32.1575438Z     },
+2026-12-04T15:57:32.1575515Z     "native/run/matrix/wire/request-66.json": {
+2026-12-04T15:57:32.1575573Z       "bytes": 133,
+2026-12-04T15:57:32.1575636Z       "compressed_bytes": 118,
+2026-12-04T15:57:32.1575697Z       "crc32": "1ac80350",
+2026-12-04T15:57:32.1575821Z       "sha256": "2dcb9ecf1e40b35c51708e3004d3f12591462afaf89c3605f24c06d0cdb937ca"
+2026-12-04T15:57:32.1575878Z     },
+2026-12-04T15:57:32.1575953Z     "native/run/matrix/wire/request-67.json": {
+2026-12-04T15:57:32.1576012Z       "bytes": 149,
+2026-12-04T15:57:32.1576076Z       "compressed_bytes": 125,
+2026-12-04T15:57:32.1576195Z       "crc32": "2e4c70ce",
+2026-12-04T15:57:32.1576319Z       "sha256": "6dd2fafcf2193b5c2b8237463665ef48ba773f985e2f616d13955a5c91dff869"
+2026-12-04T15:57:32.1576374Z     },
+2026-12-04T15:57:32.1576450Z     "native/run/matrix/wire/request-68.json": {
+2026-12-04T15:57:32.1576508Z       "bytes": 155,
+2026-12-04T15:57:32.1576576Z       "compressed_bytes": 131,
+2026-12-04T15:57:32.1576636Z       "crc32": "c94a164f",
+2026-12-04T15:57:32.1576767Z       "sha256": "32eeac9b59ee55d260d9f8e2ec1aa8f2e1c1b6ef06f277c31c8fb8fffc963195"
+2026-12-04T15:57:32.1576824Z     },
+2026-12-04T15:57:32.1576898Z     "native/run/matrix/wire/request-69.json": {
+2026-12-04T15:57:32.1576957Z       "bytes": 147,
+2026-12-04T15:57:32.1577020Z       "compressed_bytes": 134,
+2026-12-04T15:57:32.1577082Z       "crc32": "1176d503",
+2026-12-04T15:57:32.1577207Z       "sha256": "87c5dfcb324bb12a9f11e36089f776bcca24f50898e1611ccf4d45ccbd3a739a"
+2026-12-04T15:57:32.1577264Z     },
+2026-12-04T15:57:32.1577341Z     "native/run/matrix/wire/request-7.json": {
+2026-12-04T15:57:32.1577401Z       "bytes": 92,
+2026-12-04T15:57:32.1577465Z       "compressed_bytes": 81,
+2026-12-04T15:57:32.1577525Z       "crc32": "95f561dd",
+2026-12-04T15:57:32.1577650Z       "sha256": "40f07f507e86d0cb78a27e0f173111b59f48acc7094e29e2cc32b5303d5fb52a"
+2026-12-04T15:57:32.1577705Z     },
+2026-12-04T15:57:32.1577782Z     "native/run/matrix/wire/request-70.json": {
+2026-12-04T15:57:32.1577839Z       "bytes": 199,
+2026-12-04T15:57:32.1577905Z       "compressed_bytes": 150,
+2026-12-04T15:57:32.1577965Z       "crc32": "503f42ec",
+2026-12-04T15:57:32.1578095Z       "sha256": "5a2b38a804dfdd7ce9f16c9a05dd2220e3e153ad38ec1999cec35eee2f8a9759"
+2026-12-04T15:57:32.1578152Z     },
+2026-12-04T15:57:32.1578226Z     "native/run/matrix/wire/request-71.json": {
+2026-12-04T15:57:32.1578285Z       "bytes": 184,
+2026-12-04T15:57:32.1578349Z       "compressed_bytes": 147,
+2026-12-04T15:57:32.1578412Z       "crc32": "00ad98b0",
+2026-12-04T15:57:32.1578540Z       "sha256": "e20fc1ad24eb2b392c8b8191a11c52c70f3b3eb0c56df7e5c8c58a5b0d446379"
+2026-12-04T15:57:32.1578596Z     },
+2026-12-04T15:57:32.1578673Z     "native/run/matrix/wire/request-72.json": {
+2026-12-04T15:57:32.1578729Z       "bytes": 147,
+2026-12-04T15:57:32.1578794Z       "compressed_bytes": 134,
+2026-12-04T15:57:32.1578854Z       "crc32": "80a8f9ff",
+2026-12-04T15:57:32.1579036Z       "sha256": "5d2cef70d877273d0265631f955dd68316b039888aa61e29c61dfb2e6323c402"
+2026-12-04T15:57:32.1579090Z     },
+2026-12-04T15:57:32.1579166Z     "native/run/matrix/wire/request-73.json": {
+2026-12-04T15:57:32.1579223Z       "bytes": 174,
+2026-12-04T15:57:32.1579288Z       "compressed_bytes": 150,
+2026-12-04T15:57:32.1579349Z       "crc32": "87cb125e",
+2026-12-04T15:57:32.1579472Z       "sha256": "c0624ee5d36e58f76b5f31a68901e7d731a550c8bfe3e1577120be5a9d2ce75a"
+2026-12-04T15:57:32.1579529Z     },
+2026-12-04T15:57:32.1579603Z     "native/run/matrix/wire/request-74.json": {
+2026-12-04T15:57:32.1579662Z       "bytes": 60,
+2026-12-04T15:57:32.1579727Z       "compressed_bytes": 60,
+2026-12-04T15:57:32.1579788Z       "crc32": "e74aeaf7",
+2026-12-04T15:57:32.1579911Z       "sha256": "bf612a4f7f556072e952e2d732bbf4596aa478c39b21b3bd3c734558643613a2"
+2026-12-04T15:57:32.1579966Z     },
+2026-12-04T15:57:32.1580042Z     "native/run/matrix/wire/request-75.json": {
+2026-12-04T15:57:32.1580185Z       "bytes": 118,
+2026-12-04T15:57:32.1580251Z       "compressed_bytes": 112,
+2026-12-04T15:57:32.1580312Z       "crc32": "b42701af",
+2026-12-04T15:57:32.1580433Z       "sha256": "043506ab851589b842d103d78767ea81a92b62ec6b77b0f7f8156b90f47e4ae2"
+2026-12-04T15:57:32.1580491Z     },
+2026-12-04T15:57:32.1580565Z     "native/run/matrix/wire/request-76.json": {
+2026-12-04T15:57:32.1580624Z       "bytes": 68,
+2026-12-04T15:57:32.1580688Z       "compressed_bytes": 69,
+2026-12-04T15:57:32.1580750Z       "crc32": "86ea21b0",
+2026-12-04T15:57:32.1580871Z       "sha256": "2d253a8d913ec583451dbcf6f209118304e69a9ee4e391d2f927b6daaba0512f"
+2026-12-04T15:57:32.1580927Z     },
+2026-12-04T15:57:32.1581087Z     "native/run/matrix/wire/request-77.json": {
+2026-12-04T15:57:32.1581148Z       "bytes": 98,
+2026-12-04T15:57:32.1581212Z       "compressed_bytes": 95,
+2026-12-04T15:57:32.1581271Z       "crc32": "b12e105b",
+2026-12-04T15:57:32.1581399Z       "sha256": "ec5faedb2d22e34e826ca1846ad66c4a134a3696cd4bc7f77c7d54b7efba4153"
+2026-12-04T15:57:32.1581458Z     },
+2026-12-04T15:57:32.1581534Z     "native/run/matrix/wire/request-78.json": {
+2026-12-04T15:57:32.1581590Z       "bytes": 125,
+2026-12-04T15:57:32.1581656Z       "compressed_bytes": 117,
+2026-12-04T15:57:32.1581716Z       "crc32": "84716176",
+2026-12-04T15:57:32.1581841Z       "sha256": "ad8290628d627db3b9fa10d0d01f07ba2a7a40a18cf3e8547cc1e160f0079d1f"
+2026-12-04T15:57:32.1581898Z     },
+2026-12-04T15:57:32.1581972Z     "native/run/matrix/wire/request-79.json": {
+2026-12-04T15:57:32.1582031Z       "bytes": 139,
+2026-12-04T15:57:32.1582094Z       "compressed_bytes": 125,
+2026-12-04T15:57:32.1582156Z       "crc32": "72e71ea5",
+2026-12-04T15:57:32.1582279Z       "sha256": "6206cfcf8262fbd845a88c5d142f9a91751d7e6518e9ce64926966878e8c284d"
+2026-12-04T15:57:32.1582336Z     },
+2026-12-04T15:57:32.1582413Z     "native/run/matrix/wire/request-8.json": {
+2026-12-04T15:57:32.1582470Z       "bytes": 94,
+2026-12-04T15:57:32.1582535Z       "compressed_bytes": 80,
+2026-12-04T15:57:32.1582597Z       "crc32": "a2c741f9",
+2026-12-04T15:57:32.1582718Z       "sha256": "6dbb8c64a05e84f7ef454382e709885f286203b49026e92727dd550594c10551"
+2026-12-04T15:57:32.1582774Z     },
+2026-12-04T15:57:32.1582850Z     "native/run/matrix/wire/request-80.json": {
+2026-12-04T15:57:32.1582908Z       "bytes": 149,
+2026-12-04T15:57:32.1582973Z       "compressed_bytes": 133,
+2026-12-04T15:57:32.1583034Z       "crc32": "0146bbf2",
+2026-12-04T15:57:32.1583155Z       "sha256": "534cb358abb9bf051e33c4150b0249b4a529420769a49ca04b77f7c65da662a3"
+2026-12-04T15:57:32.1583211Z     },
+2026-12-04T15:57:32.1583285Z     "native/run/matrix/wire/request-81.json": {
+2026-12-04T15:57:32.1583346Z       "bytes": 144,
+2026-12-04T15:57:32.1583410Z       "compressed_bytes": 127,
+2026-12-04T15:57:32.1583471Z       "crc32": "f898a6f8",
+2026-12-04T15:57:32.1583593Z       "sha256": "4252e1bbade36f0b739621247129fe709c2516bb8235a1926f9f1871949b5c31"
+2026-12-04T15:57:32.1583647Z     },
+2026-12-04T15:57:32.1583724Z     "native/run/matrix/wire/request-82.json": {
+2026-12-04T15:57:32.1583862Z       "bytes": 159,
+2026-12-04T15:57:32.1583927Z       "compressed_bytes": 134,
+2026-12-04T15:57:32.1583986Z       "crc32": "40a0ebba",
+2026-12-04T15:57:32.1584114Z       "sha256": "5c45d0709efc21756fdabe1a9fc85c94cc8c1ab4397aa709a584f7b7417dd726"
+2026-12-04T15:57:32.1584169Z     },
+2026-12-04T15:57:32.1584245Z     "native/run/matrix/wire/request-83.json": {
+2026-12-04T15:57:32.1584304Z       "bytes": 198,
+2026-12-04T15:57:32.1584367Z       "compressed_bytes": 154,
+2026-12-04T15:57:32.1584429Z       "crc32": "35b47069",
+2026-12-04T15:57:32.1584554Z       "sha256": "5eca2cc314c995d65702ff1e66f763e01b8838f0cda9a71554c76a3f0c80a513"
+2026-12-04T15:57:32.1584612Z     },
+2026-12-04T15:57:32.1584687Z     "native/run/matrix/wire/request-84.json": {
+2026-12-04T15:57:32.1584746Z       "bytes": 168,
+2026-12-04T15:57:32.1584811Z       "compressed_bytes": 141,
+2026-12-04T15:57:32.1584875Z       "crc32": "c9774e57",
+2026-12-04T15:57:32.1585004Z       "sha256": "670cff50630f9ff058cc5c11f60215baffd44b8bb8db36aceaad654eba4b6d63"
+2026-12-04T15:57:32.1585062Z     },
+2026-12-04T15:57:32.1585138Z     "native/run/matrix/wire/request-85.json": {
+2026-12-04T15:57:32.1585196Z       "bytes": 131,
+2026-12-04T15:57:32.1585263Z       "compressed_bytes": 124,
+2026-12-04T15:57:32.1585324Z       "crc32": "2c3a03c4",
+2026-12-04T15:57:32.1585451Z       "sha256": "6e4b2a5dee3aaccbd05c00a76a10869ec18a8d32e2099fdaa48f2f0719686003"
+2026-12-04T15:57:32.1585508Z     },
+2026-12-04T15:57:32.1585583Z     "native/run/matrix/wire/request-86.json": {
+2026-12-04T15:57:32.1585643Z       "bytes": 103,
+2026-12-04T15:57:32.1585707Z       "compressed_bytes": 102,
+2026-12-04T15:57:32.1585825Z       "crc32": "c7799e7e",
+2026-12-04T15:57:32.1585947Z       "sha256": "ec91c60942d9344ec5f074f95902443a3553f2f4d2f2bfaa0997b3fa2f534118"
+2026-12-04T15:57:32.1586003Z     },
+2026-12-04T15:57:32.1586080Z     "native/run/matrix/wire/request-87.json": {
+2026-12-04T15:57:32.1586138Z       "bytes": 173,
+2026-12-04T15:57:32.1586214Z       "compressed_bytes": 141,
+2026-12-04T15:57:32.1586278Z       "crc32": "df6fb3ea",
+2026-12-04T15:57:32.1586400Z       "sha256": "d9458701718849d49c16adc05401a33122da4ce81586bc0b23f48f2404a14f6d"
+2026-12-04T15:57:32.1586455Z     },
+2026-12-04T15:57:32.1586533Z     "native/run/matrix/wire/request-88.json": {
+2026-12-04T15:57:32.1586591Z       "bytes": 1878,
+2026-12-04T15:57:32.1586658Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1586720Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1586840Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1586897Z     },
+2026-12-04T15:57:32.1586975Z     "native/run/matrix/wire/request-89.json": {
+2026-12-04T15:57:32.1587034Z       "bytes": 1878,
+2026-12-04T15:57:32.1587098Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1587161Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1587284Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1587339Z     },
+2026-12-04T15:57:32.1587420Z     "native/run/matrix/wire/request-9.json": {
+2026-12-04T15:57:32.1587478Z       "bytes": 94,
+2026-12-04T15:57:32.1587543Z       "compressed_bytes": 82,
+2026-12-04T15:57:32.1587604Z       "crc32": "dfa7efa5",
+2026-12-04T15:57:32.1587738Z       "sha256": "e8fe39102b0ee5bfa055bfaec658efb9fbdb4d9aea3c9f04350d88cc70128a55"
+2026-12-04T15:57:32.1587791Z     },
+2026-12-04T15:57:32.1587867Z     "native/run/matrix/wire/request-90.json": {
+2026-12-04T15:57:32.1587927Z       "bytes": 1878,
+2026-12-04T15:57:32.1587990Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1588054Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1588177Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1588233Z     },
+2026-12-04T15:57:32.1588307Z     "native/run/matrix/wire/request-91.json": {
+2026-12-04T15:57:32.1588366Z       "bytes": 1878,
+2026-12-04T15:57:32.1588431Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1588491Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1588670Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1588723Z     },
+2026-12-04T15:57:32.1588800Z     "native/run/matrix/wire/request-92.json": {
+2026-12-04T15:57:32.1588857Z       "bytes": 1878,
+2026-12-04T15:57:32.1588922Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1588983Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1589106Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1589161Z     },
+2026-12-04T15:57:32.1589235Z     "native/run/matrix/wire/request-93.json": {
+2026-12-04T15:57:32.1589295Z       "bytes": 1878,
+2026-12-04T15:57:32.1589362Z       "compressed_bytes": 211,
+2026-12-04T15:57:32.1589423Z       "crc32": "befa275f",
+2026-12-04T15:57:32.1589543Z       "sha256": "c9159779913bb7f8b85973ebe901d5a6e55a28ef668a5b31f99d5061602a6032"
+2026-12-04T15:57:32.1589599Z     },
+2026-12-04T15:57:32.1589675Z     "native/run/matrix/wire/request-94.json": {
+2026-12-04T15:57:32.1589733Z       "bytes": 1269,
+2026-12-04T15:57:32.1589799Z       "compressed_bytes": 205,
+2026-12-04T15:57:32.1589858Z       "crc32": "992fe6e5",
+2026-12-04T15:57:32.1589984Z       "sha256": "d756a6f96cb24c7ea058e1bc5d504802291c4dc42209ef61aa4ecb14d9e9cbf6"
+2026-12-04T15:57:32.1590040Z     },
+2026-12-04T15:57:32.1590193Z     "native/run/matrix/wire/response-1.json": {
+2026-12-04T15:57:32.1590251Z       "bytes": 99,
+2026-12-04T15:57:32.1590315Z       "compressed_bytes": 72,
+2026-12-04T15:57:32.1590377Z       "crc32": "5f4d6351",
+2026-12-04T15:57:32.1590499Z       "sha256": "6e915847fa161c8f93deba986fe000c05c4a7dd3d4974417485db21e8d10ad10"
+2026-12-04T15:57:32.1590555Z     },
+2026-12-04T15:57:32.1590720Z     "native/run/matrix/wire/response-10.json": {
+2026-12-04T15:57:32.1590780Z       "bytes": 76,
+2026-12-04T15:57:32.1590843Z       "compressed_bytes": 81,
+2026-12-04T15:57:32.1590905Z       "crc32": "a46d2b8e",
+2026-12-04T15:57:32.1591031Z       "sha256": "fac5b985872c5f2182dc427c3e2f5628b7db1edfe11e11a50121f9949dfff82c"
+2026-12-04T15:57:32.1591089Z     },
+2026-12-04T15:57:32.1591169Z     "native/run/matrix/wire/response-11.json": {
+2026-12-04T15:57:32.1591226Z       "bytes": 91,
+2026-12-04T15:57:32.1591293Z       "compressed_bytes": 96,
+2026-12-04T15:57:32.1591353Z       "crc32": "78a6c8ca",
+2026-12-04T15:57:32.1591485Z       "sha256": "bad743a8c449e615dceaf0ab806d9def8ee51c21f7f567fc502d5f5ef33d90ed"
+2026-12-04T15:57:32.1591538Z     },
+2026-12-04T15:57:32.1591616Z     "native/run/matrix/wire/response-12.json": {
+2026-12-04T15:57:32.1591674Z       "bytes": 118,
+2026-12-04T15:57:32.1591738Z       "compressed_bytes": 110,
+2026-12-04T15:57:32.1591800Z       "crc32": "6caa8e03",
+2026-12-04T15:57:32.1591922Z       "sha256": "79dc203536e50231b9d5ab158481a705b73170159f4670a4df8f355cbf0e20d8"
+2026-12-04T15:57:32.1591978Z     },
+2026-12-04T15:57:32.1592054Z     "native/run/matrix/wire/response-13.json": {
+2026-12-04T15:57:32.1592114Z       "bytes": 106,
+2026-12-04T15:57:32.1592180Z       "compressed_bytes": 103,
+2026-12-04T15:57:32.1592241Z       "crc32": "605781b0",
+2026-12-04T15:57:32.1592363Z       "sha256": "89186bbccb1f8731e1e104bc7759728127d38355dd0aed669389b62df1db6bbb"
+2026-12-04T15:57:32.1592417Z     },
+2026-12-04T15:57:32.1592496Z     "native/run/matrix/wire/response-14.json": {
+2026-12-04T15:57:32.1592553Z       "bytes": 115,
+2026-12-04T15:57:32.1592620Z       "compressed_bytes": 106,
+2026-12-04T15:57:32.1592680Z       "crc32": "8c985d0b",
+2026-12-04T15:57:32.1592806Z       "sha256": "fc179b2619c5261c7ec11d57bad5b5c9d44a557af773c81f4035ccd60822c8c6"
+2026-12-04T15:57:32.1592862Z     },
+2026-12-04T15:57:32.1592937Z     "native/run/matrix/wire/response-15.json": {
+2026-12-04T15:57:32.1593000Z       "bytes": 119,
+2026-12-04T15:57:32.1593065Z       "compressed_bytes": 114,
+2026-12-04T15:57:32.1593128Z       "crc32": "9f2bcbc5",
+2026-12-04T15:57:32.1593252Z       "sha256": "d0dc8968c0558219f6be99d22d29b5e31cbd81f048575cccfc49a4d4d7e5b503"
+2026-12-04T15:57:32.1593307Z     },
+2026-12-04T15:57:32.1593384Z     "native/run/matrix/wire/response-16.json": {
+2026-12-04T15:57:32.1593525Z       "bytes": 123,
+2026-12-04T15:57:32.1593590Z       "compressed_bytes": 112,
+2026-12-04T15:57:32.1593650Z       "crc32": "d0b3a814",
+2026-12-04T15:57:32.1593779Z       "sha256": "f3482ae2aa1e92ef23d5ee65865a7be31cbc144c0297c726573aed3a65ef372f"
+2026-12-04T15:57:32.1593835Z     },
+2026-12-04T15:57:32.1593913Z     "native/run/matrix/wire/response-17.json": {
+2026-12-04T15:57:32.1593971Z       "bytes": 108,
+2026-12-04T15:57:32.1594038Z       "compressed_bytes": 104,
+2026-12-04T15:57:32.1594099Z       "crc32": "124e7746",
+2026-12-04T15:57:32.1594224Z       "sha256": "70ffc9eba944e1524ef409c7e5365b6c6bdc580f974643b45978cee36b77214d"
+2026-12-04T15:57:32.1594282Z     },
+2026-12-04T15:57:32.1594357Z     "native/run/matrix/wire/response-18.json": {
+2026-12-04T15:57:32.1594418Z       "bytes": 124,
+2026-12-04T15:57:32.1594482Z       "compressed_bytes": 113,
+2026-12-04T15:57:32.1594543Z       "crc32": "48f78460",
+2026-12-04T15:57:32.1594669Z       "sha256": "d3057adbde2c33d2b6ef18011be4e7902e38c7d8249b90fd7971ac614f85e084"
+2026-12-04T15:57:32.1594726Z     },
+2026-12-04T15:57:32.1594804Z     "native/run/matrix/wire/response-19.json": {
+2026-12-04T15:57:32.1594862Z       "bytes": 102,
+2026-12-04T15:57:32.1594928Z       "compressed_bytes": 97,
+2026-12-04T15:57:32.1594988Z       "crc32": "6e23e8ed",
+2026-12-04T15:57:32.1595113Z       "sha256": "5786fff8fb50dd52228ffaf618228a20230171af28cc41b67cdf4b29642517e7"
+2026-12-04T15:57:32.1595167Z     },
+2026-12-04T15:57:32.1595246Z     "native/run/matrix/wire/response-2.json": {
+2026-12-04T15:57:32.1595306Z       "bytes": 60,
+2026-12-04T15:57:32.1595371Z       "compressed_bytes": 63,
+2026-12-04T15:57:32.1595491Z       "crc32": "8e453b32",
+2026-12-04T15:57:32.1595615Z       "sha256": "1c2e65f0a0b15b884335d316e357200cb8d32bdefbaefc5f5642ad0c2130cdc2"
+2026-12-04T15:57:32.1595671Z     },
+2026-12-04T15:57:32.1595746Z     "native/run/matrix/wire/response-20.json": {
+2026-12-04T15:57:32.1595804Z       "bytes": 132,
+2026-12-04T15:57:32.1595873Z       "compressed_bytes": 110,
+2026-12-04T15:57:32.1595933Z       "crc32": "724c176b",
+2026-12-04T15:57:32.1596061Z       "sha256": "4eed33bb8a2a7a2978f5293cd7fca789f294c4e6c9fcf91d03b1be99748a8d6a"
+2026-12-04T15:57:32.1596116Z     },
+2026-12-04T15:57:32.1596193Z     "native/run/matrix/wire/response-21.json": {
+2026-12-04T15:57:32.1596251Z       "bytes": 118,
+2026-12-04T15:57:32.1596316Z       "compressed_bytes": 108,
+2026-12-04T15:57:32.1596376Z       "crc32": "a4fa8863",
+2026-12-04T15:57:32.1596506Z       "sha256": "716ee0bcaecee7d90cb80d4ec39a8f26206ba97813c900aa66eccd4af03eb4b1"
+2026-12-04T15:57:32.1596562Z     },
+2026-12-04T15:57:32.1596641Z     "native/run/matrix/wire/response-22.json": {
+2026-12-04T15:57:32.1596700Z       "bytes": 114,
+2026-12-04T15:57:32.1596764Z       "compressed_bytes": 110,
+2026-12-04T15:57:32.1596826Z       "crc32": "2a2531b9",
+2026-12-04T15:57:32.1596952Z       "sha256": "ee096ff5d53ecb7635fb87dc9de6b841cc0b12b808621efc98478613a84ec145"
+2026-12-04T15:57:32.1597009Z     },
+2026-12-04T15:57:32.1597088Z     "native/run/matrix/wire/response-23.json": {
+2026-12-04T15:57:32.1597146Z       "bytes": 166,
+2026-12-04T15:57:32.1597212Z       "compressed_bytes": 129,
+2026-12-04T15:57:32.1597272Z       "crc32": "ad5815fa",
+2026-12-04T15:57:32.1597394Z       "sha256": "277c7ea1c986b0c838d18a3813c5b8221478f92fd7a2009d3326fd428142dfe9"
+2026-12-04T15:57:32.1597448Z     },
+2026-12-04T15:57:32.1597526Z     "native/run/matrix/wire/response-24.json": {
+2026-12-04T15:57:32.1597583Z       "bytes": 157,
+2026-12-04T15:57:32.1597647Z       "compressed_bytes": 124,
+2026-12-04T15:57:32.1597708Z       "crc32": "a06db84c",
+2026-12-04T15:57:32.1597837Z       "sha256": "f3b050ceae11d3cd45f102fcc2233cf27f145f2d0178bf3b6baa950415fea93b"
+2026-12-04T15:57:32.1597893Z     },
+2026-12-04T15:57:32.1597970Z     "native/run/matrix/wire/response-25.json": {
+2026-12-04T15:57:32.1598029Z       "bytes": 120,
+2026-12-04T15:57:32.1598093Z       "compressed_bytes": 117,
+2026-12-04T15:57:32.1598156Z       "crc32": "c82cfcdb",
+2026-12-04T15:57:32.1598346Z       "sha256": "10463624cefad195c086f08037d69b930eaacdb6fdb2c4d08c5d6497cba95a5a"
+2026-12-04T15:57:32.1598401Z     },
+2026-12-04T15:57:32.1598480Z     "native/run/matrix/wire/response-26.json": {
+2026-12-04T15:57:32.1598538Z       "bytes": 141,
+2026-12-04T15:57:32.1598603Z       "compressed_bytes": 127,
+2026-12-04T15:57:32.1598662Z       "crc32": "0a938386",
+2026-12-04T15:57:32.1598790Z       "sha256": "f8a159b048b1bcac9df25f187c3c2b1cb30620998693cc6978cd0f8e9d14d962"
+2026-12-04T15:57:32.1598845Z     },
+2026-12-04T15:57:32.1598922Z     "native/run/matrix/wire/response-27.json": {
+2026-12-04T15:57:32.1598982Z       "bytes": 29,
+2026-12-04T15:57:32.1599047Z       "compressed_bytes": 31,
+2026-12-04T15:57:32.1599110Z       "crc32": "721d71f1",
+2026-12-04T15:57:32.1599230Z       "sha256": "f8600f1639e910277cc7df3907409cce01c1c5c1924243b5b8275ad8234a11e3"
+2026-12-04T15:57:32.1599288Z     },
+2026-12-04T15:57:32.1599364Z     "native/run/matrix/wire/response-28.json": {
+2026-12-04T15:57:32.1599427Z       "bytes": 87,
+2026-12-04T15:57:32.1599493Z       "compressed_bytes": 90,
+2026-12-04T15:57:32.1599554Z       "crc32": "08b9aa9e",
+2026-12-04T15:57:32.1599683Z       "sha256": "1c5f51f025e680abcead6405e7d3472e872d3f7ac8a8a28f8eddc3d9b7375255"
+2026-12-04T15:57:32.1599737Z     },
+2026-12-04T15:57:32.1599817Z     "native/run/matrix/wire/response-29.json": {
+2026-12-04T15:57:32.1599875Z       "bytes": 37,
+2026-12-04T15:57:32.1599940Z       "compressed_bytes": 40,
+2026-12-04T15:57:32.1600000Z       "crc32": "27857923",
+2026-12-04T15:57:32.1600235Z       "sha256": "504dbb493d05a19ea9807eff4350edf39a38139e47f241d32feadccc92e2cb7c"
+2026-12-04T15:57:32.1600294Z     },
+2026-12-04T15:57:32.1600490Z     "native/run/matrix/wire/response-3.json": {
+2026-12-04T15:57:32.1600551Z       "bytes": 129,
+2026-12-04T15:57:32.1600616Z       "compressed_bytes": 119,
+2026-12-04T15:57:32.1600679Z       "crc32": "1e0f7622",
+2026-12-04T15:57:32.1600802Z       "sha256": "4213fa2cd52b61b46c8a67ab49824cd8b7a6868046b1654d9e8dbfc216f7ed81"
+2026-12-04T15:57:32.1600862Z     },
+2026-12-04T15:57:32.1600943Z     "native/run/matrix/wire/response-30.json": {
+2026-12-04T15:57:32.1601001Z       "bytes": 59,
+2026-12-04T15:57:32.1601067Z       "compressed_bytes": 62,
+2026-12-04T15:57:32.1601128Z       "crc32": "52e3aa98",
+2026-12-04T15:57:32.1601251Z       "sha256": "607a57358d49bb74b95f760c0de0940e6898b13bceb08f0f83a2997ff7e5904d"
+2026-12-04T15:57:32.1601306Z     },
+2026-12-04T15:57:32.1601385Z     "native/run/matrix/wire/response-31.json": {
+2026-12-04T15:57:32.1601442Z       "bytes": 94,
+2026-12-04T15:57:32.1601508Z       "compressed_bytes": 99,
+2026-12-04T15:57:32.1601572Z       "crc32": "48966b3f",
+2026-12-04T15:57:32.1601702Z       "sha256": "de9d9b41b3d6e0a96498ef3fa3c9d6d0e10ed95df691a395b27bfd55fdc258c6"
+2026-12-04T15:57:32.1601760Z     },
+2026-12-04T15:57:32.1601838Z     "native/run/matrix/wire/response-32.json": {
+2026-12-04T15:57:32.1601899Z       "bytes": 110,
+2026-12-04T15:57:32.1601962Z       "compressed_bytes": 106,
+2026-12-04T15:57:32.1602027Z       "crc32": "f1f76b9e",
+2026-12-04T15:57:32.1602150Z       "sha256": "46339d45d64559750c2ea60d9103bcc545a0d36295bf93ccb38519d76915b214"
+2026-12-04T15:57:32.1602205Z     },
+2026-12-04T15:57:32.1602283Z     "native/run/matrix/wire/response-33.json": {
+2026-12-04T15:57:32.1602341Z       "bytes": 118,
+2026-12-04T15:57:32.1602407Z       "compressed_bytes": 112,
+2026-12-04T15:57:32.1602467Z       "crc32": "ac469266",
+2026-12-04T15:57:32.1602596Z       "sha256": "2422dc422ce5c5b2be460586d0ecaf75cc69f6d63d6cc78e1d2d90c16e2f540f"
+2026-12-04T15:57:32.1602652Z     },
+2026-12-04T15:57:32.1602730Z     "native/run/matrix/wire/response-34.json": {
+2026-12-04T15:57:32.1602793Z       "bytes": 119,
+2026-12-04T15:57:32.1602857Z       "compressed_bytes": 111,
+2026-12-04T15:57:32.1602920Z       "crc32": "8fff7bd3",
+2026-12-04T15:57:32.1603046Z       "sha256": "da93ba59484f6b64dcc9dd04e6b082e4b20a6b2a5e049a2a5ce221e02b12f13e"
+2026-12-04T15:57:32.1603104Z     },
+2026-12-04T15:57:32.1603180Z     "native/run/matrix/wire/response-35.json": {
+2026-12-04T15:57:32.1603327Z       "bytes": 95,
+2026-12-04T15:57:32.1603390Z       "compressed_bytes": 92,
+2026-12-04T15:57:32.1603452Z       "crc32": "0e48c46c",
+2026-12-04T15:57:32.1603578Z       "sha256": "c94c4570e0a45da06b761a0614504a01f1ceeea2317fd9a06bde9404d96b8b35"
+2026-12-04T15:57:32.1603633Z     },
+2026-12-04T15:57:32.1603712Z     "native/run/matrix/wire/response-36.json": {
+2026-12-04T15:57:32.1603769Z       "bytes": 181,
+2026-12-04T15:57:32.1603837Z       "compressed_bytes": 137,
+2026-12-04T15:57:32.1603897Z       "crc32": "3fb47f0a",
+2026-12-04T15:57:32.1604028Z       "sha256": "da6bf897ac450b2db8bd1e4b750b1f7d8aed8d30723a2d888e2ba328261af139"
+2026-12-04T15:57:32.1604086Z     },
+2026-12-04T15:57:32.1604162Z     "native/run/matrix/wire/response-37.json": {
+2026-12-04T15:57:32.1604222Z       "bytes": 137,
+2026-12-04T15:57:32.1604286Z       "compressed_bytes": 120,
+2026-12-04T15:57:32.1604348Z       "crc32": "f2f2b5f4",
+2026-12-04T15:57:32.1604476Z       "sha256": "67ddd5e9a954df9a106b1bd8ed6abf7904c3dea8abda1447053e3963952f552b"
+2026-12-04T15:57:32.1604535Z     },
+2026-12-04T15:57:32.1604610Z     "native/run/matrix/wire/response-38.json": {
+2026-12-04T15:57:32.1604671Z       "bytes": 98,
+2026-12-04T15:57:32.1604737Z       "compressed_bytes": 103,
+2026-12-04T15:57:32.1604797Z       "crc32": "87f118f6",
+2026-12-04T15:57:32.1604921Z       "sha256": "fe033218a2068e3f6f91e36f60045aebe1ed1cef2456ec288c6b23e816c5b602"
+2026-12-04T15:57:32.1604976Z     },
+2026-12-04T15:57:32.1605054Z     "native/run/matrix/wire/response-39.json": {
+2026-12-04T15:57:32.1605111Z       "bytes": 72,
+2026-12-04T15:57:32.1605177Z       "compressed_bytes": 73,
+2026-12-04T15:57:32.1605300Z       "crc32": "23254330",
+2026-12-04T15:57:32.1605427Z       "sha256": "34d17b1f52feb6a7bf004f557baf6a0c1f7a2759ef4a6f6afb9eb6319f356125"
+2026-12-04T15:57:32.1605483Z     },
+2026-12-04T15:57:32.1605560Z     "native/run/matrix/wire/response-4.json": {
+2026-12-04T15:57:32.1605620Z       "bytes": 173,
+2026-12-04T15:57:32.1605687Z       "compressed_bytes": 139,
+2026-12-04T15:57:32.1605749Z       "crc32": "b10cf3c0",
+2026-12-04T15:57:32.1605873Z       "sha256": "e438471c2b37125beae89bf5ae324622efc511bf8d8fba9263cf0451d2a406d5"
+2026-12-04T15:57:32.1605932Z     },
+2026-12-04T15:57:32.1606011Z     "native/run/matrix/wire/response-40.json": {
+2026-12-04T15:57:32.1606069Z       "bytes": 142,
+2026-12-04T15:57:32.1606135Z       "compressed_bytes": 120,
+2026-12-04T15:57:32.1606194Z       "crc32": "35c4d27d",
+2026-12-04T15:57:32.1606319Z       "sha256": "6ef08b28c153711c81f8280a3c0c2a4088ecea3410e1888f64980871fd58cc44"
+2026-12-04T15:57:32.1606373Z     },
+2026-12-04T15:57:32.1606454Z     "native/run/matrix/wire/response-41.json": {
+2026-12-04T15:57:32.1606514Z       "bytes": 1719,
+2026-12-04T15:57:32.1606578Z       "compressed_bytes": 185,
+2026-12-04T15:57:32.1606639Z       "crc32": "22c78734",
+2026-12-04T15:57:32.1606762Z       "sha256": "2d9bcc5383f5f12458545c7a809bb4ad7ea04531a5433c002d71ca564e975b2c"
+2026-12-04T15:57:32.1606819Z     },
+2026-12-04T15:57:32.1606896Z     "native/run/matrix/wire/response-42.json": {
+2026-12-04T15:57:32.1606957Z       "bytes": 1660,
+2026-12-04T15:57:32.1607022Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1607084Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1607210Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1607264Z     },
+2026-12-04T15:57:32.1607342Z     "native/run/matrix/wire/response-43.json": {
+2026-12-04T15:57:32.1607399Z       "bytes": 1660,
+2026-12-04T15:57:32.1607465Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1607525Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1607650Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1607707Z     },
+2026-12-04T15:57:32.1607784Z     "native/run/matrix/wire/response-44.json": {
+2026-12-04T15:57:32.1607844Z       "bytes": 1660,
+2026-12-04T15:57:32.1607908Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1607970Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1608152Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1608210Z     },
+2026-12-04T15:57:32.1608286Z     "native/run/matrix/wire/response-45.json": {
+2026-12-04T15:57:32.1608346Z       "bytes": 1660,
+2026-12-04T15:57:32.1608413Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1608474Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1608598Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1608653Z     },
+2026-12-04T15:57:32.1608731Z     "native/run/matrix/wire/response-46.json": {
+2026-12-04T15:57:32.1608790Z       "bytes": 1660,
+2026-12-04T15:57:32.1608858Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1608922Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1609042Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1609100Z     },
+2026-12-04T15:57:32.1609176Z     "native/run/matrix/wire/response-47.json": {
+2026-12-04T15:57:32.1609243Z       "bytes": 1660,
+2026-12-04T15:57:32.1609307Z       "compressed_bytes": 186,
+2026-12-04T15:57:32.1609369Z       "crc32": "31b2aef8",
+2026-12-04T15:57:32.1609491Z       "sha256": "8378fc6ac9bf4ed1b0d2032352b203910b1cd43742a940baf7735ab750f72855"
+2026-12-04T15:57:32.1609548Z     },
+2026-12-04T15:57:32.1609626Z     "native/run/matrix/wire/response-48.json": {
+2026-12-04T15:57:32.1609685Z       "bytes": 781,
+2026-12-04T15:57:32.1609750Z       "compressed_bytes": 181,
+2026-12-04T15:57:32.1609809Z       "crc32": "58566002",
+2026-12-04T15:57:32.1609938Z       "sha256": "c5edaa388da56b2c410643b2e798d9e58d41c0ad3cf88c227b6a72fd8230484e"
+2026-12-04T15:57:32.1609992Z     },
+2026-12-04T15:57:32.1610236Z     "native/run/matrix/wire/response-49.json": {
+2026-12-04T15:57:32.1610297Z       "bytes": 36,
+2026-12-04T15:57:32.1610361Z       "compressed_bytes": 38,
+2026-12-04T15:57:32.1610425Z       "crc32": "093b624f",
+2026-12-04T15:57:32.1610549Z       "sha256": "8e8ea8a70bef6f0316666de063341c7f05e3273b7a38ceaad958af14303fb3e3"
+2026-12-04T15:57:32.1610609Z     },
+2026-12-04T15:57:32.1610686Z     "native/run/matrix/wire/response-5.json": {
+2026-12-04T15:57:32.1610747Z       "bytes": 141,
+2026-12-04T15:57:32.1610810Z       "compressed_bytes": 122,
+2026-12-04T15:57:32.1610872Z       "crc32": "1e78bd24",
+2026-12-04T15:57:32.1610998Z       "sha256": "c8485136f264be1868407fca581f11ea0ebbef6cd0f859f8dd52c2a019254281"
+2026-12-04T15:57:32.1611052Z     },
+2026-12-04T15:57:32.1611131Z     "native/run/matrix/wire/response-50.json": {
+2026-12-04T15:57:32.1611189Z       "bytes": 78,
+2026-12-04T15:57:32.1611255Z       "compressed_bytes": 73,
+2026-12-04T15:57:32.1611316Z       "crc32": "0ae14bba",
+2026-12-04T15:57:32.1611443Z       "sha256": "2c4a3ef926309d3b1574295370bf3ee7a719ac51719bf801bbb37788ee21668c"
+2026-12-04T15:57:32.1611501Z     },
+2026-12-04T15:57:32.1611577Z     "native/run/matrix/wire/response-51.json": {
+2026-12-04T15:57:32.1611638Z       "bytes": 116,
+2026-12-04T15:57:32.1611702Z       "compressed_bytes": 99,
+2026-12-04T15:57:32.1611767Z       "crc32": "d63fe436",
+2026-12-04T15:57:32.1611889Z       "sha256": "4a19568ea7dfe1579c310c2b402713da101aee7c49759373e4350b1dad2d1030"
+2026-12-04T15:57:32.1611949Z     },
+2026-12-04T15:57:32.1612024Z     "native/run/matrix/wire/response-52.json": {
+2026-12-04T15:57:32.1612084Z       "bytes": 84,
+2026-12-04T15:57:32.1612149Z       "compressed_bytes": 77,
+2026-12-04T15:57:32.1612208Z       "crc32": "4d9fd55b",
+2026-12-04T15:57:32.1612335Z       "sha256": "e08dec97404b6ae12c1d7533fb6a36409462daa60335a6b3b7f0678b6f4998b6"
+2026-12-04T15:57:32.1612390Z     },
+2026-12-04T15:57:32.1612470Z     "native/run/matrix/wire/response-53.json": {
+2026-12-04T15:57:32.1612529Z       "bytes": 82,
+2026-12-04T15:57:32.1612595Z       "compressed_bytes": 74,
+2026-12-04T15:57:32.1612659Z       "crc32": "3347632a",
+2026-12-04T15:57:32.1612781Z       "sha256": "cb368f8866538f58203e34123dfc99be03d58e2fbd0a1c4314e694b45cb16eaa"
+2026-12-04T15:57:32.1612839Z     },
+2026-12-04T15:57:32.1612916Z     "native/run/matrix/wire/response-54.json": {
+2026-12-04T15:57:32.1613059Z       "bytes": 61,
+2026-12-04T15:57:32.1613122Z       "compressed_bytes": 56,
+2026-12-04T15:57:32.1613184Z       "crc32": "993facc5",
+2026-12-04T15:57:32.1613308Z       "sha256": "fbb2ce4a6768ae8676495d7e32e73388db1d47a48ff060ebe9f00f6e6579a235"
+2026-12-04T15:57:32.1613366Z     },
+2026-12-04T15:57:32.1613444Z     "native/run/matrix/wire/response-55.json": {
+2026-12-04T15:57:32.1613502Z       "bytes": 71,
+2026-12-04T15:57:32.1613568Z       "compressed_bytes": 59,
+2026-12-04T15:57:32.1613628Z       "crc32": "a7696e1b",
+2026-12-04T15:57:32.1613753Z       "sha256": "75875b7ba0af2060c7eab11676533400157d08d478eaf5af6f0c589fe243150c"
+2026-12-04T15:57:32.1613808Z     },
+2026-12-04T15:57:32.1613887Z     "native/run/matrix/wire/response-56.json": {
+2026-12-04T15:57:32.1613947Z       "bytes": 61,
+2026-12-04T15:57:32.1614010Z       "compressed_bytes": 63,
+2026-12-04T15:57:32.1614072Z       "crc32": "a1760fbe",
+2026-12-04T15:57:32.1614193Z       "sha256": "b3024ec714f882325928062217f0e40807eb9042ada5a5bf23a347a4b882c60d"
+2026-12-04T15:57:32.1614255Z     },
+2026-12-04T15:57:32.1614331Z     "native/run/matrix/wire/response-57.json": {
+2026-12-04T15:57:32.1614392Z       "bytes": 62,
+2026-12-04T15:57:32.1614455Z       "compressed_bytes": 62,
+2026-12-04T15:57:32.1614518Z       "crc32": "3001e673",
+2026-12-04T15:57:32.1614640Z       "sha256": "336c487264f3ca40df5469bdde52d9c07054c837a73d34433e359282e6fd656b"
+2026-12-04T15:57:32.1614695Z     },
+2026-12-04T15:57:32.1614773Z     "native/run/matrix/wire/response-58.json": {
+2026-12-04T15:57:32.1614830Z       "bytes": 79,
+2026-12-04T15:57:32.1614896Z       "compressed_bytes": 73,
+2026-12-04T15:57:32.1615021Z       "crc32": "fa6218be",
+2026-12-04T15:57:32.1615143Z       "sha256": "534825b8f106b8aca1107d681a04f2303439f02d897c0d80f4b043578a631026"
+2026-12-04T15:57:32.1615202Z     },
+2026-12-04T15:57:32.1615278Z     "native/run/matrix/wire/response-59.json": {
+2026-12-04T15:57:32.1615338Z       "bytes": 63,
+2026-12-04T15:57:32.1615404Z       "compressed_bytes": 65,
+2026-12-04T15:57:32.1615465Z       "crc32": "5e968fa1",
+2026-12-04T15:57:32.1615587Z       "sha256": "380db4f22c2098d12ea306a9a286c59a659adfe3e0d58330558b359042cfe049"
+2026-12-04T15:57:32.1615644Z     },
+2026-12-04T15:57:32.1615720Z     "native/run/matrix/wire/response-6.json": {
+2026-12-04T15:57:32.1615781Z       "bytes": 99,
+2026-12-04T15:57:32.1615846Z       "compressed_bytes": 95,
+2026-12-04T15:57:32.1615907Z       "crc32": "63fe9ffb",
+2026-12-04T15:57:32.1616027Z       "sha256": "713f70afbd6464e9e752a3484a689a75afa2131659871294d97f08870a7c9086"
+2026-12-04T15:57:32.1616081Z     },
+2026-12-04T15:57:32.1616162Z     "native/run/matrix/wire/response-60.json": {
+2026-12-04T15:57:32.1616219Z       "bytes": 80,
+2026-12-04T15:57:32.1616284Z       "compressed_bytes": 80,
+2026-12-04T15:57:32.1616345Z       "crc32": "715aa06f",
+2026-12-04T15:57:32.1616469Z       "sha256": "a78f02a897fffb38c84b2acdf8b844c9e766b9521c48a77c98826d72f7fa2945"
+2026-12-04T15:57:32.1616525Z     },
+2026-12-04T15:57:32.1616602Z     "native/run/matrix/wire/response-61.json": {
+2026-12-04T15:57:32.1616661Z       "bytes": 73,
+2026-12-04T15:57:32.1616723Z       "compressed_bytes": 69,
+2026-12-04T15:57:32.1616787Z       "crc32": "a4cefd34",
+2026-12-04T15:57:32.1616917Z       "sha256": "1f0f32b8efc9b018435108eed2bc6df4a2121bd5380cece6e4b2d92b531aa0fc"
+2026-12-04T15:57:32.1616975Z     },
+2026-12-04T15:57:32.1617053Z     "native/run/matrix/wire/response-62.json": {
+2026-12-04T15:57:32.1617110Z       "bytes": 77,
+2026-12-04T15:57:32.1617175Z       "compressed_bytes": 79,
+2026-12-04T15:57:32.1617234Z       "crc32": "fed572a0",
+2026-12-04T15:57:32.1617358Z       "sha256": "71ce39ff7b6e8b1717a072bd450940a1bb2e8576e958d32e5fa9791af2680ba1"
+2026-12-04T15:57:32.1617413Z     },
+2026-12-04T15:57:32.1617491Z     "native/run/matrix/wire/response-63.json": {
+2026-12-04T15:57:32.1617549Z       "bytes": 68,
+2026-12-04T15:57:32.1617611Z       "compressed_bytes": 70,
+2026-12-04T15:57:32.1617673Z       "crc32": "c98bad39",
+2026-12-04T15:57:32.1617860Z       "sha256": "ec3e05866aad1f3a691f5b0c0bdf2fe059bd6daa2611a3268a727194d6a8f809"
+2026-12-04T15:57:32.1617917Z     },
+2026-12-04T15:57:32.1617993Z     "native/run/matrix/wire/response-64.json": {
+2026-12-04T15:57:32.1618053Z       "bytes": 87,
+2026-12-04T15:57:32.1618116Z       "compressed_bytes": 82,
+2026-12-04T15:57:32.1618180Z       "crc32": "44c96b75",
+2026-12-04T15:57:32.1618309Z       "sha256": "cf343fe5e8249f2da51b2a04fef31bf7733a10f6b3878a77cdfb41a758fc2077"
+2026-12-04T15:57:32.1618364Z     },
+2026-12-04T15:57:32.1618442Z     "native/run/matrix/wire/response-65.json": {
+2026-12-04T15:57:32.1618500Z       "bytes": 79,
+2026-12-04T15:57:32.1618567Z       "compressed_bytes": 74,
+2026-12-04T15:57:32.1618627Z       "crc32": "661974de",
+2026-12-04T15:57:32.1618750Z       "sha256": "03279b36ee8fd3672de4db3b234929b0579eb3586d5712fb4c6538516a692670"
+2026-12-04T15:57:32.1618807Z     },
+2026-12-04T15:57:32.1618883Z     "native/run/matrix/wire/response-66.json": {
+2026-12-04T15:57:32.1618943Z       "bytes": 83,
+2026-12-04T15:57:32.1619010Z       "compressed_bytes": 76,
+2026-12-04T15:57:32.1619074Z       "crc32": "1b535ae0",
+2026-12-04T15:57:32.1619197Z       "sha256": "a333e7a2b608708ee737601a9be13d7a157ddcb5df3a1ca9b2e25427d279b5c7"
+2026-12-04T15:57:32.1619255Z     },
+2026-12-04T15:57:32.1619331Z     "native/run/matrix/wire/response-67.json": {
+2026-12-04T15:57:32.1619390Z       "bytes": 76,
+2026-12-04T15:57:32.1619455Z       "compressed_bytes": 69,
+2026-12-04T15:57:32.1619514Z       "crc32": "002cb23f",
+2026-12-04T15:57:32.1619640Z       "sha256": "1b289e6c27dd750af0c85c7f6e9d2537e2636b8ed11077022e5fcfe41ca313bf"
+2026-12-04T15:57:32.1619696Z     },
+2026-12-04T15:57:32.1619831Z     "native/run/matrix/wire/response-68.json": {
+2026-12-04T15:57:32.1619889Z       "bytes": 82,
+2026-12-04T15:57:32.1619956Z       "compressed_bytes": 74,
+2026-12-04T15:57:32.1620017Z       "crc32": "2e6710e2",
+2026-12-04T15:57:32.1620218Z       "sha256": "b209a697357eac5cea05cac9042b37d30dd45bab472a5c130c6c7d679096b448"
+2026-12-04T15:57:32.1620279Z     },
+2026-12-04T15:57:32.1620355Z     "native/run/matrix/wire/response-69.json": {
+2026-12-04T15:57:32.1620416Z       "bytes": 74,
+2026-12-04T15:57:32.1620479Z       "compressed_bytes": 71,
+2026-12-04T15:57:32.1620542Z       "crc32": "63298e95",
+2026-12-04T15:57:32.1620664Z       "sha256": "140a40eb752342eb13f98ec3035ac617b598976dbe63dd625bba9bef24a2c58d"
+2026-12-04T15:57:32.1620722Z     },
+2026-12-04T15:57:32.1620801Z     "native/run/matrix/wire/response-7.json": {
+2026-12-04T15:57:32.1620858Z       "bytes": 103,
+2026-12-04T15:57:32.1620924Z       "compressed_bytes": 93,
+2026-12-04T15:57:32.1620985Z       "crc32": "a32a8720",
+2026-12-04T15:57:32.1621116Z       "sha256": "2c71da41b3eaa3712c135f4f2021be8efef7f3fc39b6324b1893faff7157f6d3"
+2026-12-04T15:57:32.1621170Z     },
+2026-12-04T15:57:32.1621250Z     "native/run/matrix/wire/response-70.json": {
+2026-12-04T15:57:32.1621309Z       "bytes": 112,
+2026-12-04T15:57:32.1621372Z       "compressed_bytes": 88,
+2026-12-04T15:57:32.1621435Z       "crc32": "b98dc6d0",
+2026-12-04T15:57:32.1621559Z       "sha256": "12cd34cc18f9e7a836cb5a096d7597145ade4cc8b7a80a81c565af9ff869eeb6"
+2026-12-04T15:57:32.1621617Z     },
+2026-12-04T15:57:32.1621693Z     "native/run/matrix/wire/response-71.json": {
+2026-12-04T15:57:32.1621752Z       "bytes": 90,
+2026-12-04T15:57:32.1621815Z       "compressed_bytes": 79,
+2026-12-04T15:57:32.1621877Z       "crc32": "7125d445",
+2026-12-04T15:57:32.1622006Z       "sha256": "c9184b43a767ccadcccfc5b98dce623ab3b22f03f5453b0afa626b3d4abca172"
+2026-12-04T15:57:32.1622061Z     },
+2026-12-04T15:57:32.1622209Z     "native/run/matrix/wire/response-72.json": {
+2026-12-04T15:57:32.1622297Z       "bytes": 77,
+2026-12-04T15:57:32.1622420Z       "compressed_bytes": 74,
+2026-12-04T15:57:32.1622508Z       "crc32": "df5c3e3b",
+2026-12-04T15:57:32.1622662Z       "sha256": "bdef38e7520689fdf236b12ed2609622e4c47f3bc244998b07181f4e2b7e7ab1"
+2026-12-04T15:57:32.1622889Z     },
+2026-12-04T15:57:32.1623022Z     "native/run/matrix/wire/response-73.json": {
+2026-12-04T15:57:32.1623182Z       "bytes": 84,
+2026-12-04T15:57:32.1626315Z       "compressed_bytes": 79,
+2026-12-04T15:57:32.1626393Z       "crc32": "24f91c01",
+2026-12-04T15:57:32.1626526Z       "sha256": "c863a07f6a11c9e0bde76768571c402407e654ca0dceac36f27bbe5f7d7d712a"
+2026-12-04T15:57:32.1626585Z     },
+2026-12-04T15:57:32.1626663Z     "native/run/matrix/wire/response-74.json": {
+2026-12-04T15:57:32.1626724Z       "bytes": 28,
+2026-12-04T15:57:32.1626788Z       "compressed_bytes": 30,
+2026-12-04T15:57:32.1626850Z       "crc32": "06d90948",
+2026-12-04T15:57:32.1626969Z       "sha256": "63233f3077795d1e4668441e3f0db5b944b94860882e44361c724dddf4269ed8"
+2026-12-04T15:57:32.1627029Z     },
+2026-12-04T15:57:32.1627107Z     "native/run/matrix/wire/response-75.json": {
+2026-12-04T15:57:32.1627168Z       "bytes": 61,
+2026-12-04T15:57:32.1627234Z       "compressed_bytes": 63,
+2026-12-04T15:57:32.1627295Z       "crc32": "6efded9a",
+2026-12-04T15:57:32.1627424Z       "sha256": "42646292dafda84cb9ca31cbfd07139bd70f33d8daef7a01b4356bf9df8e88fe"
+2026-12-04T15:57:32.1627483Z     },
+2026-12-04T15:57:32.1627560Z     "native/run/matrix/wire/response-76.json": {
+2026-12-04T15:57:32.1627618Z       "bytes": 28,
+2026-12-04T15:57:32.1627683Z       "compressed_bytes": 30,
+2026-12-04T15:57:32.1627744Z       "crc32": "d3a3ea1c",
+2026-12-04T15:57:32.1627870Z       "sha256": "f5ac400db9c35bc6a85195121964921c9cfae6c2db9b3f5960a231490bdffbcd"
+2026-12-04T15:57:32.1627926Z     },
+2026-12-04T15:57:32.1628003Z     "native/run/matrix/wire/response-77.json": {
+2026-12-04T15:57:32.1628062Z       "bytes": 47,
+2026-12-04T15:57:32.1628126Z       "compressed_bytes": 49,
+2026-12-04T15:57:32.1628296Z       "crc32": "52cfec2f",
+2026-12-04T15:57:32.1628421Z       "sha256": "a7380f53c5f0718e01d31bbb6ff7b3993a0b4714508b6ecad6820e4da4339206"
+2026-12-04T15:57:32.1628479Z     },
+2026-12-04T15:57:32.1628557Z     "native/run/matrix/wire/response-78.json": {
+2026-12-04T15:57:32.1628614Z       "bytes": 69,
+2026-12-04T15:57:32.1628679Z       "compressed_bytes": 68,
+2026-12-04T15:57:32.1628742Z       "crc32": "9dcc444c",
+2026-12-04T15:57:32.1628866Z       "sha256": "e36c734ea2bc39539da35a48d1729d3059d395dad24a59c56dbd45212401f533"
+2026-12-04T15:57:32.1628921Z     },
+2026-12-04T15:57:32.1628998Z     "native/run/matrix/wire/response-79.json": {
+2026-12-04T15:57:32.1629055Z       "bytes": 86,
+2026-12-04T15:57:32.1629120Z       "compressed_bytes": 80,
+2026-12-04T15:57:32.1629181Z       "crc32": "a97a36b5",
+2026-12-04T15:57:32.1629303Z       "sha256": "2b54543d8b2781889f2d4ec2f717282c92824cf70519e11bda4bface3d7e83fb"
+2026-12-04T15:57:32.1629358Z     },
+2026-12-04T15:57:32.1629435Z     "native/run/matrix/wire/response-8.json": {
+2026-12-04T15:57:32.1629497Z       "bytes": 88,
+2026-12-04T15:57:32.1629560Z       "compressed_bytes": 84,
+2026-12-04T15:57:32.1629621Z       "crc32": "5893746d",
+2026-12-04T15:57:32.1629746Z       "sha256": "f7d3c99e96e754ae42af605f17debdf848703f4ebe2119b6f234964787b3350a"
+2026-12-04T15:57:32.1629801Z     },
+2026-12-04T15:57:32.1629882Z     "native/run/matrix/wire/response-80.json": {
+2026-12-04T15:57:32.1629939Z       "bytes": 83,
+2026-12-04T15:57:32.1630004Z       "compressed_bytes": 75,
+2026-12-04T15:57:32.1630063Z       "crc32": "f570d282",
+2026-12-04T15:57:32.1630279Z       "sha256": "1f41d79057ce4884cb9eaf4de44900d7eae3559f520e534a43e4a160429e1295"
+2026-12-04T15:57:32.1630336Z     },
+2026-12-04T15:57:32.1630412Z     "native/run/matrix/wire/response-81.json": {
+2026-12-04T15:57:32.1630470Z       "bytes": 72,
+2026-12-04T15:57:32.1630534Z       "compressed_bytes": 69,
+2026-12-04T15:57:32.1630595Z       "crc32": "cbe90ef9",
+2026-12-04T15:57:32.1630725Z       "sha256": "be5b2e74a1448a1f61e4e732d1cf9bd89cb82d2cf36fac5ce41ca265989b3d4b"
+2026-12-04T15:57:32.1630781Z     },
+2026-12-04T15:57:32.1630857Z     "native/run/matrix/wire/response-82.json": {
+2026-12-04T15:57:32.1630916Z       "bytes": 65,
+2026-12-04T15:57:32.1630981Z       "compressed_bytes": 65,
+2026-12-04T15:57:32.1631040Z       "crc32": "48a5691c",
+2026-12-04T15:57:32.1631165Z       "sha256": "75ddab086589aa771e02467919d7e2ed4f3ff64125bad3f880f61ace740f3f77"
+2026-12-04T15:57:32.1631306Z     },
+2026-12-04T15:57:32.1631383Z     "native/run/matrix/wire/response-83.json": {
+2026-12-04T15:57:32.1631441Z       "bytes": 105,
+2026-12-04T15:57:32.1631506Z       "compressed_bytes": 88,
+2026-12-04T15:57:32.1631565Z       "crc32": "1c52618f",
+2026-12-04T15:57:32.1631691Z       "sha256": "626b236e2fe52263c6e891f908af39f8630eee358a2c0b83a784968baae76065"
+2026-12-04T15:57:32.1631747Z     },
+2026-12-04T15:57:32.1631823Z     "native/run/matrix/wire/response-84.json": {
+2026-12-04T15:57:32.1631884Z       "bytes": 85,
+2026-12-04T15:57:32.1631947Z       "compressed_bytes": 78,
+2026-12-04T15:57:32.1632014Z       "crc32": "7d79594d",
+2026-12-04T15:57:32.1632136Z       "sha256": "b07049f24c4d89d4d9393cd6bd943c3ac03964cd108649fd04250c8fe5eb6bf1"
+2026-12-04T15:57:32.1632193Z     },
+2026-12-04T15:57:32.1632270Z     "native/run/matrix/wire/response-85.json": {
+2026-12-04T15:57:32.1632328Z       "bytes": 69,
+2026-12-04T15:57:32.1632396Z       "compressed_bytes": 69,
+2026-12-04T15:57:32.1632456Z       "crc32": "3fc61a8b",
+2026-12-04T15:57:32.1632579Z       "sha256": "4cf06e56a0f0d0f877966a570b70fea277d003f6944547e902c0f45412a12cc9"
+2026-12-04T15:57:32.1632632Z     },
+2026-12-04T15:57:32.1632711Z     "native/run/matrix/wire/response-86.json": {
+2026-12-04T15:57:32.1632768Z       "bytes": 45,
+2026-12-04T15:57:32.1632832Z       "compressed_bytes": 47,
+2026-12-04T15:57:32.1632894Z       "crc32": "7a80a6db",
+2026-12-04T15:57:32.1633018Z       "sha256": "a4a582863dbeb32592b60beb53bccc2ff4d62dd50a531590575c165f8d1d46e3"
+2026-12-04T15:57:32.1633074Z     },
+2026-12-04T15:57:32.1633231Z     "native/run/matrix/wire/response-87.json": {
+2026-12-04T15:57:32.1633290Z       "bytes": 85,
+2026-12-04T15:57:32.1633353Z       "compressed_bytes": 78,
+2026-12-04T15:57:32.1633414Z       "crc32": "b215fbf6",
+2026-12-04T15:57:32.1633538Z       "sha256": "76477fcc4841c94f0a802cedae06d4d8b655f3e0373108b1325a75d391dc8617"
+2026-12-04T15:57:32.1633595Z     },
+2026-12-04T15:57:32.1633671Z     "native/run/matrix/wire/response-88.json": {
+2026-12-04T15:57:32.1633729Z       "bytes": 972,
+2026-12-04T15:57:32.1633795Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1633855Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1633984Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1634039Z     },
+2026-12-04T15:57:32.1634116Z     "native/run/matrix/wire/response-89.json": {
+2026-12-04T15:57:32.1634176Z       "bytes": 972,
+2026-12-04T15:57:32.1634239Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1634300Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1634429Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1634486Z     },
+2026-12-04T15:57:32.1634562Z     "native/run/matrix/wire/response-9.json": {
+2026-12-04T15:57:32.1634621Z       "bytes": 115,
+2026-12-04T15:57:32.1634686Z       "compressed_bytes": 110,
+2026-12-04T15:57:32.1634746Z       "crc32": "3bd58bc7",
+2026-12-04T15:57:32.1634874Z       "sha256": "e3adf092f291fd9a716fe7bfef40fc5691d21d21b6e54e510620550237510a64"
+2026-12-04T15:57:32.1634928Z     },
+2026-12-04T15:57:32.1635005Z     "native/run/matrix/wire/response-90.json": {
+2026-12-04T15:57:32.1635062Z       "bytes": 972,
+2026-12-04T15:57:32.1635128Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1635187Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1635314Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1635370Z     },
+2026-12-04T15:57:32.1635445Z     "native/run/matrix/wire/response-91.json": {
+2026-12-04T15:57:32.1635504Z       "bytes": 972,
+2026-12-04T15:57:32.1635570Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1635632Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1635759Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1635817Z     },
+2026-12-04T15:57:32.1635894Z     "native/run/matrix/wire/response-92.json": {
+2026-12-04T15:57:32.1636016Z       "bytes": 972,
+2026-12-04T15:57:32.1636080Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1636140Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1636267Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1636322Z     },
+2026-12-04T15:57:32.1636568Z     "native/run/matrix/wire/response-93.json": {
+2026-12-04T15:57:32.1636627Z       "bytes": 972,
+2026-12-04T15:57:32.1636690Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1636751Z       "crc32": "8de1665c",
+2026-12-04T15:57:32.1636877Z       "sha256": "aa2d6cf38371bcfc3e2a75c1f4e8f635b47abdb9607f28a29a4be75d8616dd87"
+2026-12-04T15:57:32.1636934Z     },
+2026-12-04T15:57:32.1637010Z     "native/run/matrix/wire/response-94.json": {
+2026-12-04T15:57:32.1637069Z       "bytes": 758,
+2026-12-04T15:57:32.1637132Z       "compressed_bytes": 123,
+2026-12-04T15:57:32.1637194Z       "crc32": "916e8a96",
+2026-12-04T15:57:32.1637320Z       "sha256": "4955b206ecfbc6a6a0055d8b9775b38240e85dfa0f0505e6aba3dc591eea89d2"
+2026-12-04T15:57:32.1637377Z     },
+2026-12-04T15:57:32.1637456Z     "native/run/native-live-after.json": {
+2026-12-04T15:57:32.1637516Z       "bytes": 1095996,
+2026-12-04T15:57:32.1637584Z       "compressed_bytes": 70889,
+2026-12-04T15:57:32.1637644Z       "crc32": "d647a8bf",
+2026-12-04T15:57:32.1637767Z       "sha256": "c96e7c8a7644c69634b415c7f93563ecfc10c93512a81c99d76582b045126995"
+2026-12-04T15:57:32.1637823Z     },
+2026-12-04T15:57:32.1637899Z     "native/run/native-live-before.json": {
+2026-12-04T15:57:32.1637960Z       "bytes": 30011,
+2026-12-04T15:57:32.1638026Z       "compressed_bytes": 7287,
+2026-12-04T15:57:32.1638147Z       "crc32": "e9474f53",
+2026-12-04T15:57:32.1638275Z       "sha256": "dc2f5333feb8e995ace854a070ec544abb274e063a2d7a8ad654dd7d7f3ca42a"
+2026-12-04T15:57:32.1638331Z     },
+2026-12-04T15:57:32.1638433Z     "native/run/optional-native-failure-evidence.json": {
+2026-12-04T15:57:32.1638494Z       "bytes": 202,
+2026-12-04T15:57:32.1638559Z       "compressed_bytes": 165,
+2026-12-04T15:57:32.1638622Z       "crc32": "08e6014b",
+2026-12-04T15:57:32.1638745Z       "sha256": "2209638bd2ad859e815a0899339cecdbb7676921aa54203032a6cb71c743c9a3"
+2026-12-04T15:57:32.1638798Z     },
+2026-12-04T15:57:32.1638868Z     "native/run/owned-server.log": {
+2026-12-04T15:57:32.1638926Z       "bytes": 960,
+2026-12-04T15:57:32.1638994Z       "compressed_bytes": 364,
+2026-12-04T15:57:32.1639055Z       "crc32": "44aa4b2e",
+2026-12-04T15:57:32.1639180Z       "sha256": "306d6aaa785e03a96368557fae8a6f2d7bfe7b6a9c33bf79be58d0f2c88485ec"
+2026-12-04T15:57:32.1639238Z     },
+2026-12-04T15:57:32.1639305Z     "native/setup-stderr.log": {
+2026-12-04T15:57:32.1639368Z       "bytes": 0,
+2026-12-04T15:57:32.1639433Z       "compressed_bytes": 2,
+2026-12-04T15:57:32.1639494Z       "crc32": "00000000",
+2026-12-04T15:57:32.1639618Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T15:57:32.1639676Z     },
+2026-12-04T15:57:32.1639745Z     "native/setup-stdout.log": {
+2026-12-04T15:57:32.1639804Z       "bytes": 26888,
+2026-12-04T15:57:32.1639871Z       "compressed_bytes": 5856,
+2026-12-04T15:57:32.1639930Z       "crc32": "1d4dc8c1",
+2026-12-04T15:57:32.1640056Z       "sha256": "a27394121c21945bb07cdeb30afa89f3c603c91a0dd1a399dda8f6faa3e21e3e"
+2026-12-04T15:57:32.1640184Z     },
+2026-12-04T15:57:32.1640260Z     "official-native-input.json": {
+2026-12-04T15:57:32.1640318Z       "bytes": 10761,
+2026-12-04T15:57:32.1640382Z       "compressed_bytes": 3186,
+2026-12-04T15:57:32.1640445Z       "crc32": "53e3d841",
+2026-12-04T15:57:32.1640562Z       "sha256": "3c733950960ab73e7079a78d8644ca6047574242ba22adc0f081716571c51dcc"
+2026-12-04T15:57:32.1640621Z     },
+2026-12-04T15:57:32.1640700Z     "private-ready-publication.json": {
+2026-12-04T15:57:32.1640759Z       "bytes": 1173,
+2026-12-04T15:57:32.1640823Z       "compressed_bytes": 593,
+2026-12-04T15:57:32.1640886Z       "crc32": "c89dc349",
+2026-12-04T15:57:32.1641013Z       "sha256": "85bb4366ccfe6658f9cd693beb6b56241415c65df54ba4dce6014fa10f7b8526"
+2026-12-04T15:57:32.1641156Z     },
+2026-12-04T15:57:32.1641233Z     "private-ready-rate-wait.json": {
+2026-12-04T15:57:32.1641291Z       "bytes": 40742,
+2026-12-04T15:57:32.1641355Z       "compressed_bytes": 2322,
+2026-12-04T15:57:32.1641415Z       "crc32": "e98a04a1",
+2026-12-04T15:57:32.1641542Z       "sha256": "98aa24edd0cc3281746185aaddeb54a3487d39a2f2da5521819ead1f8e7f5cf6"
+2026-12-04T15:57:32.1641596Z     },
+2026-12-04T15:57:32.1641700Z     "qualified-windows-application-wheel-input.json": {
+2026-12-04T15:57:32.1641759Z       "bytes": 1646,
+2026-12-04T15:57:32.1641822Z       "compressed_bytes": 744,
+2026-12-04T15:57:32.1641885Z       "crc32": "9d79e71e",
+2026-12-04T15:57:32.1642011Z       "sha256": "8b83e4b3d03c9f14f8e2e00edb1d8468c077b7a2246b9c7f3f9ba73196ded8f5"
+2026-12-04T15:57:32.1642067Z     },
+2026-12-04T15:57:32.1642174Z     "qualified-windows-application-wheel-requests.json": {
+2026-12-04T15:57:32.1642234Z       "bytes": 20902,
+2026-12-04T15:57:32.1642299Z       "compressed_bytes": 2213,
+2026-12-04T15:57:32.1642361Z       "crc32": "016fcc53",
+2026-12-04T15:57:32.1642486Z       "sha256": "cb1922d5c866a3428c9b00734eeae083849690b27f338df7d0be53e3901c0edb"
+2026-12-04T15:57:32.1642540Z     },
+2026-12-04T15:57:32.1642606Z     "ready-assets.json": {
+2026-12-04T15:57:32.1642663Z       "bytes": 1308,
+2026-12-04T15:57:32.1642728Z       "compressed_bytes": 614,
+2026-12-04T15:57:32.1642789Z       "crc32": "cfd6cae1",
+2026-12-04T15:57:32.1642917Z       "sha256": "27aedb3b3ef82442400cf6b9e12689c1ac4eda7a92c819b9ae5cce4bbc43bac1"
+2026-12-04T15:57:32.1642973Z     },
+2026-12-04T15:57:32.1643094Z     "reused-windows-application-wheel-original-receipt.json": {
+2026-12-04T15:57:32.1643234Z       "bytes": 2880,
+2026-12-04T15:57:32.1643299Z       "compressed_bytes": 1225,
+2026-12-04T15:57:32.1643364Z       "crc32": "f1b53c41",
+2026-12-04T15:57:32.1643496Z       "sha256": "c0527da7be900ddffccf58e29b88a21973d7d52abebf0b7bafa47f6f90661dae"
+2026-12-04T15:57:32.1643552Z     },
+2026-12-04T15:57:32.1643629Z     "source/source-contracts.json": {
+2026-12-04T15:57:32.1643687Z       "bytes": 26872,
+2026-12-04T15:57:32.1643752Z       "compressed_bytes": 4702,
+2026-12-04T15:57:32.1643812Z       "crc32": "05f5d7c4",
+2026-12-04T15:57:32.1643939Z       "sha256": "c1d7eee9b04bdc56c60302ec6f1494be3e7015cdd597dfa20656cd15194fcb07"
+2026-12-04T15:57:32.1643993Z     },
+2026-12-04T15:57:32.1644074Z     "source/test_gemma4_exports.stderr.log": {
+2026-12-04T15:57:32.1644132Z       "bytes": 2176,
+2026-12-04T15:57:32.1644198Z       "compressed_bytes": 415,
+2026-12-04T15:57:32.1644260Z       "crc32": "1ef0c82c",
+2026-12-04T15:57:32.1644381Z       "sha256": "9cd8854f9dd59401299057a5ad4187a112f7248255867e645c69f25c11e33c1b"
+2026-12-04T15:57:32.1644437Z     },
+2026-12-04T15:57:32.1644515Z     "source/test_gemma4_exports.stdout.log": {
+2026-12-04T15:57:32.1644576Z       "bytes": 47,
+2026-12-04T15:57:32.1644639Z       "compressed_bytes": 47,
+2026-12-04T15:57:32.1644703Z       "crc32": "deb04c83",
+2026-12-04T15:57:32.1644834Z       "sha256": "578650bc762d9b3b6dfe444bad807e2af3e5de2a51e5500ecaea7b79d2e54110"
+2026-12-04T15:57:32.1644888Z     },
+2026-12-04T15:57:32.1644965Z     "source/test_gemma4_inputs.stderr.log": {
+2026-12-04T15:57:32.1645022Z       "bytes": 4257,
+2026-12-04T15:57:32.1645087Z       "compressed_bytes": 873,
+2026-12-04T15:57:32.1645147Z       "crc32": "36e852bc",
+2026-12-04T15:57:32.1645270Z       "sha256": "a356bb8955452a2ed3cc14d35ea2663f596489e7014bd7825b300e328b2e9490"
+2026-12-04T15:57:32.1645323Z     },
+2026-12-04T15:57:32.1645401Z     "source/test_gemma4_inputs.stdout.log": {
+2026-12-04T15:57:32.1645461Z       "bytes": 47,
+2026-12-04T15:57:32.1645524Z       "compressed_bytes": 47,
+2026-12-04T15:57:32.1645587Z       "crc32": "739a76af",
+2026-12-04T15:57:32.1645713Z       "sha256": "ee0de40b7ba0d733a58f339b125c80789aae112edce366ba65aadd03f4e88088"
+2026-12-04T15:57:32.1645768Z     },
+2026-12-04T15:57:32.1645855Z     "source/test_gemma4_installed_probe.stderr.log": {
+2026-12-04T15:57:32.1645914Z       "bytes": 1529,
+2026-12-04T15:57:32.1646046Z       "compressed_bytes": 378,
+2026-12-04T15:57:32.1646106Z       "crc32": "c781aaec",
+2026-12-04T15:57:32.1646234Z       "sha256": "38bf9b2596e600b9bdd77cc11d19e0cf9a32bd9c7a39d52679cfea4c4fc68756"
+2026-12-04T15:57:32.1646287Z     },
+2026-12-04T15:57:32.1646376Z     "source/test_gemma4_installed_probe.stdout.log": {
+2026-12-04T15:57:32.1646434Z       "bytes": 46,
+2026-12-04T15:57:32.1646499Z       "compressed_bytes": 46,
+2026-12-04T15:57:32.1646558Z       "crc32": "3e2d4c74",
+2026-12-04T15:57:32.1646684Z       "sha256": "cf577866e517395d426a918a2db9abf5db4c9e34de3605970dbdf19cf3b9e85d"
+2026-12-04T15:57:32.1646740Z     },
+2026-12-04T15:57:32.1646821Z     "source/test_gemma4_native_pe.stderr.log": {
+2026-12-04T15:57:32.1646907Z       "bytes": 3306,
+2026-12-04T15:57:32.1646973Z       "compressed_bytes": 683,
+2026-12-04T15:57:32.1647036Z       "crc32": "142dbaa8",
+2026-12-04T15:57:32.1647168Z       "sha256": "db4f347cbdba33e5fb0d09b07cc43e0cbb95cbd6bc970b07db316c0aae23a04b"
+2026-12-04T15:57:32.1647230Z     },
+2026-12-04T15:57:32.1647308Z     "source/test_gemma4_native_pe.stdout.log": {
+2026-12-04T15:57:32.1647367Z       "bytes": 47,
+2026-12-04T15:57:32.1647433Z       "compressed_bytes": 47,
+2026-12-04T15:57:32.1647493Z       "crc32": "c2493589",
+2026-12-04T15:57:32.1647618Z       "sha256": "dcefc997303b3af102622276c5097ccec664abde23f97b43f5ab574042c2c40c"
+2026-12-04T15:57:32.1647672Z     },
+2026-12-04T15:57:32.1647760Z     "source/test_gemma4_owner_builder.stderr.log": {
+2026-12-04T15:57:32.1647

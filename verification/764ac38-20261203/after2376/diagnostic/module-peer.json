@@ -1,0 +1,39 @@
+{
+  "schema": "resonance-madlad7-diagnostic-source-peer/1",
+  "status": "CLEAR_SOURCE_API_ONLY",
+  "sources": [
+    {
+      "git_blob": "26a853377dedac3431f49d5206d333908486bee8",
+      "bytes": 18660,
+      "sha256": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888"
+    },
+    {
+      "git_blob": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+      "bytes": 10881,
+      "sha256": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87"
+    }
+  ],
+  "read_complete": {
+    "driver_lines": 395,
+    "backend_lines": 228,
+    "core_blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "corpus_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+  },
+  "checks": [
+    "Frozen complete geometry is whole-byte/Git/hash bound and canonical hash checked; all93 source requests map to464 source/literal parts in exact order.",
+    "Only q/source/target/format are passed to backend; references/checklists stay in source-bound review reconstruction after inference.",
+    "Complete source and every unchanged200-character/256-token internal segment are preflighted without model inference; exact literal gaps reconstruct raw q.",
+    "ObservedTokenizer and ObservedTranslator delegate the original core's actual encode/decode/translate call once; beam2/max_input_length0/bounded output/genuineEOS guards remain byte-exact core behavior.",
+    "Every actual segment token input, generation kwargs, hypotheses, returned derivative and request identity are retained in bounded append-only JSONL/per-request files, including original failure stage and completed prefix.",
+    "All64 review rows, both full long sections, note introductions and complete source/derivative structured documents are retained; quality explicitly remains NOT_REVIEWED.",
+    "Backend close and outer input/loaded-native ownership are explicitly distinct; driver closes backend in finally but does not falsely claim surrounding held-input after-audit.",
+    "New outputs are exclusive and ordinary-path checked; fixed journal event/count/byte limits refuse rather than truncate."
+  ],
+  "caller_requirements": [
+    "Use actual admitted-runtime context with exact model/revision/fullSHA, CPU int8_float32 and2 intra/1 inter threads.",
+    "Run direct diagnostic child under a finite Windows owned lifetime, isolated -I -S -B target site; record full host interpreter, fresh RAM/commit, actual peak, held-input final audit.",
+    "Native/model/corpus execution and focused tests remain pending; this peer does not certify arbitrary substitute module objects or a model quality outcome."
+  ],
+  "concrete_blockers": [],
+  "execution": "NOT_RUN"
+}

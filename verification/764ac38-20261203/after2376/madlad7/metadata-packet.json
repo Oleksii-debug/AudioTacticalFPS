@@ -1,0 +1,209 @@
+{
+  "schema": "resonance-madlad7-metadata-source-caller/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "purpose": "Measure exact public immutable Nextcloud MADLAD7B-BT CT2 input metadata and full ordinary Git hashes before the distinct-model diagnostic. No model or wheel payload is downloaded or imported.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "candidate_commit": "3404c392ce8759ab2fe991297a97c3bee9d92ddc",
+  "candidate_tree": "c814396832e29ae24d3ae2d00f1ce5474898abb6",
+  "branch": "resonance/madlad7-metadata-inspection-20261204-764ac38",
+  "files": [
+    {
+      "sha": "15bdb509a6e5f5184ac085aec3258b1b9c271b9b",
+      "path": "carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",
+      "bytes": 12748,
+      "sha256": "8715cedcabf5e7f45c5edf9bebf00633726c8d169bc842e1f19a45ce86fa5195"
+    },
+    {
+      "sha": "f1b2ec9dfb657f1294684325208abd22898e9b4c",
+      "path": "carr-library/tests/qualification/test_madlad7_metadata.py",
+      "bytes": 13813,
+      "sha256": "69a1fe6c88e244ffe5e1c5a7d819d200600a7389fc42a2cfea391989288d0ad7"
+    },
+    {
+      "sha": "2cb912b69af9dd70ea98a833cb4293ffe8b65be0",
+      "path": ".github/workflows/resonance-madlad7-metadata-inspection.yml",
+      "bytes": 7610,
+      "sha256": "325b055d20b3b1fdbc374cb46963bd4c4be75279124820397f658805e8768a73"
+    }
+  ],
+  "workflow_donor": {
+    "blob": "92546163c692bb805d5a3b7b5b83cffba562c166",
+    "transforms": [
+      {
+        "before": "name: Official Gemma4 pinned metadata inspection",
+        "after": "name: MADLAD7 immutable model metadata inspection"
+      },
+      {
+        "before": "gemma4-input-inspection",
+        "after": "madlad7-metadata-inspection",
+        "count": 5
+      },
+      {
+        "before": "timeout-minutes: 15",
+        "after": "timeout-minutes: 10"
+      },
+      {
+        "before": "app = \"6556e370c7b179161148c03ee74c375ccdf99be5\"\n          tree = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+        "after": "app = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n          tree = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\""
+      },
+      {
+        "before": "carr-library/scripts/qualification/gemma4/gemma4_inputs.py",
+        "after": "carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",
+        "count": 3
+      },
+      {
+        "before": "carr-library/tests/qualification/test_gemma4_inputs.py",
+        "after": "carr-library/tests/qualification/test_madlad7_metadata.py",
+        "count": 2
+      },
+      {
+        "before": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+        "after": "15bdb509a6e5f5184ac085aec3258b1b9c271b9b"
+      },
+      {
+        "before": "2140a1e96d7816bf09f24b8804a343e97aaa47ab",
+        "after": "f1b2ec9dfb657f1294684325208abd22898e9b4c"
+      },
+      {
+        "before": "assert len(before) == 3258 and len(after) == 3261",
+        "after": "assert len(before) == 3259 and len(after) == 3262"
+      },
+      {
+        "before": "print(\"All3258 application leaves unchanged; exact3 additions admitted.\")",
+        "after": "print(\"All3259 application leaves unchanged; exact3 additions admitted.\")"
+      },
+      {
+        "before": "Run all22 real data and transport contracts before acquisition",
+        "after": "Run all12 real metadata and transport contracts before acquisition"
+      },
+      {
+        "before": "run_name=\"gemma4_input_contract_module\"",
+        "after": "run_name=\"madlad7_metadata_contract_module\""
+      },
+      {
+        "before": "values[\"Gemma4InputContracts\"]",
+        "after": "values[\"MetadataTests\"]"
+      },
+      {
+        "before": "== 22",
+        "after": "== 12",
+        "count": 2
+      },
+      {
+        "before": "schema=\"resonance-gemma4-input-source/1\"",
+        "after": "schema=\"resonance-madlad7-metadata-source/1\""
+      },
+      {
+        "before": "gemma4-input-source.json",
+        "after": "madlad7-metadata-source.json",
+        "count": 2
+      },
+      {
+        "before": "\"All22 exact contracts and source identities are required.\"",
+        "after": "\"All12 exact contracts and source identities are required.\""
+      },
+      {
+        "before": "      - name: Inspect bounded official GGUF header and complete native ZIP as data\n        timeout-minutes: 11\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY'\n          import hashlib, json, os, pathlib, subprocess, sys\n          root = pathlib.Path.cwd()\n          helper = root / \"carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py\"\n          before = hashlib.sha256(helper.read_bytes()).hexdigest()\n          output = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"gemma4-pinned-inputs\"\n          receipt = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"madlad7-metadata-inspection.json\"\n          result = subprocess.run([sys.executable, \"-I\", \"-B\", str(helper),\n              \"--output\", str(output), \"--receipt\", str(receipt)], timeout=630, check=False)\n          assert hashlib.sha256(helper.read_bytes()).hexdigest() == before\n          if receipt.exists():\n              raw = receipt.read_bytes()\n              assert 0 < len(raw) <= 2 * 1024**2\n              value = json.loads(raw.decode(\"utf-8\"))\n              encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n              assert json.loads(encoded) == value\n              print(\"GEMMA4_INPUT_INSPECTION_BEGIN\", flush=True)\n              print(encoded, flush=True)\n              print(\"GEMMA4_INPUT_INSPECTION_END\", flush=True)\n          assert result.returncode == 0\n          assert value[\"status\"] == \"PASS_METADATA_ONLY\"\n          assert value[\"full_model_sha256_verified\"] is False\n          assert value[\"model_execution\"] == \"NOT_RUN\"\n          assert value[\"model_header\"][\"status\"] == \"PASS_METADATA_STRUCTURE_ONLY\"\n          assert value[\"model_header\"][\"template\"][\"protocol_template_admitted\"] is False\n          PY\n          git diff --exit-code HEAD --\n",
+        "after": "      - name: Measure fixed immutable metadata and small Git files only\n        timeout-minutes: 5\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY'\n          import hashlib, json, os, pathlib, subprocess, sys\n          root = pathlib.Path.cwd()\n          names = (\"carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py\",\n                   \"carr-library/tests/qualification/test_madlad7_metadata.py\")\n          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}\n          receipt = pathlib.Path(os.environ[\"RUNNER_TEMP\"]) / \"madlad7-metadata-inspection.json\"\n          result = subprocess.run([sys.executable, \"-I\", \"-B\", str(root / names[0]),\n              \"--output\", str(receipt)], timeout=270, check=False)\n          after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}\n          assert before == after\n          assert result.returncode == 0 and receipt.is_file()\n          raw = receipt.read_bytes()\n          assert 0 < len(raw) <= 256 * 1024\n          value = json.loads(raw.decode(\"utf-8\"))\n          assert value[\"status\"] == \"IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION\"\n          assert value[\"model_tensor_bytes_downloaded\"] == 0\n          assert value[\"model_import\"] == value[\"tokenizer_import\"] == value[\"inference\"] == \"NOT_RUN\"\n          assert len(value[\"assets\"]) == 12 and len(value[\"input_contract\"][\"files\"]) == 5\n          encoded = json.dumps(value, ensure_ascii=True, sort_keys=True).replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n          assert json.loads(encoded) == value\n          print(\"MADLAD7_METADATA_INSPECTION_BEGIN\", flush=True)\n          for offset in range(0, len(encoded), 12000):\n              print(encoded[offset:offset+12000], flush=True)\n          print(\"MADLAD7_METADATA_INSPECTION_END\", flush=True)\n          PY\n          git diff --exit-code HEAD --\n"
+      },
+      {
+        "before": "Retain bounded original inspection and source receipts",
+        "after": "Retain bounded original metadata and source receipts"
+      }
+    ],
+    "forward_inverse_exact": true
+  },
+  "new_helpers": {
+    "helper": "New finite stdlib HF metadata-only reader; no source execution yet.",
+    "tests": "12 genuine HTTP/framing/Git/LFS/tree/token/path/output tests; all collect tests use finite public-body doubles and no network."
+  },
+  "tree_proof": {
+    "before": 3259,
+    "after": 3262,
+    "added": [
+      {
+        "path": ".github/workflows/resonance-madlad7-metadata-inspection.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2cb912b69af9dd70ea98a833cb4293ffe8b65be0"
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "15bdb509a6e5f5184ac085aec3258b1b9c271b9b"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_metadata.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f1b2ec9dfb657f1294684325208abd22898e9b4c"
+      }
+    ],
+    "all_original_leaves_identical": true,
+    "sole_parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "c814396832e29ae24d3ae2d00f1ce5474898abb6",
+    "commit": "3404c392ce8759ab2fe991297a97c3bee9d92ddc"
+  },
+  "model": {
+    "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "file": "model.bin",
+    "bytes": 8312279065,
+    "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+  },
+  "upstream": {
+    "repository": "google/madlad400-7b-mt-bt",
+    "revision": "1259294dcefa2a4d8e0167ad418fdb47cfaeeca3",
+    "license": "Apache-2.0",
+    "conversion_author": "Nextcloud-AI",
+    "conversion_is_not_google_authored": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/commit/3a41f00d28a9018ca7106a47c5bb789f1b237718",
+      "web_ref": "turn888180658view4",
+      "facts": "Model8312279065/SHA028675, SP4427844/SHAef11, tokenizer16629031/SHAa279, exact decoder_start_token<unk> and sourceBOS/EOSfalse."
+    },
+    {
+      "url": "https://huggingface.co/google/madlad400-7b-mt-bt/commit/1259294dcefa2a4d8e0167ad418fdb47cfaeeca3",
+      "web_ref": "turn983172108view4",
+      "facts": "Distinct official Google upstream7B-BT and immutable revision; Apache2 card."
+    },
+    {
+      "url": "https://huggingface.co/google/madlad400-7b-mt-bt/blob/main/spiece.model",
+      "web_ref": "turn882630257view0",
+      "facts": "The same SP wholeSHA advertised in Google upstream."
+    },
+    {
+      "url": "https://huggingface.co/google/madlad400-7b-mt-bt/blob/main/tokenizer.json",
+      "web_ref": "turn882630257view1",
+      "facts": "The same tokenizer wholeSHA advertised in Google upstream."
+    }
+  ],
+  "bounds": {
+    "model_tensor_bytes": 0,
+    "raw_lfs_pointers": 3,
+    "tree_files": 12,
+    "selected_inputs": 5,
+    "metadata_api_bytes": 131072,
+    "ordinary_git_file_bytes": 6291456,
+    "total_response_bytes": 8388608,
+    "metadata_seconds": 240,
+    "per_http_seconds": 30,
+    "redirect_attempts": 5,
+    "report_bytes": 262144,
+    "job_minutes": 10,
+    "pure_source_gate": 12,
+    "source_before_after": true
+  },
+  "boundaries": [
+    "Raw HF Git pointer route is deliberately separate from /resolve; /resolve is refused.",
+    "No authentication, proxy environment, native package, model loader or tokenizer is used.",
+    "No weights download, quality or CPU memory claim.",
+    "The prior3B full64 failure is retained; this is a distinct7B-BT checkpoint.",
+    "The diagnostic recipe remains byte-exact current madlad_core7858,beam2,lossless200char/256token units."
+  ]
+}

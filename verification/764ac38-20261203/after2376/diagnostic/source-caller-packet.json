@@ -1,0 +1,236 @@
+{
+  "schema": "resonance-madlad7-diagnostic-source-caller/1",
+  "status": "STAGED_NO_REF_NO_EXECUTION",
+  "source_packet": "3c2b0637abf96a78aaad87453bb691b2a8811ad2",
+  "source_peer": "74a17e1955b442be864c821852446834becec329",
+  "test_peer": "PENDING_RELEASE_STATE",
+  "candidate": {
+    "commit": "d2a7d27eb09d00f9df7f214e5b2c7bdec93a482e",
+    "tree": "b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c",
+    "sole_parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "branch": "resonance/madlad7-diagnostic-source-20261204-764ac38"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-madlad7-diagnostic-source.yml",
+    "blob": "9ee1c8f148a6338d9a8200f4726792b0a53ca91c",
+    "bytes": 10605,
+    "sha256": "9e22a7088863862b669f2bee09c0f3c7d677d503860e7abab328bd1255e9bc51",
+    "donor": "987f736543dc2a7bdad9de3cb388653e039bf861",
+    "donor_actual_pass": "bfdcf6bef3f55c84f4d1af66705bf442a56cdf8e",
+    "transforms": [
+      {
+        "name": "name",
+        "before": "name: Gemma4 exact runtime source contracts",
+        "after": "name: Frozen93 MADLAD7 diagnostic source contracts",
+        "count": 1
+      },
+      {
+        "name": "branch",
+        "before": "resonance/gemma4-runtime-source-20261204-764ac38",
+        "after": "resonance/madlad7-diagnostic-source-20261204-764ac38",
+        "count": 1
+      },
+      {
+        "name": "depth",
+        "before": "fetch-depth: 3",
+        "after": "fetch-depth: 2",
+        "count": 1
+      },
+      {
+        "name": "admission step",
+        "before": "Admit exact four sources and unchanged metadata qualification parent",
+        "after": "Admit exact diagnostic sources and unchanged application parent",
+        "count": 1
+      },
+      {
+        "name": "isolated outer",
+        "before": "python -I -B - <<'PY'",
+        "after": "python -I -S -B -X utf8 - <<'PY'",
+        "count": 2
+      },
+      {
+        "name": "exact parent and seven source pins",
+        "before": "          parent = \"44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a\"\n          parent_tree = \"1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9\"\n          metadata = \"6f91c97e745bff9db2e761f8bc8261381757e0c4\"\n          metadata_tree = \"a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900\"\n          pins = {\n              \"carr-library/scripts/qualification/gemma4/gemma4_core.py\": \"c47ff8f837ada52773414084f92f4948019cd7e2\",\n              \"carr-library/scripts/qualification/gemma4/worker.py\": \"0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1\",\n              \"carr-library/tests/qualification/test_gemma4_protocol.py\": \"c9f2e6e6101bba466821d90f8e297d3cf4317c10\",\n              \"carr-library/tests/qualification/test_gemma4_worker.py\": \"d87cff69360d94b117b8664b3b3afaba6d19c25d\",\n          }\n          workflow = \".github/workflows/resonance-gemma4-runtime-source.yml\"\n",
+        "after": "          parent = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\n          parent_tree = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"\n          pins = {\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\": \"26a853377dedac3431f49d5206d333908486bee8\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\": \"cbc1e72831f76ad12306224618d4061a4ece0b34\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\": \"354179580264f31f8f7e1d2c5ed93e3135287c38\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\": \"23c4004ccd70801f44ebb67392452304c10a174d\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\": \"7858ef53320287bd767b1f146a7f1ab4fd1ce036\",\n              \"carr-library/scripts/res09_quality_cases.py\": \"38e65befbed5872258cb8a0da12fa882f98d9a25\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\": \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\"\n          }\n          added = frozenset({\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\",\n          })\n          workflow = \".github/workflows/resonance-madlad7-diagnostic-source.yml\"\n",
+        "count": 1
+      },
+      {
+        "name": "complete six-add union",
+        "before": "          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", parent).decode().split()[1:] == [metadata]\n          assert git(\"rev-parse\", metadata + \"^{tree}\").decode().strip() == metadata_tree\n          before, after, original = leaves(parent), leaves(\"HEAD\"), leaves(metadata)\n          assert len(before) == len(after) == 3266 and set(before) == set(after)\n          assert [path for path in before if before[path] != after[path]] == [workflow]\n          assert len(original) == 3261 and set(after) - set(original) == {*pins, workflow}\n          assert all(after[path] == value for path, value in original.items())",
+        "after": "          before, after = leaves(parent), leaves(\"HEAD\")\n          assert len(before) == 3259 and len(after) == 3265\n          assert set(after) - set(before) == {*added, workflow}\n          assert all(after[path] == value for path, value in before.items())",
+        "count": 1
+      },
+      {
+        "name": "compile Python only",
+        "before": "              ast.parse(raw.decode(\"utf-8\"), filename=path, feature_version=(3, 11))\n              compile(raw, path, \"exec\")",
+        "after": "              if path.endswith(\".py\"):\n                  ast.parse(raw.decode(\"utf-8\"), filename=path, feature_version=(3, 11))\n                  compile(raw, path, \"exec\")",
+        "count": 1
+      },
+      {
+        "name": "truthful ancestry message",
+        "before": "Complete3261 metadata leaves unchanged; sole workflow-only child of original source qualification.",
+        "after": "Complete3259 application leaves unchanged; sole parent48f and exactly six diagnostic additions.",
+        "count": 1
+      },
+      {
+        "name": "execution name",
+        "before": "Execute exact32 protocol and34 worker controls in fresh stdlib processes",
+        "after": "Execute exact15 driver and12 adapter controls in fresh stdlib processes",
+        "count": 1
+      },
+      {
+        "name": "output directory",
+        "before": " / \"gemma4-runtime-source\"",
+        "after": " / \"madlad7-diagnostic-source\"",
+        "count": 1
+      },
+      {
+        "name": "schema",
+        "before": "\"resonance-gemma4-runtime-source/1\"",
+        "after": "\"resonance-madlad7-diagnostic-source/1\"",
+        "count": 1
+      },
+      {
+        "name": "artifact name",
+        "before": "name: gemma4-runtime-source-${{ github.run_id }}",
+        "after": "name: madlad7-diagnostic-source-${{ github.run_id }}",
+        "count": 1
+      },
+      {
+        "name": "artifact path",
+        "before": "path: ${{ runner.temp }}/gemma4-runtime-source/",
+        "after": "path: ${{ runner.temp }}/madlad7-diagnostic-source/",
+        "count": 1
+      },
+      {
+        "name": "all seven before-after source paths",
+        "before": "          sources = (\n              \"carr-library/scripts/qualification/gemma4/gemma4_core.py\",\n              \"carr-library/scripts/qualification/gemma4/worker.py\",\n              \"carr-library/tests/qualification/test_gemma4_protocol.py\",\n              \"carr-library/tests/qualification/test_gemma4_worker.py\",\n          )",
+        "after": "          sources = (\n              \"carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py\",\n              \"carr-library/scripts/qualification/madlad7/madlad7_backend.py\",\n              \"carr-library/tests/qualification/test_translation_diagnostic.py\",\n              \"carr-library/tests/qualification/test_madlad7_backend.py\",\n              \"carr-library/src/carr_library/assistant/madlad_core.py\",\n              \"carr-library/scripts/res09_quality_cases.py\",\n              \"carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json\",\n          )",
+        "count": 1
+      },
+      {
+        "name": "runpy name",
+        "before": "gemma4_contract_module",
+        "after": "frozen93_diagnostic_contract_module",
+        "count": 1
+      },
+      {
+        "name": "test root",
+        "before": "          environment[\"GEMMA4_PREPARATION_ROOT\"] = str(root / \"carr-library/scripts/qualification/gemma4\")",
+        "after": "          environment[\"TRANSLATION_DIAGNOSTIC_ROOT\"] = str(root)",
+        "count": 1
+      },
+      {
+        "name": "two exact test classes",
+        "before": "                  (sources[2], \"Gemma4ProtocolContracts\", 32),\n                  (sources[3], \"Gemma4WorkerContracts\", 34),",
+        "after": "                  (sources[2], \"DiagnosticContracts\", 15),\n                  (sources[3], \"MadladAdapterContracts\", 12),",
+        "count": 1
+      },
+      {
+        "name": "isolated stdlib children",
+        "before": "[sys.executable, \"-I\", \"-B\", \"-c\", code,",
+        "after": "[sys.executable, \"-I\", \"-S\", \"-B\", \"-X\", \"utf8\", \"-c\", code,",
+        "count": 1
+      },
+      {
+        "name": "source output prefix",
+        "before": "GEMMA4_SOURCE_",
+        "after": "MADLAD7_DIAGNOSTIC_SOURCE_",
+        "count": 2
+      },
+      {
+        "name": "exact27 total",
+        "before": "sum(row[\"tests\"] for row in results) == 66",
+        "after": "sum(row[\"tests\"] for row in results) == 27",
+        "count": 1
+      }
+    ],
+    "full_forward_inverse_exact": true
+  },
+  "tree": {
+    "parent_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "candidate_tree": "b4589ecc19c5701ceb9be3f60529c3dae3ae4c7c",
+    "parent_leaves": 3259,
+    "candidate_leaves": 3265,
+    "exact_additions": [
+      {
+        "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "26a853377dedac3431f49d5206d333908486bee8"
+      },
+      {
+        "path": "carr-library/scripts/qualification/madlad7/madlad7_backend.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cbc1e72831f76ad12306224618d4061a4ece0b34"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "354179580264f31f8f7e1d2c5ed93e3135287c38"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_backend.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "23c4004ccd70801f44ebb67392452304c10a174d"
+      },
+      {
+        "path": "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "87c51b0af5e7844f04bd6a0d5db1714125b2b763"
+      },
+      {
+        "path": ".github/workflows/resonance-madlad7-diagnostic-source.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9ee1c8f148a6338d9a8200f4726792b0a53ca91c"
+      }
+    ],
+    "all_parent_leaves_modes_types_unchanged": true,
+    "full_untruncated_readback": true
+  },
+  "pins": {
+    "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py": "26a853377dedac3431f49d5206d333908486bee8",
+    "carr-library/scripts/qualification/madlad7/madlad7_backend.py": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+    "carr-library/tests/qualification/test_translation_diagnostic.py": "354179580264f31f8f7e1d2c5ed93e3135287c38",
+    "carr-library/tests/qualification/test_madlad7_backend.py": "23c4004ccd70801f44ebb67392452304c10a174d",
+    "carr-library/src/carr_library/assistant/madlad_core.py": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763"
+  },
+  "gates": {
+    "host": "windows-2022/setup-python3.11 actual full version recorded",
+    "stdlib_isolation": "-I -S -B -X utf8",
+    "modules": [
+      {
+        "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+        "class": "DiagnosticContracts",
+        "methods": 15
+      },
+      {
+        "path": "carr-library/tests/qualification/test_madlad7_backend.py",
+        "class": "MadladAdapterContracts",
+        "methods": 12
+      }
+    ],
+    "total": 27,
+    "per_child_timeout_seconds": 150,
+    "source_hashes_before_after": 7,
+    "no_failure_error_skip_expected_failure": true,
+    "escaped_original_logs_chunk_chars": 4096,
+    "overall_job_minutes": 10
+  },
+  "scope": {
+    "model_acquisition": false,
+    "model_inference": false,
+    "installed_core": false,
+    "owner_publication": false,
+    "full_original_workload_used_by_tests": true,
+    "semantic_quality_claim": false
+  },
+  "publication_pending": "Await independent caller/tree and27 test/API peers, fresh absent dedicated branch then exact readback. Default and application refs unchanged."
+}

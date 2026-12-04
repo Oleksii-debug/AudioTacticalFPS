@@ -1,0 +1,167 @@
+{
+  "schema": "resonance-frozen93-madlad7-diagnostic-source/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "scope": "Standalone CPU quality screen using all original93 source requests, all64 authored cases, both complete note introductions and both full long sources. No UI/owner/default acceptance or model acquisition in this packet.",
+  "files": [
+    {
+      "name": "diagnostic_driver",
+      "path": "carr-library/scripts/qualification/translation_diagnostic/diagnostic_driver.py",
+      "blob": "26a853377dedac3431f49d5206d333908486bee8",
+      "bytes": 18660,
+      "sha256": "56bc951a13ee5ad6969fad60c4757e7b37d2c157a4d5a3d403a124910fdb6888",
+      "test_methods": null
+    },
+    {
+      "name": "madlad7_backend",
+      "path": "carr-library/scripts/qualification/madlad7/madlad7_backend.py",
+      "blob": "cbc1e72831f76ad12306224618d4061a4ece0b34",
+      "bytes": 10881,
+      "sha256": "b3c166c71f2235bb473f3aef6800dc8852d76cf559d8357c6d88f41f030bbb87",
+      "test_methods": null
+    },
+    {
+      "name": "driver_contracts",
+      "path": "carr-library/tests/qualification/test_translation_diagnostic.py",
+      "blob": "354179580264f31f8f7e1d2c5ed93e3135287c38",
+      "bytes": 13554,
+      "sha256": "583a8c43cbaa48b3138e34f9487eba326c93c8197ab6f52bf5ad8fb6c12a2cda",
+      "test_methods": 15,
+      "methods": [
+        "test_complete93_order_all64_notes_and_longs_without_quality_claim",
+        "test_returned_whitespace_and_raw_request_are_not_repaired",
+        "test_modified_resealed_or_reordered_workload_refuses_before_calls",
+        "test_existing_destination_is_not_replaced_and_backend_closes",
+        "test_preflight_refusal_retains_error_and_makes_zero_inference",
+        "test_translation_failure_retains_exact_completed_prefix_and_journal",
+        "test_cancellation_after_return_retains_native_result_before_stopping",
+        "test_preexisting_cancellation_closes_without_native_calls",
+        "test_primary_exception_survives_cleanup_failure_with_both_events",
+        "test_cleanup_failure_cannot_produce_success_summary",
+        "test_backend_identity_mutation_refuses_after_retaining_results",
+        "test_invalid_derivatives_are_retained_as_failure_without_followup",
+        "test_journal_budget_refuses_without_overwriting_complete_events",
+        "test_pinned_read_rejects_mutated_and_hardlinked_real_file",
+        "test_backend_identity_schema_refuses_before_workload_execution"
+      ]
+    },
+    {
+      "name": "backend_contracts",
+      "path": "carr-library/tests/qualification/test_madlad7_backend.py",
+      "blob": "23c4004ccd70801f44ebb67392452304c10a174d",
+      "bytes": 11905,
+      "sha256": "6b407a024f6b97917951075e6d44fccc8c4c19f80c836e2750aabb486cfdad1a",
+      "test_methods": 12,
+      "methods": [
+        "test_exact_new_model_and_two_cpu_runtime_required",
+        "test_core_file_mutation_refuses_before_native_execution",
+        "test_four_wire_fields_and_explicit_direction_refuse_extra_context",
+        "test_all93_full_source_and_segment_preflight_performs_no_inference",
+        "test_late_marker_refusal_occurs_in_preflight_before_any_model_call",
+        "test_real_unchanged_core_preserves_whitespace_and_observes_every_segment",
+        "test_observer_delegates_original_objects_and_returns_original_native_result",
+        "test_native_failure_is_recorded_once_without_retry_or_error_text",
+        "test_genuine_eos_and_output_limit_refusals_keep_actual_hypotheses",
+        "test_cancellation_after_native_return_retains_hypothesis_and_stops",
+        "test_generation_or_token_bounds_cannot_be_retuned_by_observer",
+        "test_close_is_idempotent_and_does_not_claim_context_handle_cleanup"
+      ]
+    }
+  ],
+  "source_peer": {
+    "blob": "74a17e1955b442be864c821852446834becec329",
+    "scope": "Complete driver26a/backendcbc source/API and original7858 core/corpus collector"
+  },
+  "required_existing_sources": [
+    {
+      "path": "carr-library/src/carr_library/assistant/madlad_core.py",
+      "blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+      "bytes": 6636,
+      "sha256": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+      "changed": false
+    },
+    {
+      "path": "carr-library/scripts/res09_quality_cases.py",
+      "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+      "bytes": 13346,
+      "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "changed": false
+    }
+  ],
+  "frozen_workload": {
+    "path": "carr-library/scripts/qualification/translation_diagnostic/frozen-request-geometry.json",
+    "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+    "bytes": 226434,
+    "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+    "canonical_sha256": "75fd360192c9bcbe8cda27c5101f91753478611b446713cb6708776d0c199c24",
+    "requests": 93,
+    "source_parts": 464,
+    "formal_cases": 64,
+    "source_request_order_changed": false,
+    "source_bytes_changed": false,
+    "source_model_alias_is_historical_geometry_origin_only": true
+  },
+  "backend_interface": {
+    "identity": "exact schema/backend/runtime_admission/recipe JSON dict; source model and native recipe explicit",
+    "preflight": "preflight(bodies, *, emit, cancelled) returns JSON dict with status=PASS; all93 before inference",
+    "translate": "translate(body, *, emit, cancelled) returns unmodified str; body has only q/source/target/format=text",
+    "emit": "emit(event) one JSON dict argument; driver frames outer index and flushes bounded exact JSONL",
+    "close": "close(*, emit) called exactly once in driver finally on success/failure/cancellation; admitted-runtime context separately owns input handles and after-audit",
+    "output": "new exclusive directory; exact per-request source/output and native event journal; all64 and complete source/output reconstructions; no semantic PASS claim"
+  },
+  "model": {
+    "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "bytes": 8312279065,
+    "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "official_upstream_revision": "1259294dcefa2a4d8e0167ad418fdb47cfaeeca3",
+    "metadata_actual_receipt": "9b1e922e0755b5090fdc33b7bafc844628eba358",
+    "metadata_input_contract": "b0481a225b1ae6d1c43b5e8ae23aa852a71d99dd"
+  },
+  "recipe": {
+    "ctranslate2": "4.9.1",
+    "sentencepiece": "0.2.3",
+    "device": "cpu",
+    "compute_type": "int8_float32",
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "core_blob": "7858ef53320287bd767b1f146a7f1ab4fd1ce036",
+    "beam_size": 2,
+    "max_segment_characters": 200,
+    "max_segment_input_tokens": 256,
+    "max_input_length": 0,
+    "max_decoding_length": "min(768,max(64,3*input_tokens))",
+    "return_end_token": true,
+    "max_aggregate_output_tokens": 4096,
+    "original_core_byte_identical": true
+  },
+  "source_contracts": {
+    "methods": 27,
+    "driver": 15,
+    "backend": 12,
+    "network_calls": 0,
+    "model_calls": 0,
+    "scope": "Actual full frozen source geometry and real pinned core; finite labelled synthetic backend/tokenizer/native controls. Not a quality surrogate.",
+    "required_environment": "TRANSLATION_DIAGNOSTIC_ROOT=<absolute qualifier checkout root>",
+    "process": "Fresh Windows2022 CPython3.11 -I -S -B stdlib children; exact full interpreter recorded; no installedCORE claim"
+  },
+  "prepublication_self_review": {
+    "initial_backend_tests": "9e8998f9b58d41eaf49c6a462c4ae0dd17935706",
+    "final_backend_tests": "23c4004ccd70801f44ebb67392452304c10a174d",
+    "delta": {
+      "before": "        self.assertTrue(any(event[\"phase\"] == \"translate_batch_returned\" for event in self.events))\n        self.assertFalse(any(event[\"phase\"] == \"decode_returned\" for event in self.events))\n\n    def test_generation_or_token_bounds_cannot_be_retuned_by_observer",
+      "after": "        self.assertTrue(any(event[\"phase\"] == \"translate_batch_returned\" for event in self.events))\n        # The unchanged core decodes the admitted segment inside infer_segment,\n        # then observes cancellation before appending it or invoking another one.\n        self.assertEqual(sum(event[\"phase\"] == \"decode_returned\" for event in self.events), 1)\n        self.assertFalse(any(event[\"phase\"] == \"core_infer_returned\" for event in self.events))\n\n    def test_generation_or_token_bounds_cannot_be_retuned_by_observer",
+      "reason": "Cancellation is checked by unchanged core infer after infer_segment, which includes decode. Assert exact original order; no production change."
+    },
+    "test_count_unchanged": 12
+  },
+  "pending": [
+    "Independent full27 test/API peer",
+    "Exact source caller/tree and actual27",
+    "Complete runtime/site/input admission",
+    "Full93 actual diagnostic and independent semantic review"
+  ],
+  "references_or_checklists_sent_to_backend": false,
+  "output_repair": false,
+  "inference_retries": false,
+  "owner_publication": false
+}

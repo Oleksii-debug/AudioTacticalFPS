@@ -1,0 +1,201 @@
+{
+  "schema": "resonance-translategemma-public-metadata-source/1",
+  "status": "PREPARED_FOR_INDEPENDENT_PEER; NOT_PUBLISHED",
+  "scope": "Observe exact public community Q6 metadata, supplied template and token mappings; no model inference or accepted recipe",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "path": ".github/workflows/resonance-translategemma12b-metadata.yml",
+    "git_blob": "f63705c9bc1d667710cdc81f4f9e6ba747f6812d",
+    "bytes": 32729,
+    "sha256": "9eb64acab3f5bae35e2d5e0dd34e725692b23d26e9a9cf209d7d6354a1368810",
+    "lines": 532
+  },
+  "candidate": {
+    "commit": "c2413095bda35c3a5b4d785a77da3e2ebd721b51",
+    "tree": "57680158bba1e77cbd2c91dcf5d3f18f5042b9b4",
+    "sole_parent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "branch": "resonance/translategemma12b-metadata-20261204-764ac38",
+    "full_union": {
+      "base_leaves": 3259,
+      "candidate_leaves": 3260,
+      "differences": [
+        {
+          "path": ".github/workflows/resonance-translategemma12b-metadata.yml",
+          "before": null,
+          "after": {
+            "path": ".github/workflows/resonance-translategemma12b-metadata.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f63705c9bc1d667710cdc81f4f9e6ba747f6812d",
+            "size": 32729,
+            "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/f63705c9bc1d667710cdc81f4f9e6ba747f6812d"
+          }
+        }
+      ]
+    },
+    "fresh_ref": "AUTHENTICATED_404"
+  },
+  "donor": {
+    "helper": "be7d0507828deb00d0db2c13558b19abcc0a1de8",
+    "bytes": 27504,
+    "sha256": "1aa0d034563a2d0e6aea74527ccd1d36a2012976c0498b606900c51efebbe075",
+    "executed_workflow": "92546163c692bb805d5a3b7b5b83cffba562c166",
+    "packet": "c6f5b50a8d301680c85270215eb0f1f3e75b92bf",
+    "root_peer": "f553f215e9bd3ed8556dbf901cedfb3146084d70",
+    "scope": "Exact source definitions reused; original22 contracts not relabeled as new execution"
+  },
+  "copied_definitions": {
+    "require": {
+      "bytes": 81,
+      "sha256": "fba5518dbbe127c5d736b6a2ef99ebbb28b24be84759bc3ce649d93a6815e637",
+      "exact_source_text": "def require(value, message):\n    if not value:\n        raise ValueError(message)\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "unique": {
+      "bytes": 170,
+      "sha256": "00823b4447f42d931c41ba1aa8093a2dc3eebeaac216bec27264c0654457aef1",
+      "exact_source_text": "def unique(pairs):\n    result = {}\n    for key, value in pairs:\n        require(key not in result, 'Duplicate JSON field.')\n        result[key] = value\n    return result\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "decode": {
+      "bytes": 184,
+      "sha256": "a78c71ee01b83442f90303246b6b2586afa2d57f14d993295ff40fb20b39593d",
+      "exact_source_text": "def decode(raw):\n    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,\n        parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite JSON value.')))\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "encoded": {
+      "bytes": 120,
+      "sha256": "ea7abe0876a368f842f05272fcae738380e27d1aefefa3d9c866328f349c175f",
+      "exact_source_text": "def encoded(value):\n    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\\n').encode('utf-8')\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "authority": {
+      "bytes": 674,
+      "sha256": "497d597b7aae85a99ad153f46dbd6ea23dfa93ee07983b117702a91b9c8c3913",
+      "exact_source_text": "def authority(url):\n    require(type(url) is str and len(url) <= 16384 and\n            all(ord(char) >= 33 and ord(char) != 127 for char in url),\n            'Download URL has an invalid shape.')\n    try:\n        value = urlsplit(url)\n        port = value.port\n    except ValueError:\n        raise ValueError('Download URL has an invalid authority.') from None\n    require(value.scheme == 'https' and value.hostname in ALLOWED_HOSTS\n            and port in (None, 443) and value.username is None and value.password is None\n            and not value.fragment and value.path.startswith('/'),\n            'Download URL is outside the pinned HTTPS authorities.')\n    return url\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "Redirects": {
+      "bytes": 396,
+      "sha256": "17be9078b4ef6eeff37cd5b55fd8c431fab7ae16061c89ca3cebb5842f663b75",
+      "exact_source_text": "class Redirects(HTTPRedirectHandler):\n    max_redirections = 4\n    max_repeats = 2\n\n    def redirect_request(self, request, fp, code, message, headers, newurl):\n        authority(request.full_url)\n        authority(newurl)\n        require(request.get_method() == 'GET', 'Only data GET redirects are admitted.')\n        return super().redirect_request(request, fp, code, message, headers, newurl)\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "opener": {
+      "bytes": 187,
+      "sha256": "2cd5f3f923f486bf499a76fedb00fdb0540c62bfa4dc35b3a88943853cd81088",
+      "exact_source_text": "def opener():\n    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)\n    context.load_default_certs()\n    return build_opener(ProxyHandler({}), Redirects(), HTTPSHandler(context=context))\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "_response_header": {
+      "bytes": 200,
+      "sha256": "f365b71f82f81c5e89cdbd8142fd5f43afe83474557eea51a3a99c66eed43972",
+      "exact_source_text": "def _response_header(response, name):\n    values = response.headers.get_all(name, [])\n    require(len(values) <= 1, 'Download has a repeated framing header.')\n    return values[0] if values else None\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    },
+    "Header": {
+      "bytes": 1840,
+      "sha256": "19acbb8e61fe63a80a88e14a32a4493c4a2f76d49cb7c7a6e8ebd857fb58e826",
+      "exact_source_text": "class Header:\n    \"\"\"Bounded GGUF-v3 metadata reader; does not execute or decode tensor payloads.\"\"\"\n\n    _SCALARS = {0: '<B', 1: '<b', 2: '<H', 3: '<h', 4: '<I', 5: '<i',\n                6: '<f', 7: '<?', 10: '<Q', 11: '<q', 12: '<d'}\n\n    def __init__(self, stream):\n        self.stream = stream\n        self.count = 0\n        self.digest = hashlib.sha256()\n\n    def raw(self, size):\n        require(type(size) is int and size >= 0 and self.count + size <= HEADER_LIMIT,\n                'GGUF metadata exceeds its byte bound.')\n        value = self.stream.read(size)\n        require(type(value) is bytes and len(value) == size, 'GGUF metadata is incomplete.')\n        self.count += size\n        self.digest.update(value)\n        return value\n\n    def scalar(self, kind):\n        require(kind in self._SCALARS, 'Unsupported GGUF scalar type.')\n        if kind == 7:\n            value = self.raw(1)\n            require(value in (b'\\x00', b'\\x01'), 'Invalid GGUF boolean.')\n            return value == b'\\x01'\n        format_ = self._SCALARS[kind]\n        value = struct.unpack(format_, self.raw(struct.calcsize(format_)))[0]\n        require(not isinstance(value, float) or math.isfinite(value), 'Non-finite GGUF scalar.')\n        return value\n\n    def string(self):\n        size = self.scalar(10)\n        require(size <= 1024**2, 'GGUF metadata string exceeds its bound.')\n        return self.raw(size).decode('utf-8', errors='strict')\n\n    def value(self, kind):\n        if kind == 8:\n            return self.string()\n        if kind == 9:\n            subtype, count = self.scalar(4), self.scalar(10)\n            require(subtype in (*self._SCALARS, 8) and count <= 1000000,\n                    'GGUF metadata array has an unsupported shape.')\n            return [self.value(subtype) for _ in range(count)]\n        return self.scalar(kind)\n",
+      "full_source_occurs_in_donor": true,
+      "full_source_occurs_in_candidate": true
+    }
+  },
+  "model": {
+    "publisher": "mradermacher",
+    "official_published_gguf": false,
+    "repository": "mradermacher/translategemma-12b-it-GGUF",
+    "revision": "41d7c8aa650b26791225ad9d0597e674e680da96",
+    "filename": "translategemma-12b-it.Q6_K.gguf",
+    "bytes": 9660827392,
+    "sha256": "c30995b3c145e6ef3b3a6fda63749186d83d9c8f16725ff1403c904b5e0ead8c",
+    "primary_web_pointer": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/raw/main/translategemma-12b-it.Q6_K.gguf",
+    "primary_revision": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/commit/41d7c8aa650b26791225ad9d0597e674e680da96",
+    "status": "Public web observed; immutable API/pointer/prefix observation remains unexecuted"
+  },
+  "official": {
+    "repository": "google/translategemma-12b-it",
+    "model_card": "https://huggingface.co/google/translategemma-12b-it",
+    "license": "gemma",
+    "terms": "https://ai.google.dev/gemma/terms",
+    "public_page_gate_observed": true,
+    "metadata_revision": "RESOLVED_AND_RETAINED_BY_ACTUAL_PUBLIC_API_IF_ALLOWED",
+    "small_files": [
+      "README.md",
+      "chat_template.jinja",
+      "config.json",
+      "generation_config.json"
+    ],
+    "access_refusal": "Only numeric401/403/404 observed and recorded; no credentials or gate bypass",
+    "conversion_source_revision": "NOT_ESTABLISHED; current official metadata revision is not relabeled as quantization-source provenance"
+  },
+  "observations": {
+    "fixed_prefix_bytes": 16777216,
+    "all_kv_metadata": "Every field and complete value retained in bounded compact JSON; scalar summary/array count+canonical digest also retained",
+    "template": "Complete exact provided template separately retained and included in compact report; never pre-admitted as an executable protocol",
+    "token_mappings": "All scalar metadata plus actual BOS/EOS/control token indices, EOT controls and auto-BOS/EOS fields; no presumed token numbers",
+    "full_model_sha256": "DECLARED_FROM_FIXED_POINTER_ONLY; NOT_VERIFIED_BY_PREFIX",
+    "tensor_payload": "No parsing or retention; prefix may contain initial unexamined tensor bytes",
+    "native": "Existing b12774 identity reported only; no new native download/execution"
+  },
+  "source_contracts": {
+    "count": 3,
+    "execution": "NOT_RUN",
+    "scope": [
+      "Complete finite GGUF metadata/template/control mappings and strict stop before appended tensor bytes",
+      "Duplicate/version/truncation/boolean/nonfinite/type/UTF8 refusal",
+      "HTTPS authority and exact206Range framing; UTF8 chunk/response hash-status-repository refusal"
+    ]
+  },
+  "boundaries": {
+    "public_authorities": [
+      "huggingface.co",
+      "us.aws.cdn.hf.co",
+      "cas-bridge.xethub.hf.co",
+      "ai.google.dev"
+    ],
+    "public_authentication": "NONE",
+    "proxy": "EXPLICIT_EMPTY",
+    "redirects": "Exact donor GET-only HTTPS/host checks, max4",
+    "all_public_reads_seconds": 480,
+    "individual_http_seconds": 30,
+    "job_minutes": 12,
+    "step_minutes": 11,
+    "whole_document_bytes": 16777216,
+    "chunk_utf8_bytes": 190000,
+    "compact_report_bytes": 190000,
+    "maximum_blob_post_body_bytes": 100663296
+  },
+  "writes": {
+    "scope": "Fixed same-repository immutable Git blobs only",
+    "reason": "Preserve complete public small sources and complete GGUF metadata through bounded chunks without oversized MCP fetch",
+    "authority": "Job contents:write; token removed from environment and never used in public reader; only fixed Git API POST carries it",
+    "response": "201 plus expected complete Git SHA1 and exact repository URL; no redirects/proxy"
+  },
+  "forbidden_in_this_source": [
+    "Full model/source weights download",
+    "Native process or inference",
+    "Executing supplied template",
+    "Model/framework import",
+    "Owner release or ref edits",
+    "User license acceptance",
+    "Application/package mutation",
+    "Translation quality or acceptance claim"
+  ],
+  "new_source_basis": "One newly authored workflow; exact nine donor definitions above. No false whole-workflow inverse claim.",
+  "readbacks": {
+    "source": "FULL_BYTE_EXACT",
+    "commit": "EXACT_SOLE_PARENT",
+    "base_tree": "FULL_NOT_TRUNCATED",
+    "candidate_tree": "FULL_NOT_TRUNCATED"
+  },
+  "publication": "HELD_FOR_ROOT_PEER"
+}

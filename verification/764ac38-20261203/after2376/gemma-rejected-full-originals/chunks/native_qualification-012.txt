@@ -1,0 +1,5023 @@
+],
+          "format": "PE32+",
+          "image_base": 6442450944,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "?common_context_params_to_llama@@YA?AUllama_context_params@@AEBUcommon_params@@@Z",
+                "?common_fit_params@@YA?AW4common_params_fit_status@@AEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@PEAUllama_model_params@@PEAUllama_context_params@@PEAMPEAUllama_model_tensor_buft_override@@PEA_KIPEBUcommon_fit_extra_model@@W4ggml_log_level@@@Z",
+                "?common_fit_print@@YAXAEBV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@PEAUllama_model_params@@PEAUllama_context_params@@@Z",
+                "?common_init@@YAXXZ",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_flush@@YAXPEAUcommon_log@@@Z",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_model_params_to_llama@@YA?AUllama_model_params@@AEAUcommon_params@@@Z",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_backend_init",
+                "llama_max_devices",
+                "llama_max_tensor_buft_overrides",
+                "llama_numa_init"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_backend_buft_name"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "??4?$_Yarn@_W@std@@QEAAAEAV01@PEB_W@Z",
+                "?_Getcvt@_Locinfo@std@@QEBA?AU_Cvtvec@@XZ",
+                "?_Xbad_alloc@std@@YAXXZ",
+                "?_Xlength_error@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "DisableThreadLibraryCalls",
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "__std_type_info_destroy_list",
+                "memcmp",
+                "memcpy",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-time-l1-1-0.dll",
+              "names": [
+                "_W_Getdays",
+                "_W_Getmonths"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__stdio_common_vfprintf"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "calloc",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "_cexit",
+                "_configure_narrow_argv",
+                "_execute_onexit_table",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_seh_filter_dll",
+                "exit"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "wcslen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-fit-params.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-fit-params-impl.dll",
+              "names": [
+                "?llama_fit_params@@YAHHPEAPEAD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "__C_specific_handler",
+                "__current_exception",
+                "__current_exception_context",
+                "memcpy"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__p__commode",
+                "_set_fmode"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_set_new_mode"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-gemma3-cli.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_set_fmode",
+                "fputc",
+                "fwrite"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-gguf-split.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_split_path",
+                "llama_split_prefix",
+                "llama_version"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_abort",
+                "ggml_free",
+                "ggml_get_tensor",
+                "ggml_nbytes",
+                "gguf_add_tensor",
+                "gguf_find_key",
+                "gguf_find_tensor",
+                "gguf_free",
+                "gguf_get_data_offset",
+                "gguf_get_meta_data",
+                "gguf_get_meta_size",
+                "gguf_get_n_tensors",
+                "gguf_get_tensor_name",
+                "gguf_get_tensor_offset",
+                "gguf_get_val_i32",
+                "gguf_get_val_u16",
+                "gguf_init_empty",
+                "gguf_init_from_file",
+                "gguf_set_kv",
+                "gguf_set_val_i32",
+                "gguf_set_val_u16"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+                "??0_Lockit@std@@QEAA@H@Z",
+                "??0ios_base@std@@IEAA@XZ",
+                "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+                "??1_Lockit@std@@QEAA@XZ",
+                "??1ios_base@std@@UEAA@XZ",
+                "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+                "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+                "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+                "?_Id_cnt@id@locale@std@@0HA",
+                "?_Xbad_alloc@std@@YAXXZ",
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+                "?exceptions@ios_base@std@@QEAAXH@Z",
+                "?fail@ios_base@std@@QEBA_NXZ",
+                "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+                "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+                "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+                "?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEAD_J@Z",
+                "?seekg@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@V?$fpos@U_Mbstatet@@@2@@Z",
+                "?seekp@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@V?$fpos@U_Mbstatet@@@2@@Z",
+                "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+                "?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z",
+                "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+                "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "AcquireSRWLockExclusive",
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "ReleaseSRWLockExclusive",
+                "SetUnhandledExceptionFilter",
+                "SleepConditionVariableSRW",
+                "WakeAllConditionVariable"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcmp",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "__stdio_common_vsscanf",
+                "_fseeki64",
+                "_get_stream_buffer_pointers",
+                "_set_fmode",
+                "fclose",
+                "fflush",
+                "fgetc",
+                "fgetpos",
+                "fputc",
+                "fread",
+                "fsetpos",
+                "fwrite",
+                "setvbuf",
+                "ungetc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "names": [
+                "_lock_file",
+                "_unlock_file",
+                "remove"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+              "names": [
+                "atoi"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen",
+                "strncpy"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 7
+        },
+        "llama-imatrix.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "??0common_batch@@QEAA@PEAUllama_context@@@Z",
+                "??1common_init_result@@QEAA@XZ",
+                "?add@common_batch@@QEAAHHHH_N@Z",
+                "?clear@common_batch@@QEAAXXZ",
+                "?common_context_params_to_llama@@YA?AUllama_context_params@@AEBUcommon_params@@@Z",
+                "?common_imatrix_load@@YA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUcommon_imatrix@@@Z",
+                "?common_init@@YAXXZ",
+                "?common_init_from_params@@YA?AV?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@AEAUcommon_params@@_N@Z",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_model_params_to_llama@@YA?AUllama_model_params@@AEAUcommon_params@@@Z",
+                "?common_params_get_system_info@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUcommon_params@@@Z",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z",
+                "?common_speculative_are_compatible@@YA_NPEBUllama_model@@0@Z",
+                "?common_speculative_type_to_str@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4common_speculative_type@@@Z",
+                "?common_tokenize@@YA?AV?$vector@HV?$allocator@H@std@@@std@@PEBUllama_context@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@_N2@Z",
+                "?context@common_init_result@@QEAAPEAUllama_context@@XZ",
+                "?get_sub_batch@common_batch@@QEAAPEAUllama_batch_ext@@HH@Z",
+                "?model@common_init_result@@QEAAPEAUllama_model@@XZ",
+                "?set_embd_state@common_batch@@QEAA_NHUllama_embd@@@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_backend_free",
+                "llama_backend_init",
+                "llama_batch_ext_free",
+                "llama_free",
+                "llama_get_embeddings_nextn_ith",
+                "llama_get_logits",
+                "llama_get_logits_ith",
+                "llama_get_memory",
+                "llama_get_model",
+                "llama_init_from_model",
+                "llama_max_devices",
+                "llama_memory_clear",
+                "llama_model_free",
+                "llama_model_get_vocab",
+                "llama_model_load_from_file",
+                "llama_model_n_ctx_train",
+                "llama_model_n_embd_out",
+                "llama_model_n_layer",
+                "llama_model_n_layer_nextn",
+                "llama_numa_init",
+                "llama_perf_context_print",
+                "llama_pooling_type",
+                "llama_process",
+                "llama_set_embeddings_nextn",
+                "llama_synchronize",
+                "llama_vocab_bos",
+                "llama_vocab_get_add_bos",
+                "llama_vocab_get_add_eos",
+                "llama_vocab_n_tokens"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_abort",
+                "ggml_backend_buffer_is_host",
+                "ggml_backend_tensor_get",
+                "ggml_element_size",
+                "ggml_format_name",
+                "ggml_free",
+                "ggml_init",
+                "ggml_nbytes",
+                "ggml_new_tensor_1d",
+                "ggml_new_tensor_2d",
+                "ggml_nrows",
+                "ggml_op_name",
+                "ggml_tensor_overhead",
+                "gguf_add_tensor",
+                "gguf_find_key",
+                "gguf_free",
+                "gguf_get_kv_type",
+                "gguf_get_n_tensors",
+                "gguf_get_tensor_name",
+                "gguf_get_val_str",
+                "gguf_get_val_u16",
+                "gguf_get_val_u32",
+                "gguf_init_empty",
+                "gguf_init_from_file",
+                "gguf_set_arr_str",
+                "gguf_set_val_str",
+                "gguf_set_val_u32",
+                "gguf_write_to_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+                "??0_Lockit@std@@QEAA@H@Z",
+                "??0ios_base@std@@IEAA@XZ",
+                "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+                "??1_Lockit@std@@QEAA@XZ",
+                "??1ios_base@std@@UEAA@XZ",
+                "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+                "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+                "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+                "?_Id_cnt@id@locale@std@@0HA",
+                "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z",
+                "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+                "?_Throw_Cpp_error@std@@YAXH@Z",
+                "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+                "?_Xbad_alloc@std@@YAXXZ",
+                "?_Xinvalid_argument@std@@YAXPEBD@Z",
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z",
+                "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+                "?fail@ios_base@std@@QEBA_NXZ",
+                "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+                "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+                "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z",
+                "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+                "?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z",
+                "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+                "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+                "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+                "?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z",
+                "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+                "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z",
+                "_Cnd_do_broadcast_at_thread_exit",
+                "_Mtx_lock",
+                "_Mtx_unlock",
+                "_Query_perf_counter",
+                "_Query_perf_frequency",
+                "_Thrd_hardware_concurrency",
+                "_Thrd_id",
+                "_Thrd_join"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcmp",
+                "memcpy",
+                "memmove",
+                "memset",
+                "strchr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_fseeki64",
+                "_get_stream_buffer_pointers",
+                "_set_fmode",
+                "fclose",
+                "fflush",
+                "fgetc",
+                "fgetpos",
+                "fputc",
+                "fread",
+                "fsetpos",
+                "fwrite",
+                "setvbuf",
+                "ungetc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_beginthreadex",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_errno",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "names": [
+                "_lock_file",
+                "_unlock_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr",
+                "ceilf",
+                "exp",
+                "expf",
+                "log",
+                "log2f",
+                "sqrt"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+              "names": [
+                "strtol"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-llava-cli.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_set_fmode",
+                "fputc",
+                "fwrite"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-minicpmv-cli.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_set_fmode",
+                "fputc",
+                "fwrite"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-mtmd-cli.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "??0common_batch@@QEAA@PEAUllama_context@@@Z",
+                "??0common_debug_cb_user_data@@QEAA@XZ",
+                "??1common_debug_cb_user_data@@QEAA@XZ",
+                "??1common_init_result@@QEAA@XZ",
+                "?add@common_batch@@QEAAHHHH_N@Z",
+                "?add_embd@common_batch@@QEAAHUllama_embd@@PEBHH_N@Z",
+                "?cleanup@console@@YAXXZ",
+                "?clear@common_batch@@QEAAXXZ",
+                "?common_chat_format_example@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBUcommon_chat_templates@@_NAEBV?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@@2@@Z",
+                "?common_chat_format_single@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBUcommon_chat_templates@@AEBV?$vector@Ucommon_chat_msg@@V?$allocator@Ucommon_chat_msg@@@std@@@2@AEBUcommon_chat_msg@@_N3@Z",
+                "?common_chat_templates_free@@YAXPEAUcommon_chat_templates@@@Z",
+                "?common_chat_templates_init@@YA?AV?$unique_ptr@Ucommon_chat_templates@@Ucommon_chat_templates_deleter@@@std@@PEBUllama_model@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@11@Z",
+                "?common_debug_cb_eval@@YA_NPEAUggml_tensor@@_NPEAX@Z",
+                "?common_detokenize@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBUllama_context@@AEBV?$vector@HV?$allocator@H@std@@@2@_N@Z",
+                "?common_init@@YAXXZ",
+                "?common_init_from_params@@YA?AV?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@AEAUcommon_params@@_N@Z",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_default_callback@@YAXW4ggml_log_level@@PEBDPEAX@Z",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z",
+                "?common_sampler_accept@@YAXPEAUcommon_sampler@@H_N@Z",
+                "?common_sampler_free@@YAXPEAUcommon_sampler@@@Z",
+                "?common_sampler_init@@YAPEAUcommon_sampler@@PEBUllama_model@@AEAUcommon_params_sampling@@@Z",
+                "?common_sampler_sample@@YAHPEAUcommon_sampler@@PEAUllama_context@@H_N@Z",
+                "?common_token_to_piece@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBUllama_context@@H_N@Z",
+                "?common_tokenize@@YA?AV?$vector@HV?$allocator@H@std@@@std@@PEBUllama_context@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@_N2@Z",
+                "?context@common_init_result@@QEAAPEAUllama_context@@XZ",
+                "?get_sub_batch@common_batch@@QEAAPEAUllama_batch_ext@@HH@Z",
+                "?init@console@@YAX_N0@Z",
+                "?model@common_init_result@@QEAAPEAUllama_model@@XZ",
+                "?readline@console@@YA_NAEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z",
+                "?set_display@console@@YAXW4display_type@@@Z",
+                "?string_strip@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV12@@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "mtmd.dll",
+              "names": [
+                "?mtmd_get_memory_usage@@YA?AUmtmd_memory_usage@@PEBDUmtmd_context_params@@@Z",
+                "mtmd_audio_stream_flush",
+                "mtmd_audio_stream_free",
+                "mtmd_audio_stream_get_output_embd",
+                "mtmd_audio_stream_init",
+                "mtmd_audio_stream_params_default",
+                "mtmd_audio_stream_push",
+                "mtmd_audio_stream_step",
+                "mtmd_batch_add_chunk",
+                "mtmd_batch_encode",
+                "mtmd_batch_free",
+                "mtmd_batch_get_output_embd",
+                "mtmd_batch_init",
+                "mtmd_bitmap_free",
+                "mtmd_bitmap_get_data",
+                "mtmd_bitmap_get_n_bytes",
+                "mtmd_bitmap_is_audio",
+                "mtmd_context_params_default",
+                "mtmd_default_marker",
+                "mtmd_free",
+                "mtmd_get_audio_sample_rate",
+                "mtmd_helper_bitmap_init_from_file",
+                "mtmd_helper_decode_image_chunk",
+                "mtmd_helper_eval_chunk_single",
+                "mtmd_helper_get_capabilities",
+                "mtmd_helper_init_opt_default",
+                "mtmd_helper_log_set",
+                "mtmd_helper_video_free",
+                "mtmd_init_from_file",
+                "mtmd_input_chunk_get_type",
+                "mtmd_input_chunks_free",
+                "mtmd_input_chunks_get",
+                "mtmd_input_chunks_init",
+                "mtmd_input_chunks_size",
+                "mtmd_support_audio",
+                "mtmd_support_vision",
+                "mtmd_tokenize_from_parts"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_batch_ext_free",
+                "llama_get_memory",
+                "llama_max_devices",
+                "llama_memory_clear",
+                "llama_model_chat_template",
+                "llama_model_get_vocab",
+                "llama_model_n_embd_inp",
+                "llama_n_ubatch",
+                "llama_perf_context_print",
+                "llama_process",
+                "llama_vocab_is_control",
+                "llama_vocab_is_eog"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml.dll",
+              "names": [
+                "ggml_backend_load_all"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_abort",
+                "ggml_time_init",
+                "ggml_time_ms",
+                "ggml_time_us"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetConsoleCtrlHandler",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcmp",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "_set_fmode",
+                "fflush"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-environment-l1-1-0.dll",
+              "names": [
+                "getenv"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-mtmd-debug.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "??0common_debug_cb_user_data@@QEAA@XZ",
+                "??1common_debug_cb_user_data@@QEAA@XZ",
+                "??1common_init_result@@QEAA@XZ",
+                "?common_debug_cb_eval@@YA_NPEAUggml_tensor@@_NPEAX@Z",
+                "?common_init@@YAXXZ",
+                "?common_init_from_params@@YA?AV?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@AEAUcommon_params@@_N@Z",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_default_callback@@YAXW4ggml_log_level@@PEBDPEAX@Z",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z",
+                "?model@common_init_result@@QEAAPEAUllama_model@@XZ"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "mtmd.dll",
+              "names": [
+                "?mtmd_debug_encode_audio@@YAXPEAUmtmd_context@@AEBV?$vector@MV?$allocator@M@std@@@std@@@Z",
+                "?mtmd_debug_encode_image@@YAXPEAUmtmd_context@@AEBV?$vector@V?$vector@MV?$allocator@M@std@@@std@@V?$allocator@V?$vector@MV?$allocator@M@std@@@std@@@2@@std@@@Z",
+                "?mtmd_debug_preprocess_audio@@YAXPEAUmtmd_context@@AEBV?$vector@MV?$allocator@M@std@@@std@@@Z",
+                "?mtmd_debug_preprocess_image@@YAXPEAUmtmd_context@@AEBV?$vector@EV?$allocator@E@std@@@std@@HH@Z",
+                "mtmd_context_params_default",
+                "mtmd_free",
+                "mtmd_get_audio_sample_rate",
+                "mtmd_helper_log_set",
+                "mtmd_init_from_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_max_devices"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml.dll",
+              "names": [
+                "ggml_backend_load_all"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_time_init"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcmp",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr",
+                "atan2f",
+                "sinf"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__p__commode",
+                "_set_fmode"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-perplexity-impl.dll": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Assign@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@QEBD_K@Z"
+              ],
+              "ordinal": 1
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Construct_n@PEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEBV12@@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAX_K$$QEAPEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@1@Z"
+              ],
+              "ordinal": 2
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@$$V@?$vector@Uwinogrande_entry@@V?$allocator@Uwinogrande_entry@@@std@@@std@@AEAAPEAUwinogrande_entry@@QEAU2@@Z"
+              ],
+              "ordinal": 3
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@QEAV21@AEBV21@@Z"
+              ],
+              "ordinal": 4
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@V?$vector@HV?$allocator@H@std@@@std@@@?$vector@V?$vector@HV?$allocator@H@std@@@std@@V?$allocator@V?$vector@HV?$allocator@H@std@@@std@@@2@@std@@AEAAPEAV?$vector@HV?$allocator@H@std@@@1@QEAV21@$$QEAV21@@Z"
+              ],
+              "ordinal": 5
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Erase_tree@V?$allocator@U?$_Tree_node@HPEAX@std@@@std@@@?$_Tree_val@U?$_Tree_simple_types@H@std@@@std@@QEAAXAEAV?$allocator@U?$_Tree_node@HPEAX@std@@@1@PEAU?$_Tree_node@HPEAX@1@@Z"
+              ],
+              "ordinal": 6
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Erase_tree@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@std@@@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@std@@@std@@QEAAXAEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@1@@Z"
+              ],
+              "ordinal": 7
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Erase_tree@V?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@std@@@?$_Tree_val@U?$_Tree_simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@QEAAXAEAV?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@1@PEAU?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@1@@Z"
+              ],
+              "ordinal": 8
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Freenode@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@std@@@?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@SAXAEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@1@PEAU01@@Z"
+              ],
+              "ordinal": 9
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Getvals@_W@?$time_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@IEAAX_WAEBV_Locinfo@1@@Z"
+              ],
+              "ordinal": 10
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Getvals@_W@?$time_get@_WV?$istreambuf_iterator@_WU?$char_traits@_W@std@@@std@@@std@@IEAAX_WAEBV_Locinfo@1@@Z"
+              ],
+              "ordinal": 11
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Guess_median_unchecked@PEAMU?$less@X@std@@@std@@YAXPEAM00U?$less@X@0@@Z"
+              ],
+              "ordinal": 12
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Insert_counted_range@PEBM@?$vector@MV?$allocator@M@std@@@std@@AEAAXV?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@M@std@@@std@@@1@PEBM_K@Z"
+              ],
+              "ordinal": 13
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Partition_by_median_guess_unchecked@PEAMU?$less@X@std@@@std@@YA?AU?$pair@PEAMPEAM@0@PEAM0U?$less@X@0@@Z"
+              ],
+              "ordinal": 14
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate@$0A@@?$vector@V?$vector@HV?$allocator@H@std@@@std@@V?$allocator@V?$vector@HV?$allocator@H@std@@@std@@@2@@std@@AEAAXAEA_K@Z"
+              ],
+              "ordinal": 15
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0???$_Append@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV23@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0???$_Append@D@01@AEAAAEAV01@QEBD0@Z@PEBD_K@Z"
+              ],
+              "ordinal": 16
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KD@Z@_KD@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@0D@Z@_KD@Z"
+              ],
+              "ordinal": 17
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0??push_back@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAXD@Z@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??push_back@01@QEAAXD@Z@D@Z"
+              ],
+              "ordinal": 18
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@GV?$allocator@G@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 19
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@HV?$allocator@H@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 20
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@MV?$allocator@M@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 21
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@Umultiple_choice_task@@V?$allocator@Umultiple_choice_task@@@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 22
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@Uwinogrande_entry@@V?$allocator@Uwinogrande_entry@@@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 23
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 24
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Sort_unchecked@PEAMU?$less@X@std@@@std@@YAXPEAM0_JU?$less@X@0@@Z"
+              ],
+              "ordinal": 25
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$getline@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@YAAEAV?$basic_istream@DU?$char_traits@D@std@@@0@$$QEAV10@AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@D@Z"
+              ],
+              "ordinal": 26
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$use_facet@V?$codecvt@DDU_Mbstatet@@@std@@@std@@YAAEBV?$codecvt@DDU_Mbstatet@@@0@AEBVlocale@0@@Z"
+              ],
+              "ordinal": 27
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$basic_ifstream@DU?$char_traits@D@std@@@std@@QEAA@PEBDHH@Z"
+              ],
+              "ordinal": 28
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@H@Z"
+              ],
+              "ordinal": 29
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$basic_ofstream@DU?$char_traits@D@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 30
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$vector@GV?$allocator@G@std@@@std@@QEAA@_KAEBV?$allocator@G@1@@Z"
+              ],
+              "ordinal": 31
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$vector@MV?$allocator@M@std@@@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 32
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$vector@MV?$allocator@M@std@@@std@@QEAA@_KAEBV?$allocator@M@1@@Z"
+              ],
+              "ordinal": 33
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$vector@Vthread@std@@V?$allocator@Vthread@std@@@2@@std@@QEAA@_KAEBV?$allocator@Vthread@std@@@1@@Z"
+              ],
+              "ordinal": 34
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_alloc@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 35
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_array_new_length@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 36
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_cast@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 37
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0common_params@@QEAA@XZ"
+              ],
+              "ordinal": 38
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0common_params_sampling@@QEAA@XZ"
+              ],
+              "ordinal": 39
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0exception@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 40
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Tidy_guard@V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 41
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 42
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Tree@V?$_Tset_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 43
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Uninitialized_backout_al@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 44
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+              ],
+              "ordinal": 45
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UEAA@XZ"
+              ],
+              "ordinal": 46
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 47
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 48
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@GV?$allocator@G@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 49
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@HV?$allocator@H@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 50
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@IV?$allocator@I@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 51
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@MV?$allocator@M@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 52
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@PEAUggml_backend_device@@V?$allocator@PEAUggml_backend_device@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 53
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@U?$pair@_KH@std@@V?$allocator@U?$pair@_KH@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 54
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ucommon_adapter_lora_info@@V?$allocator@Ucommon_adapter_lora_info@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 55
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ucommon_control_vector_load_info@@V?$allocator@Ucommon_control_vector_load_info@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 56
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ucommon_grammar_trigger@@V?$allocator@Ucommon_grammar_trigger@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 57
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ullama_model_kv_override@@V?$allocator@Ullama_model_kv_override@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 58
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ullama_model_tensor_buft_override@@V?$allocator@Ullama_model_tensor_buft_override@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 59
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Umultiple_choice_task@@V?$allocator@Umultiple_choice_task@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 60
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Uwinogrande_entry@@V?$allocator@Uwinogrande_entry@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 61
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 62
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Vthread@std@@V?$allocator@Vthread@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 63
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@W4common_sampler_type@@V?$allocator@W4common_sampler_type@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 64
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@_KV?$allocator@_K@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 65
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1_Reallocation_guard2@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 66
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1_Sentry_base@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 67
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_adapter_lora_info@@QEAA@XZ"
+              ],
+              "ordinal": 68
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_batch@@QEAA@XZ"
+              ],
+              "ordinal": 69
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_grammar@@QEAA@XZ"
+              ],
+              "ordinal": 70
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_params@@QEAA@XZ"
+              ],
+              "ordinal": 71
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_params_model@@QEAA@XZ"
+              ],
+              "ordinal": 72
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_params_sampling@@QEAA@XZ"
+              ],
+              "ordinal": 73
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_params_speculative@@QEAA@XZ"
+              ],
+              "ordinal": 74
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1exception@std@@UEAA@XZ"
+              ],
+              "ordinal": 75
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1multiple_choice_answers@@QEAA@XZ"
+              ],
+              "ordinal": 76
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1multiple_choice_task@@QEAA@XZ"
+              ],
+              "ordinal": 77
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1results_perplexity@@QEAA@XZ"
+              ],
+              "ordinal": 78
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1winogrande_entry@@QEAA@XZ"
+              ],
+              "ordinal": 79
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??4results_perplexity@@QEAAAEAU0@$$QEAU0@@Z"
+              ],
+              "ordinal": 80
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??4winogrande_entry@@QEAAAEAU0@$$QEAU0@@Z"
+              ],
+              "ordinal": 81
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??R?$_Rng_from_urng_v2@_KV?$mersenne_twister_engine@I$0CA@$0CHA@$0BIN@$0BP@$0JJAILANP@$0L@$0PPPPPPPP@$06$0JNCMFGIA@$0P@$0OPMGAAAA@$0BC@$0GMAHIJGF@@std@@@std@@QEAA_K_K@Z"
+              ],
+              "ordinal": 82
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??R?$mersenne_twister_engine@I$0CA@$0CHA@$0BIN@$0BP@$0JJAILANP@$0L@$0PPPPPPPP@$06$0JNCMFGIA@$0P@$0OPMGAAAA@$0BC@$0GMAHIJGF@@std@@QEAAIXZ"
+              ],
+              "ordinal": 83
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_filebuf@DU?$char_traits@D@std@@@std@@6B@"
+              ],
+              "ordinal": 84
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_ifstream@DU?$char_traits@D@std@@@std@@6B@"
+              ],
+              "ordinal": 85
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@6B@"
+              ],
+              "ordinal": 86
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_ofstream@DU?$char_traits@D@std@@@std@@6B@"
+              ],
+              "ordinal": 87
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@6B@"
+              ],
+              "ordinal": 88
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7_Generic_error_category@std@@6B@"
+              ],
+              "ordinal": 89
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7_System_error@std@@6B@"
+              ],
+              "ordinal": 90
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_alloc@std@@6B@"
+              ],
+              "ordinal": 91
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_array_new_length@std@@6B@"
+              ],
+              "ordinal": 92
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_cast@std@@6B@"
+              ],
+              "ordinal": 93
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7exception@std@@6B@"
+              ],
+              "ordinal": 94
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7runtime_error@std@@6B@"
+              ],
+              "ordinal": 95
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7system_error@std@@6B@"
+              ],
+              "ordinal": 96
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_D?$basic_ifstream@DU?$char_traits@D@std@@@std@@QEAAXXZ"
+              ],
+              "ordinal": 97
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$_Iosb@H@std@@@8"
+              ],
+              "ordinal": 98
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_filebuf@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 99
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ifstream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 100
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ios@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 101
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_istream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 102
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_istringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@8"
+              ],
+              "ordinal": 103
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ofstream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 104
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ostream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 105
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 106
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@8"
+              ],
+              "ordinal": 107
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV_Generic_error_category@std@@@8"
+              ],
+              "ordinal": 108
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV_System_error@std@@@8"
+              ],
+              "ordinal": 109
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_alloc@std@@@8"
+              ],
+              "ordinal": 110
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_array_new_length@std@@@8"
+              ],
+              "ordinal": 111
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_cast@std@@@8"
+              ],
+              "ordinal": 112
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVerror_category@std@@@8"
+              ],
+              "ordinal": 113
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVexception@std@@@8"
+              ],
+              "ordinal": 114
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVios_base@std@@@8"
+              ],
+              "ordinal": 115
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVruntime_error@std@@@8"
+              ],
+              "ordinal": 116
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVsystem_error@std@@@8"
+              ],
+              "ordinal": 117
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Init@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IEAAXPEBD_KH@Z"
+              ],
+              "ordinal": 118
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Lock@?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+              ],
+              "ordinal": 119
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Psave@?$_Facetptr@V?$codecvt@DDU_Mbstatet@@@std@@@std@@2PEBVfacet@locale@2@EB"
+              ],
+              "ordinal": 120
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IEAAXPEAU_iobuf@@W4_Initfl@23@@Z@4U_Mbstatet@@A"
+              ],
+              "ordinal": 121
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_bad_array_new_length@std@@YAXXZ"
+              ],
+              "ordinal": 122
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_bad_cast@std@@YAXXZ"
+              ],
+              "ordinal": 123
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Unlock@?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+              ],
+              "ordinal": 124
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlen_string@std@@YAXXZ"
+              ],
+              "ordinal": 125
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@GV?$allocator@G@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 126
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@HV?$allocator@H@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 127
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@MV?$allocator@M@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 128
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@Umultiple_choice_task@@V?$allocator@Umultiple_choice_task@@@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 129
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@Uwinogrande_entry@@V?$allocator@Uwinogrande_entry@@@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 130
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@CAXXZ"
+              ],
+              "ordinal": 131
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@V?$vector@HV?$allocator@H@std@@@std@@V?$allocator@V?$vector@HV?$allocator@H@std@@@std@@@2@@std@@CAXXZ"
+              ],
+              "ordinal": 132
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@Vthread@std@@V?$allocator@Vthread@std@@@2@@std@@CAXXZ"
+              ],
+              "ordinal": 133
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@_KV?$allocator@_K@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 134
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xran@?$_String_val@U?$_Simple_types@D@std@@@std@@SAXXZ"
+              ],
+              "ordinal": 135
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QEAAPEAV12@XZ"
+              ],
+              "ordinal": 136
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?default_error_condition@error_category@std@@UEBA?AVerror_condition@2@H@Z"
+              ],
+              "ordinal": 137
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?deserialize@multiple_choice_answers@@QEAA_NAEAV?$basic_istream@DU?$char_traits@D@std@@@std@@@Z"
+              ],
+              "ordinal": 138
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?equivalent@error_category@std@@UEBA_NAEBVerror_code@2@H@Z"
+              ],
+              "ordinal": 139
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?equivalent@error_category@std@@UEBA_NHAEBVerror_condition@2@@Z"
+              ],
+              "ordinal": 140
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?imbue@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z"
+              ],
+              "ordinal": 141
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?llama_perplexity@@YAHHPEAPEAD@Z"
+              ],
+              "ordinal": 142
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?message@_Generic_error_category@std@@UEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@H@Z"
+              ],
+              "ordinal": 143
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?name@_Generic_error_category@std@@UEBAPEBDXZ"
+              ],
+              "ordinal": 144
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?open@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QEAAPEAV12@PEBDHH@Z"
+              ],
+              "ordinal": 145
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?overflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 146
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?overflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 147
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?pbackfail@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 148
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?pbackfail@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 149
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?reserve@?$vector@MV?$allocator@M@std@@@std@@QEAAX_K@Z"
+              ],
+              "ordinal": 150
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekoff@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@_JHH@Z"
+              ],
+              "ordinal": 151
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekoff@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@_JHH@Z"
+              ],
+              "ordinal": 152
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekpos@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@V32@H@Z"
+              ],
+              "ordinal": 153
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekpos@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@V32@H@Z"
+              ],
+              "ordinal": 154
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?setbuf@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@PEAD_J@Z"
+              ],
+              "ordinal": 155
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?sync@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 156
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?uflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 157
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?underflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 158
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?underflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MEAAHXZ"
+              ],
+              "ordinal": 159
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?what@exception@std@@UEBAPEBDXZ"
+              ],
+              "ordinal": 160
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?xsgetn@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z"
+              ],
+              "ordinal": 161
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?xsputn@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+              ],
+              "ordinal": 162
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "_Avx2WmemEnabledWeakValue"
+              ],
+              "ordinal": 163
+            }
+          ],
+          "format": "PE32+",
+          "image_base": 6442450944,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "??0common_batch@@QEAA@PEAUllama_context@@@Z",
+                "??1common_init_result@@QEAA@XZ",
+                "?add@common_batch@@QEAAHHHAEBV?$vector@HV?$allocator@H@std@@@std@@_N@Z",
+                "?add@common_batch@@QEAAHHHH_N@Z",
+                "?clear@common_batch@@QEAAXXZ",
+                "?common_init@@YAXXZ",
+                "?common_init_from_params@@YA?AV?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@AEAUcommon_params@@_N@Z",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_memory_breakdown_print@@YAXPEBUllama_context@@@Z",
+                "?common_params_get_system_info@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBUcommon_params@@@Z",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z",
+                "?common_tokenize@@YA?AV?$vector@HV?$allocator@H@std@@@std@@PEBUllama_context@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@_N2@Z",
+                "?context@common_init_result@@QEAAPEAUllama_context@@XZ",
+                "?get_sub_batch@common_batch@@QEAAPEAUllama_batch_ext@@HH@Z",
+                "?model@common_init_result@@QEAAPEAUllama_model@@XZ",
+                "?set_output@common_batch@@QEAA_NH_N@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_backend_free",
+                "llama_backend_init",
+                "llama_batch_ext_free",
+                "llama_get_logits",
+                "llama_get_logits_ith",
+                "llama_get_memory",
+                "llama_get_model",
+                "llama_max_devices",
+                "llama_memory_clear",
+                "llama_model_get_vocab",
+                "llama_model_n_ctx_train",
+                "llama_n_ctx",
+                "llama_n_seq_max",
+                "llama_numa_init",
+                "llama_perf_context_print",
+                "llama_process",
+                "llama_synchronize",
+                "llama_vocab_bos",
+                "llama_vocab_get_add_bos",
+                "llama_vocab_get_add_eos",
+                "llama_vocab_n_tokens",
+                "llama_vocab_type"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_abort"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+                "??0_Lockit@std@@QEAA@H@Z",
+                "??0ios_base@std@@IEAA@XZ",
+                "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+                "??1_Lockit@std@@QEAA@XZ",
+                "??1ios_base@std@@UEAA@XZ",
+                "??4?$_Yarn@_W@std@@QEAAAEAV01@PEB_W@Z",
+                "??5?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@AEAH@Z",
+                "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+                "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+                "?_Getcvt@_Locinfo@std@@QEBA?AU_Cvtvec@@XZ",
+                "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+                "?_Id_cnt@id@locale@std@@0HA",
+                "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z",
+                "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+                "?_Syserror_map@std@@YAPEBDH@Z",
+                "?_Throw_Cpp_error@std@@YAXH@Z",
+                "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+                "?_Xbad_alloc@std@@YAXXZ",
+                "?_Xinvalid_argument@std@@YAXPEBD@Z",
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z",
+                "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+                "?eof@ios_base@std@@QEBA_NXZ",
+                "?fail@ios_base@std@@QEBA_NXZ",
+                "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+                "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+                "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z",
+                "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+                "?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEAD_J@Z",
+                "?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?seekg@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@_JH@Z",
+                "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z",
+                "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+                "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+                "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+                "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADD@Z",
+                "?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEBD_J@Z",
+                "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+                "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z",
+                "_Cnd_do_broadcast_at_thread_exit",
+                "_Mtx_lock",
+                "_Mtx_unlock",
+                "_Query_perf_counter",
+                "_Query_perf_frequency",
+                "_Thrd_hardware_concurrency",
+                "_Thrd_id",
+                "_Thrd_join"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "DisableThreadLibraryCalls",
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "__std_type_info_destroy_list",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-time-l1-1-0.dll",
+              "names": [
+                "_W_Getdays",
+                "_W_Getmonths"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "_beginthreadex",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_errno",
+                "_execute_onexit_table",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_seh_filter_dll",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "_fseeki64",
+                "_get_stream_buffer_pointers",
+                "fclose",
+                "fflush",
+                "fgetc",
+                "fgetpos",
+                "fputc",
+                "fread",
+                "fsetpos",
+                "fwrite",
+                "setvbuf",
+                "ungetc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "names": [
+                "_lock_file",
+                "_unlock_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "calloc",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "exp",
+                "expf",
+                "log",
+                "logf",
+                "sqrt",
+                "sqrtf"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+              "names": [
+                "strtol"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen",
+                "wcslen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-perplexity.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-perplexity-impl.dll",
+              "names": [
+                "?llama_perplexity@@YAHHPEAPEAD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "__C_specific_handler",
+                "__current_exception",
+                "__current_exception_context",
+                "memcpy"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__p__commode",
+                "_set_fmode"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_set_new_mode"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-quantize-impl.dll": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1???$_Immortalize_memcpy_image@V_Generic_error_category@std@@@std@@YAAEBV_Generic_error_category@1@XZ@4HA"
+              ],
+              "ordinal": 1
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1???$_Immortalize_memcpy_image@V_System_error_category@std@@@std@@YAAEBV_System_error_category@1@XZ@4HA"
+              ],
+              "ordinal": 2
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 3
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@1@$$QEAU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@1@@Z"
+              ],
+              "ordinal": 4
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?5DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YAAEAV?$basic_istream@DU?$char_traits@D@std@@@0@AEAV10@AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z"
+              ],
+              "ordinal": 5
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?8DU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@QEBD@Z"
+              ],
+              "ordinal": 6
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Assign@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@QEBD_K@Z"
+              ],
+              "ordinal": 7
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Convert_wide_to_narrow@U?$char_traits@D@std@@V?$allocator@D@2@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@W4__std_code_page@@V?$basic_string_view@_WU?$char_traits@_W@std@@@0@AEBV?$allocator@D@0@@Z"
+              ],
+              "ordinal": 8
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@$$V@?$vector@Ullama_model_kv_override@@V?$allocator@Ullama_model_kv_override@@@std@@@std@@AEAAPEAUllama_model_kv_override@@QEAU2@@Z"
+              ],
+              "ordinal": 9
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEAH@?$vector@HV?$allocator@H@std@@@std@@AEAAPEAHQEAHAEAH@Z"
+              ],
+              "ordinal": 10
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEAPEAD@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@QEAV21@AEAPEAD@Z"
+              ],
+              "ordinal": 11
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@QEAV21@AEAV21@@Z"
+              ],
+              "ordinal": 12
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEAW4ggml_type@@@?$vector@W4ggml_type@@V?$allocator@W4ggml_type@@@std@@@std@@AEAAPEAW4ggml_type@@QEAW42@AEAW42@@Z"
+              ],
+              "ordinal": 13
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@AEBQEBD@?$vector@PEBDV?$allocator@PEBD@std@@@std@@AEAAPEAPEBDQEAPEBDAEBQEBD@Z"
+              ],
+              "ordinal": 14
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@H@?$vector@HV?$allocator@H@std@@@std@@AEAAPEAHQEAH$$QEAH@Z"
+              ],
+              "ordinal": 15
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@PEBD@?$vector@PEBDV?$allocator@PEBD@std@@@std@@AEAAPEAPEBDQEAPEBD$$QEAPEBD@Z"
+              ],
+              "ordinal": 16
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@Ullama_model_imatrix_data@@@?$vector@Ullama_model_imatrix_data@@V?$allocator@Ullama_model_imatrix_data@@@std@@@std@@AEAAPEAUllama_model_imatrix_data@@QEAU2@$$QEAU2@@Z"
+              ],
+              "ordinal": 17
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@Ullama_model_kv_override@@@?$vector@Ullama_model_kv_override@@V?$allocator@Ullama_model_kv_override@@@std@@@std@@AEAAPEAUllama_model_kv_override@@QEAU2@$$QEAU2@@Z"
+              ],
+              "ordinal": 18
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@Ullama_model_tensor_override@@@?$vector@Ullama_model_tensor_override@@V?$allocator@Ullama_model_tensor_override@@@std@@@std@@AEAAPEAUllama_model_tensor_override@@QEAU2@$$QEAU2@@Z"
+              ],
+              "ordinal": 19
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@Utensor_type_option@@@?$vector@Utensor_type_option@@V?$allocator@Utensor_type_option@@@std@@@std@@AEAAPEAUtensor_type_option@@QEAU2@$$QEAU2@@Z"
+              ],
+              "ordinal": 20
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AEAAPEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@QEAV21@$$QEAV21@@Z"
+              ],
+              "ordinal": 21
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Emplace_reallocate@W4ggml_type@@@?$vector@W4ggml_type@@V?$allocator@W4ggml_type@@@std@@@std@@AEAAPEAW4ggml_type@@QEAW42@$$QEAW42@@Z"
+              ],
+              "ordinal": 22
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Erase_tree@V?$allocator@U?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@std@@@std@@@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBMPEBD@std@@@std@@@std@@QEAAXAEAV?$allocator@U?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@1@@Z"
+              ],
+              "ordinal": 23
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Erase_tree@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Ucommon_imatrix_entry@@@std@@PEAX@std@@@std@@@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Ucommon_imatrix_entry@@@std@@@std@@@std@@QEAAXAEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Ucommon_imatrix_entry@@@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Ucommon_imatrix_entry@@@std@@PEAX@1@@Z"
+              ],
+              "ordinal": 24
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Find_hint@M@?$_Tree@V?$_Tmap_traits@MPEBDU?$less@M@std@@V?$allocator@U?$pair@$$CBMPEBD@std@@@2@$0A@@std@@@std@@IEBA?AU?$_Tree_find_hint_result@PEAU?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@std@@@1@QEAU?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@1@AEBM@Z"
+              ],
+              "ordinal": 25
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Free_non_head@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@std@@@?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@SAXAEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@1@PEAU01@@Z"
+              ],
+              "ordinal": 26
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Getvals@_W@?$time_get@DV?$istreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@IEAAX_WAEBV_Locinfo@1@@Z"
+              ],
+              "ordinal": 27
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Getvals@_W@?$time_get@_WV?$istreambuf_iterator@_WU?$char_traits@_W@std@@@std@@@std@@IEAAX_WAEBV_Locinfo@1@@Z"
+              ],
+              "ordinal": 28
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Guess_median_unchecked@PEAHU?$less@X@std@@@std@@YAXPEAH00U?$less@X@0@@Z"
+              ],
+              "ordinal": 29
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Partition_by_median_guess_unchecked@PEAHU?$less@X@std@@@std@@YA?AU?$pair@PEAHPEAH@0@PEAH0U?$less@X@0@@Z"
+              ],
+              "ordinal": 30
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0???$_Append@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV23@QEBD_K@Z@PEBD_K@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0???$_Append@D@01@AEAAAEAV01@QEBD0@Z@PEBD_K@Z"
+              ],
+              "ordinal": 31
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAAEAV34@_KD@Z@_KD@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@0D@Z@_KD@Z"
+              ],
+              "ordinal": 32
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0??append@?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QEAAAEAV34@_K_W@Z@_K_W@?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??append@01@QEAAAEAV01@0_W@Z@_K_W@Z"
+              ],
+              "ordinal": 33
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Reallocate_grow_by@V<lambda_1>@?0??push_back@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAAXD@Z@D@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAAAEAV01@_KV<lambda_1>@?0??push_back@01@QEAAXD@Z@D@Z"
+              ],
+              "ordinal": 34
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@MV?$allocator@M@std@@@std@@AEAAX_KAEBU_Value_init_tag@1@@Z"
+              ],
+              "ordinal": 35
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Sort_unchecked@PEAHU?$less@X@std@@@std@@YAXPEAH0_JU?$less@X@0@@Z"
+              ],
+              "ordinal": 36
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$_Try_emplace@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$V@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@IEAA?AU?$pair@PEAU?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@_N@1@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z"
+              ],
+              "ordinal": 37
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$emplace@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@QEAA?AU?$pair@V?$_List_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@std@@@std@@@std@@_N@1@$$QEAU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@1@@Z"
+              ],
+              "ordinal": 38
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$emplace_back@AEAPEAD@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QEAAAEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@AEAPEAD@Z"
+              ],
+              "ordinal": 39
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$use_facet@V?$codecvt@DDU_Mbstatet@@@std@@@std@@YAAEBV?$codecvt@DDU_Mbstatet@@@0@AEBVlocale@0@@Z"
+              ],
+              "ordinal": 40
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$use_facet@V?$ctype@D@std@@@std@@YAAEBV?$ctype@D@0@AEBVlocale@0@@Z"
+              ],
+              "ordinal": 41
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@IEAA@AEBV?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@1@AEBV?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@1@@Z"
+              ],
+              "ordinal": 42
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$basic_ifstream@DU?$char_traits@D@std@@@std@@QEAA@PEBDHH@Z"
+              ],
+              "ordinal": 43
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0?$map@MPEBDU?$less@M@std@@V?$allocator@U?$pair@$$CBMPEBD@std@@@2@@std@@QEAA@V?$initializer_list@U?$pair@$$CBMPEBD@std@@@1@@Z"
+              ],
+              "ordinal": 44
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0_System_error@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 45
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_alloc@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 46
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_array_new_length@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 47
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0bad_cast@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 48
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0exception@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 49
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0quant_option@@QEAA@AEBU0@@Z"
+              ],
+              "ordinal": 50
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0runtime_error@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 51
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0system_error@std@@QEAA@AEBV01@@Z"
+              ],
+              "ordinal": 52
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??0system_error@std@@QEAA@Verror_code@1@@Z"
+              ],
+              "ordinal": 53
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 54
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Hash_vec@V?$allocator@V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@std@@@std@@@std@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 55
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@std@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 56
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Tree@V?$_Tmap_traits@MPEBDU?$less@M@std@@V?$allocator@U?$pair@$$CBMPEBD@std@@@2@$0A@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 57
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$_Uninitialized_backout_al@V?$allocator@Uquant_option@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 58
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAA@XZ"
+              ],
+              "ordinal": 59
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 60
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 61
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$list@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 62
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@HV?$allocator@H@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 63
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@PEBDV?$allocator@PEBD@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 64
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ullama_model_imatrix_data@@V?$allocator@Ullama_model_imatrix_data@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 65
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ullama_model_kv_override@@V?$allocator@Ullama_model_kv_override@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 66
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Ullama_model_tensor_override@@V?$allocator@Ullama_model_tensor_override@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 67
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@Utensor_type_option@@V?$allocator@Utensor_type_option@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 68
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 69
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1?$vector@W4ggml_type@@V?$allocator@W4ggml_type@@@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 70
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1_Reallocation_guard2@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QEAA@XZ"
+              ],
+              "ordinal": 71
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1_Sentry_base@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA@XZ"
+              ],
+              "ordinal": 72
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_imatrix@@QEAA@XZ"
+              ],
+              "ordinal": 73
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1common_imatrix_entry@@QEAA@XZ"
+              ],
+              "ordinal": 74
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1exception@std@@UEAA@XZ"
+              ],
+              "ordinal": 75
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1path@filesystem@std@@QEAA@XZ"
+              ],
+              "ordinal": 76
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1quant_option@@QEAA@XZ"
+              ],
+              "ordinal": 77
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??1tensor_type_option@@QEAA@XZ"
+              ],
+              "ordinal": 78
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_filebuf@DU?$char_traits@D@std@@@std@@6B@"
+              ],
+              "ordinal": 79
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7?$basic_ifstream@DU?$char_traits@D@std@@@std@@6B@"
+              ],
+              "ordinal": 80
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7_Generic_error_category@std@@6B@"
+              ],
+              "ordinal": 81
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7_System_error@std@@6B@"
+              ],
+              "ordinal": 82
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7_System_error_category@std@@6B@"
+              ],
+              "ordinal": 83
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_alloc@std@@6B@"
+              ],
+              "ordinal": 84
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_array_new_length@std@@6B@"
+              ],
+              "ordinal": 85
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7bad_cast@std@@6B@"
+              ],
+              "ordinal": 86
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7exception@std@@6B@"
+              ],
+              "ordinal": 87
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7runtime_error@std@@6B@"
+              ],
+              "ordinal": 88
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_7system_error@std@@6B@"
+              ],
+              "ordinal": 89
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_D?$basic_ifstream@DU?$char_traits@D@std@@@std@@QEAAXXZ"
+              ],
+              "ordinal": 90
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$_Iosb@H@std@@@8"
+              ],
+              "ordinal": 91
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_filebuf@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 92
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ifstream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 93
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_ios@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 94
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_istream@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 95
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@8"
+              ],
+              "ordinal": 96
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV_Generic_error_category@std@@@8"
+              ],
+              "ordinal": 97
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV_System_error@std@@@8"
+              ],
+              "ordinal": 98
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AV_System_error_category@std@@@8"
+              ],
+              "ordinal": 99
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_alloc@std@@@8"
+              ],
+              "ordinal": 100
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_array_new_length@std@@@8"
+              ],
+              "ordinal": 101
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVbad_cast@std@@@8"
+              ],
+              "ordinal": 102
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVerror_category@std@@@8"
+              ],
+              "ordinal": 103
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVexception@std@@@8"
+              ],
+              "ordinal": 104
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVios_base@std@@@8"
+              ],
+              "ordinal": 105
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVruntime_error@std@@@8"
+              ],
+              "ordinal": 106
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??_R0?AVsystem_error@std@@@8"
+              ],
+              "ordinal": 107
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Assign_grow@?$_Hash_vec@V?$allocator@V?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@std@@@std@@@std@@@std@@@std@@QEAAX_KV?$_List_unchecked_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@std@@@std@@@2@@Z"
+              ],
+              "ordinal": 108
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Bump_erased@_Range_eraser@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@QEAAXXZ"
+              ],
+              "ordinal": 109
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Clear_and_reserve_geometric@?$vector@MV?$allocator@M@std@@@std@@AEAAX_K@Z"
+              ],
+              "ordinal": 110
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Convert_narrow_to_wide@filesystem@std@@YA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@2@W4__std_code_page@@V?$basic_string_view@DU?$char_traits@D@std@@@2@@Z"
+              ],
+              "ordinal": 111
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Find_relative_path@filesystem@std@@YAPEB_WQEB_W0@Z"
+              ],
+              "ordinal": 112
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Forced_rehash@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@IEAAX_K@Z"
+              ],
+              "ordinal": 113
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Insert_node@?$_Tree_val@U?$_Tree_simple_types@U?$pair@$$CBMPEBD@std@@@std@@@std@@QEAAPEAU?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@2@U?$_Tree_id@PEAU?$_Tree_node@U?$pair@$$CBMPEBD@std@@PEAX@std@@@2@QEAU32@@Z"
+              ],
+              "ordinal": 114
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Lock@?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+              ],
+              "ordinal": 115
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Make_ec@std@@YA?AVerror_code@1@W4__std_win_error@@@Z"
+              ],
+              "ordinal": 116
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_OptionsStorage@?1??__local_stdio_printf_options@@9@4_KA"
+              ],
+              "ordinal": 117
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Psave@?$_Facetptr@V?$codecvt@DDU_Mbstatet@@@std@@@std@@2PEBVfacet@locale@2@EB"
+              ],
+              "ordinal": 118
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Psave@?$_Facetptr@V?$ctype@D@std@@@std@@2PEBVfacet@locale@2@EB"
+              ],
+              "ordinal": 119
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Static@?1???$_Immortalize_memcpy_image@V_Generic_error_category@std@@@std@@YAAEBV_Generic_error_category@1@XZ@4V21@A"
+              ],
+              "ordinal": 120
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Static@?1???$_Immortalize_memcpy_image@V_System_error_category@std@@@std@@YAAEBV_System_error_category@1@XZ@4V21@A"
+              ],
+              "ordinal": 121
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Stinit@?1??_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IEAAXPEAU_iobuf@@W4_Initfl@23@@Z@4U_Mbstatet@@A"
+              ],
+              "ordinal": 122
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_bad_array_new_length@std@@YAXXZ"
+              ],
+              "ordinal": 123
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_bad_cast@std@@YAXXZ"
+              ],
+              "ordinal": 124
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_system_error@std@@YAXW4errc@1@@Z"
+              ],
+              "ordinal": 125
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_system_error_from_std_win_error@std@@YAXW4__std_win_error@@@Z"
+              ],
+              "ordinal": 126
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Throw_tree_length_error@std@@YAXXZ"
+              ],
+              "ordinal": 127
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Tidy@?$vector@Uquant_option@@V?$allocator@Uquant_option@@@std@@@std@@AEAAXXZ"
+              ],
+              "ordinal": 128
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Unchecked_erase@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@@2@$0A@@std@@@std@@AEAAPEAU?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$vector@MV?$allocator@M@std@@@2@@std@@PEAX@2@PEAU32@QEAU32@@Z"
+              ],
+              "ordinal": 129
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Unlock@?$basic_filebuf@DU?$char_traits@D@std@@@std@@UEAAXXZ"
+              ],
+              "ordinal": 130
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlen_string@std@@YAXXZ"
+              ],
+              "ordinal": 131
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@MV?$allocator@M@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 132
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@PEBDV?$allocator@PEBD@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 133
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@Ullama_model_imatrix_data@@V?$allocator@Ullama_model_imatrix_data@@@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 134
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xlength@?$vector@Ullama_model_tensor_override@@V?$allocator@Ullama_model_tensor_override@@@std@@@std@@CAXXZ"
+              ],
+              "ordinal": 135
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?_Xran@?$_String_val@U?$_Simple_types@D@std@@@std@@SAXXZ"
+              ],
+              "ordinal": 136
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QEAAPEAV12@XZ"
+              ],
+              "ordinal": 137
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?default_error_condition@_System_error_category@std@@UEBA?AVerror_condition@2@H@Z"
+              ],
+              "ordinal": 138
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?default_error_condition@error_category@std@@UEBA?AVerror_condition@2@H@Z"
+              ],
+              "ordinal": 139
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?equivalent@error_category@std@@UEBA_NAEBVerror_code@2@H@Z"
+              ],
+              "ordinal": 140
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?equivalent@error_category@std@@UEBA_NHAEBVerror_condition@2@@Z"
+              ],
+              "ordinal": 141
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?filename@path@filesystem@std@@QEBA?AV123@XZ"
+              ],
+              "ordinal": 142
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?imbue@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z"
+              ],
+              "ordinal": 143
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?llama_quantize@@YAHHPEAPEAD@Z"
+              ],
+              "ordinal": 144
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?make_error_code@std@@YA?AVerror_code@1@W4errc@1@@Z"
+              ],
+              "ordinal": 145
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?message@_Generic_error_category@std@@UEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@H@Z"
+              ],
+              "ordinal": 146
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?message@_System_error_category@std@@UEBA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@H@Z"
+              ],
+              "ordinal": 147
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?name@_Generic_error_category@std@@UEBAPEBDXZ"
+              ],
+              "ordinal": 148
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?name@_System_error_category@std@@UEBAPEBDXZ"
+              ],
+              "ordinal": 149
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?open@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QEAAPEAV12@PEBDHH@Z"
+              ],
+              "ordinal": 150
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?overflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 151
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?pbackfail@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHH@Z"
+              ],
+              "ordinal": 152
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekoff@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@_JHH@Z"
+              ],
+              "ordinal": 153
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?seekpos@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA?AV?$fpos@U_Mbstatet@@@2@V32@H@Z"
+              ],
+              "ordinal": 154
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?setbuf@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@PEAD_J@Z"
+              ],
+              "ordinal": 155
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?sync@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 156
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?uflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 157
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?underflow@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAAHXZ"
+              ],
+              "ordinal": 158
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?what@exception@std@@UEBAPEBDXZ"
+              ],
+              "ordinal": 159
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?xsgetn@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z"
+              ],
+              "ordinal": 160
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?xsputn@?$basic_filebuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+              ],
+              "ordinal": 161
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "_Avx2WmemEnabledWeakValue"
+              ],
+              "ordinal": 162
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "__local_stdio_printf_options"
+              ],
+              "ordinal": 163
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "fprintf"
+              ],
+              "ordinal": 164
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "printf"
+              ],
+              "ordinal": 165
+            }
+          ],
+          "format": "PE32+",
+          "image_base": 6442450944,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "?common_imatrix_load@@YA_NAEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAUcommon_imatrix@@@Z",
+                "?string_parse_kv_override@@YA_NPEBDAEAV?$vector@Ullama_model_kv_override@@V?$allocator@Ullama_model_kv_override@@@std@@@std@@@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_backend_free",
+                "llama_backend_init",
+                "llama_model_quantize",
+                "llama_model_quantize_default_params",
+                "llama_time_us",
+                "llama_version"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_type_name"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "AcquireSRWLockExclusive",
+                "AreFileApisANSI",
+                "CloseHandle",
+                "CreateFile2",
+                "DisableThreadLibraryCalls",
+                "FormatMessageA",
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetFileInformationByHandle",
+                "GetFileInformationByHandleEx",
+                "GetLastError",
+                "GetLocaleInfoEx",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "LocalFree",
+                "MultiByteToWideChar",
+                "QueryPerformanceCounter",
+                "ReleaseSRWLockExclusive",
+                "SetConsoleCtrlHandler",
+                "SleepConditionVariableSRW",
+                "WakeAllConditionVariable",
+                "WideCharToMultiByte"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+                "??0_Lockit@std@@QEAA@H@Z",
+                "??0ios_base@std@@IEAA@XZ",
+                "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+                "??1_Lockit@std@@QEAA@XZ",
+                "??1ios_base@std@@UEAA@XZ",
+                "??4?$_Yarn@_W@std@@QEAAAEAV01@PEB_W@Z",
+                "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+                "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+                "?_Getcat@?$ctype@D@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+                "?_Getcvt@_Locinfo@std@@QEBA?AU_Cvtvec@@XZ",
+                "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+                "?_Id_cnt@id@locale@std@@0HA",
+                "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z",
+                "?_Syserror_map@std@@YAPEBDH@Z",
+                "?_Winerror_map@std@@YAHH@Z",
+                "?_Xbad_alloc@std@@YAXXZ",
+                "?_Xinvalid_argument@std@@YAXPEBD@Z",
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z",
+                "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+                "?fail@ios_base@std@@QEBA_NXZ",
+                "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+                "?getloc@ios_base@std@@QEBA?AVlocale@2@XZ",
+                "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+                "?id@?$ctype@D@std@@2V0locale@2@A",
+                "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+                "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+                "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+                "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+                "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "__std_type_info_destroy_list",
+                "memcmp",
+                "memcpy",
+                "memmove",
+                "memset",
+                "strchr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-time-l1-1-0.dll",
+              "names": [
+                "_W_Getdays",
+                "_W_Getmonths"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "___lc_codepage_func",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__stdio_common_vfprintf",
+                "_fseeki64",
+                "_get_stream_buffer_pointers",
+                "fclose",
+                "fflush",
+                "fgetc",
+                "fgetpos",
+                "fputc",
+                "fread",
+                "fsetpos",
+                "fwrite",
+                "puts",
+                "setvbuf",
+                "ungetc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_errno",
+                "_execute_onexit_table",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_seh_filter_dll",
+                "abort",
+                "exit",
+                "strerror"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+              "names": [
+                "_lock_file",
+                "_unlock_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+              "names": [
+                "atoi",
+                "strtod",
+                "strtof",
+                "strtol"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "calloc",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strcmp",
+                "strlen",
+                "strncpy",
+                "tolower",
+                "toupper",
+                "wcslen"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "ceilf"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 7
+        },
+        "llama-quantize.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-quantize-impl.dll",
+              "names": [
+                "?llama_quantize@@YAHHPEAPEAD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "__C_specific_handler",
+                "__current_exception",
+                "__current_exception_context",
+                "memcpy"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__p__commode",
+                "_set_fmode"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_set_new_mode"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-qwen2vl-cli.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z",
+                "?_Xout_of_range@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcpy",
+                "memmove",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_set_fmode",
+                "fputc",
+                "fwrite"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale",
+                "setlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-results.exe": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [],
+          "format": "PE32+",
+          "image_base": 5368709120,
+          "imports": [
+            {
+              "dll": "llama-common.dll",
+              "names": [
+                "??0common_batch@@QEAA@PEAUllama_context@@@Z",
+                "??1common_init_result@@QEAA@XZ",
+                "?add@common_batch@@QEAAHHHH_N@Z",
+                "?common_init@@YAXXZ",
+                "?common_init_from_params@@YA?AV?$unique_ptr@Ucommon_init_result@@U?$default_delete@Ucommon_init_result@@@std@@@std@@AEAUcommon_params@@_N@Z",
+                "?common_log_add@@YAXPEAUcommon_log@@W4ggml_log_level@@PEBDZZ",
+                "?common_log_get_verbosity_thold@@YAHXZ",
+                "?common_log_main@@YAPEAUcommon_log@@XZ",
+                "?common_params_parse@@YA_NHPEAPEADAEAUcommon_params@@W4llama_example@@P6AXH0@Z@Z",
+                "?common_tokenize@@YA?AV?$vector@HV?$allocator@H@std@@@std@@PEBUllama_context@@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@_N2@Z",
+                "?context@common_init_result@@QEAAPEAUllama_context@@XZ",
+                "?get_sub_batch@common_batch@@QEAAPEAUllama_batch_ext@@HH@Z",
+                "?model@common_init_result@@QEAAPEAUllama_model@@XZ"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "llama.dll",
+              "names": [
+                "llama_backend_init",
+                "llama_batch_ext_free",
+                "llama_get_logits_ith",
+                "llama_max_devices",
+                "llama_model_get_vocab",
+                "llama_n_ctx",
+                "llama_numa_init",
+                "llama_process",
+                "llama_vocab_n_tokens"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "ggml-base.dll",
+              "names": [
+                "ggml_abort",
+                "ggml_fopen",
+                "ggml_free",
+                "ggml_get_data_f32",
+                "ggml_init",
+                "ggml_new_tensor_1d",
+                "ggml_new_tensor_2d",
+                "ggml_set_name",
+                "ggml_tensor_overhead",
+                "gguf_add_tensor",
+                "gguf_find_key",
+                "gguf_find_tensor",
+                "gguf_free",
+                "gguf_get_data_offset",
+                "gguf_get_tensor_offset",
+                "gguf_get_tensor_size",
+                "gguf_get_val_str",
+                "gguf_init_empty",
+                "gguf_init_from_file",
+                "gguf_set_val_str",
+                "gguf_write_to_file"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "MSVCP140.dll",
+              "names": [
+                "?_Xlength_error@std@@YAXPEBD@Z"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "KERNEL32.dll",
+              "names": [
+                "GetCurrentProcessId",
+                "GetCurrentThreadId",
+                "GetModuleHandleW",
+                "GetSystemTimeAsFileTime",
+                "InitializeSListHead",
+                "IsProcessorFeaturePresent",
+                "QueryPerformanceCounter",
+                "SetUnhandledExceptionFilter"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "VCRUNTIME140.dll",
+              "names": [
+                "_CxxThrowException",
+                "__C_specific_handler",
+                "__CxxFrameHandler3",
+                "__current_exception",
+                "__current_exception_context",
+                "__std_exception_copy",
+                "__std_exception_destroy",
+                "__std_terminate",
+                "memcmp",
+                "memcpy",
+                "memset"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+              "names": [
+                "__acrt_iob_func",
+                "__p__commode",
+                "__stdio_common_vfprintf",
+                "_set_fmode",
+                "fread",
+                "fseek"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+              "names": [
+                "_callnewh",
+                "_set_new_mode",
+                "free",
+                "malloc"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+              "names": [
+                "__p___argc",
+                "__p___argv",
+                "_c_exit",
+                "_cexit",
+                "_configure_narrow_argv",
+                "_crt_atexit",
+                "_exit",
+                "_get_initial_narrow_environment",
+                "_initialize_narrow_environment",
+                "_initialize_onexit_table",
+                "_initterm",
+                "_initterm_e",
+                "_register_onexit_function",
+                "_register_thread_local_exe_atexit_callback",
+                "_seh_filter_exe",
+                "_set_app_type",
+                "exit",
+                "terminate"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-math-l1-1-0.dll",
+              "names": [
+                "__setusermatherr"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+              "names": [
+                "_configthreadlocale"
+              ],
+              "ordinals": []
+            },
+            {
+              "dll": "api-ms-win-crt-string-l1-1-0.dll",
+              "names": [
+                "strlen"
+              ],
+              "ordinals": []
+            }
+          ],
+          "machine": 34404,
+          "section_count": 6
+        },
+        "llama-server-impl.dll": {
+          "delay_imports": [],
+          "execution": "NOT_RUN",
+          "exports": [
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1???$_Immortalize_memcpy_image@V_Future_error_category2@std@@@std@@YAAEBV_Future_error_category2@1@XZ@4HA"
+              ],
+              "ordinal": 1
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1???$_Immortalize_memcpy_image@V_Generic_error_category@std@@@std@@YAAEBV_Generic_error_category@1@XZ@4HA"
+              ],
+              "ordinal": 2
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1???$_Immortalize_memcpy_image@V_System_error_category@std@@@std@@YAAEBV_System_error_category@1@XZ@4HA"
+              ],
+              "ordinal": 3
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "?$TSS0@?1??_GetStaticAmbientSchedulerStorage@details@Concurrency@@YAPEAV?$shared_ptr@Uscheduler_interface@Concurrency@@@std@@XZ@4HA"
+              ],
+              "ordinal": 4
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V01@$0A@@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z"
+              ],
+              "ordinal": 5
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$function@$$A6A?AV?$unique_ptr@Userver_http_res@@U?$default_delete@Userver_http_res@@@std@@@std@@AEBUserver_http_req@@@Z@1@$0A@@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$function@$$A6A?AV?$unique_ptr@Userver_http_res@@U?$default_delete@Userver_http_res@@@std@@@std@@AEBUserver_http_req@@@Z@2@@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@AEBV?$function@$$A6A?AV?$unique_ptr@Userver_http_res@@U?$default_delete@Userver_http_res@@@std@@@std@@AEBUserver_http_req@@@Z@1@@Z"
+              ],
+              "ordinal": 6
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$0A@@common_json@@QEAA@AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z"
+              ],
+              "ordinal": 7
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEAVcommon_json@@@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAVcommon_json@@@Z"
+              ],
+              "ordinal": 8
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEAY06$$CBD@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEAY06$$CBD@Z"
+              ],
+              "ordinal": 9
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEAY06$$CBDAEAY09$$CBD$0A@@?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QEAA@AEAY06$$CBDAEAY09$$CBD@Z"
+              ],
+              "ordinal": 10
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uentry_t@conv_model_tracker@server_models@@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uentry_t@conv_model_tracker@server_models@@@std@@PEAX@std@@@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 11
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4server_model_source@@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4server_model_source@@@std@@PEAX@std@@@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 12
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_J@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_J@std@@PEAX@std@@@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 13
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_Tree_temp_node@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Udevice_memory_t@server_models_sched@@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Udevice_memory_t@server_models_sched@@@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Udevice_memory_t@server_models_sched@@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 14
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_Tree_temp_node@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uuploaded_file@@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uuploaded_file@@@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uuploaded_file@@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 15
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_Tree_temp_node@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 16
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBUpiecewise_construct_t@std@@V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@?$_Tree_temp_node@V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@PEAX@std@@@1@PEAU?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@PEAX@1@AEBUpiecewise_construct_t@1@$$QEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@$$QEAV?$tuple@$$V@1@@Z"
+              ],
+              "ordinal": 17
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_List_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@1@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z"
+              ],
+              "ordinal": 18
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@?$_Tree_temp_node@V?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@std@@@std@@QEAA@AEAV?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@1@PEAU?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@1@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z"
+              ],
+              "ordinal": 19
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV12@@Z"
+              ],
+              "ordinal": 20
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0H@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QEAH@Z"
+              ],
+              "ordinal": 21
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0PEBD@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QEAPEBD@Z"
+              ],
+              "ordinal": 22
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@std@@@?$_Hash@V?$_Umap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@V?$_Uhash_compare@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$hash@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@U?$equal_to@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@std@@IEAA@AEBV01@AEBV?$allocator@U?$_List_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@1@@Z"
+              ],
+              "ordinal": 23
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_Tree_node@HPEAX@std@@@std@@@?$_Tree@V?$_Tset_traits@HU?$less@H@std@@V?$allocator@H@2@$0A@@std@@@std@@QEAA@AEBV01@$$QEAV?$allocator@U?$_Tree_node@HPEAX@std@@@1@@Z"
+              ],
+              "ordinal": 24
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_Tree_node@U?$pair@$$CBUcommon_arg@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@PEAX@std@@@std@@@?$_Tree@V?$_Tmap_traits@Ucommon_arg@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@Ucommon_arg@@@3@V?$allocator@U?$pair@$$CBUcommon_arg@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@3@$0A@@std@@@std@@QEAA@AEBV01@$$QEAV?$allocator@U?$_Tree_node@U?$pair@$$CBUcommon_arg@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@PEAX@std@@@1@@Z"
+              ],
+              "ordinal": 25
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@std@@@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@std@@QEAA@AEBV01@$$QEAV?$allocator@U?$_Tree_node@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@PEAX@std@@@1@@Z"
+              ],
+              "ordinal": 26
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@std@@@?$_Tree@V?$_Tset_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@$0A@@std@@@std@@QEAA@AEBV01@$$QEAV?$allocator@U?$_Tree_node@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PEAX@std@@@1@@Z"
+              ],
+              "ordinal": 27
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$allocator@U?$_Tree_node@W4llama_example@@PEAX@std@@@std@@@?$_Tree@V?$_Tset_traits@W4llama_example@@U?$less@W4llama_example@@@std@@V?$allocator@W4llama_example@@@3@$0A@@std@@@std@@QEAA@AEBV01@$$QEAV?$allocator@U?$_Tree_node@W4llama_example@@PEAX@std@@@1@@Z"
+              ],
+              "ordinal": 28
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AEBV01@$0A@@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QEAA@$$QEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@AEBV21@@Z"
+              ],
+              "ordinal": 29
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V01@$0A@@?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QEAA@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@0@Z"
+              ],
+              "ordinal": 30
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$tuple@$$V@1@$0A@$$Z$S@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Ucommon_preset@@@std@@AEAA@AEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@AEAV?$tuple@$$V@1@U?$integer_sequence@_K$0A@@1@U?$integer_sequence@_K$S@1@@Z"
+              ],
+              "ordinal": 31
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$tuple@$$V@1@$0A@$$Z$S@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@Uinstance_t@server_models@@@std@@AEAA@AEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@AEAV?$tuple@$$V@1@U?$integer_sequence@_K$0A@@1@U?$integer_sequence@_K$S@1@@Z"
+              ],
+              "ordinal": 32
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$tuple@$$V@1@$0A@$$Z$S@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$map@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_KU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_K@std@@@2@@2@@std@@AEAA@AEAV?$tuple@AEBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@AEAV?$tuple@$$V@1@U?$integer_sequence@_K$0A@@1@U?$integer_sequence@_K$S@1@@Z"
+              ],
+              "ordinal": 33
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0V?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@$0A@@common_json@@QEAA@$$QEAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z"
+              ],
+              "ordinal": 34
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?0Vcommon_json@@@common_json_item@@QEAA@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QEAVcommon_json@@@Z"
+              ],
+              "ordinal": 35
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?4AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$0A@@common_json@@QEAAAEAV0@AEAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z"
+              ],
+              "ordinal": 36
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?4AEAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@$0A@@common_json@@QEAAAEAV0@AEAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@@Z"
+              ],
+              "ordinal": 37
+            },
+            {
+              "forwarder": null,
+              "names": [
+                "??$?4AEAY05$$CBD$0A@@common_json@@QEAAAEAV0@AEAY05$$CBD@Z"
+              ],
+              "ordinal": 38
+            },
+            {
+              "fo

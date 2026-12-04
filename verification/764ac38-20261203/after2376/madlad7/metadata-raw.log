@@ -1,0 +1,365 @@
+﻿2026-12-04T16:09:59.0769079Z Current runner version: '2.338.2'
+2026-12-04T16:09:59.0788397Z ##[group]Runner Image Provisioner
+2026-12-04T16:09:59.0789145Z Hosted Compute Agent
+2026-12-04T16:09:59.0789564Z Version: 20261111.635
+2026-12-04T16:09:59.0790041Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T16:09:59.0790772Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T16:09:59.0791270Z Worker ID: {cf5f1d58-749c-4cf2-8071-e4e0d6b7eb8d}
+2026-12-04T16:09:59.0791812Z Region: us-west-2
+2026-12-04T16:09:59.0792234Z Cloud: AWS
+2026-12-04T16:09:59.0792612Z ##[endgroup]
+2026-12-04T16:09:59.0793551Z ##[group]Operating System
+2026-12-04T16:09:59.0793986Z Ubuntu
+2026-12-04T16:09:59.0794340Z 24.04.5
+2026-12-04T16:09:59.0794743Z LTS
+2026-12-04T16:09:59.0795107Z ##[endgroup]
+2026-12-04T16:09:59.0795803Z ##[group]Runner Image
+2026-12-04T16:09:59.0796252Z Image: ubuntu-24.04
+2026-12-04T16:09:59.0796655Z Version: 20261129.29.1
+2026-12-04T16:09:59.0797610Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T16:09:59.0798691Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T16:09:59.0799426Z ##[endgroup]
+2026-12-04T16:09:59.0800234Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T16:09:59.0802040Z Contents: read
+2026-12-04T16:09:59.0802440Z Metadata: read
+2026-12-04T16:09:59.0802860Z ##[endgroup]
+2026-12-04T16:09:59.0804499Z Secret source: Actions
+2026-12-04T16:09:59.0805158Z Cache mode: write
+2026-12-04T16:09:59.0805976Z Prepare workflow directory
+2026-12-04T16:09:59.1037311Z Prepare all required actions
+2026-12-04T16:09:59.1088833Z Getting action download info
+2026-12-04T16:09:59.5150537Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T16:10:00.5968265Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T16:10:00.7916259Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T16:10:01.0887466Z Complete job name: metadata
+2026-12-04T16:10:01.1596791Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T16:10:01.1598136Z with:
+2026-12-04T16:10:01.1598779Z   fetch-depth: 2
+2026-12-04T16:10:01.1599561Z   persist-credentials: false
+2026-12-04T16:10:01.1600437Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:10:01.1606641Z   token: ***
+2026-12-04T16:10:01.1607312Z   ssh-strict: true
+2026-12-04T16:10:01.1607999Z   ssh-user: git
+2026-12-04T16:10:01.1608705Z   clean: true
+2026-12-04T16:10:01.1609405Z   sparse-checkout-cone-mode: true
+2026-12-04T16:10:01.1610255Z   fetch-tags: false
+2026-12-04T16:10:01.1610952Z   show-progress: true
+2026-12-04T16:10:01.1611649Z   lfs: false
+2026-12-04T16:10:01.1612339Z   submodules: false
+2026-12-04T16:10:01.1613040Z   set-safe-directory: true
+2026-12-04T16:10:01.1613823Z   allow-unsafe-pr-checkout: false
+2026-12-04T16:10:01.1614932Z ##[endgroup]
+2026-12-04T16:10:05.0398034Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:10:05.0399948Z ##[group]Getting Git version info
+2026-12-04T16:10:05.0400639Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T16:10:05.0401602Z [command]/usr/bin/git version
+2026-12-04T16:10:05.6161225Z git version 2.56.1
+2026-12-04T16:10:05.6175452Z ##[endgroup]
+2026-12-04T16:10:05.6183543Z Temporarily overriding HOME='/home/runner/work/_temp/3800f3a0-fcec-4382-a875-c432c952bdeb' before making global git config changes
+2026-12-04T16:10:05.6184181Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:10:05.6187832Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T16:10:05.6632402Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T16:10:05.6634375Z ##[group]Determining repository object format
+2026-12-04T16:10:05.6635603Z ##[endgroup]
+2026-12-04T16:10:05.6636042Z ##[group]Initializing the repository
+2026-12-04T16:10:05.6638802Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T16:10:05.8023617Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T16:10:05.8024286Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T16:10:05.8024812Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T16:10:05.8025208Z hint: call:
+2026-12-04T16:10:05.8025608Z hint:
+2026-12-04T16:10:05.8025974Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T16:10:05.8026272Z hint:
+2026-12-04T16:10:05.8026630Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T16:10:05.8027057Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T16:10:05.8027392Z hint:
+2026-12-04T16:10:05.8027679Z hint: 	git branch -m <name>
+2026-12-04T16:10:05.8027915Z hint:
+2026-12-04T16:10:05.8028256Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T16:10:05.8035683Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T16:10:05.8043519Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:10:05.8098743Z ##[endgroup]
+2026-12-04T16:10:05.8099492Z ##[group]Disabling automatic garbage collection
+2026-12-04T16:10:05.8101897Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T16:10:05.8126290Z ##[endgroup]
+2026-12-04T16:10:05.8126916Z ##[group]Setting up auth
+2026-12-04T16:10:05.8129883Z Removing SSH command configuration
+2026-12-04T16:10:05.8130536Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:10:05.8160949Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T16:10:06.3124265Z Removing HTTP extra header
+2026-12-04T16:10:06.3136188Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:10:06.3167413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T16:10:06.3307703Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:10:06.3318377Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:10:06.3342811Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T16:10:06.3490476Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T16:10:06.3517262Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:06.3538784Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:06.3561704Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:06.3583952Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:06.3604485Z ##[endgroup]
+2026-12-04T16:10:06.3605040Z ##[group]Fetching the repository
+2026-12-04T16:10:06.3610455Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +3404c392ce8759ab2fe991297a97c3bee9d92ddc:refs/remotes/origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.3148848Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T16:10:08.3149522Z  * [new ref]         3404c392ce8759ab2fe991297a97c3bee9d92ddc -> origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.3158722Z [command]/usr/bin/git branch --list --remote origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.3196077Z   origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.3201022Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.3219233Z 3404c392ce8759ab2fe991297a97c3bee9d92ddc
+2026-12-04T16:10:08.3221215Z ##[endgroup]
+2026-12-04T16:10:08.3221906Z ##[group]Determining the checkout info
+2026-12-04T16:10:08.3222603Z ##[endgroup]
+2026-12-04T16:10:08.3225190Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T16:10:08.3281351Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T16:10:08.3305442Z ##[group]Checking out the ref
+2026-12-04T16:10:08.3310376Z [command]/usr/bin/git checkout --progress --force -B resonance/madlad7-metadata-inspection-20261204-764ac38 refs/remotes/origin/resonance/madlad7-metadata-inspection-20261204-764ac38
+2026-12-04T16:10:08.5187940Z Switched to a new branch 'resonance/madlad7-metadata-inspection-20261204-764ac38'
+2026-12-04T16:10:08.5194329Z branch 'resonance/madlad7-metadata-inspection-20261204-764ac38' set up to track 'origin/resonance/madlad7-metadata-inspection-20261204-764ac38'.
+2026-12-04T16:10:08.5201652Z ##[endgroup]
+2026-12-04T16:10:08.5248135Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T16:10:08.5270972Z 3404c392ce8759ab2fe991297a97c3bee9d92ddc
+2026-12-04T16:10:08.5278573Z ##[group]Removing auth
+2026-12-04T16:10:08.5279079Z Removing SSH command configuration
+2026-12-04T16:10:08.5281870Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:10:08.5309454Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T16:10:08.5465160Z Removing HTTP extra header
+2026-12-04T16:10:08.5469696Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:10:08.5492258Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T16:10:08.5642701Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:10:08.5646460Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:10:08.5673199Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:10:08.5673903Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:10:08.5674506Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:10:08.5675649Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:10:08.5680584Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T16:10:08.5699066Z /home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:08.5713679Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-28113f6e\-6f85\-422d\-9f05\-8f1ad26c87f6\.config
+2026-12-04T16:10:08.5746583Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T16:10:08.5762054Z /home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:08.5772992Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-28113f6e\-6f85\-422d\-9f05\-8f1ad26c87f6\.config
+2026-12-04T16:10:08.5791673Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T16:10:08.5810127Z /github/runner_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:08.5814857Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-28113f6e\-6f85\-422d\-9f05\-8f1ad26c87f6\.config
+2026-12-04T16:10:08.5840368Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T16:10:08.5858117Z /github/runner_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config
+2026-12-04T16:10:08.5863116Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-28113f6e\-6f85\-422d\-9f05\-8f1ad26c87f6\.config
+2026-12-04T16:10:08.5886089Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T16:10:08.6032127Z Removing credentials config '/home/runner/work/_temp/git-credentials-28113f6e-6f85-422d-9f05-8f1ad26c87f6.config'
+2026-12-04T16:10:08.6037255Z ##[endgroup]
+2026-12-04T16:10:08.6223022Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T16:10:08.6223410Z with:
+2026-12-04T16:10:08.6223631Z   python-version: 3.12.16
+2026-12-04T16:10:08.6223866Z   architecture: x64
+2026-12-04T16:10:08.6224091Z   check-latest: false
+2026-12-04T16:10:08.6226045Z   token: ***
+2026-12-04T16:10:08.6226388Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T16:10:08.6226731Z   update-environment: true
+2026-12-04T16:10:08.6226985Z   allow-prereleases: false
+2026-12-04T16:10:08.6227226Z   freethreaded: false
+2026-12-04T16:10:08.6227462Z ##[endgroup]
+2026-12-04T16:10:08.7087025Z ##[group]Installed versions
+2026-12-04T16:10:08.7123334Z Successfully set up CPython (3.12.16)
+2026-12-04T16:10:08.7124230Z ##[endgroup]
+2026-12-04T16:10:08.7209276Z ##[group]Run set -euo pipefail
+2026-12-04T16:10:08.7209724Z [36;1mset -euo pipefail[0m
+2026-12-04T16:10:08.7210126Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T16:10:08.7210434Z [36;1mimport ast, hashlib, os, pathlib, subprocess, sys[0m
+2026-12-04T16:10:08.7210761Z [36;1massert sys.version_info[:3] == (3, 12, 16)[0m
+2026-12-04T16:10:08.7211056Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T16:10:08.7211365Z [36;1mapp = "48f08eea2b57d42e83d45493fda24c9df9db3898"[0m
+2026-12-04T16:10:08.7211682Z [36;1mtree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"[0m
+2026-12-04T16:10:08.7212023Z [36;1mpins = {[0m
+2026-12-04T16:10:08.7212440Z [36;1m    "carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py": "15bdb509a6e5f5184ac085aec3258b1b9c271b9b",[0m
+2026-12-04T16:10:08.7213060Z [36;1m    "carr-library/tests/qualification/test_madlad7_metadata.py": "f1b2ec9dfb657f1294684325208abd22898e9b4c",[0m
+2026-12-04T16:10:08.7213475Z [36;1m}[0m
+2026-12-04T16:10:08.7213934Z [36;1mworkflow = ".github/workflows/resonance-madlad7-metadata-inspection.yml"[0m
+2026-12-04T16:10:08.7214288Z [36;1mdef git(*args):[0m
+2026-12-04T16:10:08.7214621Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-04T16:10:08.7215002Z [36;1mdef leaves(ref):[0m
+2026-12-04T16:10:08.7215247Z [36;1m    result = {}[0m
+2026-12-04T16:10:08.7215929Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-04T16:10:08.7216253Z [36;1m        if not row:[0m
+2026-12-04T16:10:08.7216662Z [36;1m            continue[0m
+2026-12-04T16:10:08.7216947Z [36;1m        metadata, path = row.split(b"\t", 1)[0m
+2026-12-04T16:10:08.7217267Z [36;1m        mode, kind, sha = metadata.decode("ascii").split()[0m
+2026-12-04T16:10:08.7217581Z [36;1m        path = path.decode("utf-8")[0m
+2026-12-04T16:10:08.7217861Z [36;1m        assert path not in result[0m
+2026-12-04T16:10:08.7218147Z [36;1m        result[path] = (mode, kind, sha)[0m
+2026-12-04T16:10:08.7218444Z [36;1m    return result[0m
+2026-12-04T16:10:08.7218749Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-04T16:10:08.7219259Z [36;1massert git("rev-parse", app + "^{tree}").decode().strip() == tree[0m
+2026-12-04T16:10:08.7219663Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [app][0m
+2026-12-04T16:10:08.7220050Z [36;1mbefore, after = leaves(app), leaves("HEAD")[0m
+2026-12-04T16:10:08.7220369Z [36;1massert len(before) == 3259 and len(after) == 3262[0m
+2026-12-04T16:10:08.7220730Z [36;1massert set(after) - set(before) == {*pins, workflow}[0m
+2026-12-04T16:10:08.7221086Z [36;1massert all(after[path] == value for path, value in before.items())[0m
+2026-12-04T16:10:08.7221419Z [36;1mfor path, expected in pins.items():[0m
+2026-12-04T16:10:08.7221704Z [36;1m    raw = (root / path).read_bytes()[0m
+2026-12-04T16:10:08.7222078Z [36;1m    actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T16:10:08.7222508Z [36;1m    assert after[path] == ("100644", "blob", expected) and actual == expected[0m
+2026-12-04T16:10:08.7222899Z [36;1m    ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 12))[0m
+2026-12-04T16:10:08.7223274Z [36;1m    compile(raw, path, "exec")[0m
+2026-12-04T16:10:08.7223559Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-04T16:10:08.7223855Z [36;1massert after[workflow] == ("100644", "blob",[0m
+2026-12-04T16:10:08.7224211Z [36;1m    hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())[0m
+2026-12-04T16:10:08.7224573Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-04T16:10:08.7224962Z [36;1mprint("All3259 application leaves unchanged; exact3 additions admitted.")[0m
+2026-12-04T16:10:08.7225444Z [36;1mPY[0m
+2026-12-04T16:10:09.1673726Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:10:09.1674167Z env:
+2026-12-04T16:10:09.1674626Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:09.1675007Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:10:09.1675656Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:09.1676008Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:09.1676438Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:09.1676778Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:10:09.1677087Z ##[endgroup]
+2026-12-04T16:10:10.2561821Z All3259 application leaves unchanged; exact3 additions admitted.
+2026-12-04T16:10:10.2667835Z ##[group]Run set -euo pipefail
+2026-12-04T16:10:10.2668183Z [36;1mset -euo pipefail[0m
+2026-12-04T16:10:10.2668430Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T16:10:10.2668739Z [36;1mimport hashlib, json, os, pathlib, runpy, unittest[0m
+2026-12-04T16:10:10.2669046Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T16:10:10.2669423Z [36;1mnames = ("carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",[0m
+2026-12-04T16:10:10.2669858Z [36;1m         "carr-library/tests/qualification/test_madlad7_metadata.py")[0m
+2026-12-04T16:10:10.2670275Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T16:10:10.2670804Z [36;1mvalues = runpy.run_path(str(root / names[1]), run_name="madlad7_metadata_contract_module")[0m
+2026-12-04T16:10:10.2671264Z [36;1msuite = unittest.TestLoader().loadTestsFromTestCase(values["MetadataTests"])[0m
+2026-12-04T16:10:10.2671735Z [36;1massert suite.countTestCases() == 12[0m
+2026-12-04T16:10:10.2672166Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T16:10:10.2672583Z [36;1mafter = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T16:10:10.2673051Z [36;1mpassed = (result.wasSuccessful() and result.testsRun == 12 and not result.skipped[0m
+2026-12-04T16:10:10.2673525Z [36;1m          and not result.expectedFailures and not result.unexpectedSuccesses and before == after)[0m
+2026-12-04T16:10:10.2674082Z [36;1mreport = dict(schema="resonance-madlad7-metadata-source/1", status="PASS" if passed else "FAIL",[0m
+2026-12-04T16:10:10.2674622Z [36;1m    tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),[0m
+2026-12-04T16:10:10.2675074Z [36;1m    skipped=len(result.skipped), source_before=before, source_after=after,[0m
+2026-12-04T16:10:10.2675609Z [36;1m    model_acquisition="NOT_RUN", native_execution="NOT_RUN")[0m
+2026-12-04T16:10:10.2676220Z [36;1mtarget = pathlib.Path(os.environ["RUNNER_TEMP"]) / "madlad7-metadata-source.json"[0m
+2026-12-04T16:10:10.2676661Z [36;1mwith target.open("x", encoding="utf-8", newline="\n") as output:[0m
+2026-12-04T16:10:10.2677037Z [36;1m    json.dump(report, output, sort_keys=True, indent=2)[0m
+2026-12-04T16:10:10.2677373Z [36;1m    output.write("\n")[0m
+2026-12-04T16:10:10.2677701Z [36;1massert passed, "All12 exact contracts and source identities are required."[0m
+2026-12-04T16:10:10.2678025Z [36;1mPY[0m
+2026-12-04T16:10:10.2678300Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T16:10:10.2713681Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:10:10.2713997Z env:
+2026-12-04T16:10:10.2714271Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:10.2714717Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:10:10.2715078Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:10.2715602Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:10.2715942Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:10.2716281Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:10:10.2716614Z ##[endgroup]
+2026-12-04T16:10:11.4291220Z test_actual_http_framing_status_and_complete_bounds (madlad7_metadata_contract_module.MetadataTests.test_actual_http_framing_status_and_complete_bounds) ... ok
+2026-12-04T16:10:11.4545202Z test_actual_http_path_closes_all_connections_and_has_no_auth (madlad7_metadata_contract_module.MetadataTests.test_actual_http_path_closes_all_connections_and_has_no_auth) ... ok
+2026-12-04T16:10:11.4594252Z test_complete_git_identity_and_exact_pointer_are_required (madlad7_metadata_contract_module.MetadataTests.test_complete_git_identity_and_exact_pointer_are_required) ... ok
+2026-12-04T16:10:11.5118638Z test_complete_original_metadata_and_five_input_contract (madlad7_metadata_contract_module.MetadataTests.test_complete_original_metadata_and_five_input_contract) ... ok
+2026-12-04T16:10:11.7281293Z test_control_configuration_exact_types_and_decoder (madlad7_metadata_contract_module.MetadataTests.test_control_configuration_exact_types_and_decoder) ... ok
+2026-12-04T16:10:11.7909277Z test_deadline_redirect_and_aggregate_limits (madlad7_metadata_contract_module.MetadataTests.test_deadline_redirect_and_aggregate_limits) ... ok
+2026-12-04T16:10:11.7910099Z test_duplicate_and_nonfinite_json_are_refused (madlad7_metadata_contract_module.MetadataTests.test_duplicate_and_nonfinite_json_are_refused) ... ok
+2026-12-04T16:10:11.7922577Z test_exclusive_complete_report_write_and_refusal (madlad7_metadata_contract_module.MetadataTests.test_exclusive_complete_report_write_and_refusal) ... ok
+2026-12-04T16:10:11.7932430Z test_immutable_inventory_refuses_identity_access_and_tree_changes (madlad7_metadata_contract_module.MetadataTests.test_immutable_inventory_refuses_identity_access_and_tree_changes) ... ok
+2026-12-04T16:10:12.0246910Z test_original_card_license_and_conversion_recipe (madlad7_metadata_contract_module.MetadataTests.test_original_card_license_and_conversion_recipe) ... ok
+2026-12-04T16:10:12.0247989Z test_url_policy_cannot_reach_model_payload_or_other_authority (madlad7_metadata_contract_module.MetadataTests.test_url_policy_cannot_reach_model_payload_or_other_authority) ... ok
+2026-12-04T16:10:12.3782403Z test_whole_vocabulary_cardinality_uniqueness_and_directions (madlad7_metadata_contract_module.MetadataTests.test_whole_vocabulary_cardinality_uniqueness_and_directions) ... ok
+2026-12-04T16:10:12.3782976Z 
+2026-12-04T16:10:12.3783133Z ----------------------------------------------------------------------
+2026-12-04T16:10:12.3783695Z Ran 12 tests in 1.120s
+2026-12-04T16:10:12.3783830Z 
+2026-12-04T16:10:12.3783948Z OK
+2026-12-04T16:10:12.4023816Z ##[group]Run set -euo pipefail
+2026-12-04T16:10:12.4024225Z [36;1mset -euo pipefail[0m
+2026-12-04T16:10:12.4024514Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T16:10:12.4024840Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T16:10:12.4025174Z [36;1mroot = pathlib.Path.cwd()[0m
+2026-12-04T16:10:12.4025991Z [36;1mnames = ("carr-library/scripts/qualification/madlad7/inspect_madlad7_metadata.py",[0m
+2026-12-04T16:10:12.4026575Z [36;1m         "carr-library/tests/qualification/test_madlad7_metadata.py")[0m
+2026-12-04T16:10:12.4027015Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T16:10:12.4027539Z [36;1mreceipt = pathlib.Path(os.environ["RUNNER_TEMP"]) / "madlad7-metadata-inspection.json"[0m
+2026-12-04T16:10:12.4028005Z [36;1mresult = subprocess.run([sys.executable, "-I", "-B", str(root / names[0]),[0m
+2026-12-04T16:10:12.4028464Z [36;1m    "--output", str(receipt)], timeout=270, check=False)[0m
+2026-12-04T16:10:12.4028884Z [36;1mafter = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in names}[0m
+2026-12-04T16:10:12.4029255Z [36;1massert before == after[0m
+2026-12-04T16:10:12.4029541Z [36;1massert result.returncode == 0 and receipt.is_file()[0m
+2026-12-04T16:10:12.4029851Z [36;1mraw = receipt.read_bytes()[0m
+2026-12-04T16:10:12.4030108Z [36;1massert 0 < len(raw) <= 256 * 1024[0m
+2026-12-04T16:10:12.4030389Z [36;1mvalue = json.loads(raw.decode("utf-8"))[0m
+2026-12-04T16:10:12.4030743Z [36;1massert value["status"] == "IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION"[0m
+2026-12-04T16:10:12.4031135Z [36;1massert value["model_tensor_bytes_downloaded"] == 0[0m
+2026-12-04T16:10:12.4031533Z [36;1massert value["model_import"] == value["tokenizer_import"] == value["inference"] == "NOT_RUN"[0m
+2026-12-04T16:10:12.4031972Z [36;1massert len(value["assets"]) == 12 and len(value["input_contract"]["files"]) == 5[0m
+2026-12-04T16:10:12.4032485Z [36;1mencoded = json.dumps(value, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T16:10:12.4032927Z [36;1massert json.loads(encoded) == value[0m
+2026-12-04T16:10:12.4033228Z [36;1mprint("MADLAD7_METADATA_INSPECTION_BEGIN", flush=True)[0m
+2026-12-04T16:10:12.4033567Z [36;1mfor offset in range(0, len(encoded), 12000):[0m
+2026-12-04T16:10:12.4033892Z [36;1m    print(encoded[offset:offset+12000], flush=True)[0m
+2026-12-04T16:10:12.4034217Z [36;1mprint("MADLAD7_METADATA_INSPECTION_END", flush=True)[0m
+2026-12-04T16:10:12.4034511Z [36;1mPY[0m
+2026-12-04T16:10:12.4034716Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T16:10:12.4063773Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T16:10:12.4064131Z env:
+2026-12-04T16:10:12.4064390Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:12.4064779Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:10:12.4065152Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:12.4065638Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:12.4066105Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:12.4066428Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:10:12.4066702Z ##[endgroup]
+2026-12-04T16:10:14.5138209Z {"assets": 12, "report": {"bytes": 20572, "sha256": "bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a"}, "selected": 5, "status": "IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION"}
+2026-12-04T16:10:14.5527573Z MADLAD7_METADATA_INSPECTION_BEGIN
+2026-12-04T16:10:14.5552257Z {"assets": [{"bytes": 1570, "git_blob": "52373fe24473b1aa44333d318f578ae6bf04b49b", "lfs": false, "path": ".gitattributes", "payload_read": true, "raw_git_bytes": 1570, "raw_git_sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930", "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/.gitattributes"}, {"bytes": 10733, "git_blob": "9026a1887ab01cd37b6f59a415b51774fd909c94", "lfs": false, "path": "README.md", "payload_read": true, "raw_git_bytes": 10733, "raw_git_sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62", "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/README.md"}, {"bytes": 4, "git_blob": "2c63c0851048d8f7bff41ecf0f8cee05f52fd120", "lfs": false, "path": "added_tokens.json", "payload_read": true, "raw_git_bytes": 4, "raw_git_sha256": "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817", "sha256": "d914176fd50bd7f565700006a31aa97b79d3ad17cee20c8e5ff2061d5cb74817", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/added_tokens.json"}, {"bytes": 224, "git_blob": "582af3144634f98327a9c4c4187fd7aa034d7c7f", "lfs": false, "path": "config.json", "payload_read": true, "raw_git_bytes": 224, "raw_git_sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece", "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/config.json"}, {"bytes": 142, "git_blob": "4cb21ebb34a1e44ed00eda8da182a266fe4d3d21", "lfs": false, "path": "generation_config.json", "payload_read": true, "raw_git_bytes": 142, "raw_git_sha256": "d138be8f354163b2a1fa27bcf965b67fd93cb19c378a6424a2cbea6c67b31f45", "sha256": "d138be8f354163b2a1fa27bcf965b67fd93cb19c378a6424a2cbea6c67b31f45", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/generation_config.json"}, {"bytes": 8312279065, "git_blob": "71abb8d4f4e8cdb29a166abae8637ade548707b8", "lfs": true, "path": "model.bin", "payload_read": false, "raw_git_bytes": 135, "raw_git_sha256": "7c0f3fa56e2a5f74e3fb1d23d655efa04adea7b2d10b9ab0eaabbb57e6d0ff68", "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/model.bin"}, {"bytes": 100943, "git_blob": "caf708a41ecd8dc5b77cb03db56f5f3a83366742", "lfs": false, "path": "model.safetensors.index.json", "payload_read": true, "raw_git_bytes": 100943, "raw_git_sha256": "06da19b5915f44bcfd87cce0ed007729d7fd5ae6c0b2902a28bf2f5bc7dbab57", "sha256": "06da19b5915f44bcfd87cce0ed007729d7fd5ae6c0b2902a28bf2f5bc7dbab57", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/model.safetensors.index.json"}, {"bytes": 5477099, "git_blob": "2a0954b3566298446fcd39a117e8a3a860bf525a", "lfs": false, "path": "shared_vocabulary.json", "payload_read": true, "raw_git_bytes": 5477099, "raw_git_sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8", "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/shared_vocabulary.json"}, {"bytes": 414, "git_blob": "71b5faae21b2a2fa97fe8b8600896c6ea384cb83", "lfs": false, "path": "special_tokens_map.json", "payload_read": true, "raw_git_bytes": 414, "raw_git_sha256": "7f79f1d5063d56c4b980eec0692f3c7429bdef335071d34e566bd00fd4b5e3e0", "sha256": "7f79f1d5063d56c4b980eec0692f3c7429bdef335071d34e566bd00fd4b5e3e0", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/special_tokens_map.json"}, {"bytes": 4427844, "git_blob": "472d7b8055193de7163f9e5afab3e31e9b4bb8d2", "lfs": true, "path": "spiece.model", "payload_read": false, "raw_git_bytes": 132, "raw_git_sha256": "36c0f5c0e32a76b32e7ed626df29af822b825d8a228f58bfb2e7471417257453", "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/spiece.model"}, {"bytes": 16629031, "git_blob": "3c508346c7b90859ce2ca2d35fa46f2700a29cc8", "lfs": true, "path": "tokenizer.json", "payload_read": false, "raw_git_bytes": 133, "raw_git_sha256": "3adbecba4fee345184a31b0d30108aa83e5e9dae6bc7e8668e7e9ba2d785762e", "sha256": "a2799ccc696b752ba00c34f58726bfe253a04921ceb6cfc620400f560474790b", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/tokenizer.json"}, {"bytes": 830, "git_blob": "32a59948c96779a5ca17f0874097306c4c5b2275", "lfs": false, "path": "tokenizer_config.json", "payload_read": true, "raw_git_bytes": 830, "raw_git_sha256": "641fc660745306dfb935f666a68f8bc10a44c39241cfb357be518fda8c09662d", "sha256": "641fc660745306dfb935f666a68f8bc10a44c39241cfb357be518fda8c09662d", "url": "https://huggingface.co/Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32/resolve/3a41f00d28a9018ca7106a47c5bb789f1b237718/tokenizer_config.json"}], "ct2_config": {"add_source_bos": false, "add_source_eos": false, "bos_token": "<s>", "decoder_start_token": "<unk>", "eos_token": "</s>", "layer_norm_epsilon": null, "multi_query_attention": false, "unk_token": "<unk>"}, "inference": "NOT_RUN", "input_contract": {"files": {"README.md": {"bytes": 10733, "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62"}, "config.json": {"bytes": 224, "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece"}, "model.bin": {"bytes": 8312279065, "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"}, "shared_vocabulary.json": {"bytes": 5477099, "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8"}, "spiece.model": {"bytes": 4427844, "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"}}, "license": "Apache-2.0", "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32", "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718", "schema": "resonance-madlad7-input-contract/1", "status": "PINNED"}, "metadata_api": {"bytes": 7574, "sha256": "1da80f70212a549f16f7ad2267a4cabf7c7cf193b870984dcdbb944f88a84510"}, "model_import": "NOT_RUN", "model_tensor_bytes_downloaded": 0, "original_model_card_utf8": "---\r\nlicense: apache-2.0\r\nlanguage:\r\n- multilingual\r\n- en\r\n- ru\r\n- es\r\n- fr\r\n- de\r\n- it\r\n- pt\r\n- pl\r\n- nl\r\n- vi\r\n- tr\r\n- sv\r\n- id\r\n- ro\r\n- cs\r\n- zh\r\n- hu\r\n- ja\r\n- th\r\n- fi\r\n- fa\r\n- uk\r\n- da\r\n- el\r\n- \"no\"\r\n- bg\r\n- sk\r\n- ko\r\n- ar\r\n- lt\r\n- ca\r\n- sl\r\n- he\r\n- et\r\n- lv\r\n- hi\r\n- sq\r\n- ms\r\n- az\r\n- sr\r\n- ta\r\n- hr\r\n- kk\r\n- is\r\n- ml\r\n- mr\r\n- te\r\n- af\r\n- gl\r\n- fil\r\n- be\r\n- mk\r\n- eu\r\n- bn\r\n- ka\r\n- mn\r\n- bs\r\n- uz\r\n- ur\r\n- sw\r\n- yue\r\n- ne\r\n- kn\r\n- kaa\r\n- gu\r\n- si\r\n- cy\r\n- eo\r\n- la\r\n- hy\r\n- ky\r\n- tg\r\n- ga\r\n- mt\r\n- my\r\n- km\r\n- tt\r\n- so\r\n- ku\r\n- ps\r\n- pa\r\n- rw\r\n- lo\r\n- ha\r\n- dv\r\n- fy\r\n- lb\r\n- ckb\r\n- mg\r\n- gd\r\n- am\r\n- ug\r\n- ht\r\n- grc\r\n- hmn\r\n- sd\r\n- jv\r\n- mi\r\n- tk\r\n- ceb\r\n- yi\r\n- ba\r\n- fo\r\n- or\r\n- xh\r\n- su\r\n- kl\r\n- ny\r\n- sm\r\n- sn\r\n- co\r\n- zu\r\n- ig\r\n- yo\r\n- pap\r\n- st\r\n- haw\r\n- as\r\n- oc\r\n- cv\r\n- lus\r\n- tet\r\n- gsw\r\n- sah\r\n- br\r\n- rm\r\n- sa\r\n- bo\r\n- om\r\n- se\r\n- ce\r\n- cnh\r\n- ilo\r\n- hil\r\n- udm\r\n- os\r\n- lg\r\n- ti\r\n- vec\r\n- ts\r\n- tyv\r\n- kbd\r\n- ee\r\n- iba\r\n- av\r\n- kha\r\n- to\r\n- tn\r\n- nso\r\n- fj\r\n- zza\r\n- ak\r\n- ada\r\n- otq\r\n- dz\r\n- bua\r\n- cfm\r\n- ln\r\n- chm\r\n- gn\r\n- krc\r\n- wa\r\n- hif\r\n- yua\r\n- srn\r\n- war\r\n- rom\r\n- bik\r\n- pam\r\n- sg\r\n- lu\r\n- ady\r\n- kbp\r\n- syr\r\n- ltg\r\n- myv\r\n- iso\r\n- kac\r\n- bho\r\n- ay\r\n- kum\r\n- qu\r\n- za\r\n- pag\r\n- ngu\r\n- ve\r\n- pck\r\n- zap\r\n- tyz\r\n- hui\r\n- bbc\r\n- tzo\r\n- tiv\r\n- ksd\r\n- gom\r\n- min\r\n- ang\r\n- nhe\r\n- bgp\r\n- nzi\r\n- nnb\r\n- nv\r\n- zxx\r\n- bci\r\n- kv\r\n- new\r\n- mps\r\n- alt\r\n- meu\r\n- bew\r\n- fon\r\n- iu\r\n- abt\r\n- mgh\r\n- mnw\r\n- tvl\r\n- dov\r\n- tlh\r\n- ho\r\n- kw\r\n- mrj\r\n- meo\r\n- crh\r\n- mbt\r\n- emp\r\n- ace\r\n- ium\r\n- mam\r\n- gym\r\n- mai\r\n- crs\r\n- pon\r\n- ubu\r\n- fip\r\n- quc\r\n- gv\r\n- kj\r\n- btx\r\n- ape\r\n- chk\r\n- rcf\r\n- shn\r\n- tzh\r\n- mdf\r\n- ppk\r\n- ss\r\n- gag\r\n- cab\r\n- kri\r\n- seh\r\n- ibb\r\n- tbz\r\n- bru\r\n- enq\r\n- ach\r\n- cuk\r\n- kmb\r\n- wo\r\n- kek\r\n- qub\r\n- tab\r\n- bts\r\n- kos\r\n- rwo\r\n- cak\r\n- tuc\r\n- bum\r\n- cjk\r\n- gil\r\n- stq\r\n- tsg\r\n- quh\r\n- mak\r\n- arn\r\n- ban\r\n- jiv\r\n- sja\r\n- yap\r\n- tcy\r\n- toj\r\n- twu\r\n- xal\r\n- amu\r\n- rmc\r\n- hus\r\n- nia\r\n- kjh\r\n- bm\r\n- guh\r\n- mas\r\n- acf\r\n- dtp\r\n- ksw\r\n- bzj\r\n- din\r\n- zne\r\n- mad\r\n- msi\r\n- mag\r\n- mkn\r\n- kg\r\n- lhu\r\n- ch\r\n- qvi\r\n- mh\r\n- djk\r\n- sus\r\n- mfe\r\n- srm\r\n- dyu\r\n- ctu\r\n- gui\r\n- pau\r\n- inb\r\n- bi\r\n- mni\r\n- guc\r\n- jam\r\n- wal\r\n- jac\r\n- bas\r\n- gor\r\n- skr\r\n- nyu\r\n- noa\r\n- sda\r\n- gub\r\n- nog\r\n- cni\r\n- teo\r\n- tdx\r\n- sxn\r\n- rki\r\n- nr\r\n- frp\r\n- alz\r\n- taj\r\n- lrc\r\n- cce\r\n- rn\r\n- jvn\r\n- hvn\r\n- nij\r\n- dwr\r\n- izz\r\n- msm\r\n- bus\r\n- ktu\r\n- chr\r\n- maz\r\n- tzj\r\n- suz\r\n- knj\r\n- bim\r\n- gvl\r\n- bqc\r\n- tca\r\n- pis\r\n- prk\r\n- laj\r\n- mel\r\n- qxr\r\n- niq\r\n- ahk\r\n- shp\r\n- hne\r\n- spp\r\n- koi\r\n- krj\r\n- quf\r\n- luz\r\n- agr\r\n- tsc\r\n- mqy\r\n- gof\r\n- gbm\r\n- miq\r\n- dje\r\n- awa\r\n- bjj\r\n- qvz\r\n- sjp\r\n- tll\r\n- raj\r\n- kjg\r\n- bgz\r\n- quy\r\n- cbk\r\n- akb\r\n- oj\r\n- ify\r\n- mey\r\n- ks\r\n- cac\r\n- brx\r\n- qup\r\n- syl\r\n- jax\r\n- ff\r\n- ber\r\n- tks\r\n- trp\r\n- mrw\r\n- adh\r\n- smt\r\n- srr\r\n- ffm\r\n- qvc\r\n- mtr\r\n- ann\r\n- kaa\r\n- aa\r\n- noe\r\n- nut\r\n- gyn\r\n- kwi\r\n- xmm\r\n- msb\r\nlibrary_name: ctranslate2\r\ntags:\r\n- text2text-generation\r\n- text-generation-inference\r\ndatasets:\r\n- allenai/MADLAD-400\r\npipeline_tag: translation\r\n\r\nwidget:\r\n- text: \"<2en> Como vai, amigo?\"\r\n  example_title: \"Translation to English\"\r\n- text: \"<2de> Do you speak German?\"\r\n  example_title: \"Translation to German\"\r\n\r\n---\r\n\r\n\u0023 MADLAD-400-7B-MT-BT (int8_float32 quantized using CTranslate2)\r\n\r\n```\r\nct2-transformers-converter --model ./madlad400-7b-mt-bt --quantization int8_float32 --output_dir madlad400-7b-mt-bt-ct2-int8_float32 --copy_files added_tokens.json generation_config.json model.safetensors.index.json special_tokens_map.json spiece.model tokenizer.json tokenizer_config.json\r\n```\r\n\r\n---\r\n\r\nOriginal model card below\r\n\r\n---\r\n\r\n\r\n\u0023 Model Card for MADLAD-400-7B-MT\r\n\r\n\u0023  Table of Contents\r\n\r\n0. [TL;DR](\u0023TL;DR)\r\n1. [Model Details](\u0023model-details)\r\n2. [Usage](\u0023usage)\r\n3. [Uses](\u0023uses)\r\n4. [Bias, Risks, and Limitations](\u0023bias-risks-and-limitations)\r\n5. [Training Details](\u0023training-details)\r\n6. [Evaluation](\u0023evaluation)\r\n7. [Environmental Impact](\u0023environmental-impact)\r\n8. [Citation](\u0023citation)\r\n\r\n\u0023 TL;DR\r\n\r\nMADLAD-400-7B-MT-BT is a multilingual machine translation model based on the T5
+2026-12-04T16:10:14.5594390Z  architecture that was\r\ntrained on 250 billion tokens covering over 450 languages using publicly available data.\r\nIt is competitive with models that are significantly larger.\r\n\r\nIt's a finetuned version of the 7.2B parameter model on backtranslated data. Authors say in the [paper](https://arxiv.org/pdf/2309.04662.pdf) that:\r\n\r\n> While this setup is very likely sub-optimal, we see that back-translation\r\n> greatly improves en2xx translation (by 3.0 chrf, in the case of Flores-200) in most cases.\r\n\r\n**Disclaimer**: [Juarez Bochi](https://huggingface.co/jbochi), who was not involved in this research, converted \r\nthe original weights and wrote the contents of this model card based on the original paper and Flan-T5.\r\n\r\n\u0023 Model Details\r\n\r\n\u0023\u0023 Model Description\r\n\r\n- **Model type:** Language model\r\n- **Language(s) (NLP):** Multilingual (400+ languages)\r\n- **License:** Apache 2.0\r\n- **Related Models:** [All MADLAD-400 Checkpoints](https://huggingface.co/models?search=madlad)\r\n- **Original Checkpoints:** [All Original MADLAD-400 Checkpoints](https://github.com/google-research/google-research/tree/master/madlad_400)\r\n- **Resources for more information:**\r\n  - [Research paper](https://arxiv.org/abs/2309.04662)\r\n  - [GitHub Repo](https://github.com/google-research/t5x)\r\n  - [Hugging Face MADLAD-400 Docs (Similar to T5) ](https://huggingface.co/docs/transformers/model_doc/MADLAD-400) - [Pending PR](https://github.com/huggingface/transformers/pull/27471)\r\n\r\n\u0023 Usage\r\n\r\nFind below some example scripts on how to use the model:\r\n\r\n\u0023\u0023 Using the Pytorch model with `transformers`\r\n\r\n\u0023\u0023\u0023 Running the model on a CPU or GPU\r\n\r\n<details>\r\n<summary> Click to expand </summary>\r\n\r\nFirst, install the Python packages that are required:\r\n\r\n`pip install transformers accelerate sentencepiece`\r\n\r\n```python\r\nfrom transformers import T5ForConditionalGeneration, T5Tokenizer\r\n\r\nmodel_name = 'jbochi/madlad400-7b-mt-bt'\r\nmodel = T5ForConditionalGeneration.from_pretrained(model_name, device_map=\"auto\")\r\ntokenizer = T5Tokenizer.from_pretrained(model_name)\r\n\r\ntext = \"<2pt> I love pizza!\"\r\ninput_ids = tokenizer(text, return_tensors=\"pt\").input_ids.to(model.device)\r\noutputs = model.generate(input_ids=input_ids)\r\n\r\ntokenizer.decode(outputs[0], skip_special_tokens=True)\r\n\u0023 Eu adoro pizza!\r\n```\r\n\r\n</details>\r\n\r\n\u0023\u0023 Running the model with Candle\r\n\r\n<details>\r\n<summary> Click to expand </summary>\r\n\r\nUsage with [candle](https://github.com/huggingface/candle):\r\n\r\n```bash\r\n$ cargo run --example t5 --release  -- \\\r\n  --model-id \"jbochi/madlad400-7b-mt-bt\" \\\r\n  --prompt \"<2de> How are you, my friend?\" \\\r\n  --decode --temperature 0\r\n```\r\n\r\n</details>\r\n\r\n\r\n\u0023 Uses\r\n\r\n\u0023\u0023 Direct Use and Downstream Use\r\n\r\n> Primary intended uses: Machine Translation and multilingual NLP tasks on over 400 languages.\r\n> Primary intended users: Research community.\r\n\r\n\u0023\u0023 Out-of-Scope Use\r\n\r\n> These models are trained on general domain data and are therefore not meant to\r\n> work on domain-specific models out-of-the box. Moreover, these research models have not been assessed\r\n> for production usecases.\r\n\r\n\u0023 Bias, Risks, and Limitations\r\n\r\n> We note that we evaluate on only 204 of the languages supported by these models and on machine translation\r\n> and few-shot machine translation tasks. Users must consider use of this model carefully for their own\r\n> usecase.\r\n\r\n\u0023\u0023 Ethical considerations and risks\r\n\r\n> We trained these models with MADLAD-400 and publicly available data to create baseline models that\r\n> support NLP for over 400 languages, with a focus on languages underrepresented in large-scale corpora.\r\n> Given that these models were trained with web-crawled datasets that may contain sensitive, offensive or\r\n> otherwise low-quality content despite extensive preprocessing, it is still possible that these issues to the\r\n> underlying training data may cause differences in model performance and toxic (or otherwise problematic)\r\n> output for certain domains. Moreover, large models are dual use technologies that have specific risks\r\n> associated with their use and development. We point the reader to surveys such as those written by\r\n> Weidinger et al. or Bommasani et al. for a more detailed discussion of these risks, and to Liebling\r\n> et al. for a thorough discussion of the risks of machine translation systems.\r\n\r\n\u0023\u0023 Known Limitations\r\n\r\nMore information needed\r\n\r\n\u0023\u0023 Sensitive Use:\r\n\r\nMore information needed\r\n\r\n\u0023 Training Details\r\n\r\n> We train models of various sizes: a 3B, 32-layer parameter model,\r\n> a 7.2B 48-layer parameter model and a 10.7B 32-layer parameter model.\r\n> We share all parameters of the model across language pairs,\r\n> and use a Sentence Piece Model with 256k tokens shared on both the encoder and decoder\r\n> side. Each input sentence has a <2xx> token prepended to the source sentence to indicate the target\r\n> language.\r\n\r\nSee the [research paper](https://arxiv.org/pdf/2309.04662.pdf) for further details.\r\n\r\n\u0023\u0023 Training Data\r\n\r\n> For both the machine translation and language model, MADLAD-400 is used. For the machine translation\r\n> model, a combination of parallel datasources covering 157 languages is also used. Further details are\r\n> described in the [paper](https://arxiv.org/pdf/2309.04662.pdf).\r\n\r\n\u0023\u0023 Training Procedure\r\n\r\nSee the [research paper](https://arxiv.org/pdf/2309.04662.pdf) for further details.\r\n\r\n\u0023 Evaluation\r\n\r\n\u0023\u0023 Testing Data, Factors & Metrics\r\n\r\n> For evaluation, we used WMT, NTREX, Flores-200 and Gatones datasets as described in Section 4.3 in the [paper](https://arxiv.org/pdf/2309.04662.pdf).\r\n\r\n> The translation quality of this model varies based on language, as seen in the paper, and likely varies on\r\n> domain, though we have not assessed this.\r\n\r\n\u0023\u0023 Results\r\n\r\n![image/png](https://cdn-uploads.huggingface.co/production/uploads/64b7f632037d6452a321fa15/EzsMD1AwCuFH0S0DeD-n8.png)\r\n\r\n![image/png](https://cdn-uploads.huggingface.co/production/uploads/64b7f632037d6452a321fa15/CJ5zCUVy7vTU76Lc8NZcK.png)\r\n\r\n![image/png](https://cdn-uploads.huggingface.co/production/uploads/64b7f632037d6452a321fa15/NK0S-yVeWuhKoidpLYh3m.png)\r\n\r\nSee the [research paper](https://arxiv.org/pdf/2309.04662.pdf) for further details.\r\n\r\n\u0023 Environmental Impact\r\n\r\nMore information needed\r\n\r\n\u0023 Citation\r\n\r\n**BibTeX:**\r\n\r\n```bibtex\r\n@misc{kudugunta2023madlad400,\r\n      title={MADLAD-400: A Multilingual And Document-Level Large Audited Dataset}, \r\n      author={Sneha Kudugunta and Isaac Caswell and Biao Zhang and Xavier Garcia and Christopher A. Choquette-Choo and Katherine Lee and Derrick Xin and Aditya Kusupati and Romi Stella and Ankur Bapna and Orhan Firat},\r\n      year={2023},\r\n      eprint={2309.04662},\r\n      archivePrefix={arXiv},\r\n      primaryClass={cs.CL}\r\n}\r\n```\r\n", "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32", "request_body_bytes": 5599933, "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718", "schema": "resonance-madlad7-metadata/1", "status": "IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION", "tokenizer_import": "NOT_RUN", "upstream": {"license": "Apache-2.0", "repository": "google/madlad400-7b-mt-bt", "revision": "1259294dcefa2a4d8e0167ad418fdb47cfaeeca3"}, "vocabulary": {"count": 256000, "en_token_id": 38, "uk_token_id": 148}}
+2026-12-04T16:10:14.5614007Z MADLAD7_METADATA_INSPECTION_END
+2026-12-04T16:10:14.5687619Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T16:10:14.5688099Z with:
+2026-12-04T16:10:14.5688412Z   name: madlad7-metadata-inspection-47372855723
+2026-12-04T16:10:14.5688904Z   path: /home/runner/work/_temp/madlad7-metadata-source.json
+/home/runner/work/_temp/madlad7-metadata-inspection.json
+
+2026-12-04T16:10:14.5689381Z   if-no-files-found: warn
+2026-12-04T16:10:14.5689683Z   retention-days: 14
+2026-12-04T16:10:14.5689914Z   compression-level: 6
+2026-12-04T16:10:14.5690155Z   overwrite: false
+2026-12-04T16:10:14.5690386Z   include-hidden-files: false
+2026-12-04T16:10:14.5690641Z env:
+2026-12-04T16:10:14.5690916Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:14.5691278Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T16:10:14.5691634Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:14.5692078Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:14.5692415Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T16:10:14.5692791Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T16:10:14.5693071Z ##[endgroup]
+2026-12-04T16:10:14.6937061Z (node:2346) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T16:10:14.6937772Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T16:10:14.6972573Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T16:10:14.6995642Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-04T16:10:14.6996362Z With the provided path, there will be 2 files uploaded
+2026-12-04T16:10:14.6997046Z Artifact name is valid!
+2026-12-04T16:10:14.6997382Z Root directory input is valid!
+2026-12-04T16:10:15.3770026Z Beginning upload of artifact content to blob storage
+2026-12-04T16:10:15.3918930Z (node:2346) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T16:10:15.7352749Z Uploaded bytes 7382
+2026-12-04T16:10:15.8268985Z Finished uploading artifact content to blob storage!
+2026-12-04T16:10:15.8269696Z SHA256 digest of uploaded artifact zip is 6746426db0380727ec4d7b1f0816b168efef037e69d69c62b133c2eaf9913aa4
+2026-12-04T16:10:15.8270582Z Finalizing artifact upload
+2026-12-04T16:10:16.2496548Z Artifact madlad7-metadata-inspection-47372855723.zip successfully finalized. Artifact ID 15860560939
+2026-12-04T16:10:16.2497498Z Artifact madlad7-metadata-inspection-47372855723 has been successfully uploaded! Final size is 7382 bytes. Artifact ID is 15860560939
+2026-12-04T16:10:16.2501044Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47372855723/artifacts/15860560939
+2026-12-04T16:10:16.2634889Z Post job cleanup.
+2026-12-04T16:10:16.3564151Z Post job cleanup.
+2026-12-04T16:10:16.4208965Z [command]/usr/bin/git version
+2026-12-04T16:10:16.4241392Z git version 2.56.1
+2026-12-04T16:10:16.4266018Z Temporarily overriding HOME='/home/runner/work/_temp/b3c82db4-7c53-4082-b1e7-0fe48eb6fc04' before making global git config changes
+2026-12-04T16:10:16.4267041Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T16:10:16.4269773Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T16:10:16.4292281Z Removing SSH command configuration
+2026-12-04T16:10:16.4297213Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T16:10:16.4321393Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T16:10:16.4487809Z Removing HTTP extra header
+2026-12-04T16:10:16.4491601Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T16:10:16.4526651Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T16:10:16.4707048Z Removing includeIf entries pointing to credentials config files
+2026-12-04T16:10:16.4707704Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T16:10:16.4737412Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T16:10:16.4993330Z Cleaning up orphan processes
+2026-12-04T16:10:16.5263347Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
