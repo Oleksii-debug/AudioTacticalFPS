@@ -1,0 +1,59 @@
+RUN: required suite: tests/packaging/test_hymt_native_probe.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/packaging/test_hymt_native_probe.py::test_actual_fixed_product_sources_match_the_declared_native_dependencies PASSED [  2%]
+tests/packaging/test_hymt_native_probe.py::test_changed_source_is_refused_before_it_can_be_executed PASSED [  5%]
+tests/packaging/test_hymt_native_probe.py::test_ordinary_directory_is_admitted_without_creating_any_file PASSED [  7%]
+tests/packaging/test_hymt_native_probe.py::test_regular_file_cannot_substitute_for_an_ordinary_directory PASSED [ 10%]
+tests/packaging/test_hymt_native_probe.py::test_evidence_cannot_overlap_a_protected_tree[below_companion] PASSED [ 12%]
+tests/packaging/test_hymt_native_probe.py::test_evidence_cannot_overlap_a_protected_tree[below_product] PASSED [ 15%]
+tests/packaging/test_hymt_native_probe.py::test_evidence_cannot_overlap_a_protected_tree[above_product] PASSED [ 17%]
+tests/packaging/test_hymt_native_probe.py::test_existing_evidence_is_never_overwritten PASSED [ 20%]
+tests/packaging/test_hymt_native_probe.py::test_absent_evidence_parent_is_not_created PASSED [ 22%]
+tests/packaging/test_hymt_native_probe.py::test_actual_report_is_exclusive_complete_json PASSED [ 25%]
+tests/packaging/test_hymt_native_probe.py::test_report_retention_cannot_replace_an_original_failure PASSED [ 27%]
+tests/packaging/test_hymt_native_probe.py::test_report_storage_failure_without_a_primary_stays_a_failure PASSED [ 30%]
+tests/packaging/test_hymt_native_probe.py::test_provenance_keeps_original_input_authority_separate_from_native_acceptance PASSED [ 32%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[controller_git_blob-ffffffffffffffffffffffffffffffffffffffff] PASSED [ 35%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[launch_profile-another-schema] PASSED [ 37%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[python_archive_sha256-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 40%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[windows_execution-PASS] PASSED [ 42%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[native_binary_modification-REPAIRED] PASSED [ 45%]
+tests/packaging/test_hymt_native_probe.py::test_resealed_provenance_cannot_extend_original_candidate_authority[distribution-QUALIFIED] PASSED [ 47%]
+tests/packaging/test_hymt_native_probe.py::test_actual_remaining_payload_is_held_without_mutation PASSED [ 50%]
+tests/packaging/test_hymt_native_probe.py::test_changed_manifest_refuses_before_remaining_payload_entry PASSED [ 52%]
+tests/packaging/test_hymt_native_probe.py::test_wrong_remaining_payload_digest_refuses_before_yield PASSED [ 55%]
+tests/packaging/test_hymt_native_probe.py::test_remaining_manifest_path_cannot_escape_the_original_root PASSED [ 57%]
+tests/packaging/test_hymt_native_probe.py::test_actual_late_payload_change_is_prevented_or_refused_on_context_exit PASSED [ 60%]
+tests/packaging/test_hymt_native_probe.py::test_actual_owned_child_settles_before_the_surrounding_context_exits PASSED [ 62%]
+tests/packaging/test_hymt_native_probe.py::test_actual_owned_child_body_failure_is_primary_and_settled PASSED [ 65%]
+tests/packaging/test_hymt_native_probe.py::test_actual_stop_then_observation_error_does_not_replace_primary PASSED [ 67%]
+tests/packaging/test_hymt_native_probe.py::test_actual_token_observer_retains_the_received_value_without_substitution PASSED [ 70%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[503-value0] PASSED [ 72%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value1] PASSED [ 75%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value2] PASSED [ 77%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value3] PASSED [ 80%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value4] PASSED [ 82%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value5] PASSED [ 85%]
+tests/packaging/test_hymt_native_probe.py::test_changed_native_tokens_do_not_become_candidate_readiness[200-value6] PASSED [ 87%]
+tests/packaging/test_hymt_native_probe.py::test_socket_observation_retains_the_exact_strict_received_record PASSED [ 90%]
+tests/packaging/test_hymt_native_probe.py::test_timeout_success_missing_or_extended_socket_records_cannot_prove_native_denial[observed0] PASSED [ 92%]
+tests/packaging/test_hymt_native_probe.py::test_timeout_success_missing_or_extended_socket_records_cannot_prove_native_denial[observed1] PASSED [ 95%]
+tests/packaging/test_hymt_native_probe.py::test_timeout_success_missing_or_extended_socket_records_cannot_prove_native_denial[observed2] PASSED [ 97%]
+tests/packaging/test_hymt_native_probe.py::test_timeout_success_missing_or_extended_socket_records_cannot_prove_native_denial[observed3] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-olmozi38/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/packaging/test_hymt_native_probe.py::test_actual_owned_child_settles_before_the_surrounding_context_exits
+0.01s call     tests/packaging/test_hymt_native_probe.py::test_actual_remaining_payload_is_held_without_mutation
+0.00s call     tests/packaging/test_hymt_native_probe.py::test_actual_owned_child_body_failure_is_primary_and_settled
+0.00s call     tests/packaging/test_hymt_native_probe.py::test_actual_stop_then_observation_error_does_not_replace_primary
+0.00s call     tests/packaging/test_hymt_native_probe.py::test_actual_fixed_product_sources_match_the_declared_native_dependencies
+============================== 40 passed in 0.26s ==============================
+PASS: tests/packaging/test_hymt_native_probe.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.95
+Required suites complete: 1; passed=1; failed=0
