@@ -19,6 +19,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   actual-retained-setup:
+    permissions:
+      contents: write
     runs-on: windows-2022
     timeout-minutes: 190
     env:
@@ -99,8 +101,8 @@ jobs:
           }
           expected["carr-library/packaging/setup-nvda-owner-inputs.json"] = "f8d79f159d69d7bd659e5c52dc1488a2cc238064"
           workflow = ".github/workflows/resonance-standard-setup-nvda.yml"
-          assert git("rev-parse", "HEAD^") == "7debec1663cebb5631c802d2246859933cccad14"
-          assert git("rev-parse", "HEAD^^{tree}") == "4f4c20f432ff7d1789569208c49025017c9ed768"
+          assert git("rev-parse", "HEAD^") == "27d09d51c98b7f0db308b6ecfb582ce665f17254"
+          assert git("rev-parse", "HEAD^^{tree}") == "7bdc19777cb8d9b696bc2a4c9dda4069c5462475"
           changed = git("diff", "--name-status", app, head, "--").splitlines()
           assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
           frozen = {
