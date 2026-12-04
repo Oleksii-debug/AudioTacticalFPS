@@ -83,8 +83,8 @@ def write_raw(path, raw):
 
 def owned(command, name, work, report, *, timeout, expected=0):
     """Original owned runner; preserve first error if recording also fails."""
-    from carr_library.audio.capture_process import run_process
-    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.capture_process import run_process, wait_for_cleanup
+    from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
     row = {"name": name, "argv": list(map(str, command)), "timeout_seconds": timeout,
            "expected_exit": expected, "status": "FAIL"}
     report.setdefault("commands", []).append(row)
@@ -100,17 +100,27 @@ def owned(command, name, work, report, *, timeout, expected=0):
     except BaseException as error:
         primary = error
         row["error"] = type(error).__name__ + ": " + str(error)
+        if isinstance(error, AudioCleanupPending):
+            # Original synchronous boundary retains these scopes until the family settles.
+            try:
+                wait_for_cleanup(error)
+            except BaseException as cleanup:
+                primary.add_note("Original pending cleanup also reported: " + str(cleanup)[:1024])
+                if not error.cleanup_owner.quiescent_event.is_set():
+                    raise
+            row["family_quiescent"] = error.cleanup_owner.quiescent_event.is_set()
     finally:
         if result is not None:
-            try:
-                row["stdout"] = write_raw(work / "evidence" / (name + ".stdout"), result.stdout)
-                row["stderr"] = write_raw(work / "evidence" / (name + ".stderr"), result.stderr)
-            except BaseException as error:
-                row["status"] = "FAIL"
-                if primary is None:
-                    primary = error
-                else:
-                    primary.add_note("Original stream retention also failed: " + str(error)[:1024])
+            for stream_name in ("stdout", "stderr"):
+                try:
+                    row[stream_name] = write_raw(work / "evidence" / (name + "." + stream_name),
+                                                getattr(result, stream_name))
+                except BaseException as error:
+                    row["status"] = "FAIL"
+                    if primary is None:
+                        primary = error
+                    else:
+                        primary.add_note("Original stream retention also failed: " + str(error)[:1024])
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
     return result
@@ -250,109 +260,123 @@ def execute(args):
     control = [Path(sys.executable).resolve(strict=True), "-I", "-B", "-X", "utf8"]
     common = ["--source-root", source, "--source-commit", PRODUCT, "--root", code, "--work", work / "runtime-build"]
     command = [code_python, "-I", "-B", "-X", "utf8", source / "scripts/prepare_musicgen_windows_runtime.py", *common]
+    stack = ExitStack()
     try:
-        with ExitStack() as stack:
-            if args.phase in ("audit", "first", "resume"):
-                report["policy_before"] = policy_before(args, observer)
+        if args.phase in ("audit", "first", "resume"):
+            report["policy_before"] = policy_before(args, observer)
+        else:
+            require(args.policy_before is None and args.policy_sha256 is None, "Unexpected OS phase binding.")
+        if args.phase == "prepare-audio":
+            require(not (work / "audio-bin").exists(), "The audio runtime already exists.")
+            archive = work / "ffmpeg-9.1-full_build.zip"
+            preparer.download({"url": runtime.FFMPEG_ARCHIVE_URL, "size": runtime.FFMPEG_ARCHIVE_BYTES,
+                               "sha256": runtime.FFMPEG_ARCHIVE_SHA256}, archive)
+            module = observer.load_script("_original_musicgen_ffmpeg", source / "packaging/prepare_ffmpeg_runtime.py",
+                                          PINS["packaging/prepare_ffmpeg_runtime.py"])
+            report["ffmpeg"] = module.prepare(archive, work / "audio-bin", verify_native=False)
+        elif args.phase == "prepare-code":
+            (work / "code-companion").mkdir()
+            owned(control + [source / "scripts/prepare_musicgen_windows_runtime.py", *common,
+                  "--sdk-profile", "source-msvc", "--msys2-root", r"C:\msys64"],
+                  "prepare-code", work, report, timeout=5880)
+        elif args.phase in ("audit", "models", "first", "resume"):
+            report["stock_python"] = stock_python(stack, work, observer, rows)
+            if args.phase != "audit":
+                audited, report["audit_receipt"] = receipt(observer, work, "audit")
+                raw, code_id = observer.snapshot(work / "code-companion/runtime-code.json",
+                                                model_manifest.MAX_MODEL_MANIFEST_BYTES)
+                require(re.fullmatch(r"[0-9a-f]{64}", args.code_sha256 or "")
+                        and code_id["sha256"] == args.code_sha256 == audited["code_receipt"]["sha256"],
+                        "The independent pre-weight code digest differs.")
+                record = observer.decode(raw)
+                require(record["source_commit"] == PRODUCT
+                        and preparer.code_inventory(code, model_manifest) == record["files"],
+                        "The complete separate code companion changed.")
+                report["code_receipt"] = code_id
+            if args.phase == "models":
+                require(not (work / "prepared-musicgen").exists(), "Prepared models already exist.")
+                owned([code_python, "-I", "-B", "-X", "utf8", source / "packaging/setup_musicgen_models.py",
+                      "--companion", work / "code-companion", "--prepare", "--output", work / "prepared-musicgen",
+                      "--accept-personal-noncommercial"], "prepare-models", work, report, timeout=4380)
+                require(preparer.code_inventory(code, model_manifest) == record["files"],
+                        "Original code changed during model preparation.")
             else:
-                require(args.policy_before is None and args.policy_sha256 is None, "Unexpected OS phase binding.")
-            if args.phase == "prepare-audio":
-                require(not (work / "audio-bin").exists(), "The audio runtime already exists.")
-                archive = work / "ffmpeg-9.1-full_build.zip"
-                preparer.download({"url": runtime.FFMPEG_ARCHIVE_URL, "size": runtime.FFMPEG_ARCHIVE_BYTES,
-                                   "sha256": runtime.FFMPEG_ARCHIVE_SHA256}, archive)
-                module = observer.load_script("_original_musicgen_ffmpeg", source / "packaging/prepare_ffmpeg_runtime.py",
-                                              PINS["packaging/prepare_ffmpeg_runtime.py"])
-                report["ffmpeg"] = module.prepare(archive, work / "audio-bin", verify_native=False)
-            elif args.phase == "prepare-code":
-                (work / "code-companion").mkdir()
-                owned(control + [source / "scripts/prepare_musicgen_windows_runtime.py", *common,
-                      "--sdk-profile", "source-msvc", "--msys2-root", r"C:\msys64"],
-                      "prepare-code", work, report, timeout=5880)
-            elif args.phase in ("audit", "models", "first", "resume"):
-                report["stock_python"] = stock_python(stack, work, observer, rows)
+                runtime.verify_runtime(work / "audio-bin")
+                for name, (_, size, checksum) in runtime.ARCHIVE_MEMBERS.items():
+                    if name.endswith(".exe"):
+                        hold(stack, work / "audio-bin" / name, {"bytes": size, "sha256": checksum}, observer, rows)
+                model_python = None
                 if args.phase != "audit":
-                    audited, report["audit_receipt"] = receipt(observer, work, "audit")
-                    raw, code_id = observer.snapshot(work / "code-companion/runtime-code.json",
-                                                    model_manifest.MAX_MODEL_MANIFEST_BYTES)
-                    require(re.fullmatch(r"[0-9a-f]{64}", args.code_sha256 or "")
-                            and code_id["sha256"] == args.code_sha256 == audited["code_receipt"]["sha256"],
-                            "The independent pre-weight code digest differs.")
-                    record = observer.decode(raw)
-                    require(record["source_commit"] == PRODUCT
-                            and preparer.code_inventory(code, model_manifest) == record["files"],
-                            "The complete separate code companion changed.")
-                    report["code_receipt"] = code_id
-                if args.phase == "models":
-                    require(not (work / "prepared-musicgen").exists(), "Prepared models already exist.")
-                    owned([code_python, "-I", "-B", "-X", "utf8", source / "packaging/setup_musicgen_models.py",
-                          "--companion", work / "code-companion", "--prepare", "--output", work / "prepared-musicgen",
-                          "--accept-personal-noncommercial"], "prepare-models", work, report, timeout=4380)
-                    require(preparer.code_inventory(code, model_manifest) == record["files"],
-                            "Original code changed during model preparation.")
+                    receipt(observer, work, "models")
+                    setup = observer.load_script("_original_musicgen_setup", source / "packaging/setup_musicgen_models.py",
+                                                 PINS["packaging/setup_musicgen_models.py"])
+                    report["prepared_model"] = setup.verify(work / "prepared-musicgen/local-model.json")
+                    require(observer.snapshot(work / "prepared-musicgen/model-setup/runtime-code.json",
+                            model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == raw, "The copied code receipt differs.")
+                    model_python = work / "prepared-musicgen/runtime/python.exe"
+                    hold(stack, model_python, report["stock_python"], observer, rows)
+                sockets(args, observer, report, "before", code_python, model_python)
+                if args.phase == "audit":
+                    owned(command + ["--audit-inference"], "audit-profile", work, report, timeout=300)
+                    owned(control + [source / "scripts/musicgen_qualification.py", "audit-import",
+                          "--source-root", source, "--root", code], "audit-worker-import", work, report, timeout=180)
+                    owned(control + [source / "packaging/prepare_ffmpeg_runtime.py", "--archive",
+                          work / "ffmpeg-9.1-full_build.zip", "--destination", work / "audio-bin", "--verify-native"],
+                          "audit-ffmpeg", work, report, timeout=180)
+                    owned(command + ["--capture-code", work / "code-companion/runtime-code.json"],
+                          "capture-code", work, report, timeout=300)
+                    _, report["code_receipt"] = observer.snapshot(work / "code-companion/runtime-code.json",
+                                                               model_manifest.MAX_MODEL_MANIFEST_BYTES)
                 else:
-                    runtime.verify_runtime(work / "audio-bin")
-                    for name, (_, size, checksum) in runtime.ARCHIVE_MEMBERS.items():
-                        if name.endswith(".exe"):
-                            hold(stack, work / "audio-bin" / name, {"bytes": size, "sha256": checksum}, observer, rows)
-                    model_python = None
-                    if args.phase != "audit":
-                        receipt(observer, work, "models")
-                        setup = observer.load_script("_original_musicgen_setup", source / "packaging/setup_musicgen_models.py",
-                                                     PINS["packaging/setup_musicgen_models.py"])
-                        report["prepared_model"] = setup.verify(work / "prepared-musicgen/local-model.json")
-                        require(observer.snapshot(work / "prepared-musicgen/model-setup/runtime-code.json",
-                                model_manifest.MAX_MODEL_MANIFEST_BYTES)[0] == raw, "The copied code receipt differs.")
-                        model_python = work / "prepared-musicgen/runtime/python.exe"
-                        hold(stack, model_python, report["stock_python"], observer, rows)
-                    sockets(args, observer, report, "before", code_python, model_python)
-                    if args.phase == "audit":
-                        owned(command + ["--audit-inference"], "audit-profile", work, report, timeout=300)
-                        owned(control + [source / "scripts/musicgen_qualification.py", "audit-import",
-                              "--source-root", source, "--root", code], "audit-worker-import", work, report, timeout=180)
-                        owned(control + [source / "packaging/prepare_ffmpeg_runtime.py", "--archive",
-                              work / "ffmpeg-9.1-full_build.zip", "--destination", work / "audio-bin", "--verify-native"],
-                              "audit-ffmpeg", work, report, timeout=180)
-                        owned(command + ["--capture-code", work / "code-companion/runtime-code.json"],
-                              "capture-code", work, report, timeout=300)
-                        _, report["code_receipt"] = observer.snapshot(work / "code-companion/runtime-code.json",
-                                                                   model_manifest.MAX_MODEL_MANIFEST_BYTES)
-                    else:
-                        owned(control + [args.helper, args.phase, "--product", product, "--work", work,
-                              "--code-sha256", args.code_sha256, "--ffmpeg", work / "audio-bin/ffmpeg.exe"],
-                              args.phase, work, report, timeout=4080, expected=130 if args.phase == "first" else 0)
-                        native = observer.decode(observer.snapshot(evidence / ("continuation-" + args.phase + ".json"),
-                                                                  8 * 1024**2)[0])
-                        require(native["status"] == ("CANCELLED_WITH_ACCEPTED_FIRST_CHUNK" if args.phase == "first"
-                                                    else "CONTINUATION_MECHANICS_PASS"),
-                                "The actual original continuation phase did not pass.")
-                        report["original_status"] = native["status"]
-                        require(preparer.code_inventory(code, model_manifest) == record["files"],
-                                "The original separate code changed during inference.")
-                    sockets(args, observer, report, "after", code_python, model_python)
-            else:
-                for phase in ("prepare-audio", "prepare-code", "audit", "models", "first", "resume"):
-                    receipt(observer, work, phase)
-                for phase in ("audit", "first", "resume"):
-                    value, _ = receipt(observer, work, phase)
-                    policy = observer.decode(observer.snapshot(evidence / ("firewall-" + phase + "-cleanup.json"))[0])
-                    require(policy["status"] == "PASS" and policy["source_commit"] == PRODUCT
-                            and policy["source_tree"] == PRODUCT_TREE and policy["phase"] == phase
-                            and policy["workflow_commit"] == os.environ["GITHUB_SHA"]
-                            and policy["run_id"] == os.environ["GITHUB_RUN_ID"]
-                            and policy["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
-                            and policy["before_sha256"] == value["policy_before"]["sha256"]
-                            and len(policy["removed_rule_names"]) == (7 if phase == "audit" else 9),
-                            "Exact owned OS policy cleanup is absent.")
-                final = observer.decode(observer.snapshot(evidence / "continuation-resume.json", 8 * 1024**2)[0])
-                require(final["status"] == "CONTINUATION_MECHANICS_PASS", "No actual continuation result exists.")
-                report["continuation"] = {"status": final["status"], "final_audio": final["final_audio"],
-                                          "original_provenance": final["original_provenance"]}
-            for stream, expected in rows:
-                require(held_hash(stream, expected["bytes"]) == expected["sha256"], "A held original input changed.")
-        report["held_contexts_exited"] = True
+                    owned(control + [args.helper, args.phase, "--product", product, "--work", work,
+                          "--code-sha256", args.code_sha256, "--ffmpeg", work / "audio-bin/ffmpeg.exe"],
+                          args.phase, work, report, timeout=4080, expected=130 if args.phase == "first" else 0)
+                    native = observer.decode(observer.snapshot(evidence / ("continuation-" + args.phase + ".json"),
+                                                              8 * 1024**2)[0])
+                    require(native["status"] == ("CANCELLED_WITH_ACCEPTED_FIRST_CHUNK" if args.phase == "first"
+                                                else "CONTINUATION_MECHANICS_PASS"),
+                            "The actual original continuation phase did not pass.")
+                    report["original_status"] = native["status"]
+                    require(preparer.code_inventory(code, model_manifest) == record["files"],
+                            "The original separate code changed during inference.")
+                sockets(args, observer, report, "after", code_python, model_python)
+        else:
+            for phase in ("prepare-audio", "prepare-code", "audit", "models", "first", "resume"):
+                receipt(observer, work, phase)
+            for phase in ("audit", "first", "resume"):
+                value, _ = receipt(observer, work, phase)
+                policy = observer.decode(observer.snapshot(evidence / ("firewall-" + phase + "-cleanup.json"))[0])
+                require(policy["status"] == "PASS" and policy["source_commit"] == PRODUCT
+                        and policy["source_tree"] == PRODUCT_TREE and policy["phase"] == phase
+                        and policy["workflow_commit"] == os.environ["GITHUB_SHA"]
+                        and policy["run_id"] == os.environ["GITHUB_RUN_ID"]
+                        and policy["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+                        and policy["before_sha256"] == value["policy_before"]["sha256"]
+                        and len(policy["removed_rule_names"]) == (7 if phase == "audit" else 9),
+                        "Exact owned OS policy cleanup is absent.")
+            final = observer.decode(observer.snapshot(evidence / "continuation-resume.json", 8 * 1024**2)[0])
+            require(final["status"] == "CONTINUATION_MECHANICS_PASS", "No actual continuation result exists.")
+            report["continuation"] = {"status": final["status"], "final_audio": final["final_audio"],
+                                      "original_provenance": final["original_provenance"]}
     except BaseException as error:
         primary = error
+    finally:
+        try:
+            for stream, expected in rows:
+                require(held_hash(stream, expected["bytes"]) == expected["sha256"], "A held original input changed.")
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note("Final held-input readback also failed: " + str(error)[:1024])
+        try:
+            stack.close()
+            report["held_contexts_exited"] = True
+        except BaseException as error:
+            if primary is None:
+                primary = error
+            else:
+                primary.add_note("Original held-input cleanup also failed: " + str(error)[:1024])
     try:
         report["production_after"] = observer.source_snapshot(product)
         require(report["production_after"] == before and Path(args.helper).read_bytes() == helper_raw,
