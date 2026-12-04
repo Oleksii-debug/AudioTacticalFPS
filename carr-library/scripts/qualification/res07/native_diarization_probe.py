@@ -510,7 +510,22 @@ def admit_output(pack, evidence, data):
     return scored
 
 
-def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
+def inference_args(executable, media, model, mode):
+    """Select one of two reviewed local modes; do not infer mode from a label."""
+    if mode == "streaming":
+        options = ["--preset", "v3-offline"]
+    elif mode == "full-attention":
+        # The fixed 30-second public crop is well inside the model position limit.
+        options = ["--offline"]
+    else:
+        raise ValueError("Unknown native diarization inference mode.")
+    return [str(executable), "diarize", str(media), "--model", str(model),
+            "--backend", "cpu", *options, "--no-batching",
+            "--format", "rttm", "--recording-id", RECORDING_ID]
+
+
+def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
+            *, inference_mode="streaming"):
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     _ordinary(evidence, directory=True)
     report = dict(schema="res07-native-diarization-run-v1", source_commit=source_commit,
@@ -518,7 +533,8 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
         environment=dict(system=platform.system(), release=platform.release(),
                          version=platform.version(), machine=platform.machine(),
                          python=platform.python_version()),
-        manifest_sha256=manifest_sha256, inference="NOT_RUN", quality="NOT_RUN",
+        manifest_sha256=manifest_sha256, inference_mode=inference_mode,
+        inference="NOT_RUN", quality="NOT_RUN",
         os_network_isolation=False, child_exit_code=None, listening="NOT_RUN",
         ukrainian_quality="NOT_RUN", distribution="NOT_CERTIFIED", acceptance="NOT_CERTIFIED")
     started = time.monotonic()
@@ -537,9 +553,7 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
         env.update(PATH=str(executable.parent), NEMO_SPEECH_MODEL_DIR=str(run_dir / "cache"),
             HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1",
             OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
-        args = [str(executable), "diarize", str(media), "--model", str(model),
-                "--backend", "cpu", "--preset", "v3-offline", "--no-batching",
-                "--format", "rttm", "--recording-id", RECORDING_ID]
+        args = inference_args(executable, media, model, inference_mode)
         report["phase"] = "native_inference"
         try:
             result = run_process(args, cwd=run_dir, env=env, owned_tree=True, allow_failure=True,
@@ -600,6 +614,7 @@ def main():
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--manifest-sha256")
     parser.add_argument("--firewall-rule")
+    parser.add_argument("--inference-mode", choices=("streaming", "full-attention"), default="streaming")
     args = parser.parse_args()
     if args.mode == "prepare":
         result = prepare(args.work_dir, args.evidence_dir, args.source_commit)
@@ -607,7 +622,8 @@ def main():
         if not args.manifest_sha256:
             parser.error("--manifest-sha256 is required for qualification.")
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
-                         args.source_commit, args.firewall_rule)
+                         args.source_commit, args.firewall_rule,
+                         inference_mode=args.inference_mode)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 
