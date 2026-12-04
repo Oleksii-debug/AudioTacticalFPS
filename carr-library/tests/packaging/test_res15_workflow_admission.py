@@ -111,6 +111,9 @@ ROUTE_PORTABLE = (
     'tests/citations/test_finish_label_integrity.py',
     'tests/citations/test_res11_visible_printed_label.py',
     'tests/storage/test_pending_backup.py',
+    'tests/ingest/test_res10_existing_asset_inventory_bound.py',
+    'tests/reader/test_pronunciation_worker_contract.py',
+    'tests/ui/test_transcription_diarization.py',
 )
 ROUTE_WINDOWS_ONLY = (
     'tests/audio/test_recording.py',
@@ -118,13 +121,24 @@ ROUTE_WINDOWS_ONLY = (
 )
 
 
+def _active_route_commands(section):
+    return [line.split() for line in section.splitlines()
+            if line.lstrip().startswith('python -B scripts/ci_check.py ')]
+
+
+def test_route_admission_ignores_commented_commands():
+    section = ('          # python -B scripts/ci_check.py tests/hidden.py\n'
+               '          python -B scripts/ci_check.py tests/active.py\n')
+    assert _active_route_commands(section) == [
+        ['python', '-B', 'scripts/ci_check.py', 'tests/active.py']]
+
+
 @pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
 def test_current_integrated_route_selection(job):
     source = WORKFLOW.read_text(encoding='utf-8')
     section = source.split('  ' + job + ':\n', 1)[1]
     section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
-    commands = [line.split() for line in section.splitlines()
-                if 'python -B scripts/ci_check.py ' in line]
+    commands = _active_route_commands(section)
     for selector in (*ROUTE_PORTABLE, *ROUTE_WINDOWS_ONLY):
         expected = int(selector in ROUTE_PORTABLE or job == 'windows-source')
         selected = [cmd for cmd in commands if selector in cmd]
