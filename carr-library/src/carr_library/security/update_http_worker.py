@@ -59,6 +59,20 @@ def _file_identity(info):
     return [info.st_dev, info.st_ino, info.st_nlink]
 
 
+def _tls_context(ca):
+    """Use verified TLS without honoring the ambient session-key-log setting."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    # Preserve the stricter create_default_context policy on Python 3.13+.
+    if sys.version_info >= (3, 13):
+        context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_STRICT
+    if ca is None:
+        context.load_default_certs(ssl.Purpose.SERVER_AUTH)
+    else:
+        context.load_verify_locations(cadata=ca)
+    context.set_alpn_protocols(['http/1.1'])
+    return context
+
+
 def transfer(request):
     fields = {'schema', 'endpoint', 'url', 'maximum', 'total', 'offset',
               'timeout', 'directories', 'file_identity', 'ca_pem'}
@@ -116,8 +130,7 @@ def transfer(request):
     ca = request['ca_pem']
     if ca is not None and (type(ca) is not str or not 1 <= len(ca) <= 16384):
         raise TrustError('Invalid explicitly configured TLS trust.')
-    context = ssl.create_default_context(cadata=ca)
-    context.set_alpn_protocols(['http/1.1'])
+    context = _tls_context(ca)
     connection = http.client.HTTPSConnection(host, port, timeout=min(10, timeout), context=context)
     response = None
     try:
