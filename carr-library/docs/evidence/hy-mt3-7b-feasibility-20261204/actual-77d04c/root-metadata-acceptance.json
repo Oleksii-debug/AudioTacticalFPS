@@ -1,0 +1,3132 @@
+{
+  "schema": "RES09_ROOT_HYMT3_CORRECTED_METADATA_ACTUAL_REVIEW_V1",
+  "status": "ACCEPTED_FIXED_ORIGINAL_METADATA_OBSERVATION_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control": {
+    "commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+    "tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842",
+    "root_source_review": "26607a020fc1b1f1d8b68523ba005b56f289ff6f"
+  },
+  "actual": {
+    "run": 47335719762,
+    "attempt": 1,
+    "job": 145050428854,
+    "event": "push",
+    "conclusion": "success",
+    "all_steps": "success"
+  },
+  "root_primary": {
+    "request_count": 1,
+    "bytes": 417129,
+    "sha256": "0cab953327ef92001c30dc2424a2f8f02eb39c0b6085e1d1d2f769cc4cba14b6",
+    "git_blob": "63c1c91a95b661c1a88673bc2bc8623c17c5cf15",
+    "frames": 125,
+    "chunks": 64,
+    "originals": 30,
+    "original_bytes": 271597
+  },
+  "root_actual_checks": {
+    "sourceInputs": [
+      {
+        "path": "carr-library/scripts/inspect_hymt3_inputs.py",
+        "bytes": 32527,
+        "sha256": "368dd5896f3687624330014f45f6d1886d21d88e9c4e9390a63ec51d9b18c3c0",
+        "git_blob": "f380d692e46369c7291fa63835865b6a87f90ce0"
+      },
+      {
+        "path": "carr-library/tests/test_inspect_hymt3_inputs.py",
+        "bytes": 35933,
+        "sha256": "496fe24d01f7d6b1ca0d5192ea5e0164a7d5aca12170669d4212f12393739966",
+        "git_blob": "a6c074ccab42830436e02c8a9136ce945d9d9e22"
+      },
+      {
+        "path": ".github/workflows/res09-hymt3-metadata.yml",
+        "bytes": 4387,
+        "sha256": "40247c50ba65d391337d6a8ea677d86b4af487fffced6c4ddcc3bd2b70b495cc",
+        "git_blob": "d890e857d7357c940671455e1c982787d8b72d5c"
+      }
+    ],
+    "source": {
+      "compiled_files": [
+        "carr-library/scripts/inspect_hymt3_inputs.py",
+        "carr-library/tests/test_inspect_hymt3_inputs.py"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "model_download": "NOT_RUN",
+      "native_execution": "NOT_RUN",
+      "skipped": 0,
+      "source_after": {
+        "clean": true,
+        "commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+        "tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842"
+      },
+      "source_before": {
+        "clean": true,
+        "commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+        "tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842"
+      },
+      "status": "PASS",
+      "tests": 20
+    },
+    "actualMethods": [
+      "InspectorContracts.test_actual_model_template_and_tokenizer_contract",
+      "InspectorContracts.test_archive_inventory_reads_all_crc_without_extracting_or_executing",
+      "InspectorContracts.test_archive_unsafe_names_aliases_types_and_limits",
+      "InspectorContracts.test_archive_whole_digest_and_unselected_member_crc",
+      "InspectorContracts.test_complete_collection_and_changed_after_metadata_retains_originals",
+      "InspectorContracts.test_complete_special_map_and_original_metadata_hashes",
+      "InspectorContracts.test_duplicate_and_nonfinite_json_are_refused",
+      "InspectorContracts.test_exact_generation_termination_and_config_types",
+      "InspectorContracts.test_exact_release_tag_and_asset_binding",
+      "InspectorContracts.test_exact_source_identity_sanitizes_read_only_git",
+      "InspectorContracts.test_fixed_fetch_routes_and_credentials_do_not_cross_redirects",
+      "InspectorContracts.test_fresh_inspection_records_size_gap_without_native_claim",
+      "InspectorContracts.test_git_blob_length_and_literal_pointer_admission",
+      "InspectorContracts.test_hf_revision_tree_and_small_file_allowance",
+      "InspectorContracts.test_missing_extra_noncanonical_and_non_special_controls_are_refused",
+      "InspectorContracts.test_mt2_revisions_pointer_and_weight_routes_do_not_admit",
+      "InspectorContracts.test_outcome_retains_first_failure_and_never_promotes_partial_inspection",
+      "InspectorContracts.test_primary_frames_roundtrip_and_write_failures",
+      "InspectorContracts.test_rejected_control_bytes_survive_original_first_error",
+      "InspectorContracts.test_response_deadline_bounds_and_first_error_close"
+    ],
+    "originals": [
+      {
+        "path": "api/after/base-info.json",
+        "bytes": 3768,
+        "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+        "git_blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c"
+      },
+      {
+        "path": "api/after/base-tree.json",
+        "bytes": 2706,
+        "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+        "git_blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1"
+      },
+      {
+        "path": "api/after/gguf-info.json",
+        "bytes": 2248,
+        "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+        "git_blob": "b38ea0c22fb68331afca0a59ae9826655a749f23"
+      },
+      {
+        "path": "api/after/gguf-tree.json",
+        "bytes": 1409,
+        "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+        "git_blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68"
+      },
+      {
+        "path": "api/after/runtime-asset.json",
+        "bytes": 1675,
+        "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+        "git_blob": "0db5a2f6c8e625b10f5adad702671544c34d4a9e"
+      },
+      {
+        "path": "api/after/runtime-release.json",
+        "bytes": 23787,
+        "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+        "git_blob": "dccecdc6ca574330544da71841f7817494226d32"
+      },
+      {
+        "path": "api/after/runtime-tag.json",
+        "bytes": 334,
+        "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+        "git_blob": "fc04d5331b599ed25595340a327df9dfc5f50716"
+      },
+      {
+        "path": "api/before/base-info.json",
+        "bytes": 3768,
+        "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+        "git_blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c"
+      },
+      {
+        "path": "api/before/base-tree.json",
+        "bytes": 2706,
+        "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+        "git_blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1"
+      },
+      {
+        "path": "api/before/gguf-info.json",
+        "bytes": 2248,
+        "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+        "git_blob": "b38ea0c22fb68331afca0a59ae9826655a749f23"
+      },
+      {
+        "path": "api/before/gguf-tree.json",
+        "bytes": 1409,
+        "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+        "git_blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68"
+      },
+      {
+        "path": "api/before/runtime-asset.json",
+        "bytes": 1675,
+        "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+        "git_blob": "0db5a2f6c8e625b10f5adad702671544c34d4a9e"
+      },
+      {
+        "path": "api/before/runtime-release.json",
+        "bytes": 23787,
+        "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+        "git_blob": "dccecdc6ca574330544da71841f7817494226d32"
+      },
+      {
+        "path": "api/before/runtime-tag.json",
+        "bytes": 334,
+        "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+        "git_blob": "fc04d5331b599ed25595340a327df9dfc5f50716"
+      },
+      {
+        "path": "hf/base/LICENSE.txt",
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      {
+        "path": "hf/base/README.md",
+        "bytes": 21221,
+        "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+        "git_blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+      },
+      {
+        "path": "hf/base/chat_template.jinja",
+        "bytes": 662,
+        "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+        "git_blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+      },
+      {
+        "path": "hf/base/config.json",
+        "bytes": 1349,
+        "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+        "git_blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+      },
+      {
+        "path": "hf/base/generation_config.json",
+        "bytes": 217,
+        "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+        "git_blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+      },
+      {
+        "path": "hf/base/special_tokens_map.json",
+        "bytes": 431,
+        "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+        "git_blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+      },
+      {
+        "path": "hf/base/tokenizer_config.json",
+        "bytes": 37763,
+        "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+        "git_blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+      },
+      {
+        "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+        "bytes": 135,
+        "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+        "git_blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+      },
+      {
+        "path": "hf/gguf/LICENSE.txt",
+        "bytes": 9673,
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+        "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+      },
+      {
+        "path": "hf/gguf/README.md",
+        "bytes": 21327,
+        "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+        "git_blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+      },
+      {
+        "path": "runtime-inventory.json",
+        "bytes": 8644,
+        "sha256": "4a34c8d3a61750be4460d7fe98f5b4723e615603c90004c53106e20f2c2e46d7",
+        "git_blob": "5b37a788203261de66a7b517e497de629441c2fa"
+      },
+      {
+        "path": "runtime-notices/LICENSE-curl",
+        "bytes": 1062,
+        "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d",
+        "git_blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c"
+      },
+      {
+        "path": "runtime-notices/LICENSE-httplib",
+        "bytes": 1095,
+        "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9",
+        "git_blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d"
+      },
+      {
+        "path": "runtime-notices/LICENSE-jsonhpp",
+        "bytes": 1096,
+        "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831",
+        "git_blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d"
+      },
+      {
+        "path": "runtime-notices/LICENSE-linenoise",
+        "bytes": 1498,
+        "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378",
+        "git_blob": "455160f181435bfd84c1923352e4a41e69cc2941"
+      },
+      {
+        "path": "inspection.json",
+        "bytes": 83897,
+        "sha256": "9bfcd45380f69d9e0de251f31d6b242e9c42abfdda9c1d4553f5189642f32cc3",
+        "git_blob": "f4db665fa18ad56b9fac6d649181b7a6114bddee"
+      }
+    ],
+    "apiPairs": [
+      {
+        "name": "base-info",
+        "bytes": 3768,
+        "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+        "git_blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c"
+      },
+      {
+        "name": "base-tree",
+        "bytes": 2706,
+        "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+        "git_blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1"
+      },
+      {
+        "name": "gguf-info",
+        "bytes": 2248,
+        "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+        "git_blob": "b38ea0c22fb68331afca0a59ae9826655a749f23"
+      },
+      {
+        "name": "gguf-tree",
+        "bytes": 1409,
+        "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+        "git_blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68"
+      },
+      {
+        "name": "runtime-asset",
+        "bytes": 1675,
+        "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+        "git_blob": "0db5a2f6c8e625b10f5adad702671544c34d4a9e"
+      },
+      {
+        "name": "runtime-release",
+        "bytes": 23787,
+        "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+        "git_blob": "dccecdc6ca574330544da71841f7817494226d32"
+      },
+      {
+        "name": "runtime-tag",
+        "bytes": 334,
+        "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+        "git_blob": "fc04d5331b599ed25595340a327df9dfc5f50716"
+      }
+    ],
+    "hfBindings": [
+      {
+        "path": "hf/base/LICENSE.txt",
+        "bytes": 9673,
+        "git_blob_sha1": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+      },
+      {
+        "path": "hf/base/README.md",
+        "bytes": 21221,
+        "git_blob_sha1": "08571c1adfd84b3597fb1978325ab4b1bafad11e",
+        "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a"
+      },
+      {
+        "path": "hf/base/chat_template.jinja",
+        "bytes": 662,
+        "git_blob_sha1": "cfa52f550c16e3be14adcf73aa87454840365af2",
+        "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677"
+      },
+      {
+        "path": "hf/base/config.json",
+        "bytes": 1349,
+        "git_blob_sha1": "33721a59fe602c4f126fd8e8c93a6598da3657ca",
+        "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a"
+      },
+      {
+        "path": "hf/base/generation_config.json",
+        "bytes": 217,
+        "git_blob_sha1": "6029032f51d6ae962d02e6e291144c1a512ddf94",
+        "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47"
+      },
+      {
+        "path": "hf/base/special_tokens_map.json",
+        "bytes": 431,
+        "git_blob_sha1": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0",
+        "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e"
+      },
+      {
+        "path": "hf/base/tokenizer_config.json",
+        "bytes": 37763,
+        "git_blob_sha1": "35aaca5bec41602707a6a10c46faa419ddb2b6ab",
+        "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da"
+      },
+      {
+        "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+        "bytes": 135,
+        "git_blob_sha1": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78",
+        "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce"
+      },
+      {
+        "path": "hf/gguf/LICENSE.txt",
+        "bytes": 9673,
+        "git_blob_sha1": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+        "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+      },
+      {
+        "path": "hf/gguf/README.md",
+        "bytes": 21327,
+        "git_blob_sha1": "35287e2b457916b76fb3c65d30f715fe38035b32",
+        "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+      }
+    ],
+    "controls": [
+      {
+        "token_id": 127957,
+        "original": {
+          "content": "<|endoftext|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127958,
+        "original": {
+          "content": "<|startoftext|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127959,
+        "original": {
+          "content": "<|bos|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127960,
+        "original": {
+          "content": "<|eos|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127961,
+        "original": {
+          "content": "<|pad|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127962,
+        "original": {
+          "content": "<|extra_0|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127963,
+        "original": {
+          "content": "<|extra_1|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127964,
+        "original": {
+          "content": "<|extra_2|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127965,
+        "original": {
+          "content": "<|extra_3|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127966,
+        "original": {
+          "content": "<|extra_4|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127967,
+        "original": {
+          "content": "<|extra_5|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127968,
+        "original": {
+          "content": "<|extra_6|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127969,
+        "original": {
+          "content": "<|extra_7|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127970,
+        "original": {
+          "content": "<|extra_8|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127971,
+        "original": {
+          "content": "<|extra_9|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127972,
+        "original": {
+          "content": "<|extra_10|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127973,
+        "original": {
+          "content": "<|extra_11|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127974,
+        "original": {
+          "content": "<|extra_12|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127975,
+        "original": {
+          "content": "<|extra_13|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127976,
+        "original": {
+          "content": "<|extra_14|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127977,
+        "original": {
+          "content": "<|extra_15|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127978,
+        "original": {
+          "content": "<|extra_16|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127979,
+        "original": {
+          "content": "<|extra_17|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127980,
+        "original": {
+          "content": "<|extra_18|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127981,
+        "original": {
+          "content": "<|extra_19|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127982,
+        "original": {
+          "content": "<|extra_20|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127983,
+        "original": {
+          "content": "<|extra_21|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127984,
+        "original": {
+          "content": "<|extra_22|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127985,
+        "original": {
+          "content": "<|extra_23|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127986,
+        "original": {
+          "content": "<|extra_24|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127987,
+        "original": {
+          "content": "<|extra_25|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127988,
+        "original": {
+          "content": "<|extra_26|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127989,
+        "original": {
+          "content": "<|extra_27|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127990,
+        "original": {
+          "content": "<|extra_28|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127991,
+        "original": {
+          "content": "<|extra_29|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127992,
+        "original": {
+          "content": "<|extra_30|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127993,
+        "original": {
+          "content": "<|extra_31|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127994,
+        "original": {
+          "content": "<|extra_32|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127995,
+        "original": {
+          "content": "<|extra_33|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127996,
+        "original": {
+          "content": "<|extra_34|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127997,
+        "original": {
+          "content": "<|extra_35|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127998,
+        "original": {
+          "content": "<|extra_36|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 127999,
+        "original": {
+          "content": "<|extra_37|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128000,
+        "original": {
+          "content": "<|extra_38|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128001,
+        "original": {
+          "content": "<|extra_39|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128002,
+        "original": {
+          "content": "<|extra_40|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128003,
+        "original": {
+          "content": "<|extra_41|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128004,
+        "original": {
+          "content": "<|extra_42|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128005,
+        "original": {
+          "content": "<|extra_43|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128006,
+        "original": {
+          "content": "<|extra_44|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128007,
+        "original": {
+          "content": "<|extra_45|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128008,
+        "original": {
+          "content": "<|extra_46|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128009,
+        "original": {
+          "content": "<|extra_47|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128010,
+        "original": {
+          "content": "<|extra_48|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128011,
+        "original": {
+          "content": "<|extra_49|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128012,
+        "original": {
+          "content": "<|extra_50|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128013,
+        "original": {
+          "content": "<|extra_51|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128014,
+        "original": {
+          "content": "<|extra_52|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128015,
+        "original": {
+          "content": "<|extra_53|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128016,
+        "original": {
+          "content": "<|extra_54|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128017,
+        "original": {
+          "content": "<|extra_55|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128018,
+        "original": {
+          "content": "<|extra_56|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128019,
+        "original": {
+          "content": "<|extra_57|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128020,
+        "original": {
+          "content": "<|extra_58|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128021,
+        "original": {
+          "content": "<|extra_59|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128022,
+        "original": {
+          "content": "<|extra_60|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128023,
+        "original": {
+          "content": "<|extra_61|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128024,
+        "original": {
+          "content": "<|extra_62|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128025,
+        "original": {
+          "content": "<|extra_63|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128026,
+        "original": {
+          "content": "<|extra_64|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128027,
+        "original": {
+          "content": "<|extra_65|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128028,
+        "original": {
+          "content": "<|extra_66|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128029,
+        "original": {
+          "content": "<|extra_67|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128030,
+        "original": {
+          "content": "<|extra_68|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128031,
+        "original": {
+          "content": "<|extra_69|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128032,
+        "original": {
+          "content": "<|extra_70|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128033,
+        "original": {
+          "content": "<|extra_71|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128034,
+        "original": {
+          "content": "<|extra_72|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128035,
+        "original": {
+          "content": "<|extra_73|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128036,
+        "original": {
+          "content": "<|extra_74|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128037,
+        "original": {
+          "content": "<|extra_75|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128038,
+        "original": {
+          "content": "<|extra_76|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128039,
+        "original": {
+          "content": "<|extra_77|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128040,
+        "original": {
+          "content": "<|extra_78|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128041,
+        "original": {
+          "content": "<|extra_79|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128042,
+        "original": {
+          "content": "<|extra_80|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128043,
+        "original": {
+          "content": "<|extra_81|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128044,
+        "original": {
+          "content": "<|extra_82|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128045,
+        "original": {
+          "content": "<|extra_83|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128046,
+        "original": {
+          "content": "<|extra_84|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128047,
+        "original": {
+          "content": "<|extra_85|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128048,
+        "original": {
+          "content": "<|extra_86|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128049,
+        "original": {
+          "content": "<|extra_87|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128050,
+        "original": {
+          "content": "<|extra_88|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128051,
+        "original": {
+          "content": "<|extra_89|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128052,
+        "original": {
+          "content": "<|extra_90|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128053,
+        "original": {
+          "content": "<|extra_91|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128054,
+        "original": {
+          "content": "<|extra_92|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128055,
+        "original": {
+          "content": "<|extra_93|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128056,
+        "original": {
+          "content": "<|extra_94|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128057,
+        "original": {
+          "content": "<|extra_95|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128058,
+        "original": {
+          "content": "<|extra_96|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128059,
+        "original": {
+          "content": "<|extra_97|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128060,
+        "original": {
+          "content": "<|extra_98|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128061,
+        "original": {
+          "content": "<|extra_99|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128062,
+        "original": {
+          "content": "<|extra_100|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128063,
+        "original": {
+          "content": "<|extra_101|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128064,
+        "original": {
+          "content": "<|extra_102|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128065,
+        "original": {
+          "content": "<|extra_103|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128066,
+        "original": {
+          "content": "<|extra_104|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128067,
+        "original": {
+          "content": "<|extra_105|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128068,
+        "original": {
+          "content": "<|extra_106|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128069,
+        "original": {
+          "content": "<|extra_107|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128070,
+        "original": {
+          "content": "<|extra_108|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128071,
+        "original": {
+          "content": "<|extra_109|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128072,
+        "original": {
+          "content": "<|extra_110|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128073,
+        "original": {
+          "content": "<|extra_111|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128074,
+        "original": {
+          "content": "<|extra_112|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128075,
+        "original": {
+          "content": "<|extra_113|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128076,
+        "original": {
+          "content": "<|extra_114|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128077,
+        "original": {
+          "content": "<|extra_115|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128078,
+        "original": {
+          "content": "<|extra_116|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128079,
+        "original": {
+          "content": "<|extra_117|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128080,
+        "original": {
+          "content": "<|extra_118|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128081,
+        "original": {
+          "content": "<|extra_119|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128082,
+        "original": {
+          "content": "<|extra_120|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128083,
+        "original": {
+          "content": "<|extra_121|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128084,
+        "original": {
+          "content": "<|extra_122|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128085,
+        "original": {
+          "content": "<|extra_123|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128086,
+        "original": {
+          "content": "<|extra_124|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128087,
+        "original": {
+          "content": "<|extra_125|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128088,
+        "original": {
+          "content": "<|extra_126|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128089,
+        "original": {
+          "content": "<|extra_127|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128090,
+        "original": {
+          "content": "<|extra_128|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128091,
+        "original": {
+          "content": "<|extra_129|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128092,
+        "original": {
+          "content": "<|extra_130|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128093,
+        "original": {
+          "content": "<|extra_131|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128094,
+        "original": {
+          "content": "<|extra_132|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128095,
+        "original": {
+          "content": "<|extra_133|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128096,
+        "original": {
+          "content": "<|extra_134|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128097,
+        "original": {
+          "content": "<|extra_135|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128098,
+        "original": {
+          "content": "<|extra_136|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128099,
+        "original": {
+          "content": "<|extra_137|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128100,
+        "original": {
+          "content": "<|extra_138|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128101,
+        "original": {
+          "content": "<|extra_139|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128102,
+        "original": {
+          "content": "<|extra_140|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128103,
+        "original": {
+          "content": "<|extra_141|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128104,
+        "original": {
+          "content": "<|extra_142|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128105,
+        "original": {
+          "content": "<|extra_143|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128106,
+        "original": {
+          "content": "<|extra_144|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128107,
+        "original": {
+          "content": "<|extra_145|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128108,
+        "original": {
+          "content": "<|extra_146|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128109,
+        "original": {
+          "content": "<|extra_147|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128110,
+        "original": {
+          "content": "<|extra_148|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128111,
+        "original": {
+          "content": "<|extra_149|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128112,
+        "original": {
+          "content": "<|extra_150|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128113,
+        "original": {
+          "content": "<|extra_151|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128114,
+        "original": {
+          "content": "<|extra_152|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128115,
+        "original": {
+          "content": "<|extra_153|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128116,
+        "original": {
+          "content": "<|extra_154|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128117,
+        "original": {
+          "content": "<|extra_155|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128118,
+        "original": {
+          "content": "<|extra_156|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128119,
+        "original": {
+          "content": "<|extra_157|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128120,
+        "original": {
+          "content": "<|extra_158|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128121,
+        "original": {
+          "content": "<|extra_159|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128122,
+        "original": {
+          "content": "<|extra_160|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128123,
+        "original": {
+          "content": "<|extra_161|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128124,
+        "original": {
+          "content": "<|extra_162|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128125,
+        "original": {
+          "content": "<|extra_163|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128126,
+        "original": {
+          "content": "<|extra_164|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128127,
+        "original": {
+          "content": "<|extra_165|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128128,
+        "original": {
+          "content": "<|extra_166|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128129,
+        "original": {
+          "content": "<|extra_167|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128130,
+        "original": {
+          "content": "<|extra_168|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128131,
+        "original": {
+          "content": "<|extra_169|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128132,
+        "original": {
+          "content": "<|extra_170|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128133,
+        "original": {
+          "content": "<|extra_171|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128134,
+        "original": {
+          "content": "<|extra_172|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128135,
+        "original": {
+          "content": "<|extra_173|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128136,
+        "original": {
+          "content": "<|extra_174|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128137,
+        "original": {
+          "content": "<|extra_175|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128138,
+        "original": {
+          "content": "<|extra_176|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128139,
+        "original": {
+          "content": "<|extra_177|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128140,
+        "original": {
+          "content": "<|extra_178|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128141,
+        "original": {
+          "content": "<|extra_179|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128142,
+        "original": {
+          "content": "<|extra_180|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128143,
+        "original": {
+          "content": "<|extra_181|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128144,
+        "original": {
+          "content": "<|extra_182|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128145,
+        "original": {
+          "content": "<|extra_183|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128146,
+        "original": {
+          "content": "<|extra_184|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128147,
+        "original": {
+          "content": "<|extra_185|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128148,
+        "original": {
+          "content": "<|extra_186|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128149,
+        "original": {
+          "content": "<|extra_187|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128150,
+        "original": {
+          "content": "<|extra_188|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128151,
+        "original": {
+          "content": "<|extra_189|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128152,
+        "original": {
+          "content": "<|extra_190|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128153,
+        "original": {
+          "content": "<|extra_191|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128154,
+        "original": {
+          "content": "<|extra_192|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128155,
+        "original": {
+          "content": "<|extra_193|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128156,
+        "original": {
+          "content": "<|extra_194|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128157,
+        "original": {
+          "content": "<|extra_195|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128158,
+        "original": {
+          "content": "<|extra_196|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128159,
+        "original": {
+          "content": "<|extra_197|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128160,
+        "original": {
+          "content": "<|extra_198|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128161,
+        "original": {
+          "content": "<|extra_199|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128162,
+        "original": {
+          "content": "<|extra_200|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128163,
+        "original": {
+          "content": "<|extra_201|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128164,
+        "original": {
+          "content": "<|extra_202|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      },
+      {
+        "token_id": 128165,
+        "original": {
+          "content": "<|extra_203|>",
+          "lstrip": false,
+          "normalized": false,
+          "rstrip": false,
+          "single_word": false,
+          "special": true
+        }
+      }
+    ],
+    "unchangedFailedOriginals": [
+      "hf/base/LICENSE.txt",
+      "hf/base/README.md",
+      "hf/base/chat_template.jinja",
+      "hf/base/config.json",
+      "hf/base/generation_config.json",
+      "hf/base/special_tokens_map.json",
+      "hf/base/tokenizer_config.json",
+      "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "hf/gguf/LICENSE.txt",
+      "hf/gguf/README.md",
+      "runtime-inventory.json",
+      "runtime-notices/LICENSE-curl",
+      "runtime-notices/LICENSE-httplib",
+      "runtime-notices/LICENSE-jsonhpp",
+      "runtime-notices/LICENSE-linenoise"
+    ],
+    "runtimeInventory": {
+      "bytes": 14492619,
+      "full_crc": "PASS",
+      "inventory": [
+        {
+          "bytes": 646144,
+          "crc32": 2981503216,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-base.dll",
+          "sha256": "3c0da3f3ec2fc0aa4ba024900f6639f11bfef9bb8d98fd20d2f445a608a8126e"
+        },
+        {
+          "bytes": 842752,
+          "crc32": 145376812,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-alderlake.dll",
+          "sha256": "bb7762442e6cae27a10b1623e7a560a2ac55904083fc3152cb2d96970f0d3545"
+        },
+        {
+          "bytes": 845312,
+          "crc32": 963017028,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-haswell.dll",
+          "sha256": "d02152f18de660a5074e7240ea715188998570b8c9db2beef5c9bf4429de2030"
+        },
+        {
+          "bytes": 1058304,
+          "crc32": 3925953722,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-icelake.dll",
+          "sha256": "8e200a9c3a1c25a2d56948c65859b11473d596ce9a0ceff76ad4ad75dc483b92"
+        },
+        {
+          "bytes": 741376,
+          "crc32": 4041219833,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-sandybridge.dll",
+          "sha256": "ab6c9feae72fd6cc2fb873fdb0a3fbba00e9e9754bbd5f2dcfe13e6287d38d9a"
+        },
+        {
+          "bytes": 1320960,
+          "crc32": 2719389368,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-sapphirerapids.dll",
+          "sha256": "18a7baa7278cfd229011b61ae68496640b5e706485fe7fdc965b5b66ec8ff2ef"
+        },
+        {
+          "bytes": 1054720,
+          "crc32": 1648606212,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-skylakex.dll",
+          "sha256": "d7edbd59939b897bcfd6c3c4139a25f49945756f98e17ed6310fc58d3554f196"
+        },
+        {
+          "bytes": 576000,
+          "crc32": 1958498474,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-sse42.dll",
+          "sha256": "ab72c1ae356bc4dec7b78e3feeaa6b608d37f081dbb4d797001b30117d340465"
+        },
+        {
+          "bytes": 569344,
+          "crc32": 374740517,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-cpu-x64.dll",
+          "sha256": "6b3d242404a9409e824db38a2eb095704586dea048d64fb3bb9dc049533fa041"
+        },
+        {
+          "bytes": 130560,
+          "crc32": 3253698825,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml-rpc.dll",
+          "sha256": "ef5869cd8f26eca8371d4a9a2cff7b058bd54dcca33f03fef0fb1159b29eb7d1"
+        },
+        {
+          "bytes": 93696,
+          "crc32": 1703497336,
+          "crc_verified": true,
+          "directory": false,
+          "path": "ggml.dll",
+          "sha256": "8986c50dc36dd1b4a1f15f1df8719d8f9aa786db78c56802164e906ba09b5889"
+        },
+        {
+          "bytes": 3144776,
+          "crc32": 98615376,
+          "crc_verified": true,
+          "directory": false,
+          "path": "libcurl-x64.dll",
+          "sha256": "5bd5fda8cf2bef630dd4eed5e60b65af2aed9c76c1818c36133701c09cf6d0ac"
+        },
+        {
+          "bytes": 634936,
+          "crc32": 830217730,
+          "crc_verified": true,
+          "directory": false,
+          "path": "libomp140.x86_64.dll",
+          "sha256": "9ab1cb787e52b2a36133899c01c1db1f876067d1471cd224ead85f40a8152b99"
+        },
+        {
+          "bytes": 1062,
+          "crc32": 2215817814,
+          "crc_verified": true,
+          "directory": false,
+          "path": "LICENSE-curl",
+          "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d"
+        },
+        {
+          "bytes": 1095,
+          "crc32": 971200234,
+          "crc_verified": true,
+          "directory": false,
+          "path": "LICENSE-httplib",
+          "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9"
+        },
+        {
+          "bytes": 1096,
+          "crc32": 4146049127,
+          "crc_verified": true,
+          "directory": false,
+          "path": "LICENSE-jsonhpp",
+          "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831"
+        },
+        {
+          "bytes": 1498,
+          "crc32": 817623735,
+          "crc_verified": true,
+          "directory": false,
+          "path": "LICENSE-linenoise",
+          "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378"
+        },
+        {
+          "bytes": 2538496,
+          "crc32": 3617966734,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-batched-bench.exe",
+          "sha256": "8f71bec068cae4a709bd025e8fc6ae7c3d164743c8af0d9bae156a1694f5be43"
+        },
+        {
+          "bytes": 406528,
+          "crc32": 805337043,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-bench.exe",
+          "sha256": "c5fc4be84c32f368e44e3d369d7360c1543d4273381ba0727a33b6bde073124c"
+        },
+        {
+          "bytes": 2562560,
+          "crc32": 1048802491,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-cli.exe",
+          "sha256": "5b41d80411a2faf823938a4188aebe406246a70b933f273c639c99c2e7b77f34"
+        },
+        {
+          "bytes": 27648,
+          "crc32": 3096514222,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-gemma3-cli.exe",
+          "sha256": "d4d76b00f3c03aa324745d033f9eade94cb73439597892add84d39aa53bf7fca"
+        },
+        {
+          "bytes": 60416,
+          "crc32": 3705044914,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-gguf-split.exe",
+          "sha256": "726cc60d7c6d9e6b8c62ffe739872c886fc332f6293079a240cee828c10d2e30"
+        },
+        {
+          "bytes": 2629120,
+          "crc32": 1431444478,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-imatrix.exe",
+          "sha256": "6fb8ce921d7bc49b0f12080de1c306b98034a412bda15219315f938f0d9ed994"
+        },
+        {
+          "bytes": 27648,
+          "crc32": 3096514222,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-llava-cli.exe",
+          "sha256": "d4d76b00f3c03aa324745d033f9eade94cb73439597892add84d39aa53bf7fca"
+        },
+        {
+          "bytes": 27648,
+          "crc32": 3096514222,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-minicpmv-cli.exe",
+          "sha256": "d4d76b00f3c03aa324745d033f9eade94cb73439597892add84d39aa53bf7fca"
+        },
+        {
+          "bytes": 2545664,
+          "crc32": 2434970849,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-mtmd-cli.exe",
+          "sha256": "43d47ab61ef34a44e83948df0b2663fc699aec09b44fe87794826f38c349c543"
+        },
+        {
+          "bytes": 2666496,
+          "crc32": 2433123921,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-perplexity.exe",
+          "sha256": "9ab3b8cd6ffe8cac003e1d45da1822c9a81c51b1249fbb28d6152a511c6b74b4"
+        },
+        {
+          "bytes": 266752,
+          "crc32": 2966156159,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-quantize.exe",
+          "sha256": "a8fe8631fe862a4907959cc02b91794a60f8d6d070b749d50182caefc5e93bdc"
+        },
+        {
+          "bytes": 27648,
+          "crc32": 3096514222,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-qwen2vl-cli.exe",
+          "sha256": "d4d76b00f3c03aa324745d033f9eade94cb73439597892add84d39aa53bf7fca"
+        },
+        {
+          "bytes": 1993216,
+          "crc32": 2106955129,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-run.exe",
+          "sha256": "b78cb563b2f77c695f4c2e1bcab9f089c2e603e2b9016c6f41a3f2dbd5de86d4"
+        },
+        {
+          "bytes": 5722624,
+          "crc32": 3492226208,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-server.exe",
+          "sha256": "a66cb3876decb94ed5ee5d3894b94d94f741e9f5024f62cd6e7adb5ee194f7fd"
+        },
+        {
+          "bytes": 207360,
+          "crc32": 1923179809,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-tokenize.exe",
+          "sha256": "76cd20a7c0c4e0c68efd2402092cebd0c6b89115f60979dfa29a527fab041b2c"
+        },
+        {
+          "bytes": 2647040,
+          "crc32": 1733466880,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama-tts.exe",
+          "sha256": "f03159d9678357ca3be52a694031b33d04ff3ba0a3ea8099e2c383a31cee775e"
+        },
+        {
+          "bytes": 1874432,
+          "crc32": 1244229282,
+          "crc_verified": true,
+          "directory": false,
+          "path": "llama.dll",
+          "sha256": "c8aaae70fb8b3f53b123b8d15f8a896d77921d05c17be9cc60f2876914eab7c0"
+        },
+        {
+          "bytes": 674816,
+          "crc32": 1501463684,
+          "crc_verified": true,
+          "directory": false,
+          "path": "mtmd.dll",
+          "sha256": "66d53b4ac4e297a7a8568df333604cc094aeb7ac84f32eb9bccb575cdfbdd5b6"
+        },
+        {
+          "bytes": 51712,
+          "crc32": 2778315808,
+          "crc_verified": true,
+          "directory": false,
+          "path": "rpc-server.exe",
+          "sha256": "c89644e80fd64fb90f524086e887f9f39428a19de3f168d1f8ef3ad937f250b5"
+        }
+      ],
+      "kind": "DERIVED_FROM_COMPLETE_ORIGINAL_ZIP",
+      "sha256": "f4c815459375aec5da1ad065722fa65976d6e80d3a8bcdbd6e7fecfeca55830c"
+    },
+    "modelPointer": {
+      "bytes": 8725748608,
+      "previous_hymt2_model_bytes": 7981928896,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "size_difference_bytes": 743819712,
+      "size_difference_reason": "NOT_OBSERVED"
+    },
+    "generationBOS": {
+      "declaration": "ABSENT",
+      "model_config_bos": 127958,
+      "native_role": "NOT_OBSERVED",
+      "tokenizer_bos": 127958,
+      "value": null
+    },
+    "generation": {
+      "do_sample": true,
+      "eos_token_id": [
+        127960,
+        127967
+      ],
+      "pad_token_id": 127961,
+      "repetition_penalty": 1.05,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "transformers_version": "4.57.1"
+    },
+    "supportBindings": [
+      {
+        "path": "carr-library/docs/evidence/hy-mt3-7b-feasibility-20261204/actual-77d04c/artifact-api-observation.json",
+        "bytes": 929,
+        "sha256": "77546fe9cd8501d3914f498088af1adf9162116e39db85a81a7a976e5317ad19",
+        "git_blob": "17f870ea49f2c59b5ca168f26c1f8188b4028ccc"
+      },
+      {
+        "path": "carr-library/docs/evidence/hy-mt3-7b-feasibility-20261204/actual-77d04c/jobs-api.json",
+        "bytes": 2244,
+        "sha256": "9f4a380ad7f4318f35afe42a354920f36bcd9f4c2712121af34c68cbc9a87eaa",
+        "git_blob": "8c8e4eabdc6330a6fbf8dbad6cf50c795df7ccca"
+      },
+      {
+        "path": "carr-library/docs/evidence/hy-mt3-7b-feasibility-20261204/actual-77d04c/run-api.json",
+        "bytes": 13588,
+        "sha256": "ccc026501ec8bd8872def8ccdf72bde80155d5965856a313633f011988ad16a1",
+        "git_blob": "c56372324e63a8eca430c784b1a361d32311f537"
+      },
+      {
+        "path": "carr-library/docs/evidence/hy-mt3-7b-feasibility-20261204/actual-77d04c/source20-receipt-original.json",
+        "bytes": 532,
+        "sha256": "3855bbb0241e5336bb967672a3ddd636cfd2f2abe937e1b521199a9f284ab3d6",
+        "git_blob": "3a0126f3aa89138058ea0154920015dd21482e21"
+      },
+      {
+        "path": "carr-library/docs/evidence/hy-mt3-7b-feasibility-20261204/actual-77d04c/terminal-observation.json",
+        "bytes": 978,
+        "sha256": "890e8b2b1aceb4825a105263ae7d1a2db9d90da79c9a3907adb33b9456d03b5a",
+        "git_blob": "5f99fb2d8273bd97b4ffbf97513384d642d57ad8"
+      }
+    ],
+    "proof": {
+      "commit": "5729995507329fbbfa8fde7e36028e68045ea4aa",
+      "tree": "5edd144ff035ab0cdd740f767d909968dde456e2",
+      "base_candidate_leaves": 3663,
+      "proof_leaves": 3701,
+      "root_review_addition": 1,
+      "actual_evidence_additions": 37
+    },
+    "limits": {
+      "context_tokens": 2048,
+      "cpu_threads": 2,
+      "maximum_model_file_bytes": 10737418240,
+      "probe_seconds": 10800,
+      "readiness_seconds": 600,
+      "request_seconds": 180,
+      "total_seconds": 14400
+    }
+  },
+  "root_original_conclusion": {
+    "generation_bos_absent": "Exact original generation_config.json omits bos_token_id; no mutation, default insertion, or inferred native BOS behavior. Explicit BOS in model config and tokenizer remains127958.",
+    "generation_eos": [
+      127960,
+      127967
+    ],
+    "configuration_and_tokenizer_raw_roles_only": true,
+    "tokenizer209": "All209 complete original added_tokens_decoder rows independently compared, including every declared attribute.",
+    "all_metadata_pairs": "All7 before/after raw API pairs byte-identical.",
+    "full_model_not_acquired": true,
+    "model_size_gap_bytes": 743819712,
+    "model_size_gap_explanation": "NOT_OBSERVED_PENDING_FULL_GGUF_DIRECTORY",
+    "sampling_difference": "Original generation_config retains top_p0.8. The pinned README recommends7B top_p0.6. Neither changed provider or native recipe.",
+    "archive": "Exact14,492,619-byte b6099 archive SHA and full36-member CRC/hash inventory observed by reviewed inspector. Runtime not extracted or executed;4actual original license notices retained.",
+    "original_notice_limit": "Only four notice leaves exist in this runtime ZIP. A runtime distribution requires separately preserved original llama.cpp license under its pinned source authority; no fifth archive notice invented."
+  },
+  "preserved_failure": {
+    "run": 47333742941,
+    "job": 145043702164,
+    "conclusion": "FAILURE",
+    "proof": "7506be8e9a5caac998a11fa91a7f33052e848524",
+    "cause": "Previous inspector incorrectly required duplicated generation BOS. Original217-byte no-BOS generation config retained unchanged.",
+    "fifteen_originals_byte_equal": [
+      "hf/base/LICENSE.txt",
+      "hf/base/README.md",
+      "hf/base/chat_template.jinja",
+      "hf/base/config.json",
+      "hf/base/generation_config.json",
+      "hf/base/special_tokens_map.json",
+      "hf/base/tokenizer_config.json",
+      "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "hf/gguf/LICENSE.txt",
+      "hf/gguf/README.md",
+      "runtime-inventory.json",
+      "runtime-notices/LICENSE-curl",
+      "runtime-notices/LICENSE-httplib",
+      "runtime-notices/LICENSE-jsonhpp",
+      "runtime-notices/LICENSE-linenoise"
+    ]
+  },
+  "scope": {
+    "whole20_source_contracts": "ACTUAL_PASS_ZERO_SKIP",
+    "peer_review": "NOT_DONE_ROOT_FULL_INDEPENDENT_REVIEW_COMPLETED",
+    "header_parser": "NOT_RUN",
+    "model_download": "NOT_RUN",
+    "tensor_directory": "NOT_OBSERVED",
+    "full_vocabulary_and_merges": "NOT_OBSERVED",
+    "native_token_roles": "NOT_OBSERVED",
+    "native_eog": "NOT_OBSERVED",
+    "runtime_compatibility": "NOT_ESTABLISHED",
+    "native_model_execution": "NOT_RUN",
+    "linguistic_quality": "NOT_ACCEPTED",
+    "provider_edits": "NONE",
+    "app_build": "NOT_RUN",
+    "app_install": "NOT_RUN",
+    "model_distribution_clearance": "NOT_ESTABLISHED",
+    "old_hymt2_greedy_quality": "Previous root nonacceptance remains unchanged"
+  },
+  "next_gate": "A separate bounded inert observer must authenticate the entire fixed model before header parsing and retain the full original new tensor directory, metadata, control pieces and storage accounting. Root must review complete source/contracts/triggers before any acquisition."
+}
