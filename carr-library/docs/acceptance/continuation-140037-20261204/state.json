@@ -383,7 +383,7 @@
   "null_provider_blob": "19765bd501b636fce433540d9e6735f51d66151d",
   "native_source_reviews": {
     "root": "ROOT_AND_RUNTIME_SOURCE_ACCEPT",
-    "hymt": "ROOT_RUNTIME_PACKAGING_SOURCE_ACCEPT",
+    "hymt": "ROOT_RUNTIME_PACKAGING_SOURCE_ACCEPT_NESTED_PINS_CORRECTED",
     "musicgen": "ROOT_RUNTIME_RELEASE_SOURCE_ACCEPT"
   },
   "provider_intake": {
@@ -408,7 +408,7 @@
   },
   "next": "Await whole496 producer and currentfullaudio. Packaging admits original15-file provider only after exact whole producerSUCCESS. Root/Hy carriers bindproviderfile+exactworkflowpins and remain direct496; Music changesinlineprovider only and remains directpayloada499. Peer finalfullmaps, fresh404/createonce/readback three nativebranches, retain originalwholelogs afterterminal. AllfivewholeSUCCESS gates then finalplan+19-assetpublisher, independentverification/publicrelease, freshcanonicallease/ancestry andFF496. Neverpartialfinal.",
   "producer_step18_started_at": "2026-12-04T14:51:17Z",
-  "checkpoint_updated_at": "2026-12-04 20:55:27 UTC",
+  "checkpoint_updated_at": "2026-12-04 20:56:37 UTC",
   "producer_steps": {
     "18": {
       "name": "Build, install and exercise the complete bundle with runtime egress blocked",
@@ -2173,7 +2173,7 @@
       "all_23_workflow_pins": true,
       "all24_held_input_bounds": true,
       "source_cases": 93,
-      "independent_peer": "PENDING_PACKAGING"
+      "independent_peer": "ROOT_RUNTIME_PACKAGING_SOURCE_ACCEPT"
     },
     "musicgen": {
       "status": "ROOT_SOURCE_ACCEPT_PROVIDER_NULL_NO_REF",
@@ -2533,7 +2533,7 @@
   },
   "complete_gate_helper": "async function exactSuccessfulGate(expected) {\n const u=eval(\"(\"+load(\"u_fn\")+\")\"),repo=\"Oleksii-debug/AudioTacticalFPS\",base=\"https://api.github.com/repos/\"+repo;\n const results=await Promise.allSettled([tools.mcp__codex_apps__github_fetch({url:base+\"/actions/runs/\"+expected.run_id}),tools.mcp__codex_apps__github_fetch({url:base+\"/actions/runs/\"+expected.run_id+\"/attempts/\"+expected.attempt+\"/jobs?per_page=100\"})]);\n for(const r of results)if(r.status!==\"fulfilled\")throw Error(\"Gate metadata read failed: \"+String(r.reason));\n const run=u(results[0].value),value=u(results[1].value),jobs=value.jobs;\n if(run.id!==expected.run_id||run.run_attempt!==expected.attempt||run.event!==\"push\"||run.head_sha!==expected.commit||run.head_branch!==expected.branch||run.path!==expected.workflow||run.repository?.full_name!==repo||run.head_repository?.full_name!==repo||run.status!==\"completed\"||run.conclusion!==\"success\")throw Error(\"Exact whole run success not established\");\n if(value.total_count!==expected.job_count||jobs.length!==expected.job_count)throw Error(\"Wrong complete gate job set\");\n for(const j of jobs)if(j.run_id!==run.id||j.head_sha!==expected.commit||j.status!==\"completed\"||j.conclusion!==\"success\"||!j.name)throw Error(\"Exact whole job success not established\");\n const mapping=Object.fromEntries(jobs.map(j=>[String(j.id),j.name]));if(Object.keys(mapping).length!==jobs.length)throw Error(\"Duplicate jobs\");\n return {gate:{run_id:run.id,attempt:run.run_attempt,commit:run.head_sha,workflow:run.path,branch:run.head_branch,conclusion:\"success\",jobs:mapping},run,job_metadata:value};\n}",
   "hy_nested_pin_correction": {
-    "status": "ROOT_AND_RUNTIME_SOURCE_ACCEPT_PENDING_PACKAGING",
+    "status": "ROOT_RUNTIME_PACKAGING_SOURCE_ACCEPT",
     "superseded_unexecuted_carrier": "37dbab9b90a13c374b633898406f7de0d4526ea7",
     "old_gui": "4646f7c793da342bb4111e5c0e5fe728a73de931",
     "stale_path": "src/carr_library/providers.py",
@@ -2578,5 +2578,100 @@
       "review": "9971a5782e11a9f697fce772421cee3fd8201403",
       "dormant_legacy_hy_constants_not_called": true
     }
+  },
+  "hy_receipt_admission": {
+    "source": {
+      "cases": 93,
+      "breakdown": {
+        "receiver": 39,
+        "gui": 21,
+        "retention": 5,
+        "observer": 7,
+        "received_file": 14,
+        "policy": 7
+      },
+      "whole_modules_field_means_65_cases": true,
+      "failed": 0,
+      "skipped": 0
+    },
+    "artifacts": [
+      "canonical-hymt-received-source-<run>",
+      "canonical-hymt-received-core-<run>",
+      "canonical-hymt-received-workstation-<run>"
+    ],
+    "terminal": "acceptance.json",
+    "schema": "resonance.received-core-hymt3-workstation/1",
+    "preparation_status": "PREPARED_FOR_SAME_RECEIVED_INSTALLATION",
+    "terminal_status": "PASS",
+    "installed_python": 480,
+    "additional_installations": 0,
+    "required_originals": [
+      "plan.json",
+      "preparation.json",
+      "received-core-plan.json",
+      "received-core-native.json",
+      "received-core-policy.json",
+      "received-installed-before.json",
+      "received-installed-after.json",
+      "prepare/acceptance.json",
+      "acceptance.json",
+      "workstation/qualification.json",
+      "admission/commands.json",
+      "execution/commands.json",
+      "firewall-before.json",
+      "firewall-final.json",
+      "firewall-cleanup.json",
+      "firewall-always-cleanup.json",
+      "text-retention.json"
+    ],
+    "installed_before_after_byte_identical": true,
+    "source_bundle_original_inputs_equal": true,
+    "external_socket_both": {
+      "verdict": "DENIED",
+      "winerror": 10013
+    },
+    "execution_commands": 5,
+    "gui": {
+      "locales": [
+        "en",
+        "uk"
+      ],
+      "posts_each": 2,
+      "gets_each": 1,
+      "completed_translations_total": 2,
+      "explicitly_approved_cancellations_total": 2,
+      "decisions_each": [
+        "discovery No",
+        "discovery Yes",
+        "task No",
+        "task Yes",
+        "cancellation-task Yes"
+      ],
+      "all_default_no": true,
+      "worker_thread_observed_body": true,
+      "no_retry": true,
+      "held_contexts_exited": true,
+      "source_and_installed_after_equal": true,
+      "owner_closed": 1,
+      "family_quiescent": true
+    },
+    "foreground": {
+      "original_job_log_line": "CANONICAL_FOREGROUND_POLICY_JSON",
+      "status": "PASS_NATIVE_CORE_AND_RESTORED_PRECONDITION",
+      "before_is_actual_not_assumed_200000": true,
+      "readback": 0,
+      "restore_equals_before": true,
+      "native_exit": 0
+    },
+    "firewall": {
+      "final_status": "ENFORCED_BEFORE_AND_AFTER",
+      "programs": 29,
+      "primary_error": null,
+      "cleanup_errors": [],
+      "cleanup_and_always_cleanup": "PASS",
+      "persistent_profiles_unchanged": true
+    },
+    "original_inventory_required": true,
+    "retention_alone_is_not_qualification": true
   }
 }
