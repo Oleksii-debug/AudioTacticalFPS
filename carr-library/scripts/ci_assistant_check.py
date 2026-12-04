@@ -61,6 +61,7 @@ for pinned in ('False', 'True'):
                          'POSIX FIFO or executable-mode fault injection')
 
 MIXED_MODULES = frozenset(node.split('::', 1)[0] for node in WINDOWS_EXCLUDED)
+ISOLATED_MODULE = 'tests/assistant/test_res06_real_studio_production.py'
 _state = {}
 
 
@@ -177,7 +178,8 @@ def run_module(suite, *, checked, destination):
             command = [
                 sys.executable, '-B', '-c', child_runner(checked['PYTEST_CHILD']),
                 record['network'], 'source', str(ROOT), '-p', PLUGIN_NAME,
-                '-o', 'addopts=', '-o', 'xfail_strict=true', '-vv', '--durations=5',
+                '-o', 'addopts=', '-o', 'xfail_strict=true',
+                '-o', 'faulthandler_timeout=120', '-vv', '--durations=5',
                 '--assistant-platform-report', str(report),
                 '--assistant-required-suite', suite, '--junitxml', str(junit),
                 '--basetemp', str(Path(temporary) / 'pytest'), '--', suite,
@@ -215,14 +217,22 @@ def main():
     modules = sorted(path.relative_to(ROOT).as_posix()
                      for path in (ROOT / 'tests' / 'assistant').rglob('*.py')
                      if path.name.startswith('test_') or path.name.endswith('_test.py'))
-    if not modules or not MIXED_MODULES <= set(modules):
+    if not modules or not (MIXED_MODULES | {ISOLATED_MODULE}) <= set(modules):
         raise SystemExit('Missing required assistant module inventory.')
     if arguments.mixed_only:
         modules = sorted(MIXED_MODULES)
     checked = runpy.run_path(str(ROOT / 'scripts' / 'ci_check.py'))
+    # Finish the native studio suite before starting any concurrent modules.
+    records = [
+        run_module(suite, checked=checked, destination=destination)
+        for suite in modules if suite == ISOLATED_MODULE
+    ]
+    parallel_modules = [suite for suite in modules if suite != ISOLATED_MODULE]
     with ThreadPoolExecutor(max_workers=3, thread_name_prefix='assistant-suite') as executor:
-        records = list(executor.map(
-            lambda suite: run_module(suite, checked=checked, destination=destination), modules))
+        records.extend(executor.map(
+            lambda suite: run_module(suite, checked=checked, destination=destination),
+            parallel_modules))
+    records.sort(key=lambda row: row['suite'])
     summary = dict(status='PASS' if all(row['status'] == 'PASS' for row in records) else 'FAIL',
                    platform=sys.platform, modules=modules, results=records,
                    reviewed_windows_exclusions=len(WINDOWS_EXCLUDED))

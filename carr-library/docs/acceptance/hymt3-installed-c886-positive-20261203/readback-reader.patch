@@ -1,0 +1,11 @@
+--- readback-reader-before.py
++++ readback-reader.py
+@@ -59,7 +59,7 @@
+             mode = info.external_attr >> 16
+             require(not info.is_dir() and not info.flag_bits & 1
+                     and stat.S_IFMT(mode) in (0, stat.S_IFREG)
+-                    and PurePosixPath(name).suffix in ('.txt', '.json', '.log', '.jsonl', '.ndjson'),
++                    and PurePosixPath(name).suffix in ('.txt', '.json', '.log', '.jsonl', '.ndjson', '.html'),
+                     'Non-text or special evidence member')
+             require(info.file_size <= 8 * 1024**2, 'Evidence member too large')
+             total += info.file_size
