@@ -99,3 +99,63 @@ def test_catalog_exact_byte_boundary():
 def test_catalog_rejects_malformed_rows(raw):
     with pytest.raises(ValueError):
         _catalog(io.BytesIO(raw))
+
+
+@pytest.mark.parametrize('device,slots,before,after,set_ok,expected,error', [
+    ('CPU', '1', (10, 15), (2, 15), True, [2], None),
+    ('CPU', '2', (10, 15), (10, 15), True, [10], None),
+    ('CPU', '2', (8, 15), (8, 15), True, [], 'requested CPU budget'),
+    ('CPU', '1', (0, 15), (0, 15), True, [], 'requested CPU budget'),
+    ('CPU', '1', (2, 1), (2, 1), True, [], 'requested CPU budget'),
+    ('CPU', '0', (10, 15), (0, 15), True, [], 'requested CPU budget'),
+    ('CPU', '3', (15, 15), (7, 15), True, [], 'requested CPU budget'),
+    ('CPU', '1', None, None, True, [], 'inspect the worker CPU budget'),
+    ('CPU', '1', (10, 15), (2, 15), False, [2], 'apply the worker CPU budget'),
+    ('CPU', '2', (10, 15), None, True, [10], 'verify the applied worker CPU budget'),
+    ('CPU', '2', (10, 15), (2, 15), True, [10], 'verify the applied worker CPU budget'),
+    ('CPU', '2', (10, 15), (10, 7), True, [10], 'verify the applied worker CPU budget'),
+    ('Vulkan0', '2', (8, 15), None, True, [8], None),
+], ids=['one-sparse', 'two-sparse', 'undersubscribed', 'empty', 'invalid-system',
+        'zero-request', 'excess-request', 'inspect-fails', 'set-fails', 'readback-fails',
+        'readback-shrunk', 'readback-invalid-system', 'legacy-vulkan'])
+def test_windows_worker_cpu_affinity_contract(monkeypatch, device, slots, before, after,
+                                               set_ok, expected, error):
+    """Execute the actual worker's affinity statement against a synthetic Win32 API."""
+    import ast
+    import ctypes
+    from types import SimpleNamespace
+
+    queries, sets = [], []
+
+    def get_mask(process, available, system):
+        row = before if not queries else after
+        queries.append(process)
+        if row is None:
+            return 0
+        available._obj.value, system._obj.value = row
+        return 1
+
+    def set_mask(process, mask):
+        sets.append(mask)
+        return int(set_ok)
+
+    def get_process():
+        return 17
+
+    kernel = SimpleNamespace(GetCurrentProcess=get_process, GetProcessAffinityMask=get_mask,
+                             SetProcessAffinityMask=set_mask)
+    monkeypatch.setattr(ctypes, 'WinDLL', lambda *args, **kwargs: kernel, raising=False)
+    tree = ast.parse(_WORKER)
+    blocks = [node for node in tree.body if isinstance(node, ast.If)
+              and ast.unparse(node.test) == "sys.platform == 'win32'"]
+    assert len(blocks) == 1
+    code = compile(ast.Module(body=blocks, type_ignores=[]), '<worker-affinity>', 'exec')
+    namespace = dict(sys=SimpleNamespace(platform='win32'), ctypes=ctypes, device=device, slots=slots)
+    if error:
+        with pytest.raises(RuntimeError, match=error):
+            exec(code, namespace)
+    else:
+        exec(code, namespace)
+    assert sets == expected
+    expected_queries = 2 if device == 'CPU' and expected and set_ok else 1
+    assert queries == [17] * expected_queries

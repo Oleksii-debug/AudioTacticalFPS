@@ -69,11 +69,24 @@ if sys.platform == 'win32':
     if not kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)):
         raise RuntimeError('Could not inspect the worker CPU budget.')
     remaining, mask = allowed.value, 0
-    for _ in range(int(slots)):
+    requested = int(slots)
+    # The CPU worker must not silently run with fewer slots than requested.
+    # Keep the existing Vulkan path unchanged.
+    if device == 'CPU' and (not 1 <= requested <= 2 or not allowed.value
+                            or allowed.value & ~system.value):
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
+    for _ in range(requested):
         mask |= remaining & -remaining
         remaining &= remaining - 1
+    if device == 'CPU' and mask.bit_count() != requested:
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
     if not mask or not kernel.SetProcessAffinityMask(process, mask):
         raise RuntimeError('Could not apply the worker CPU budget.')
+    if device == 'CPU':
+        actual, current_system = ctypes.c_size_t(), ctypes.c_size_t()
+        if (not kernel.GetProcessAffinityMask(process, ctypes.byref(actual), ctypes.byref(current_system))
+                or actual.value != mask or actual.value & ~current_system.value):
+            raise RuntimeError('Could not verify the applied worker CPU budget.')
 raw = sys.stdin.buffer.read(1601)
 if len(raw) > 1600:
     raise ValueError('Choose a short OmniVoice speech segment.')
