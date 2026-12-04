@@ -651,8 +651,12 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
     if files.get("runtime-sbom.cdx.json") != expected_sbom:
         raise ValueError("staged runtime SBOM differs from admission")
     if notice_inventory is not None:
-        actual_notices = {name: digest for name, digest in files.items()
-                          if name == "notices/wheels" or name.startswith("notices/wheels/")}
+        # Match Windows-equivalent paths, but compare the original names.
+        # An alternate spelling must not introduce an unapproved notice.
+        actual_notices = {
+            name: digest for name, digest in files.items()
+            if any(key[:2] == ("notices", "wheels") for key in _archive_path_keys(name))
+        }
         if actual_notices != notice_inventory:
             raise ValueError("staged wheel notice inventory differs from admission")
     return files
