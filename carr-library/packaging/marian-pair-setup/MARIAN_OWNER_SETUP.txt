@@ -1,0 +1,187 @@
+MARIAN EN ↔ UK — ЛОКАЛЬНИЙ ПЕРЕКЛАДАЧ / LOCAL TRANSLATOR
+======================================================
+
+УКРАЇНСЬКОЮ
+-----------
+
+Цей окремий комплект містить дві спеціалізовані моделі Helsinki-NLP:
+opus-mt-en-uk для англійської → української та opus-mt-uk-en для
+української → англійської. Обидві працюють на процесорі через CTranslate2
+int8. Комплект використовує перевірений Python 3.11.18 установленої
+програми; власні залежності перекладача залишаються окремими.
+
+Потрібні: Windows x64, завершене встановлення Resonance та повністю
+розпакований комплект. Команди Setup і Start читають лише локальні файли.
+Вони нічого не завантажують і не встановлюють пакети у середовище програми.
+Під час роботи використовуються два потоки процесора. Точну потребу у
+вільному місці Setup показує перед вашим підтвердженням. Для кожного
+запуску також потрібне вільне місце у тимчасовій папці Windows: Start
+розпаковує й перевіряє окрему повну копію середовища, а після зупинки видаляє її.
+
+1. ВСТАНОВІТЬ ОКРЕМИЙ КОМПОНЕНТ
+
+Повністю розпакуйте Resonance-Marian-Translation-Kit.zip у звичайну локальну
+папку. Не запускайте команди безпосередньо з вікна ZIP.
+
+Відкрийте SetupMarianTranslation.cmd. У доступній текстовій консолі введіть
+папку встановленої програми, яка містить .venv. Якщо інсталятор створив
+вкладену папку app, виберіть саме app з її .venv.
+
+Виберіть НОВУ папку перекладача поза папкою програми й поза розпакованим
+комплектом. Можна натиснути Enter для запропонованого шляху в
+%LOCALAPPDATA%\Resonance\runtimes\opus-marian-en-uk-pair-v1.
+Наявну папку команда не перезаписує.
+
+Прочитайте обсяг копіювання, потребу у вільному місці та оригінальні
+ліцензії у tools\marian-pair-setup. Для моделей збережено Apache-2.0 і
+оригінальні картки; для залежностей — їхні оригінальні повідомлення.
+Підтвердьте введенням YES. Setup копіює точний архів, перевіряє всі його
+файли й створює marian-translation-runtime.json. Профіль у програмі
+створюється окремо. До появи PREPARED встановлення не завершене.
+
+2. ЗАПУСТІТЬ ПЕРЕКЛАДАЧ
+
+Відкрийте StartMarianTranslation.cmd, знову вкажіть папку програми з .venv,
+а потім виберіть створений marian-translation-runtime.json.
+Підтвердьте запуск словом YES. Дочекайтеся повідомлення «Готово / Ready».
+
+Адреса: http://127.0.0.1:18091
+Точна назва моделі:
+opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1
+
+Залиште вікно відкритим під час перекладу. Ctrl+C або закриття цього вікна
+зупиняє належний йому процес. Повторний Start при зайнятій адресі відмовляє;
+він не приєднується до стороннього сервера і не зупиняє його.
+
+3. СТВОРІТЬ ЛОКАЛЬНИЙ ПРОФІЛЬ У ПРОГРАМІ
+
+У налаштуваннях API/підключень додайте профіль із зручною назвою,
+наприклад «Marian EN ↔ UK». Виберіть тип:
+«Локальний LibreTranslate: явно вибрана адреса цього комп’ютера, без облікових даних».
+
+Це наявний тип сумісного локального протоколу; фактичні моделі цього
+комплекту — спеціалізована пара Marian. Вкажіть адресу та точну назву
+моделі з пункту 2. Ключ API не потрібний; локальна вартість нульова.
+Збережіть профіль. Не вибирайте профіль Qwen або кероване встановлення MADLAD.
+
+4. ПЕРЕКЛАДІТЬ І ПЕРЕВІРТЕ РЕЗУЛЬТАТ
+
+Відкрийте переклад вибраного матеріалу й виберіть створений профіль.
+Спочатку натисніть «Отримати перелік мов (&F)» і підтвердьте дію в діалозі
+«Погодити отримання переліку підтримуваних мов». Цей запит перевіряє
+перелік мов; вибраний текст на цьому етапі не передається.
+
+Виберіть явний напрямок English → Ukrainian або Ukrainian → English.
+Ця пара не підтримує автоматичне визначення мови та інші напрямки.
+Натисніть «Переглянути (&P)», прочитайте попередній перегляд, потім
+«Перекласти / продовжити (&R)». Перед першим передаванням тексту окремо
+підтвердьте діалог «Погодити передавання точного тексту».
+
+Перевірте переклад, особливо імена, числа, заперечення, терміни й двозначні
+слова. Оригінал і похідний переклад зберігаються окремо.
+«Експортувати похідну версію (&E)» створює доступні формати експорту.
+Успішне встановлення чи запуск не є підтвердженням мовної якості.
+
+5. ПЕРЕМІЩЕННЯ ТА ЗУПИНКА
+
+Спочатку зупиніть Start. Перемістіть УСЮ підготовлену папку разом із
+marian-translation-runtime.json, runtime і notices. Наступного разу
+виберіть manifest у новому місці. Адреса й точна назва моделі не змінюються.
+Не змінюйте файли всередині: їхні повні хеші перевіряються перед запуском
+і після завершення. Збережіть також початковий комплект із командами.
+
+Якщо Start не готовий, не запускайте переклад: прочитайте повідомлення
+у консолі. Порожній ввід у першому запиті або відмова від YES скасовує
+дію. Команди не знижують перевірки при помилці та не підміняють модель.
+
+
+ENGLISH
+-------
+
+This separate kit contains two dedicated Helsinki-NLP models:
+opus-mt-en-uk for English → Ukrainian and opus-mt-uk-en for
+Ukrainian → English. Both run on the CPU through CTranslate2 int8.
+The kit uses the installed application's verified Python 3.11.18;
+the translator's dependencies remain in a separate runtime.
+
+Requirements: Windows x64, a completed Resonance installation, and the
+fully extracted kit. Setup and Start read local files only. They download
+nothing and install no packages into the application's environment.
+Inference uses two CPU threads. Setup displays the exact free-space
+requirement before consent. Each Start also needs temporary disk space:
+it extracts and verifies a complete private runtime copy and removes that
+copy after the owned process stops.
+
+1. INSTALL THE OPTIONAL COMPONENT
+
+Extract the complete Resonance-Marian-Translation-Kit.zip to an ordinary
+local folder. Do not run the commands from inside the ZIP viewer.
+
+Open SetupMarianTranslation.cmd. In its accessible text console, enter
+the installed application folder containing .venv. If the installer
+created a nested app folder, choose that app folder and its .venv.
+
+Choose a NEW translator folder outside both the application and extracted
+kit. Enter accepts the proposed path under
+%LOCALAPPDATA%\Resonance\runtimes\opus-marian-en-uk-pair-v1.
+The command refuses to overwrite an existing folder.
+
+Read the copy size, free-space requirement and original notices under
+tools\marian-pair-setup. The models retain Apache-2.0 and their original
+cards; dependencies retain their original notices. Type YES to consent.
+Setup copies the exact archive, verifies every member, and creates
+marian-translation-runtime.json. Provider registration is separate.
+Installation is complete only when PREPARED appears.
+
+2. START THE TRANSLATOR
+
+Open StartMarianTranslation.cmd, enter the application folder with .venv,
+then select the prepared marian-translation-runtime.json.
+Type YES and wait for “Готово / Ready”.
+
+Endpoint: http://127.0.0.1:18091
+Exact model label:
+opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1
+
+Keep this window open while translating. Ctrl+C or closing the window stops
+the process it owns. A second Start refuses an occupied endpoint; it neither
+adopts nor stops another server.
+
+3. ADD THE LOCAL PROFILE IN THE APPLICATION
+
+In API/connections settings, add a profile with a friendly name such as
+“Marian EN ↔ UK”. Select:
+“Local LibreTranslate service (explicit loopback; no credentials)”.
+
+This existing profile type is the compatible local protocol. The actual
+models in this kit are the dedicated Marian pair. Enter the endpoint and
+exact model label from step 2. No API key is needed; local cost is zero.
+Save the profile. Do not select a Qwen profile or the managed MADLAD installer.
+
+4. TRANSLATE AND REVIEW
+
+Open Translation for the selected material and select your new profile.
+First choose “Fetch languages” and approve language discovery. This request
+fetches the language catalog; it does not send the selected text.
+
+Choose English → Ukrainian or Ukrainian → English explicitly.
+This pair does not support automatic language detection or other directions.
+Choose “Preview”, review the proposed operation, then “Translate / resume”.
+Separately approve the exact-text transfer before the first text request.
+
+Review names, numbers, negation, terminology and ambiguous words.
+The original and derivative translation remain separate.
+“Export derivative” creates the available export formats. Successful setup
+or startup does not establish linguistic quality.
+
+5. MOVE OR STOP
+
+Stop Start first. Move the ENTIRE prepared folder, including
+marian-translation-runtime.json, runtime and notices. On the next Start,
+select the manifest at its new location. The endpoint and exact model label
+remain the same. Keep all internal files unchanged: full hashes are verified
+before startup and after shutdown. Also retain the original command kit.
+
+If Start is not ready, do not translate; read its console error. Empty input
+at the first prompt or declining YES cancels the action. Errors do not relax
+admission or silently select another model.

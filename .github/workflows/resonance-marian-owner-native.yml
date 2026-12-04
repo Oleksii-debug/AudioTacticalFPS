@@ -1,0 +1,326 @@
+name: Marian pair installed owner full64 qualification
+
+on:
+  push:
+    branches: ["resonance/marian-owner-native-20261204-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native64:
+    runs-on: windows-2022
+    timeout-minutes: 272
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: qualification
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Preserve exact committed source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+          path: application
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Create only fresh owned runtime and evidence roots
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP ('resonance-marian-owner-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $stage) { throw 'The complete owned stage must be new.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          $evidence = Join-Path $stage 'evidence'
+          New-Item -ItemType Directory -Path $evidence,(Join-Path $evidence 'core'),(Join-Path $evidence 'control') | Out-Null
+          "MARIAN_OWNER_STAGE=$stage" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MARIAN_OWNER_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $application = Join-Path $env:GITHUB_WORKSPACE 'application'
+          if ((git -C $application rev-parse HEAD).Trim() -cne '9bb3a812678d4b58001db98bd7d06fcdfa0ae983') { throw 'The consuming application commit differs.' }
+          if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne '6e1784170dfb0e4fb5fe466c847e44d818ec24fa') { throw 'The consuming application tree differs.' }
+          git -C $application diff --exit-code HEAD --
+          if ($LASTEXITCODE -ne 0) { throw 'The consuming checkout is not immutable.' }
+      - name: Bind every source and run all109 isolated stdlib contracts
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:MARIAN_OWNER_EVIDENCE 'source'
+          if (Test-Path -LiteralPath $evidence) { throw 'Evidence output must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "MARIAN_OWNER_SOURCE_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $env:MARIAN_OWNER_SOURCE_EVIDENCE = $evidence
+          $program = @'
+          import ast, hashlib, json, os, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3,11,9) and sys.flags.isolated and sys.dont_write_bytecode
+          root=pathlib.Path.cwd()
+          base="9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
+          tree="6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+          expected={
+              "carr-library/packaging/build_marian_owner_kit.py": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+              "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
+              "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
+              "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
+              "carr-library/packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
+              "carr-library/packaging/StartMarianTranslation.cmd": "8e4135c7ddd3adf761fea59bde8a041488c9f6f6",
+              "carr-library/scripts/prepare_owner_engine_core.ps1": "103dcc68c6894d8947d108922d369f82c61a65eb",
+              "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
+              "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
+              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "9d42e5d76f88037eaee6e6a86693ff31b4c6d0d3",
+              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "b1d6f46207999a1203df2a0c80df5f24523e2570",
+              "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+              "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+              "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
+              "carr-library/tests/qualification/test_marian_installed_probe.py": "5ffce2f793165a0c294702392e47051ede795f96",
+              "carr-library/tests/qualification/test_marian_owner.py": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+              "carr-library/tests/qualification/test_marian_exports.py": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
+              "carr-library/tests/qualification/test_marian_conversion_materializer.py": "8c0aae49e687adc6551d88c654f28419372379f2",
+              "carr-library/tests/qualification/test_marian_owner_delivery.py": "2d205a4b9399b0580bc91e442de6c44ff62de190",
+              "carr-library/tests/packaging/test_marian_conversion_inputs.py": "21602d545f85172d08c46a64ee67aed04dd688e3",
+              "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+              "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+              "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "d70a851ebb270110cab19f68caa06295250336bd",
+              "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
+              "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
+              "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",
+              "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",
+              "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+              "carr-library/packaging/owner-engine-inputs/marian-conversion.json": "cbe8266e6af306b8dde00d7e512e152a233259e9"
+          }
+          workflow=".github/workflows/resonance-marian-owner-native.yml"
+          def git(*args):
+              return subprocess.check_output(["git","--no-replace-objects",*args],timeout=30).decode().strip()
+          assert git("rev-parse",base+"^{tree}")==tree
+          existing={"carr-library/scripts/publish_owner_draft.py","carr-library/tests/packaging/test_owner_draft_delivery.py"}
+          additions=set(expected)-existing
+          assert set(git("diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*additions,workflow)}
+          def sources():
+              result={}
+              for name in (*expected,workflow):
+                  path=root/name
+                  assert path.is_file() and not path.is_symlink()
+                  raw=path.read_bytes()
+                  sha=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+                  assert sha==git("rev-parse","HEAD:"+name)
+                  if name in expected:
+                      assert sha==expected[name]
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,11))
+                      compile(raw,name,"exec")
+                  result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":sha}
+              return result
+          before=sources()
+          script="""import importlib.util,json,pathlib,sys,unittest
+          path=pathlib.Path(sys.argv[1]); count=int(sys.argv[2])
+          spec=importlib.util.spec_from_file_location("_isolated_marian_contract",path)
+          module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+          suite=unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases()==count
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun==count and result.wasSuccessful() and not result.skipped
+          print(json.dumps({"status":"PASS","tests":count,"skipped":0}))
+          """
+          selected=(
+              ("carr-library/tests/qualification/test_marian_owner_setup.py",23),
+              ("carr-library/tests/qualification/test_marian_owner_builder.py",18),
+              ("carr-library/tests/qualification/test_marian_installed_probe.py",8),
+              ("carr-library/tests/qualification/test_marian_owner.py",8),
+              ("carr-library/tests/qualification/test_marian_exports.py",14),
+              ("carr-library/tests/qualification/test_marian_conversion_materializer.py",8),
+              ("carr-library/tests/qualification/test_marian_owner_delivery.py",4),
+              ("carr-library/tests/packaging/test_marian_conversion_inputs.py",13),
+              ("carr-library/tests/packaging/test_owner_draft_delivery.py",13),
+          )
+          reports=[]
+          evidence=pathlib.Path(os.environ["MARIAN_OWNER_SOURCE_EVIDENCE"])
+          for path,count in selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              reports.append({"path":path,**row})
+          publisher_reports=[]
+          publisher_selected=(
+              ("carr-library/tests/packaging/test_owner_publisher_observation.py",6),
+              ("carr-library/tests/packaging/test_owner_publisher_rate_wait.py",24),
+          )
+          for path,count in publisher_selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete publisher contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              publisher_reports.append({"path":path,**row})
+          after=sources()
+          assert before==after and not git("diff","--name-only","HEAD","--")
+          publisher_report={"status":"PASS","scope":"SEPARATE_PUBLISHER_SOURCE_CONTRACTS_ONLY",
+                            "source_commit":git("rev-parse","HEAD"),"tests":sum(r["tests"] for r in publisher_reports),
+                            "modules":publisher_reports,"source_before":before,"source_after":after,
+                            "original_marian_source_tests":109,"publication":"NOT_RUN"}
+          assert publisher_report["tests"]==30
+          (evidence/"publisher-wait-contracts.json").write_text(json.dumps(publisher_report,indent=2)+"\n",
+                                                              encoding="utf-8",newline="\n")
+          report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),
+                  "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),
+                  "modules":reports,"source_before":before,"source_after":after,
+                  "native":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
+          assert report["tests"]==109
+          (evidence/"source-contracts.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8",newline="\n")
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+          $files = @(
+            'carr-library/scripts/prepare_owner_engine_core.ps1',
+            'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1',
+            'carr-library/packaging/marian-owner.ps1'
+          )
+          foreach ($path in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification') $path), [ref]$tokens, [ref]$errors)
+            if ($errors.Count) { throw ('PowerShell parse failed: ' + $path) }
+          }
+          $pwsh = Join-Path $env:ProgramFiles 'PowerShell/7/pwsh.exe'
+          if (-not (Test-Path -LiteralPath $pwsh)) { throw 'Use the exact available PowerShell7 boundary host.' }
+          & $pwsh -NoProfile -NonInteractive -Command '$ErrorActionPreference="Stop"; foreach($name in @("Get-FileHash","Get-NetFirewallProfile","Set-NetFirewallProfile","New-NetFirewallRule","Get-NetFirewallRule","Get-NetFirewallApplicationFilter","Get-NetFirewallAddressFilter","Remove-NetFirewallRule")) { [void](Get-Command $name -ErrorAction Stop) }'
+          if ($LASTEXITCODE -ne 0) { throw 'Native boundary command availability failed.' }
+      - name: Build and admit the separate installed CORE3.11.18
+        id: core
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:MARIAN_OWNER_STAGE 'core') -Evidence (Join-Path $env:MARIAN_OWNER_EVIDENCE 'core') -Stage Prepare
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE preparation failed.' }
+      - name: Measure Windows space and memory before any model input download
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $memory = Get-CimInstance Win32_OperatingSystem
+          $env:MARIAN_TOTAL_MEMORY_BYTES = [string]([uint64]$memory.TotalVisibleMemorySize * 1024)
+          $env:MARIAN_FREE_MEMORY_BYTES = [string]([uint64]$memory.FreePhysicalMemory * 1024)
+          $program = @'
+          import json, os, pathlib, shutil
+          stage=pathlib.Path(os.environ["MARIAN_OWNER_STAGE"]).resolve(strict=True)
+          evidence=pathlib.Path(os.environ["MARIAN_OWNER_EVIDENCE"]).resolve(strict=True)
+          contract=json.loads(pathlib.Path("carr-library/packaging/owner-engine-inputs/marian-conversion.json").read_bytes())
+          selected=contract["files"]
+          assert set(selected)=={"archive","conversion"}
+          input_bytes=sum(row["bytes"] for row in selected.values())
+          required=input_bytes+1024**3
+          free=shutil.disk_usage(stage).free
+          total_memory=int(os.environ["MARIAN_TOTAL_MEMORY_BYTES"])
+          free_memory=int(os.environ["MARIAN_FREE_MEMORY_BYTES"])
+          record={"status":"PASS" if free>=required and total_memory>=4*1024**3 and free_memory>=2*1024**3 else "REFUSED",
+                  "input_bytes":input_bytes,"required_transfer_free_bytes":required,"actual_free_bytes":free,
+                  "total_memory_bytes":total_memory,"free_memory_bytes":free_memory,
+                  "required_total_memory_bytes":4*1024**3,"required_free_memory_bytes":2*1024**3,
+                  "original_torch_or_tf_weights_acquired":False,"owned_cleanup_performed":False,
+                  "complete_packaging_capacity":"Measured after exact input extraction, before site assembly by the original builder.",
+                  "native_peak_memory":"NOT_YET_MEASURED"}
+          target=evidence/"windows-capacity-before-inputs.json"
+          with target.open("x",encoding="utf-8",newline="\n") as stream:
+              json.dump(record,stream,sort_keys=True,indent=2);stream.write("\n")
+          print(json.dumps(record,sort_keys=True))
+          assert record["status"]=="PASS","Measured Windows capacity is insufficient before acquisition."
+          '@
+          $program | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Measured Windows disk or memory admission failed.' }
+      - name: Read only the two complete privately sealed conversion assets
+        timeout-minutes: 18
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/materialize_marian_conversion_input.py --engine marian-conversion --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --output (Join-Path $env:MARIAN_OWNER_STAGE 'private-inputs') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'conversion-inputs.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The strict private conversion input reader failed.' }
+      - name: Materialize the complete original private archive without executing it
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $readerReceipt = Join-Path $env:MARIAN_OWNER_EVIDENCE 'conversion-inputs.json'
+          $readerHash = (Get-FileHash -LiteralPath $readerReceipt -Algorithm SHA256).Hash.ToLowerInvariant()
+          python -I -B -X utf8 carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --input-receipt $readerReceipt --input-receipt-sha256 $readerHash --output (Join-Path $env:MARIAN_OWNER_STAGE 'converted-inputs') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'conversion-materialized.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact conversion archive materialization failed.' }
+      - name: Build and extract the actual finite Setup and Start kit
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $contract = Get-Content -LiteralPath 'carr-library/packaging/owner-engine-inputs/marian-conversion.json' -Raw | ConvertFrom-Json
+          python -I -B -X utf8 carr-library/packaging/build_marian_owner_kit.py --qualification-source (Join-Path (Get-Location).Path 'carr-library') --qualification-commit $env:GITHUB_SHA --application-checkout (Join-Path $env:GITHUB_WORKSPACE 'application') --converted-inputs (Join-Path $env:MARIAN_OWNER_STAGE 'converted-inputs') --conversion-provenance-sha256 $contract.files.conversion.sha256 --output (Join-Path $env:MARIAN_OWNER_STAGE 'kit') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'kit-build.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete owner kit ZIP build/extraction failed.' }
+      - name: Install then move the optional runtime and run all80POST64 through delivered Start
+        id: native
+        timeout-minutes: 90
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installed = Join-Path $env:MARIAN_OWNER_STAGE 'core/prepared/.venv/Scripts/python.exe'
+          $sourceProof = Join-Path $env:MARIAN_OWNER_EVIDENCE 'core/source-wheel-before.json'
+          $kitReceipt = Join-Path $env:MARIAN_OWNER_EVIDENCE 'kit-build.json'
+          $nativeEvidence = Join-Path $env:MARIAN_OWNER_EVIDENCE 'native'
+          if (Test-Path -LiteralPath $nativeEvidence) { throw 'The actual native evidence output must be new.' }
+          New-Item -ItemType Directory -Path $nativeEvidence | Out-Null
+          $sourceHash = (Get-FileHash -LiteralPath $sourceProof -Algorithm SHA256).Hash.ToLowerInvariant()
+          $kitHash = (Get-FileHash -LiteralPath $kitReceipt -Algorithm SHA256).Hash.ToLowerInvariant()
+          & $installed -I -B -X utf8 carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py --application (Join-Path $env:GITHUB_WORKSPACE 'application') --qualification (Get-Location).Path --qualification-commit $env:GITHUB_SHA --bundle (Join-Path $env:MARIAN_OWNER_STAGE 'core/prepared') --source-proof $sourceProof --source-proof-sha256 $sourceHash --kit (Join-Path $env:MARIAN_OWNER_STAGE 'kit/extracted-kit') --kit-receipt $kitReceipt --kit-receipt-sha256 $kitHash --converted-inputs (Join-Path $env:MARIAN_OWNER_STAGE 'converted-inputs') --runtime (Join-Path $env:MARIAN_OWNER_STAGE 'optional-runtime-original') --moved-runtime (Join-Path $env:MARIAN_OWNER_STAGE 'optional-runtime-moved') --evidence $nativeEvidence 2>&1 | Tee-Object (Join-Path $env:MARIAN_OWNER_EVIDENCE 'control/installed-owner.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual installed Setup/move/Start/full64 controller failed.' }
+      - name: Recheck the complete current CORE after the owned native scope
+        if: always() && steps.core.outcome == 'success'
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./carr-library/scripts/prepare_owner_engine_core.ps1 -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:MARIAN_OWNER_STAGE 'core') -Evidence (Join-Path $env:MARIAN_OWNER_EVIDENCE 'core') -Stage Verify
+          if ($LASTEXITCODE -ne 0) { throw 'The complete installed CORE changed.' }
+      - name: Bind full80POST64 evidence and copy the complete settled kit into private delivery
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py --qualification (Get-Location).Path --qualification-commit $env:GITHUB_SHA --application (Join-Path $env:GITHUB_WORKSPACE 'application') --core-evidence (Join-Path $env:MARIAN_OWNER_EVIDENCE 'core') --runtime-evidence (Join-Path $env:MARIAN_OWNER_EVIDENCE 'native') --kit-receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'kit-build.json') --input-receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'conversion-inputs.json') --materialization-receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'conversion-materialized.json') --converted-inputs (Join-Path $env:MARIAN_OWNER_STAGE 'converted-inputs') --source-contracts (Join-Path $env:MARIAN_OWNER_EVIDENCE 'source/source-contracts.json') --output (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'ready-assets.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source/core/input/full64 delivery binding failed.' }
+      - name: Retain the three complete owner assets only in a separately guarded private draft
+        timeout-minutes: 80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --observation (Join-Path $env:MARIAN_OWNER_EVIDENCE 'private-ready-rate-wait.json') -- --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 9bb3a812678d4b58001db98bd7d06fcdfa0ae983 --artifact-dir (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready') --manifest (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready/private-handoff-manifest.json') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'private-ready-publication.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The original private publisher refused delivery.' }
+      - name: Retain only code receipts and the complete synthetic full64 evidence
+        if: always() && env.MARIAN_OWNER_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: marian-owner-native64-evidence-${{ github.run_id }}
+          path: ${{ env.MARIAN_OWNER_EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 14
