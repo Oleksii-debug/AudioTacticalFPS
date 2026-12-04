@@ -195,7 +195,6 @@ def test_inline_destination_and_markers_are_literal(url, label):
 
 @pytest.mark.parametrize('value', [
     r'Before \[label](https://a.invalid) after.',
-    'Before ![label](https://a.invalid) after.',
     'Before [label](https://) after.',
     'Before [label](https://a.invalid after.',
     'Before [label](https://a.invalid "title") after.',
@@ -299,8 +298,6 @@ def test_angle_destination_preserves_markers(url, label):
 @pytest.mark.parametrize('value,expected', [
     (r'Before \[label](<https://a.invalid>) after.',
      ((False, r'Before \[label]('), (True, '<https://a.invalid>'), (False, ') after.'))),
-    ('Before ![label](<https://a.invalid>) after.',
-     ((False, 'Before ![label]('), (True, '<https://a.invalid>'), (False, ') after.'))),
     ('Before [label](<https://a.invalid> "title") after.',
      ((False, 'Before [label]('), (True, '<https://a.invalid> '), (False, '"title") after.'))),
     ('Before [label](<https://a.invalid> after.',
@@ -556,3 +553,114 @@ def test_heading_closing_marker_long_values(value):
         assert body == 'x' and len(closing) == 1000001
     else:
         assert body == value and closing == ''
+
+
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/photo.png',
+    'HTTP://example.invalid/ілюстрація(2).png',
+    'https://example.invalid/a(b(c)).png?n=42#x',
+    '<https://example.invalid/a(b).png>',
+    '<http://example.invalid/photo.png>',
+])
+@pytest.mark.parametrize('label', ['A crane', 'Журавель', ''])
+def test_image_destination_and_markers_are_literal(url, label):
+    value = f'Before ![{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    expected = ((False, 'Before'), (True, ' !['), (False, label),
+                (True, f']({url}) '), (False, 'after.')) if label else (
+                    (False, 'Before'), (True, f' ![]({url}) '), (False, 'after.'))
+    assert parts == expected
+    assert ''.join(part if literal else 'X' for literal, part in parts) == (
+        f'X ![{"X" if label else ""}]({url}) X')
+
+
+@pytest.mark.parametrize('value', [
+    r'Before \![label](https://a.invalid) after.',
+    'Before ![label](relative/path) after.',
+    'Before ![label](https://a.invalid "title") after.',
+    'Before ![label](https://a.invalid/a(b) after.',
+    'Before ![label](https://) after.',
+    'Before [ ](relative/path) after.',
+    'Before [](https://a.invalid) after.',
+    'Before [![label](https://a.invalid)](https://b.invalid) after.',
+])
+def test_unsupported_image_syntax_keeps_previous_policy(value):
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_image_code_precedence_and_even_escape():
+    tick = chr(96)
+    value = 'Before ' + tick + '![skip](https://a.invalid)' + tick + r' \\![ label ](https://b.invalid/a(b)) after.'
+    assert literals.inline_parts(value) == (
+        (False, 'Before'), (True, ' ' + tick + '![skip](https://a.invalid)' + tick + r' \\![ '),
+        (False, 'label'), (True, ' ](https://b.invalid/a(b)) '), (False, 'after.'))
+
+
+def test_image_shares_existing_link_budget(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1)
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts('[one](https://a.invalid) ![two](https://b.invalid)')
+
+
+@pytest.mark.parametrize('suffix', [')', '', ' )'])
+def test_image_long_destination_cancels(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('![label](https://' + 'x'*65536 + suffix, cancelled=stop)
+    assert calls == 24
+
+
+def test_image_mixed_lossless():
+    rng = random.Random(9016)
+    fragments = ['text', 'текст', '![label](https://a.invalid/a(b))',
+                 '![](<https://a.invalid/>)', '![label](https://broken',
+                 '[label](https://a.invalid)', '!', '[', ']', ' ', '\n', '\\', chr(96)+'code'+chr(96)]
+    for _ in range(1000):
+        value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
+        assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
+@pytest.mark.parametrize('heading', [False, True])
+@pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
+def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated):
+    import json
+    from carr_library.assistant.translation_structure import (
+        capture_text, export_structure, parts_and_mask, source_text)
+    from carr_library.assistant.translation_state import text_hash
+    prefix = '## ' if heading else ''
+    url = 'https://example.invalid/a(b).png?n=42'
+    value = prefix + f'First ![{label}]({url}) last.' + ending + ending + 'Next paragraph.'
+    document = capture_text(value, markdown=True)
+    parts, mask = parts_and_mask(value, document)
+    assert source_text(document) == value == ''.join(parts)
+    expected = ['First'] + ([label] if label else []) + ['last.', 'Next paragraph.']
+    assert [part for part, send in zip(parts, mask) if send] == expected
+    mapping = {'First': 'Перший', 'last.': 'останній.', 'Next paragraph.': 'Наступний абзац.'}
+    if label:
+        mapping[label] = translated
+    receipts = []
+    for index, (part, send) in enumerate(zip(parts, mask)):
+        output = mapping[part] if send else part
+        receipts.append({'index': index, 'source_sha256': text_hash(part),
+                         'translation_sha256': text_hash(output), 'text': output,
+                         'detected_source': None, 'operation_id': None,
+                         'request_hash': None, 'response_sha256': None})
+    rendered = export_structure(document, receipts)
+    rows = json.loads(rendered['structured-translation.json'])['documents'][0]['sections']
+    assert ''.join(row['text'] for row in rows) == value
+    assert ''.join(row['translated'] for row in rows) == (
+        prefix + f'Перший ![{translated}]({url}) останній.' + ending + ending + 'Наступний абзац.')
+    assert rendered['structured-bilingual.html'].count('<section><h2>') == int(heading)
+    assert '<img' not in rendered['structured-bilingual.html']
+    literal = next(i for i, (part, send) in enumerate(zip(parts, mask)) if not send and url in part)
+    receipts[literal]['text'] += 'changed'
+    receipts[literal]['translation_sha256'] = text_hash(receipts[literal]['text'])
+    with pytest.raises(ValueError, match='must remain unchanged'):
+        export_structure(document, receipts)
