@@ -213,3 +213,45 @@ def test_reviewed_utf8_notice_bytes_are_preserved(notice_fixture,body):
     record['sha256']=hashlib.sha256(body).hexdigest()
     run(source,staged,[record])
     assert (staged/'notices'/'wheels'/record['file']).read_bytes()==body
+
+
+@pytest.mark.parametrize("damage", ["short", "same-length", "extra-byte"])
+def test_staged_notice_inventory_write_fault_refused(notice_fixture, monkeypatch, damage):
+    source, staged, record, _ = notice_fixture
+    manifest = staged / "notices" / "wheels" / "SOURCES.json"
+    original = Path.open
+
+    class CorruptWriter:
+        def __init__(self, path, args, kwargs):
+            self.stream = original(path, *args, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def write(self, data):
+            extra = b"x" if isinstance(data, bytes) else "x"
+            if damage == "short":
+                return self.stream.write(data[:-1])
+            changed = extra + data[1:] if damage == "same-length" else data + extra
+            self.stream.write(changed)
+            return len(data)
+
+    def patched(path, *args, **kwargs):
+        if path == manifest and args and args[0] in ("x", "xb"):
+            return CorruptWriter(path, args, kwargs)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", patched)
+    with pytest.raises(OSError, match="notice inventory"):
+        run(source, staged, [record])
+
+
+def test_staged_notice_inventory_preserves_platform_bytes(notice_fixture):
+    import os
+    source, staged, record, _ = notice_fixture
+    run(source, staged, [record])
+    expected = (json.dumps([record], indent=2) + "\n").replace("\n", os.linesep).encode("utf-8")
+    assert (staged / "notices/wheels/SOURCES.json").read_bytes() == expected
