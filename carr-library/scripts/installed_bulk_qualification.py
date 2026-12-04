@@ -1,8 +1,9 @@
-"""Run the unchanged installed bulk in two owned, isolated pytest workers.
+"""Run the retained installed selector inventory in two isolated pytest workers.
 
 The five reviewed headless modules are moved to B in original selector order.
 Every other occurrence, including duplicates, stays in A. This script creates
 no new execution budget: the calling step supplies its existing UTC deadline.
+The two bibliography modules include four additional export regression cases.
 """
 from __future__ import annotations
 
@@ -24,8 +25,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
 EXPECTED_PYTHON_FILES = 474
-EXPECTED_CASES = {'A': 6512, 'B': 98}
-EXPECTED_TOTAL = 6610
+EXPECTED_CASES = {'A': 6516, 'B': 98}
+EXPECTED_TOTAL = 6614
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -847,7 +848,7 @@ def main(argv=None):
         raise primary
     try:
         counts = merge_results(evidence, final_report)
-        require(sum(counts.values()) == EXPECTED_TOTAL, 'The unchanged total must be 6610.')
+        require(sum(counts.values()) == EXPECTED_TOTAL, 'The complete installed total must be 6614.')
         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,
