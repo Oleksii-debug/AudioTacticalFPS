@@ -1,0 +1,218 @@
+{
+  "schema": "resonance.final-user-install-guidance/1",
+  "status": "SOURCE_BASED_DRAFT_AWAITING_ACTUAL_ARTIFACT_COMPARISON",
+  "source_commit": "2adac96b248a8069cb4827fdd2613ec084357b9d",
+  "source_tree": "e4db193eb3d8c0a979c71a80ddc9b4b9844a584a",
+  "producer_run": 47448624967,
+  "actual_artifact_obtained": false,
+  "actual_installer_executed_by_this_review": false,
+  "native_nvda_status": "NOT_RUN",
+  "generated_template_only_files": [
+    "EXPECTED_START_HERE_UK.txt",
+    "EXPECTED_INSTALLER_SCOPE.txt",
+    "OPTIONAL_OWNER_LOCAL_START_HERE_UK.txt"
+  ],
+  "fresh_machine_standard_route": "Setup.cmd -> explicit Microsoft download/UI when missing -> System32 verification -> Install.cmd",
+  "fresh_machine_owner_local_route": "SetupOnThisPC.cmd -> explicit fixed helper/native/audio downloads -> new local bundle -> offline install -> FFmpeg -> printed launcher",
+  "managed_exe_limitation": "ResonanceSetup.exe runs install_windows.py directly and does not invoke either prerequisite preparer. Prerequisites must already be prepared.",
+  "guide_file": "INSTALL_AND_START_UK_DRAFT.txt",
+  "inputs": [
+    {
+      "claim": "Назви архівів і вибір звичайного майстра",
+      "path": "carr-library/packaging/create_delivery.py",
+      "lines": [
+        594,
+        650
+      ],
+      "sha256": "09435582c2f1da47e2b4ba6e2b7967e8a41aeba9df8ee4a9a1de3e6ade621ead",
+      "bytes": 40612,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/create_delivery.py#L594-L650"
+    },
+    {
+      "claim": "Генерований текст для звичайного й локального встановлення",
+      "path": "carr-library/packaging/create_delivery.py",
+      "lines": [
+        401,
+        452
+      ],
+      "sha256": "09435582c2f1da47e2b4ba6e2b7967e8a41aeba9df8ee4a9a1de3e6ade621ead",
+      "bytes": 40612,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/create_delivery.py#L401-L452"
+    },
+    {
+      "claim": "Запуск підготовки Microsoft із Setup.cmd",
+      "path": "carr-library/packaging/Setup.cmd",
+      "lines": [
+        1,
+        26
+      ],
+      "sha256": "131b70a5f06b8c52a9a94a81d6358223937d6a6a33f7bffbb40a6d5f3473a374",
+      "bytes": 764,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/Setup.cmd#L1-L26"
+    },
+    {
+      "claim": "Запит згоди, перевірка System32 та обробка перезапуску",
+      "path": "carr-library/packaging/setup_local_native.py",
+      "lines": [
+        388,
+        527
+      ],
+      "sha256": "04977a5b914b568c8a038b7200a8c5ddf24b5ea2205ff44d879fbfb30b8241cf",
+      "bytes": 26235,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/setup_local_native.py#L388-L527"
+    },
+    {
+      "claim": "Єдиний запускний файл SetupOnThisPC.cmd",
+      "path": "carr-library/packaging/SetupOnThisPC.cmd",
+      "lines": [
+        1,
+        12
+      ],
+      "sha256": "397a0eacd6038d0033ead69c8e16b5eaaa440aff615bdca646503211ed495bda",
+      "bytes": 529,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/SetupOnThisPC.cmd#L1-L12"
+    },
+    {
+      "claim": "Нова локальна папка й перевірка Windows x64",
+      "path": "carr-library/packaging/setup_local_install.py",
+      "lines": [
+        198,
+        212
+      ],
+      "sha256": "b6e0ba2d1e0ff9bc50c40d1ae98e0c3ea393fcdcdcec3b028cac547f094c3202",
+      "bytes": 29978,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/setup_local_install.py#L198-L212"
+    },
+    {
+      "claim": "Окреме встановлення, FFmpeg і повідомлення про запуск",
+      "path": "carr-library/packaging/setup_local_install.py",
+      "lines": [
+        406,
+        562
+      ],
+      "sha256": "b6e0ba2d1e0ff9bc50c40d1ae98e0c3ea393fcdcdcec3b028cac547f094c3202",
+      "bytes": 29978,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/setup_local_install.py#L406-L562"
+    },
+    {
+      "claim": "Місце встановлення EXE та пункти меню Пуск",
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "lines": [
+        1,
+        45
+      ],
+      "sha256": "1e6e1510da51718b813a7b1707a388ce3102d2bf0d7220954e8e8d13189e8bdb",
+      "bytes": 11895,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/windows_installer/setup.iss.in#L1-L45"
+    },
+    {
+      "claim": "Прямий виклик офлайн-інсталятора з EXE",
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "lines": [
+        409,
+        437
+      ],
+      "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85",
+      "bytes": 39844,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/packaging/windows_installer/maintenance.py#L409-L437"
+    },
+    {
+      "claim": "Наявна користувацька інструкція, дані й клавіші",
+      "path": "carr-library/docs/START_UK.txt",
+      "lines": [
+        8,
+        89
+      ],
+      "sha256": "3552b06166481c21ba682a8e3677870eae02ec16f86b38b6618f7e3a63b98de6",
+      "bytes": 20980,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/docs/START_UK.txt#L8-L89"
+    },
+    {
+      "claim": "Збереження мови інтерфейсу й головні команди",
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "lines": [
+        699,
+        819
+      ],
+      "sha256": "df5b6efe688603b73e636697d0b17b99820e472a8efda4fd4f10bdd4caeff9a8",
+      "bytes": 99658,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/src/carr_library/ui/desktop_app.py#L699-L819"
+    },
+    {
+      "claim": "Точні українські назви пунктів меню",
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "lines": [
+        1,
+        122
+      ],
+      "sha256": "1e147a8a0095f04a22a9e1f237ea9520e576404c0f272ae7dc679bd58077deda",
+      "bytes": 15508,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/src/carr_library/ui/menu_localization.py#L1-L122"
+    },
+    {
+      "claim": "Пошук команди та вибір мови",
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "lines": [
+        710,
+        727
+      ],
+      "sha256": "8b8ee352d4367f678caad592838e1843480ab4c9623487b3496a389bbc213d55",
+      "bytes": 34760,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/src/carr_library/ui/keyboard_settings.py#L710-L727"
+    },
+    {
+      "claim": "Межі сценарію перевірки реальної клавіатури й NVDA",
+      "path": "carr-library/scripts/windows_nvda_smoke.py",
+      "lines": [
+        260,
+        332
+      ],
+      "sha256": "9c401ab15b4643b806f7818206326750a41d1920d328aa85204123779cbf200c",
+      "bytes": 24491,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/carr-library/scripts/windows_nvda_smoke.py#L260-L332"
+    },
+    {
+      "claim": "Поточний сценарій локального встановлення",
+      "path": ".github/workflows/resonance-canonical-focused-product.yml",
+      "lines": [
+        1020,
+        1100
+      ],
+      "sha256": "5d6d93f9bb8c0544b50c2b124e714ea224120afadf41d1e865ecabb67a7b24f3",
+      "bytes": 112720,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/.github/workflows/resonance-canonical-focused-product.yml#L1020-L1100"
+    },
+    {
+      "claim": "Обмеження EXE та склад переданого комплекту",
+      "path": ".github/workflows/resonance-canonical-focused-product.yml",
+      "lines": [
+        1381,
+        1455
+      ],
+      "sha256": "5d6d93f9bb8c0544b50c2b124e714ea224120afadf41d1e865ecabb67a7b24f3",
+      "bytes": 112720,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/2adac96b248a8069cb4827fdd2613ec084357b9d/.github/workflows/resonance-canonical-focused-product.yml#L1381-L1455"
+    }
+  ],
+  "outputs": {
+    "EXPECTED_INSTALLER_SCOPE.txt": {
+      "bytes": 1007,
+      "sha256": "cfb2c41e12189cdc667ede25481cf8646c532b9a9cdaca2b0a0b7b828e1f0c4a"
+    },
+    "EXPECTED_START_HERE_UK.txt": {
+      "bytes": 1943,
+      "sha256": "8569c785a44a4161ad7b8b523a09d243a88f6084ba3128e09d23eb9142003228"
+    },
+    "INSTALL_AND_START_UK_DRAFT.txt": {
+      "bytes": 7116,
+      "sha256": "184b642039a2f98d35ddf6e231d04626bfd91375a48a1b1e91a8732238e7f971"
+    },
+    "OPTIONAL_OWNER_LOCAL_START_HERE_UK.txt": {
+      "bytes": 1984,
+      "sha256": "8ab877b7eb8bed1ba731e05b7bc50d8a812fee080dd43220f323a1b1041f1bdf"
+    }
+  },
+  "recommended_user_entrypoint": "SetupOnThisPC.cmd",
+  "sealed_start_here_unchanged": true,
+  "accessibility_peer_readback": "ACCEPT_SOURCE_USER_FLOW; wording narrowed to Windows 11 x64; native execution remains NOT_RUN"
+}
