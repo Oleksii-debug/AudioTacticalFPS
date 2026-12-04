@@ -1,6 +1,7 @@
 """Playback command and cleanup boundaries; native wx/device proof is separate."""
 from dataclasses import replace
 from pathlib import Path
+from threading import RLock
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -43,6 +44,11 @@ def studio(state='playing', position=40, total=80):
 @pytest.mark.parametrize('state,method', [('playing', 'pause'), ('paused', 'resume')])
 def test_pause_toggle_uses_the_current_worker_state(state, method):
     view = studio(state)
+    view.controller = SimpleNamespace(result=None)
+    view.playback.native = SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0)
+    view.playback._queue = ()
+    view.playback.path = view.playback.process = view.playback._device_id = None
+    view.playback.segments = ()
     view.pause_resume()
     getattr(view.playback, method).assert_called_once_with()
     view._error.assert_not_called()
