@@ -717,3 +717,27 @@ def test_start_failure_is_not_replaced_by_cleanup_observation_error(tmp_path, mo
     finally:
         monkeypatch.setattr(capture_process, "stop_owned_process", real_stop)
         session.stop()
+
+
+def test_cli_preserves_start_failure_when_final_cleanup_also_fails(tmp_path, monkeypatch):
+    primary = ValueError("original CLI startup refusal")
+    attempts = []
+    class Session:
+        def __init__(self, root, state, *, port, expected_sha256):
+            assert state == tmp_path / "state"
+            assert port == 18090 and expected_sha256 is None
+        def start(self):
+            raise primary
+        def stop(self):
+            attempts.append("stop")
+            raise RuntimeError("CLI cleanup observation " + "x" * 2048)
+    monkeypatch.setattr(owner, "bootstrap", lambda root: None)
+    monkeypatch.setattr(owner, "_host", lambda root: None)
+    monkeypatch.setattr(owner, "CompanionSession", Session)
+    with pytest.raises(ValueError, match="original CLI startup refusal") as error:
+        owner.main(["start", "--state", str(tmp_path / "state")])
+    assert error.value is primary
+    assert attempts == ["stop"]
+    assert len(primary.__notes__) == 1
+    assert "CLI cleanup observation" in primary.__notes__[0]
+    assert len(primary.__notes__[0]) < 600

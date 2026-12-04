@@ -477,6 +477,7 @@ def main(argv=None):
         args.state = Path(temporary)
     session = CompanionSession(root, args.state, port=args.port,
                                expected_sha256=args.manifest_sha256)
+    primary = None
     try:
         print("Перевірка локального перекладача й запуск Hy-MT3. Зупинка — Ctrl+C.", flush=True)
         ready = session.start()
@@ -494,8 +495,17 @@ def main(argv=None):
                 raise RuntimeError("The owned translator stopped unexpectedly.")
     except (KeyboardInterrupt, EOFError):
         pass
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        session.stop()
+        try:
+            session.stop()
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            primary.add_note("Owned translator CLI cleanup also failed: " +
+                             type(cleanup).__name__ + ": " + str(cleanup)[:512])
     return 0
 
 

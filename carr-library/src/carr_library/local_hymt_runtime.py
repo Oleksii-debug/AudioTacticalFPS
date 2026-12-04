@@ -36,7 +36,7 @@ from .providers import ProviderProfile
 # folder, newly assembled inventory or remembered record cannot extend this set.
 QUALIFIED_MANIFESTS = frozenset()
 DIRECTORY = "tools/hymt-setup/builder"
-CONTROLLER_BLOB = "c1d661be3735da15a3e6b93d8c2811dc98d2f8ef"
+CONTROLLER_BLOB = "a93f832aa80234527f1ada1249ddee80923ac822"
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"
 BUILDER_BLOB = "00324589c0e186fd88c751eb8f23773fe3c8b124"
 INPUT_LOCK_SHA256 = "ba78c0e9db8c4928ed6d75e717103025ab66796b5f164351bd23f904ee6b692e"
