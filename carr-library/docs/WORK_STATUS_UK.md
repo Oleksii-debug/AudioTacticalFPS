@@ -813,3 +813,12 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 ## 2026-12-04 — DONE: остаточне зведення SAPI 4 з c7
 
 Після приймання Stop, media verification і бібліографічних виправлень збережено всі 13 канонічних шляхів. Точне source-дерево `4ebeda669cc5bf128351adc0e2e34620ea6019ac` незалежно прийняте: 27 controller PASS, 0 FAIL/SKIP; усі сім owner-викликів допущені зі збереженими режимами й лімітами; усі 109 finite pins та шість bulk pins збігаються. Склад 550/478 незмінний; чотири додаткові бібліографічні випадки піднімають оголошену bulk-вимогу до **A6521 + B117 = 6638**. Ці 6638 не позначені виконаними. [Оригінальний журнал і точні межі зведення](acceptance/res-finish-sapi4-c7-20261204/README_UK.md). Windows цього складу ще NOT_RUN у момент запису; попередні snapshots залишені дослівно.
+
+
+## DONE — RES-FINISH: OpenVoice в поточному SAPI4/PCM складі, 2026-12-05
+
+Прийнятий PR #2190 зведено з canonical944c8a5e без втрати SAPI4, source/installed backup, Book, reader, translation чи нових PCM bounds. Source commit93adb0bcec0353a949f2f7ed65d03f3b0e6f0e76/treec84f400d248fb951507f10a35d16f1bae799f866 точно відповідає локально виконаномуbc1fd254. 41 donor path незмінний; лише три файли контролю зведені з актуальними перевірками.
+
+DONE: 21 повний модуль/1073 parentPASS окремо source та fresh isolated installed,0FAIL/SKIP; кожний із21 installed-модулів перевірив478 Python-файлів. Wheel550/478, SHA25637f447918edccba01f1cd61c82368651afecfcd08d14d9352a52b69348ae785f. Попередні20/1040, первинні build/preimport failures, точні команди, незалежні ACCEPT і маніфест збережені в docs/acceptance/res-finish-openvoice-20261205/. Повторені випадки не сумуються;41 subreport окремо.
+
+DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk selector occurrences та mandatory owner gates збережені. Нова11-case вибірка дає requiredA6532+B117=6649; повнийbulk тут NOT_RUN. Новий Windows package, real model/voice, фізичне прослуховування й ручне приймання лишаються окремими відкритими умовами. Наявний815 owner run47441798226 не перезапускався й не оголошувався PASS.
