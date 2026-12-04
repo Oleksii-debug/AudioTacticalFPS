@@ -1,0 +1,39 @@
+{
+  "schema": "installed-inventory-independent-review/1",
+  "reviewer": "reader_audit",
+  "verdict": "APPROVE",
+  "canonical_base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "qualified_source_commit": "c1d6e1358fcb92e3674e54a58518f6cef8b7c452",
+  "inventory_before": 474,
+  "inventory_after": 475,
+  "only_added_module": "carr_library/reader/_capture_original.py",
+  "controller_only_change": "EXPECTED_PYTHON_FILES = 474 -> 475",
+  "controller_blob": "361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89",
+  "test_blob": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+  "controller_test_unchanged": true,
+  "workflow_only_change": "Two current controller/test blob pins refreshed",
+  "all_workflow_blob_pins_match_working_bytes": {
+    "carr-library/scripts/installed_bulk_qualification.py": "361eb42eb9738e3d8bf28f76c1d2bd4ef4dd8d89",
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+    "carr-library/scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "case_counts_and_all_other_controller_bytes_unchanged": {
+    "EXPECTED_PYTHON_FILES": 475,
+    "EXPECTED_CASES": {
+      "A": 6516,
+      "B": 117
+    },
+    "EXPECTED_TOTAL": 6633
+  },
+  "historical_workflows_byte_identical_to_source_commit": [
+    ".github/workflows/resonance-installed-bulk-original-reader.yml",
+    ".github/workflows/resonance-diarization-installed-diagnostic.yml"
+  ],
+  "git_diff_check": "PASS",
+  "tests_or_builds_executed_for_this_review": false,
+  "separate_confirmation": "The separately authorized c1d6 wheel/source verifier and actual installed harness both count 475 Python files, including this private reader helper.",
+  "limitations": "No Windows/native installed-bulk execution or 6633-case bulk pass is claimed by this read-only inventory review."
+}

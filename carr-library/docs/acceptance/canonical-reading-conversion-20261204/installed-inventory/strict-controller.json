@@ -1,0 +1,34 @@
+{
+  "schema": "resonance-installed-inventory-controller-qualification/1",
+  "status": "PASS",
+  "source_base_commit": "c1d6e1358fcb92e3674e54a58518f6cef8b7c452",
+  "command": [
+    "/workspace/scratch/65d05310cdc5/test-env/bin/python",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "1",
+    "tests/packaging/test_installed_bulk_qualification.py"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 3.5804095849998703,
+  "outer_test_cases": 27,
+  "failed": 0,
+  "skipped": 0,
+  "source_unchanged": true,
+  "sha256_before_and_after": {
+    "carr-library/scripts/installed_bulk_qualification.py": "994c297c9a7fbaf105579ea2253c89b2ae0941782246f90e12ad09b5bb82daca",
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": "fa081d4e8175a3cf5e990506235ad102dbd0ca33c1c89c9b26a6941507e19061",
+    "carr-library/scripts/ci_check.py": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": "5d023b1f6db36bff66b845db1f92339d2998a01a0119675cb7f27f114f9a2f5c"
+  },
+  "log_bytes": 6964,
+  "log_sha256": "9fa8e3f547be393b2b863675a88e34e316d8f13684804fe4bb510e58ff94f702",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "linux",
+  "not_run": [
+    "Windows execution",
+    "installed full6633-suite execution",
+    "package build"
+  ]
+}
