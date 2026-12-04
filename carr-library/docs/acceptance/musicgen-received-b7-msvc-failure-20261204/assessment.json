@@ -1,0 +1,50 @@
+{
+  "schema": "resonance.musicgen-failure-evidence/1",
+  "run_id": 47371687193,
+  "job_id": 145175948742,
+  "attempt": 1,
+  "workflow_commit": "b7f8c30052b90dd7cc6346da110dfaf459520162",
+  "product_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "product_tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+  "overall": "FAILURE",
+  "source_contracts": {
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "named_pass_lines": 48
+  },
+  "received_core": {
+    "status": "READY_FOR_OFFLINE_NATIVE_CORE",
+    "complete_outer_inverse": "PASS",
+    "entries": 15,
+    "application_inverse": "PASS",
+    "source_inverse": "PASS",
+    "installed_app": "NOT_RUN"
+  },
+  "first_failure": {
+    "step": 14,
+    "name": "Bind the existing ordinary x64 compiler and source-MSYS2 tools",
+    "time_utc": "2026-12-04T16:07:01.0152407Z",
+    "exception": "The existing x64 MSVC toolchain is absent.",
+    "observed_limit": "The original guard did not print its path or LASTEXITCODE. Its text does not establish whether either was missing, unset, or nonzero.",
+    "sdk_build": "NOT_RUN",
+    "models": "NOT_ACQUIRED",
+    "neural_generation": "NOT_RUN",
+    "five_file_companion": "NOT_CREATED"
+  },
+  "inline_originals_verified": 8,
+  "inline_original_bytes": 54028,
+  "artifact_scope": "Original diagnostic artifact metadata retained. Archive bytes were not downloaded or independently inverse-verified in this evidence closure.",
+  "hypothesis": {
+    "status": "UNCONFIRMED_PENDING_SEPARATE_HOST_OBSERVATION",
+    "description": "Select-Object -First 1 can stop an upstream native program before LASTEXITCODE is set; the original guard treats null as unequal to zero.",
+    "sources": [
+      "https://github.com/PowerShell/PowerShell/issues/19848",
+      "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-object?view=powershell-7.5",
+      "https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md"
+    ]
+  },
+  "historical_failure_preserved": true,
+  "rerun_inferred": false
+}
