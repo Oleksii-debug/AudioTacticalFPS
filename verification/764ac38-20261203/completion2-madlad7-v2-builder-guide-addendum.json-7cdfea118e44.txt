@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-madlad7-v2-builder-guide-pagefile-addendum/1",
+  "status": "SOURCE_ONLY",
+  "base_packet": "ca33f7e4b83995fc3294d455a639150a49598ac9",
+  "guide": {
+    "before": {
+      "blob": "3f4a6dacd5aec0a86bc9f9d0b3dba36b8286538a",
+      "bytes": 16683,
+      "sha256": "451fe88b471635106f23a6e505c0584791af2e379e5a16ec82529d0b872ff898"
+    },
+    "after": {
+      "blob": "39758ef0dc2b0f8991f8347627a9add281e98a64",
+      "bytes": 16913,
+      "sha256": "248e4570f9879f9a2406d59b59c4ed398f2ff016650f59be67001f819a957607"
+    },
+    "transforms": [
+      {
+        "before": "пам'яті недостатньо; налаштування Windows не змінюються\nавтоматично.",
+        "after": "пам'яті недостатньо. Комплект не змінює налаштування Windows;\nавтоматичне збільшення файла підкачування самою Windows може\nвикористати додаткове місце на диску."
+      },
+      {
+        "before": "large programs if needed; the kit does not change Windows settings.\nHaving 16 GB",
+        "after": "large programs if needed. The kit does not change Windows settings;\nWindows automatic page-file growth can use additional disk space.\nHaving 16 GB"
+      }
+    ]
+  },
+  "builder": {
+    "before": {
+      "blob": "e5fd13690eea959053c70beb9d48d8fb0e176ca2",
+      "bytes": 48082,
+      "sha256": "88467fded186d771fcd8a38cb1dfe042107b2b8648a83d462a8e4b71b5dcf4ae"
+    },
+    "after": {
+      "blob": "2c7be3010e5a8b4e30d9d8ace6ceebfadf1cc4fa",
+      "bytes": 48082,
+      "sha256": "738a15789dc911f944d2b1d963b3675b5ec5d5b35d7f4eb1720c1ba3cb980092"
+    },
+    "transform": {
+      "before": "\"3f4a6dacd5aec0a86bc9f9d0b3dba36b8286538a\"",
+      "after": "\"39758ef0dc2b0f8991f8347627a9add281e98a64\""
+    }
+  },
+  "full_forward_inverse_exact": true,
+  "scope": "Clarify that the kit changes no Windows setting while Windows automatic page-file growth can use disk space; bind the complete changed guide. Every other builder byte, source pin, recipe, gate and behavior remains exact. No execution or ref."
+}

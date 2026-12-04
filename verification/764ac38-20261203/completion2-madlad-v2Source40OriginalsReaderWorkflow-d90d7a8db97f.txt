@@ -1,0 +1,290 @@
+name: Inspect complete MADLAD7 v2 owner source40 originals
+on:
+  push:
+    branches: [resonance/inspect-madlad7-v2-owner-source40-20261204-764ac38]
+    paths: [.github/workflows/resonance-inspect-madlad7-v2-owner-source40.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Validate two pure chunk contracts and retain all9 original owner source40 files as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          import unittest
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15890823332
+          EXPECTED_SIZE = 7163
+          EXPECTED_SHA = "8b1c7435801aac87726eea89ec408fe97fe81ab2a586c9106d20f5e4bb1c5122"
+          EXPECTED_FILES = 9
+          SOURCE = "3544871d40ee187c59c2582c854717d9894d2acb"
+          ORIGINAL_RUN = 47428182980
+          ORIGINAL_STATUS = "SUCCESS"
+          REQUIRED_SUFFIXES = ("source-admission.json", "source40-worker.json", "source40-worker.stdout.log", "source40-worker.stderr.log", "source40-runtime.json", "source40-runtime.stdout.log", "source40-runtime.stderr.log", "source40.json", "evidence-inventory.json")
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          # Every admitted artifact member is retained as exact original bytes in base64 chunks.
+          
+          require(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0
+                  and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2
+                  and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)
+                  and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE)
+                  and type(EXPECTED_FILES) is int and 0 < EXPECTED_FILES <= 2000
+                  and type(ORIGINAL_RUN) is int and ORIGINAL_RUN > 0
+                  and ORIGINAL_STATUS in ("SUCCESS", "FAILURE")
+                  and type(REQUIRED_SUFFIXES) is tuple and 0 < len(REQUIRED_SUFFIXES) <= 12,
+                  "The actual owner source40 artifact authority has not been bound.")
+          
+          REPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"
+          CHUNK_BYTES = 190000
+
+          def blob_identity(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+          def chunks(text):
+              require(type(text) is str, "Complete original text must be a string.")
+              raw = text.encode("ascii")
+              require(0 < len(raw) <= 16 * 1024**2, "Complete original text exceeds its fixed bound.")
+              parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)]
+              require(parts and b"".join(parts) == raw
+                      and all(0 < len(part) <= CHUNK_BYTES for part in parts),
+                      "Exact original evidence chunking failed.")
+              return raw, parts
+
+          def blob_response(raw, status, expected):
+              require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,
+                      "Immutable evidence blob creation did not return its bounded success.")
+              value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                                 parse_constant=bad_constant)
+              require(type(value) is dict and value.get("sha") == expected
+                      and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,
+                      "Immutable evidence blob identity or repository differs.")
+              return expected
+
+          class ChunkContracts(unittest.TestCase):
+              def test_exact_chunk_boundaries_and_roundtrip(self):
+                  original = '{"original":"\\ufeff\\u0410::#"}\n' + "x" * (CHUNK_BYTES * 2 + 7)
+                  raw, parts = chunks(original)
+                  self.assertEqual(raw, original.encode("ascii"))
+                  self.assertEqual(b"".join(parts).decode("utf-8"), original)
+                  self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])
+                  self.assertEqual(len(parts), 3)
+                  self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)
+                  self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])
+                  for invalid in ("", b"x", "\u0410"):
+                      with self.subTest(invalid=repr(invalid)):
+                          with self.assertRaises((RuntimeError, UnicodeEncodeError)):
+                              chunks(invalid)
+
+              def test_blob_response_refuses_changed_status_repository_and_identity(self):
+                  expected = blob_identity(b"retained original bytes\n")
+                  value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}
+                  good = json.dumps(value).encode("utf-8")
+                  self.assertEqual(blob_response(good, 201, expected), expected)
+                  negatives = [
+                      (good, 200),
+                      (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),
+                      (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),
+                      (b'{"sha":"a","sha":"b"}', 201),
+                      (b'{"sha":NaN}', 201),
+                      (b'[]', 201),
+                      (b'', 201),
+                      (b'x' * 65537, 201),
+                  ]
+                  for data, status in negatives:
+                      with self.subTest(status=status, bytes=len(data)):
+                          with self.assertRaises((RuntimeError, ValueError)):
+                              blob_response(data, status, expected)
+
+          source_result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))
+          require(source_result.testsRun == 2 and source_result.wasSuccessful()
+                  and not source_result.skipped and not source_result.expectedFailures
+                  and not source_result.unexpectedSuccesses,
+                  "The two source-only chunk/response contracts failed.")
+
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          evidence_token = token
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the actual finite diagnostic run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(0 < len(entries) <= 2000 and len(set(names)) == len(names),
+                      "Unexpected original evidence inventory.")
+              require(sum(row.file_size for row in entries) <= 160 * 1024**2,
+                      "Original evidence exceeds the read-only bound.")
+              files, retained, chunked, selected = {}, {}, {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive
+                          and ".." not in name.parts and "\\" not in entry.filename
+                          and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)
+                          and 0 <= entry.file_size <= 64 * 1024**2,
+                          "Unexpected original archive member.")
+                  if entry.is_dir():
+                      continue
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  require(name.suffix in (".json", ".jsonl", ".txt", ".log", ".iss", ".xml"),
+                          "An original owner source40 member is not an admitted evidence file.")
+                  require(len(data) <= 32 * 1024**2,
+                          "The complete original owner source40 member exceeds its output bound.")
+                  encoded_member = base64.b64encode(data).decode("ascii")
+                  require(base64.b64decode(encoded_member, validate=True) == data,
+                          "Original bytes did not roundtrip through base64.")
+                  pieces = [encoded_member[index:index + 4096]
+                            for index in range(0, len(encoded_member), 4096)]
+                  require("".join(pieces) == encoded_member and all(len(piece) <= 4096 for piece in pieces),
+                          "Owner source40 output framing changed the complete original bytes.")
+                  chunked[entry.filename] = pieces
+              require(sum(row["bytes"] for row in files.values()) <= 32 * 1024**2,
+                      "Complete original owner source40 evidence exceeds its output bound.")
+              require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)
+                      and not selected, "The exact complete original diagnostic inventory differs.")
+              for suffix in REQUIRED_SUFFIXES:
+                  matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
+                  require(len(matches) == 1, "An exact original required native member is missing or ambiguous.")
+              evidence_presence = {}
+              for suffix in REQUIRED_SUFFIXES:
+                  matches = [name for name in files if name == suffix or name.endswith("/" + suffix)]
+                  require(len(matches) <= 1, "Original partial native evidence is ambiguous.")
+                  evidence_presence[suffix] = matches[0] if matches else None
+              output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+                  "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",
+                  "files": files, "retained_original_base64_chunks": chunked,
+                  "base64_chunk_characters": 4096,
+                  "chunk_framing": {"order": "JOIN_ARRAY_WITH_EMPTY_SEPARATOR_THEN_BASE64_DECODE"},
+                  "source40_evidence_file_presence": evidence_presence,
+                  "selected_original_child_fields": selected,
+                  "source_contract_verdict": "NOT_INFERRED_BY_DATA_READER"},
+                  ensure_ascii=True, sort_keys=True, indent=2)
+              encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require("##[" not in encoded and "::" not in encoded
+                      and json.loads(encoded) == json.loads(output),
+                      "Log transport changed the selected original evidence.")
+              complete, parts = chunks(encoded + "\n")
+              chunk_index = []
+              try:
+                  for number, part in enumerate(parts):
+                      expected = blob_identity(part)
+                      request_body = json.dumps({"encoding": "utf-8", "content": part.decode("ascii")},
+                                                ensure_ascii=True, separators=(",", ":")).encode("ascii")
+                      request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",
+                          headers={"Authorization": "Bearer " + evidence_token,
+                                   "Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                                   "X-GitHub-Api-Version": "2022-11-28",
+                                   "User-Agent": "Resonance-immutable-original-observation-retention"})
+                      try:
+                          with opener.open(request, timeout=30) as response:
+                              created = blob_response(response.read(65537), response.status, expected)
+                      except HTTPError as error:
+                          error.close()
+                          raise RuntimeError("Immutable evidence blob creation failed.") from None
+                      except (URLError, TimeoutError, OSError):
+                          raise RuntimeError("Immutable evidence blob creation did not complete.") from None
+                      chunk_index.append({"part": number, "bytes": len(part),
+                          "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})
+              finally:
+                  del evidence_token
+              index = {"schema": "resonance-original-native-evidence-chunks/1", "status": "PASS",
+                  "inspection": "COMPLETE_ORIGINAL_MADLAD7_V2_OWNER_SOURCE40_EVIDENCE",
+                  "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},
+                  "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,
+                  "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",
+                  "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "encoding": "ASCII JSON carrying every exact original byte as base64; no projections",
+                  "whole_bytes": len(complete), "whole_sha256": hashlib.sha256(complete).hexdigest(),
+                  "whole_git_identity": blob_identity(complete), "max_chunk_bytes": CHUNK_BYTES,
+                  "chunks": chunk_index, "original_files": files, "original_file_count": len(files),
+                  "complete_original_bytes": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections",
+                  "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+                  "source40_evidence_file_presence": evidence_presence,
+                  "selected_projection_files": sorted(selected),
+                  "source_contract_verdict": "NOT_INFERRED_BY_DATA_READER",
+                  "transport_only_bounds": {"complete_ascii_json_bytes": 16 * 1024**2,
+                                            "compact_index_ascii_bytes": 65536}}
+              safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)
+              safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require(len(safe_index.encode("ascii")) <= 65536
+                      and json.loads(safe_index) == index, "Compact retention index changed.")
+              print("MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_BEGIN", flush=True)
+              print(safe_index, flush=True)
+              print("MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_END", flush=True)
+          PY
+

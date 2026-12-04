@@ -1,0 +1,536 @@
+{
+  "schema": "resonance-madlad7-v2-owner-builder-source-preparation/1",
+  "status": "SOURCE_ONLY_UNEXECUTED",
+  "application": {
+    "commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "wheel_bytes": 2737463,
+    "wheel_sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"
+  },
+  "donor": {
+    "path": "carr-library/packaging/build_translategemma_owner_kit.py",
+    "blob": "ac5d38026556a3d551689f21507e9f4345499f82",
+    "bytes": 44223,
+    "sha256": "4b20321c5f3a160d9dc8434e2839d2d678fffd8473f17dec2d1313e52e9a2db4",
+    "scope": "Qualified packaging primitives only; rejected TranslateGemma recipe conveys no model quality or owner acceptance."
+  },
+  "current": {
+    "path": "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+    "blob": "e5fd13690eea959053c70beb9d48d8fb0e176ca2",
+    "bytes": 48082,
+    "sha256": "88467fded186d771fcd8a38cb1dfe042107b2b8648a83d462a8e4b71b5dcf4ae",
+    "lines": 839
+  },
+  "guide": {
+    "path": "carr-library/packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt",
+    "blob": "3f4a6dacd5aec0a86bc9f9d0b3dba36b8286538a",
+    "bytes": 16683,
+    "sha256": "451fe88b471635106f23a6e505c0584791af2e379e5a16ec82529d0b872ff898"
+  },
+  "transforms": [
+    {
+      "name": "header and fixed source/data identities",
+      "before": "\"\"\"Build the small, separately owned community TranslateGemma Q6 Windows CPU kit.\n\nThe builder handles pinned source, ZIP and PE data only. It copies the exact\nCORE CRT supplement with original notices, verifies native import symbols,\nand renders the reviewed Setup. No model weight download, DLL load, inference\nor application-provider mutation occurs here. Actual owner Setup performs the\none immutable large download later.\n\"\"\"\nfrom __future__ import annotations\nimport argparse\nfrom contextlib import contextmanager\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path, PurePosixPath\nimport re\nimport shutil\nimport stat\nimport subprocess\nimport sys\nimport time\nimport types\nimport zipfile\n\nAPP = \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\nTREE = \"a3f2de3c828f153484be9fb28efb37d6c1051203\"\nENGINE = \"translategemma-llama-cpu\"\nPROTOCOL = \"translategemma-12b-translation/1\"\nMODEL = \"translategemma-12b-q6_k-41d7c8a-translation-v1\"\nENDPOINT = \"http://127.0.0.1:18091\"\nINSPECTION_SHA = \"826df32eee6641c43f0687939b021e334bb5676ddcabd7ec437d0d5bc179d02a\"\nMAX_JSON = 16 * 1024**2\nMAX_EXPANDED = 256 * 1024**2\nMAX_FILES = 1024\nMAX_PATHS = 4096\nMAX_ARCHIVE = 256 * 1024**2\nKIT_MANIFEST = \"translategemma12-kit.json\"\nRUNTIME_ARCHIVE = \"translategemma12-runtime.zip\"\nPREFIX = \"scripts/qualification/translategemma12/\"\nSUPPORT = \"packaging/translategemma12-setup/\"\nRECIPE = {\"temperature\": 0.0, \"top_p\": 1.0, \"top_k\": 1,\n          \"repetition_penalty\": 1.0, \"max_output_tokens\": 2048,\n          \"context_tokens\": 4096, \"seed\": 42}\n# Exact OS providers observed in official b12774 native PE tables fd57a036.\n# CORE providers are checked separately below; no prefix or host-path fallback.\nWINDOWS_SYSTEM_DLLS = frozenset({\n    \"advapi32.dll\",\n    \"api-ms-win-core-synch-l1-2-0.dll\",\n    \"api-ms-win-crt-convert-l1-1-0.dll\",\n    \"api-ms-win-crt-environment-l1-1-0.dll\",\n    \"api-ms-win-crt-filesystem-l1-1-0.dll\",\n    \"api-ms-win-crt-heap-l1-1-0.dll\",\n    \"api-ms-win-crt-locale-l1-1-0.dll\",\n    \"api-ms-win-crt-math-l1-1-0.dll\",\n    \"api-ms-win-crt-runtime-l1-1-0.dll\",\n    \"api-ms-win-crt-stdio-l1-1-0.dll\",\n    \"api-ms-win-crt-string-l1-1-0.dll\",\n    \"api-ms-win-crt-time-l1-1-0.dll\",\n    \"api-ms-win-crt-utility-l1-1-0.dll\",\n    \"bcrypt.dll\",\n    \"bcryptprimitives.dll\",\n    \"crypt32.dll\",\n    \"iphlpapi.dll\",\n    \"kernel32.dll\",\n    \"ntdll.dll\",\n    \"psapi.dll\",\n    \"ws2_32.dll\",\n})\nSOURCE_PINS = {\n    \"packaging/translategemma12-setup/setup_translategemma_translation.py.in\": \"09f7ad479f5f5c04cff0730728163c0d227f5ae5\",\n    \"packaging/translategemma12-setup/START_UK_EN.txt\": \"d76f7910cfd5aba77e6ecb72418ef7a6ea87c8b2\",\n    \"packaging/translategemma12-setup/translategemma12-owner.ps1\": \"26dda79652dd95325396289de1f51403261fdffe\",\n    \"packaging/translategemma12-setup/SetupTranslateGemma12.cmd\": \"2dc224c0d768c85169e12b09f71c40660bc45242\",\n    \"packaging/translategemma12-setup/StartTranslateGemma12.cmd\": \"834db515aab075a21f0022e24afbe073e9b8bd4d\",\n    \"packaging/translategemma12-setup/MODEL-LICENSE.html\": \"8d8aa62e90c340e27561acf415707eb332f742e1\",\n    \"packaging/translategemma12-setup/MODEL-CARD.md\": \"e156567c5a14d00e98d3af3962c41b9b05724351\",\n    \"packaging/translategemma12-setup/RUNTIME-LICENSE.txt\": \"e7dca554bcb802f98408383a864404e3aa4eacca\",\n    \"scripts/qualification/translategemma12/worker.py\": \"04fe44cdd1c1afa1e1f0de813081d4f5c42ee0c4\",\n    \"scripts/qualification/translategemma12/translategemma_core.py\": \"9cd474dde7f89966701d96edd17f5bb91fe44500\",\n    \"scripts/qualification/translategemma12/translategemma_inputs.py\": \"fe49fdf1d499c4ff0ea91747ccf92bd52dd89f65\",\n    \"scripts/qualification/translategemma12/inspect_native_pe.py\": \"636856a2fa0ad878d1ca540f536d7f972336cf71\",\n    \"scripts/qualification/translategemma12/input-inspection.json\": \"aeddb5ab826d36fc2e8e074415503f3bf47c4a0d\",\n    \"scripts/qualification/translategemma12/model-metadata-observation.json\": \"ad82355f5e66fcea0fec39334239cade183f43b0\",\n    \"scripts/qualification/translategemma12/native-input-observation.json\": \"054775319d6b90e21b245c9f6003f3cddfd76a06\"\n}\nAPPLICATION_PINS = {\n    \"src/carr_library/native_runtime.py\": \"ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa\",\n    \"src/carr_library/native_file_metadata.py\": \"148a20112a70b0543d14782061c83a9426246a18\",\n    \"packaging/runtime-notices/LICENSE.bzip2.txt\": \"cf96e1cb95cfcee7d762ba176bc5a953060e7003\",\n    \"packaging/runtime-notices/LICENSE.cpython.txt\": \"2308494de96a4a483e9aa7e9e1eb8dddb03f099d\",\n    \"packaging/runtime-notices/LICENSE.libffi.txt\": \"ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c\",\n    \"packaging/runtime-notices/LICENSE.liblzma.txt\": \"71bace856d56870590508924bea22e7c361ebb6b\",\n    \"packaging/runtime-notices/LICENSE.libuuid.txt\": \"77dfae44b7606110a5535148c924f140c9e21086\",\n    \"packaging/runtime-notices/LICENSE.openssl-3.txt\": \"3e705150955c622ca1e9d2c71a9c3dfe2c830fcb\",\n    \"packaging/runtime-notices/LICENSE.sqlite.txt\": \"f43ea61f9d596168ad892459091c8377dc4e2892\",\n    \"packaging/runtime-notices/LICENSE.tcl.txt\": \"393489a07af7eccf240029f62ce513e6fdc1e96e\",\n    \"packaging/runtime-notices/LICENSE.tix.txt\": \"e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6\",\n    \"packaging/runtime-notices/SOURCES.json\": \"145181f42f418ebb70624de52407ac85401e0756\"\n}\n\n",
+      "after": "\"\"\"Build the separately owned MADLAD7 v2 Windows CPU kit from exact local data.\n\nThe complete four original wheels are CRC/RECORD/dependency audited and copied\nwith original readable notices. Five pinned stdlib/runtime source files,\nmetadata and the reviewed persistent Setup are sealed into one small ZIP.\nNo model download, target-site installation, DLL load, import of CT2/NumPy/\nSentencePiece, inference or application-provider mutation occurs here.\nDelivered Setup downloads the five immutable model files once; Start retains\nthat persistent admitted payload rather than copying its model.\n\"\"\"\nfrom __future__ import annotations\nimport argparse\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path, PurePosixPath\nimport re\nimport shutil\nimport stat\nimport subprocess\nimport sys\nimport time\nimport types\nimport zipfile\n\nAPP = \"016373a0dbb7270d5f2da8ba45112a91b4d784fa\"\nTREE = \"a3f2de3c828f153484be9fb28efb37d6c1051203\"\nAPPLICATION = {\"commit\": APP, \"tree\": TREE, \"wheel_bytes\": 2737463,\n    \"wheel_sha256\": \"24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46\"}\nENGINE = \"madlad7-ct2-cpu-v2\"\nPROTOCOL = \"madlad7b-ct2-translation/2\"\nMODEL = \"madlad7b-mt-bt-int8_float32-3a41f00-translation-v1\"\nPROFILE_ID = \"madlad7-local-v2\"\nPROFILE_NAME = \"Local MADLAD7 translation v2\"\nENDPOINT = \"http://127.0.0.1:18093\"\nPORT = 18093\nCORE_SHA256 = \"ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508\"\nRECIPE_SHA256 = \"9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb\"\nMAX_JSON = 16 * 1024**2\nMAX_EXPANDED = 256 * 1024**2\nMAX_FILES = 1024\nMAX_PATHS = 4096\nMAX_ARCHIVE = 256 * 1024**2\nKIT_MANIFEST = \"madlad7-v2-kit.json\"\nKIT_ARCHIVE = \"Resonance-MADLAD7-V2-Owner-Kit.zip\"\nOWNER_GUIDE = \"MADLAD7_V2_OWNER_SETUP.txt\"\nPREFIX = \"scripts/qualification/madlad7_v2/\"\nSUPPORT = \"packaging/madlad7-v2-setup/\"\nDELIVERED_SUPPORT = \"tools/madlad7-v2-setup/\"\nSOURCE_SCHEMA = \"resonance-madlad7-v2-owner-source/2\"\nREPOSITORY = 'Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32'\nREVISION = '3a41f00d28a9018ca7106a47c5bb789f1b237718'\nMETADATA = {'bytes': 20572,\n    'sha256': 'bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a'}\nMODEL_FILES = {\n    \"README.md\": {\n        \"bytes\": 10733,\n        \"sha256\": \"18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62\"\n    },\n    \"config.json\": {\n        \"bytes\": 224,\n        \"sha256\": \"90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece\"\n    },\n    \"model.bin\": {\n        \"bytes\": 8312279065,\n        \"sha256\": \"028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5\"\n    },\n    \"shared_vocabulary.json\": {\n        \"bytes\": 5477099,\n        \"sha256\": \"c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8\"\n    },\n    \"spiece.model\": {\n        \"bytes\": 4427844,\n        \"sha256\": \"ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c\"\n    }\n}\nWHEELS = [\n    {\n        \"name\": \"pyyaml\",\n        \"version\": \"6.0.4\",\n        \"filename\": \"pyyaml-6.0.4-cp311-cp311-win_amd64.whl\",\n        \"bytes\": 161819,\n        \"sha256\": \"0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318\",\n        \"url\": \"https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl\"\n    },\n    {\n        \"name\": \"ctranslate2\",\n        \"version\": \"4.9.1\",\n        \"filename\": \"ctranslate2-4.9.1-cp311-cp311-win_amd64.whl\",\n        \"bytes\": 23103840,\n        \"sha256\": \"29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873\",\n        \"url\": \"https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl\"\n    },\n    {\n        \"name\": \"numpy\",\n        \"version\": \"2.4.6\",\n        \"filename\": \"numpy-2.4.6-cp311-cp311-win_amd64.whl\",\n        \"bytes\": 12608406,\n        \"sha256\": \"1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147\",\n        \"url\": \"https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl\"\n    },\n    {\n        \"name\": \"sentencepiece\",\n        \"version\": \"0.2.3\",\n        \"filename\": \"sentencepiece-0.2.3-cp311-cp311-win_amd64.whl\",\n        \"bytes\": 1653925,\n        \"sha256\": \"a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce\",\n        \"url\": \"https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl\"\n    }\n]\nVERSIONS = {row[\"name\"]: row[\"version\"] for row in WHEELS}\nRUNTIME = {\"ctranslate2\": \"4.9.1\", \"sentencepiece\": \"0.2.3\",\n           \"device\": \"cpu\", \"compute_type\": \"int8_float32\",\n           \"intra_threads\": 2, \"inter_threads\": 1}\nMODEL_INPUT = {'repository': REPOSITORY, 'revision': REVISION, 'files': MODEL_FILES}\nRECIPE = {\n    'id': 'madlad7b-bt-sentence-beam4-dual-score-v2',\n    'segmentation': 'sentence-first-existing-generic-boundaries-v2',\n    'segment_characters': 200, 'segment_input_tokens': 256,\n    'reverse_input_tokens': 1024, 'beam_size': 4, 'num_hypotheses': 4,\n    'max_input_length': 0, 'return_end_token': True, 'return_scores': True,\n    'max_decoding_length': 'min(768,max(64,3*segment_input_tokens))',\n    'forward_weight': 0.5, 'reverse_weight': 0.5,\n    'normalization': 'mean native per-token log-probabilities including one EOS',\n    'tie_break': 'first original native candidate index', 'scoring_batch_size': 1,\n    'aggregate_selected_output_tokens': 4096, 'sampling': False, 'output_repair': False,\n}\nRUNTIME_SOURCES = {\n    \"worker.py\": PREFIX + \"madlad7_v2_owner_worker.py\",\n    \"madlad7_v2_core.py\": PREFIX + \"madlad7_v2_core.py\",\n    \"madlad7_v2_backend.py\": PREFIX + \"madlad7_v2_backend.py\",\n    \"madlad7_owner_runtime.py\": PREFIX + \"madlad7_owner_runtime.py\",\n    \"wheel_admission.py\": PREFIX + \"wheel_admission.py\",\n}\nSOURCE_NOTICES = (\n    \"MODEL-CARD.md\", \"MODEL-LICENSE.txt\", \"CTRANSLATE2-LICENSE.txt\",\n    \"SENTENCEPIECE-LICENSE.txt\", \"SENTENCEPIECE-DARTS-LICENSE.txt\",\n    \"SENTENCEPIECE-LIBSAIS-LICENSE.txt\",\n)\nLAUNCHERS = (\"madlad7-v2-owner.ps1\", \"SetupMadlad7V2.cmd\", \"StartMadlad7V2.cmd\")\nWHEEL_NOTICE_COUNT = 21\nNOTICE_COUNT = len(SOURCE_NOTICES) + WHEEL_NOTICE_COUNT + 1\n# Four commands/guide, source lock, metadata, rendered Setup, five runtime\n# sources, four whole wheel archives and all 28 flat original/generated notices.\nKIT_INPUT_COUNT = len(LAUNCHERS) + 1 + 3 + len(RUNTIME_SOURCES) + len(WHEELS) + NOTICE_COUNT\n\nSOURCE_PINS = {\n    \"packaging/madlad7-v2-setup/setup_madlad7_translation.py.in\": \"19e126b2f22bb54ed7917ae993213ffc5e316c3e\",\n    \"packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt\": \"3f4a6dacd5aec0a86bc9f9d0b3dba36b8286538a\",\n    \"packaging/madlad7-v2-setup/madlad7-v2-owner.ps1\": \"5c3c0212928297de9bc11828ad8516da2da113a8\",\n    \"packaging/madlad7-v2-setup/SetupMadlad7V2.cmd\": \"439c0b06fe0c53dcc279e88f6a08d7252371fa84\",\n    \"packaging/madlad7-v2-setup/StartMadlad7V2.cmd\": \"5e46358f981eab6dd15a10aec580c1e66de61fcd\",\n    \"packaging/madlad7-v2-setup/MODEL-CARD.md\": \"9026a1887ab01cd37b6f59a415b51774fd909c94\",\n    \"packaging/madlad7-v2-setup/MODEL-LICENSE.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\",\n    \"packaging/madlad7-v2-setup/CTRANSLATE2-LICENSE.txt\": \"aaa6a320e1facba1a794fdfe084ded21ee350c9b\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt\": \"d645695673349e3947e8e5ae42332d0ac3164cd7\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt\": \"28203b3b2d937ad240a79425d6ffe15001d2a298\",\n    \"packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt\": \"efb04af9daa8b1a7c8ad0afe1024f322e0825a9c\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py\": \"49c55ac30ecb49b1d3cae4215251fea8613ad24b\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_core.py\": \"981f25b24890e91667d4529238a0a0dfc14e5276\",\n    \"scripts/qualification/madlad7_v2/madlad7_v2_backend.py\": \"49558d4678f3c14fbea9b944dd8f43453fed1e19\",\n    \"scripts/qualification/madlad7_v2/madlad7_owner_runtime.py\": \"7a0c68559d8e95500475b44d8f812d83e041c2ac\",\n    \"scripts/qualification/madlad7_v2/wheel_admission.py\": \"ac847a4319d2a62d86cfa328c3ef0ff1c9e25245\",\n    \"scripts/qualification/madlad7_v2/runtime-inputs.json\": \"f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835\",\n    \"scripts/qualification/madlad7_v2/original-wheel-notices.json\": \"2ef32ad94a52d684e2736b2cde6dafd949520234\",\n    \"scripts/qualification/madlad7_v2/runtime-notice-origins.json\": \"8f6af4f83b6d760e9ecc0de7160657fca7109dc4\"\n}\nAPPLICATION_PINS = {\n    \"packaging/install_windows.py\": \"d1d9314fd78cec4ece69398949018e8b79977ca9\",\n    \"src/carr_library/installation_lease.py\": \"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\n    \"src/carr_library/assistant/translation_state.py\": \"488c9c23209933b86d266e0548064cbf8171cb5e\",\n    \"src/carr_library/audio/capture_process.py\": \"f55ee680c0d1e0924f030c60e1532dcd14670da6\",\n    \"src/carr_library/audio/jobs.py\": \"caf17087c45921044c027f4c232c02c8b8845299\",\n    \"src/carr_library/audio/model_manifest.py\": \"8b4a3a7f9a3645a37730f9c6a285718e825045cd\",\n    \"src/carr_library/file_publication.py\": \"9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8\",\n    \"src/carr_library/providers.py\": \"ab2cc125e3d75efc2b857ae85a367c15f443d416\",\n    \"src/carr_library/native_runtime.py\": \"ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa\",\n    \"src/carr_library/native_file_metadata.py\": \"148a20112a70b0543d14782061c83a9426246a18\"\n}\n\n"
+    },
+    {
+      "name": "actual packager path in full source guard",
+      "before": "def source_files(args):\n    require(re.fullmatch(\"[0-9a-f]{40}\", APP) is not None\n            and re.fullmatch(\"[0-9a-f]{40}\", TREE) is not None,\n            \"The exact consuming application source is not bound.\")\n    source, application = args.qualification_source, args.application_checkout\n    plain(source, directory=True)\n    plain(application, directory=True)\n    require(source.name == \"carr-library\", \"Use the qualification carr-library directory.\")\n    require(git(source.parent, \"rev-parse\", \"HEAD\").decode().strip() == args.qualification_commit,\n            \"Qualification source identity changed.\")\n    require(git(application, \"rev-parse\", \"HEAD\").decode().strip() == APP\n            and git(application, \"rev-parse\", \"HEAD^{tree}\").decode().strip() == TREE,\n            \"Use the exact consuming application source.\")\n    git(source.parent, \"diff\", \"--exit-code\", \"HEAD\", \"--\")\n    git(application, \"diff\", \"--exit-code\", \"HEAD\", \"--\")\n    result = {}\n    selections = [(\"qualification\", source, source.parent, args.qualification_commit, SOURCE_PINS),\n                  (\"application\", application / \"carr-library\", application, APP, APPLICATION_PINS)]\n    for label, root, repository, commit, pins in selections:\n        for name, pin in pins.items():\n            path = root / name\n            raw = read(path)\n            require(raw == git(repository, \"show\", commit + \":carr-library/\" + name)\n                    and hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest() == pin,\n                    \"Exact committed source differs: \" + name)\n            result[label + \"/\" + name] = {\"blob\": pin, **row(path)}\n    here = Path(__file__).resolve(strict=True)\n    require(here == (source / \"packaging/build_translategemma_owner_kit.py\").resolve(strict=True)\n            and read(here) == git(source.parent, \"show\",\n                args.qualification_commit + \":carr-library/packaging/build_translategemma_owner_kit.py\"),\n            \"The actual packager differs from its committed source.\")\n    return result\n\n\n",
+      "after": "def source_files(args):\n    require(re.fullmatch(\"[0-9a-f]{40}\", APP) is not None\n            and re.fullmatch(\"[0-9a-f]{40}\", TREE) is not None,\n            \"The exact consuming application source is not bound.\")\n    source, application = args.qualification_source, args.application_checkout\n    plain(source, directory=True)\n    plain(application, directory=True)\n    require(source.name == \"carr-library\", \"Use the qualification carr-library directory.\")\n    require(git(source.parent, \"rev-parse\", \"HEAD\").decode().strip() == args.qualification_commit,\n            \"Qualification source identity changed.\")\n    require(git(application, \"rev-parse\", \"HEAD\").decode().strip() == APP\n            and git(application, \"rev-parse\", \"HEAD^{tree}\").decode().strip() == TREE,\n            \"Use the exact consuming application source.\")\n    git(source.parent, \"diff\", \"--exit-code\", \"HEAD\", \"--\")\n    git(application, \"diff\", \"--exit-code\", \"HEAD\", \"--\")\n    result = {}\n    selections = [(\"qualification\", source, source.parent, args.qualification_commit, SOURCE_PINS),\n                  (\"application\", application / \"carr-library\", application, APP, APPLICATION_PINS)]\n    for label, root, repository, commit, pins in selections:\n        for name, pin in pins.items():\n            path = root / name\n            raw = read(path)\n            require(raw == git(repository, \"show\", commit + \":carr-library/\" + name)\n                    and hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest() == pin,\n                    \"Exact committed source differs: \" + name)\n            result[label + \"/\" + name] = {\"blob\": pin, **row(path)}\n    here = Path(__file__).resolve(strict=True)\n    require(here == (source / \"packaging/build_madlad7_v2_owner_kit.py\").resolve(strict=True)\n            and read(here) == git(source.parent, \"show\",\n                args.qualification_commit + \":carr-library/packaging/build_madlad7_v2_owner_kit.py\"),\n            \"The actual packager differs from its committed source.\")\n    return result\n\n\n"
+    },
+    {
+      "name": "replace native/CRT packaging with fixed wheel and notice data audit",
+      "before": "@contextmanager\ndef crt_verifier(args):\n    \"\"\"Reuse the two exact committed data-verification modules without activation.\"\"\"\n    package = \"_translategemma12_packaging_crt_sources\"\n    names = [package, package + \".native_file_metadata\", package + \".native_runtime\"]\n    require(not any(name in sys.modules for name in names), \"A packaging helper namespace is occupied.\")\n    shell = types.ModuleType(package)\n    shell.__path__ = []\n    sys.modules[package] = shell\n    try:\n        for leaf in (\"native_file_metadata\", \"native_runtime\"):\n            name = package + \".\" + leaf\n            relative_name = \"src/carr_library/\" + leaf + \".py\"\n            path = args.application_checkout / \"carr-library\" / relative_name\n            raw = read(path)\n            pin = APPLICATION_PINS[relative_name]\n            require(hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest() == pin,\n                    \"The fixed CORE data-verification source changed.\")\n            module = types.ModuleType(name)\n            module.__file__, module.__package__ = str(path), package\n            sys.modules[name] = module\n            setattr(shell, leaf, module)\n            exec(compile(raw, str(path), \"exec\"), module.__dict__)\n        yield sys.modules[names[-1]]\n    finally:\n        for name in reversed(names):\n            sys.modules.pop(name, None)\n\n\ndef original_inputs(args, helper):\n    raw = read(args.qualification_source / (PREFIX + \"input-inspection.json\"))\n    require(hashlib.sha256(raw).hexdigest() == INSPECTION_SHA,\n            \"The exact original-observation composition changed.\")\n    report = decode(raw)\n    require(report[\"schema\"] == \"resonance-translategemma12-input-provenance/1\"\n            and report[\"status\"] == \"PINNED_ORIGINAL_DATA_COMPOSITION\"\n            and report[\"model\"] == helper.MODEL and report[\"native\"] == helper.NATIVE\n            and report[\"engine\"] == ENGINE and report[\"protocol\"] == PROTOCOL\n            and report[\"revision\"] == MODEL\n            and report[\"full_model_sha256_verified\"] is False\n            and report[\"model_execution\"] == \"NOT_RUN\" and report[\"native_execution\"] == \"NOT_RUN\"\n            and report[\"combined_new_inspection_execution\"] == \"NOT_RUN\"\n            and report[\"linguistic_quality\"] == \"NOT_REVIEWED\",\n            \"The original data-only admission scope changed.\")\n    originals = {}\n    for key, name in ((\"model_metadata\", \"model-metadata-observation.json\"),\n                      (\"native_archive_observation\", \"native-input-observation.json\")):\n        origin = report[\"origins\"][key]\n        require(origin[\"path\"] == name and origin[\"blob\"] == SOURCE_PINS[PREFIX + name],\n                \"The original observation source identity changed.\")\n        path = args.qualification_source / (PREFIX + name)\n        expected_row = {field: origin[field] for field in (\"bytes\", \"sha256\")}\n        check_row(path, expected_row, empty=False)\n        original_raw = read(path)\n        require({\"bytes\": len(original_raw), \"sha256\": hashlib.sha256(original_raw).hexdigest()}\n                == expected_row, \"The complete original observation changed while reading.\")\n        originals[key] = decode(original_raw)\n    metadata, old_native = originals[\"model_metadata\"], originals[\"native_archive_observation\"]\n    require(metadata[\"schema\"] == \"resonance-translategemma-pinned-metadata/1\"\n            and metadata[\"status\"] == \"PASS_PUBLIC_METADATA_ONLY\"\n            and {key: metadata[\"model\"][key] for key in helper.MODEL} == helper.MODEL\n            and metadata[\"model\"][\"full_sha256_verified\"] is False\n            and metadata[\"model_execution\"] == \"NOT_RUN\"\n            and metadata[\"native_execution\"] == \"NOT_RUN\"\n            and metadata[\"full_weights_download\"] == \"NOT_RUN\"\n            and metadata[\"official_published_gguf\"] is False\n            and report[\"model_header\"] == metadata[\"metadata\"]\n            and report[\"model_header\"][\"metadata_bytes\"] == helper.METADATA_BYTES\n            and report[\"model_header\"][\"metadata_sha256\"] == helper.METADATA_SHA256\n            and report[\"model_header\"][\"template\"][\"sha256\"] == helper.TEMPLATE_SHA256,\n            \"The current community model metadata authority changed.\")\n    require(old_native[\"schema\"] == \"resonance-gemma4-input-inspection/1\"\n            and old_native[\"status\"] == \"PASS_METADATA_ONLY\"\n            and old_native[\"native\"] == helper.NATIVE\n            and report[\"native_inventory\"] == old_native[\"native_inventory\"],\n            \"The original complete native-only observation changed.\")\n    expected = {\"bytes\": helper.NATIVE[\"archive_bytes\"],\n                \"sha256\": helper.NATIVE[\"archive_sha256\"]}\n    check_row(args.native_archive, expected, empty=False)\n    with args.native_archive.open(\"rb\") as stream:\n        native = helper.inspect_native(stream)\n    require(native == report[\"native_inventory\"] and native[\"file_count\"] == 52\n            and native[\"all_crc_checked\"] is True and native[\"all_member_bytes_rechecked\"] is True,\n            \"The entire official native ZIP differs from its original measurement.\")\n    require(row(args.native_archive) == expected, \"The original native archive changed.\")\n    return report\n\n\ndef extract_native(archive_path, expected, output):\n    require(not os.path.lexists(output), \"Native extraction must use a new directory.\")\n    plain(output.parent, directory=True)\n    before = row(archive_path)\n    with zipfile.ZipFile(archive_path) as archive:\n        check_archive(archive, expected)\n        output.mkdir()\n        for item in archive.infolist():\n            path = output / relative(item.filename)\n            path.parent.mkdir(parents=True, exist_ok=True)\n            wanted = identity(expected[item.filename], empty=False)\n            value, count = hashlib.sha256(), 0\n            with archive.open(item) as incoming, path.open(\"xb\") as target:\n                while block := incoming.read(1024**2):\n                    count += len(block)\n                    require(count <= wanted[\"bytes\"], \"Native member exceeded its exact size.\")\n                    value.update(block)\n                    target.write(block)\n                target.flush()\n                os.fsync(target.fileno())\n            require(count == wanted[\"bytes\"] and value.hexdigest() == wanted[\"sha256\"],\n                    \"Native extraction changed the original bytes.\")\n    require(row(archive_path) == before\n            and inventory(output) == {name: identity(value) for name, value in expected.items()},\n            \"Native archive or extracted files changed.\")\n    return before\n\n\ndef core_crt(args):\n    \"\"\"Return only verified CORE CRT bytes and their complete original notices.\"\"\"\n    root = args.core\n    plain(root, directory=True)\n    raw = read(root / \"bundle-manifest.json\")\n    bundle = decode(raw)\n    require(type(bundle) is dict and type(bundle.get(\"schema\")) is int and bundle[\"schema\"] == 1\n            and bundle.get(\"target\") == \"Windows x64 / CPython 3.11\"\n            and bundle.get(\"bundled_python\") is True\n            and bundle.get(\"bundled_native_runtime\") is True and type(bundle.get(\"files\")) is dict,\n            \"The current CORE must contain its complete pinned native supplement.\")\n    with crt_verifier(args) as helper:\n        supplement, outer_sha = helper._bundle_admission(root)\n        require(supplement == root / \"native-runtime\"\n                and outer_sha == hashlib.sha256(raw).hexdigest(),\n                \"The exact native supplement is missing or belongs to another CORE.\")\n        report = helper.verify_native_runtime(supplement)\n        sources = {}\n        for name in sorted(helper.DLLS):\n            source = supplement / \"bin\" / name\n            wanted = {\"bytes\": helper.DLLS[name][0], \"sha256\": helper.DLLS[name][1]}\n            check_row(source, wanted, empty=False)\n            sources[\"native/\" + name] = {\"source\": source, **wanted}\n        for name, expected in sorted(helper.HOST_DLLS.items()):\n            source = root / \"runtime\" / name\n            wanted = row(source)\n            require(0 < wanted[\"bytes\"] <= 4 * 1024**2 and wanted[\"sha256\"] == expected\n                    and bundle[\"files\"].get(\"runtime/\" + name) == expected,\n                    \"A selected original CPython CRT differs from its pinned CORE inventory.\")\n            helper._pe_x64_bytes(read(source, 4 * 1024**2))\n            sources[\"native/\" + name] = {\"source\": source, **wanted}\n        require({PurePosixPath(name).name for name in sources} ==\n                {\"msvcp140.dll\", \"msvcp140_1.dll\", \"vcruntime140.dll\", \"vcruntime140_1.dll\"},\n                \"The exact four selected CORE CRT identities changed.\")\n        # Keep the whole original supplement, including all Microsoft notices,\n        # manifests and fixed-source provenance. The duplicate DLL bytes in\n        # notices are never added to a DLL search path.\n        for name in sorted(helper.FILES | {helper.MANIFEST}):\n            source = supplement / name\n            sources[\"notices/core-crt/\" + relative(name)] = {\"source\": source, **row(source)}\n        require(helper._bundle_admission(root) == (supplement, outer_sha),\n                \"CORE supplement admission changed during packaging.\")\n    require(read(root / \"bundle-manifest.json\") == raw, \"CORE inventory changed during packaging.\")\n    return sources, {\"bundle_manifest_sha256\": hashlib.sha256(raw).hexdigest(),\n                     \"supplement\": report,\n                     \"files\": {name: identity(value, empty=False) for name, value in sources.items()}}\n\n\ndef native_closure(runtime, parser, *, observation=None):\n    \"\"\"Check real imported names/ordinals against each shipped DLL export table.\"\"\"\n    require(observation is None or (type(observation) is dict and not observation),\n            \"Native dependency observation must be a fresh mapping.\")\n    observation = {} if observation is None else observation\n    images, by_name = {}, {}\n    observation.update({\"schema\": \"resonance-translategemma12-native-dependency-inspection/1\",\n        \"status\": \"INCOMPLETE\", \"images\": images, \"image_files\": by_name,\n        \"all_image_tables_complete\": False, \"requirements\": {},\n        \"allowed_system_dlls\": sorted(WINDOWS_SYSTEM_DLLS),\n        \"unshipped_dlls\": [], \"unadmitted_dlls\": [],\n        \"active_image\": None, \"active_requirement\": None,\n        \"host_visual_studio\": \"NOT_USED\", \"native_execution\": \"NOT_RUN\"})\n    for path in sorted((runtime / \"native\").iterdir()):\n        if path.suffix.casefold() not in (\".dll\", \".exe\"):\n            continue\n        name = path.name.casefold()\n        require(name not in by_name, \"A native basename is ambiguous.\")\n        observation[\"active_image\"] = name\n        raw = read(path, 128 * 1024**2)\n        images[name] = parser.PE(raw).report()\n        by_name[name] = row(path)\n    require(\"llama-server.exe\" in images and len(images) <= 128, \"The native image inventory is incomplete.\")\n    requirements = parser.requirement_map(images)\n    unshipped = sorted(set(requirements) - set(images))\n    observation.update({\"all_image_tables_complete\": True, \"requirements\": requirements,\n        \"unshipped_dlls\": unshipped,\n        \"unadmitted_dlls\": sorted(set(unshipped) - WINDOWS_SYSTEM_DLLS),\n        \"active_image\": None})\n    exports = {}\n    for name, image in images.items():\n        observation[\"active_image\"] = name\n        named, ordinal = {}, {}\n        for value in image[\"exports\"]:\n            require(value[\"ordinal\"] not in ordinal, \"An exported ordinal is ambiguous.\")\n            ordinal[value[\"ordinal\"]] = value\n            for symbol in value[\"names\"]:\n                require(symbol not in named, \"An exported name is ambiguous.\")\n                named[symbol] = value\n        exports[name] = (named, ordinal)\n    observation[\"active_image\"] = None\n    system = set()\n    checked = set()\n\n    def resolve(dll, symbol, ordinal=False, ancestry=()):\n        dll = dll.casefold()\n        observation[\"active_requirement\"] = {\"dll\": dll, \"symbol\": symbol,\n            \"ordinal\": ordinal, \"forwarder_depth\": len(ancestry)}\n        require(len(ancestry) < 32, \"Native forwarder depth exceeded its bound.\")\n        key = (dll, symbol, ordinal)\n        require(key not in ancestry, \"A native export forwarder cycle is not admitted.\")\n        if dll not in images:\n            require(dll in WINDOWS_SYSTEM_DLLS, \"A required native DLL is not shipped or admitted as Windows system.\")\n            system.add(dll)\n            return\n        mapping = exports[dll][1 if ordinal else 0]\n        require(symbol in mapping, \"A shipped DLL lacks a required exported name or ordinal.\")\n        value = mapping[symbol]\n        if value[\"forwarder\"] is not None:\n            forwarder = value[\"forwarder\"]\n            require(type(forwarder) is str and \".\" in forwarder, \"An export forwarder is invalid.\")\n            target, member = forwarder.rsplit(\".\", 1)\n            target = target.casefold()\n            if not target.endswith(\".dll\"):\n                target += \".dll\"\n            if member.startswith(\"#\"):\n                require(re.fullmatch(r\"#[0-9]{1,10}\", member) is not None,\n                        \"An ordinal forwarder is invalid.\")\n                resolve(target, int(member[1:]), True, ancestry + (key,))\n            else:\n                resolve(target, member, False, ancestry + (key,))\n        checked.add((dll, str(symbol), ordinal))\n\n    for dll, wanted in requirements.items():\n        for symbol in wanted[\"names\"]:\n            resolve(dll, symbol)\n        for number in wanted[\"ordinals\"]:\n            resolve(dll, number, True)\n    observation.update({\"status\": \"PASS_SHIPPED_SYMBOLS\", \"active_requirement\": None,\n        \"checked_shipped_symbols\": len(checked), \"windows_system_dlls\": sorted(system)})\n    return {\"schema\": \"resonance-translategemma12-native-dependency-closure/1\",\n            \"status\": \"PASS_SHIPPED_SYMBOLS\",\n            \"images\": images, \"image_files\": by_name, \"requirements\": requirements,\n            \"checked_shipped_symbols\": len(checked), \"windows_system_dlls\": sorted(system),\n            \"system_symbol_resolution\": \"OS_CONTRACT; actual installed native run remains required\",\n            \"host_visual_studio\": \"NOT_USED\", \"native_execution\": \"NOT_RUN\"}\n\ndef retained_native_closure(runtime, parser, report_path):\n    \"\"\"Retain bounded PE tables and the exact active refusal before any model acquisition.\"\"\"\n    plain(report_path.parent, directory=True)\n    require(not os.path.lexists(report_path), \"Native dependency inspection must be new.\")\n    observation = {}\n    try:\n        return native_closure(runtime, parser, observation=observation)\n    except BaseException as error:\n        observation[\"status\"] = \"FAIL\"\n        observation[\"error_type\"] = type(error).__name__\n        raise\n    finally:\n        raw = encoded(observation)\n        require(0 < len(raw) <= MAX_JSON, \"Native dependency inspection exceeds its bound.\")\n        write(report_path, raw)\n\n\n",
+      "after": "def original_inputs(args, helper, core):\n    owner = {\"engine\": ENGINE, \"protocol\": PROTOCOL, \"profile_id\": PROFILE_ID,\n        \"profile_name\": PROFILE_NAME, \"model_alias\": MODEL, \"port\": PORT,\n        \"core_sha256\": CORE_SHA256, \"recipe_sha256\": RECIPE_SHA256}\n    require(helper.owner_identity() == owner\n            and helper.APPLICATION_COMMIT == APP and helper.APPLICATION_TREE == TREE\n            and helper.APPLICATION_WHEEL_BYTES == APPLICATION[\"wheel_bytes\"]\n            and helper.APPLICATION_WHEEL_SHA256 == APPLICATION[\"wheel_sha256\"]\n            and helper.MODEL_FILES == MODEL_FILES and helper.WHEELS == WHEELS\n            and helper.RUNTIME == RUNTIME and helper.REPOSITORY == REPOSITORY\n            and helper.REVISION == REVISION\n            and helper.METADATA_BYTES == METADATA[\"bytes\"]\n            and helper.METADATA_SHA256 == METADATA[\"sha256\"],\n            \"The exact installed-runtime helper identity differs.\")\n    canonical = json.dumps(core.RECIPE, ensure_ascii=True, sort_keys=True,\n                           separators=(\",\", \":\"), allow_nan=False).encode(\"ascii\")\n    require(core.RECIPE == RECIPE and core.ENGINE == ENGINE and core.PROTOCOL == PROTOCOL\n            and core.MODEL_ALIAS == MODEL and core.PROFILE_ID == PROFILE_ID\n            and core.PROFILE_NAME == PROFILE_NAME\n            and hashlib.sha256(canonical).hexdigest() == RECIPE_SHA256,\n            \"The exact v2 inference recipe differs.\")\n    metadata_path = args.qualification_source / (PREFIX + \"runtime-inputs.json\")\n    check_row(metadata_path, METADATA, empty=False)\n    metadata = decode(read(metadata_path))\n    require(metadata[\"schema\"] == \"resonance-madlad7-metadata/1\"\n            and metadata[\"status\"] == \"IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION\"\n            and metadata[\"repository\"] == REPOSITORY and metadata[\"revision\"] == REVISION\n            and metadata[\"input_contract\"][\"files\"] == MODEL_FILES\n            and metadata[\"input_contract\"][\"license\"] == \"Apache-2.0\"\n            and metadata[\"model_tensor_bytes_downloaded\"] == 0\n            and metadata[\"model_import\"] == metadata[\"tokenizer_import\"] == metadata[\"inference\"] == \"NOT_RUN\",\n            \"The complete original metadata observation differs.\")\n    card_path = args.qualification_source / (SUPPORT + \"MODEL-CARD.md\")\n    require(read(card_path) == metadata[\"original_model_card_utf8\"].encode(\"utf-8\"),\n            \"The complete original conversion card changed.\")\n    check_row(card_path, MODEL_FILES[\"README.md\"], empty=False)\n    notices_path = args.qualification_source / (PREFIX + \"original-wheel-notices.json\")\n    notices = decode(read(notices_path))\n    require(notices[\"schema\"] == \"resonance-madlad7-original-wheel-notice-member-inventory/1\"\n            and notices[\"status\"] == \"DATA_EXTRACTION_FROM_RETAINED_ACTUAL_AUDIT\"\n            and len(notices[\"wheels\"]) == len(WHEELS) == 4,\n            \"The complete measured wheel-notice inventory is required.\")\n    origins_path = args.qualification_source / (PREFIX + \"runtime-notice-origins.json\")\n    origins = decode(read(origins_path))\n    require(origins[\"schema\"] == \"resonance-madlad7-owner-notice-provenance/1\"\n            and origins[\"status\"] == \"EXACT_PUBLIC_TEXT_SOURCES_RETAINED\"\n            and origins[\"model\"][\"repository\"] == metadata[\"upstream\"][\"repository\"]\n            and origins[\"model\"][\"revision\"] == metadata[\"upstream\"][\"revision\"]\n            and origins[\"model\"][\"conversion_repository\"] == REPOSITORY\n            and origins[\"model\"][\"conversion_revision\"] == REVISION\n            and identity(origins[\"model\"][\"model_card\"], empty=False) == row(card_path)\n            and identity(origins[\"wheel_notice_inventory\"], empty=False) == row(notices_path),\n            \"The original source-notice provenance differs.\")\n    for item in origins[\"official_sources\"]:\n        require(item[\"delivered\"] in SOURCE_NOTICES\n                and item[\"blob\"] == SOURCE_PINS[SUPPORT + item[\"delivered\"]],\n                \"An official notice is not source pinned.\")\n        check_row(args.qualification_source / (SUPPORT + item[\"delivered\"]), item, empty=False)\n    require(len(origins[\"official_sources\"]) == 4\n            and len({item[\"delivered\"] for item in origins[\"official_sources\"]}) == 4,\n            \"Complete original CT2 and SentencePiece notices are required.\")\n    return {\"model_metadata\": metadata, \"model\": MODEL_INPUT,\n        \"metadata\": row(metadata_path), \"notice_inventory\": notices,\n        \"notice_inventory_source\": row(notices_path), \"notice_origins\": origins,\n        \"notice_origins_source\": row(origins_path)}\n\n\ndef audit_inputs(wheels, helper, original):\n    plain(wheels, directory=True)\n    expected_archives = {item[\"filename\"]: identity(item, empty=False) for item in WHEELS}\n    require({item.name for item in wheels.iterdir()} == set(expected_archives),\n            \"The four original wheel archives must be the complete input directory.\")\n    for name, item in expected_archives.items():\n        check_row(wheels / name, item, empty=False)\n    _, target, audit = helper.audited_wheels(wheels, \"3.11.18\")\n    require(audit[\"status\"] == \"PASS\" and audit[\"dependency_closure\"][\"status\"] == \"PASS\"\n            and audit[\"dependency_closure\"][\"python_version\"] == \"3.11.18\"\n            and audit[\"dependency_closure\"][\"optional_or_host_dependencies_used\"] is False,\n            \"The complete original wheel dependency audit did not pass.\")\n    observed = {item[\"filename\"]: item for item in audit[\"wheels\"]}\n    declared = original[\"notice_inventory\"][\"wheels\"]\n    require(len(observed) == len(declared) == 4\n            and {item[\"filename\"] for item in declared} == set(expected_archives),\n            \"The original wheel and notice inventories disagree.\")\n    total = 0\n    for item in declared:\n        actual = observed[item[\"filename\"]]\n        require(all(item[key] == actual[key] for key in (\"name\", \"version\", \"sha256\")),\n                \"The original notice wheel identity differs.\")\n        named = {name for name in actual[\"files\"]\n                 if re.search(r\"(?:license|copying|notice)\", PurePosixPath(name).name, re.I)}\n        require(named == set(item[\"notice_named_members\"]),\n                \"A complete wheel notice member was omitted or added.\")\n        total += len(named)\n        for name, value in item[\"notice_named_members\"].items():\n            require(actual[\"files\"].get(name) == identity(value, empty=False),\n                    \"The original wheel notice bytes differ.\")\n        for name, value in item[\"owning_dist_info_members\"].items():\n            require(actual[\"files\"].get(name) == identity(value, empty=False),\n                    \"The original owning distribution metadata differs.\")\n    require(total == WHEEL_NOTICE_COUNT, \"The complete original wheel notice count changed.\")\n    return expected_archives, audit, target\n\n\ndef copy_wheel_notices(wheels, original, support):\n    result = {}\n    for item in sorted(original[\"notice_inventory\"][\"wheels\"], key=lambda value: value[\"name\"]):\n        archive_path = wheels / item[\"filename\"]\n        before = row(archive_path)\n        with zipfile.ZipFile(archive_path) as archive:\n            for number, (member, wanted) in enumerate(sorted(item[\"notice_named_members\"].items()), 1):\n                member = relative(member)\n                wanted = identity(wanted, empty=False)\n                require(wanted[\"bytes\"] <= 2 * 1024**2, \"An original notice exceeds its text bound.\")\n                info = archive.getinfo(member)\n                require(info.orig_filename == info.filename == member\n                        and info.file_size == wanted[\"bytes\"], \"A raw notice member name or size differs.\")\n                with archive.open(info) as stream:\n                    raw = stream.read(wanted[\"bytes\"] + 1)\n                require(len(raw) == wanted[\"bytes\"]\n                        and hashlib.sha256(raw).hexdigest() == wanted[\"sha256\"],\n                        \"The complete original notice bytes differ.\")\n                name = relative(\"WHEEL-\" + item[\"name\"] + \"-\" + str(number).zfill(2) + \".txt\")\n                require(name not in result, \"Duplicate readable wheel notice name.\")\n                write(support / name, raw)\n                check_row(support / name, wanted, empty=False)\n                result[name] = {\"wheel\": item[\"filename\"], \"member\": member, **wanted}\n        require(row(archive_path) == before, \"An original wheel changed during notice retention.\")\n    require(len(result) == WHEEL_NOTICE_COUNT, \"The complete readable wheel notices were not retained.\")\n    return result\n\n\n"
+    },
+    {
+      "name": "refuse normalized raw ZIP aliases",
+      "before": "def check_archive(archive, expected):\n    entries = archive.infolist()\n    require(len(entries) == len(expected) <= MAX_FILES\n            and {item.filename for item in entries} == set(expected),\n            \"Complete archive member set changed.\")\n    require(sum(item.file_size for item in entries) == sum(value[\"bytes\"] for value in expected.values())\n            and sum(item.file_size for item in entries) <= MAX_EXPANDED,\n            \"Archive expanded byte allowance changed.\")\n    for item in entries:\n        name = relative(item.filename)\n        wanted = identity(expected[name])\n        mode = item.external_attr >> 16\n        require(not item.is_dir() and not item.flag_bits & 1\n                and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)\n                and (not mode or stat.S_IFMT(mode) in (0, stat.S_IFREG))\n                and item.file_size == wanted[\"bytes\"], \"Unsafe archive member.\")\n        count, checksum = 0, hashlib.sha256()\n        with archive.open(item) as incoming:\n            while block := incoming.read(1024**2):\n                count += len(block)\n                require(count <= wanted[\"bytes\"], \"Archive member exceeds its exact size.\")\n                checksum.update(block)\n        require(count == wanted[\"bytes\"] and checksum.hexdigest() == wanted[\"sha256\"],\n                \"Archive member differs from admitted bytes.\")\n\n",
+      "after": "def check_archive(archive, expected):\n    entries = archive.infolist()\n    require(len(entries) == len(expected) <= MAX_FILES\n            and {item.filename for item in entries} == set(expected),\n            \"Complete archive member set changed.\")\n    require(sum(item.file_size for item in entries) == sum(value[\"bytes\"] for value in expected.values())\n            and sum(item.file_size for item in entries) <= MAX_EXPANDED,\n            \"Archive expanded byte allowance changed.\")\n    for item in entries:\n        name = relative(item.filename)\n        wanted = identity(expected[name])\n        mode = item.external_attr >> 16\n        require(item.orig_filename == item.filename and not item.is_dir() and not item.flag_bits & 1\n                and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)\n                and (not mode or stat.S_IFMT(mode) in (0, stat.S_IFREG))\n                and item.file_size == wanted[\"bytes\"], \"Unsafe archive member.\")\n        count, checksum = 0, hashlib.sha256()\n        with archive.open(item) as incoming:\n            while block := incoming.read(1024**2):\n                count += len(block)\n                require(count <= wanted[\"bytes\"], \"Archive member exceeds its exact size.\")\n                checksum.update(block)\n        require(count == wanted[\"bytes\"] and checksum.hexdigest() == wanted[\"sha256\"],\n                \"Archive member differs from admitted bytes.\")\n\n"
+    },
+    {
+      "name": "one MADLAD source-lock slot renderer",
+      "before": "def render_setup(template, lock_sha):\n    require(re.fullmatch(\"[0-9a-f]{64}\", lock_sha) is not None, \"Invalid measured source-lock identity.\")\n    slot = \"__TRANSLATEGEMMA12_SOURCE_LOCK_SHA256__\"\n    require(template.count(slot) == 1, \"The measured source-lock slot is missing or repeated.\")\n    source = template.replace(slot, lock_sha)\n    require(\"__TRANSLATEGEMMA12_\" not in source, \"A setup source slot remains unbound.\")\n    compile(source, \"setup_translategemma_translation.py\", \"exec\")\n    return source.encode(\"utf-8\")\n\n\n",
+      "after": "def render_setup(template, lock_sha):\n    require(re.fullmatch(\"[0-9a-f]{64}\", lock_sha) is not None, \"Invalid measured source-lock identity.\")\n    slot = \"__MADLAD7_V2_SOURCE_LOCK_SHA256__\"\n    require(template.count(slot) == 1, \"The measured source-lock slot is missing or repeated.\")\n    source = template.replace(slot, lock_sha)\n    require(\"__MADLAD7_V2_\" not in source, \"A setup source slot remains unbound.\")\n    compile(source, \"setup_madlad7_translation.py\", \"exec\")\n    return source.encode(\"utf-8\")\n\n\n"
+    },
+    {
+      "name": "complete persistent kit verification",
+      "before": "def verify_kit(root):\n    raw = read(root / KIT_MANIFEST)\n    value = decode(raw)\n    require(value[\"schema\"] == \"resonance-translategemma12-owner-kit/1\"\n            and value[\"engine\"] == ENGINE and value[\"model_label\"] == MODEL\n            and value[\"protocol\"] == PROTOCOL and value[\"endpoint\"] == ENDPOINT\n            and value[\"model_payload_included\"] is False\n            and value[\"owner_setup_downloads_fixed_model\"] is True,\n            \"The exact small owner-kit identity differs.\")\n    expected = {relative(name): identity(item) for name, item in value[\"files\"].items()}\n    require(len(expected) == 12 and KIT_MANIFEST not in expected\n            and all(not name.casefold().endswith((\".gguf\", \".safetensors\", \".whl\")) for name in expected),\n            \"The small owner-kit member set or weight boundary changed.\")\n    expected[KIT_MANIFEST] = {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\n    require(inventory(root) == expected, \"The complete small owner-kit bytes changed.\")\n    return value, expected\n\n",
+      "after": "def verify_kit(root):\n    raw = read(root / KIT_MANIFEST)\n    value = decode(raw)\n    require(value[\"schema\"] == \"resonance-madlad7-v2-owner-kit/2\"\n            and value[\"engine\"] == ENGINE and value[\"model_label\"] == MODEL\n            and value[\"protocol\"] == PROTOCOL and value[\"endpoint\"] == ENDPOINT\n            and value[\"profile_id\"] == PROFILE_ID and value[\"profile_name\"] == PROFILE_NAME\n            and value[\"application\"] == APPLICATION\n            and value[\"model\"] == MODEL_INPUT and value[\"recipe_sha256\"] == RECIPE_SHA256\n            and value[\"core_sha256\"] == CORE_SHA256\n            and value[\"model_payload_included\"] is False\n            and value[\"owner_setup_downloads_fixed_model\"] is True\n            and value[\"model_download_bytes\"] == sum(item[\"bytes\"] for item in MODEL_FILES.values())\n            and value[\"native_setup_start\"] == \"PENDING\"\n            and value[\"linguistic_quality\"] == \"NOT_REVIEWED\",\n            \"The exact small owner-kit identity or unexecuted scope differs.\")\n    support = root / DELIVERED_SUPPORT\n    lock_raw = read(support / \"source-lock.json\")\n    lock_sha = hashlib.sha256(lock_raw).hexdigest()\n    require(value[\"source_lock_sha256\"] == lock_sha, \"The complete source lock changed.\")\n    lock = decode(lock_raw)\n    fixed = {\"schema\": SOURCE_SCHEMA, \"engine\": ENGINE, \"protocol\": PROTOCOL,\n        \"revision\": MODEL, \"profile_id\": PROFILE_ID, \"profile_name\": PROFILE_NAME,\n        \"port\": PORT, \"model\": MODEL_INPUT, \"recipe\": RECIPE,\n        \"recipe_sha256\": RECIPE_SHA256, \"core_sha256\": CORE_SHA256,\n        \"wheels\": WHEELS, \"metadata\": METADATA, \"application\": APPLICATION}\n    require(type(lock) is dict and set(lock) == set(fixed) | {\"runtime\", \"notices\", \"provenance\"}\n            and all(lock[key] == expected for key, expected in fixed.items()),\n            \"The owner source lock does not match the fixed installed route.\")\n    canonical = json.dumps(lock[\"recipe\"], ensure_ascii=True, sort_keys=True,\n                           separators=(\",\", \":\"), allow_nan=False).encode(\"ascii\")\n    require(hashlib.sha256(canonical).hexdigest() == RECIPE_SHA256,\n            \"The canonical v2 recipe changed.\")\n    runtime = lock[\"runtime\"]\n    require(type(runtime) is dict and set(runtime) == {\"python\", \"files\"}\n            and runtime[\"python\"] == \"3.11.18\" and set(runtime[\"files\"]) == set(RUNTIME_SOURCES),\n            \"The complete five-source installed runtime is required.\")\n    for name, source_path in RUNTIME_SOURCES.items():\n        source = read(support / \"runtime\" / name)\n        require(hashlib.sha1(b\"blob \" + str(len(source)).encode(\"ascii\") + b\"\\0\" + source).hexdigest()\n                == SOURCE_PINS[source_path]\n                and identity(runtime[\"files\"][name], empty=False)\n                == {\"bytes\": len(source), \"sha256\": hashlib.sha256(source).hexdigest()},\n                \"A delivered runtime source changed.\")\n    require(runtime[\"files\"][\"madlad7_v2_core.py\"][\"sha256\"] == CORE_SHA256,\n            \"The delivered inference core differs.\")\n    check_row(support / \"runtime-inputs.json\", METADATA, empty=False)\n    notices = lock[\"notices\"]\n    require(type(notices) is dict and len(notices) == NOTICE_COUNT <= 32\n            and set(SOURCE_NOTICES) | {\"RUNTIME_COMPONENTS.json\"} <= set(notices)\n            and len({name.casefold() for name in notices}) == len(notices),\n            \"The complete readable notice inventory differs.\")\n    for name, item in notices.items():\n        require(\"/\" not in relative(name), \"Readable notices must stay flat.\")\n        check_row(support / name, item, empty=False)\n    for name in SOURCE_NOTICES:\n        source = read(support / name)\n        require(hashlib.sha1(b\"blob \" + str(len(source)).encode(\"ascii\") + b\"\\0\" + source).hexdigest()\n                == SOURCE_PINS[SUPPORT + name], \"An original source notice changed.\")\n    components = decode(read(support / \"RUNTIME_COMPONENTS.json\"))\n    require(components[\"schema\"] == \"resonance-madlad7-v2-runtime-components/2\"\n            and components[\"application\"] == APPLICATION\n            and components[\"model\"] == MODEL_INPUT and components[\"wheels\"] == WHEELS\n            and components[\"model_payload_included\"] is False\n            and components[\"model_import\"] == components[\"runtime_import\"] == components[\"inference\"] == \"NOT_RUN\"\n            and components[\"wheel_audit\"][\"status\"] == \"PASS\"\n            and components[\"wheel_audit\"][\"dependency_closure\"][\"status\"] == \"PASS\"\n            and len(components[\"wheel_notices\"]) == WHEEL_NOTICE_COUNT\n            and set(notices) == set(SOURCE_NOTICES) | set(components[\"wheel_notices\"]) | {\"RUNTIME_COMPONENTS.json\"}\n            and all(identity(item, empty=False) == notices[name]\n                    for name, item in components[\"wheel_notices\"].items()),\n            \"The original wheel/notice provenance or data-only scope differs.\")\n    provenance = lock[\"provenance\"]\n    require(type(provenance) is dict and provenance[\"application_commit\"] == APP\n            and provenance[\"application_tree\"] == TREE\n            and re.fullmatch(\"[0-9a-f]{40}\", provenance[\"qualification_commit\"]) is not None\n            and provenance[\"installed_native_acceptance\"] == \"PENDING\"\n            and provenance[\"linguistic_quality\"] == \"NOT_REVIEWED\",\n            \"The exact source authority or pending acceptance scope differs.\")\n    pins = {\"qualification/\" + name: blob for name, blob in SOURCE_PINS.items()}\n    pins.update({\"application/\" + name: blob for name, blob in APPLICATION_PINS.items()})\n    require(set(provenance[\"source_files\"]) == set(pins)\n            and all(provenance[\"source_files\"][name][\"blob\"] == blob for name, blob in pins.items()),\n            \"The complete source provenance inventory differs.\")\n    setup = read(support / \"setup_madlad7_translation.py\").decode(\"utf-8\")\n    assignment = \"LOCK_SHA256 = '\" + lock_sha + \"'\"\n    require(setup.count(assignment) == 1, \"The rendered source-lock assignment differs.\")\n    original_setup = setup.replace(assignment, \"LOCK_SHA256 = '__MADLAD7_V2_SOURCE_LOCK_SHA256__'\")\n    require(hashlib.sha1(b\"blob \" + str(len(original_setup.encode(\"utf-8\"))).encode(\"ascii\")\n                        + b\"\\0\" + original_setup.encode(\"utf-8\")).hexdigest()\n            == SOURCE_PINS[SUPPORT + \"setup_madlad7_translation.py.in\"],\n            \"The rendered Setup differs outside its one measured source-lock slot.\")\n    compile(setup, \"setup_madlad7_translation.py\", \"exec\")\n    for name in (*LAUNCHERS, OWNER_GUIDE):\n        source = read(root / name)\n        require(hashlib.sha1(b\"blob \" + str(len(source)).encode(\"ascii\") + b\"\\0\" + source).hexdigest()\n                == SOURCE_PINS[SUPPORT + name], \"A launcher or owner guide changed.\")\n    expected = {name: row(root / name) for name in (*LAUNCHERS, OWNER_GUIDE)}\n    expected[DELIVERED_SUPPORT + \"source-lock.json\"] = row(support / \"source-lock.json\")\n    expected[DELIVERED_SUPPORT + \"runtime-inputs.json\"] = METADATA\n    expected[DELIVERED_SUPPORT + \"setup_madlad7_translation.py\"] = row(support / \"setup_madlad7_translation.py\")\n    expected.update({DELIVERED_SUPPORT + \"runtime/\" + name: identity(item, empty=False)\n                     for name, item in runtime[\"files\"].items()})\n    expected.update({DELIVERED_SUPPORT + \"wheels/\" + item[\"filename\"]: identity(item, empty=False)\n                     for item in WHEELS})\n    expected.update({DELIVERED_SUPPORT + name: identity(item, empty=False)\n                     for name, item in notices.items()})\n    require(len(expected) == KIT_INPUT_COUNT and value[\"files\"] == expected\n            and KIT_MANIFEST not in expected, \"The exact small kit member set changed.\")\n    expected[KIT_MANIFEST] = {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\n    require(inventory(root) == expected, \"The complete small owner-kit bytes changed.\")\n    return value, expected\n\n\n"
+    },
+    {
+      "name": "complete pure-data build",
+      "before": "def build(args):\n    for name in (\"qualification_source\", \"application_checkout\", \"native_archive\", \"core\"):\n        value = Path(getattr(args, name)).absolute()\n        plain(value, directory=name != \"native_archive\")\n        setattr(args, name, value.resolve(strict=True))\n    require(sys.platform == \"win32\", \"Package the exact Windows CORE supplement on Windows.\")\n    before_source = source_files(args)\n    helper = pinned_module(args.qualification_source / (PREFIX + \"translategemma_inputs.py\"),\n                           SOURCE_PINS[PREFIX + \"translategemma_inputs.py\"], \"_translategemma12_packaging_inputs\")\n    parser = pinned_module(args.qualification_source / (PREFIX + \"inspect_native_pe.py\"),\n                           SOURCE_PINS[PREFIX + \"inspect_native_pe.py\"], \"_translategemma12_packaging_pe\")\n    original = original_inputs(args, helper)\n    crt_sources, crt_before = core_crt(args)\n    plain(args.output.parent, directory=True)\n    require(not os.path.lexists(args.output), \"Owner output must be new.\")\n    estimate = original[\"native_inventory\"][\"expanded_bytes\"] + sum(\n        item[\"bytes\"] for item in crt_sources.values()) + 4 * 1024**2\n    needed = 6 * estimate + 512 * 1024**2\n    free = shutil.disk_usage(args.output.parent).free\n    require(0 < estimate <= MAX_EXPANDED and free >= needed,\n            \"Measured Windows packaging space is insufficient before extraction.\")\n    args.output.mkdir()\n    runtime = args.output / \"runtime\"\n    runtime.mkdir()\n    extract_native(args.native_archive, original[\"native_inventory\"][\"files\"], runtime / \"native\")\n    for name, selected in crt_sources.items():\n        target = runtime / relative(name)\n        target.parent.mkdir(parents=True, exist_ok=True)\n        copy_exact(selected[\"source\"], target, selected)\n    for name in (\"worker.py\", \"translategemma_core.py\"):\n        source = args.qualification_source / (PREFIX + name)\n        copy_exact(source, runtime / name, row(source))\n    for name in (\"MODEL-LICENSE.html\", \"MODEL-CARD.md\", \"RUNTIME-LICENSE.txt\"):\n        source = args.qualification_source / (SUPPORT + name)\n        target = runtime / \"notices\" / name\n        target.parent.mkdir(exist_ok=True)\n        copy_exact(source, target, row(source))\n    for name in sorted(APPLICATION_PINS):\n        if name.startswith(\"packaging/runtime-notices/\"):\n            source = args.application_checkout / \"carr-library\" / name\n            target = runtime / \"notices/cpython\" / PurePosixPath(name).name\n            target.parent.mkdir(parents=True, exist_ok=True)\n            copy_exact(source, target, row(source))\n    inspection = args.qualification_source / (PREFIX + \"input-inspection.json\")\n    copy_exact(inspection, runtime / \"notices/input-inspection.json\", row(inspection))\n    dependency = retained_native_closure(runtime, parser,\n        args.receipt.parent / \"native-dependency-inspection.json\")\n    write(runtime / \"notices/native-dependency-closure.json\", encoded(dependency))\n    runtime_files = inventory(runtime)\n    require(\"manifest.json\" not in runtime_files\n            and all(name in {\"worker.py\", \"translategemma_core.py\"} or name.startswith((\"native/\", \"notices/\"))\n                    for name in runtime_files)\n            and not any(name.lower().endswith((\".gguf\", \".safetensors\", \".whl\")) for name in runtime_files),\n            \"The small runtime contains a foreign root, manifest or model payload.\")\n    archive_path = args.output / RUNTIME_ARCHIVE\n    archive_row = make_archive(runtime, runtime_files, archive_path)\n    kit = args.output / \"kit\"\n    support = kit / \"tools/translategemma12-setup\"\n    support.mkdir(parents=True)\n    components = {\"schema\": \"resonance-translategemma12-runtime-components/1\",\n        \"native\": helper.NATIVE, \"native_original_files\": original[\"native_inventory\"],\n        \"core_crt\": crt_before, \"dependency_closure\": dependency,\n        \"notices\": {name: item for name, item in runtime_files.items() if name.startswith(\"notices/\")},\n        \"model_payload\": \"NOT_INCLUDED; actual owner Setup downloads the one pinned mradermacher community GGUF\",\n        \"native_execution_and_linguistic_quality\": \"NOT_RUN\"}\n    write(support / \"RUNTIME_COMPONENTS.json\", encoded(components))\n    notice_sources = {name: args.qualification_source / (SUPPORT + name)\n                      for name in (\"MODEL-LICENSE.html\", \"MODEL-CARD.md\", \"RUNTIME-LICENSE.txt\")}\n    notice_sources[\"RUNTIME_COMPONENTS.json\"] = support / \"RUNTIME_COMPONENTS.json\"\n    notice_rows = {name: row(path) for name, path in notice_sources.items()}\n    input_source = args.qualification_source / (PREFIX + \"translategemma_inputs.py\")\n    lock = {\"schema\": \"resonance-translategemma12-owner-source/1\", \"engine\": ENGINE,\n        \"protocol\": PROTOCOL, \"revision\": MODEL, \"model\": helper.MODEL, \"native\": helper.NATIVE,\n        \"recipe\": RECIPE, \"input_helper\": row(input_source),\n        \"runtime\": {\"archive\": archive_row, \"files\": runtime_files, \"python\": \"3.11.18\"},\n        \"notices\": notice_rows, \"gguf_header\": original[\"model_header\"],\n        \"provenance\": {\"application_commit\": APP, \"application_tree\": TREE,\n            \"qualification_commit\": args.qualification_commit, \"source_files\": before_source,\n            \"input_observation_provenance\": row(inspection), \"original_native_archive\": row(args.native_archive),\n            \"original_model_repository\": helper.MODEL[\"repository\"],\n            \"original_model_revision\": helper.MODEL[\"revision\"],\n            \"model_provenance\": original[\"provenance\"],\n            \"input_observation_origins\": original[\"origins\"],\n            \"native_dependency_closure\": row(runtime / \"notices/native-dependency-closure.json\"),\n            \"core_crt\": crt_before,\n            \"installed_native_acceptance\": \"PENDING\", \"linguistic_quality\": \"NOT_REVIEWED\"}}\n    lock_raw = encoded(lock)\n    lock_sha = hashlib.sha256(lock_raw).hexdigest()\n    write(support / \"source-lock.json\", lock_raw)\n    template = read(args.qualification_source / (SUPPORT + \"setup_translategemma_translation.py.in\")).decode(\"utf-8\")\n    setup_raw = render_setup(template, lock_sha)\n    write(support / \"setup_translategemma_translation.py\", setup_raw)\n    copy_exact(input_source, support / \"translategemma_inputs.py\", row(input_source))\n    copy_exact(archive_path, support / RUNTIME_ARCHIVE, archive_row)\n    for name in (\"translategemma12-owner.ps1\", \"SetupTranslateGemma12.cmd\", \"StartTranslateGemma12.cmd\"):\n        source = args.qualification_source / SUPPORT / name\n        copy_exact(source, kit / name, row(source))\n    guide = args.qualification_source / (SUPPORT + \"START_UK_EN.txt\")\n    copy_exact(guide, kit / \"START_UK_EN.txt\", row(guide))\n    for name, source in notice_sources.items():\n        if source != support / name:\n            copy_exact(source, support / name, notice_rows[name])\n    files = inventory(kit)\n    require(len(files) == 12, \"The small owner kit must contain exactly twelve inputs.\")\n    write(kit / KIT_MANIFEST, encoded({\n        \"schema\": \"resonance-translategemma12-owner-kit/1\", \"engine\": ENGINE, \"model_label\": MODEL,\n        \"model\": helper.MODEL, \"native\": helper.NATIVE, \"protocol\": PROTOCOL, \"endpoint\": ENDPOINT,\n        \"application_commit\": APP, \"application_tree\": TREE, \"source_lock_sha256\": lock_sha,\n        \"files\": files, \"model_payload_included\": False, \"owner_setup_downloads_fixed_model\": True,\n        \"model_download_bytes\": helper.MODEL[\"bytes\"], \"native64\": \"PENDING\",\n        \"linguistic_quality\": \"NOT_REVIEWED\", \"private_owner_use\": True}))\n    _, expected = verify_kit(kit)\n    final_archive = args.output / \"Resonance-TranslateGemma12-Translation-Kit.zip\"\n    final_row = make_archive(kit, expected, final_archive)\n    extracted = args.output / \"extracted-kit\"\n    require(extract_kit(final_archive, expected, extracted) == final_row,\n            \"The complete delivered ZIP changed during extraction.\")\n    _, crt_after = core_crt(args)\n    require(source_files(args) == before_source and original_inputs(args, helper) == original\n            and crt_after == crt_before and inventory(runtime) == runtime_files\n            and verify_kit(kit)[1] == expected and verify_kit(extracted)[1] == expected,\n            \"Source, original native inputs, CORE CRT or complete owner kit changed.\")\n    return {\"status\": \"KIT_READY_FOR_INSTALLED_QUALIFICATION\",\n        \"application\": {\"commit\": APP, \"tree\": TREE}, \"qualification_commit\": args.qualification_commit,\n        \"source_before\": before_source, \"source_after\": before_source,\n        \"input_observation_provenance\": row(inspection), \"core_crt\": crt_before,\n        \"native_dependency_closure\": dependency,\n        \"archive\": {\"path\": str(final_archive), **final_row, \"members\": expected,\n                    \"member_count\": len(expected), \"all_member_bytes_rechecked\": True},\n        \"extracted\": {\"root\": str(extracted), \"files\": expected, \"all_member_bytes_rechecked\": True},\n        \"runtime\": {\"archive\": archive_row, \"files\": runtime_files,\n                    \"expanded_bytes\": sum(item[\"bytes\"] for item in runtime_files.values())},\n        \"capacity\": {\"actual_free_bytes\": free, \"required_free_bytes\": needed},\n        \"source_lock_sha256\": lock_sha, \"setup_sha256\": hashlib.sha256(setup_raw).hexdigest(),\n        \"model_payload_included\": False, \"original_inputs_unchanged\": True,\n        \"native_setup_start_and_quality\": \"NOT_RUN\"}\n\n\n",
+      "after": "def build(args):\n    for name in (\"qualification_source\", \"application_checkout\", \"wheel_sources\"):\n        value = Path(getattr(args, name)).absolute()\n        plain(value, directory=True)\n        setattr(args, name, value.resolve(strict=True))\n    args.output = Path(args.output).absolute()\n    require(sys.platform == \"win32\", \"Package the fixed Windows owner kit on Windows.\")\n    before_source = source_files(args)\n    helper = pinned_module(args.qualification_source / (PREFIX + \"madlad7_owner_runtime.py\"),\n        SOURCE_PINS[PREFIX + \"madlad7_owner_runtime.py\"], \"_madlad7_v2_packaging_runtime\")\n    core = pinned_module(args.qualification_source / (PREFIX + \"madlad7_v2_core.py\"),\n        SOURCE_PINS[PREFIX + \"madlad7_v2_core.py\"], \"_madlad7_v2_packaging_policy\")\n    original = original_inputs(args, helper, core)\n    wheel_rows, wheel_audit, target_site = audit_inputs(args.wheel_sources, helper, original)\n    plain(args.output.parent, directory=True)\n    require(not os.path.lexists(args.output), \"Owner output must be new.\")\n    require(not args.output.is_relative_to(args.wheel_sources)\n            and not args.wheel_sources.is_relative_to(args.output)\n            and not args.output.is_relative_to(args.qualification_source)\n            and not args.output.is_relative_to(args.application_checkout),\n            \"Owner output must be separate from source and original inputs.\")\n    estimate = sum(item[\"bytes\"] for item in wheel_rows.values()) + sum(\n        item[\"bytes\"] for name, item in before_source.items() if name.startswith(\"qualification/\")) + 2 * 1024**2\n    needed = 6 * estimate + 512 * 1024**2\n    free = shutil.disk_usage(args.output.parent).free\n    require(0 < estimate <= MAX_EXPANDED and free >= needed,\n            \"Measured packaging space is insufficient before copying.\")\n    args.output.mkdir()\n    kit = args.output / \"kit\"\n    support = kit / DELIVERED_SUPPORT\n    (support / \"runtime\").mkdir(parents=True)\n    (support / \"wheels\").mkdir()\n    for name, source_path in RUNTIME_SOURCES.items():\n        source = args.qualification_source / source_path\n        copy_exact(source, support / \"runtime\" / name, row(source))\n    for name, item in wheel_rows.items():\n        copy_exact(args.wheel_sources / name, support / \"wheels\" / name, item)\n    runtime_files = inventory(support / \"runtime\")\n    require(set(runtime_files) == set(RUNTIME_SOURCES), \"The five-source runtime inventory changed.\")\n    metadata_path = args.qualification_source / (PREFIX + \"runtime-inputs.json\")\n    copy_exact(metadata_path, support / \"runtime-inputs.json\", METADATA)\n    for name in SOURCE_NOTICES:\n        source = args.qualification_source / (SUPPORT + name)\n        copy_exact(source, support / name, row(source))\n    wheel_notices = copy_wheel_notices(args.wheel_sources, original, support)\n    components = {\"schema\": \"resonance-madlad7-v2-runtime-components/2\",\n        \"application\": APPLICATION, \"model\": MODEL_INPUT, \"wheels\": WHEELS,\n        \"wheel_audit\": wheel_audit, \"target_site\": target_site,\n        \"target_site_file_count\": len(target_site), \"target_site_installation\": \"NOT_RUN\",\n        \"wheel_notices\": wheel_notices, \"official_notice_origins\": original[\"notice_origins\"],\n        \"original_wheel_notice_inventory\": original[\"notice_inventory\"],\n        \"source_notices\": {name: row(support / name) for name in SOURCE_NOTICES},\n        \"native_provider\": \"The installed-runtime helper admits exact held sealed-CORE and audited-site providers at Start.\",\n        \"model_payload_included\": False,\n        \"model_import\": \"NOT_RUN\", \"runtime_import\": \"NOT_RUN\", \"inference\": \"NOT_RUN\"}\n    write(support / \"RUNTIME_COMPONENTS.json\", encoded(components))\n    notice_rows = {name: row(support / name)\n                   for name in (*SOURCE_NOTICES, *wheel_notices, \"RUNTIME_COMPONENTS.json\")}\n    require(len(notice_rows) == NOTICE_COUNT <= 32, \"The complete readable notice set changed.\")\n    lock = {\"schema\": SOURCE_SCHEMA, \"engine\": ENGINE, \"protocol\": PROTOCOL,\n        \"revision\": MODEL, \"profile_id\": PROFILE_ID, \"profile_name\": PROFILE_NAME, \"port\": PORT,\n        \"model\": MODEL_INPUT, \"recipe\": RECIPE, \"recipe_sha256\": RECIPE_SHA256,\n        \"core_sha256\": CORE_SHA256,\n        \"runtime\": {\"files\": runtime_files, \"python\": \"3.11.18\"},\n        \"wheels\": WHEELS, \"metadata\": METADATA, \"notices\": notice_rows, \"application\": APPLICATION,\n        \"provenance\": {\"application_commit\": APP, \"application_tree\": TREE,\n            \"qualification_commit\": args.qualification_commit, \"source_files\": before_source,\n            \"input_observation_provenance\": original[\"metadata\"],\n            \"original_model_repository\": REPOSITORY, \"original_model_revision\": REVISION,\n            \"original_upstream\": original[\"model_metadata\"][\"upstream\"],\n            \"original_wheels\": wheel_rows,\n            \"original_wheel_notice_inventory\": original[\"notice_inventory_source\"],\n            \"original_notice_sources\": original[\"notice_origins_source\"],\n            \"runtime_components\": row(support / \"RUNTIME_COMPONENTS.json\"),\n            \"installed_native_acceptance\": \"PENDING\", \"linguistic_quality\": \"NOT_REVIEWED\"}}\n    lock_raw = encoded(lock)\n    lock_sha = hashlib.sha256(lock_raw).hexdigest()\n    write(support / \"source-lock.json\", lock_raw)\n    template = read(args.qualification_source / (SUPPORT + \"setup_madlad7_translation.py.in\")).decode(\"utf-8\")\n    setup_raw = render_setup(template, lock_sha)\n    write(support / \"setup_madlad7_translation.py\", setup_raw)\n    for name in (*LAUNCHERS, OWNER_GUIDE):\n        source = args.qualification_source / (SUPPORT + name)\n        copy_exact(source, kit / name, row(source))\n    files = inventory(kit)\n    require(len(files) == KIT_INPUT_COUNT, \"The small owner kit member count differs.\")\n    write(kit / KIT_MANIFEST, encoded({\n        \"schema\": \"resonance-madlad7-v2-owner-kit/2\", \"engine\": ENGINE, \"model_label\": MODEL,\n        \"model\": MODEL_INPUT, \"protocol\": PROTOCOL, \"endpoint\": ENDPOINT,\n        \"profile_id\": PROFILE_ID, \"profile_name\": PROFILE_NAME, \"application\": APPLICATION,\n        \"recipe_sha256\": RECIPE_SHA256, \"core_sha256\": CORE_SHA256,\n        \"source_lock_sha256\": lock_sha, \"files\": files,\n        \"model_payload_included\": False, \"owner_setup_downloads_fixed_model\": True,\n        \"model_download_bytes\": sum(item[\"bytes\"] for item in MODEL_FILES.values()),\n        \"native_setup_start\": \"PENDING\", \"linguistic_quality\": \"NOT_REVIEWED\",\n        \"private_owner_use\": True}))\n    _, expected = verify_kit(kit)\n    final_archive = args.output / KIT_ARCHIVE\n    final_row = make_archive(kit, expected, final_archive)\n    extracted = args.output / \"extracted-kit\"\n    require(extract_kit(final_archive, expected, extracted) == final_row,\n            \"The complete delivered ZIP changed during extraction.\")\n    require(source_files(args) == before_source and original_inputs(args, helper, core) == original\n            and inventory(args.wheel_sources) == wheel_rows\n            and verify_kit(kit)[1] == expected and verify_kit(extracted)[1] == expected,\n            \"Source, original wheels or complete owner kit changed.\")\n    return {\"status\": \"KIT_READY_FOR_INSTALLED_QUALIFICATION\",\n        \"application\": APPLICATION, \"qualification_commit\": args.qualification_commit,\n        \"source_before\": before_source, \"source_after\": before_source,\n        \"input_observation_provenance\": original[\"metadata\"],\n        \"original_wheels\": wheel_rows, \"wheel_audit\": wheel_audit,\n        \"runtime_components\": row(support / \"RUNTIME_COMPONENTS.json\"),\n        \"archive\": {\"path\": str(final_archive), **final_row, \"members\": expected,\n                    \"member_count\": len(expected), \"all_member_bytes_rechecked\": True},\n        \"extracted\": {\"root\": str(extracted), \"files\": expected, \"all_member_bytes_rechecked\": True},\n        \"runtime\": {\"files\": runtime_files, \"wheels\": wheel_rows, \"python\": \"3.11.18\",\n                    \"target_site_files\": len(target_site), \"target_site_installation\": \"NOT_RUN\",\n                    \"persistent_payload_layout\": [\"model\", \"wheels\", \"site\", \"manifest.json\"]},\n        \"capacity\": {\"actual_free_bytes\": free, \"required_free_bytes\": needed},\n        \"source_lock_sha256\": lock_sha, \"setup_sha256\": hashlib.sha256(setup_raw).hexdigest(),\n        \"model_payload_included\": False, \"original_inputs_unchanged\": True,\n        \"native_setup_start_and_quality\": \"NOT_RUN\"}\n\n\n"
+    },
+    {
+      "name": "fixed wheel-source CLI and receipt",
+      "before": "def main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    for name in (\"qualification-source\", \"application-checkout\", \"native-archive\", \"core\", \"output\", \"receipt\"):\n        parser.add_argument(\"--\" + name, type=Path, required=True)\n    parser.add_argument(\"--qualification-commit\", required=True)\n    args = parser.parse_args()\n    args.output, args.receipt = args.output.absolute(), args.receipt.absolute()\n    require(not os.path.lexists(args.receipt), \"Packaging receipt must be new.\")\n    result = {\"schema\": \"resonance-translategemma12-owner-kit-build/1\", \"status\": \"FAIL\"}\n    started = time.monotonic()\n    try:\n        result.update(build(args))\n    except BaseException as error:\n        result[\"status\"] = \"FAIL\"\n        result[\"error_type\"] = type(error).__name__\n        result[\"error\"] = str(error) if type(error) is RuntimeError else \"Finite owner-kit packaging failed.\"\n        raise\n    finally:\n        result[\"elapsed_seconds\"] = round(time.monotonic() - started, 3)\n        write(args.receipt, encoded(result))\n\n\nif __name__ == \"__main__\":\n    main()\n",
+      "after": "def main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    for name in (\"qualification-source\", \"application-checkout\", \"wheel-sources\", \"output\", \"receipt\"):\n        parser.add_argument(\"--\" + name, type=Path, required=True)\n    parser.add_argument(\"--qualification-commit\", required=True)\n    args = parser.parse_args()\n    args.output, args.receipt = args.output.absolute(), args.receipt.absolute()\n    plain(args.receipt.parent, directory=True)\n    require(not os.path.lexists(args.receipt) and not args.receipt.is_relative_to(args.output),\n            \"Packaging receipt must be new and outside the owner output.\")\n    result = {\"schema\": \"resonance-madlad7-v2-owner-kit-build/2\", \"status\": \"FAIL\"}\n    started = time.monotonic()\n    try:\n        result.update(build(args))\n    except BaseException as error:\n        result[\"status\"] = \"FAIL\"\n        result[\"error_type\"] = type(error).__name__\n        result[\"error\"] = str(error) if type(error) is RuntimeError else \"Finite owner-kit packaging failed.\"\n        raise\n    finally:\n        result[\"elapsed_seconds\"] = round(time.monotonic() - started, 3)\n        write(args.receipt, encoded(result))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    }
+  ],
+  "verification": {
+    "forward_unique_all": true,
+    "inverse_unique_all": true,
+    "complete_forward_exact": true,
+    "complete_inverse_exact": true,
+    "unchanged_functions": [
+      {
+        "name": "require",
+        "bytes": 83,
+        "sha256": "8b14f7d5eb0d9a9cafc6d1aaa990a73bad9c261d2c3c97d6713ed7fa789c829b"
+      },
+      {
+        "name": "unique",
+        "bytes": 168,
+        "sha256": "5541973678e8ca076b284af07de0fc3d9859d4c0419278d9f11d8c06358533f4"
+      },
+      {
+        "name": "decode",
+        "bytes": 177,
+        "sha256": "7ce83f0e90776728e9a5f1d28167fccc8e59d6752a60ad13eae2c406bd78089a"
+      },
+      {
+        "name": "encoded",
+        "bytes": 137,
+        "sha256": "0e3eced16d6828e30967ed930264b9eca125186fdaf9daa5ce4970d70098a686"
+      },
+      {
+        "name": "plain",
+        "bytes": 649,
+        "sha256": "feb03fbd14778c6e23a78ee2dcab4591e30a6a4f20aea9665d5e2c50731db106"
+      },
+      {
+        "name": "stable",
+        "bytes": 170,
+        "sha256": "379d9e494ef31ab11a480a4740ddb5c40c27e0fcdb5daac53e35bed5c020d188"
+      },
+      {
+        "name": "digest",
+        "bytes": 578,
+        "sha256": "e216bf754d821ce7cc41f10dc23decb88adf992aa15f2367e2bf544656605750"
+      },
+      {
+        "name": "read",
+        "bytes": 438,
+        "sha256": "3a048cd907d761c4548f0d64392bcc746a513ba4ad29b46938bf5c40b7ff66c0"
+      },
+      {
+        "name": "write",
+        "bytes": 141,
+        "sha256": "3b44b385ea8dde3aa5365bc86b0e9ceea63de3b8c734ea3768f6411c3054315c"
+      },
+      {
+        "name": "row",
+        "bytes": 81,
+        "sha256": "10aaca0038761733b5f9a1c362b3f4493f1d6fc8b43fad2f53e5fccce058f5e3"
+      },
+      {
+        "name": "relative",
+        "bytes": 740,
+        "sha256": "9b4604300915ffbcbec3ade02d21491aa33125aacd926737423a61990b41cb41"
+      },
+      {
+        "name": "identity",
+        "bytes": 430,
+        "sha256": "0608a05ffdae94c2e85874e794abc259defa29d010d09d7c67ab05009a66b1ca"
+      },
+      {
+        "name": "check_row",
+        "bytes": 259,
+        "sha256": "3df6dcb0e0ccb36594058676d14c4706a1d9be9efb06cb2b39ca5024cd885d05"
+      },
+      {
+        "name": "copy_exact",
+        "bytes": 924,
+        "sha256": "837c4c8f3de56c6c4a72835531c6b29bf9e616a6cc557ed8576487c083000276"
+      },
+      {
+        "name": "inventory",
+        "bytes": 868,
+        "sha256": "7dba95a90b98d3b8ede9483d439a9f593d28185940747d4712573c8012f4e284"
+      },
+      {
+        "name": "git",
+        "bytes": 395,
+        "sha256": "2969645aafcb36c44e83f6c2e2aed85a8c31c24a4ba8401affbb622af8ff1f5b"
+      },
+      {
+        "name": "pinned_module",
+        "bytes": 358,
+        "sha256": "3a975d82282e04c3830ab8615929529feb934850f3dac1cb9a4f058a7bc7fd3e"
+      },
+      {
+        "name": "make_archive",
+        "bytes": 604,
+        "sha256": "a872f909b7dae15e431e7400d2af857955737dc8b3e4f9db6a96918526554460"
+      },
+      {
+        "name": "extract_kit",
+        "bytes": 1337,
+        "sha256": "d0e9684f6825b75730b8af1f5152e8b96d6a178b84409abd34e77b1a07154e8c"
+      }
+    ],
+    "source_file_count": 19,
+    "application_file_count": 10,
+    "all_source_rows": [
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/setup_madlad7_translation.py.in",
+        "blob": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+        "bytes": 53043,
+        "sha256": "d5e6e96e83e9ce9e25df0ad1eccb8f7231b05b91597a749744b270a2f71d776c",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt",
+        "blob": "3f4a6dacd5aec0a86bc9f9d0b3dba36b8286538a",
+        "bytes": 16683,
+        "sha256": "451fe88b471635106f23a6e505c0584791af2e379e5a16ec82529d0b872ff898",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/madlad7-v2-owner.ps1",
+        "blob": "5c3c0212928297de9bc11828ad8516da2da113a8",
+        "bytes": 2097,
+        "sha256": "836763407da919aae9dbdae5fdf78d0efc74345e39d7c79d8f6705c54c349576",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/SetupMadlad7V2.cmd",
+        "blob": "439c0b06fe0c53dcc279e88f6a08d7252371fa84",
+        "bytes": 211,
+        "sha256": "d64d6ba903733cc3b713153c5dcf4a4c7c73bf26715330c3e3e03374b54de1c3",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/StartMadlad7V2.cmd",
+        "blob": "5e46358f981eab6dd15a10aec580c1e66de61fcd",
+        "bytes": 209,
+        "sha256": "baeb6d507e4b2025f4be8d3278df0ed71cc3f9f432aa3970884c5a9fc62ad929",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/MODEL-CARD.md",
+        "blob": "9026a1887ab01cd37b6f59a415b51774fd909c94",
+        "bytes": 10733,
+        "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/MODEL-LICENSE.txt",
+        "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/CTRANSLATE2-LICENSE.txt",
+        "blob": "aaa6a320e1facba1a794fdfe084ded21ee350c9b",
+        "bytes": 1115,
+        "sha256": "54aa79d9fe3c09e67a16dcd95b9e88676405a6ec174efda31036983cf7672ecb",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt",
+        "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt",
+        "blob": "28203b3b2d937ad240a79425d6ffe15001d2a298",
+        "bytes": 1481,
+        "sha256": "155f59997298ee336602c49f9c1110f268ac394ca2197eb02647a3555935ad52",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt",
+        "blob": "efb04af9daa8b1a7c8ad0afe1024f322e0825a9c",
+        "bytes": 10757,
+        "sha256": "e38f5960984c2350dba530a89395789c0ea6039a1b551511b478b94dec1d5dfa",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+        "blob": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+        "bytes": 27181,
+        "sha256": "ab80c3ec89a3aa490721a98f511ee12a83c01dd2669fa35c29c2ebb4c603e8be",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+        "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+        "bytes": 14097,
+        "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+        "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+        "bytes": 14674,
+        "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+        "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+        "bytes": 65093,
+        "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/wheel_admission.py",
+        "blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+        "bytes": 39005,
+        "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/runtime-inputs.json",
+        "blob": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+        "bytes": 20572,
+        "sha256": "bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/original-wheel-notices.json",
+        "blob": "2ef32ad94a52d684e2736b2cde6dafd949520234",
+        "bytes": 12862,
+        "sha256": "09d3a5b0e8315d9ebce81e2f57efbe959787fa3e632ecf29c1afa9504af39557",
+        "full_readback_exact": true
+      },
+      {
+        "label": "qualification",
+        "path": "scripts/qualification/madlad7_v2/runtime-notice-origins.json",
+        "blob": "8f6af4f83b6d760e9ecc0de7160657fca7109dc4",
+        "bytes": 3295,
+        "sha256": "d7b63ae4b7a2349bd5f26522ba805455fb997b832293cb8d250b413f23297d72",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "packaging/install_windows.py",
+        "blob": "d1d9314fd78cec4ece69398949018e8b79977ca9",
+        "bytes": 28090,
+        "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/installation_lease.py",
+        "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+        "bytes": 12562,
+        "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/assistant/translation_state.py",
+        "blob": "488c9c23209933b86d266e0548064cbf8171cb5e",
+        "bytes": 41216,
+        "sha256": "5942b866b134115c397b19a2ba0e3df1b01f44c172d4392dc4550e85ee8c59fa",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/audio/capture_process.py",
+        "blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "bytes": 18252,
+        "sha256": "98caa1c84714f8699fd33fcb4226a00f95d0339b7428dd99f3cf2dd49f6b3bd6",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/audio/jobs.py",
+        "blob": "caf17087c45921044c027f4c232c02c8b8845299",
+        "bytes": 48490,
+        "sha256": "f5aef1da406f09333aa1b2f41dd1929c8fe8cc7be83f27359385e618e70dff18",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/audio/model_manifest.py",
+        "blob": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+        "bytes": 19208,
+        "sha256": "cdd682ea2f65563f0665eadb3eac2a82fe9bc77688305082b5ee4ab456bacf70",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/file_publication.py",
+        "blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+        "bytes": 2514,
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/providers.py",
+        "blob": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+        "bytes": 81565,
+        "sha256": "cfe41c5b48f5e4cbab0f6bad76eb6394573a768c7d23529f9b635786ab1b9f95",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/native_runtime.py",
+        "blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+        "bytes": 16308,
+        "sha256": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+        "full_readback_exact": true
+      },
+      {
+        "label": "application",
+        "path": "src/carr_library/native_file_metadata.py",
+        "blob": "148a20112a70b0543d14782061c83a9426246a18",
+        "bytes": 2292,
+        "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+        "full_readback_exact": true
+      }
+    ]
+  },
+  "interfaces": {
+    "arguments": [
+      "qualification_source",
+      "qualification_commit",
+      "application_checkout",
+      "wheel_sources",
+      "output",
+      "receipt"
+    ],
+    "build": "Pure local exact four-wheel ZIP/CRC/RECORD/dependency audit, model metadata, source and full notices only; pinned helper audited_wheels receives fixed target Python3.11.18. No helper host/prepare/admitted_runtime call.",
+    "runtime_sources": 5,
+    "original_wheels": 4,
+    "readable_notices": 28,
+    "kit_inputs": 44,
+    "kit_members_including_manifest": 45,
+    "zip": "Resonance-MADLAD7-V2-Owner-Kit.zip",
+    "model_payload_included": false,
+    "target_site_installation": "NOT_RUN",
+    "model_download": "Only delivered persistent Setup, never builder.",
+    "native_runtime_provider": "Exact installed sealed CORE and audited target-site admission stays with helper7a0c/worker49c55.",
+    "source_lock": "Exact17-field persistent-template schema, sole rendered __MADLAD7_V2_SOURCE_LOCK_SHA256__ slot.",
+    "preserved_outputs": [
+      "archive",
+      "extracted",
+      "source_lock_sha256",
+      "setup_sha256",
+      "source_before",
+      "source_after",
+      "input_observation_provenance"
+    ],
+    "new_outputs": [
+      "original_wheels",
+      "wheel_audit",
+      "runtime_components",
+      "runtime.files",
+      "runtime.wheels",
+      "runtime.persistent_payload_layout"
+    ],
+    "removed_outputs": [
+      "old native archive",
+      "old copied CORE CRT supplement",
+      "old PE dependency closure"
+    ]
+  },
+  "dependencies": {
+    "template": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+    "template_primary_addendum": "e100e302a750a587d1e608902c7b96e0a26eb25e",
+    "template_final_peer": "a857065da5fe7995bfe6a3e3443476faefec3625",
+    "template_tests31": "209a55799e11609ac7e04ecb9f0541bb416719c8",
+    "worker": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+    "runtime_helper": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+    "source40_binding_peer": "1029f745a6786ca619f227be19df0d2dfe69533e",
+    "wheel_notices_inventory": "2ef32ad94a52d684e2736b2cde6dafd949520234",
+    "notice_origins": "8f6af4f83b6d760e9ecc0de7160657fca7109dc4"
+  },
+  "notice_primary": {
+    "ct2_tag": {
+      "ref": "refs/tags/v4.9.1",
+      "node_id": "MDM6UmVmMjEwMjk5Mzc2OnJlZnMvdGFncy92NC45LjE=",
+      "url": "https://api.github.com/repos/OpenNMT/CTranslate2/git/refs/tags/v4.9.1",
+      "object": {
+        "sha": "88e735ac42a2a97c7c10daec4e7ce9db49edf562",
+        "type": "commit",
+        "url": "https://api.github.com/repos/OpenNMT/CTranslate2/git/commits/88e735ac42a2a97c7c10daec4e7ce9db49edf562"
+      }
+    },
+    "sentencepiece_tag": {
+      "ref": "refs/tags/v0.2.3",
+      "node_id": "MDM6UmVmODQxODM4ODI6cmVmcy90YWdzL3YwLjIuMw==",
+      "url": "https://api.github.com/repos/google/sentencepiece/git/refs/tags/v0.2.3",
+      "object": {
+        "sha": "eafd99cf3b8bfa5101c2c5f42aab2cc39947938d",
+        "type": "commit",
+        "url": "https://api.github.com/repos/google/sentencepiece/git/commits/eafd99cf3b8bfa5101c2c5f42aab2cc39947938d"
+      }
+    },
+    "ct2_license_members": [
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aaa6a320e1facba1a794fdfe084ded21ee350c9b",
+        "size": 1115,
+        "url": "https://api.github.com/repos/OpenNMT/CTranslate2/git/blobs/aaa6a320e1facba1a794fdfe084ded21ee350c9b"
+      }
+    ],
+    "sentencepiece_license_members": [
+      {
+        "path": "LICENSE",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "size": 11358,
+        "url": "https://api.github.com/repos/google/sentencepiece/git/blobs/d645695673349e3947e8e5ae42332d0ac3164cd7"
+      },
+      {
+        "path": "third_party/darts_clone/LICENSE",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "28203b3b2d937ad240a79425d6ffe15001d2a298",
+        "size": 1481,
+        "url": "https://api.github.com/repos/google/sentencepiece/git/blobs/28203b3b2d937ad240a79425d6ffe15001d2a298"
+      },
+      {
+        "path": "third_party/libsais/LICENSE",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "efb04af9daa8b1a7c8ad0afe1024f322e0825a9c",
+        "size": 10757,
+        "url": "https://api.github.com/repos/google/sentencepiece/git/blobs/efb04af9daa8b1a7c8ad0afe1024f322e0825a9c"
+      }
+    ],
+    "originals": "All source texts copied byte-for-byte; whole original wheels retained. Full measured21 wheel notices copied with deterministic flat names and original-path/hash mapping."
+  },
+  "pending": {
+    "builder_tests": "Product authors finite real-file/ZIP/provenance contracts; no count or result claimed.",
+    "full_source_gate": "Root stages changed Setup31/probe8/builder contracts separately; no duplicate actual40.",
+    "owner_native": "Requires semantic acceptance and reviewed installed caller.",
+    "semantic_acceptance": "PENDING"
+  },
+  "no_refs_or_execution": true,
+  "supersedes_unexecuted_packet": {
+    "blob": "f4af1ed8d9d07eb5f83bb8d12e7c95ad39aea166",
+    "reason": "Metadata wording corrected: the source lock has17 fields; the source dependency table has19 pins. No source change."
+  }
+}
