@@ -151,7 +151,8 @@ def test_parent_compare_conflicts_preserve_current_generation(tmp_path):
     with pytest.raises(VaultConflict):
         vault.publish(source, expected_head=first.snapshot_id)
     assert vault.head() == second.snapshot_id
-    assert vault.list_snapshots() == (first, second)
+    receipts = vault.list_snapshots()
+    assert len(receipts) == 2 and set(receipts) == {first, second}
     assert tree(vault.materialize(first.snapshot_id, tmp_path / 'old version',
                 expected_token=first.transfer_token)) == tree(source)
 

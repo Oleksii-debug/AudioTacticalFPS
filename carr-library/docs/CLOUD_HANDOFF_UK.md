@@ -212,3 +212,13 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **DONE — source preparation publisher для нового точного прогону.** `retain_owner_release.py` `ecc42d1aa5aee912ce927955d599782c77acc5ac` прив'язаний до a23, run `47365789504` і трьох наведених actual jobs; у ньому змінено вісім literal occurrences, виконавча логіка та три оригінальні owner файли незмінні. Залежні pins діагностичного reader та двох workflows узгоджені без їх повторної активації. [Точна підготовка](acceptance/owner-release-retention-a23-20261204/source-review.json).
 
 Фактичні publisher preflight/publish **NOT_RUN**: перший чекає повного SUCCESS цього a23, другий — успішного preflight того самого control commit. Canonical integration і приватне сукупне приймання ще не завершені. Довгий Hy та 96-case corpus лишаються DONE, без повтору. Загальне завершення **IN_PROGRESS**.
+
+## 2026-12-04 UTC — продовження після точного T failure
+
+**DONE — діагностика оригіналу:** reader E `257bc0df67f06b97b7238d16a85f9fe37cd34093`, run `47384043693` / job `145219507835`, усі 11 steps SUCCESS; незмінний T ZIP `15862699206` і всі 432 members перевірені. [Точний A failure](acceptance/installed-bulk-original-reader-e-20261204/A-failure.json) доводить лише помилкову вимогу порядку `(first, second)` у `test_vault.py:154`: timestamps однакові, описова історія законно дала `(second, first)`. Head і parent визначаються незалежно від позиції рядка.
+
+**DONE — source correction:** fixture `ee8539b6723452d26de56898fc4a8bf932925c91`; `len(receipts) == 2` та рівність повних receipts збережені без припущення про порядок. Усі решта байтів і production684 незмінні; [peer](acceptance/vault-generation-membership-20261204/independent-source-peer.json) підтвердив вузьке виправлення. Нового runtime PASS ще немає.
+
+**FAILURE збережено:** T run `47365789504` / integrated `145155079924`: 47 FAIL, 48 SKIPPED; повні 6610/фінальний seal/271 не прийняті. B98 у власних межах PASS, обидві сім'ї процесів quiescent; A/JUnit та A/execution фактично ABSENT, merged JUnit NOT_CREATED. Keyboard/Linux і попередні завершені scopes залишаються DONE.
+
+Наступна дія — звичайний повний прогін саме виправленого source цього commit: усі 238 selectors, 6512+98, шість seals, 271, standard installer та початкові ліміти незмінні. Q2 preflight/publish не активувати: він прив'язаний до невдалого T. Після нових actual run/job IDs підготувати правильний publisher і private source bindings; приймати лише actual outcomes. Версія `0.2.0.dev3` незмінна. 79/20/27, довгий Hy і 96-case corpus окремо не повторювати. PRIVATE diagnostics не переносити у PUBLIC.
