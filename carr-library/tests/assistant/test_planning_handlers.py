@@ -405,7 +405,7 @@ _AUDIO_SETTING_NAMES = {
 def _draft_fields(dialog, language='en'):
     fields = {child.name: child for child in dialog.children if child.name}
     names = _AUDIO_SETTING_NAMES[language]
-    assert set(fields) == set(names)
+    assert set(fields) == set(names) | set(_NARRATION_SETTING_NAMES[language])
     return tuple(fields[name] for name in names)
 
 
@@ -662,4 +662,258 @@ def test_new_request_without_selection_resets_previous_derived_note(native_handl
         assert e.controls['run'].enabled and 'Earlier selected title' not in e.controls['review'].GetValue()
         assert 'selected during this request' not in e.controls['review'].GetValue()
         assert AssistantService(e.app).jobs() == () and not list(output_dir.iterdir())
+    e.show(scenario)
+
+
+_NARRATION_SETTING_NAMES = {
+    'en': ('Use my exact narration text', 'Exact narration text (narration mode)'),
+    'uk': ('Використати мій точний текст озвучки', 'Точний текст озвучки (режим озвучки)'),
+}
+
+
+def _narration_fields(dialog, language='en'):
+    fields = {child.name: child for child in dialog.children if child.name}
+    return tuple(fields[name] for name in _NARRATION_SETTING_NAMES[language])
+
+
+def _enable_narration(e, checkbox, enabled):
+    checkbox.SetValue(enabled)
+    checkbox.bindings[e.wx.EVT_CHECKBOX](None)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('accept', [False, True])
+def test_exact_narration_modal_enable_capture_cancel_and_focus(native_handlers, language, accept):
+    e = native_handlers
+    e.frame.ui_language = language
+    literal = '  First line\r\nДруга\tline\\n\nFinal.\f  '
+    def choose(dialog):
+        title, _, _, _ = _draft_fields(dialog, language)
+        checkbox, content = _narration_fields(dialog, language)
+        names = [child.name for child in dialog.children if child.name]
+        assert names == [*_AUDIO_SETTING_NAMES[language], *_NARRATION_SETTING_NAMES[language]]
+        assert checkbox.label == checkbox.name
+        assert not checkbox.GetValue() and not content.enabled and content.GetValue() == ''
+        assert content.style == e.wx.TE_MULTILINE and title.focused
+        assert dialog.escape_id == e.wx.ID_CANCEL and dialog.fitted
+        assert dialog.standard_buttons == (e.wx.OK | e.wx.CANCEL)
+        _enable_narration(e, checkbox, True)
+        assert content.enabled and content.focused
+        content.ChangeValue(literal)
+        _enable_narration(e, checkbox, False)
+        assert not content.enabled and content.GetValue() == literal
+        _enable_narration(e, checkbox, True)
+        assert content.enabled and content.GetValue() == literal
+        return e.wx.ID_OK if accept else e.wx.ID_CANCEL
+    def reopen(dialog):
+        _draft_fields(dialog, language)
+        checkbox, content = _narration_fields(dialog, language)
+        assert checkbox.GetValue() is accept and content.enabled is accept
+        assert content.GetValue() == (literal if accept else '')
+        _enable_narration(e, checkbox, True)
+        content.ChangeValue('Cancelled replacement.')
+        return e.wx.ID_CANCEL
+    def scenario(e):
+        original_goal = e.controls['instruction'].GetValue()
+        original_summary = e.controls['draft_settings_summary'].GetValue()
+        e.settings_scenario = choose
+        e.press('draft_settings')
+        summary = e.controls['draft_settings_summary'].GetValue()
+        if accept:
+            authority = ('Точний авторський текст озвучки' if language == 'uk' else
+                         'Exact user-authored narration text')
+            mode = 'Режим озвучки' if language == 'uk' else 'Narration mode'
+            assert authority in summary and mode in summary and str(len(literal)) in summary
+        else:
+            assert summary == original_summary
+        assert e.controls['draft_settings'].focused and e.settings_windows[-1].destroyed
+        e.settings_scenario = reopen
+        e.press('draft_settings')
+        assert e.controls['draft_settings_summary'].GetValue() == summary
+        assert e.controls['instruction'].GetValue() == original_goal
+        assert e.controls['draft_settings'].focused and e.settings_windows[-1].destroyed
+        assert not e.calls and not e.executor.pending and not e.settings_errors
+        assert not e.controls['run'].enabled and AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+@pytest.mark.parametrize('literal', ['', ' \t\r\n '])
+def test_enabled_blank_narration_is_refused_without_clearing_the_control(native_handlers, literal):
+    e = native_handlers
+    visits = []
+    def settings(dialog):
+        visits.append(dialog)
+        checkbox, content = _narration_fields(dialog)
+        if len(visits) == 1:
+            _enable_narration(e, checkbox, True)
+            content.ChangeValue(literal)
+        else:
+            assert len(visits) == 2 and dialog is visits[0] and not dialog.destroyed
+            assert checkbox.GetValue() is True and content.enabled
+            assert content.GetValue() == literal and len(e.settings_errors) == 1
+            _enable_narration(e, checkbox, False)
+            assert content.GetValue() == literal
+        return e.wx.ID_OK
+    e.settings_scenario = settings
+    def scenario(e):
+        e.press('draft_settings')
+        assert len(visits) == 2 and visits[0].destroyed
+        assert len(e.settings_errors) == 1
+        assert e.settings_errors[0][1] == 'Invalid audio draft settings'
+        assert 'No audio settings selected.' in e.controls['draft_settings_summary'].GetValue()
+        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
+        assert AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+def test_exact_narration_request_and_manual_preview_keep_request_time_authority(
+        native_handlers, tmp_path, monkeypatch):
+    from carr_library.assistant import llm
+    e = native_handlers
+    literal = '  User line.\nАвторський\tтекст\\n  '
+    next_literal = 'Only for the next proposal.'
+    e.model_document = _audio_document('A different model-authored passage.')
+    e.model_document['steps'][0]['arguments']['input_kind'] = 'script'
+    original_document = json.dumps(e.model_document, sort_keys=True)
+    output = tmp_path / 'audio-output'
+    output.mkdir()
+    requests, proposals = [], []
+    original_request, original_propose = llm.local_plan_request, llm.propose_local_plan
+    def request(*args, **kwargs):
+        requests.append(kwargs.get('audio_selection'))
+        return original_request(*args, **kwargs)
+    def propose(*args, **kwargs):
+        proposals.append(kwargs.get('audio_selection'))
+        return original_propose(*args, **kwargs)
+    monkeypatch.setattr(llm, 'local_plan_request', request)
+    monkeypatch.setattr(llm, 'propose_local_plan', propose)
+    def settings(dialog):
+        checkbox, content = _narration_fields(dialog)
+        _enable_narration(e, checkbox, True)
+        content.ChangeValue(literal)
+        return e.wx.ID_OK
+    def next_settings(dialog):
+        checkbox, content = _narration_fields(dialog)
+        assert checkbox.GetValue() and content.GetValue() == literal
+        content.ChangeValue(next_literal)
+        return e.wx.ID_OK
+    def scenario(e):
+        e.controls['output'].ChangeValue(str(output))
+        e.controls['instruction'].ChangeValue('Make one audio draft from my selected passage.')
+        e.settings_scenario = settings
+        e.press('draft_settings')
+        e.press('model')
+        assert not e.controls['draft_settings'].enabled
+        e.finish()
+        assert len(e.calls) == 1 and proposals[0] is requests[0]
+        assert proposals[0].to_dict() == {'narration_text': literal}
+        sent = json.loads(e.calls[0][1].text[len(llm.SYSTEM):])
+        assert sent['audio_selection'] == {'narration_text': literal}
+        draft = json.loads(e.controls['instruction'].GetValue())
+        assert draft['steps'][0]['arguments'] == {'text': literal, 'input_kind': 'narration'}
+        assert json.dumps(e.model_document, sort_keys=True) == original_document
+        review = e.controls['review'].GetValue()
+        assert 'Your exact narration text has been applied to the draft in narration mode.' in review
+        assert json.dumps(literal, ensure_ascii=False) in review
+        assert 'Text-fidelity warning:' not in review
+        assert not e.controls['run'].enabled
+        draft['steps'][0]['arguments']['text'] = 'Manually edited current text.'
+        edited = json.dumps(draft, ensure_ascii=False)
+        e.controls['instruction'].ChangeValue(edited)
+        e.invalidate()
+        e.settings_scenario = next_settings
+        e.press('draft_settings')
+        assert e.controls['instruction'].GetValue() == edited
+        assert 'existing draft was not changed' in e.controls['review'].GetValue()
+        e.press('preview')
+        e.finish()
+        review = e.controls['review'].GetValue()
+        assert e.controls['run'].enabled and 'Manually edited current text.' in review
+        assert json.dumps(literal, ensure_ascii=False) in review and next_literal not in review
+        assert 'You supplied exact text for narration mode during this request.' in review
+        assert 'The current text or input mode differs' in review
+        assert 'Text-fidelity warning:' not in review
+        assert 'preview does not apply them again' in review
+        assert e.controls['instruction'].GetValue() == edited and len(e.calls) == 1
+        assert proposals[0].to_dict() == {'narration_text': literal}
+        assert AssistantService(e.app).jobs() == () and not list(output.iterdir())
+    e.show(scenario)
+
+
+def test_same_length_narration_edit_during_confirmation_invalidates_approval(native_handlers):
+    e = native_handlers
+    previous, changed = 'First selected passage.', 'Other selected passage.'
+    assert len(previous) == len(changed)
+    def choose(dialog):
+        checkbox, content = _narration_fields(dialog)
+        _enable_narration(e, checkbox, True)
+        content.ChangeValue(previous)
+        return e.wx.ID_OK
+    def replace(dialog):
+        checkbox, content = _narration_fields(dialog)
+        assert checkbox.GetValue() and content.GetValue() == previous
+        content.ChangeValue(changed)
+        return e.wx.ID_OK
+    def scenario(e):
+        e.settings_scenario = choose
+        e.press('draft_settings')
+        old_summary = e.controls['draft_settings_summary'].GetValue()
+        e.settings_scenario = replace
+        e.on_confirmation = lambda: e.press('draft_settings')
+        e.press('model')
+        assert e.controls['draft_settings_summary'].GetValue() == old_summary
+        assert 'changed before' in e.controls['review'].GetValue()
+        assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
+        assert AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+def test_unchecked_narration_keeps_other_choices_and_uses_model_text_for_new_proposal(
+        native_handlers, tmp_path):
+    from carr_library.assistant import llm
+    e = native_handlers
+    literal = 'Previously selected exact narration.'
+    model_text = 'A separately generated new passage.'
+    output = tmp_path / 'audio-output'
+    output.mkdir()
+    e.model_document = _audio_document(model_text)
+    def choose(dialog):
+        _draft_fields(dialog)[0].ChangeValue('Kept project title')
+        checkbox, content = _narration_fields(dialog)
+        _enable_narration(e, checkbox, True)
+        content.ChangeValue(literal)
+        return e.wx.ID_OK
+    def uncheck(dialog):
+        title, _, _, _ = _draft_fields(dialog)
+        checkbox, content = _narration_fields(dialog)
+        assert title.GetValue() == 'Kept project title' and content.GetValue() == literal
+        _enable_narration(e, checkbox, False)
+        assert content.GetValue() == literal
+        return e.wx.ID_OK
+    def scenario(e):
+        e.controls['output'].ChangeValue(str(output))
+        e.controls['instruction'].ChangeValue('Prepare a single audio draft.')
+        e.settings_scenario = choose
+        e.press('draft_settings')
+        e.press('model')
+        e.finish()
+        first = json.loads(e.controls['instruction'].GetValue())
+        assert first['steps'][0]['arguments']['text'] == literal
+        e.settings_scenario = uncheck
+        e.press('draft_settings')
+        assert 'Kept project title' in e.controls['draft_settings_summary'].GetValue()
+        assert 'Exact user-authored narration text' not in e.controls['draft_settings_summary'].GetValue()
+        e.controls['instruction'].ChangeValue('Prepare a new audio draft.')
+        e.invalidate()
+        e.press('model')
+        e.finish()
+        sent = json.loads(e.calls[-1][1].text[len(llm.SYSTEM):])
+        assert sent['audio_selection'] == {'title': 'Kept project title'}
+        second = json.loads(e.controls['instruction'].GetValue())
+        assert second['steps'][0]['arguments'] == {
+            'text': model_text, 'input_kind': 'narration', 'title': 'Kept project title'}
+        assert literal not in e.controls['review'].GetValue()
+        assert 'narration_text' not in e.controls['review'].GetValue()
+        assert len(e.calls) == 2 and not e.controls['run'].enabled
+        assert AssistantService(e.app).jobs() == () and not list(output.iterdir())
     e.show(scenario)

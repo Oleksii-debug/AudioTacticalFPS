@@ -647,3 +647,375 @@ def test_instruction_text_does_not_create_a_typed_selection(setup):
         instruction, setup.scope, approval=approve(setup, instruction), operation_id=uuid4().hex)
     assert plan.steps[0].arguments == arguments
     assert setup.service.jobs() == () and len(setup.calls) == 1
+
+
+@pytest.mark.parametrize("value", [
+    pytest.param("", id="empty"),
+    pytest.param(" \t\r\n\f", id="blank"),
+    pytest.param("x" * (64 * 1024 + 1), id="character-bound"),
+    pytest.param("Before\x00after", id="nul"),
+    pytest.param("Before\x07after", id="bell"),
+    pytest.param("Before\x0bafter", id="vertical-tab"),
+    pytest.param("Before\ud800after", id="high-surrogate"),
+    pytest.param("Before\udfffafter", id="low-surrogate"),
+    pytest.param(7, id="integer"),
+    pytest.param(False, id="boolean"),
+    pytest.param(b"Text", id="bytes"),
+    pytest.param(["Text"], id="list"),
+    pytest.param({"text": "Text"}, id="dictionary"),
+    pytest.param(type("NarrationTextSubclass", (str,), {})("Text"), id="string-subclass"),
+])
+def test_selected_narration_is_validated_again_before_any_transmission(setup, value):
+    from carr_library.assistant.llm import AudioDraftSelection
+    with pytest.raises(ValueError):
+        AudioDraftSelection(narration_text=value)
+    instruction = "Prepare the selected narration."
+    selection = AudioDraftSelection(narration_text="Original user source.")
+    approval = selected_approval(setup, instruction, selection)
+    # A caller bypassing frozen assignment still cannot bypass the request snapshot.
+    object.__setattr__(selection, "narration_text", value)
+    with pytest.raises(ValueError):
+        local_plan_request(instruction, audio_selection=selection)
+    with pytest.raises(ValueError):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=approval, operation_id=uuid4().hex,
+            audio_selection=selection)
+    assert setup.calls == [] and setup.gateway.ledger.report(approval.job_id) == []
+    assert setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("character", [
+    pytest.param("x", id="ascii"),
+    pytest.param("Ж", id="multibyte-unicode"),
+])
+def test_selected_narration_accepts_the_exact_character_bound_without_clipping(character):
+    from dataclasses import FrozenInstanceError
+    from carr_library.assistant import llm
+    literal = character * (64 * 1024)
+    selection = llm.AudioDraftSelection(narration_text=literal)
+    exported = selection.to_dict()
+    assert exported == {"narration_text": literal}
+    exported["narration_text"] = "Changed detached dictionary."
+    assert selection.narration_text == literal
+    with pytest.raises(FrozenInstanceError):
+        selection.narration_text = "Changed frozen selection."
+    request = local_plan_request("Prepare the selected narration.", audio_selection=selection)
+    assert json.loads(request.text[len(llm.SYSTEM):]) == {
+        "instruction": "Prepare the selected narration.",
+        "audio_selection": {"narration_text": literal}}
+
+
+def test_selected_narration_does_not_expand_the_existing_request_byte_budget(setup):
+    from carr_library.assistant.llm import AudioDraftSelection
+    selection = AudioDraftSelection(narration_text="🙂" * (64 * 1024))
+    assert len(selection.narration_text) == 64 * 1024
+    with pytest.raises(ProviderError, match="resource budget"):
+        local_plan_request("Prepare the selected narration.", audio_selection=selection)
+    assert setup.calls == [] and setup.service.jobs() == ()
+
+
+def test_unset_narration_preserves_the_existing_four_field_wire_and_script_mode(setup):
+    from carr_library.assistant import llm
+    from carr_library.providers import LocalPlanRequest
+    inert_production(setup)
+    fields = {"title": "Selected existing title", "language": "uk",
+              "format": "flac", "stems": False}
+    selection = llm.AudioDraftSelection(**fields, narration_text=None)
+    instruction = "Prepare the existing structured draft."
+    expected_request = LocalPlanRequest("llm", llm.SYSTEM + json.dumps(
+        {"instruction": instruction, "audio_selection": fields},
+        ensure_ascii=False, allow_nan=False))
+    request = local_plan_request(instruction, audio_selection=selection)
+    assert request == expected_request
+    assert request.fingerprint(setup.profile) == expected_request.fingerprint(setup.profile)
+    arguments = {"text": "[role Reader language=en]\nReader: Keep this structured line.",
+                 "input_kind": "script", "title": "Model title", "language": "en",
+                 "format": "wav", "stems": True}
+    setup.result["document"] = proposal("audio.plan", arguments)
+    plan = propose_local_plan(setup.service, setup.gateway, setup.profile,
+        instruction, setup.scope, approval=selected_approval(setup, instruction, selection),
+        operation_id=uuid4().hex, audio_selection=selection)
+    assert plan.steps[0].arguments == {**arguments, **fields}
+    assert plan.steps[0].arguments["input_kind"] == "script"
+    assert setup.result["document"]["steps"][0]["arguments"] == arguments
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("changed", [
+    pytest.param("Different selected source.", id="different-text"),
+    pytest.param(None, id="unset"),
+    pytest.param("First line.\\nSecond line.", id="literal-backslash"),
+    pytest.param("First line.\nSecond line.\n", id="trailing-lf"),
+    pytest.param("First line.\r\nSecond line.", id="crlf"),
+    pytest.param("First  line.\nSecond line.", id="double-space"),
+    pytest.param("First line.\nSecond line.\t", id="tab"),
+])
+def test_each_exact_narration_change_requires_a_new_request_approval(setup, changed):
+    from dataclasses import replace
+    from carr_library.assistant.llm import AudioDraftSelection
+    instruction = "Prepare the current selected narration."
+    selection = AudioDraftSelection(title="Current title",
+                                    narration_text="First line.\nSecond line.")
+    approved_request = local_plan_request(instruction, audio_selection=selection)
+    approval = selected_approval(setup, instruction, selection)
+    replacement = replace(selection, narration_text=changed)
+    changed_request = local_plan_request(instruction, audio_selection=replacement)
+    assert changed_request.fingerprint(setup.profile) != approved_request.fingerprint(setup.profile)
+    with pytest.raises(ProviderError, match="outside the approved job"):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=approval, operation_id=uuid4().hex,
+            audio_selection=replacement)
+    assert setup.calls == [] and setup.gateway.ledger.report(approval.job_id) == []
+    assert setup.service.jobs() == ()
+
+
+def test_narration_changed_after_request_capture_cannot_borrow_later_approval(setup):
+    from carr_library.assistant.llm import AudioDraftSelection
+    instruction = "Prepare the captured user source."
+    selection = AudioDraftSelection(narration_text="Captured\nsource.")
+    request = local_plan_request(instruction, audio_selection=selection)
+    object.__setattr__(selection, "narration_text", "Changed before the approval was created.")
+    approval = JobApproval(uuid4().hex, setup.profile.fingerprint,
+        (request.fingerprint(setup.profile),), allow_loopback=True)
+    with pytest.raises(ProviderError, match="outside the approved job"):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=approval, operation_id=uuid4().hex,
+            audio_selection=selection)
+    assert setup.calls == [] and setup.gateway.ledger.report(approval.job_id) == []
+    assert setup.service.jobs() == ()
+
+
+def test_narration_snapshot_stays_exact_when_the_caller_changes_during_response(setup):
+    from carr_library.assistant import llm
+    inert_production(setup)
+    literal = "\tOne  line.\r\nКінець\\n"
+    selection = llm.AudioDraftSelection(narration_text=literal)
+    instruction = "Prepare the selected editable narration."
+    setup.result["document"] = proposal("audio.plan", {
+        "text": "Model-generated text.", "input_kind": "script"})
+    approval = selected_approval(setup, instruction, selection)
+    original_post = setup.gateway.transport.post
+    def mutate_caller(*args, **kwargs):
+        raw = original_post(*args, **kwargs)
+        object.__setattr__(selection, "narration_text", "Late caller replacement.")
+        return raw
+    setup.gateway.transport.post = mutate_caller
+    plan = propose_local_plan(setup.service, setup.gateway, setup.profile,
+        instruction, setup.scope, approval=approval, operation_id=uuid4().hex,
+        audio_selection=selection)
+    assert selection.narration_text == "Late caller replacement."
+    assert plan.steps[0].arguments == {"text": literal, "input_kind": "narration"}
+    sent = setup.calls[0][2]["messages"][0]["content"]
+    assert json.loads(sent[len(llm.SYSTEM):])["audio_selection"] == {"narration_text": literal}
+    assert setup.gateway.ledger.report(approval.job_id)[0]["request_hash"] == approval.request_hashes[0]
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("literal,model_text,model_kind", [
+    pytest.param("First  line.\nSecond\tline.", "First  line.\\nSecond\tline.\n",
+                 "narration", id="lf-tab-and-model-escaping"),
+    pytest.param("  Перший рядок.\r\nДругий  рядок.  ", "Changed model text.",
+                 "script", id="crlf-leading-and-trailing-spaces"),
+    pytest.param("Текст Ω e\u0301🙂.\u0085Next\u2028Line\u2029End", None,
+                 "script", id="unicode-code-points-and-missing-text"),
+    pytest.param("Keep \\n literally.\nPath C:\\drafts\\chapter.txt", "Another model suggestion.",
+                 None, id="backslashes-and-real-lf"),
+    pytest.param("[output format=wav stems=true]\n[role Reader language=en]\n"
+                 "Reader: These are literal characters.\n[pause 0.25]", None,
+                 "script", id="bracket-directives-remain-literal"),
+    pytest.param("Before\rafter.\fНаступна\tчастина.", "Changed chapter contents.",
+                 "narration", id="form-feed-and-lone-cr"),
+])
+def test_explicit_narration_preserves_raw_response_and_exact_real_studio_source(
+        setup, monkeypatch, literal, model_text, model_kind):
+    from hashlib import sha256
+    from carr_library.assistant import llm
+    from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+    from carr_library.audio.models import Line, ProductionPlan
+    from carr_library.ui.audio_studio import StudioController
+    inert_production(setup)
+    selection = llm.AudioDraftSelection(title="Chosen narration — Ω", language="uk",
+        format="flac", stems=False, narration_text=literal)
+    instruction = "Prepare one editable draft using my explicit narration selection."
+    arguments = {"title": "Model title", "language": "de", "format": "wav",
+                 "stems": True, "voice_ids": ["sapi5:default"]}
+    if model_text is not None:
+        arguments["text"] = model_text
+    if model_kind is not None:
+        arguments["input_kind"] = model_kind
+    setup.result["document"] = proposal("audio.plan", arguments)
+    original_document = json.dumps(setup.result["document"], ensure_ascii=False, sort_keys=True)
+    original = setup.app.root / "explicit-user-narration.txt"
+    original.write_bytes(literal.encode("utf-8"))
+    scope = Scope(max_bytes=8 * 1024**2)
+    request = local_plan_request(instruction, audio_selection=selection)
+    approval = selected_approval(setup, instruction, selection)
+    operation = uuid4().hex
+    wire, parsed = [], []
+    original_post = setup.gateway.transport.post
+    original_parse = llm.parse_local_proposal
+    def observe_post(*args, **kwargs):
+        raw = original_post(*args, **kwargs)
+        wire.append(raw)
+        return raw
+    def observe_parse(*args, **kwargs):
+        raw_plan = original_parse(*args, **kwargs)
+        parsed.append((raw_plan, raw_plan.to_json()))
+        return raw_plan
+    monkeypatch.setattr(setup.gateway.transport, "post", observe_post)
+    monkeypatch.setattr(llm, "parse_local_proposal", observe_parse)
+    plan = propose_local_plan(setup.service, setup.gateway, setup.profile,
+        instruction, scope, approval=approval, operation_id=operation, audio_selection=selection)
+    assert len(setup.calls) == len(wire) == len(parsed) == 1
+    assert setup.calls[0][2] == {"model": "fixture-model",
+        "messages": [{"role": "user", "content": request.text}], "stream": False,
+        "response_format": {"type": "json_object"}}
+    assert json.loads(request.text[len(llm.SYSTEM):]) == {
+        "instruction": instruction, "audio_selection": selection.to_dict()}
+    assert parsed[0][0].to_json() == parsed[0][1]
+    assert parsed[0][0].steps[0].arguments == arguments
+    assert plan is not parsed[0][0] and plan.scope is scope
+    assert plan.summary == parsed[0][0].summary and plan.schema == parsed[0][0].schema
+    expected = {**arguments, "title": selection.title, "language": selection.language,
+                "format": selection.format, "stems": False,
+                "text": literal, "input_kind": "narration"}
+    assert plan.steps[0].tool == "audio.plan" and plan.steps[0].arguments == expected
+    assert "narration_text" not in plan.steps[0].arguments
+    assert json.dumps(setup.result["document"], ensure_ascii=False, sort_keys=True) == original_document
+    assert json.loads(json.loads(wire[0])["choices"][0]["message"]["content"]) == setup.result["document"]
+    rows = setup.gateway.ledger.report(approval.job_id)
+    assert rows == [{"id": operation, "job": approval.job_id,
+        "request_hash": request.fingerprint(setup.profile), "estimate_micros": 0,
+        "state": "complete", "output_sha256": sha256(wire[0]).hexdigest()}]
+    assert setup.service.jobs() == () and original.read_bytes() == literal.encode("utf-8")
+
+    identity = setup.service.submit(plan)  # Separate actual user approval.
+    result = setup.service.run(identity)
+    assert result.status == "complete", result.message
+    checkpoint = setup.service.store.path(identity).read_bytes()
+    captured = studio_results(setup.service.get(identity))
+    row = current_studio_result(setup.service, captured, 0)
+    typed = ProductionPlan.from_dict(row["production_plan"])
+    assert row["rendered"] is False
+    assert row["studio_defaults"] == {"voice": "sapi5:default", "language": "uk"}
+    assert typed.original_script == literal and typed.input_kind == "narration"
+    assert typed.source_sha256 == sha256(literal.encode("utf-8")).hexdigest()
+    assert typed.title == selection.title and typed.output_format == "flac"
+    assert typed.export_stems is False and all(role.language == "uk" for role in typed.roles)
+    assert len(typed.scenes) == literal.count("\f") + 1
+    assert all(scene.music is None and not scene.clips for scene in typed.scenes)
+    assert all(isinstance(event, Line) and event.literal
+               for scene in typed.scenes for event in scene.events)
+    studio = StudioController.from_production_plan(
+        setup.app.root, typed, studio_defaults=row["studio_defaults"])
+    project = studio.save_in_library()
+    reopened = StudioController(private_root=setup.app.root).open(project)
+    assert reopened.plan() == typed and reopened.plan().original_script == literal
+    assert reopened.language == "uk" and reopened.title == selection.title
+    assert setup.service.store.path(identity).read_bytes() == checkpoint
+    assert original.read_bytes() == literal.encode("utf-8")
+    assert setup.gateway.ledger.report(approval.job_id) == rows and len(setup.calls) == 1
+
+
+@pytest.mark.parametrize("explicit", [False, True], ids=["unset", "selected"])
+def test_missing_model_text_is_supplied_only_by_explicit_narration(setup, monkeypatch, explicit):
+    from carr_library.assistant.llm import AudioDraftSelection
+    inert_production(setup)
+    literal = "User supplied\nthis text."
+    selection = AudioDraftSelection(language="uk", narration_text=literal if explicit else None)
+    instruction = "Prepare an editable draft."
+    arguments = {"input_kind": "script", "title": "Retained model title"}
+    setup.result["document"] = proposal("audio.plan", arguments)
+    reviews = []
+    ordinary_review = setup.service.review
+    def observe_review(plan, **kwargs):
+        reviews.append(plan.to_json())
+        return ordinary_review(plan, **kwargs)
+    monkeypatch.setattr(setup.service, "review", observe_review)
+    kwargs = dict(approval=selected_approval(setup, instruction, selection),
+                  operation_id=uuid4().hex, audio_selection=selection)
+    if explicit:
+        plan = propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, **kwargs)
+        assert plan.steps[0].arguments == {**arguments, "language": "uk",
+                                          "text": literal, "input_kind": "narration"}
+    else:
+        with pytest.raises(ValueError, match="Selected draft settings require text"):
+            propose_local_plan(setup.service, setup.gateway, setup.profile,
+                instruction, setup.scope, **kwargs)
+    assert len(reviews) == int(explicit)
+    assert setup.result["document"]["steps"][0]["arguments"] == arguments
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("malformed", [
+    pytest.param(None, id="null"),
+    pytest.param(True, id="boolean"),
+    pytest.param(3, id="integer"),
+    pytest.param(["Model text"], id="list"),
+    pytest.param({"text": "Model text"}, id="object"),
+])
+def test_explicit_narration_does_not_mask_a_present_nontext_model_field(
+        setup, monkeypatch, malformed):
+    from carr_library.assistant.llm import AudioDraftSelection
+    selection = AudioDraftSelection(narration_text="User supplied source.")
+    instruction = "Prepare one editable draft."
+    setup.result["document"] = proposal("audio.plan", {"text": malformed})
+    def forbidden(*args, **kwargs):
+        pytest.fail("Malformed model text reached ordinary review.")
+    monkeypatch.setattr(setup.service, "review", forbidden)
+    with pytest.raises(ValueError, match="Selected draft settings require text"):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=selected_approval(setup, instruction, selection),
+            operation_id=uuid4().hex, audio_selection=selection)
+    assert setup.result["document"]["steps"][0]["arguments"] == {"text": malformed}
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("target", [
+    "typed-project", "mixed-input", "multiple-drafts", "render", "other-tool",
+])
+def test_explicit_narration_does_not_expand_the_permitted_plan_target(setup, monkeypatch, target):
+    from carr_library.assistant.llm import AudioDraftSelection
+    inert_production(setup)
+    selected = AudioDraftSelection(narration_text="Selected literal source.")
+    typed = setup.service.production.plan(
+        {"text": "A valid existing typed draft.", "input_kind": "narration"},
+        max_bytes=8 * 1024**2).to_dict()
+    documents = {
+        "typed-project": proposal("audio.plan", {"script": typed}),
+        "mixed-input": proposal("audio.plan", {"text": "Model text", "script": typed}),
+        "multiple-drafts": {**proposal(), "steps": [
+            {"tool": "audio.plan", "arguments": {"text": "First"}},
+            {"tool": "audio.plan", "arguments": {"text": "Second"}}]},
+        "render": proposal("audio.produce", {"text": "Model text"}),
+        "other-tool": proposal(),
+    }
+    setup.result["document"] = documents[target]
+    before = json.dumps(documents[target], sort_keys=True)
+    instruction = "Prepare only an editable narration."
+    def forbidden(*args, **kwargs):
+        pytest.fail("An unsupported narration target reached ordinary review.")
+    monkeypatch.setattr(setup.service, "review", forbidden)
+    with pytest.raises(ValueError, match="Selected draft settings"):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=selected_approval(setup, instruction, selected),
+            operation_id=uuid4().hex, audio_selection=selected)
+    assert json.dumps(setup.result["document"], sort_keys=True) == before
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()
+
+
+@pytest.mark.parametrize("field", ["narration_text", "scope", "output_dir", "sample_rate"])
+def test_narration_selection_preserves_unknown_model_arguments_for_review_refusal(setup, field):
+    from carr_library.assistant.llm import AudioDraftSelection
+    inert_production(setup)
+    selection = AudioDraftSelection(narration_text="The exact selected narration.")
+    arguments = {"text": "Model content.", "input_kind": "script", field: "unselected"}
+    setup.result["document"] = proposal("audio.plan", arguments)
+    instruction = "Prepare the selected editable narration."
+    with pytest.raises(ValueError, match="Invalid arguments"):
+        propose_local_plan(setup.service, setup.gateway, setup.profile,
+            instruction, setup.scope, approval=selected_approval(setup, instruction, selection),
+            operation_id=uuid4().hex, audio_selection=selection)
+    assert setup.result["document"]["steps"][0]["arguments"] == arguments
+    assert len(setup.calls) == 1 and setup.service.jobs() == ()

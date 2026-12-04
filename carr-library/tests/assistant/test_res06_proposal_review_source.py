@@ -152,3 +152,81 @@ def test_provenance_requires_typed_request_choices_not_an_unchecked_mapping():
         format_model_proposal_review('Read: Original literal.', draft,
                                      audio_selection={'language': 'uk', 'stems': False})
     assert draft == before
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('change', ['none', 'text', 'mode', 'absent'])
+def test_exact_narration_authority_compares_current_text_and_mode_without_reapplying(language, change):
+    from carr_library.assistant.llm import AudioDraftSelection
+    literal = '  Перший рядок\r\nSecond\tline\\n\n[Quietly] Final.\f  '
+    selected = AudioDraftSelection(narration_text=literal, language='uk', stems=False)
+    selected_before = selected.to_dict()
+    reviewed = change != 'none'
+    current = 'The user manually replaced the text.' if change == 'text' else literal
+    draft = (draft_for({'tool': 'library.list', 'arguments': {}}) if change == 'absent' else
+             draft_for(narration(current, input_kind='script' if change == 'mode' else 'narration',
+                                 language='uk', stems=False)))
+    before = copy.deepcopy(draft)
+    goal = 'Create an audio draft from my separately selected passage.'
+    assert literal not in goal
+    encoded, review = format_model_proposal_review(
+        goal, draft, language=language, reviewed=reviewed, audio_selection=selected)
+    assert encoded == json.dumps(before, ensure_ascii=False, indent=2, allow_nan=False)
+    assert json.loads(encoded) == before == draft and selected.to_dict() == selected_before
+    settings = json.dumps(selected_before, ensure_ascii=False, indent=2, allow_nan=False)
+    settings_label = ('Параметри аудіо, які ви вибрали під час цього запиту:' if language == 'uk'
+                      else 'Audio settings you selected during this request:')
+    assert settings_label + '\n' + settings in review
+    assert json.dumps(literal, ensure_ascii=False) in settings
+    if language == 'uk':
+        authority = ('Під час цього запиту ви надали точний текст для режиму озвучки.' if reviewed else
+                     'Наданий вами точний текст застосовано до чернетки в режимі озвучки.')
+        difference = 'Поточний текст або режим введення відрізняється'
+        absent = 'Поточний план більше не містить кроку озвучки'
+        assert 'Попередження про точність тексту:' not in review
+        assert 'Нічого не виконано.' in review
+        if reviewed:
+            assert 'цей перегляд не застосовує їх повторно' in review
+        if change in ('text', 'mode'):
+            assert 'Це можуть бути ваші свідомі правки' in review
+    else:
+        authority = ('You supplied exact text for narration mode during this request.' if reviewed else
+                     'Your exact narration text has been applied to the draft in narration mode.')
+        difference = 'The current text or input mode differs'
+        absent = 'The current plan no longer contains the narration step'
+        assert 'Text-fidelity warning:' not in review
+        assert 'Nothing has run.' in review
+        if reviewed:
+            assert 'preview does not apply them again' in review
+        if change in ('text', 'mode'):
+            assert 'These may be intentional edits' in review
+    assert authority in review
+    assert (difference in review) is (change in ('text', 'mode'))
+    assert (absent in review) is (change == 'absent')
+    assert all('narration_text' not in step['arguments'] for step in json.loads(encoded)['steps'])
+    if change == 'mode':
+        assert '"input_kind": "script"' in encoded
+        assert json.loads(encoded)['steps'][0]['arguments']['text'] == literal
+    elif change == 'text':
+        assert current in review and '"input_kind": "narration"' in encoded
+    elif change == 'none':
+        assert json.loads(encoded)['steps'][0]['arguments']['text'] == literal
+        assert '"input_kind": "narration"' in encoded
+
+
+def test_narration_only_authority_does_not_invent_other_audio_selections():
+    from carr_library.assistant.llm import AudioDraftSelection
+    literal = 'User-selected [brackets] remain literal.\n  Last line.'
+    selection = AudioDraftSelection(narration_text=literal)
+    draft = draft_for(narration(literal, input_kind='narration'))
+    encoded, review = format_model_proposal_review(
+        'Make one draft.', draft, audio_selection=selection)
+    assert selection.to_dict() == {'narration_text': literal}
+    settings = json.dumps({'narration_text': literal}, ensure_ascii=False, indent=2, allow_nan=False)
+    assert 'Audio settings you selected during this request:\n' + settings in review
+    assert json.loads(encoded) == draft
+    assert set(draft['steps'][0]['arguments']) == {'text', 'input_kind'}
+    assert 'Your exact narration text has been applied to the draft in narration mode.' in review
+    assert 'Text-fidelity warning:' not in review
+    assert 'Run remains disabled until that preview succeeds.' in review

@@ -157,16 +157,18 @@ class AudioDraftSelection:
     """Optional explicit user choices for one editable text-based audio draft.
 
     None leaves a field to the proposal and ordinary Studio defaults. False is
-    an explicit stems choice. These values never grant text, voice, tool, scope
-    or execution authority.
+    an explicit stems choice. Selected narration text is exact user-authored
+    content in narration mode. No choice grants voice, tool, scope or execution
+    authority.
     """
     title: str | None = None
     language: str | None = None
     format: str | None = None
     stems: bool | None = None
+    narration_text: str | None = None
 
     def __post_init__(self):
-        from ..audio.models import FORMATS, speech_language
+        from ..audio.models import FORMATS, speech_language, text as audio_text
         from ..audio.studio_document import studio_plain
 
         if self.title is not None:
@@ -182,11 +184,18 @@ class AudioDraftSelection:
             raise ValueError('Choose a supported draft output format.')
         if self.stems is not None and type(self.stems) is not bool:
             raise ValueError('The selected stems option must be true or false.')
+        if self.narration_text is not None:
+            if type(self.narration_text) is not str:
+                raise ValueError('The selected narration must be text.')
+            text(self.narration_text, 'selected narration', maximum=64 * 1024)
+            audio_text(self.narration_text, 'Selected narration', 64 * 1024,
+                       allow_formfeed=True)
 
     def to_dict(self):
         return {key: value for key, value in (
             ('title', self.title), ('language', self.language),
-            ('format', self.format), ('stems', self.stems)) if value is not None}
+            ('format', self.format), ('stems', self.stems),
+            ('narration_text', self.narration_text)) if value is not None}
 
 
 def _audio_selection_snapshot(selection):
@@ -197,7 +206,8 @@ def _audio_selection_snapshot(selection):
     # Own a validated immutable snapshot before the request is fingerprinted.
     # A later caller-side change cannot alter the approved derivation.
     selected = AudioDraftSelection(title=selection.title, language=selection.language,
-                                   format=selection.format, stems=selection.stems)
+                                   format=selection.format, stems=selection.stems,
+                                   narration_text=selection.narration_text)
     return selected if selected.to_dict() else None
 
 
@@ -207,12 +217,20 @@ def _apply_audio_draft_selection(plan, selection):
     if len(plan.steps) != 1 or plan.steps[0].tool != 'audio.plan':
         raise ValueError('Selected draft settings require one editable text-based audio.plan step.')
     step = plan.steps[0]
-    if 'script' in step.arguments or type(step.arguments.get('text')) is not str:
+    has_text = 'text' in step.arguments
+    if ('script' in step.arguments
+            or (not has_text and selection.narration_text is None)
+            or (has_text and type(step.arguments['text']) is not str)):
         raise ValueError('Selected draft settings require text, not a typed production project.')
-    # Preserve the parsed model plan and every unselected argument. The four
-    # explicit user fields take precedence; ordinary review still validates the
-    # complete derived plan and never submits it.
-    arguments = {**step.arguments, **selection.to_dict()}
+    # Preserve the parsed model plan and every unselected argument. Explicit
+    # narration supplies exact user text and its literal input mode; the four
+    # other selected fields retain their existing meaning. Ordinary review
+    # still validates the complete derived plan and never submits it.
+    selected = selection.to_dict()
+    narration = selected.pop('narration_text', None)
+    arguments = {**step.arguments, **selected}
+    if narration is not None:
+        arguments.update(text=narration, input_kind='narration')
     return Plan(plan.scope, (Step(step.tool, arguments),), plan.summary, plan.schema)
 
 
@@ -344,9 +362,10 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     rejection of that format does not trigger an unconstrained retry.
 
     Optional typed user choices are part of the same request fingerprint. They
-    derive only four fields of one editable text draft after parsing the raw
-    response, before ordinary review. Raw response bytes and the gateway ledger
-    remain unchanged; the caller must identify the user's choices in its review.
+    derive the four draft fields and, when selected, exact narration text with
+    narration input mode after parsing the raw response, before ordinary review.
+    Raw response bytes and the gateway ledger remain unchanged; the caller must
+    identify the user's choices in its review.
     """
     if (not isinstance(service, AssistantService) or not isinstance(gateway, ProviderGateway)
             or not isinstance(profile, ProviderProfile) or not isinstance(scope, Scope)):

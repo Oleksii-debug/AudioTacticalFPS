@@ -33,11 +33,32 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False, 
         selected = audio_selection.to_dict()
     if selected:
         settings = json.dumps(selected, ensure_ascii=False, indent=2, allow_nan=False)
+        narration_status = None
+        if 'narration_text' in selected:
+            audio_arguments = [step.get('arguments', {}) for step in draft['steps']
+                               if step['tool'] in ('audio.plan', 'audio.produce')]
+            narration_status = ('absent' if not audio_arguments else
+                                'changed' if any(
+                                    'script' in args or args.get('input_kind', 'narration') != 'narration'
+                                    or type(args.get('text')) is not str
+                                    or args['text'] != selected['narration_text']
+                                    for args in audio_arguments) else 'same')
         if language == 'uk':
             review = [('ЛИШЕ ЛОКАЛЬНО — без віддалених сервісів або оплати. Нічого не виконано.' if reviewed else
                        'Пропозицію моделі отримано; редаговану чернетку сформовано з вашими явно вибраними параметрами аудіо. Нічого не виконано.'),
                       'Порівняйте початкову мету, вибрані параметри та поточну чернетку. Структурна перевірка не підтверджує точність тексту.']
-            if unmatched:
+            if narration_status is not None:
+                review.append('Під час цього запиту ви надали точний текст для режиму озвучки. '
+                              'Текст у параметрах нижче зберігає цей початковий вибір.' if reviewed else
+                              'Наданий вами точний текст застосовано до чернетки в режимі озвучки.')
+                if narration_status == 'absent':
+                    review.append('Поточний план більше не містить кроку озвучки з цього запиту. '
+                                  'Початковий текст показано лише для порівняння; перегляньте поточний JSON перед дозволом запуску.')
+                elif narration_status == 'changed':
+                    review.append('Поточний текст або режим введення відрізняється від точного тексту й режиму озвучки, '
+                                  'вибраних під час цього запиту. Це можуть бути ваші свідомі правки; '
+                                  'перегляньте поточний JSON перед дозволом запуску. Початковий вибір не застосовано повторно.')
+            elif unmatched:
                 review.append('Попередження про точність тексту: дослівна озвучка в кроках '
                               + ', '.join(unmatched) + ' відсутня в початковій меті в незмінному вигляді. '
                                 'Якщо потрібна дослівна озвучка, виправте чернетку перед переглядом.')
@@ -54,7 +75,18 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False, 
             review = [('LOCAL ONLY — no remote services or charges. Nothing has run.' if reviewed else
                        'The model proposal was received; the editable draft includes your explicitly selected audio settings. Nothing has run.'),
                       'Compare the original goal, selected settings and current draft. Structural validation does not establish text fidelity.']
-            if unmatched:
+            if narration_status is not None:
+                review.append('You supplied exact text for narration mode during this request. '
+                              'The text in the settings below records that initial choice.' if reviewed else
+                              'Your exact narration text has been applied to the draft in narration mode.')
+                if narration_status == 'absent':
+                    review.append('The current plan no longer contains the narration step from this request. '
+                                  'The initial text is shown only for comparison; review the current JSON before authorizing it.')
+                elif narration_status == 'changed':
+                    review.append('The current text or input mode differs from the exact text and narration mode '
+                                  'selected during this request. These may be intentional edits; review the current JSON '
+                                  'before authorizing it. The initial choice has not been applied again.')
+            elif unmatched:
                 review.append('Text-fidelity warning: literal narration in step(s) ' + ', '.join(unmatched)
                               + ' does not occur verbatim in the original goal. If exact narration was requested, '
                                 'correct the draft before previewing it.')

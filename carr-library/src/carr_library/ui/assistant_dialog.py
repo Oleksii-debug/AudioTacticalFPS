@@ -12,6 +12,13 @@ _AUDIO_DRAFT_UK = {
     'Audio settings for next model proposal': 'Параметри аудіо для наступної пропозиції моделі',
     'No audio settings selected.': 'Параметри аудіо не вибрано.',
     'Not selected': 'Не вибрано',
+    'Use my exact narration text': 'Використати мій точний текст озвучки',
+    'Exact narration text (narration mode)': 'Точний текст озвучки (режим озвучки)',
+    'When checked, this exact text is used in narration mode. Otherwise the model supplies the text.':
+        'Якщо вибрано, цей точний текст використовується в режимі озвучки. Інакше текст пропонує модель.',
+    'Exact user-authored narration text': 'Точний авторський текст озвучки',
+    'characters': 'символів',
+    'Narration mode': 'Режим озвучки',
     'Leave title or language blank to leave it unselected. These choices apply only to one audio draft from the next model proposal.':
         'Залиште назву або мову порожньою, якщо її не вибрано. Ці параметри стосуються лише однієї аудіочернетки з наступної пропозиції моделі.',
     'Invalid audio draft settings': 'Некоректні параметри аудіочернетки',
@@ -38,6 +45,11 @@ def _audio_selection_summary(selection, language):
               'format': 'Audio output format', 'stems': 'Separate WAV stems'}
     rows = []
     for key, value in values.items():
+        if key == 'narration_text':
+            rows.append(_audio_draft_text(language, 'Exact user-authored narration text') + ': '
+                        + str(len(value)) + ' ' + _audio_draft_text(language, 'characters') + '; '
+                        + _audio_draft_text(language, 'Narration mode'))
+            continue
         shown = (_audio_draft_text(language, 'Keep separate WAV stems' if value else 'Master only')
                  if key == 'stems' else json.dumps(value, ensure_ascii=False))
         rows.append(_audio_draft_text(language, labels[key]) + ': ' + shown)
@@ -81,6 +93,26 @@ def _choose_audio_draft_settings(parent, previous, *, language='en'):
             control.SetSelection(values.index(initial.get(key)))
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 8)
             fields[key] = control
+        narration_enabled = wx.CheckBox(dialog, label=label('Use my exact narration text'))
+        narration_enabled.SetName(label('Use my exact narration text'))
+        narration_enabled.SetValue('narration_text' in initial)
+        layout.Add(narration_enabled, 0, wx.ALL, 8)
+        narration_hint = wx.StaticText(dialog, label=label(
+            'When checked, this exact text is used in narration mode. Otherwise the model supplies the text.'))
+        narration_hint.Wrap(480)
+        layout.Add(narration_hint, 0, wx.LEFT | wx.RIGHT, 8)
+        narration_name = label('Exact narration text (narration mode)')
+        layout.Add(wx.StaticText(dialog, label=narration_name), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        narration = wx.TextCtrl(dialog, value=initial.get('narration_text', ''),
+                                style=wx.TE_MULTILINE, size=(500, 120))
+        narration.SetName(narration_name)
+        narration.Enable(narration_enabled.GetValue())
+        layout.Add(narration, 0, wx.EXPAND | wx.ALL, 8)
+        def change_narration(event):
+            narration.Enable(narration_enabled.GetValue())
+            if narration_enabled.GetValue():
+                narration.SetFocus()
+        narration_enabled.Bind(wx.EVT_CHECKBOX, change_narration)
         layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
         dialog.SetSizerAndFit(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
@@ -96,6 +128,8 @@ def _choose_audio_draft_settings(parent, previous, *, language='en'):
                     if not 0 <= index < len(options):
                         raise ValueError(label('Choose a listed format and stems option.'))
                     values[key] = options[index]
+                # An enabled passage is exact user authority, including whitespace.
+                values['narration_text'] = narration.GetValue() if narration_enabled.GetValue() else None
                 selected = AudioDraftSelection(**values)
                 return True, selected if selected.to_dict() else None
             except (TypeError, ValueError) as error:
