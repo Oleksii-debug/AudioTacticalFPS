@@ -809,9 +809,16 @@ def execute_owned(command, work, family, diagnostic, record, deadline, *, stream
                         first = ValueError("The exact owned child exited " + str(process.returncode) + ".")
                     break
                 try:
-                    process.wait(timeout=.02)
+                    observed_exit = process.wait(timeout=.02)
                 except subprocess.TimeoutExpired:
                     pass
+                else:
+                    # wait() also observes completion. Retain its actual result
+                    # before any later deadline, spool or ownership observation.
+                    record["exit_code"] = observed_exit
+                    if type(observed_exit) is not int or observed_exit != 0:
+                        first = ValueError("The exact owned child exited " + str(observed_exit) + ".")
+                    break
         except BaseException as error:
             first = error
         finally:
@@ -1130,7 +1137,7 @@ def _recheck_outer_inputs(context):
     recheck(dict(context, originals=originals))
 
 
-def require_outer_owner(record, request_raw, request, streams, audio_raw, context, completed):
+def require_outer_execution(record, request_raw, request, streams, audio_raw, context, completed):
     require(type(record) is dict and record.get("schema") == "resonance-owned-vbcable-cleanup-owner/1"
             and record.get("status") == "COMPLETE_OWNED_CLEANUP"
             and same(record.get("binding"), _binding(context)) and same(record.get("request"), request)
@@ -1167,12 +1174,22 @@ def require_outer_owner(record, request_raw, request, streams, audio_raw, contex
             and completed["absence"]["final_qpc_ticks"] <= window["ticks"] <
                 min(deadline["deadline_ticks"], outer["deadline_ticks"]),
             "The actual whole cleanup family settled after its original package/outer deadline.")
-    parent = record.get("parent_completed_clock")
+    return record
+
+
+def require_parent_completion(record, context):
+    parent, family = record.get("parent_completed_clock"), record["family_settled_clock"]
+    deadline, outer = context["deadline"], context["outer_spec"]["deadline"]
     require(type(parent) is dict and set(parent) == {"ticks", "within_deadline"}
             and type(parent["ticks"]) is int and parent["within_deadline"] is True
-            and window["ticks"] <= parent["ticks"] < min(deadline["deadline_ticks"], outer["deadline_ticks"]),
+            and family["ticks"] <= parent["ticks"] < min(deadline["deadline_ticks"], outer["deadline_ticks"]),
             "The parent cleanup readmission did not finish within both original windows.")
     return record
+
+
+def require_outer_owner(record, request_raw, request, streams, audio_raw, context, completed):
+    require_outer_execution(record, request_raw, request, streams, audio_raw, context, completed)
+    return require_parent_completion(record, context)
 
 
 def cleanup(evidence, product, helpers, control_commit, driver, native_control, current):
@@ -1244,12 +1261,14 @@ def cleanup(evidence, product, helpers, control_commit, driver, native_control, 
             finished = admit("readmission", evidence, product, helpers, control_commit, driver, native_control, current)
             complete = completed_cleanup(finished)
             record.update(status="COMPLETE_OWNED_CLEANUP", completed_cleanup=complete)
+            require_outer_execution(record, request_raw, request, streams, final_audio, finished, complete)
             recheck(finished)
-            # Parent readmission/retention never extends the acceptance window.
+            # Capture completion only AFTER the last executable/original read
+            # and every parent admission predicate. The remaining check is pure.
             tick = deadline.check()
             record["parent_completed_clock"] = dict(ticks=tick,
                 within_deadline=finished["deadline"]["started_ticks"] <= tick < finished["deadline"]["deadline_ticks"])
-            require_outer_owner(record, request_raw, request, streams, final_audio, finished, complete)
+            require_parent_completion(record, finished)
             record["cleanup_acceptance"] = "ORIGINAL_ABSENCE_AND_ALL_OWNERS_SETTLED"
         except BaseException as error:
             first = error
