@@ -720,35 +720,38 @@ def observe(phase, evidence, product, helpers, control_commit, driver, native_co
         saved = caller.write_new(directory / (phase + ".request.json"), request_raw)
         record["request_file"] = dict(saved, path=phase + ".request.json")
         with ExitStack() as retained:
-            runtime = retained.enter_context(caller.held_file(context["runtime"], 8 * 1024 * 1024))
-            record["system_executable"] = dict(path=str(context["runtime"]), **runtime)
-            for item in context["sources"].values():
-                retained.enter_context(caller.held_file(Path(item["path"]), 512 * 1024,
-                    {key: item[key] for key in ("bytes", "sha256")}))
-            for item in family.records:
-                retained.enter_context(caller.held_file(Path(helpers) / "carr-library" / item["path"],
-                    256 * 1024, {key: item[key] for key in ("bytes", "sha256")}))
-            record["process_family_sources"] = list(family.records)
-            recheck(context)
-            streams = diagnostic.execute([str(context["runtime"]), *context["spec"]["arguments"]],
-                directory / (phase + "-work"), family, record, seconds=SECONDS)
-            # Capture the first command/native failure before closing any held
-            # source. A secondary close/read failure must not replace it.
-            require(record.get("family_settlement") == "SETTLED",
-                    "The exact devnode command family has no positive settlement.")
-            if record.get("status") != "COMPLETE_READ_ONLY_OBSERVATION":
-                record["command_error_original"] = record.get("error", "Incomplete owned query.")
-                first = ValueError(record["command_error_original"])
-            elif record.get("exit_code") != 0:
-                first = ValueError("The bounded native worker exited nonzero; original streams are retained.")
-            else:
-                require(streams.get("stderr") == b"", "A successful native worker produced unexpected stderr.")
-                native = native_control.decode(streams["stdout"])
-                record["native_observation"] = require_native(native, phase, context["targets"], request_raw)
-                if native["error"] is not None:
-                    first = ValueError(native["error"])
-            # The shared runner returns only after positive settlement or retains
-            # its owner internally. No data/error path can bypass this boundary.
+            try:
+                runtime = retained.enter_context(caller.held_file(context["runtime"], 8 * 1024 * 1024))
+                record["system_executable"] = dict(path=str(context["runtime"]), **runtime)
+                for item in context["sources"].values():
+                    retained.enter_context(caller.held_file(Path(item["path"]), 512 * 1024,
+                        {key: item[key] for key in ("bytes", "sha256")}))
+                for item in family.records:
+                    retained.enter_context(caller.held_file(Path(helpers) / "carr-library" / item["path"],
+                        256 * 1024, {key: item[key] for key in ("bytes", "sha256")}))
+                record["process_family_sources"] = list(family.records)
+                recheck(context)
+                streams = diagnostic.execute([str(context["runtime"]), *context["spec"]["arguments"]],
+                    directory / (phase + "-work"), family, record, seconds=SECONDS)
+                # Capture the first command/native failure before closing any held
+                # source. A secondary close/read failure must not replace it.
+                require(record.get("family_settlement") == "SETTLED",
+                        "The exact devnode command family has no positive settlement.")
+                if record.get("status") != "COMPLETE_READ_ONLY_OBSERVATION":
+                    record["command_error_original"] = record.get("error", "Incomplete owned query.")
+                    first = ValueError(record["command_error_original"])
+                elif record.get("exit_code") != 0:
+                    first = ValueError("The bounded native worker exited nonzero; original streams are retained.")
+                else:
+                    require(streams.get("stderr") == b"", "A successful native worker produced unexpected stderr.")
+                    native = native_control.decode(streams["stdout"])
+                    record["native_observation"] = require_native(native, phase, context["targets"], request_raw)
+                    if native["error"] is not None:
+                        first = ValueError(native["error"])
+                # The shared runner returns only after positive settlement or retains
+                # its owner internally. No data/error path can bypass this boundary.
+            except BaseException as error:
+                first = keep(first, error, "Owned devnode query before retained source close")
         recheck(context)
         record["original_receipts_rechecked"] = True
     except BaseException as error:
