@@ -1,0 +1,281 @@
+{
+  "schema": "resonance-madlad7-v2-owner-source40-original-recovery/1",
+  "status": "PASS_COMPLETE_ORIGINAL9_RECOVERY",
+  "original": {
+    "run_id": 47428182980,
+    "job_id": 145374104680,
+    "attempt": 1,
+    "qualifier": "3544871d40ee187c59c2582c854717d9894d2acb",
+    "workflow_blob": "52a6c77eabb51c54b26820c53ce31d5538e9272f",
+    "artifact": {
+      "id": 15890823332,
+      "bytes": 7163,
+      "sha256": "8b1c7435801aac87726eea89ec408fe97fe81ab2a586c9106d20f5e4bb1c5122"
+    },
+    "producer_raw_log": {
+      "blob": "90eaa7bcba490ca5bc27fc888f364a04c014f802",
+      "bytes": 55661,
+      "sha256": "85d0d9d7582a2aeb79dde02cd3d0573305e67a4671ff356063dc51166072d47d"
+    }
+  },
+  "reader": {
+    "run_id": 47432001795,
+    "job_id": 145387406243,
+    "attempt": 1,
+    "head": "1f2832c3fda1b261a91f2b4e29b5bbf4859ebbdd",
+    "tree": "3559af3e9099281223f2b7f26722dc0c90b42aa2",
+    "workflow_blob": "d90d7a8db97fff3086b2b5945dd13f06452c834a",
+    "peer": "4500edb119566becefd13aa7ccbac4c09b0f2201",
+    "publication": "f23443aaa45299020c7313e08c3cbf7332c5f741",
+    "actual_status": "SUCCESS",
+    "completed_at": "2026-12-04T23:22:14Z",
+    "raw": {
+      "blob": "66b9da99403b84633e1e57990488882f2f3310b7",
+      "bytes": 34168,
+      "sha256": "1bfb5177d0b5cea997f9ff53cf9854191daa7fe08751f5bc66bf2aadf11d9ec7"
+    },
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Validate two pure chunk contracts and retain all9 original owner source40 files as data",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      }
+    ],
+    "source_controls": {
+      "methods": [
+        "test_blob_response_refuses_changed_status_repository_and_identity (__main__.ChunkContracts.test_blob_response_refuses_changed_status_repository_and_identity) ... ok",
+        "test_exact_chunk_boundaries_and_roundtrip (__main__.ChunkContracts.test_exact_chunk_boundaries_and_roundtrip) ... ok"
+      ],
+      "runs": [
+        "Ran 2 tests in 0.002s"
+      ]
+    }
+  },
+  "retention": {
+    "index": {
+      "blob": "36d59037f8bf5b2930131298274ea51884a7d605",
+      "bytes": 3413,
+      "sha256": "46e54945e384be8047805b9e60af730704beaeb8aea9a1fe08a6896ad65661de"
+    },
+    "whole_report": {
+      "blob": "92687deb6e417e749d768e35546f2fe6302ff94e",
+      "bytes": 33162,
+      "sha256": "b852cf0b5186588d823dd48e419c9830075872a20981add98c3a1fc251a81329"
+    },
+    "original_aggregate": {
+      "blob": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+      "bytes": 8796,
+      "sha256": "7838d61fee1f36c424522e61243d32a6af389841118197d097d48cba8ce8ddb0"
+    },
+    "files": {
+      "evidence-inventory.json": {
+        "bytes": 1354,
+        "sha256": "7140ed75e56e31f2991e9624dc07df217cfd2e36a7179971ee4f0f252243d31b"
+      },
+      "source-admission.json": {
+        "bytes": 4233,
+        "sha256": "84533ad58fd7c6387c3cd75a77ea90db3a759638e3a6a8f23d2a93547d4ba7a1"
+      },
+      "source40-runtime.json": {
+        "bytes": 141,
+        "sha256": "5a8a296c719c6aa1f6442d53f5ccace8ceb1efb412562e664de298f9cf5605bf"
+      },
+      "source40-runtime.stderr.log": {
+        "bytes": 4454,
+        "sha256": "ba4c946a9efa7c67c7bfd8d68e721440ddf62134c35525fedaa68d038cfe61da"
+      },
+      "source40-runtime.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "source40-worker.json": {
+        "bytes": 141,
+        "sha256": "01aed9a96ea2a36641a0c133e73dbed36f9878b50e5213092218eca614d1b85a"
+      },
+      "source40-worker.stderr.log": {
+        "bytes": 3538,
+        "sha256": "016c8fe4f66e2e075638225e42ab54b1b6bea60c9b4294dc97256deca25a7449"
+      },
+      "source40-worker.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "source40.json": {
+        "bytes": 8796,
+        "sha256": "7838d61fee1f36c424522e61243d32a6af389841118197d097d48cba8ce8ddb0"
+      }
+    },
+    "file_count": 9,
+    "whole_original_bytes": 22657,
+    "authored_file_count": 8,
+    "authored_original_bytes_excluding_inventory": 21303,
+    "empty_stdout_files_preserved": 2,
+    "all_files_whole_rehashed": true,
+    "all_base64_joined_and_decoded_exactly": true,
+    "no_member_omissions_or_projections": true,
+    "original_archive_download_and_CRC": "VERIFIED_BY_EXACT_EXECUTED_READER; original raw members independently rehashed here"
+  },
+  "source40": {
+    "schema": "resonance-madlad7-v2-owner-source40/1",
+    "status": "PASS",
+    "tests": 40,
+    "expected_tests": 40,
+    "modules": [
+      {
+        "class_name": "OwnerContracts",
+        "error_type": null,
+        "expected_tests": 18,
+        "logs": {
+          "stderr": {
+            "bytes": 3538,
+            "sha256": "016c8fe4f66e2e075638225e42ab54b1b6bea60c9b4294dc97256deca25a7449"
+          },
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "module": "worker",
+        "path": "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",
+        "report": {
+          "errors": 0,
+          "expected_failures": 0,
+          "failures": 0,
+          "skipped": 0,
+          "status": "PASS",
+          "tests": 18,
+          "unexpected_successes": 0
+        },
+        "returncode": 0,
+        "status": "PASS"
+      },
+      {
+        "class_name": "OwnerRuntimeContracts",
+        "error_type": null,
+        "expected_tests": 22,
+        "logs": {
+          "stderr": {
+            "bytes": 4454,
+            "sha256": "ba4c946a9efa7c67c7bfd8d68e721440ddf62134c35525fedaa68d038cfe61da"
+          },
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "module": "runtime",
+        "path": "carr-library/tests/qualification/test_madlad7_owner_runtime.py",
+        "report": {
+          "errors": 0,
+          "expected_failures": 0,
+          "failures": 0,
+          "skipped": 0,
+          "status": "PASS",
+          "tests": 22,
+          "unexpected_successes": 0
+        },
+        "returncode": 0,
+        "status": "PASS"
+      }
+    ],
+    "source_before": {
+      ".github/workflows/resonance-madlad7-v2-owner-source40.yml": {
+        "blob": "52a6c77eabb51c54b26820c53ce31d5538e9272f",
+        "bytes": 18850,
+        "sha256": "d70d2c2534c21d81aa5b5aeec668f259c28967cfa09e2fedcf1dfc8ea50e91c3"
+      },
+      "carr-library/scripts/qualification/madlad7/model-input-metadata.json": {
+        "blob": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+        "bytes": 20572,
+        "sha256": "bb805950200114d3c03d3ad2d9bd08c176ba60e1b52298becfbb92eafd33b25a"
+      },
+      "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": {
+        "blob": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+        "bytes": 52574,
+        "sha256": "90d46e5b6a85b89df3750effb9b149d7fc3831f2a7615493bf76485fbcf5f63c"
+      },
+      "carr-library/scripts/qualification/madlad7/wheel_admission.py": {
+        "blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+        "bytes": 39005,
+        "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62"
+      },
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py": {
+        "blob": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+        "bytes": 65093,
+        "sha256": "1607bc6feb5b2cc2cd6729710f2d170a996c2772324479e47f66e142a745a6af"
+      },
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": {
+        "blob": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+        "bytes": 14674,
+        "sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6"
+      },
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": {
+        "blob": "981f25b24890e91667d4529238a0a0dfc14e5276",
+        "bytes": 14097,
+        "sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508"
+      },
+      "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": {
+        "blob": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+        "bytes": 27181,
+        "sha256": "ab80c3ec89a3aa490721a98f511ee12a83c01dd2669fa35c29c2ebb4c603e8be"
+      },
+      "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py": {
+        "blob": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+        "bytes": 39005,
+        "sha256": "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62"
+      },
+      "carr-library/tests/qualification/test_madlad7_owner_runtime.py": {
+        "blob": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+        "bytes": 49105,
+        "sha256": "8b6abfb209fbbeefccd0737b4bf0a5c0267196c5eed2c7e9144baabe432e772d"
+      },
+      "carr-library/tests/qualification/test_madlad7_runtime.py": {
+        "blob": "07f055dd84355ea584217e8b184bf30c771a8847",
+        "bytes": 43891,
+        "sha256": "4832cad9a98cea94b458b1cd0d8fa5e48a4c9209e261c13a21685682a2f131e5"
+      },
+      "carr-library/tests/qualification/test_madlad7_v2_core.py": {
+        "blob": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+        "bytes": 15848,
+        "sha256": "aacde08e6c59a63609b340997d3011ec917957da9b3c2cb032b7ad66fe044339"
+      },
+      "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py": {
+        "blob": "d8e023a92d57b7575f9dc1c84311130c785de06d",
+        "bytes": 25632,
+        "sha256": "c9f0d3c9ceced8a4c60a0f4fc31d9692d5d763a95c33e942622a0d6a2d7b015e"
+      }
+    },
+    "source_after_equals_before": true,
+    "admission_sources_equal_complete_before": true,
+    "source_worktree_unchanged": true,
+    "all_40_full_stderr_method_lines_read": true,
+    "all_zero_failure_categories": true,
+    "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "current_components": {
+      "installed_runtime": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+      "worker": "49c55ac30ecb49b1d3cae4215251fea8613ad24b"
+    }
+  },
+  "limits": {
+    "source40_or_any_model_rerun": false,
+    "installed_CORE": "NOT_RUN",
+    "UI_qualification": "NOT_RUN",
+    "model_quality": "NOT_CLAIMED",
+    "no_artifact_source_semantics_invented": true,
+    "exact_original_aggregate_available_for_existing_authority_slot": true
+  }
+}

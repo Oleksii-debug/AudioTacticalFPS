@@ -1,0 +1,318 @@
+{
+  "schema": "resonance-madlad7-v2-installed-owner-original-reader-source/1",
+  "status": "SOURCE_ONLY_UNBOUND",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "path": ".github/workflows/resonance-inspect-madlad7-v2-installed-owner.yml",
+    "blob": "ed98cf7c406e95dd1515ebc43bf81d8a64a5c40f",
+    "bytes": 31698,
+    "sha256": "ef3d91df569fbc3d43cb81627fcd048416919b2e16f8e04e73d210cf6fc2efb1",
+    "lines": 543
+  },
+  "composition": {
+    "kind": "NEW_WORKFLOW_WITH_EXACT_REUSED_DONOR_SPANS; no full old-reader equivalence claimed",
+    "executed_chunk_donor": {
+      "blob": "b51942919e0a2357e687d0ebbd577cdbadd33f01",
+      "bytes": 24403,
+      "sha256": "b1cff9d1c99a9d4fe6cafdd83fcc0962fa0623c603672bb88962538b84caa701",
+      "actual_reader_run": 47392820505,
+      "actual_reader_job": 145250446056,
+      "closure": "75ab34964a917546cb7314d10bf6afaf9f701e3f"
+    },
+    "copied_unique_spans": [
+      {
+        "name": "require",
+        "bytes": 83,
+        "sha256": "8b14f7d5eb0d9a9cafc6d1aaa990a73bad9c261d2c3c97d6713ed7fa789c829b",
+        "exact_unique_span": true
+      },
+      {
+        "name": "noredirect",
+        "bytes": 128,
+        "sha256": "ce29a38ced77073e97cb9abe4484f18bb807ac77c11cce06eca64de1aedb1b8a",
+        "exact_unique_span": true
+      },
+      {
+        "name": "unique",
+        "bytes": 194,
+        "sha256": "4de98fe1d16bdcfe7199f78dff9e4f8099a280df98137b3346bcc5a967ad4da4",
+        "exact_unique_span": true
+      },
+      {
+        "name": "badconstant",
+        "bytes": 95,
+        "sha256": "6a2c1ae7c6c4ac4a502b09ccfc101318ba77d2fa91920e0a84c1286f2904ad4a",
+        "exact_unique_span": true
+      },
+      {
+        "name": "blobidentity",
+        "bytes": 116,
+        "sha256": "3b58aebb4cb2a45a6ee0e57c2b82abf7b65c08579fcb68c7c3a9d255ba05c68b",
+        "exact_unique_span": true
+      },
+      {
+        "name": "blobresponse",
+        "bytes": 559,
+        "sha256": "f0d20a6dc2b2185ab0bc797a18314d2d5b81aa9f34f0473b7bdcce157e41abcb",
+        "exact_unique_span": true
+      },
+      {
+        "name": "chunkcontrols",
+        "bytes": 1828,
+        "sha256": "cdb2b636af57b4aa88ad9315ecdd7c35c2d877a2e0f98a5c9265d9bc7044bd59",
+        "exact_unique_span": true
+      }
+    ],
+    "shared_helper": {
+      "path": "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+      "blob": "83c7521e3efc847e3aa8c2f960aa4d0d5c8b81cf",
+      "bytes": 74645,
+      "sha256": "b2358b7ea159aa3495d3ef88ea4eebce10ba10c3ee0223a9880e88f40dfa40a2",
+      "source_packet": "62eea2a79653000673a2c761363b483af9e10ec6",
+      "unicode_addendum": "17c729a6a272dbb69d0574726b6e55baadaf5990",
+      "root_receipt_coupling_peer": "069535f39d05a9e14a3ae2b59405d921b361ef57",
+      "release_archive_peer": "958d043a941e340d98eb6ae35917346a97e4be32",
+      "release_unicode_peer": "212ec681fd33d6ea168e14a3f30c759f5ff45de0"
+    },
+    "checkout_python_actions_source": {
+      "blob": "b33dee1673bd2e99c0729b9a14f5692d29687213",
+      "peer": "9c9b4cd07ea0aa39f29958f89cb92505ad81f4f1",
+      "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "setup_python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "python": "3.11.9"
+    },
+    "self_review_first_saved_source": {
+      "path": ".github/workflows/resonance-inspect-madlad7-v2-installed-owner.yml",
+      "blob": "54c0bfa03dd83c7cd953bc14f5b4b5431ca3d139",
+      "bytes": 31805,
+      "sha256": "a23c0e46961b4979e5955611d2353e2f2b36c686fd9d0c05e77e15488bcbec73",
+      "lines": 544
+    },
+    "final_stdout_regions": [
+      {
+        "before": "              output = safe_json(compact)\n              require(len(output.encode(\"ascii\")) <= MAX_STDOUT, \"The fixed compact root index is too large.\")\n              remaining(deadline)\n              print(\"MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_BEGIN\", flush=True)\n              print(output, end=\"\", flush=True)\n              print(\"MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_END\", flush=True)\n          ",
+        "after": "              output = (\"MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_BEGIN\\n\"\n                        + safe_json(compact)\n                        + \"MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_END\\n\")\n              require(len(output.encode(\"ascii\")) <= MAX_STDOUT, \"The fixed framed root index is too large.\")\n              remaining(deadline)\n              print(output, end=\"\", flush=True)\n          "
+      },
+      {
+        "before": "          if primary is not None:\n              print(\"Original data-only recovery refused: \" + type(primary).__name__, flush=True)\n              raise SystemExit(1) from None\n          ",
+        "after": "          if primary is not None:\n              raise SystemExit(1) from None\n          "
+      }
+    ],
+    "final_stdout_regions_complete_forward_inverse": true
+  },
+  "authority": {
+    "path": "carr-library/scripts/qualification/madlad7_v2/acceptance/installed-artifact.json",
+    "schema": "resonance-madlad7-v2-installed-owner-artifact-authority/1",
+    "blob": "__INSTALLED_OWNER_ARTIFACT_AUTHORITY_BLOB__",
+    "sentinel_occurrences": 1,
+    "default_or_guessed_metadata": false,
+    "semantic_authority_required_for_reader": false,
+    "semantic_acceptance_inferred": false
+  },
+  "planned_tree": {
+    "sole_parent": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "parent_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "all_parent_leaves_unchanged": 3260,
+    "adds": [
+      "carr-library/scripts/qualification/madlad7_v2/installed_owner_artifact.py",
+      "carr-library/scripts/qualification/madlad7_v2/acceptance/installed-artifact.json",
+      ".github/workflows/resonance-inspect-madlad7-v2-installed-owner.yml"
+    ],
+    "result_leaves": 3263,
+    "before_after_source_paths": 3,
+    "actual_tree_or_commit": "NOT_CREATED"
+  },
+  "invocation": {
+    "platform": "ubuntu-22.04",
+    "command": "python -I -S -B -X utf8",
+    "source_contracts": 2,
+    "source_contract_bodies": "EXACT_EXECUTED_DONOR_BODIES",
+    "source_contracts_actual": "NOT_RUN",
+    "source_gate_runs_repeated": [],
+    "materialize": "helper.materialize(authority, new_work, token=explicit_token, deadline=min(whole_deadline, monotonic()+600))",
+    "iteration": "helper.iter_text_originals(materialized, deadline=whole_deadline)",
+    "helper_only_imported_source": true,
+    "no_model_native_or_package_import": true,
+    "job_minutes": 60,
+    "step_minutes": 55,
+    "whole_reader_seconds": 3200,
+    "materialize_seconds": 600,
+    "per_http_seconds": "min(30, remaining whole-reader time)",
+    "permissions": {
+      "top": {
+        "contents": "read",
+        "actions": "read"
+      },
+      "job": {
+        "contents": "write",
+        "actions": "read"
+      }
+    },
+    "credential_scope": "popped from GH_TOKEN once; shared fixed-repo helper read plus immutable /git/blobs only; no logging of credential or signed redirect URLs"
+  },
+  "retention": {
+    "all_original_texts": "exact raw bytes base64 once; original bytes/hash/encoding map complete",
+    "sole_binary_original": "delivered-kit/Resonance-MADLAD7-V2-Owner-Kit.zip; complete45 metadata only, no binary bytes in text",
+    "helper_originals": [
+      "api/run.json",
+      "api/jobs.json",
+      "api/artifact.json",
+      "api/commit.json",
+      "api/workflow.json",
+      "materialization.json",
+      "materialization-failure.json"
+    ],
+    "helper_originals_mode": "each existing allowed path independently bounded/read/stamped/hashed; raw bytes once; no normalization; earlier safe records survive later retention refusal",
+    "partial_helper_unicode": "RAW_BYTES_UNDECODED plus class only if an interrupted original is not complete Unicode; success refuses this state",
+    "helper_presence": "true/false once inspected, null when not reached",
+    "failure": "original primary phase/class retained; source-after and helper-retention secondary class rows; failed report is retained then exits1",
+    "source_after": "same three original source identities and clean worktree required"
+  },
+  "bounds": {
+    "producer_authored_bytes": 268435456,
+    "producer_inventory_bytes": 16777216,
+    "original_expanded_bytes": 285212672,
+    "original_native_controller_bytes": 167772160,
+    "original_max_member_bytes": 67108864,
+    "helper_original_bytes": 22085632,
+    "metadata_ascii_bytes": 16777216,
+    "report_ascii_bytes": 436207616,
+    "index_ascii_bytes": 2097152,
+    "framed_stdout_ascii_bytes": 16384,
+    "part_bytes": 190000,
+    "max_report_parts": 2296,
+    "max_index_parts": 12,
+    "levels": 2,
+    "recursion": false,
+    "arithmetic": "Base64 of <=272MiB admitted original bytes + <=5MiB five safe API bodies + <=16MiB success receipt + <=64KiB failure receipt is <=390.75MiB plus at most4 extra bytes per original record for base64 rounding/padding. One-copy metadata/framing has a separate16MiB gate, so the fixed416MiB ASCII cap covers <406.76MiB without altering any producer input bound.",
+    "no_truncation": true,
+    "no_original_bound_widened": true
+  },
+  "transport": {
+    "report_schema": "resonance-madlad7-v2-installed-owner-originals/1",
+    "index_schema": "resonance-madlad7-v2-installed-owner-original-report-index/1",
+    "root_schema": "resonance-madlad7-v2-installed-owner-original-root-index/1",
+    "marker_begin": "MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_BEGIN",
+    "marker_end": "MADLAD7_V2_INSTALLED_OWNER_ORIGINAL_ROOT_INDEX_END",
+    "write_endpoint": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs",
+    "response": "exact201 / whole Git identity / exact same-repository returned URL / bounded65536B",
+    "index": "full report ordered part rows only; complete file-map identity/count, no duplicated raw original bytes",
+    "stdout": "only the fixed root index and its exact markers, <=16384 ASCII bytes; no full files or part payloads",
+    "failed_read_semantics": "DATA_ONLY_VERIFIED only after complete shared helper, all text, source-after and safe observation retention; otherwise FAILED_ORIGINAL_RECOVERY with losslessly retained available safe data"
+  },
+  "line_map": [
+    {
+      "line": 96,
+      "text": "def require(value, message):"
+    },
+    {
+      "line": 100,
+      "text": "class NoRedirect(HTTPRedirectHandler):"
+    },
+    {
+      "line": 101,
+      "text": "def redirect_request(self, req, fp, code, msg, headers, newurl):"
+    },
+    {
+      "line": 104,
+      "text": "def unique(pairs):"
+    },
+    {
+      "line": 111,
+      "text": "def bad_constant(value):"
+    },
+    {
+      "line": 114,
+      "text": "def blob_identity(raw):"
+    },
+    {
+      "line": 117,
+      "text": "def chunks(text, *, maximum=MAX_REPORT):"
+    },
+    {
+      "line": 129,
+      "text": "def blob_response(raw, status, expected):"
+    },
+    {
+      "line": 139,
+      "text": "class ChunkContracts(unittest.TestCase):"
+    },
+    {
+      "line": 140,
+      "text": "def test_exact_chunk_boundaries_and_roundtrip(self):"
+    },
+    {
+      "line": 154,
+      "text": "def test_blob_response_refuses_changed_status_repository_and_identity(self):"
+    },
+    {
+      "line": 175,
+      "text": "source_result = unittest.TextTestRunner(verbosity=2).run("
+    },
+    {
+      "line": 186,
+      "text": "def git(*args):"
+    },
+    {
+      "line": 191,
+      "text": "def leaves(ref):"
+    },
+    {
+      "line": 202,
+      "text": "def source_identity(path):"
+    },
+    {
+      "line": 252,
+      "text": "def safe_json(value):"
+    },
+    {
+      "line": 261,
+      "text": "def remaining(deadline):"
+    },
+    {
+      "line": 266,
+      "text": "def base64_original(raw):"
+    },
+    {
+      "line": 272,
+      "text": "def safe_observations(work, deadline, records, presence):"
+    },
+    {
+      "line": 296,
+      "text": "def after_sources():"
+    },
+    {
+      "line": 304,
+      "text": "def write_parts(parts, *, token, deadline):"
+    },
+    {
+      "line": 333,
+      "text": "def retain_report(report, *, token, deadline):"
+    },
+    {
+      "line": 425,
+      "text": "phase = \"materialization\""
+    },
+    {
+      "line": 434,
+      "text": "phase = \"complete_original_text_bytes\""
+    },
+    {
+      "line": 486,
+      "text": "report = {"
+    }
+  ],
+  "validation": {
+    "whole_source_saved_and_read_back": true,
+    "donor_unique_spans_verified": true,
+    "final_initial_two_regions_invert_exactly": true,
+    "only_two_donor_methods_present": true,
+    "authority_placeholder_unbound": true,
+    "python_syntax_or_test_execution": "NOT_RUN",
+    "network_artifact_acquisition": "NOT_RUN",
+    "actual_source_model_or_installed_owner_execution": "NOT_RUN",
+    "authority_file_created": false,
+    "git_tree_commit_or_ref_created": false,
+    "private_publication": "NOT_RUN"
+  }
+}

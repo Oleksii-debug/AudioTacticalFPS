@@ -1,0 +1,402 @@
+﻿2026-12-04T23:22:09.5056386Z Current runner version: '2.338.2'
+2026-12-04T23:22:09.5073778Z ##[group]Runner Image Provisioner
+2026-12-04T23:22:09.5074498Z Hosted Compute Agent
+2026-12-04T23:22:09.5074930Z Version: 20261111.635
+2026-12-04T23:22:09.5075374Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T23:22:09.5075892Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T23:22:09.5076364Z Worker ID: {ead5aca0-edb2-4be5-883c-636dab56f219}
+2026-12-04T23:22:09.5076872Z Region: us-west-2
+2026-12-04T23:22:09.5077267Z Cloud: AWS
+2026-12-04T23:22:09.5077664Z ##[endgroup]
+2026-12-04T23:22:09.5078559Z ##[group]Operating System
+2026-12-04T23:22:09.5078999Z Ubuntu
+2026-12-04T23:22:09.5079360Z 24.04.5
+2026-12-04T23:22:09.5079719Z LTS
+2026-12-04T23:22:09.5080058Z ##[endgroup]
+2026-12-04T23:22:09.5080711Z ##[group]Runner Image
+2026-12-04T23:22:09.5081148Z Image: ubuntu-24.04
+2026-12-04T23:22:09.5081729Z Version: 20261129.29.1
+2026-12-04T23:22:09.5082633Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T23:22:09.5083704Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T23:22:09.5084360Z ##[endgroup]
+2026-12-04T23:22:09.5085231Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T23:22:09.5086842Z Actions: read
+2026-12-04T23:22:09.5087234Z Contents: write
+2026-12-04T23:22:09.5087622Z Metadata: read
+2026-12-04T23:22:09.5088058Z ##[endgroup]
+2026-12-04T23:22:09.5089554Z Secret source: Actions
+2026-12-04T23:22:09.5090155Z Cache mode: write
+2026-12-04T23:22:09.5091087Z Prepare workflow directory
+2026-12-04T23:22:09.5316271Z Prepare all required actions
+2026-12-04T23:22:09.5394149Z Complete job name: inspect
+2026-12-04T23:22:09.6085033Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T23:22:09.6086491Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T23:22:09.6086989Z [36;1mimport base64[0m
+2026-12-04T23:22:09.6087418Z [36;1mimport hashlib[0m
+2026-12-04T23:22:09.6087823Z [36;1mimport io[0m
+2026-12-04T23:22:09.6088193Z [36;1mimport json[0m
+2026-12-04T23:22:09.6088638Z [36;1mimport os[0m
+2026-12-04T23:22:09.6089114Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-04T23:22:09.6089683Z [36;1mimport stat[0m
+2026-12-04T23:22:09.6090071Z [36;1mimport unittest[0m
+2026-12-04T23:22:09.6090803Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-04T23:22:09.6091521Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-04T23:22:09.6092146Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-04T23:22:09.6092758Z [36;1mimport zipfile[0m
+2026-12-04T23:22:09.6093153Z [36;1m[0m
+2026-12-04T23:22:09.6093519Z [36;1mARTIFACT_ID = 15890823332[0m
+2026-12-04T23:22:09.6094056Z [36;1mEXPECTED_SIZE = 7163[0m
+2026-12-04T23:22:09.6094694Z [36;1mEXPECTED_SHA = "8b1c7435801aac87726eea89ec408fe97fe81ab2a586c9106d20f5e4bb1c5122"[0m
+2026-12-04T23:22:09.6095399Z [36;1mEXPECTED_FILES = 9[0m
+2026-12-04T23:22:09.6095877Z [36;1mSOURCE = "3544871d40ee187c59c2582c854717d9894d2acb"[0m
+2026-12-04T23:22:09.6096408Z [36;1mORIGINAL_RUN = 47428182980[0m
+2026-12-04T23:22:09.6096886Z [36;1mORIGINAL_STATUS = "SUCCESS"[0m
+2026-12-04T23:22:09.6098230Z [36;1mREQUIRED_SUFFIXES = ("source-admission.json", "source40-worker.json", "source40-worker.stdout.log", "source40-worker.stderr.log", "source40-runtime.json", "source40-runtime.stdout.log", "source40-runtime.stderr.log", "source40.json", "evidence-inventory.json")[0m
+2026-12-04T23:22:09.6099603Z [36;1m[0m
+2026-12-04T23:22:09.6099996Z [36;1mdef require(value, message):[0m
+2026-12-04T23:22:09.6100646Z [36;1m    if not value:[0m
+2026-12-04T23:22:09.6101129Z [36;1m        raise RuntimeError(message)[0m
+2026-12-04T23:22:09.6101586Z [36;1m[0m
+2026-12-04T23:22:09.6101988Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-04T23:22:09.6102596Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-04T23:22:09.6103156Z [36;1m        return None[0m
+2026-12-04T23:22:09.6103583Z [36;1m[0m
+2026-12-04T23:22:09.6104097Z [36;1mdef unique(pairs):[0m
+2026-12-04T23:22:09.6104541Z [36;1m    result = {}[0m
+2026-12-04T23:22:09.6104943Z [36;1m    for key, value in pairs:[0m
+2026-12-04T23:22:09.6105553Z [36;1m        require(key not in result, "Duplicate JSON field in the original receipt.")[0m
+2026-12-04T23:22:09.6106197Z [36;1m        result[key] = value[0m
+2026-12-04T23:22:09.6106629Z [36;1m    return result[0m
+2026-12-04T23:22:09.6107016Z [36;1m[0m
+2026-12-04T23:22:09.6107378Z [36;1mdef bad_constant(value):[0m
+2026-12-04T23:22:09.6107960Z [36;1m    raise ValueError("Nonfinite JSON value in the original receipt.")[0m
+2026-12-04T23:22:09.6108566Z [36;1m[0m
+2026-12-04T23:22:09.6109125Z [36;1m# Every admitted artifact member is retained as exact original bytes in base64 chunks.[0m
+2026-12-04T23:22:09.6109766Z [36;1m[0m
+2026-12-04T23:22:09.6110329Z [36;1mrequire(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0[0m
+2026-12-04T23:22:09.6111208Z [36;1m        and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2[0m
+2026-12-04T23:22:09.6112038Z [36;1m        and len(EXPECTED_SHA) == 64 and all(char in "0123456789abcdef" for char in EXPECTED_SHA)[0m
+2026-12-04T23:22:09.6112847Z [36;1m        and len(SOURCE) == 40 and all(char in "0123456789abcdef" for char in SOURCE)[0m
+2026-12-04T23:22:09.6113602Z [36;1m        and type(EXPECTED_FILES) is int and 0 < EXPECTED_FILES <= 2000[0m
+2026-12-04T23:22:09.6114248Z [36;1m        and type(ORIGINAL_RUN) is int and ORIGINAL_RUN > 0[0m
+2026-12-04T23:22:09.6114846Z [36;1m        and ORIGINAL_STATUS in ("SUCCESS", "FAILURE")[0m
+2026-12-04T23:22:09.6115590Z [36;1m        and type(REQUIRED_SUFFIXES) is tuple and 0 < len(REQUIRED_SUFFIXES) <= 12,[0m
+2026-12-04T23:22:09.6116337Z [36;1m        "The actual owner source40 artifact authority has not been bound.")[0m
+2026-12-04T23:22:09.6116899Z [36;1m[0m
+2026-12-04T23:22:09.6117500Z [36;1mREPOSITORY_API = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-04T23:22:09.6118141Z [36;1mCHUNK_BYTES = 190000[0m
+2026-12-04T23:22:09.6118542Z [36;1m[0m
+2026-12-04T23:22:09.6118902Z [36;1mdef blob_identity(raw):[0m
+2026-12-04T23:22:09.6119518Z [36;1m    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T23:22:09.6120165Z [36;1m[0m
+2026-12-04T23:22:09.6120689Z [36;1mdef chunks(text):[0m
+2026-12-04T23:22:09.6121347Z [36;1m    require(type(text) is str, "Complete original text must be a string.")[0m
+2026-12-04T23:22:09.6122018Z [36;1m    raw = text.encode("ascii")[0m
+2026-12-04T23:22:09.6122648Z [36;1m    require(0 < len(raw) <= 16 * 1024**2, "Complete original text exceeds its fixed bound.")[0m
+2026-12-04T23:22:09.6123553Z [36;1m    parts = [raw[offset:offset + CHUNK_BYTES] for offset in range(0, len(raw), CHUNK_BYTES)][0m
+2026-12-04T23:22:09.6124274Z [36;1m    require(parts and b"".join(parts) == raw[0m
+2026-12-04T23:22:09.6124936Z [36;1m            and all(0 < len(part) <= CHUNK_BYTES for part in parts),[0m
+2026-12-04T23:22:09.6125608Z [36;1m            "Exact original evidence chunking failed.")[0m
+2026-12-04T23:22:09.6126125Z [36;1m    return raw, parts[0m
+2026-12-04T23:22:09.6126590Z [36;1m[0m
+2026-12-04T23:22:09.6127000Z [36;1mdef blob_response(raw, status, expected):[0m
+2026-12-04T23:22:09.6127638Z [36;1m    require(type(raw) is bytes and 0 < len(raw) <= 65536 and status == 201,[0m
+2026-12-04T23:22:09.6128417Z [36;1m            "Immutable evidence blob creation did not return its bounded success.")[0m
+2026-12-04T23:22:09.6129183Z [36;1m    value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,[0m
+2026-12-04T23:22:09.6129881Z [36;1m                       parse_constant=bad_constant)[0m
+2026-12-04T23:22:09.6130640Z [36;1m    require(type(value) is dict and value.get("sha") == expected[0m
+2026-12-04T23:22:09.6131388Z [36;1m            and value.get("url") == REPOSITORY_API + "/git/blobs/" + expected,[0m
+2026-12-04T23:22:09.6132110Z [36;1m            "Immutable evidence blob identity or repository differs.")[0m
+2026-12-04T23:22:09.6132794Z [36;1m    return expected[0m
+2026-12-04T23:22:09.6133235Z [36;1m[0m
+2026-12-04T23:22:09.6133655Z [36;1mclass ChunkContracts(unittest.TestCase):[0m
+2026-12-04T23:22:09.6134271Z [36;1m    def test_exact_chunk_boundaries_and_roundtrip(self):[0m
+2026-12-04T23:22:09.6134979Z [36;1m        original = '{"original":"\\ufeff\\u0410::#"}\n' + "x" * (CHUNK_BYTES * 2 + 7)[0m
+2026-12-04T23:22:09.6135631Z [36;1m        raw, parts = chunks(original)[0m
+2026-12-04T23:22:09.6136220Z [36;1m        self.assertEqual(raw, original.encode("ascii"))[0m
+2026-12-04T23:22:09.6136870Z [36;1m        self.assertEqual(b"".join(parts).decode("utf-8"), original)[0m
+2026-12-04T23:22:09.6137618Z [36;1m        self.assertEqual([len(part) for part in parts[:2]], [CHUNK_BYTES, CHUNK_BYTES])[0m
+2026-12-04T23:22:09.6138323Z [36;1m        self.assertEqual(len(parts), 3)[0m
+2026-12-04T23:22:09.6138924Z [36;1m        self.assertTrue(0 < len(parts[-1]) < CHUNK_BYTES)[0m
+2026-12-04T23:22:09.6139635Z [36;1m        self.assertEqual(chunks("a" * CHUNK_BYTES)[1], [b"a" * CHUNK_BYTES])[0m
+2026-12-04T23:22:09.6140866Z [36;1m        for invalid in ("", b"x", "\u0410"):[0m
+2026-12-04T23:22:09.6141412Z [36;1m            with self.subTest(invalid=repr(invalid)):[0m
+2026-12-04T23:22:09.6142112Z [36;1m                with self.assertRaises((RuntimeError, UnicodeEncodeError)):[0m
+2026-12-04T23:22:09.6142703Z [36;1m                    chunks(invalid)[0m
+2026-12-04T23:22:09.6143167Z [36;1m[0m
+2026-12-04T23:22:09.6143723Z [36;1m    def test_blob_response_refuses_changed_status_repository_and_identity(self):[0m
+2026-12-04T23:22:09.6144505Z [36;1m        expected = blob_identity(b"retained original bytes\n")[0m
+2026-12-04T23:22:09.6145219Z [36;1m        value = {"sha": expected, "url": REPOSITORY_API + "/git/blobs/" + expected}[0m
+2026-12-04T23:22:09.6145887Z [36;1m        good = json.dumps(value).encode("utf-8")[0m
+2026-12-04T23:22:09.6146500Z [36;1m        self.assertEqual(blob_response(good, 201, expected), expected)[0m
+2026-12-04T23:22:09.6147091Z [36;1m        negatives = [[0m
+2026-12-04T23:22:09.6147504Z [36;1m            (good, 200),[0m
+2026-12-04T23:22:09.6148069Z [36;1m            (json.dumps(dict(value, sha="0" * 40)).encode("utf-8"), 201),[0m
+2026-12-04T23:22:09.6149016Z [36;1m            (json.dumps(dict(value, url="https://api.github.com/repos/foreign/repository/git/blobs/" + expected)).encode("utf-8"), 201),[0m
+2026-12-04T23:22:09.6149862Z [36;1m            (b'{"sha":"a","sha":"b"}', 201),[0m
+2026-12-04T23:22:09.6150569Z [36;1m            (b'{"sha":NaN}', 201),[0m
+2026-12-04T23:22:09.6151066Z [36;1m            (b'[]', 201),[0m
+2026-12-04T23:22:09.6151725Z [36;1m            (b'', 201),[0m
+2026-12-04T23:22:09.6152194Z [36;1m            (b'x' * 65537, 201),[0m
+2026-12-04T23:22:09.6152629Z [36;1m        ][0m
+2026-12-04T23:22:09.6153043Z [36;1m        for data, status in negatives:[0m
+2026-12-04T23:22:09.6153590Z [36;1m            with self.subTest(status=status, bytes=len(data)):[0m
+2026-12-04T23:22:09.6154228Z [36;1m                with self.assertRaises((RuntimeError, ValueError)):[0m
+2026-12-04T23:22:09.6154838Z [36;1m                    blob_response(data, status, expected)[0m
+2026-12-04T23:22:09.6155309Z [36;1m[0m
+2026-12-04T23:22:09.6155784Z [36;1msource_result = unittest.TextTestRunner(verbosity=2).run([0m
+2026-12-04T23:22:09.6156527Z [36;1m    unittest.defaultTestLoader.loadTestsFromTestCase(ChunkContracts))[0m
+2026-12-04T23:22:09.6157289Z [36;1mrequire(source_result.testsRun == 2 and source_result.wasSuccessful()[0m
+2026-12-04T23:22:09.6158048Z [36;1m        and not source_result.skipped and not source_result.expectedFailures[0m
+2026-12-04T23:22:09.6158695Z [36;1m        and not source_result.unexpectedSuccesses,[0m
+2026-12-04T23:22:09.6159307Z [36;1m        "The two source-only chunk/response contracts failed.")[0m
+2026-12-04T23:22:09.6159832Z [36;1m[0m
+2026-12-04T23:22:09.6160205Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-04T23:22:09.6160937Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-04T23:22:09.6161396Z [36;1mevidence_token = token[0m
+2026-12-04T23:22:09.6161843Z [36;1mrequest = Request([0m
+2026-12-04T23:22:09.6162510Z [36;1m    "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"[0m
+2026-12-04T23:22:09.6163184Z [36;1m    + str(ARTIFACT_ID) + "/zip",[0m
+2026-12-04T23:22:09.6163888Z [36;1m    headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-04T23:22:09.6164832Z [36;1m             "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T23:22:09.6165624Z [36;1mresponse = None[0m
+2026-12-04T23:22:09.6166035Z [36;1mtry:[0m
+2026-12-04T23:22:09.6166487Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-04T23:22:09.6167020Z [36;1mexcept HTTPError as error:[0m
+2026-12-04T23:22:09.6167474Z [36;1m    if error.code != 302:[0m
+2026-12-04T23:22:09.6167933Z [36;1m        error.close()[0m
+2026-12-04T23:22:09.6168608Z [36;1m        raise RuntimeError("The GitHub artifact API did not return the expected download.") from None[0m
+2026-12-04T23:22:09.6169359Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-04T23:22:09.6169945Z [36;1m    error.close()[0m
+2026-12-04T23:22:09.6170390Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-04T23:22:09.6171229Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-04T23:22:09.6171956Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-04T23:22:09.6172686Z [36;1m            "The artifact redirect is not an ordinary HTTPS download.")[0m
+2026-12-04T23:22:09.6173568Z [36;1m    request = Request(location, headers={"User-Agent": "Resonance-native-research-evidence-inspection"})[0m
+2026-12-04T23:22:09.6174297Z [36;1m    try:[0m
+2026-12-04T23:22:09.6174788Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-04T23:22:09.6175369Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-04T23:22:09.6176099Z [36;1m        raise RuntimeError("The original artifact object could not be retrieved.") from None[0m
+2026-12-04T23:22:09.6176827Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-04T23:22:09.6177469Z [36;1m    raise RuntimeError("The GitHub artifact API could not be reached.") from None[0m
+2026-12-04T23:22:09.6178112Z [36;1mfinally:[0m
+2026-12-04T23:22:09.6178508Z [36;1m    del token[0m
+2026-12-04T23:22:09.6178934Z [36;1mtry:[0m
+2026-12-04T23:22:09.6179343Z [36;1m    with response:[0m
+2026-12-04T23:22:09.6179816Z [36;1m        raw = response.read(EXPECTED_SIZE + 1)[0m
+2026-12-04T23:22:09.6180336Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-04T23:22:09.6181136Z [36;1m    raise RuntimeError("The original artifact download did not complete.") from None[0m
+2026-12-04T23:22:09.6182010Z [36;1mrequire(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,[0m
+2026-12-04T23:22:09.6182866Z [36;1m        "The original artifact bytes differ from the actual finite diagnostic run.")[0m
+2026-12-04T23:22:09.6183523Z [36;1m[0m
+2026-12-04T23:22:09.6183961Z [36;1mwith zipfile.ZipFile(io.BytesIO(raw)) as archive:[0m
+2026-12-04T23:22:09.6184522Z [36;1m    entries = archive.infolist()[0m
+2026-12-04T23:22:09.6185058Z [36;1m    names = [row.filename for row in entries][0m
+2026-12-04T23:22:09.6185683Z [36;1m    require(0 < len(entries) <= 2000 and len(set(names)) == len(names),[0m
+2026-12-04T23:22:09.6186326Z [36;1m            "Unexpected original evidence inventory.")[0m
+2026-12-04T23:22:09.6186943Z [36;1m    require(sum(row.file_size for row in entries) <= 160 * 1024**2,[0m
+2026-12-04T23:22:09.6187664Z [36;1m            "Original evidence exceeds the read-only bound.")[0m
+2026-12-04T23:22:09.6188277Z [36;1m    files, retained, chunked, selected = {}, {}, {}, {}[0m
+2026-12-04T23:22:09.6188819Z [36;1m    for entry in entries:[0m
+2026-12-04T23:22:09.6189374Z [36;1m        name = PurePosixPath(entry.filename)[0m
+2026-12-04T23:22:09.6190033Z [36;1m        require(not name.is_absolute() and not PureWindowsPath(entry.filename).drive[0m
+2026-12-04T23:22:09.6191059Z [36;1m                and ".." not in name.parts and "\\" not in entry.filename[0m
+2026-12-04T23:22:09.6191676Z [36;1m                and not entry.flag_bits & 1[0m
+2026-12-04T23:22:09.6192409Z [36;1m                and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG, stat.S_IFDIR)[0m
+2026-12-04T23:22:09.6193116Z [36;1m                and 0 <= entry.file_size <= 64 * 1024**2,[0m
+2026-12-04T23:22:09.6193712Z [36;1m                "Unexpected original archive member.")[0m
+2026-12-04T23:22:09.6194244Z [36;1m        if entry.is_dir():[0m
+2026-12-04T23:22:09.6194665Z [36;1m            continue[0m
+2026-12-04T23:22:09.6195081Z [36;1m        data = archive.read(entry)[0m
+2026-12-04T23:22:09.6195666Z [36;1m        require(len(data) == entry.file_size, "Truncated evidence member.")[0m
+2026-12-04T23:22:09.6196455Z [36;1m        files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}[0m
+2026-12-04T23:22:09.6197284Z [36;1m        require(name.suffix in (".json", ".jsonl", ".txt", ".log", ".iss", ".xml"),[0m
+2026-12-04T23:22:09.6198035Z [36;1m                "An original owner source40 member is not an admitted evidence file.")[0m
+2026-12-04T23:22:09.6198656Z [36;1m        require(len(data) <= 32 * 1024**2,[0m
+2026-12-04T23:22:09.6199288Z [36;1m                "The complete original owner source40 member exceeds its output bound.")[0m
+2026-12-04T23:22:09.6200040Z [36;1m        encoded_member = base64.b64encode(data).decode("ascii")[0m
+2026-12-04T23:22:09.6200872Z [36;1m        require(base64.b64decode(encoded_member, validate=True) == data,[0m
+2026-12-04T23:22:09.6201552Z [36;1m                "Original bytes did not roundtrip through base64.")[0m
+2026-12-04T23:22:09.6202149Z [36;1m        pieces = [encoded_member[index:index + 4096][0m
+2026-12-04T23:22:09.6202735Z [36;1m                  for index in range(0, len(encoded_member), 4096)][0m
+2026-12-04T23:22:09.6203466Z [36;1m        require("".join(pieces) == encoded_member and all(len(piece) <= 4096 for piece in pieces),[0m
+2026-12-04T23:22:09.6204365Z [36;1m                "Owner source40 output framing changed the complete original bytes.")[0m
+2026-12-04T23:22:09.6205044Z [36;1m        chunked[entry.filename] = pieces[0m
+2026-12-04T23:22:09.6205648Z [36;1m    require(sum(row["bytes"] for row in files.values()) <= 32 * 1024**2,[0m
+2026-12-04T23:22:09.6206411Z [36;1m            "Complete original owner source40 evidence exceeds its output bound.")[0m
+2026-12-04T23:22:09.6207246Z [36;1m    require(len(files) == EXPECTED_FILES and set(files) == set(retained) | set(chunked)[0m
+2026-12-04T23:22:09.6208101Z [36;1m            and not selected, "The exact complete original diagnostic inventory differs.")[0m
+2026-12-04T23:22:09.6208772Z [36;1m    for suffix in REQUIRED_SUFFIXES:[0m
+2026-12-04T23:22:09.6209434Z [36;1m        matches = [name for name in files if name == suffix or name.endswith("/" + suffix)][0m
+2026-12-04T23:22:09.6210317Z [36;1m        require(len(matches) == 1, "An exact original required native member is missing or ambiguous.")[0m
+2026-12-04T23:22:09.6211214Z [36;1m    evidence_presence = {}[0m
+2026-12-04T23:22:09.6211734Z [36;1m    for suffix in REQUIRED_SUFFIXES:[0m
+2026-12-04T23:22:09.6212395Z [36;1m        matches = [name for name in files if name == suffix or name.endswith("/" + suffix)][0m
+2026-12-04T23:22:09.6213192Z [36;1m        require(len(matches) <= 1, "Original partial native evidence is ambiguous.")[0m
+2026-12-04T23:22:09.6213943Z [36;1m        evidence_presence[suffix] = matches[0] if matches else None[0m
+2026-12-04T23:22:09.6214684Z [36;1m    output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,[0m
+2026-12-04T23:22:09.6215425Z [36;1m        "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T23:22:09.6216205Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T23:22:09.6216998Z [36;1m        "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",[0m
+2026-12-04T23:22:09.6217719Z [36;1m        "files": files, "retained_original_base64_chunks": chunked,[0m
+2026-12-04T23:22:09.6218327Z [36;1m        "base64_chunk_characters": 4096,[0m
+2026-12-04T23:22:09.6218997Z [36;1m        "chunk_framing": {"order": "JOIN_ARRAY_WITH_EMPTY_SEPARATOR_THEN_BASE64_DECODE"},[0m
+2026-12-04T23:22:09.6219715Z [36;1m        "source40_evidence_file_presence": evidence_presence,[0m
+2026-12-04T23:22:09.6220305Z [36;1m        "selected_original_child_fields": selected,[0m
+2026-12-04T23:22:09.6221162Z [36;1m        "source_contract_verdict": "NOT_INFERRED_BY_DATA_READER"},[0m
+2026-12-04T23:22:09.6221789Z [36;1m        ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T23:22:09.6222454Z [36;1m    encoded = output.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T23:22:09.6223127Z [36;1m    require("##[" not in encoded and "::" not in encoded[0m
+2026-12-04T23:22:09.6223711Z [36;1m            and json.loads(encoded) == json.loads(output),[0m
+2026-12-04T23:22:09.6224368Z [36;1m            "Log transport changed the selected original evidence.")[0m
+2026-12-04T23:22:09.6224984Z [36;1m    complete, parts = chunks(encoded + "\n")[0m
+2026-12-04T23:22:09.6225526Z [36;1m    chunk_index = [][0m
+2026-12-04T23:22:09.6225937Z [36;1m    try:[0m
+2026-12-04T23:22:09.6226343Z [36;1m        for number, part in enumerate(parts):[0m
+2026-12-04T23:22:09.6226961Z [36;1m            expected = blob_identity(part)[0m
+2026-12-04T23:22:09.6227636Z [36;1m            request_body = json.dumps({"encoding": "utf-8", "content": part.decode("ascii")},[0m
+2026-12-04T23:22:09.6228420Z [36;1m                                      ensure_ascii=True, separators=(",", ":")).encode("ascii")[0m
+2026-12-04T23:22:09.6229808Z [36;1m            request = Request(REPOSITORY_API + "/git/blobs", data=request_body, method="POST",[0m
+2026-12-04T23:22:09.6230978Z [36;1m                headers={"Authorization": "Bearer " + evidence_token,[0m
+2026-12-04T23:22:09.6231860Z [36;1m                         "Accept": "application/vnd.github+json", "Content-Type": "application/json",[0m
+2026-12-04T23:22:09.6232613Z [36;1m                         "X-GitHub-Api-Version": "2022-11-28",[0m
+2026-12-04T23:22:09.6233317Z [36;1m                         "User-Agent": "Resonance-immutable-original-observation-retention"})[0m
+2026-12-04T23:22:09.6233956Z [36;1m            try:[0m
+2026-12-04T23:22:09.6234454Z [36;1m                with opener.open(request, timeout=30) as response:[0m
+2026-12-04T23:22:09.6235280Z [36;1m                    created = blob_response(response.read(65537), response.status, expected)[0m
+2026-12-04T23:22:09.6235923Z [36;1m            except HTTPError as error:[0m
+2026-12-04T23:22:09.6236403Z [36;1m                error.close()[0m
+2026-12-04T23:22:09.6237019Z [36;1m                raise RuntimeError("Immutable evidence blob creation failed.") from None[0m
+2026-12-04T23:22:09.6237690Z [36;1m            except (URLError, TimeoutError, OSError):[0m
+2026-12-04T23:22:09.6238421Z [36;1m                raise RuntimeError("Immutable evidence blob creation did not complete.") from None[0m
+2026-12-04T23:22:09.6239197Z [36;1m            chunk_index.append({"part": number, "bytes": len(part),[0m
+2026-12-04T23:22:09.6239866Z [36;1m                "sha256": hashlib.sha256(part).hexdigest(), "git_blob": created})[0m
+2026-12-04T23:22:09.6240437Z [36;1m    finally:[0m
+2026-12-04T23:22:09.6240995Z [36;1m        del evidence_token[0m
+2026-12-04T23:22:09.6241670Z [36;1m    index = {"schema": "resonance-original-native-evidence-chunks/1", "status": "PASS",[0m
+2026-12-04T23:22:09.6242466Z [36;1m        "inspection": "COMPLETE_ORIGINAL_MADLAD7_V2_OWNER_SOURCE40_EVIDENCE",[0m
+2026-12-04T23:22:09.6243168Z [36;1m        "source_chunk_contracts": {"passed": 2, "failed": 0, "skipped": 0},[0m
+2026-12-04T23:22:09.6244344Z [36;1m        "original_qualification_commit": SOURCE, "original_run": ORIGINAL_RUN,[0m
+2026-12-04T23:22:09.6245097Z [36;1m        "original_status": ORIGINAL_STATUS, "new_native_execution": "NOT_RUN",[0m
+2026-12-04T23:22:09.6245889Z [36;1m        "artifact_id": ARTIFACT_ID, "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,[0m
+2026-12-04T23:22:09.6246735Z [36;1m        "encoding": "ASCII JSON carrying every exact original byte as base64; no projections",[0m
+2026-12-04T23:22:09.6247547Z [36;1m        "whole_bytes": len(complete), "whole_sha256": hashlib.sha256(complete).hexdigest(),[0m
+2026-12-04T23:22:09.6248390Z [36;1m        "whole_git_identity": blob_identity(complete), "max_chunk_bytes": CHUNK_BYTES,[0m
+2026-12-04T23:22:09.6249206Z [36;1m        "chunks": chunk_index, "original_files": files, "original_file_count": len(files),[0m
+2026-12-04T23:22:09.6250248Z [36;1m        "complete_original_bytes": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections",[0m
+2026-12-04T23:22:09.6251441Z [36;1m        "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",[0m
+2026-12-04T23:22:09.6252170Z [36;1m        "source40_evidence_file_presence": evidence_presence,[0m
+2026-12-04T23:22:09.6252783Z [36;1m        "selected_projection_files": sorted(selected),[0m
+2026-12-04T23:22:09.6253421Z [36;1m        "source_contract_verdict": "NOT_INFERRED_BY_DATA_READER",[0m
+2026-12-04T23:22:09.6254095Z [36;1m        "transport_only_bounds": {"complete_ascii_json_bytes": 16 * 1024**2,[0m
+2026-12-04T23:22:09.6254789Z [36;1m                                  "compact_index_ascii_bytes": 65536}}[0m
+2026-12-04T23:22:09.6255435Z [36;1m    safe_index = json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-04T23:22:09.6256261Z [36;1m    safe_index = safe_index.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T23:22:09.6256956Z [36;1m    require(len(safe_index.encode("ascii")) <= 65536[0m
+2026-12-04T23:22:09.6257661Z [36;1m            and json.loads(safe_index) == index, "Compact retention index changed.")[0m
+2026-12-04T23:22:09.6258392Z [36;1m    print("MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_BEGIN", flush=True)[0m
+2026-12-04T23:22:09.6258971Z [36;1m    print(safe_index, flush=True)[0m
+2026-12-04T23:22:09.6259567Z [36;1m    print("MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_END", flush=True)[0m
+2026-12-04T23:22:09.6260142Z [36;1mPY[0m
+2026-12-04T23:22:10.5088739Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T23:22:10.5089535Z env:
+2026-12-04T23:22:10.5093110Z   GH_TOKEN: ***
+2026-12-04T23:22:10.5093551Z ##[endgroup]
+2026-12-04T23:22:10.6341445Z test_blob_response_refuses_changed_status_repository_and_identity (__main__.ChunkContracts.test_blob_response_refuses_changed_status_repository_and_identity) ... ok
+2026-12-04T23:22:10.6343671Z test_exact_chunk_boundaries_and_roundtrip (__main__.ChunkContracts.test_exact_chunk_boundaries_and_roundtrip) ... ok
+2026-12-04T23:22:10.6344662Z 
+2026-12-04T23:22:10.6345122Z ----------------------------------------------------------------------
+2026-12-04T23:22:10.6345946Z Ran 2 tests in 0.002s
+2026-12-04T23:22:10.6346260Z 
+2026-12-04T23:22:10.6346515Z OK
+2026-12-04T23:22:11.9013008Z MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_BEGIN
+2026-12-04T23:22:11.9014627Z {
+2026-12-04T23:22:11.9015023Z   "artifact_bytes": 7163,
+2026-12-04T23:22:11.9015635Z   "artifact_id": 15890823332,
+2026-12-04T23:22:11.9016103Z   "artifact_sha256": "8b1c7435801aac87726eea89ec408fe97fe81ab2a586c9106d20f5e4bb1c5122",
+2026-12-04T23:22:11.9017018Z   "chunks": [
+2026-12-04T23:22:11.9017297Z     {
+2026-12-04T23:22:11.9017551Z       "bytes": 33162,
+2026-12-04T23:22:11.9017974Z       "git_blob": "92687deb6e417e749d768e35546f2fe6302ff94e",
+2026-12-04T23:22:11.9018354Z       "part": 0,
+2026-12-04T23:22:11.9018767Z       "sha256": "b852cf0b5186588d823dd48e419c9830075872a20981add98c3a1fc251a81329"
+2026-12-04T23:22:11.9019542Z     }
+2026-12-04T23:22:11.9019779Z   ],
+2026-12-04T23:22:11.9020361Z   "complete_original_bytes": "REASSEMBLE_ALL_CHUNKS_IN_PART_ORDER; join and base64-decode every member; no omitted members or projections",
+2026-12-04T23:22:11.9021276Z   "encoding": "ASCII JSON carrying every exact original byte as base64; no projections",
+2026-12-04T23:22:11.9021818Z   "inspection": "COMPLETE_ORIGINAL_MADLAD7_V2_OWNER_SOURCE40_EVIDENCE",
+2026-12-04T23:22:11.9022196Z   "max_chunk_bytes": 190000,
+2026-12-04T23:22:11.9022489Z   "new_native_execution": "NOT_RUN",
+2026-12-04T23:22:11.9022864Z   "original_file_count": 9,
+2026-12-04T23:22:11.9023162Z   "original_files": {
+2026-12-04T23:22:11.9023460Z     "evidence-inventory.json": {
+2026-12-04T23:22:11.9023780Z       "bytes": 1354,
+2026-12-04T23:22:11.9024146Z       "sha256": "7140ed75e56e31f2991e9624dc07df217cfd2e36a7179971ee4f0f252243d31b"
+2026-12-04T23:22:11.9024519Z     },
+2026-12-04T23:22:11.9024774Z     "source-admission.json": {
+2026-12-04T23:22:11.9025061Z       "bytes": 4233,
+2026-12-04T23:22:11.9025470Z       "sha256": "84533ad58fd7c6387c3cd75a77ea90db3a759638e3a6a8f23d2a93547d4ba7a1"
+2026-12-04T23:22:11.9025836Z     },
+2026-12-04T23:22:11.9026117Z     "source40-runtime.json": {
+2026-12-04T23:22:11.9026416Z       "bytes": 141,
+2026-12-04T23:22:11.9026766Z       "sha256": "5a8a296c719c6aa1f6442d53f5ccace8ceb1efb412562e664de298f9cf5605bf"
+2026-12-04T23:22:11.9027154Z     },
+2026-12-04T23:22:11.9027411Z     "source40-runtime.stderr.log": {
+2026-12-04T23:22:11.9027703Z       "bytes": 4454,
+2026-12-04T23:22:11.9028062Z       "sha256": "ba4c946a9efa7c67c7bfd8d68e721440ddf62134c35525fedaa68d038cfe61da"
+2026-12-04T23:22:11.9028537Z     },
+2026-12-04T23:22:11.9028807Z     "source40-runtime.stdout.log": {
+2026-12-04T23:22:11.9029122Z       "bytes": 0,
+2026-12-04T23:22:11.9029471Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T23:22:11.9029847Z     },
+2026-12-04T23:22:11.9030225Z     "source40-worker.json": {
+2026-12-04T23:22:11.9030830Z       "bytes": 141,
+2026-12-04T23:22:11.9031218Z       "sha256": "01aed9a96ea2a36641a0c133e73dbed36f9878b50e5213092218eca614d1b85a"
+2026-12-04T23:22:11.9031583Z     },
+2026-12-04T23:22:11.9031868Z     "source40-worker.stderr.log": {
+2026-12-04T23:22:11.9032185Z       "bytes": 3538,
+2026-12-04T23:22:11.9032558Z       "sha256": "016c8fe4f66e2e075638225e42ab54b1b6bea60c9b4294dc97256deca25a7449"
+2026-12-04T23:22:11.9033056Z     },
+2026-12-04T23:22:11.9033296Z     "source40-worker.stdout.log": {
+2026-12-04T23:22:11.9033603Z       "bytes": 0,
+2026-12-04T23:22:11.9033956Z       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+2026-12-04T23:22:11.9034326Z     },
+2026-12-04T23:22:11.9034572Z     "source40.json": {
+2026-12-04T23:22:11.9034829Z       "bytes": 8796,
+2026-12-04T23:22:11.9035181Z       "sha256": "7838d61fee1f36c424522e61243d32a6af389841118197d097d48cba8ce8ddb0"
+2026-12-04T23:22:11.9035555Z     }
+2026-12-04T23:22:11.9035810Z   },
+2026-12-04T23:22:11.9036142Z   "original_qualification_commit": "3544871d40ee187c59c2582c854717d9894d2acb",
+2026-12-04T23:22:11.9036522Z   "original_run": 47428182980,
+2026-12-04T23:22:11.9036821Z   "original_status": "SUCCESS",
+2026-12-04T23:22:11.9037228Z   "repository_mutations": "IMMUTABLE_GIT_BLOBS_ONLY; no ref, commit or release changes",
+2026-12-04T23:22:11.9037676Z   "schema": "resonance-original-native-evidence-chunks/1",
+2026-12-04T23:22:11.9038048Z   "selected_projection_files": [],
+2026-12-04T23:22:11.9038350Z   "source40_evidence_file_presence": {
+2026-12-04T23:22:11.9038699Z     "evidence-inventory.json": "evidence-inventory.json",
+2026-12-04T23:22:11.9039132Z     "source-admission.json": "source-admission.json",
+2026-12-04T23:22:11.9039478Z     "source40-runtime.json": "source40-runtime.json",
+2026-12-04T23:22:11.9039883Z     "source40-runtime.stderr.log": "source40-runtime.stderr.log",
+2026-12-04T23:22:11.9040301Z     "source40-runtime.stdout.log": "source40-runtime.stdout.log",
+2026-12-04T23:22:11.9040945Z     "source40-worker.json": "source40-worker.json",
+2026-12-04T23:22:11.9041404Z     "source40-worker.stderr.log": "source40-worker.stderr.log",
+2026-12-04T23:22:11.9041814Z     "source40-worker.stdout.log": "source40-worker.stdout.log",
+2026-12-04T23:22:11.9042177Z     "source40.json": "source40.json"
+2026-12-04T23:22:11.9042480Z   },
+2026-12-04T23:22:11.9042739Z   "source_chunk_contracts": {
+2026-12-04T23:22:11.9043025Z     "failed": 0,
+2026-12-04T23:22:11.9043275Z     "passed": 2,
+2026-12-04T23:22:11.9043532Z     "skipped": 0
+2026-12-04T23:22:11.9043766Z   },
+2026-12-04T23:22:11.9044034Z   "source_contract_verdict": "NOT_INFERRED_BY_DATA_READER",
+2026-12-04T23:22:11.9044414Z   "status": "PASS",
+2026-12-04T23:22:11.9044676Z   "transport_only_bounds": {
+2026-12-04T23:22:11.9044963Z     "compact_index_ascii_bytes": 65536,
+2026-12-04T23:22:11.9045297Z     "complete_ascii_json_bytes": 16777216
+2026-12-04T23:22:11.9045582Z   },
+2026-12-04T23:22:11.9045837Z   "whole_bytes": 33162,
+2026-12-04T23:22:11.9046160Z   "whole_git_identity": "92687deb6e417e749d768e35546f2fe6302ff94e",
+2026-12-04T23:22:11.9046617Z   "whole_sha256": "b852cf0b5186588d823dd48e419c9830075872a20981add98c3a1fc251a81329"
+2026-12-04T23:22:11.9047006Z }
+2026-12-04T23:22:11.9047271Z MADLAD7_V2_OWNER_SOURCE40_CHUNK_INDEX_END
+2026-12-04T23:22:11.9249937Z Cleaning up orphan processes
