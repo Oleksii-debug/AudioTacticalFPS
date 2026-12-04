@@ -240,20 +240,44 @@ class Storage:
         if getattr(self, '_revision_transaction_failed', False):
             raise RuntimeError('storage transaction invalidated; reopen storage')
         self._require_pragmas()
-        self.db.execute('BEGIN IMMEDIATE')
+        # A failed nested acquisition must not roll back its caller's work.
+        if self.db.in_transaction:
+            raise sqlite3.OperationalError('cannot start a transaction within a transaction')
         try:
+            self.db.execute('BEGIN IMMEDIATE')
             yield
             if getattr(self, '_revision_transaction_failed', False):
                 raise RuntimeError('storage transaction invalidated; reopen storage')
             if not self.db.in_transaction:
                 raise RuntimeError('publication transaction ended unexpectedly')
             self.db.commit()
-        except BaseException:
+        except BaseException as primary:
             from ..audio.jobs import _close_stage_resource
-            with _close_stage_resource(self.db, label='SQLite transaction rollback',
-                    close=lambda db: db.rollback() if db.in_transaction else None,
+            # Retain the existing outer rollback attempt when a savepoint
+            # has already invalidated and attempted to close the handle.
+            if getattr(self, '_revision_transaction_failed', False):
+                with _close_stage_resource(self.db, label='SQLite transaction rollback',
+                        close=lambda db: db.rollback() if db.in_transaction else None,
+                        close_errors=(OSError, sqlite3.Error)):
+                    raise
+            with _close_stage_resource(self.db, label='SQLite invalidated storage',
+                    close=lambda db: db.close() if getattr(self, '_revision_transaction_failed', False) else None,
                     close_errors=(OSError, sqlite3.Error)):
-                raise
+                try:
+                    with _close_stage_resource(self.db, label='SQLite transaction rollback',
+                            close=lambda db: db.rollback() if db.in_transaction else None,
+                            close_errors=(OSError, sqlite3.Error)):
+                        raise
+                finally:
+                    try:
+                        active = self.db.in_transaction
+                    except (OSError, sqlite3.Error) as cleanup:
+                        active = True
+                        primary.add_note(f'SQLite transaction state unavailable ({type(cleanup).__name__}).')
+                    if active:
+                        self._revision_transaction_failed = True
+                        primary.add_note('SQLite transaction still active or unknown after rollback; '
+                                         'storage transaction invalidated, reopen storage.')
 
     def close(self):
         self.db.close()
