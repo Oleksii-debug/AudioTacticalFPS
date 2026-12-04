@@ -971,7 +971,11 @@ def _export_bibtex(rows, include_notes):
         if row.authors:
             # Every entered name remains one literal name. A name containing
             # "and" cannot manufacture extra authors or BibTeX syntax.
-            authors = ' and '.join('{' + _bibtex_text(author) + '}' for author in row.authors)
+            # Outer braces already mark a protected name in library metadata;
+            # export its contents once, while still escaping any inner braces.
+            names = (author[1:-1] if author.startswith('{') and author.endswith('}') else author
+                     for author in row.authors)
+            authors = ' and '.join('{' + _bibtex_text(author) + '}' for author in names)
         else:
             authors = ''
         for key_name, field in (('year', 'year'), ('journal' if row.item_type == 'article' else 'booktitle',

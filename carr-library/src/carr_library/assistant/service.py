@@ -278,9 +278,7 @@ class AssistantService:
         self.store.control(identity, 'cancel')
 
     def resume(self, identity, **kwargs):
-        self._load(identity)
-        self.store.clear_control(identity)
-        return self.run(identity, **kwargs)
+        return self.run(identity, _resume=True, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
         from ..audio.jobs import file_identity, regular_file, sha256_file
@@ -338,11 +336,17 @@ class AssistantService:
             from .transcription import verify_completed
             verify_completed(self, checkpoint['intent'], result, scope, cancelled)
 
-    def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None):
+    def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None,
+            _resume=False):
         with self.store.lock(identity):
             record, plan = self._load(identity)
             from .scheduling import prepare_run, settle_run
             prepare_run(self, record, _schedule_ticket)
+            if _resume:
+                # Only the admitted execution may release its previous Stop.
+                # A concurrent or invalid Resume must not clear the active
+                # owner's durable pause/cancel request before lock admission.
+                self.store.clear_control(identity)
             # Integer high-resolution time avoids a same-tick admission on
             # Windows and float rounding of very small explicit budgets. Round
             # down: a sub-nanosecond allowance cannot authorize a new step.
