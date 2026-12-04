@@ -175,13 +175,11 @@ class StreamedTextIngest(Ingest):
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
-        except InterruptedError:
-            with self.transaction():
-                self._set(job, 'cancelled')
+        except InterruptedError as primary:
+            self._record_failure(job, 'cancelled', None, primary)
             return self.inspect(workspace, job)
-        except Exception:
+        except Exception as primary:
             # A post-commit journal failure can still be reconciled from the
             # exact stored source on the next run; no partial revision is made.
-            with self.transaction():
-                self._set(job, 'failed', 'streamed_validation_failed')
+            self._record_failure(job, 'failed', 'streamed_validation_failed', primary)
             raise

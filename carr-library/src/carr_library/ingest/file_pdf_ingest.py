@@ -219,11 +219,9 @@ class FilePdfIngest(RuntimeBoundIngest):
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)
-        except InterruptedError:
-            with self.transaction():
-                self._set(job, 'cancelled')
+        except InterruptedError as primary:
+            self._record_failure(job, 'cancelled', None, primary)
             return self.inspect(workspace, job)
-        except Exception:
-            with self.transaction():
-                self._set(job, 'failed', 'file_pdf_validation_failed')
+        except Exception as primary:
+            self._record_failure(job, 'failed', 'file_pdf_validation_failed', primary)
             raise
