@@ -102,7 +102,8 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     # No manifest format change: only the adapter admission revision changes.
     profile = SimpleNamespace(id='synthetic', name='Synthetic')
     engine = omni.OmniVoiceEngine(None, profile)
-    manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64},
+    manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64,
+                                         'runtime': omni.digest(omni._ASSETS)},
                                revision='1'*64, manifest_sha256='2'*64)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('ja','pl')))
     @contextmanager

@@ -59,34 +59,29 @@ raise AssertionError('Substituted special file was accepted')
 @pytest.mark.parametrize('reader', ['json', 'snapshot'])
 def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
     path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
-    calls = []
+    calls, opened = [], []
     class Wrapper:
-        def __init__(self, stream): self.stream = stream
+        def __init__(self, stream):
+            self.stream = stream
+            opened.append(stream)
         def __getattr__(self, name): return getattr(self.stream, name)
         def read(self, size):
             calls.append(size); return self.stream.read(size)
     if reader == 'json':
         original = jobs._open_json_file
-        @contextmanager
         def observe(p):
-            with original(p) as stream: yield Wrapper(stream)
+            return Wrapper(original(p))
         monkeypatch.setattr(jobs, '_open_json_file', observe)
         assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
     else:
-        # Observe the actual file open on both old and new implementations.
-        original = Path.open
-        @contextmanager
-        def observe(p, *a, **kw):
-            with original(p, *a, **kw) as stream: yield Wrapper(stream)
-        monkeypatch.setattr(Path, 'open', observe)
+        # Both original low-level openers return the actual owned file object;
+        # preserve that protocol while observing only its bounded reads.
         original_payload = jobs._open_payload_file
-        @contextmanager
         def observe_payload(p):
-            with original_payload(p) as stream:
-                # Old shared reader uses Path.open and may already be wrapped.
-                yield stream if isinstance(stream, Wrapper) else Wrapper(stream)
+            return Wrapper(original_payload(p))
         monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
         assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
+    assert opened and all(stream.closed for stream in opened)
     if reader == 'json':
         assert calls == [len(raw) + 1]
     else:
