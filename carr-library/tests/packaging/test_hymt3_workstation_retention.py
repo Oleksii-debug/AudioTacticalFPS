@@ -1,5 +1,5 @@
 """Real-file bounds for the public workstation's text-only failure retention."""
-from contextlib import redirect_stdout
+from contextlib import closing, redirect_stdout
 import base64
 import hashlib
 import importlib.util
@@ -63,9 +63,10 @@ class WorkstationRetentionTests(unittest.TestCase):
         self.write("execution/actual-installed-workstation.stderr.txt", binary_text)
         database = self.evidence / "workstation/en/library/library.sqlite"
         database.parent.mkdir(parents=True)
-        with sqlite3.connect(database) as connection:
-            connection.execute("CREATE TABLE notes(text TEXT)")
-            connection.execute("INSERT INTO notes VALUES ('retained only in the local library')")
+        with closing(sqlite3.connect(database)) as connection:
+            with connection:
+                connection.execute("CREATE TABLE notes(text TEXT)")
+                connection.execute("INSERT INTO notes VALUES ('retained only in the local library')")
         database_before = database.read_bytes()
         (self.work / "assets").mkdir()
         (self.work / "assets/model.gguf").write_bytes(b"explicit inert model-shaped fixture")
