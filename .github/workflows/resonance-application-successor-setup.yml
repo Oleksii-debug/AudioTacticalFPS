@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           path: qualification
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -107,7 +107,10 @@ jobs:
               qualification_commit=os.environ["GITHUB_SHA"])
           source = helper["source_identity"](args, legacy)
           assert helper["APP"] == "016373a0dbb7270d5f2da8ba45112a91b4d784fa" and helper["APP_TREE"] == "a3f2de3c828f153484be9fb28efb37d6c1051203"
-          assert legacy.git(root,"rev-list","--parents","-n","1","HEAD").decode().split()[1:] == [helper["APP"]]
+          previous = "8c882afdadaa496988a0fc5291b48972a3673caf"
+          assert legacy.git(root,"rev-list","--parents","-n","1","HEAD").decode().split()[1:] == [previous]
+          assert legacy.git(root,"rev-list","--parents","-n","1",previous).decode().split()[1:] == [helper["APP"]]
+          assert legacy.git(root,"rev-parse",previous+"^{tree}").decode().strip() == "d3599b10873cac00f4225f2fc3b143fe5f194c0f"
           pins = {**helper["PINS"], **pins}
           workflow = ".github/workflows/resonance-application-successor-setup.yml"
           pins[workflow] = source["qualification_files"][workflow][2]
@@ -204,7 +207,7 @@ jobs:
               "historical_source906":{"commit":historical["application_commit"],"tree":historical["application_tree"],
                   "run":historical["run"],"scope":"ORIGINAL_48F_ONLY_NOT_REEXECUTED_OR_RELABELLED"},
               "current_source231":{"run":current["actual"]["run"],"scope":"ACTUAL_COMPLETE_AFFECTED_231_EACH_OS"},
-              "source_lineage_exact_changes":changes,"all_other_application_leaves_unchanged":True,
+              "source_lineage_exact_changes":{name:list(pair) for name,pair in changes.items()},"all_other_application_leaves_unchanged":True,
               "prior_reseal10":"ACTUAL_PASS_SAME_UNCHANGED_SOURCE",
               "current_build_contracts":contracts,"current_build_contracts_tests":sum(row["tests"] for row in contracts),
               "payload_acquisition":"NOT_RUN","native_installation":"NOT_RUN","model_acceptance":"PENDING"}
