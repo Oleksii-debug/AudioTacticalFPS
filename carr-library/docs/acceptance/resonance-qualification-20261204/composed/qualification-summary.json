@@ -1,0 +1,169 @@
+{
+  "scope": "Scoped source integration qualification only; no full build or installed Windows claim",
+  "base": "75b1793be326a39b3ab45b47729acdf3513aec9b",
+  "head": "1a719d2018bb1dfac517b75b6d08f6f897cdfb78",
+  "tree": "673fd6ad5c041ace209c8a19919a0ce0307fe522",
+  "branch": "finish/resonance-composed-20261204",
+  "worktree": "/workspace/scratch/65d05310cdc5/resonance-composed",
+  "status": "PASS for all 16 requested modules at this exact source, using the explicitly recorded two-module serial retry",
+  "unique_passed_cases": 2574,
+  "modules": {
+    "tests/audio/test_res08_declared_extent.py": {
+      "passed": 40,
+      "elapsed_seconds": 0.63,
+      "evidence_run": "audio-strict"
+    },
+    "tests/audio/test_res08_avi_extent.py": {
+      "passed": 9,
+      "elapsed_seconds": 2.09,
+      "evidence_run": "audio-strict"
+    },
+    "tests/audio/test_res08_matroska_extent.py": {
+      "passed": 54,
+      "elapsed_seconds": 4.18,
+      "evidence_run": "audio-strict"
+    },
+    "tests/audio/test_res08_mov_extent.py": {
+      "passed": 168,
+      "elapsed_seconds": 12.44,
+      "evidence_run": "audio-strict"
+    },
+    "tests/audio/test_media_conversion.py": {
+      "passed": 38,
+      "elapsed_seconds": 18.24,
+      "evidence_run": "audio-strict"
+    },
+    "tests/audio/test_res08_asf_extent.py": {
+      "passed": 672,
+      "elapsed_seconds": 6.37,
+      "evidence_run": "audio-strict"
+    },
+    "tests/citations/test_text_attestation.py": {
+      "passed": 20,
+      "elapsed_seconds": 1.08,
+      "evidence_run": "reader-strict"
+    },
+    "tests/citations/test_res10_attestation_cancellation.py": {
+      "passed": 1403,
+      "elapsed_seconds": 37.7,
+      "evidence_run": "reader-strict"
+    },
+    "tests/reader/test_book_source.py": {
+      "passed": 21,
+      "elapsed_seconds": 4.15,
+      "evidence_run": "reader-strict"
+    },
+    "tests/reader/test_res02_desk_admission.py": {
+      "passed": 23,
+      "elapsed_seconds": 0.51,
+      "evidence_run": "reader-strict"
+    },
+    "tests/reader/test_res02_ordered_selection_snapshot.py": {
+      "passed": 17,
+      "elapsed_seconds": 0.3,
+      "evidence_run": "reader-strict"
+    },
+    "tests/conversion/test_publication_text_identity.py": {
+      "passed": 12,
+      "elapsed_seconds": 38.56,
+      "evidence_run": "conversion-strict"
+    },
+    "tests/conversion/test_conversion.py": {
+      "passed": 30,
+      "elapsed_seconds": 44.11,
+      "evidence_run": "conversion-strict"
+    },
+    "tests/conversion/test_reading_handoff.py": {
+      "passed": 8,
+      "elapsed_seconds": 7.75,
+      "evidence_run": "conversion-strict"
+    },
+    "tests/reader/test_res02_capture_original.py": {
+      "passed": 27,
+      "elapsed_seconds": 51.7,
+      "evidence_run": "reader-serial-retry"
+    },
+    "tests/reader/test_reading_desk.py": {
+      "passed": 32,
+      "elapsed_seconds": 12.16,
+      "evidence_run": "reader-serial-retry"
+    }
+  },
+  "runs": {
+    "audio-strict": {
+      "returncode": 0,
+      "completed_successful_suites": 6,
+      "successful_suite_case_count": 981,
+      "log_sha256": "7ddfe2145b56c0fee754c6401f0a72379678153a912474dea78ab8d5fba6faf8",
+      "elapsed_seconds": 23.047495455999524
+    },
+    "reader-strict": {
+      "returncode": 1,
+      "completed_successful_suites": 5,
+      "successful_suite_case_count": 1484,
+      "log_sha256": "789e48434f55b63c537ba1731ea7339b32ac010e8076dc6ab65f09ffd0395b60",
+      "elapsed_seconds": 173.2715369359994
+    },
+    "conversion-strict": {
+      "returncode": 0,
+      "completed_successful_suites": 3,
+      "successful_suite_case_count": 50,
+      "log_sha256": "6b58aaa794ee0d86c5644c6013da8d0c05a670d2b5342081c04d8d0c902c4740",
+      "elapsed_seconds": 46.41194442000051
+    },
+    "reader-serial-retry": {
+      "returncode": 0,
+      "completed_successful_suites": 2,
+      "successful_suite_case_count": 59,
+      "log_sha256": "1689ea4d94a6960600b1ef5babfc25dbfbce705788ebd078f8addeb68645186e",
+      "elapsed_seconds": 64.09372281200012
+    }
+  },
+  "preserved_initial_reader_failure": {
+    "passed_cases": 1541,
+    "failed_cases": 2,
+    "reason": "Both observed failures occurred at shared ResourceBroker import admission before heavy work; the PDF case explicitly named actual free disk reserve. No source, tests, timeout or resource limits changed. Initial failing run remains recorded as FAIL.",
+    "affected_modules": [
+      "tests/reader/test_res02_capture_original.py",
+      "tests/reader/test_reading_desk.py"
+    ],
+    "repeat": "Only the two failed full modules were repeated sequentially; 59 PASS. Other five successful modules were not repeated. Resource samples are in reader-serial-retry.json."
+  },
+  "composition_preservation": {
+    "all_reviewed_owned_blobs_exact": true,
+    "audio_already_in_base": true,
+    "reader_conversion_picked_without_conflict": true,
+    "changed_paths_exactly_scoped": true,
+    "working_tree_clean": true,
+    "git_diff_check": "PASS"
+  },
+  "native_windows": "NOT_RUN in this composed local check",
+  "remote_mutations": false,
+  "files": {
+    "README_UK.md": "843f3013549d604668b3bc55b0a1265a801bc146f6b26315769b6b88a2d1bdae",
+    "audio-strict.json": "dd898748a2b41e549d50d077cc012f07734bc782ebfc11479eabe3fbe789417c",
+    "audio-strict.log": "7ddfe2145b56c0fee754c6401f0a72379678153a912474dea78ab8d5fba6faf8",
+    "composition-identity.json": "2e4512fe43f67dffb2409f4d9c0ef8030619b4cec0c7798761b21a56b4772a77",
+    "conversion-strict.json": "a74d79e132d41630ab3862cedbde268c0c83243f126e291e284e226c5d4f9bd6",
+    "conversion-strict.log": "6b58aaa794ee0d86c5644c6013da8d0c05a670d2b5342081c04d8d0c902c4740",
+    "reader-serial-retry.json": "bbced78b7093675d7918b048ef4e98075bfe7034cfe2c87704ca0086bad780dd",
+    "reader-serial-retry.log": "1689ea4d94a6960600b1ef5babfc25dbfbce705788ebd078f8addeb68645186e",
+    "reader-strict.json": "e1006f854dd05106afe6a6dc8c6ca74c8243e966e4b6b8469cc2e12ae2b1a0a7",
+    "reader-strict.log": "789e48434f55b63c537ba1731ea7339b32ac010e8076dc6ab65f09ffd0395b60",
+    "run_scoped.py": "841b68eb6676b50ad3d67ca3429c20f095dbf669b87de0de228fad710edac1bc",
+    "upstream-overlap.json": "105dfdb3b316cf28d3e5ba247dc432ea772a3f026be181df131e2bcb1c63e72b",
+    "workflow-bootstrap-review.json": "6d37019446ce0451ca745666bc2e27a0de9225a94516b40cb753095c6f2174b3"
+  },
+  "workflow_bootstrap_followup_review": {
+    "local_followup": "18d7eb3d3f7b888271b26e8ae29bed9f6a16aa35",
+    "remote_followup_reported_by_root": "3949b91",
+    "changed_paths": [
+      ".github/workflows/res02-source-reading.yml",
+      "carr-library/docs/acceptance/res02-bounded-capture-20261204/windows-bootstrap.json"
+    ],
+    "source_or_tests_changed": false,
+    "diff_review": "Installs and records declared reportlab4.4.9 beside pytest9.0.2 in the Windows reader source workflow.",
+    "applied_to_frozen_composition": false,
+    "new_test_run": false
+  }
+}
