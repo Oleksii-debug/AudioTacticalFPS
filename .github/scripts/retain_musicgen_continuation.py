@@ -42,6 +42,7 @@ def read(path):
 
 def fixed_records():
     root = ["source-before.json", "source-after.json", "source-tests.txt", "core-receiver-controller.txt",
+            "companion-delivery.json", "companion-delivery-controller.txt",
             "source-qualification.json", "dependencies.json", "toolchain.json",
             "continuation-first.json", "continuation-resume.json",
             "continuation-check-installed.json", "continuation-prepare-installed.json",

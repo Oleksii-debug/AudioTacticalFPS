@@ -514,7 +514,10 @@ def assemble(args):
             "files": {zip_name: {key: inverse[key] for key in ("bytes", "sha256")},
                       archive_name: source_id, "companion-manifest.json": row(manifest_raw),
                       "START_MUSICGEN_UK.txt": row(guide_raw)}, "boundaries": dict(BOUNDARIES)}
-        package._write(stage / "delivery.json", encode(delivery))
+        delivery_raw = encode(delivery)
+        require(sum(value["bytes"] for value in delivery["files"].values()) + len(delivery_raw)
+                <= MAX_ARCHIVE - MIB, "The five-file transfer exceeds its aggregate allowance.")
+        package._write(stage / "delivery.json", delivery_raw)
         require(package._inventory(stage, lambda: False) == set(delivery["files"]) | {"delivery.json"},
                 "Unexpected files entered the dedicated transfer directory.")
         for name, expected in delivery["files"].items():
