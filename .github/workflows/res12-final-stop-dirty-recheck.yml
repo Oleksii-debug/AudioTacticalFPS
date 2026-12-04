@@ -1,7 +1,8 @@
 name: RES12 final Stop draft recheck qualification
 on:
-  push:
-    branches: ['resonance/res12-final-stop-dirty-recheck-ci-20261204']
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-final-stop-dirty-recheck.yml']
 permissions:
   contents: read
 jobs:
@@ -24,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: 64a0ba55a84f9228460aeffabf8a421a98e5e29c
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -33,13 +35,15 @@ jobs:
       - name: Require reproduction on exact baseline and success on candidate
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = 64a0ba55a84f9228460aeffabf8a421a98e5e29c
           git rev-parse HEAD
           path=src/carr_library/ui/save_all.py
           git show 53ad5827abb2e4657429f925e69bf7dea1a6d811:carr-library/$path > "$path"
           set +e
-          python -m pytest -ra -q tests/ui/test_res12_final_stop_dirty_recheck.py
+          python -m pytest -ra -q tests/ui/test_res12_final_stop_dirty_recheck.py --junitxml=baseline-stop.xml
           status=$?
           set -e
           test "$status" -eq 1
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('baseline-stop.xml').findall('.//testcase'); assert len(cases)==5; assert sum(c.find('failure') is not None for c in cases)==4; assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)"
           git restore --source=64a0ba55a84f9228460aeffabf8a421a98e5e29c -- "$path"
           python -m pytest -ra -q tests/ui/test_res12_final_stop_dirty_recheck.py tests/ui/test_save_all.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_res12_save_admission.py tests/ui/test_res12_save_final_stop.py tests/ui/test_res12_save_generation.py tests/ui/test_res12_dirty_predicate_boundary.py
