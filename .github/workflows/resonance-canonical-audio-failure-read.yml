@@ -1,0 +1,63 @@
+name: Canonical audio failure exact readback
+on:
+  push:
+    branches:
+      - resonance/canonical-audio-failure-read-6e562-20261204
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-bytes:
+    name: Exact retained public audio failure / part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind this two-file read-only diagnostic before any GET
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, pathlib, subprocess
+          root = pathlib.Path.cwd()
+          base = '6e562e0dea1e5ac7527257462005d9370094b1c4'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD^']).decode().strip() == base
+          assert subprocess.check_output(['git', 'rev-parse', base + '^{tree}']).decode().strip() == 'd04ae33539677ce9b0df3b6a6f5e19f90d02c088'
+          added = subprocess.check_output(['git', 'diff-tree', '--no-commit-id', '--name-status', '-r', base, 'HEAD']).decode().splitlines()
+          assert sorted(added) == sorted([
+              'A\t.github/scripts/read_canonical_audio_failure.py',
+              'A\t.github/workflows/resonance-canonical-audio-failure-read.yml',
+          ])
+          raw = (root / '.github/scripts/read_canonical_audio_failure.py').read_bytes()
+          assert len(raw) == 18695
+          assert hashlib.sha256(raw).hexdigest() == 'db93bf6456fe4080011718047bee5c93669b21ca3b0b7696d226312f3e96b0ca'
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == '67fdfd2b7ec9ccd32093716c43477831605c12b5'
+          compile(raw, '.github/scripts/read_canonical_audio_failure.py', 'exec', dont_inherit=True)
+          assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no']).strip()
+          print('PASS: exact two-file public GET-only source; no models, tests or payload execution.')
+          PY
+      - name: Recover exact retained original bytes and descriptive progress
+        shell: bash
+        env:
+          GH_ARTIFACT_READ_TOKEN: ${{ github.token }}
+          FIXED_PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 .github/scripts/read_canonical_audio_failure.py "$FIXED_PART"
+      - name: Confirm original read-only checkout after every outcome
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain --untracked-files=no)"
