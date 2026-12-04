@@ -145,3 +145,13 @@ Next: actual whole107-case Windows qualification, then the unchanged full CARR w
 **IN_PROGRESS: mandatory full CARR run `47312156486` on the same source65ec.** Actual jobs: integrated `144969953186`, keyboard `144969952585`, Linux `144969952973`. Full SUCCESS has not been established in this record. Targeted107 is separate and cannot satisfy the publisher's live full-run gate. Release creation requires actual full SUCCESS and a successful preflight on the same exact publisher control commit used for publish.
 
 All original failed runs and their evidence remain unchanged. All 684 owner product entries and the accepted e56 ZIP/sidecars remain exact; no long Hy or 96-case corpus is rerun. The private platform refusal, still-unobserved current core assets and inactive recipient stay within their separate private checkpoint. Whole-product delivery remains **IN_PROGRESS** until required actual acceptance and delivery are complete.
+
+## Terminal full65ec failure retained; original installed79 diagnostic active
+
+Full run `47312156486` is now terminal **FAILURE**, exact source65ec. Integrated job `144969953186` failed step47; keyboard and Linux succeeded. Preserve both the earlier installed diarization F and the later outer60-minute timeout. There is no final bulk JUnit/exit or accepted bulk count. First five bundle seals passed; the sixth, final bulk/DLL verdict and standard installer step48 are NOT_RUN.
+
+**DONE:** all ten original/derived evidence files, source444/12125 verification, exact 943433-byte diagnostic artifact readback with 412 valid ZIP entries, and independent root failure peer are retained under `docs/acceptance/public-full-65ec-failure-20261204/`. Manifest `0503d39a744a3bd86ab09da460fe9e1d2b53381b`; original integrated log `8029da940d841f64dc6a3db569e6b9d5ec9c871f`; root peer `e4334a03d3055db4ca63598073bf60e867f74382`. The archive contains the same partial F but no final bulk XML/traceback.
+
+Original installed79 diagnostic is **IN_PROGRESS**, source `4237e60e83f568228c911a73a58f4cf2cb95137c`, run `47335420747`, job `145049414710`. It retains original test a7ad, all474 installed Python identities, cp1252/UTF8mode0, 600-second owned deadline and original JUnit/traceback. No original failing-node/encoding cause is inferred before its actual result.
+
+Prepared publisher5f17 remains source-only, preflight/publish NOT_RUN; its full65ec authority failed and must not be published as qualified. The next full source must retain all original selectors, 6610 successful bulk cases, seals and60/165/600 caps. Product684 and accepted owner e56 bytes remain unchanged. Private producer/recipient state remains separate; no longHy or96-case rerun.
