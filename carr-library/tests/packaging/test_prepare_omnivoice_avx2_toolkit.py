@@ -282,3 +282,99 @@ def test_packaging_cli_prepares_through_installed_service_with_same_original_byt
     assert receipt['native_execution'] == receipt['profile_registration'] == 'NOT_RUN'
     for name, data in inputs[4].items():
         assert (inputs[3] / name).read_bytes() == data
+
+
+def _same_size_change(path):
+    raw = path.read_bytes()
+    assert raw
+    changed = bytes([raw[0] ^ 1]) + raw[1:]
+    path.write_bytes(changed)
+    assert path.stat().st_size == len(raw)
+    return changed
+
+
+def test_payload_write_in_publication_stop_callback_cannot_return_prepared(inputs, monkeypatch):
+    original = prepare.publish_noreplace
+    armed = []
+
+    def publication(stage, destination, **options):
+        armed.append(stage)
+        return original(stage, destination, **options)
+
+    changed = []
+
+    def stopped():
+        if armed and not changed:
+            changed.append(_same_size_change(armed[0] / prepare.MODEL))
+        return False
+
+    monkeypatch.setattr(prepare, 'publish_noreplace', publication)
+    with pytest.raises(ValueError, match='Checksum mismatch'):
+        run(inputs, cancelled=stopped)
+    assert len(changed) == 1
+    assert inputs[1].read_bytes() == inputs[4][prepare.MODEL]
+    assert_unpublished(inputs)
+
+
+def test_payload_write_after_actual_directory_flush_is_rechecked_before_commit(inputs, monkeypatch):
+    from carr_library.audio import jobs
+    original = jobs._sync_directory
+    changed = []
+
+    def flush(path):
+        original(path)
+        path = Path(path)
+        if path.name == 'toolkit' and path.parent.name.startswith('.omnivoice-toolkit-') and not changed:
+            changed.append(_same_size_change(path / prepare.TOKENIZER))
+
+    monkeypatch.setattr(jobs, '_sync_directory', flush)
+    with pytest.raises(ValueError, match='Checksum mismatch'):
+        run(inputs)
+    assert len(changed) == 1
+    assert inputs[2].read_bytes() == inputs[4][prepare.TOKENIZER]
+    assert_unpublished(inputs)
+
+
+@pytest.mark.parametrize('changed_name', ['payload', 'manifest'])
+def test_post_commit_change_cannot_produce_a_prepared_success_receipt(inputs, monkeypatch, changed_name):
+    original = prepare.publish_noreplace
+    changed = []
+
+    def publication(stage, destination, **options):
+        result = original(stage, destination, **options)
+        if changed_name == 'payload':
+            path = destination / prepare.MODEL
+            changed.append((path, _same_size_change(path)))
+        else:
+            path = destination / contract.TOOLKIT_MANIFEST
+            raw = path.read_bytes() + b' '
+            path.write_bytes(raw)
+            changed.append((path, raw))
+        return result
+
+    monkeypatch.setattr(prepare, 'publish_noreplace', publication)
+    with pytest.raises(ValueError):
+        run(inputs)
+    assert len(changed) == 1 and inputs[3].is_dir()
+    assert changed[0][0].read_bytes() == changed[0][1]
+    assert inputs[1].read_bytes() == inputs[4][prepare.MODEL]
+    assert inputs[2].read_bytes() == inputs[4][prepare.TOKENIZER]
+    assert not list(inputs[3].parent.glob('.omnivoice-toolkit-*'))
+
+
+def test_post_commit_primary_failure_is_preserved_without_false_prepared_receipt(inputs, monkeypatch):
+    original = prepare.publish_noreplace
+    first = OSError('Original directory publication sync failure.')
+
+    def publication(stage, destination, **options):
+        original(stage, destination, **options)
+        raise first
+
+    monkeypatch.setattr(prepare, 'publish_noreplace', publication)
+    with pytest.raises(OSError) as caught:
+        run(inputs)
+    assert caught.value is first
+    assert inputs[3].is_dir()
+    for name, raw in inputs[4].items():
+        assert (inputs[3] / name).read_bytes() == raw
+    assert not list(inputs[3].parent.glob('.omnivoice-toolkit-*'))

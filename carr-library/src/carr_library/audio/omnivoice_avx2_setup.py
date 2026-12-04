@@ -19,7 +19,7 @@ import stat
 import zipfile
 
 from . import omnivoice_avx2_contract as contract
-from .jobs import (atomic_json, check_cancelled, checked_directory,
+from .jobs import (_json_bytes, atomic_json, check_cancelled, checked_directory,
     file_identity, publish_noreplace, regular_file, verified_reader, _replacement_identity)
 from .model_manifest import LocalModelManifest, local_path
 from .models import digest
@@ -192,14 +192,39 @@ def prepare(artifact, model, tokenizer, destination, *, personal_noncommercial,
             'model_id': contract.FAMILY, 'revision': digest({'files': files, 'settings': settings}),
             'license': contract.LICENSE, 'files': files, 'settings': settings,
             'license_accepted': True, 'trusted_weights': True, 'personal_noncommercial': True}
+        manifest_sha = sha256(_json_bytes(document)).hexdigest()
         atomic_json(stage / contract.TOOLKIT_MANIFEST, document,
                     guard=lambda: check_cancelled(cancelled))
-        manifest = _toolkit(LocalModelManifest.load(stage / contract.TOOLKIT_MANIFEST))
-        verified = manifest.verify(require_complete=True, require_unlinked=True, cancelled=cancelled)
+
+        def verify_toolkit(root):
+            manifest = _toolkit(LocalModelManifest.load(root / contract.TOOLKIT_MANIFEST,
+                                expected_sha256=manifest_sha, max_bytes=65536))
+            return manifest.verify(require_complete=True, require_unlinked=True, cancelled=cancelled)
+
+        verified = verify_toolkit(stage)
         stage_identity = _replacement_identity(stage.stat())
-        check_cancelled(cancelled)
-        publish_noreplace(stage, destination, cancelled=cancelled,
+
+        def publication_guard():
+            # The caller's Stop callback can run after the first verification or
+            # directory flush. Re-admit the exact manifest and complete payload
+            # after it, rather than treating directory identity as file content.
+            check_cancelled(cancelled)
+            _require(verify_toolkit(stage) == verified,
+                     'The complete toolkit changed before publication.')
+            return False
+
+        publish_noreplace(stage, destination, cancelled=publication_guard,
             expected_stage_identity=stage_identity, expected_parent_identity=parent_identity)
+        published = checked_directory(destination).stat()
+        _require((published.st_dev, published.st_ino) == stage_identity[:2],
+                 'The published toolkit directory changed.')
+        _require(verify_toolkit(destination) == verified,
+                 'The complete published toolkit changed.')
+        final_parent = checked_directory(destination.parent).stat()
+        final_root = checked_directory(destination).stat()
+        _require((final_parent.st_dev, final_parent.st_ino) == parent_identity
+                 and (final_root.st_dev, final_root.st_ino) == stage_identity[:2],
+                 'The published toolkit paths changed before the receipt.')
     return {'schema': 1, 'status': 'LOCAL_TOOLKIT_PREPARED',
         'runtime_family': contract.FAMILY, 'manifest': str(destination / contract.TOOLKIT_MANIFEST),
         'manifest_sha256': verified['manifest_sha256'],
