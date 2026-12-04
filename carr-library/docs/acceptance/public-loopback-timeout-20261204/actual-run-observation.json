@@ -1,0 +1,199 @@
+{
+  "schema": "resonance.public-carr-actual-observation/1",
+  "source_commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "source_tree": "e97f338c3d839aae660617f9528cbf910782077b",
+  "workflow_blob": "0c16abc2c154ff3a1f73a731473f240c6c6d4e4e",
+  "branch": "resonance/full-qualification-20261203",
+  "run_id": 47261873483,
+  "run_number": 1177,
+  "run_conclusion": "failure",
+  "jobs": {
+    "keyboard": {
+      "log_blob": "fdc400653cd290f57c2dddec65c756c9a8526699",
+      "bytes": 197968,
+      "sha256": "b1da0c2c6e001f657edefce294ef6e6cecebda205abc00eefcb7ed0e4f16d3fb",
+      "job_id": 144803022499,
+      "run_id": 47261873483,
+      "commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "status": "SUCCESS",
+      "remote_readback": true,
+      "completed_successful_steps": 22,
+      "strict_modules": 10,
+      "strict_cases": 302,
+      "strict_failed": 0,
+      "strict_skipped": 0,
+      "artifact": {
+        "id": 15807620937,
+        "bytes": 26435,
+        "sha256": "333dce9c92b6e47ec5cd76b1ee35251f1952ca4dde39ff2c98c07d12a9aea351"
+      }
+    },
+    "linux": {
+      "bytes": 1862160,
+      "sha256": "b24576cf5aeee04998c314f600d1927db3577dba53c989d84d858aa1e1a34653",
+      "job_id": 144803022763,
+      "run_id": 47261873483,
+      "commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "status": "SUCCESS",
+      "remote_readback": true,
+      "log_blob": "0aa384d7b2a1b3a5c7cfb291e3aa7297f26e0480",
+      "junit_cases": 6341,
+      "strict_module_results": 233,
+      "assistant_rows": [
+        {
+          "suite": "tests/assistant/test_res06_renderer_identity.py",
+          "status": "PASS",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "network": "offline",
+          "selection_collected": 17,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res06_artifact_receipts.py",
+          "status": "PASS",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "network": "offline",
+          "selection_collected": 71,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt_open.py",
+          "status": "PASS",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "network": "offline",
+          "selection_collected": 26,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+          "status": "PASS",
+          "passed": 169,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "network": "offline",
+          "selection_collected": 169,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+          "status": "PASS",
+          "passed": 468,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "network": "offline",
+          "selection_collected": 468,
+          "deselected": []
+        }
+      ],
+      "completed_successful_steps": 13,
+      "strict_groups": [
+        {
+          "modules": 228,
+          "passed": 228,
+          "failed": 0
+        },
+        {
+          "modules": 4,
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "modules": 1,
+          "passed": 1,
+          "failed": 0
+        }
+      ],
+      "additional_complete_assistant_modules": 5,
+      "additional_assistant_cases": 751,
+      "additional_assistant_failed": 0,
+      "additional_assistant_skipped": 0,
+      "artifact": {
+        "id": 15806513149,
+        "bytes": 165706,
+        "sha256": "bcc4232851ddde71015031e2b1bbb8af0beb7f0405f9babac81cd091e29b9015"
+      }
+    },
+    "integrated": {
+      "bytes": 1089935,
+      "sha256": "7fc35046169e4b5eaf5b1f3f3fb81557a09116a1421fb1e4f1a45b839b06a182",
+      "job_id": 144803022824,
+      "run_id": 47261873483,
+      "commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "status": "FAILURE",
+      "remote_readback": true,
+      "strict_module_results": 141,
+      "junit_cases": 3751,
+      "failure": "Actions step12 outer timeout after3minutes while fourth module had started; first3 loopback modules produced strict PASS rows; later stages not run.",
+      "log_blob": "25bdc78669857e96e09543c891554fdf9bdd114e",
+      "failed_step_number": 12,
+      "failed_step_name": "Require the actual local HTTP planning fixture within numeric loopback",
+      "artifact": {
+        "id": 15807033588,
+        "bytes": 102637,
+        "sha256": "f2ae70da612660c877c14196a2cc97d3df89d9969b753e5457af4a8e0db6f090"
+      }
+    }
+  },
+  "failure_observation": {
+    "error": "The action 'Require the actual local HTTP planning fixture within numeric loopback' has timed out after 3 minutes.",
+    "first_three_modules": [
+      {
+        "path": "tests/loopback/test_local_planning.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 38.48
+      },
+      {
+        "path": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 49.8
+      },
+      {
+        "path": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "elapsed_seconds": 89.75
+      }
+    ],
+    "fourth_module": "tests/packaging/test_local_model_setup.py",
+    "fourth_started_utc": "2026-12-04T04:03:58.3967723Z",
+    "actions_timeout_utc": "2026-12-04T04:04:00.0175381Z",
+    "fourth_module_windows_verdict": "NOT_COMPLETED",
+    "same_fourth_linux_observation": {
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.21
+    },
+    "conclusion": "Observed failure is the three-minute aggregate Actions step limit. No failed assertion was reported in its three completed modules. The fourth Windows module has no verdict in this run."
+  },
+  "limits": {
+    "windows_later_native_steps": "NOT_RUN",
+    "windows_full_integrated_source_step44": "NOT_RUN",
+    "complete_bundle_install_inference_step47": "NOT_RUN",
+    "standard_installer_step48": "NOT_RUN",
+    "artifact_archive_download_or_decoding": "NOT_RUN; artifact metadata only",
+    "original_logs": "Full decoded original text including original BOM/newlines retained as Git blobs and read back byte-exact.",
+    "new_tests_models_reruns_or_ref_changes": false
+  },
+  "proposed_correction": {
+    "scope": "Workflow-only: increase this step's aggregate timeout from3 to6minutes",
+    "unchanged": "Every required test, assertion, source byte, numeric-loopback policy, per-file600s deadline and existing process cleanup",
+    "status": "PROPOSAL_ONLY; no edit/trigger by this reviewer"
+  }
+}
