@@ -1,0 +1,51 @@
+BUILD ["/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python", "-I", "-B", "-m", "pip", "wheel", "--no-deps", "--no-build-isolation", "--no-index", "--wheel-dir", "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/wheel", "."]
+Processing ./.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: universal-research-library
+  Building wheel for universal-research-library (pyproject.toml): started
+  Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2781071 sha256=8170392ee3143554c8a96c11873d072810449e1e7d7d154e38a7a74012f17939
+  Stored in directory: /tmp/pip-ephem-wheel-cache-d7u4xklw/wheels/f6/73/5b/d7f06d9a3bc72398c8d0c4f3390dae67299debb538c3e86846
+Successfully built universal-research-library
+INSTALL ["/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/installed-venv/bin/python", "-I", "-B", "-m", "pip", "install", "--no-index", "--no-deps", "--no-compile", "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl"]
+Processing ./wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl
+Installing collected packages: universal-research-library
+Successfully installed universal-research-library-0.2.0.dev3
+ORIGINS ["/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/installed-venv/bin/python", "-I", "-B", "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/verify_origins.py"]
+PASS: all 477 declared Python module files resolve inside the fresh installed wheel and match source bytes.
+INSTALLED_GATE ["/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/installed-venv/bin/python", "-I", "-B", "-X", "utf8", "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/run_with_origin_audit.py", "--installed", "--jobs", "1", "tests/ingest/test_res12_catalog_publication_recovery.py"]
+{
+  "source_commit": "0de2873f7fb594bd6821652241f2223f04434142",
+  "source_tree": "a02a2e64275abe746084b762750b63677efe5b72",
+  "source_unchanged": true,
+  "source_files": 2567,
+  "source_inventory_sha256": "0624853721129a7b472282c54fd890293b87aad22fbbdc826c6c6cc308ad3ff9",
+  "wheel": {
+    "source_commit": "0de2873f7fb594bd6821652241f2223f04434142",
+    "source_tree": "a02a2e64275abe746084b762750b63677efe5b72",
+    "wheel_sha256": "8170392ee3143554c8a96c11873d072810449e1e7d7d154e38a7a74012f17939",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 549,
+    "required_runtime_files": 477
+  },
+  "wheel_file": "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+  "installed_python": "/workspace/scratch/2b7d77fa8f82/ingest-converged-installed-validation/installed-venv/bin/python",
+  "elapsed_seconds": 10.5178491759998,
+  "installed_gate_exit": 0,
+  "suites": [
+    {
+      "path": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "passed": 51,
+  "log_sha256": "42edbccca0349161f483b7a5afc3ee87f4b2ab7de8e7fa5d9eee31c6d161f775",
+  "log_bytes": 9459,
+  "native_windows": "NOT_RUN",
+  "status": "PASS"
+}
