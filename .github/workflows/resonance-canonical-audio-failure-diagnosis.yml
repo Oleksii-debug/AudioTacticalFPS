@@ -1,0 +1,375 @@
+name: Canonical audio ten original failures diagnosis
+
+on:
+  push:
+    branches: ['resonance/canonical-audio-failure-diagnosis-6e562-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-audio-failure-diagnosis.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-audio-failure-diagnosis-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Windows / original 5b and 6f3 / ten fixed observed failures
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PRODUCT_SHA: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
+      PRODUCT_TREE: 9693dd478440b531950d87b06655c2620129a6c7
+      QA_SHA: 6f3bef26a158cdf288d592e7f5abba66f9dc96d6
+      QA_TREE: 2dc866287550ca381f5227519769d5c23d283af3
+      SOURCE_PINS: >-
+        {"packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8","packaging/windows-cp311.lock":"70203838a49053d37fb3f3edc79bcdf223a40f4b","pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_audio_check.py":"a593876380427b181b3a7a23cb81afbbb9b817ec","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/audio/runtime.py":"6f318d73c57f1fd6e1cfbc1245ff777ea0117088","tests/__init__.py":"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331","tests/audio/test_dordiai_discovery.py":"2b579fc2486cc39d64c914d9bf3f6d06fd0f5599","tests/audio/test_dordiai_native_child.py":"8992da753b66357d1d13c902c8376476aaf7e963","tests/audio/test_dordiai_output_identity.py":"68263134bdc7b1ed006fafce21af947ce0f4021c","tests/audio/test_local_setup_runtime.py":"b2c1440e43017170de820ca88e9c14ca2bdd0dd2","tests/audio/test_owned_audio_processes.py":"7933c55f8e7240766e18ec2c5b803411648055d0","tests/audio/test_clip_crossfade.py":"be0a785a8a29710b31f2d3c0fc316b4a489fc5f0","tests/audio/test_omnivoice_output_signal.py":"37af5d87935233a246137e7eedf6a62b14a0e709","tests/audio/test_res01_copy_enrollment.py":"39aa301608104d4d0ea60e3cf63f6197088e06c0","tests/audio/test_res01_omnivoice_final_admission.py":"647f8a6972fac4f414697d367fee1eaad3a3c50c","tests/audio/test_res03_master_playback_preflight.py":"b6234d17b9e8d0ea02f8fa7d1f8991d2a367e902","tests/audio/test_res04_output_inventory.py":"8668851a5ea3381369bb3362c1c2b975f5487b3c","tests/audio/test_res12_audio_snapshot_reads.py":"12b0fc76cdd5158f96e20be33f62382b25081a3e"}
+      DIAGNOSTIC_NODES: >-
+        ["tests/audio/test_clip_crossfade.py::test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit[rewrite-restored-mtime-first-header-first]","tests/audio/test_clip_crossfade.py::test_final_callback_preserves_original_control_exception_and_closes_real_readers[ordinary-error]","tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused","tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]","tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]","tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0]","tests/audio/test_res03_master_playback_preflight.py::test_valid_studio_navigation_starts_once[8000-1-wav]","tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]","tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]","tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json]"]
+    steps:
+      - name: Preserve original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 6f3bef26a158cdf288d592e7f5abba66f9dc96d6
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind both complete trees and unchanged production bytes
+        run: |
+          set -euo pipefail
+          mkdir -p ../../canonical-audio-diagnosis-results
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, stat, struct, subprocess, sys
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-diagnosis-results'
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9) and struct.calcsize('P') == 8
+          def git(root, *args):
+              return subprocess.check_output(['git', *args], cwd=root)
+          def tree(root):
+              result = {}
+              for row in git(root, 'ls-tree', '--full-tree', '-r', '-z', 'HEAD').split(b'\0'):
+                  if row:
+                      header, name = row.split(b'\t', 1)
+                      mode, kind, blob = header.decode('ascii').split()
+                      assert kind == 'blob' and mode == '100644'
+                      result[name.decode('utf-8')] = blob
+              return result
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+              assert git(root, 'rev-parse', 'HEAD').decode().strip() == os.environ[prefix + '_SHA']
+              assert git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ[prefix + '_TREE']
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          original, corrected = tree(product), tree(qa)
+          assert len(original) == len(corrected) == 4124 and set(original) == set(corrected)
+          expected_delta = {'carr-library/tests/audio/test_dordiai_native_child.py',
+                            'carr-library/tests/audio/test_local_setup_runtime.py'}
+          assert {p for p in original if original[p] != corrected[p]} == expected_delta
+          def admitted(root, relative, expected):
+              path = root.parent / relative
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 2 * 1024 * 1024
+              with path.open('rb', buffering=0) as stream:
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+                  after = os.fstat(stream.fileno())
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              assert identity(before) == identity(after) == identity(path.lstat()) and len(raw) == before.st_size
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+              return raw
+          production = {p: b for p, b in original.items()
+                        if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(production) == 550 and sum(p.endswith('.py') for p in production) == 476
+          hashes = {}
+          for relative, blob in production.items():
+              left = admitted(product, relative, blob)
+              right = admitted(qa, relative, blob)
+              assert left == right
+              hashes[relative] = {'git_blob': blob, 'bytes': len(left), 'sha256': hashlib.sha256(left).hexdigest()}
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins) == 21
+          for relative, expected in pins.items():
+              raw = admitted(qa, 'carr-library/' + relative, expected)
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+          spec = importlib.util.spec_from_file_location('fixed_audio_final_selectors', qa / 'scripts/final_core_selectors.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          plan = module.read_plan()
+          assert len(plan['module_blobs']) == 109 and module.COUNTS == {'source': 105, 'installed': 81, 'installed_media': 19}
+          record = {'schema': 'resonance.audio-source-composite/1', 'status': 'SOURCE_BOUND',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'qa_commit': os.environ['QA_SHA'], 'qa_tree': os.environ['QA_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_pins': pins,
+              'changed_paths': sorted(expected_delta), 'production_files': hashes,
+              'selector_plan_sha256': module.PLAN_SHA256, 'selector_modules': 109,
+              'scope': 'Ten fixed previously failed nodes, all assertions unchanged; original product and QA bytes unchanged.',
+              'diagnostic_nodes': json.loads(os.environ['DIAGNOSTIC_NODES']),
+              'original_audio_run': 47274699150, 'original_audio_job': 144845511500,
+              'original_failure_inventory_blob': '51cd2525d14cc15462f959f174e7fa2c1f80871c'}
+          assert len(record['diagnostic_nodes']) == len(set(record['diagnostic_nodes'])) == 10
+          assert {node.split('::', 1)[0] for node in record['diagnostic_nodes']} == {
+              'tests/audio/test_clip_crossfade.py', 'tests/audio/test_omnivoice_output_signal.py',
+              'tests/audio/test_res01_copy_enrollment.py', 'tests/audio/test_res01_omnivoice_final_admission.py',
+              'tests/audio/test_res03_master_playback_preflight.py', 'tests/audio/test_res04_output_inventory.py',
+              'tests/audio/test_res12_audio_snapshot_reads.py'}
+          (output / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({'status': record['status'], 'production_files': len(hashes),
+              'python_files': 476, 'changed_paths': sorted(expected_delta)}))
+          PY
+      - name: Prepare the original public audio source dependency profile
+        id: dependencies
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -I -B -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          # Install only the original 5b source application. The following
+          # step reuses the original pinned FFmpeg test prerequisite; no model
+          # or application bundle/installer is built.
+          python -I -B -m pip install --no-deps --no-build-isolation ../../product/carr-library
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > ../../canonical-audio-diagnosis-results/dependencies.json
+      - name: Prepare the same pinned FFmpeg required by the original audio selection
+        id: audio
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE 'canonical-audio-diagnosis-results'
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-canonical-audio-diagnosis'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($pin.url -ne 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip' -or $pin.size -ne 264268459 -or $pin.sha256 -ne 'f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48') { throw 'Original observed FFmpeg profile changed.' }
+          $pin | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $results 'ffmpeg-pin.json') -Encoding utf8
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-preparation.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version 2>&1 | Tee-Object -FilePath (Join-Path $results 'ffmpeg-version.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute exactly the ten original failed nodes with unchanged assertions
+        id: tests
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $results = Join-Path $env:GITHUB_WORKSPACE 'canonical-audio-diagnosis-results'
+          New-Item -ItemType Directory -Force audio-ci-results | Out-Null
+          $selected = @($env:DIAGNOSTIC_NODES | ConvertFrom-Json)
+          if ($selected.Count -ne 10) { throw 'Expected exactly ten fixed original node IDs.' }
+          # Same original driver, flags, source/profile and import mode. No
+          # oracle, fixture, parameter, exception or expected outcome changes.
+          python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=../../canonical-audio-diagnosis-results/diagnosis.xml @selected --import-mode=importlib 2>&1 | Tee-Object -FilePath (Join-Path $results 'diagnosis.txt')
+          $testExit = $LASTEXITCODE
+          $testExit | Set-Content -LiteralPath (Join-Path $results 'pytest-exit.txt') -Encoding ascii
+          if (Test-Path -LiteralPath audio-ci-results/audio-collection.json) {
+            Copy-Item -LiteralPath audio-ci-results/audio-collection.json -Destination (Join-Path $results 'collection.json')
+          }
+          # Preserve pytest's actual failure. The always steps retain the
+          # complete traceback and source proof without turning it into PASS.
+          exit $testExit
+      - name: Record actual ten-case outcomes and recheck both complete source inventories
+        if: always()
+        timeout-minutes: 2
+        env:
+          AUDIO_OUTCOME: ${{ steps.audio.outcome }}
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat, subprocess, xml.etree.ElementTree as ET
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-diagnosis-results'
+          output.mkdir(exist_ok=True)
+          receipt = {'schema': 'resonance.audio-original-failures-diagnosis/1',
+              'status': 'INCOMPLETE', 'product_commit': os.environ['PRODUCT_SHA'],
+              'product_tree': os.environ['PRODUCT_TREE'], 'qa_commit': os.environ['QA_SHA'],
+              'qa_tree': os.environ['QA_TREE'], 'workflow_commit': os.environ['GITHUB_SHA'],
+              'original_audio_run': 47274699150, 'original_audio_job': 144845511500,
+              'original_failures': 'PRESERVED', 'original_failed_records': 141,
+              'selected_nodes': json.loads(os.environ['DIAGNOSTIC_NODES']),
+              'full_selection_or_product_acceptance': 'NOT_QUALIFIED',
+              'model_acquisition': False, 'source_or_oracle_changes': False,
+              'outcomes': {name: os.environ[name] for name in ('AUDIO_OUTCOME', 'TEST_OUTCOME')},
+              'errors': []}
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          def held(path, maximum):
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= maximum
+              with path.open('rb', buffering=0) as stream:
+                  assert identity(before) == identity(os.fstat(stream.fileno()))
+                  raw = stream.read(maximum + 1)
+                  assert identity(before) == identity(os.fstat(stream.fileno())) == identity(path.lstat())
+              assert len(raw) == before.st_size
+              return raw
+          def read(name, maximum):
+              return held(output / name, maximum)
+          try:
+              before = json.loads(read('source-before.json', 256 * 1024))
+              assert len(before['production_files']) == 550 and len(before['source_pins']) == 21
+              for relative, row in before['production_files'].items():
+                  for root in (product, qa):
+                      raw = held(root.parent / relative, 2 * 1024 * 1024)
+                      assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256'], relative
+              for relative, expected_blob in before['source_pins'].items():
+                  raw = held(qa / relative, 2 * 1024 * 1024)
+                  assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected_blob, relative
+              for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+                  for suffix, expected_name in (('HEAD', '_SHA'), ('HEAD^{tree}', '_TREE')):
+                      assert subprocess.check_output(['git', 'rev-parse', suffix], cwd=root).decode().strip() == os.environ[prefix + expected_name]
+                  assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()
+              receipt['unchanged_production_files'] = 550
+              receipt['unchanged_production_python_files'] = 476
+              receipt['source_pins_unchanged'] = before['source_pins']
+              (output / 'source-after.json').write_text(json.dumps(before, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          except Exception as error:
+              receipt['errors'].append({'boundary': 'source-after', 'type': type(error).__name__, 'message': str(error)})
+          try:
+              collection = json.loads(read('collection.json', 256 * 1024))
+              receipt['collection'] = collection
+              assert collection['collected'] == 10 and collection['oversized_count'] == 0
+              assert collection['oversized_labels'] == [] and collection['limit_utf16_units'] == 32767
+              assert collection['max_assignment_utf16_units_with_nul'] <= 32767
+              junit_raw = read('diagnosis.xml', 2 * 1024 * 1024)
+              document = ET.fromstring(junit_raw)
+              cases = list(document.iter('testcase'))
+              assert len(cases) == 10
+              actual_nodes = [case.get('classname', '').replace('.', '/') + '.py::' + case.get('name', '') for case in cases]
+              assert len(set(actual_nodes)) == 10 and set(actual_nodes) == set(receipt['selected_nodes'])
+              failures = [case for case in cases if case.find('failure') is not None]
+              errors = [case for case in cases if case.find('error') is not None]
+              skipped = [case for case in cases if case.find('skipped') is not None]
+              receipt['junit'] = {'bytes': len(junit_raw), 'sha256': hashlib.sha256(junit_raw).hexdigest(),
+                  'cases': len(cases), 'passed': len(cases) - len(failures) - len(errors) - len(skipped),
+                  'failed': len(failures), 'errors': len(errors), 'skipped': len(skipped),
+                  'records': [{'nodeid': node, 'outcome': ('FAILED' if case.find('failure') is not None else
+                      'ERROR' if case.find('error') is not None else 'SKIPPED' if case.find('skipped') is not None else 'PASSED'),
+                      'failure': None if case.find('failure') is None else {'message': case.find('failure').get('message'), 'text': case.find('failure').text},
+                      'error': None if case.find('error') is None else {'message': case.find('error').get('message'), 'text': case.find('error').text}}
+                      for node, case in zip(actual_nodes, cases)]}
+              receipt['pytest_exit'] = int(read('pytest-exit.txt', 64).decode('ascii').strip())
+              assert not skipped and all(not suite.findall('error') for suite in document.iter('testsuite'))
+              assert receipt['pytest_exit'] == (1 if failures or errors else 0)
+              assert receipt['outcomes']['AUDIO_OUTCOME'] == 'success'
+              assert receipt['outcomes']['TEST_OUTCOME'] == ('failure' if failures or errors else 'success')
+              receipt['status'] = ('OBSERVED_ORIGINAL_TEST_FAILURES' if failures or errors else 'SELECTED_CASES_PASSED_ONLY')
+          except Exception as error:
+              receipt['errors'].append({'boundary': 'actual-ten-cases', 'type': type(error).__name__, 'message': str(error)})
+          if receipt['errors']:
+              receipt['status'] = 'INCOMPLETE'
+          (output / 'diagnosis.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({key: value for key, value in receipt.items() if key != 'junit'}, sort_keys=True))
+          if receipt['errors']:
+              raise SystemExit(1)
+          PY
+      - name: Retain the fixed complete raw diagnosis records in bounded byte chunks
+        id: retain
+        if: always()
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64, hashlib, json, os, pathlib, stat
+          base = pathlib.Path.cwd().resolve().parents[1]
+          root = base / 'canonical-audio-diagnosis-results'
+          stage = base / 'canonical-audio-diagnosis-retained'
+          stage.mkdir()
+          names = ('source-before.json', 'source-after.json', 'dependencies.json',
+                   'ffmpeg-pin.json', 'ffmpeg-preparation.json', 'ffmpeg-version.txt',
+                   'collection.json', 'diagnosis.xml', 'diagnosis.txt', 'pytest-exit.txt', 'diagnosis.json')
+          rows, errors, total = [], [], 0
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          for name in names:
+              try:
+                  path = root / name
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not getattr(before, 'st_file_attributes', 0) & 0x400
+                  maximum = 2 * 1024 * 1024 if name in ('diagnosis.txt', 'diagnosis.xml', 'diagnosis.json') else 512 * 1024
+                  assert 0 <= before.st_size <= maximum
+                  total += before.st_size
+                  assert total <= 8 * 1024 * 1024
+                  with path.open('rb', buffering=0) as source:
+                      assert identity(before) == identity(os.fstat(source.fileno()))
+                      raw = source.read(maximum + 1)
+                      assert len(raw) == before.st_size
+                      digest = hashlib.sha256(raw).hexdigest()
+                      source.seek(0)
+                      assert source.read(maximum + 1) == raw
+                      assert identity(before) == identity(os.fstat(source.fileno())) == identity(path.lstat())
+                      with (stage / name).open('xb', buffering=0) as target:
+                          assert target.write(raw) == len(raw)
+                          target.flush()
+                          os.fsync(target.fileno())
+                      with (stage / name).open('rb', buffering=0) as target:
+                          assert target.read(maximum + 1) == raw
+                      assert identity(before) == identity(os.fstat(source.fileno())) == identity(path.lstat())
+                  row = {'name': name, 'bytes': len(raw), 'sha256': digest}
+                  rows.append(row)
+                  print(json.dumps({'record': 'ORIGINAL_FILE', **row}, sort_keys=True))
+                  for offset in range(0, len(raw), 16384):
+                      chunk = raw[offset:offset + 16384]
+                      print(json.dumps({'record': 'ORIGINAL_BYTES', 'name': name, 'offset': offset,
+                          'bytes': len(chunk), 'sha256': hashlib.sha256(chunk).hexdigest(),
+                          'base64': base64.b64encode(chunk).decode('ascii')}, sort_keys=True))
+              except FileNotFoundError:
+                  print(json.dumps({'name': name, 'observation': 'NOT_CREATED'}, sort_keys=True))
+              except Exception as error:
+                  errors.append({'name': name, 'type': type(error).__name__, 'message': str(error)})
+                  print(json.dumps({'name': name, 'observation': 'OBSERVATION_FAILED',
+                      'error_type': type(error).__name__, 'error': str(error)}, ensure_ascii=True))
+          assert not errors, errors
+          assert {item.name for item in stage.iterdir()} == {row['name'] for row in rows}
+          record = {'schema': 'resonance.audio-original-failures-retention/1', 'files': rows,
+              'total_bytes': total, 'model_or_audio_payloads': False,
+              'scope': 'Exact fixed original ten-case diagnosis only; pytest failures stay failures.'}
+          (stage / 'retention.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(record, sort_keys=True))
+          PY
+      - name: Preserve only the fully admitted diagnostic records
+        if: ${{ always() && steps.retain.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-audio-failure-diagnosis-${{ github.sha }}-${{ github.run_attempt }}
+          path: canonical-audio-diagnosis-retained/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
