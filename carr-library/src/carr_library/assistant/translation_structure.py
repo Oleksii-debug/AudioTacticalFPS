@@ -212,7 +212,7 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             flush()
             prefix = match[1] + match[2] + match[3]
             emit('literal', prefix, offset)
-            heading, closing = _heading_body(match[4])
+            heading, closing = _heading_body(match[4], cancelled=cancelled)
             emit('heading', heading, offset + len(prefix), len(match[2]))
             emit('literal', closing, offset + len(prefix) + len(heading))
             emit('literal', match[5] or '', offset + len(line) - len(match[5] or ''))
@@ -392,12 +392,29 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
     return result
 
 
-def _heading_body(value):
-    """Split the optional ATX closing marker from the heading's exact body."""
-    if re.fullmatch(r'#+[ \t]*', value):
+def _heading_body(value, *, cancelled):
+    """Split the optional closing marker in a bounded, cancellable reverse scan."""
+    _structure_stop(cancelled)
+
+    def retreat(index, characters):
+        start = index
+        while index and value[index - 1] in characters:
+            index -= 1
+            if (start - index) % 1024 == 0:
+                _structure_stop(cancelled)
+        return index
+
+    marker_end = retreat(len(value), ' \t')
+    marker_start = retreat(marker_end, '#')
+    if marker_start == marker_end:
+        return value, ''
+    if not marker_start:
         return '', value
-    closing = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', value)
-    return closing.groups() if closing else (value, '')
+    body_end = retreat(marker_start, ' \t')
+    _structure_stop(cancelled)
+    if body_end == marker_start:
+        return value, ''
+    return value[:body_end], value[body_end:]
 
 
 def _html_sections(sections, *, cancelled):
@@ -429,7 +446,7 @@ def _html_sections(sections, *, cancelled):
         # Do not reinterpret arbitrary persisted structures lacking that boundary.
         if end < len(sections) and not sections[end]['text'].startswith(('\r', '\n')):
             continue
-        body, _ = _heading_body(''.join(source))
+        body, _ = _heading_body(''.join(source), cancelled=cancelled)
         boundary, size = cursor, 0
         while boundary < end and size + len(sections[boundary]['text']) <= len(body):
             _structure_stop(cancelled)
