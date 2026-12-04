@@ -28,7 +28,6 @@ RUN_CONCLUSION = "UNBOUND"
 JOBS = {}
 ARTIFACT = {"id": "UNBOUND", "name": "UNBOUND",
             "bytes": "UNBOUND", "sha256": "UNBOUND"}
-EXACT_FILES, ARCHIVE_MODE = "UNBOUND", "UNBOUND"
 CONTROL = "b884def79fb04474301e5ad85ba6aa60c48d4afe"
 CONTROL_TREE = "55878ea612a366c35e5d6d03c7aaac7632118960"
 BRANCH = "verification/res09-hymt3-qualification-fixture-native-20261204"
@@ -232,11 +231,6 @@ def require_inventory_config():
             and hashlib.sha256(("\n".join(sorted(EXPECTED_PATHS)) + "\n").encode("ascii")).hexdigest()
                 == EXPECTED_PATHS_SHA256,
             "The fixed source-derived Hy3 path inventory changed.")
-    require(type(EXACT_FILES) is int and 1 <= EXACT_FILES <= EXPECTED_COMPLETE_FILES
-            and ARCHIVE_MODE in ("COMPLETE_DECLARED_PATHSET", "PARTIAL_DECLARED_PATHSET")
-            and (EXACT_FILES == EXPECTED_COMPLETE_FILES)
-                == (ARCHIVE_MODE == "COMPLETE_DECLARED_PATHSET"),
-            "The actual archive count and complete/partial mode remain UNBOUND or invalid.")
 
 
 def require_pins():
@@ -387,8 +381,8 @@ def read_archive(raw, pin):
     selected, inventory, seen = {}, [], set()
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
-        require(len(entries) == EXACT_FILES,
-                "The bound actual ordinary-file count changed.")
+        require(1 <= len(entries) <= EXPECTED_COMPLETE_FILES,
+                "The finite source-derived ordinary-file count is outside its bound.")
         require(sum(item.file_size for item in entries) <= MAX_EXPANDED,
                 "The archive exceeds its unchanged expanded byte bound.")
         # Complete count/name/type/size admission precedes the first payload read.
@@ -406,8 +400,7 @@ def read_archive(raw, pin):
                     "An original ZIP member is ambiguous, nonordinary or outside its bounds.")
             seen.add(item.filename.casefold())
         observed_paths = {item.filename for item in entries}
-        require(observed_paths <= EXPECTED_PATHS
-                and (ARCHIVE_MODE != "COMPLETE_DECLARED_PATHSET" or observed_paths == EXPECTED_PATHS),
+        require(observed_paths <= EXPECTED_PATHS,
                 "The exact source-derived allowed path set changed.")
         require(len(raw) + sum(item.file_size for item in entries
                               if selected_path(item.filename)) <= MAX_ORIGINALS,
@@ -434,8 +427,6 @@ def read_archive(raw, pin):
                                   crc32=item.CRC, crc_verified=True, selected=keep))
             if keep:
                 selected[item.filename] = bytes(payload)
-    require(ARCHIVE_MODE != "COMPLETE_DECLARED_PATHSET" or OUTER_PATH in selected,
-            "The original complete current outer receipt is absent.")
     require(ARCHIVE_PATH not in selected, "The whole archive transfer name collided.")
     selected[ARCHIVE_PATH] = raw
     require(sum(len(body) for body in selected.values()) <= MAX_ORIGINALS,
@@ -451,10 +442,10 @@ def validate_originals(selected, inventory, authority):
             "The captured complete inventory authority changed.")
     require_inventory_config()
     paths = {row["path"] for row in inventory}
-    require(len(inventory) == EXACT_FILES and len(paths) == EXACT_FILES
-            and paths <= EXPECTED_PATHS
-            and (ARCHIVE_MODE != "COMPLETE_DECLARED_PATHSET" or paths == EXPECTED_PATHS),
+    require(1 <= len(inventory) <= EXPECTED_COMPLETE_FILES
+            and len(paths) == len(inventory) and paths <= EXPECTED_PATHS,
             "The captured exact path inventory changed.")
+    partial = paths != EXPECTED_PATHS
     require(set(selected) == paths | {ARCHIVE_PATH},
             "The captured original selection is missing or contains a foreign path.")
     for row in inventory:
@@ -475,7 +466,7 @@ def validate_originals(selected, inventory, authority):
             and final.get("quality_acceptance") == "NOT_ACCEPTED",
             "The original current outer schema, phase or status changed.")
     before = final.get("identity_before")
-    require(before is not None or (ARCHIVE_MODE == "PARTIAL_DECLARED_PATHSET" and final["status"] == "FAIL"),
+    require(before is not None or (partial and final["status"] == "FAIL"),
             "The original complete outer identity is absent.")
     if before is not None:
         require(before["control_commit"] == CONTROL and before["control_tree"] == CONTROL_TREE
@@ -486,7 +477,7 @@ def validate_originals(selected, inventory, authority):
     # A failed original may itself report a changed/missing final identity.
     # Preserve that evidence; equality is an observation, not recovery admission.
     recipe = final.get("evaluation_recipe")
-    require(recipe is not None or (ARCHIVE_MODE == "PARTIAL_DECLARED_PATHSET" and final["status"] == "FAIL"),
+    require(recipe is not None or (partial and final["status"] == "FAIL"),
             "The original complete outer recipe is absent.")
     if recipe is not None:
         require(recipe.get("id") == RECIPE_ID and recipe.get("sampling") == SAMPLING
@@ -547,7 +538,8 @@ def build_manifest(selected, inventory, authority, collector):
     require(fingerprint(selected[ARCHIVE_PATH]) == {
                 "bytes": ARTIFACT["bytes"], "sha256": ARTIFACT["sha256"]},
             "The admitted whole archive changed before manifest construction.")
-    require(len(inventory) == EXACT_FILES and len({row["path"] for row in inventory}) == EXACT_FILES,
+    require(1 <= len(inventory) <= EXPECTED_COMPLETE_FILES
+            and len({row["path"] for row in inventory}) == len(inventory),
             "The complete ordinary-file archive inventory changed.")
     require({ARCHIVE_PATH, *(row["path"] for row in inventory if row["selected"])} == set(selected),
             "The selected original inventory is incomplete or foreign.")
@@ -577,7 +569,9 @@ def build_manifest(selected, inventory, authority, collector):
         source_derived_expected_inventory=dict(count=EXPECTED_COMPLETE_FILES,
             sorted_paths_sha256=EXPECTED_PATHS_SHA256, producer=PRODUCER,
             expectation_is_observation=False),
-        bound_archive_mode=ARCHIVE_MODE, bound_actual_file_count=EXACT_FILES,
+        archive_inventory_observation="CAPTURED_AFTER_WHOLE_ZIP_AUTHENTICATION_AND_CLOSED_CRC_READS",
+        observed_archive_mode=("COMPLETE_DECLARED_PATHSET"
+            if {row["path"] for row in inventory} == EXPECTED_PATHS else "PARTIAL_DECLARED_PATHSET"),
         complete_declared_pathset_present={row["path"] for row in inventory} == EXPECTED_PATHS,
         missing_declared_originals=sorted(EXPECTED_PATHS - {row["path"] for row in inventory}),
         original_receipt_observations=observations,
@@ -643,13 +637,17 @@ def emit_shard(manifest, selected, shard):
         manifest_sha256=manifest_hash, original_final_status=manifest["original_final_status"],
         native_acceptance="NOT_READMITTED_BY_COLLECTOR", source_run=RUN, source_attempt=ATTEMPT))
 
-def write_plan(shards):
+def write_plan(shards, manifest_sha256):
     require(type(shards) is int and 1 <= shards <= MAX_SHARDS, "The shard plan exceeds its bound.")
+    require(type(manifest_sha256) is str and len(manifest_sha256) == 64
+            and all(c in "0123456789abcdef" for c in manifest_sha256),
+            "The captured manifest digest is not an exact SHA256.")
     path, temp = Path(os.environ["GITHUB_OUTPUT"]), Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
     require(path == path.resolve(strict=True) and path.is_relative_to(temp)
             and not path.is_symlink() and stat.S_ISREG(path.stat().st_mode)
             and path.stat().st_nlink == 1, "The fixed GitHub output file is indirect or outside runner temp.")
-    line = "shards=" + json.dumps(list(range(shards)), separators=(",", ":")) + "\n"
+    line = ("shards=" + json.dumps(list(range(shards)), separators=(",", ":")) + "\n"
+            + "manifest_sha256=" + manifest_sha256 + "\n")
     with path.open("a", encoding="ascii", newline="") as stream:
         require(stream.write(line) == len(line), "The fixed shard-plan write was short.")
 
@@ -657,16 +655,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", choices=("inspect", "shard"), required=True)
     parser.add_argument("--shard", type=int)
+    parser.add_argument("--manifest-sha256")
     args = parser.parse_args(argv)
-    require((args.phase == "inspect" and args.shard is None)
-            or (args.phase == "shard" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),
-            "Only the fixed complete collection or one bounded shard is admitted.")
+    require((args.phase == "inspect" and args.shard is None and args.manifest_sha256 is None)
+            or (args.phase == "shard" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS
+                and type(args.manifest_sha256) is str and len(args.manifest_sha256) == 64
+                and all(c in "0123456789abcdef" for c in args.manifest_sha256)),
+            "Only fixed inventory discovery or a digest-bound bounded shard is admitted.")
     require_pins()
     collector = source_identity()
     before = read_binding()
     raw = open_api("/actions/artifacts/" + str(ARTIFACT["id"]) + "/zip", ARTIFACT["bytes"])
     selected, inventory, authority = read_archive(raw, ARTIFACT)
     manifest = build_manifest(selected, inventory, authority, collector)
+    manifest_sha256 = hashlib.sha256(encoded(manifest)).hexdigest()
+    require(args.phase != "shard" or args.manifest_sha256 == manifest_sha256,
+            "The reproduced manifest differs from the inspected closed inventory.")
     after = read_binding()
     require(source_identity() == collector, "The collector source identity changed.")
     # These are separately labelled API observations, never reserialized copies
@@ -675,7 +679,7 @@ def main(argv=None):
         emit_metadata("binding-before.json", encoded(before))
         emit_metadata("binding-after.json", encoded(after))
         emit_metadata("manifest.json", encoded(manifest))
-        write_plan(manifest["shards"])
+        write_plan(manifest["shards"], manifest_sha256)
         emit("HYMT3_ARCHIVE_COLLECTION", dict(status="COLLECTED_EXACT_ORIGINAL_INVENTORY",
             source_run=RUN, source_attempt=ATTEMPT, files=len(selected), shards=manifest["shards"],
             manifest_sha256=hashlib.sha256(encoded(manifest)).hexdigest(),

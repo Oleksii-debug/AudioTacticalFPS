@@ -37,8 +37,7 @@ EMPTY = "res09-hymt3-native/probe/en-uk-Q001/output.txt"
 PAD = "res09-hymt3-native/probe/en-uk-Q002/token_without.exchange.json"
 UNBOUND_PINS = dict(RUN="UNBOUND", ATTEMPT=1, JOB="UNBOUND",
     RUN_CONCLUSION="UNBOUND", JOBS={},
-    ARTIFACT={"id": "UNBOUND", "name": "UNBOUND", "bytes": "UNBOUND", "sha256": "UNBOUND"},
-    EXACT_FILES="UNBOUND", ARCHIVE_MODE="UNBOUND")
+    ARTIFACT={"id": "UNBOUND", "name": "UNBOUND", "bytes": "UNBOUND", "sha256": "UNBOUND"})
 
 
 def fixture_pins():
@@ -46,8 +45,7 @@ def fixture_pins():
         JOBS={81: (subject.JOB_NAME, "success"), 82: (subject.OTHER_JOB_NAME, "success")},
         ARTIFACT={"id": 91,
             "name": "res09-hymt3-readme-dual-eos-windows-" + subject.CONTROL + "-1",
-            "bytes": 1024**2, "sha256": "a" * 64},
-        EXACT_FILES=1034, ARCHIVE_MODE="COMPLETE_DECLARED_PATHSET")
+            "bytes": 1024**2, "sha256": "a" * 64})
 
 def originals(extra_body=b""):
     members = {name: b'{"inert":true}\r\n' for name in subject.EXPECTED_PATHS}
@@ -166,21 +164,24 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
         self.assertEqual(outside["sha256"], hashlib.sha256(expected[OPAQUE]).hexdigest())
         self.assertEqual(selected[OPAQUE], expected[OPAQUE])
 
-    def test_exact_entry_count_whole_zip_digest_and_original_outer_presence_are_required(self):
+    def test_finite_entry_count_whole_zip_digest_and_original_outer_presence_are_required(self):
         members = originals()
         raw, pin = archive(members)
         for changed in ({**pin, "sha256": "0" * 64}, {**pin, "bytes": pin["bytes"] + 1}):
             with self.subTest(pin=changed), self.assertRaisesRegex(ValueError, "authenticated"):
                 subject.read_archive(raw, changed)
-        for count in (1033, 1035):
-            altered = dict(members)
-            if count == 1033:
-                del altered[PAD]
-            else:
-                altered["additional.json"] = b"{}"
+        for count in (0, 1035):
+            altered = {} if count == 0 else {**members, "additional.json": b"{}"}
             body, changed = archive(altered)
-            with self.subTest(count=count), self.assertRaisesRegex(ValueError, "actual ordinary-file count"):
+            with self.subTest(count=count), self.assertRaisesRegex(ValueError, "ordinary-file count"):
                 subject.read_archive(body, changed)
+        partial = dict(members)
+        del partial[PAD]
+        raw_partial, pin_partial = archive(partial)
+        selected_partial, inventory_partial, authority_partial = subject.read_archive(raw_partial, pin_partial)
+        self.assertEqual(len(inventory_partial), 1033)
+        self.assertNotIn(PAD, selected_partial)
+        subject.validate_originals(selected_partial, inventory_partial, authority_partial)
         missing = dict(members)
         missing["unselected/absent.json"] = missing.pop(subject.OUTER_PATH)
         body, changed = archive(missing)
@@ -531,18 +532,18 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
             target = root / "output"
             target.write_bytes(b"")
             with mock.patch.dict(os.environ, {"RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(target)}):
-                subject.write_plan(3)
-                self.assertEqual(target.read_bytes(), b"shards=[0,1,2]\n")
+                subject.write_plan(3, "a" * 64)
+                self.assertEqual(target.read_bytes(), (b"shards=[0,1,2]\nmanifest_sha256=" + b"a" * 64 + b"\n"))
                 for count in (0, True, subject.MAX_SHARDS + 1):
                     with self.subTest(count=count), self.assertRaises(ValueError):
-                        subject.write_plan(count)
-                self.assertEqual(target.read_bytes(), b"shards=[0,1,2]\n")
+                        subject.write_plan(count, "a" * 64)
+                self.assertEqual(target.read_bytes(), (b"shards=[0,1,2]\nmanifest_sha256=" + b"a" * 64 + b"\n"))
             outside = root.parent / (root.name + "-outside")
             outside.write_bytes(b"untouched")
             try:
                 with mock.patch.dict(os.environ, {"RUNNER_TEMP": str(root), "GITHUB_OUTPUT": str(outside)}):
                     with self.assertRaisesRegex(ValueError, "outside runner"):
-                        subject.write_plan(1)
+                        subject.write_plan(1, "a" * 64)
                 self.assertEqual(outside.read_bytes(), b"untouched")
             finally:
                 outside.unlink()
@@ -584,12 +585,34 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
             self.assertEqual(subject.decode(metadata(output.getvalue(), "binding-before.json"))["run"]["id"], subject.RUN)
             self.assertEqual(subject.decode(metadata(output.getvalue(), "binding-after.json"))["artifact"]["digest"],
                              "sha256:" + pin["sha256"])
-            self.assertEqual(json.loads(target.read_text("ascii").split("=", 1)[1]),
-                             list(range(manifest["shards"])))
+            plan = dict(line.split("=", 1) for line in target.read_text("ascii").splitlines())
+            self.assertEqual(json.loads(plan["shards"]), list(range(manifest["shards"])))
+            self.assertEqual(plan["manifest_sha256"], hashlib.sha256(subject.encoded(manifest)).hexdigest())
             self.assertEqual(identity.call_count, 2)
             self.assertEqual(len(calls), 7)
             self.assertEqual(sum(path.endswith("/zip") for path, _ in calls), 1)
             self.assertFalse(rows(output.getvalue(), "HYMT3_ARCHIVE_ORIGINAL_CHUNK"))
+            # Each shard reproduces the already inspected, closed inventory.
+            # A plausible but different digest cannot frame any original.
+            for expected_hash, admitted in ((plan["manifest_sha256"], True), ("0" * 64, False)):
+                calls.clear()
+                shard_output = io.StringIO()
+                with mock.patch.object(subject, "ARTIFACT", pin), \
+                        mock.patch.object(subject, "open_api", side_effect=read), \
+                        mock.patch.object(subject, "source_identity", return_value=collector), \
+                        contextlib.redirect_stdout(shard_output):
+                    args = ["--phase", "shard", "--shard", "0", "--manifest-sha256", expected_hash]
+                    if admitted:
+                        self.assertEqual(subject.main(args), 0)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "reproduced manifest"):
+                            subject.main(args)
+                if admitted:
+                    self.assertTrue(rows(shard_output.getvalue(), "HYMT3_ARCHIVE_ORIGINAL_CHUNK"))
+                    self.assertEqual(rows(shard_output.getvalue(), "HYMT3_ARCHIVE_SHARD")[0]["manifest_sha256"],
+                                     plan["manifest_sha256"])
+                else:
+                    self.assertEqual(shard_output.getvalue(), "")
 
     def test_changed_after_binding_or_collector_identity_cannot_emit_an_admitted_inventory(self):
         raw, pin = archive(originals())
@@ -620,7 +643,10 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
     def test_unadmitted_cli_shard_is_refused_before_git_or_network(self):
         for argv in (["--phase", "inspect", "--shard", "0"],
                      ["--phase", "shard"], ["--phase", "shard", "--shard", "-1"],
-                     ["--phase", "shard", "--shard", str(subject.MAX_SHARDS)]):
+                     ["--phase", "shard", "--shard", str(subject.MAX_SHARDS)],
+                     ["--phase", "shard", "--shard", "0"],
+                     ["--phase", "shard", "--shard", "0", "--manifest-sha256", "foreign"],
+                     ["--phase", "inspect", "--manifest-sha256", "a" * 64]):
             with self.subTest(argv=argv), mock.patch.object(subject, "source_identity") as identity, \
                     mock.patch.object(subject, "open_api") as network:
                 with self.assertRaises(ValueError):
@@ -640,10 +666,8 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
                 subject.open_api("/actions/runs/71")
             identity.assert_not_called()
             opener.assert_not_called()
-        for name, value in (("RUN", True), ("JOB", True), ("EXACT_FILES", True),
-                            ("EXACT_FILES", 0), ("EXACT_FILES", 1035),
-                            ("RUN_CONCLUSION", "in_progress"),
-                            ("ARCHIVE_MODE", "PARTIAL_DECLARED_PATHSET")):
+        for name, value in (("RUN", True), ("JOB", True),
+                            ("RUN_CONCLUSION", "in_progress")):
             with self.subTest(name=name, value=value), mock.patch.object(subject, name, value), \
                     mock.patch.object(subject.urllib.request, "build_opener") as opener:
                 with self.assertRaises(ValueError):
@@ -703,9 +727,7 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
             "native_protocol": "NOT_RUN", "quality_acceptance": "NOT_ACCEPTED",
             "fixture": "INERT_ORIGINAL_FAILURE"})
         raw, pin = archive(members)
-        with mock.patch.object(subject, "EXACT_FILES", len(members)), \
-                mock.patch.object(subject, "ARCHIVE_MODE", "PARTIAL_DECLARED_PATHSET"), \
-                mock.patch.object(subject, "ARTIFACT", pin), \
+        with mock.patch.object(subject, "ARTIFACT", pin), \
                 mock.patch.object(subject, "RUN_CONCLUSION", "failure"), \
                 mock.patch.object(subject, "JOBS", {81: (subject.JOB_NAME, "failure"),
                                                    82: (subject.OTHER_JOB_NAME, "success")}):
@@ -733,9 +755,7 @@ class HyMT3OriginalCollectionContracts(unittest.TestCase):
                 opened.assert_not_called()
         without_outer = {BODY: b"partial original"}
         raw, pin = archive(without_outer)
-        with mock.patch.object(subject, "EXACT_FILES", 1), \
-                mock.patch.object(subject, "ARCHIVE_MODE", "PARTIAL_DECLARED_PATHSET"), \
-                mock.patch.object(subject, "ARTIFACT", pin):
+        with mock.patch.object(subject, "ARTIFACT", pin):
             selected, inventory, authority = subject.read_archive(raw, pin)
             manifest = subject.build_manifest(selected, inventory, authority, {"commit": "a" * 40})
             self.assertEqual(manifest["original_final_status"], "ABSENT")
