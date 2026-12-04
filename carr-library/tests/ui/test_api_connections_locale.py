@@ -149,6 +149,7 @@ def settings(tmp_path, monkeypatch):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('provider,index,endpoint,model,extra_choices,extra_answers', [
     ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),
+    ('hymt3-local-translation', 6, 'http://127.0.0.1:18090', 'hy-mt3-7b-q4_k_m', [], []),
     ('libretranslate-local', 4, 'http://127.0.0.1:5000', MODEL, [], [MODEL]),
     ('openai-compatible', 0, 'http://127.0.0.1:8080/v1', MODEL, [0], [MODEL, '']),
 ])
@@ -240,13 +241,17 @@ def test_unknown_diagnostic_remains_literal(settings, monkeypatch):
     settings('uk', inspect, choices=[5], answers=[NAME, 'http://127.0.0.1:18089'])
 
 
-def test_qwen_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch):
+@pytest.mark.parametrize('provider,model,port', [
+    ('qwen-local-translation', 'qwen2.5-7b-instruct-q4_k_m', 18089),
+    ('hymt3-local-translation', 'hy-mt3-7b-q4_k_m', 18090),
+])
+def test_local_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch, provider, model, port):
     from carr_library.ui import translation_dialog
     handed = []
     monkeypatch.setattr(translation_dialog, 'show_translation',
                         lambda frame, **kwargs: handed.append((frame, kwargs)))
-    profile = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',
-                              'qwen2.5-7b-instruct-q4_k_m', ('translation',), local=True)
+    profile = ProviderProfile('translator', NAME, provider, f'http://127.0.0.1:{port}',
+                              model, ('translation',), local=True)
     def inspect(view):
         view.click('Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
