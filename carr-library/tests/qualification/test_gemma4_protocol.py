@@ -375,7 +375,7 @@ class Gemma4ProtocolContracts(unittest.TestCase):
                 self.assertIs(body['add_generation_prompt'], True)
                 self.assertEqual(body['messages'], [
                     {'role': 'user', 'content': 'Gemma4 template admission.\n" exact source \\n bytes "'}])
-                return {'prompt': core.PREFIX + body['messages'][0]['content'] + core.SUFFIX}
+                return {'prompt': '<|turn>user\n' + body['messages'][0]['content'] + core.SUFFIX}
             frame, proof = core.admit(call, model)
             self.assertEqual(frame, FRAME)
             self.assertEqual(calls, [('GET', '/props'), ('GET', '/v1/models'),
@@ -394,7 +394,7 @@ class Gemma4ProtocolContracts(unittest.TestCase):
                 if route == '/props': return props
                 if route == '/v1/models': return models
                 if route == '/tokenize': return special_pieces(body['content'])
-                return {'prompt': core.PREFIX + body['messages'][0]['content'] +
+                return {'prompt': '<|turn>user\n' + body['messages'][0]['content'] +
                         '<turn|>\n<|turn>model\n<|channel>thought\n'}
             with self.assertRaises(core.ProtocolError):
                 core.admit(call, model)
@@ -559,6 +559,85 @@ class Gemma4ProtocolContracts(unittest.TestCase):
                     with self.assertRaises(core.ProtocolError):
                         core.native_admission(bad, models, model)
 
+
+
+    def test_stock_apply_template_omits_only_bos_while_completion_keeps_its_explicit_frame(self):
+        # Exact original b12774 /apply-template exchange from run 47344753406.
+        # Its GGUF metadata has add_bos_token=true. No completion was attempted.
+        request_raw = b"{\"add_generation_prompt\":true,\"chat_template_kwargs\":{\"enable_thinking\":false},\"messages\":[{\"content\":\"Gemma4 template admission.\\n\\\" exact source \\\\n bytes \\\"\",\"role\":\"user\"}]}"
+        response_raw = b"{\"prompt\":\"<|turn>user\\nGemma4 template admission.\\n\\\" exact source \\\\n bytes \\\"<turn|>\\n<|turn>model\\n<|channel>thought\\n<channel|>\"}"
+        self.assertEqual(len(request_raw), 177)
+        self.assertEqual(hashlib.sha256(request_raw).hexdigest(),
+            '13f812d278a0e3ea0db05cc1f12028001f4f7b5bc315b2aba890f2ddff7767da')
+        self.assertEqual(len(response_raw), 134)
+        self.assertEqual(hashlib.sha256(response_raw).hexdigest(),
+            '39fe38c907319dad8b5fd9d0bf3a82b4e32e35d7c116a6144eb5a8b695861fda')
+        observed = core.decode(response_raw)
+        self.assertEqual(core.PREFIX, '<bos><|turn>user\n')
+        self.assertEqual(core.API_RENDERED_PREFIX, '<|turn>user\n')
+        self.assertEqual(observed['prompt'],
+            '<|turn>user\nGemma4 template admission.\n" exact source \\n bytes "'
+            '<turn|>\n<|turn>model\n<|channel>thought\n<channel|>')
+        expected_calls = [
+            ('GET', '/props', None), ('GET', '/v1/models', None),
+            ('POST', '/tokenize', core.decode(b"{\"add_special\":false,\"content\":\"<bos><channel|><eos><tool_call|><tool_response|><tool|><turn|><|\\\"|><|channel><|think|><|tool><|tool_call><|tool_response><|turn>\",\"parse_special\":true,\"with_pieces\":true}")),
+            ('POST', '/tokenize', core.decode(b"{\"add_special\":false,\"content\":\"<bos><|turn>user\\n\",\"parse_special\":true,\"with_pieces\":true}")),
+            ('POST', '/tokenize', core.decode(b"{\"add_special\":false,\"content\":\"<turn|>\\n<|turn>model\\n<|channel>thought\\n<channel|>\",\"parse_special\":true,\"with_pieces\":true}")),
+            ('POST', '/apply-template', core.decode(request_raw))]
+        controls = core.decode(b"{\"tokens\":[{\"id\":2,\"piece\":\"<bos>\"},{\"id\":101,\"piece\":\"<channel|>\"},{\"id\":1,\"piece\":\"<eos>\"},{\"id\":49,\"piece\":\"<tool_call|>\"},{\"id\":51,\"piece\":\"<tool_response|>\"},{\"id\":47,\"piece\":\"<tool|>\"},{\"id\":106,\"piece\":\"<turn|>\"},{\"id\":52,\"piece\":\"<|\\\"|>\"},{\"id\":100,\"piece\":\"<|channel>\"},{\"id\":98,\"piece\":\"<|think|>\"},{\"id\":46,\"piece\":\"<|tool>\"},{\"id\":48,\"piece\":\"<|tool_call>\"},{\"id\":50,\"piece\":\"<|tool_response>\"},{\"id\":105,\"piece\":\"<|turn>\"}]}")
+        prefix = core.decode(b"{\"tokens\":[{\"id\":2,\"piece\":\"<bos>\"},{\"id\":105,\"piece\":\"<|turn>\"},{\"id\":2364,\"piece\":\"user\"},{\"id\":107,\"piece\":\"\\n\"}]}")
+        suffix = core.decode(b"{\"tokens\":[{\"id\":106,\"piece\":\"<turn|>\"},{\"id\":107,\"piece\":\"\\n\"},{\"id\":105,\"piece\":\"<|turn>\"},{\"id\":4368,\"piece\":\"model\"},{\"id\":107,\"piece\":\"\\n\"},{\"id\":100,\"piece\":\"<|channel>\"},{\"id\":45518,\"piece\":\"thought\"},{\"id\":107,\"piece\":\"\\n\"},{\"id\":101,\"piece\":\"<channel|>\"}]}")
+        with tempfile.TemporaryDirectory() as temporary:
+            model = Path(temporary).resolve(strict=True) / 'official.gguf'
+            model.write_bytes(b'finite held-path source fixture')
+            props, models = catalogue(model)
+            def admission(rendered):
+                calls = []
+                replies = [props, models, controls, prefix, suffix, rendered]
+                def call(method, route, body):
+                    index = len(calls)
+                    self.assertLess(index, len(expected_calls))
+                    self.assertEqual((method, route, body), expected_calls[index])
+                    calls.append((method, route, body))
+                    return copy.deepcopy(replies[index])
+                try:
+                    return core.admit(call, model)
+                finally:
+                    self.assertEqual(calls, expected_calls)
+            frame, identity = admission(observed)
+            self.assertEqual(frame.prefix, (2, 105, 2364, 107))
+            self.assertEqual(frame.suffix, (106, 107, 105, 4368, 107, 100, 45518, 107, 101))
+            self.assertIs(identity['no_thinking'], True)
+            self.assertEqual(identity['prefix_token_ids'], [2, 105, 2364, 107])
+            prompt = observed['prompt']
+            variants = [
+                {'prompt': '<bos>' + prompt}, {'prompt': '<bos><bos>' + prompt},
+                {'prompt': ' ' + prompt}, {'prompt': prompt + '\n'},
+                {'prompt': prompt.replace('\n', '\r\n')},
+                {'prompt': prompt.replace('exact source', 'changed source', 1)},
+                {'prompt': prompt[:-len('<channel|>')]},
+                {'prompt': prompt + '<bos>'}, {'prompt': prompt, 'extra': True}, prompt]
+            for changed in variants:
+                with self.subTest(rendering=repr(changed)[:120]):
+                    self.assertNotEqual(changed, observed)
+                    with self.assertRaises(core.ProtocolError):
+                        admission(changed)
+
+        # /completion directly detokenizes the supplied numeric prompt tokens
+        # with remove_special=false. Its existing BOS-bearing receipt is exact.
+        value, tokens = result()
+        self.assertEqual(core.completion_request(tokens)['prompt'][0], 2)
+        self.assertTrue(value['prompt'].startswith('<bos><|turn>user\n'))
+        content, output_tokens = core.completion_result(value,
+            text='Hello.\r\nKeep\tspacing.', source='en', target='uk', prompt_tokens=tokens)
+        self.assertEqual(content, 'Привіт.\r\nЗбережи\tпробіли.')
+        self.assertEqual(output_tokens, [81, 82])
+        for changed in (value['prompt'][len('<bos>'):], '<bos>' + value['prompt']):
+            bad = copy.deepcopy(value)
+            bad['prompt'] = changed
+            with self.subTest(completion_prompt=changed[:32]), self.assertRaises(core.ProtocolError):
+                core.completion_result(bad, text='Hello.\r\nKeep\tspacing.',
+                    source='en', target='uk', prompt_tokens=tokens)
 
 
 if __name__ == '__main__':

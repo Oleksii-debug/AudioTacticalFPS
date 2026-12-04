@@ -45,7 +45,7 @@ def load_source(name, path, blob):
 session = load_source("_gemma4_session_contracts", ROOT / "gemma4_session_evidence.py",
                       "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b")
 core = load_source("_gemma4_session_real_core", ROOT / "gemma4_core.py",
-                   "fe53971734eb7255615e715477d6592decead1fd")
+                   "b1bf30323b1df715eda4ca146b810b457fa9a742")
 GEOMETRY_PATH = ROOT / "frozen-request-geometry.json"
 
 
@@ -233,7 +233,7 @@ class Gemma4SessionEvidenceContracts(unittest.TestCase):
                 "parse_special": True, "with_pieces": True}, special_pieces(core.SUFFIX)),
             ("POST", "/apply-template", {"messages": [{"role": "user", "content": fixed}],
                 "chat_template_kwargs": {"enable_thinking": False},
-                "add_generation_prompt": True}, {"prompt": core.PREFIX + fixed + core.SUFFIX})]
+                "add_generation_prompt": True}, {"prompt": "<|turn>user\n" + fixed + core.SUFFIX})]
         def startup_call(method, route, body):
             expected_method, expected_route, expected_body, response = startup.pop(0)
             self.assertEqual((method, route, body), (expected_method, expected_route, expected_body))

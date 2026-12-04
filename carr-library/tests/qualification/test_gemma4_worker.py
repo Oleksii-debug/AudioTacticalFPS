@@ -185,7 +185,7 @@ def main_harness(f, fail_phase=None, fail_health=False):
             if route == '/apply-template':
                 if body['chat_template_kwargs'] != {'enable_thinking': False}:
                     raise AssertionError('The exact no-thinking template is required.')
-                return {'prompt': core.PREFIX + body['messages'][0]['content'] + core.SUFFIX}
+                return {'prompt': '<|turn>user\n' + body['messages'][0]['content'] + core.SUFFIX}
             raise AssertionError('No inference in a startup contract.')
     def phase(value):
         events.append(value)

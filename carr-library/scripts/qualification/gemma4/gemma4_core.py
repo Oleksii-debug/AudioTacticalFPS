@@ -72,6 +72,10 @@ EOG_SET = frozenset((EOS, EOT, CONTROL_IDS['<|tool_response>']))
 MODEL_SUPPRESSED_TOKEN_IDS = (258883, 258882)
 MODEL_SUPPRESSION_SHA256 = '542f0b046fd700b9d9e5e940cff987afa4ae7b784b788d41787d4192f0b15c85'
 PREFIX = '<bos><|turn>user\n'
+# b12774 removes the template's leading BOS when this fixed GGUF declares
+# add_bos_token=true. This /apply-template representation is distinct from
+# the explicit BOS2 token frame and its /completion prompt echo.
+API_RENDERED_PREFIX = '<|turn>user\n'
 MODEL_PREFIX = '<|turn>model\n'
 EMPTY_THOUGHT = '<|channel>thought\n<channel|>'
 SUFFIX = '<turn|>\n' + MODEL_PREFIX + EMPTY_THOUGHT
@@ -429,7 +433,7 @@ def admit(call, model_path):
         'messages': [{'role': 'user', 'content': fixed}],
         'chat_template_kwargs': {'enable_thinking': False},
         'add_generation_prompt': True})
-    if type(rendered) is not dict or rendered != {'prompt': PREFIX + fixed + SUFFIX}:
+    if type(rendered) is not dict or rendered != {'prompt': API_RENDERED_PREFIX + fixed + SUFFIX}:
         raise ProtocolError('The native template did not render the exact no-thinking frame.')
     identity.update(no_thinking=True, control_token_ids=dict(CONTROL_IDS),
                     prefix_token_ids=list(frame.prefix), suffix_token_ids=list(frame.suffix),
