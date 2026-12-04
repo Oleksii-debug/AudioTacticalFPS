@@ -539,5 +539,27 @@
       "scope": "Tooling-only cross-API comparison predicts documented Windows executable suffix mode annotation; full same-API seven-field identities remain exact."
     },
     "evidence_path": "source-stat-b3ae/evidence.json"
+  },
+  "focused_producer_statfix_failure": {
+    "status": "FAIL_PRESERVED",
+    "source_commit": "2d67f6b5c4ab429462bb3185cb9462656551ef73",
+    "source_tree": "e480786e9cec0792e767a251bcd83f42cb8402de",
+    "run": 47302143078,
+    "job": 144936065343,
+    "evidence": "focused-producer-2d67/evidence.json",
+    "log": {
+      "path": "job-144936065343.log",
+      "bytes": 1265242,
+      "sha256": "5808fb3c49935be028c3ea928d170ca915ec5e346d50fe43df1d729b149f51ec",
+      "complete": true
+    },
+    "source_cohort": {
+      "collected": 2462,
+      "passed": 2456,
+      "expected_posix_skips": 6,
+      "modules": 53
+    },
+    "actual_cause": "UnicodeEncodeError printing actual UK native button label through cp1252 isolated diagnostic stdout",
+    "final_product_artifact": "NOT_CREATED"
   }
 }
