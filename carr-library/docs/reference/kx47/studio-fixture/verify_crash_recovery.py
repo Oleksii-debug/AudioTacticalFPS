@@ -75,8 +75,11 @@ def scenario(root, ffmpeg, kind):
             'Wrong publication state at crash boundary')
     before_complete = sha(markers[0]) if markers else None
     # Retain hashes of all checkpoints sealed before process death.
-    cached_before = {path.name: sha(path) for path in (root / 'cache').glob('*.wav')}
-    require(len(cached_before) == len(calls), 'Unexpected sealed PCM checkpoint inventory')
+    speech_records = [path for path in (root / 'cache').glob('*.json')
+                      if read_json(path).get('provenance', {}).get('kind') == 'speech']
+    cached_before = {path.with_suffix('.wav').name: sha(path.with_suffix('.wav'))
+                     for path in speech_records}
+    require(len(cached_before) == len(calls), 'Unexpected sealed speech PCM checkpoint inventory')
     damaged_hash = None
     damaged_key = None
     if kind == 'corrupt':
