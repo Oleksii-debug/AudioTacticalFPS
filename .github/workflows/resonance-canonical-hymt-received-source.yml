@@ -1,0 +1,262 @@
+name: Same-received-core Hy-MT source contracts
+on:
+  push:
+    branches: [resonance/canonical-hymt-received-source-1771-20261204]
+    paths:
+      - .github/workflows/resonance-canonical-hymt-received-source.yml
+permissions:
+  contents: read
+concurrency:
+  group: canonical-hymt-received-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    name: ${{ matrix.os }} / original14 and Windows read-only policy7
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            python: '3.11.9'
+          - os: ubuntu-24.04
+            python: '3.11.18'
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: '1'
+      SOURCE_SHA: b3c43b550c5feb585663396ea58cfe76f50e502c
+      SOURCE_TREE: 62772b990f3a9a7068fa9423092cbb0c6338149e
+      PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+      PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+      EXPECTED_PYTHON: ${{ matrix.python }}
+      POLICY_SHA256: 21cfb356b5497da476fd5a6eb6c77de08402a32563081e696814089c87b8c5fe
+      SOURCE_PINS: >-
+        {"carr-library/scripts/qualify_hymt3_received_core.py":"2e637b4c496560404b852680e1b5c72ed81521ed","carr-library/tests/packaging/test_hymt3_received_core.py":"ed117780e6a47937de7cd27008260da2c67b8c21",".github/scripts/invoke-canonical-hymt-received-offline.ps1":"e1b2518e2b98c3368207239862b2d67984228d47",".github/scripts/test-canonical-hymt-received-policy.ps1":"8ea7ddc4a0ff46ecbfa628af695022bd060dbcea","carr-library/src/carr_library/native_file_metadata.py":"148a20112a70b0543d14782061c83a9426246a18","carr-library/src/carr_library/audio/paths.py":"232c3ab4368962433fa17c4cc2487776cbf76c8f","carr-library/src/carr_library/audio/jobs.py":"d542630569f30541e30fa628e3f3435fb19f746f","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9",".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f","carr-library/scripts/windows_hymt3_workstation_smoke.py":"4eb1e69f51f19e5189f0d9863addf3e9cc628870","carr-library/tests/ui/test_hymt3_workstation_probe.py":"8902aa2bd4ca463cec7181b40f55bd16a2381cdd","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/scripts/res09_installed_hymt3_observer.py":"1d6409ff6de0621b2fa1727af01b5e40bf908102","carr-library/scripts/check_installed_hymt3_observer.py":"07f7c758c1a858f804ea0c0b7d92cafc4a20dcb5","carr-library/scripts/windows_local_companion_gui_smoke.py":"8e5743a771cb936707f1607e1ece33e0840c71e0"}
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve original source bytes.' }
+      - name: Check out reviewed controls and the fixed product ancestor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+          fetch-depth: 6
+      - name: Select the fixed ordinary source interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind exact source and run only the fourteen file guards and seven pure policy contracts
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib,json,os,pathlib,shutil,stat,subprocess,sys,traceback
+          root=pathlib.Path('control').resolve(strict=True)
+          output=pathlib.Path(os.environ['RUNNER_TEMP'])/'received-hymt-source'
+          output.mkdir()
+          workflow='.github/workflows/resonance-canonical-hymt-received-source.yml'
+          source=os.environ['SOURCE_SHA']
+          product=os.environ['PRODUCT_SHA']
+          pins=json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins)==16
+          assert sys.flags.isolated and sys.dont_write_bytecode and sys.flags.utf8_mode
+          assert sys.version.split()[0]==os.environ['EXPECTED_PYTHON'] and sys.maxsize>2**32
+          def write(name,value):
+              raw=(json.dumps(value,ensure_ascii=True,sort_keys=True,indent=2)+'\n').encode('ascii')
+              assert len(raw)<=2*1024**2
+              (output/name).write_bytes(raw)
+          def git(*args):
+              result=subprocess.run(['git','--no-replace-objects','-c','core.fsmonitor=false','-C',str(root),*args],
+                  stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30,check=False)
+              assert result.returncode==0 and len(result.stdout)<=4*1024**2 and len(result.stderr)<=65536
+              return result.stdout
+          def tree(ref):
+              result={}
+              for row in git('ls-tree','-rz','--full-tree',ref).split(b'\0'):
+                  if not row: continue
+                  header,name=row.split(b'\t',1)
+                  mode,kind,oid=header.decode('ascii').split()
+                  name=name.decode('utf-8')
+                  assert mode=='100644' and kind=='blob' and name not in result
+                  result[name]=oid
+              return result
+          def identity(info):
+              return (info.st_dev,info.st_ino,info.st_mode,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_nlink)
+          def read(path,maximum):
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not getattr(before,'st_file_attributes',0)&0x400
+              assert 0<=before.st_size<=maximum
+              for parent in path.parents:
+                  if parent==root: break
+                  row=parent.lstat()
+                  assert stat.S_ISDIR(row.st_mode) and not getattr(row,'st_file_attributes',0)&0x400
+              with path.open('rb',buffering=0) as held:
+                  opened=os.fstat(held.fileno())
+                  assert identity(opened)==identity(before)
+                  raw=held.read(maximum+1)
+                  assert len(raw)==before.st_size
+                  held.seek(0)
+                  assert held.read(maximum+1)==raw
+                  assert identity(os.fstat(held.fileno()))==identity(opened)
+                  assert identity(path.lstat())==identity(before)
+              return raw
+          def blob(raw):
+              return hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+          def snapshot():
+              assert git('rev-parse','HEAD').decode().strip()==os.environ['GITHUB_SHA']
+              assert git('rev-parse','HEAD^').decode().strip()==source
+              assert git('rev-parse',source+'^{tree}').decode().strip()==os.environ['SOURCE_TREE']
+              assert git('rev-parse',product+'^{tree}').decode().strip()==os.environ['PRODUCT_TREE']
+              expected,actual,base=tree(source),tree('HEAD'),tree(product)
+              assert len(expected)==4164 and len(actual)==4165 and len(base)==4143
+              assert set(actual)==set(expected)|{workflow}
+              assert all(actual[name]==oid for name,oid in expected.items())
+              assert all(actual[name]==oid for name,oid in base.items())
+              assert not git('status','--porcelain=v1','--untracked-files=all')
+              selected={}
+              for name,oid in pins.items():
+                  assert actual[name]==oid
+                  raw=read(root/name,256*1024)
+                  assert blob(raw)==oid
+                  if name.endswith('.py'):
+                      compile(raw,str(root/name),'exec',dont_inherit=True)
+                  selected[name]={'git_blob':oid,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+              production={}
+              for name,oid in actual.items():
+                  if name.startswith(('carr-library/src/carr_library/','carr-library/bootstrap/')):
+                      raw=read(root/name,8*1024**2)
+                      assert blob(raw)==oid==base[name]
+                      production[name]={'git_blob':oid,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+              assert len(production)==556 and sum(name.endswith('.py') for name in production)==482
+              return {'schema':'resonance.received-hymt-source-identity/1','source_commit':source,
+                  'source_tree':os.environ['SOURCE_TREE'],'product_commit':product,'product_tree':os.environ['PRODUCT_TREE'],
+                  'workflow_commit':os.environ['GITHUB_SHA'],'source_pins':selected,
+                  'production_files':production,'production_count':556,'production_python_count':482}
+          def run(label,argv,seconds):
+              try:
+                  result=subprocess.run([str(item) for item in argv],cwd=root,stdin=subprocess.DEVNULL,
+                      stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=seconds,check=False)
+                  stdout,stderr,code=result.stdout,result.stderr,result.returncode
+              except subprocess.TimeoutExpired as error:
+                  (output/(label+'.stdout.txt')).write_bytes(error.stdout or b'')
+                  (output/(label+'.stderr.txt')).write_bytes(error.stderr or b'')
+                  raise
+              (output/(label+'.stdout.txt')).write_bytes(stdout)
+              (output/(label+'.stderr.txt')).write_bytes(stderr)
+              assert len(stdout)<=2*1024**2 and len(stderr)<=2*1024**2,'Source child output bound exceeded.'
+              return stdout,stderr,code
+          report={'schema':'resonance.received-hymt-source-result/1','status':'FAIL',
+              'product_commit':product,'source_commit':source,'host':{'python':sys.version,'platform':sys.platform},
+              'model_inputs':'NOT_ACQUIRED','application_installation':'NOT_RUN',
+              'native_workstation':'NOT_RUN','firewall_actions':'NOT_EXECUTED'}
+          before=primary=None
+          try:
+              before=snapshot()
+              write('source-before.json',before)
+              stdout,stderr,code=run('python14',[sys.executable,'-I','-S','-B','-X','utf8',
+                  root/'carr-library/tests/packaging/test_hymt3_received_core.py'],120)
+              rows=[json.loads(line) for line in stdout.decode('utf-8').splitlines() if line.startswith('{"')]
+              rows=[row for row in rows if row.get('schema')=='resonance.received-hymt3-source-contracts/1']
+              assert len(rows)==1
+              observed=rows[0]
+              assert type(observed['tests']) is int and observed['tests']==14 and code==0
+              assert all(type(observed[key]) is int and observed[key]==0
+                  for key in ('failures','errors','skipped','expected_failures','unexpected_successes'))
+              report['python14']=observed
+              if os.name=='nt':
+                  powershell=shutil.which('pwsh')
+                  assert powershell
+                  stdout,stderr,code=run('powershell7',[powershell,'-NoLogo','-NoProfile','-NonInteractive','-File',
+                      root/'.github/scripts/test-canonical-hymt-received-policy.ps1',
+                      '-Policy',root/'.github/scripts/invoke-canonical-hymt-received-offline.ps1',
+                      '-PolicySha256',os.environ['POLICY_SHA256'],'-Output',output/'policy-contracts.json'],120)
+                  policy=json.loads((output/'policy-contracts.json').read_bytes())
+                  assert code==0 and policy['status']=='PASS' and policy['tests']==7
+                  assert all(type(policy[key]) is int and policy[key]==0
+                      for key in ('failures','skipped','expected_failures','unexpected_successes'))
+                  assert len(policy['cases'])==7 and len({row['case'] for row in policy['cases']})==7
+                  assert all(row['status']=='PASS' for row in policy['cases'])
+                  assert policy['policy_sha256']==os.environ['POLICY_SHA256'] and policy['primary_error'] is None
+                  assert policy['firewall_actions']=='NOT_EXECUTED'
+                  report['powershell7']=policy
+              else:
+                  report['powershell7']={'status':'WINDOWS_ONLY_NOT_RUN','not_a_skipped_python_test':True}
+              report['status']='PASS'
+          except BaseException as error:
+              primary=error
+              report['error']={'class':type(error).__name__,'message':str(error),'traceback':traceback.format_exc()}
+          finally:
+              if before is not None:
+                  try:
+                      after=snapshot()
+                      write('source-after.json',after)
+                      assert after==before,'Actual source bytes changed.'
+                      report['unchanged_production_files']=556
+                      report['source_after_equal']=True
+                  except BaseException as error:
+                      report['status']='FAIL'
+                      report['source_after_equal']=False
+                      if primary is None: primary=error
+                      else: primary.add_note('Final source readback: '+repr(error))
+              try: write('source-result.json',report)
+              except BaseException as error:
+                  if primary is None: primary=error
+                  else: primary.add_note('Original source receipt: '+repr(error))
+          print(json.dumps({key:value for key,value in report.items() if key not in ('python14','powershell7')},ensure_ascii=True))
+          if primary is not None: raise primary
+          assert report['status']=='PASS'
+          '@ | & python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'The actual source-only boundary contracts failed; original records follow.' }
+      - name: Retain exact bounded source records even on failure
+        if: always()
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import base64,hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'received-hymt-source'
+          names=('source-before.json','source-after.json','source-result.json',
+              'python14.stdout.txt','python14.stderr.txt','powershell7.stdout.txt','powershell7.stderr.txt',
+              'policy-contracts.json')
+          total=0
+          records=[]
+          for name in names:
+              path=root/name
+              if not path.exists(): continue
+              before=path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and not getattr(before,'st_file_attributes',0)&0x400
+              assert 0<=before.st_size<=2*1024**2
+              def identity(row):
+                  return (row.st_dev,row.st_ino,row.st_mode,row.st_size,row.st_mtime_ns,row.st_ctime_ns,row.st_nlink)
+              with path.open('rb',buffering=0) as held:
+                  assert identity(os.fstat(held.fileno()))==identity(before)
+                  raw=held.read(2*1024**2+1)
+                  assert len(raw)==before.st_size
+                  held.seek(0)
+                  assert held.read(2*1024**2+1)==raw
+                  assert identity(os.fstat(held.fileno()))==identity(before)==identity(path.lstat())
+              total+=len(raw)
+              assert total<=8*1024**2
+              row={'file':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+              records.append(row)
+              print(json.dumps({'received_hymt_source_record':row},sort_keys=True),flush=True)
+              for offset in range(0,len(raw),8192):
+                  block=raw[offset:offset+8192]
+                  print(json.dumps({'received_hymt_source_chunk':name,'offset':offset,
+                      'bytes':len(block),'sha256':hashlib.sha256(block).hexdigest(),
+                      'base64':base64.b64encode(block).decode('ascii')},sort_keys=True),flush=True)
+          print(json.dumps({'schema':'resonance.received-hymt-source-retention/1',
+              'status':'RETAINED_AVAILABLE_ORIGINALS','files':records,'bytes':total,
+              'qualification_inferred_from_retention':False},sort_keys=True),flush=True)
+          '@ | & python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Exact bounded source retention failed; do not infer qualification.' }
