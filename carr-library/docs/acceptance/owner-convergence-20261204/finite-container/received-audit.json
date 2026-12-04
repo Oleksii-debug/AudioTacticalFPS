@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-04T21:58:42.535172+00:00",
+  "scope": "Receive the already accepted finite-container fix into the canonical owner candidate, and independently reconcile existing bulk counts.",
+  "receive_status": "DONE",
+  "base_sha": "5ba628c55d2af8ae9f2801267ec269475dd7b340",
+  "received_commit": "74cca3eaaeb07aa84bf682f6f3a6cff45b12a92c",
+  "received_tree": "53144591a3f1e91e18d0e03f8c027cb764f20c7e",
+  "upstream": {
+    "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2134",
+    "implementation_sha": "0cd83e6f88edbb44137cf3960137ab1883211538",
+    "accepted_head": "a3fc6961b2b841526e69f31154e5954aa9e9cbd9",
+    "merge_sha": "75b1793be326a39b3ab45b47729acdf3513aec9b",
+    "previously_accepted_exact_head_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47425528897",
+    "qualification_source": "Existing accepted PR #2134 record; not re-executed by this receiving audit."
+  },
+  "compatibility": {
+    "canonical_worker_preimage": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+    "accepted_worker_preimage": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+    "identical_preimage": true,
+    "received_blobs": {
+      "carr-library/src/carr_library/audio/media_worker.py": "5b7d7093421d82705b98439aaa43768ee4805862",
+      "carr-library/tests/audio/test_res08_matroska_extent.py": "86278134ced7bc7ae7d449ee3d68949fef2a17b9",
+      "carr-library/tests/audio/test_res08_avi_extent.py": "ce012cdd7eec62ef2a05fc3de7a8e7c1d5d8c612"
+    },
+    "changes": "Only these three original source/test files. No whole feature-branch history, runtime-file addition, dependency change, workflow change, or remote mutation.",
+    "declared_packaged_python": {
+      "carr_library": 459,
+      "bootstrap": 15,
+      "total": 474
+    },
+    "diff_check": "PASS"
+  },
+  "canonical_baseline": {
+    "source_worker_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+    "outcome": "3 FAIL",
+    "actual_observations": [
+      "Truncated finite Matroska PCM produced 4096 frames instead of 144000 before the expected rejection.",
+      "Truncated finite WebM Opus produced 3528 frames instead of 144000 before the expected rejection.",
+      "AVI batch run completed instead of raising AudioError for the truncated second item."
+    ],
+    "raw_log": {
+      "filename": "received-finite-container-baseline.log",
+      "bytes": 9321,
+      "sha256": "d4fe6ba1f9975297a898380e0fd56967189b64609493a96f57d5278c7084fe55"
+    }
+  },
+  "initial_infrastructure_attempt": {
+    "outcome": "INCOMPLETE / exit 120",
+    "context": "Concurrent workspace ENOSPC observed during git status; strict stdout stopped at 4096 bytes. No acceptance inferred from partial output. Only an owned obsolete clean worktree was removed; the same source was retried after free space returned.",
+    "raw_log": {
+      "filename": "received-finite-container-first-enospc.log",
+      "bytes": 4096,
+      "sha256": "740d05fc0a4a554548e3aae0ee1afe7e58596b31cadb58e8d7f2bf2dd1b6d4cb"
+    }
+  },
+  "fixed_local": {
+    "runtime": "Linux CPython 3.12.16; FFmpeg 7.1.5-0+deb13u1",
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+      "bytes": 366984
+    },
+    "ffprobe": {
+      "path": "/usr/bin/ffprobe",
+      "sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46",
+      "bytes": 206504
+    },
+    "command": [
+      "python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/audio/test_res08_declared_extent.py",
+      "tests/audio/test_res08_matroska_extent.py",
+      "tests/audio/test_res08_avi_extent.py",
+      "tests/audio/test_media_conversion.py",
+      "tests/audio/test_res08_mov_extent.py",
+      "tests/audio/test_res08_asf_extent.py"
+    ],
+    "pythonpath": "src:.",
+    "modules": [
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res08_declared_extent.py",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res08_avi_extent.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res08_matroska_extent.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res08_mov_extent.py",
+        "passed": 168,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_media_conversion.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res08_asf_extent.py",
+        "passed": 672,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "totals": {
+      "passed": 981,
+      "failed": 0,
+      "skipped": 0
+    },
+    "raw_log": {
+      "filename": "received-finite-container-fixed-strict.log",
+      "bytes": 102627,
+      "sha256": "aaf7928df5998577f57a3130ae843b4e05d47814598a148bb41c95c0dbe0570a"
+    },
+    "new_canonical_windows_installed_execution": "NOT_RUN by this audit"
+  },
+  "bulk_review": {
+    "status": "PASS for source inventory/count reconciliation; full bulk execution not claimed",
+    "original": {
+      "A": 6512,
+      "B": 98,
+      "total": 6610,
+      "selector_occurrences": 238,
+      "selector_sha256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4"
+    },
+    "additions": {
+      "bibliography_A": {
+        "test_bibliography_workbench.py": 1,
+        "test_custom_workbench.py": 3
+      },
+      "book_A": {
+        "test_book_cli.py": 2,
+        "test_book_batch_dialog.py": 2
+      },
+      "book_B": {
+        "test_res03_book_error_receipts.py": 19
+      }
+    },
+    "current": {
+      "A": 6520,
+      "B": 117,
+      "total": 6637,
+      "selector_occurrences": 239
+    },
+    "original_selector_prefix_and_options_preserved": true,
+    "only_added_selector": "tests/audio/test_res03_book_error_receipts.py",
+    "original_cleanup_deadline_identity_and_report_guards": "Unchanged; only partition/main definitions differ for the reviewed selector expansion and expected-total message.",
+    "actual_B_collection": {
+      "collected": 117,
+      "execution": "collection only, not a 117-case PASS claim",
+      "raw_log": {
+        "filename": "canonical-received-bulk-b-collection.log",
+        "bytes": 13335,
+        "sha256": "a21ee2b5ef4743768f8b3ac2211692bde29362190a402d165fccd26bb84a859b"
+      }
+    },
+    "help": {
+      "added_collected_test_nodes": 0,
+      "detail": "Six live language/keymap scenarios extend one existing desktop-handler test. No test definitions or parametrization decorators are added.",
+      "modified_test_modules_absent_from_bulk": [
+        "tests/ui/test_desktop_handlers.py",
+        "tests/citations/test_pdf_review_attestation.py",
+        "tests/ui/test_res13_job_status_locale.py"
+      ],
+      "owner_workflow": "Root is maintaining separate source/installed owner selectors; receiving audit made no workflow edits."
+    },
+    "finite_extent_new_modules_in_bulk": false,
+    "finite_extent_effect_on_expected_bulk_total": 0,
+    "whole_selected_inventory_comparison": {
+      "baseline_commit": "ca24be4a7",
+      "current_commit": "5ba628c55d2af8ae9f2801267ec269475dd7b340",
+      "selected_module_paths": 234,
+      "count_changing_modules": [
+        "tests/audio/test_book_cli.py",
+        "tests/audio/test_res03_book_error_receipts.py",
+        "tests/citations/test_bibliography_workbench.py",
+        "tests/citations/test_custom_workbench.py",
+        "tests/ui/test_book_batch_dialog.py"
+      ],
+      "other_changed_selected_module": {
+        "path": "tests/sync/test_vault.py",
+        "change": "One assertion accepts snapshot enumeration order without changing test definitions or parametrization."
+      },
+      "removed_test_definitions": 0,
+      "changed_existing_test_parametrization_decorators": 0,
+      "unaccounted_added_cases": 0
+    }
+  },
+  "bounds": [
+    "981 is the six-module local source result on this exact received tree, not full product or installed acceptance.",
+    "Upstream accepted Windows/Linux qualification is separately identified; it is not relabeled as a new canonical execution.",
+    "Both new extent modules should be included in the existing owner source/installed FFmpeg qualification as the root-coordinated workflow change."
+  ]
+}

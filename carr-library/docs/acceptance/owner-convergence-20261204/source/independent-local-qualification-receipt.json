@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-04T22:11:04.143298+00:00",
+  "status": "DONE: independent local-log, source-binding and donor-inclusion audit",
+  "auditor_scope": "Read-only verification; no test rerun and no product-source mutation.",
+  "original_tested_source": {
+    "local_head": "412eeb111ef710ac357816b75027f78241f7c3a6",
+    "tree": "75347ff9f02f7b47ff0a7ada1bf509b4451be695",
+    "binding_manifest": {
+      "filename": "local-source-binding.json",
+      "bytes": 3269,
+      "sha256": "447eb37c510cf5bcfae16290d7ee2c0bc7111f962696ec25d6c06e68ef988ab8"
+    },
+    "remote_publication": {
+      "sha": "5c4614ef4a1414a0ebb303c04e023be93a82bb94",
+      "tree": "75347ff9f02f7b47ff0a7ada1bf509b4451be695",
+      "parents": [
+        "ad7f7903f1cabb6b644994c4b810f415de0a734f",
+        "755161eb6afc7bf866f64df0c67c8abbba9c1988",
+        "ca456bea88d94e615a36adc5d4939bd6c0ee5f70",
+        "b4876a1cadd3ee9d5d3a8e1caac6ed9189c620b9",
+        "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+        "713566e37d8091232313b2db7b717e7de4da9f82",
+        "576be93f385da249b7450a11ef0e06009ff0e19d",
+        "a3fc6961b2b841526e69f31154e5954aa9e9cbd9"
+      ]
+    },
+    "remote_commit_api": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/5c4614ef4a1414a0ebb303c04e023be93a82bb94",
+    "remote_tree_equals_local": true,
+    "log_checkout_root": "/workspace/scratch/a5ad5a795848/resonance-owner-convergence/carr-library",
+    "observed_runtime": "Linux CPython 3.12.16, pytest 9.0.2",
+    "offline_selector_binding": "Exactly the 57 selectors in local-source-binding.json.",
+    "loopback_selector_binding": "Exactly the three source/installed loopback selectors read from the frozen owner workflow.",
+    "post_run_original_checkout": "Observed clean at HEAD 412eeb11 before the separate workflow-only correction."
+  },
+  "aggregation": {
+    "rule": "Sum one strict-runner junit_passed count per unique complete module. Exclude subtests and do not add earlier overlapping runs.",
+    "unique_complete_modules": 60,
+    "parent_passed": 1894,
+    "failed": 0,
+    "skipped": 0,
+    "duplicate_modules": 0,
+    "excluded_subtest_passes": {
+      "module": "tests/packaging/test_installed_bulk_qualification.py",
+      "parent_passed_counted": 27,
+      "subtest_passes_not_added": 40
+    }
+  },
+  "groups": {
+    "offline": {
+      "log": {
+        "filename": "changed-offline.log",
+        "bytes": 315100,
+        "sha256": "cfd74b033f7e063ef51282abbc9dac93486a798300c9fbb1a6a8a894c9fc4411"
+      },
+      "unique_complete_modules": 57,
+      "parent_passed": 1792,
+      "failed": 0,
+      "skipped": 0,
+      "all_module_pytest_exits": 0,
+      "all_run_records_completed": true,
+      "terminal_suite_summary": {
+        "complete": 57,
+        "passed": 57,
+        "failed": 0
+      },
+      "module_parent_passed": {
+        "tests/assistant/test_resume_control_ownership.py": 10,
+        "tests/assistant/test_local_assistant.py": 26,
+        "tests/assistant/test_scheduling.py": 24,
+        "tests/assistant/test_state_validation.py": 14,
+        "tests/assistant/test_checkpoint_publication.py": 17,
+        "tests/research/test_bibtex_import.py": 68,
+        "tests/research/test_academic_editions.py": 14,
+        "tests/research/test_academic_library.py": 107,
+        "tests/citations/test_custom_workbench.py": 23,
+        "tests/audio/test_media_verification_coherence.py": 26,
+        "tests/audio/test_res12_media_graph.py": 11,
+        "tests/audio/test_res12_media_recovery.py": 3,
+        "tests/test_res08_portable_media_names.py": 35,
+        "tests/storage/test_media_conversion_backup.py": 20,
+        "tests/test_res08_read_cancellation.py": 15,
+        "tests/assistant/test_res09_chunk_separators.py": 26,
+        "tests/assistant/test_res09_join_consumers.py": 32,
+        "tests/assistant/test_res09_runtime_probe.py": 61,
+        "tests/assistant/test_res09_probe_export_binding.py": 22,
+        "tests/assistant/test_res09_cli_boundaries.py": 22,
+        "tests/assistant/test_res09_export_payload_integrity.py": 32,
+        "tests/assistant/test_res09_export_folder_binding.py": 20,
+        "tests/assistant/test_res09_structured_export_cancellation.py": 21,
+        "tests/assistant/test_res09_inventory_case_boundaries.py": 26,
+        "tests/assistant/test_res09_literal_reconciliation.py": 129,
+        "tests/assistant/test_res09_local_detection_receipts.py": 21,
+        "tests/assistant/test_res09_inline_literals.py": 30,
+        "tests/assistant/test_translation_markdown_boundaries.py": 49,
+        "tests/assistant/test_res09_section_receipts.py": 28,
+        "tests/assistant/test_translation_local_wire.py": 34,
+        "tests/assistant/test_translation.py": 41,
+        "tests/assistant/test_translation_advanced.py": 17,
+        "tests/assistant/test_translation_structure.py": 17,
+        "tests/assistant/test_res09_structure_job_compatibility.py": 6,
+        "tests/assistant/test_res09_resume_admission.py": 49,
+        "tests/storage/test_translation_structure_backup.py": 3,
+        "tests/ui/test_translation_locale.py": 8,
+        "tests/ui/test_res15_translation_lifecycle.py": 16,
+        "tests/packaging/test_incremental_backup_native_probe.py": 30,
+        "tests/audio/test_res03_render_stop.py": 12,
+        "tests/audio/test_res03_book_error_receipts.py": 19,
+        "tests/audio/test_book_cli.py": 13,
+        "tests/ui/test_book_batch_dialog.py": 10,
+        "tests/audio/test_res03_batch_run.py": 35,
+        "tests/audio/test_res03_batch_stop.py": 35,
+        "tests/audio/test_book_batch.py": 11,
+        "tests/audio/test_res03_book_admission.py": 28,
+        "tests/ui/test_desktop_handlers.py": 73,
+        "tests/extract/test_document_formats_text.py": 82,
+        "tests/extract/test_document_formats_xml.py": 123,
+        "tests/citations/test_pdf_review_attestation.py": 13,
+        "tests/ui/test_res13_keyboard_refresh_guide.py": 16,
+        "tests/ui/test_res13_job_status_locale.py": 40,
+        "tests/packaging/test_installed_bulk_qualification.py": 27,
+        "tests/audio/test_res08_matroska_extent.py": 54,
+        "tests/audio/test_res08_avi_extent.py": 9,
+        "tests/citations/test_bibliography_workbench.py": 39
+      }
+    },
+    "loopback": {
+      "log": {
+        "filename": "changed-loopback.log",
+        "bytes": 101082,
+        "sha256": "19ae23273fa80e0a57e2398cc03f5d112caf74cb35b45850d26e8c158354a508"
+      },
+      "unique_complete_modules": 3,
+      "parent_passed": 102,
+      "failed": 0,
+      "skipped": 0,
+      "all_module_pytest_exits": 0,
+      "all_run_records_completed": true,
+      "terminal_suite_summary": {
+        "complete": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "module_parent_passed": {
+        "tests/loopback/test_translation_local_adapter.py": 60,
+        "tests/assistant/test_res09_runtime_probe_wire.py": 4,
+        "tests/loopback/test_translation_qwen_adapter.py": 38
+      }
+    }
+  },
+  "original_donor_inclusion": {
+    "publication_manifest": {
+      "filename": "publication-composition-5c-observed.json",
+      "bytes": 17289,
+      "sha256": "869b4d05215a607fff72414f17e0902b0ad9a17861d3e5a9441f44cf095f17e0"
+    },
+    "readback": {
+      "filename": "independent-donor-path-readback.json",
+      "bytes": 19157,
+      "sha256": "ae043e3aa364bbb842571c6ba72b9ce89d6bcdab32dba1df8235ac606de6ead3"
+    },
+    "manifest_paths": 59,
+    "unique_paths": 59,
+    "all_final_blob_mode_type_matches": true,
+    "manifest_is_exact_changed_path_set_from_base": true,
+    "exact_donor_blob_paths": 56,
+    "all_listed_donor_sources_verified": true,
+    "composed_final_paths": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "blob": "2799e7d2272fecdef4d4e954334b3580e989b6fd"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "blob": "d5f3e0058cdd9a76c31fab36b4568cdbb055ea2f"
+      },
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "blob": "91df812243f62f63e17f0c92c3795f87d1d09073"
+      }
+    ],
+    "ordered_remote_parent_count": 8,
+    "ordered_remote_parents_match_base_and_donors": true
+  },
+  "workflow_dependency_correction": {
+    "local_head": "1ead7e24c56069363044f656d0416fc74c4e4d67",
+    "tree": "204b4c8354a92798c140be5dbf70305b9e48f8e2",
+    "remote_publication": {
+      "sha": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+      "tree": "204b4c8354a92798c140be5dbf70305b9e48f8e2",
+      "parents": [
+        "5c4614ef4a1414a0ebb303c04e023be93a82bb94"
+      ]
+    },
+    "remote_commit_api": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+    "local_and_remote_trees_equal": true,
+    "changed_paths": [
+      ".github/workflows/resonance-owner-install.yml"
+    ],
+    "changes": "Add openpyxl==3.1.5 to the existing test-wheel download and offline installed-test dependency install commands.",
+    "changed_lines": 2,
+    "inverse_token_removal_restores_original_workflow": true,
+    "old_workflow_blob": "d5f3e0058cdd9a76c31fab36b4568cdbb055ea2f",
+    "new_workflow_blob": "fd5851168cce743036e15cbd9e593b4b6519bde9",
+    "unchanged_source_test_bootstrap_trees": {
+      "carr-library/src": "2fe6b07f5474ffd1854d758d6cf4eee8f4c733bc",
+      "carr-library/tests": "9015ee4d4f3f1b6893e8fe1fcc02b2eb47dab114",
+      "carr-library/bootstrap": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+    },
+    "unchanged_original_manifest_entries": 58,
+    "changed_original_manifest_entries": 1,
+    "all_other_files_unchanged": true,
+    "local_tests_not_rerun": true,
+    "original_60_module_binding_preserved": true,
+    "current_owner_run_at_audit": {
+      "id": 47435253693,
+      "head_sha": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47435253693"
+    }
+  },
+  "limits": [
+    "1894 counts distinct parent cases across these 60 complete local modules only. It is not the installed 6637-case bulk total.",
+    "The original local logs remain bound to local 412eeb11 / tree 75347ff9. They are not relabeled as an execution of the workflow-corrected tree.",
+    "The source, test and bootstrap subtrees are unchanged by the dependency-workflow correction, but the corrected native owner producer must qualify its own exact head.",
+    "The owner producer was queued when independently read; no Windows/installed/package acceptance is inferred.",
+    "Loopback fixture coverage does not claim remote-provider or real-model execution, acoustic quality, manual NVDA, or full-product release acceptance.",
+    "Source binding is based on the frozen manifest, matching Git trees, matching log checkout/runtime headers, and clean checkout readback; this audit did not rerun or instrument the completed processes."
+  ]
+}

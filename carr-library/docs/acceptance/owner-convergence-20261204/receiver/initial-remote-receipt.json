@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "verdict": "PASS",
+  "scope": "Canonical receiver static preservation and exact remote readback",
+  "reviewer": "/root/repo_discovery",
+  "remote_commit": "e7daa657645a1afab7a8cdb95d8bfb016548bd58",
+  "remote_tree": "30decfb29424584040eb53ce06b99c623b327897",
+  "parents": [
+    "5afc083352119759caf2ea4269f45bf8340c4e01",
+    "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097"
+  ],
+  "workflow_blob": "148830ce4d16dff3bd639d1d92811e1eddc4e273",
+  "canonical_selectors_preserved": {
+    "early": 16,
+    "post_audio": 12,
+    "installed": 20
+  },
+  "receiver_selectors": {
+    "early": 57,
+    "post_audio": 20,
+    "installed": 69,
+    "source_loopback": 3,
+    "installed_loopback": 3
+  },
+  "canonical_receipt_fields_retained": [
+    "source_book_export_receipts",
+    "installed_book_export_receipts"
+  ],
+  "exact_paths_changed_from_owner_candidate": 17,
+  "retained_canonical_evidence_documents": 12,
+  "retained_canonical_audio_test_fixtures": 4,
+  "retained_canonical_fixture_test_inventory": true,
+  "production_bootstrap_packaging_and_scripts_equal_owner_candidate": true,
+  "pinned_application_python_inventory": {
+    "carr_library": 459,
+    "bootstrap": 15,
+    "total": 474
+  },
+  "pinned_bulk_counts": {
+    "A": 6520,
+    "B": 117,
+    "total": 6637
+  },
+  "dependencies": {
+    "source_sync_extra": "cryptography==50.0.2",
+    "installed_semantic_lock_crypto": "cryptography==50.0.2",
+    "additional_offline_test_payload": "openpyxl==3.1.5",
+    "uncovered_mandatory_test_imports": []
+  },
+  "source_worktree_unchanged": "1ead7e24c56069363044f656d0416fc74c4e4d67",
+  "source_worktree_clean": true,
+  "tests_executed_by_this_audit": false,
+  "remote_mutations_by_this_audit": false,
+  "scope_limits": [
+    "Active owner artifact remains scoped to d38aaf8d1e9f007eb3d5c98c07d6b221751d8097.",
+    "Native owner and full-CARR runtime qualification are not asserted by this static receipt.",
+    "This receiver retains canonical state through first parent 5afc083352119759caf2ea4269f45bf8340c4e01; later target changes require the planned pre-merge review."
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-04T21:48:09.032818+00:00",
+  "status": "DONE",
+  "scope": "Media verification callback coherence, retained input/output/receipt identities, and late Stop compatibility; qualified source and handoff integration.",
+  "historical_failure": {
+    "head_sha": "d21018bc809eb2768f6594a24c0ba5c4164d8f5b",
+    "run_id": 47426026562,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47426026562",
+    "attempt": 1,
+    "conclusion": "failure",
+    "windows_job_id": 145366636700,
+    "linux_job_id": 145366637115,
+    "failed_cases": [
+      "tests/test_res08_read_cancellation.py::test_verify_late_cancel[inventory]",
+      "tests/test_res08_read_cancellation.py::test_verify_late_cancel[exit]"
+    ],
+    "module_counts_each_platform": {
+      "passed": 13,
+      "failed": 2,
+      "skipped": 0
+    },
+    "preservation": "Existing historical FAIL evidence and original source acceptance files remain unchanged. No old-run retry was used."
+  },
+  "qualified_successor": {
+    "head_sha": "49de646620162bd13de6eb9d479dfadbe43c52e1",
+    "tree_sha": "1fddb2cbc65e8f047bc36ab24861d5bb05bc0e14",
+    "run_id": 47428145519,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47428145519",
+    "attempt": 1,
+    "event": "push",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "platform": "Windows",
+        "job_id": 145373972131,
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47428145519/job/145373972131",
+        "conclusion": "success",
+        "strict_module_records": 80,
+        "unique_strict_selectors": 80,
+        "strict_totals": {
+          "passed": 4712,
+          "failed": 0,
+          "skipped": 0
+        },
+        "critical_modules": [
+          {
+            "status": "PASS",
+            "selector": "tests/audio/test_media_verification_coherence.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "status": "PASS",
+            "selector": "tests/test_res08_read_cancellation.py",
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ],
+        "raw_job_log": {
+          "filename": "media-ci-windows-145373972131.log",
+          "bytes": 995448,
+          "sha256": "5eaab3806d41a166669aaea89d3f0ddef567a32f86dc869743a37ae1d5b83398",
+          "api_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/145373972131/logs"
+        },
+        "artifact": {
+          "id": 15892028571,
+          "api_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15892028571",
+          "sha256": "699ea1c533c701a5a2ad246850a80940a24de55d14828792660b9351c0e79a20"
+        }
+      },
+      {
+        "platform": "Linux",
+        "job_id": 145373972642,
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47428145519/job/145373972642",
+        "conclusion": "success",
+        "strict_module_records": 33,
+        "unique_strict_selectors": 33,
+        "strict_totals": {
+          "passed": 1216,
+          "failed": 0,
+          "skipped": 0
+        },
+        "critical_modules": [
+          {
+            "status": "PASS",
+            "selector": "tests/test_res08_read_cancellation.py",
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "status": "PASS",
+            "selector": "tests/audio/test_media_verification_coherence.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ],
+        "raw_job_log": {
+          "filename": "media-ci-linux-145373972642.log",
+          "bytes": 353451,
+          "sha256": "30142a69f87422aa1fa9db7d14ce5f176da2f2df6486acc64e1c453e662eb70e",
+          "api_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/145373972642/logs"
+        },
+        "artifact": {
+          "id": 15891692809,
+          "api_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15891692809",
+          "sha256": "6c958bbb8d057709327182b466722f424acb28ca919deb65a99f2a410862ad9b"
+        }
+      }
+    ],
+    "windows_runtime": "CPython 3.11.9, pytest 9.0.2",
+    "explicit_windows_cases": "Both same-size/restored-mtime cases, all six lock-exit/final-observer cases, and all three existing late-cancel phases explicitly PASSED in the full Windows log."
+  },
+  "local_integration": {
+    "target_sha": "7f7d8131d3e5908252a928575a26e7700383f357",
+    "feature_head_sha": "49de646620162bd13de6eb9d479dfadbe43c52e1",
+    "synthetic_local_merge_sha": "cd95776b046aa68aec7d5f54c9ad3516eaa523df",
+    "tree_sha": "1e8eb9db25050ad15da051279ac192a09df5a2c1",
+    "merge_tree_result": "clean",
+    "runtime": "Linux CPython 3.12.16",
+    "command": [
+      "python",
+      "-B",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/audio/test_media_verification_coherence.py",
+      "tests/test_res08_read_cancellation.py",
+      "tests/audio/test_res12_media_graph.py",
+      "tests/audio/test_res12_media_recovery.py",
+      "tests/test_res08_portable_media_names.py",
+      "tests/storage/test_media_conversion_backup.py"
+    ],
+    "pythonpath": "src:.",
+    "strict_modules": [
+      {
+        "status": "PASS",
+        "selector": "tests/test_res08_read_cancellation.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_media_verification_coherence.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res12_media_graph.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res08_portable_media_names.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/audio/test_res12_media_recovery.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/storage/test_media_conversion_backup.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "totals": {
+      "passed": 110,
+      "failed": 0,
+      "skipped": 0
+    },
+    "raw_log": {
+      "filename": "media-coherence-handoff-integration-7f7d8131.log",
+      "bytes": 21205,
+      "sha256": "2724eee1f547ca89522598248f9d5074c7bc8a382f584fdcf18191baab85b33e"
+    },
+    "scope": "Only these six complete modules were run on this composed tree; this is not a blanket current-tree or product acceptance."
+  },
+  "published_merge": {
+    "pull_request": 2137,
+    "pull_request_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2137",
+    "expected_head_sha": "49de646620162bd13de6eb9d479dfadbe43c52e1",
+    "merge_sha": "a6a60d85afedb4e77d2a98a5a006aac4f5b3909d",
+    "merge_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/a6a60d85afedb4e77d2a98a5a006aac4f5b3909d",
+    "parents": [
+      "7f7d8131d3e5908252a928575a26e7700383f357",
+      "49de646620162bd13de6eb9d479dfadbe43c52e1"
+    ],
+    "tree_sha": "1e8eb9db25050ad15da051279ac192a09df5a2c1",
+    "tree_identical_to_locally_tested_composition": true,
+    "post_merge_blob_readback": [
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "blob": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+        "preserved_from": "49de646620162bd13de6eb9d479dfadbe43c52e1"
+      },
+      {
+        "path": "carr-library/tests/audio/test_media_verification_coherence.py",
+        "blob": "f2d4e74c79142cb54d45620e5f5aede029373ad0",
+        "preserved_from": "49de646620162bd13de6eb9d479dfadbe43c52e1"
+      },
+      {
+        "path": "carr-library/tests/test_res08_read_cancellation.py",
+        "blob": "fcf343b14e66f7d57d2941330803545a5d115264",
+        "preserved_from": "7f7d8131d3e5908252a928575a26e7700383f357"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_worker.py",
+        "blob": "5b7d7093421d82705b98439aaa43768ee4805862",
+        "preserved_from": "7f7d8131d3e5908252a928575a26e7700383f357"
+      },
+      {
+        "path": "carr-library/src/carr_library/conversion/service.py",
+        "blob": "da6f56e3e5624437c85c337b00e689f1274c63ac",
+        "preserved_from": "7f7d8131d3e5908252a928575a26e7700383f357"
+      }
+    ],
+    "media_run_method": "AST-identical to the fetched target; no intervening terminal-cleanup delta or dedicated cleanup module was present on that target.",
+    "workflow_selectors": [
+      {
+        "path": ".github/workflows/res08-source-qualification.yml",
+        "removed_existing_selectors": {},
+        "added_selectors": {
+          "tests/audio/test_media_verification_coherence.py": 2
+        }
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "removed_existing_selectors": {},
+        "added_selectors": {
+          "tests/audio/test_media_verification_coherence.py": 3
+        }
+      }
+    ]
+  },
+  "checks": {
+    "source_tests_workflows_diff_check": "PASS",
+    "archived_raw_log_whitespace": "A full diff whitespace check reports only verbatim archived raw FAIL log whitespace; those originals were not normalized."
+  },
+  "bounds": [
+    "Windows and Linux strict case totals overlap and must not be added as unique tests.",
+    "The local 110 cases overlap with source CI and earlier local runs; do not add them as additional unique coverage.",
+    "This receipt does not claim installed/portable packaging acceptance or full-product release completion.",
+    "The callback-free metadata sweep closes the observed verification callback boundaries; it is not a universal atomic filesystem snapshot for later export/backup callbacks."
+  ]
+}

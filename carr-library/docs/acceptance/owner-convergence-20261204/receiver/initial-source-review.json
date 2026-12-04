@@ -1,0 +1,105 @@
+{
+  "review_type": "Local receiver preparation and canonical preservation audit",
+  "reviewer": "/root/repo_discovery",
+  "verdict": "PASS",
+  "canonical_parent": "5afc083352119759caf2ea4269f45bf8340c4e01",
+  "owner_parent": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+  "receiver_commit": "ab11207b00e92e2bc0f1c7a1dbf10151adc11cb2",
+  "receiver_tree": "30decfb29424584040eb53ce06b99c623b327897",
+  "workflow_blob": "148830ce4d16dff3bd639d1d92811e1eddc4e273",
+  "workflow_sha256": "511e9794cd0348cc736fced740d1cef1ec957ed46cda9bb4817275dfaee35e70",
+  "changed_paths_vs_owner": [
+    "M\t.github/workflows/resonance-owner-install.yml",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/README.md",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/observation.json",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-crossfade.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-crossfade.xml",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-output-inventory.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-two-fixtures.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-inventory-installed.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-inventory-source.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-three-installed.log",
+    "A\tcarr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-three-source.log",
+    "A\tcarr-library/docs/acceptance/res03-owner-book-gates-20261204/owner-book-acceptance.json",
+    "A\tcarr-library/docs/acceptance/res03-owner-book-gates-20261204/owner-book-receipts.patch",
+    "M\tcarr-library/tests/audio/test_clip_crossfade.py",
+    "M\tcarr-library/tests/audio/test_omnivoice_output_signal.py",
+    "M\tcarr-library/tests/audio/test_res01_copy_enrollment.py",
+    "M\tcarr-library/tests/audio/test_res04_output_inventory.py"
+  ],
+  "canonical_selectors": {
+    "early": {
+      "canonical": 16,
+      "receiver": 57,
+      "all_canonical_retained_in_order": true
+    },
+    "post_audio": {
+      "canonical": 12,
+      "receiver": 20,
+      "all_canonical_retained_in_order": true
+    },
+    "installed": {
+      "canonical": 20,
+      "receiver": 69,
+      "all_canonical_retained_in_order": true
+    }
+  },
+  "loopback_modules_source_and_installed": 3,
+  "restored_book_receipt_fields": {
+    "source_book_export_receipts": "'PASS'",
+    "installed_book_export_receipts": "'PASS'"
+  },
+  "all_other_canonical_workflow_bytes_preserved_after_removing_authorized_additions": true,
+  "canonical_evidence_blobs_retained": {
+    "carr-library/docs/acceptance/res03-owner-book-gates-20261204/owner-book-acceptance.json": "4455b5f67cb1aa730752b54b259cfce4a0d38a28",
+    "carr-library/docs/acceptance/res03-owner-book-gates-20261204/owner-book-receipts.patch": "e1c7f270c3f116b1d4e413ebedeefe98a6629ff1"
+  },
+  "unchanged_budgets_minutes": {
+    "job": 90,
+    "post_audio": 6,
+    "installed": 25
+  },
+  "unchanged_actual_python_inventory": 474,
+  "unchanged_installed_bulk": {
+    "A": 6520,
+    "B": 117,
+    "total": 6637
+  },
+  "owner_worktree_head_unchanged": "1ead7e24c56069363044f656d0416fc74c4e4d67",
+  "owner_worktree_clean": true,
+  "remote_mutations": false,
+  "tests_executed": false,
+  "limits": [
+    "Receiver is not the active owner producer source.",
+    "Existing owner artifact acceptance remains scoped to d38aaf8d1e9f007eb3d5c98c07d6b221751d8097.",
+    "Native full-CARR and receiver integration acceptance remain pending their actual gates."
+  ],
+  "superseded_local_draft": "6f128831c1d5b5b9db8a969343afddf98124861d",
+  "canonical_audio_fixture_and_evidence_blobs_retained": {
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/README.md": "f67273aed04d76d48ce8ab9c9e48a7a8f2593d41",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/observation.json": "b35e26e95ecba88344f3fad939d9a44540d05d08",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-crossfade.log": "cb952ae832c7966c39818e02935e7489c8c65ead",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-crossfade.xml": "18cf84cd81f647fb462f97f6daf2f72244abed1a",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-output-inventory.log": "27db842ec67b3c84afa26f50bd4eeba687d19c6c",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/original-two-fixtures.log": "1259f62a11ba59425c262803c07a558765eb56bc",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-inventory-installed.log": "f97d7d8ab1fb1c0a3085d0cd1dff75147f6bb286",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-inventory-source.log": "db602a62ddc6e8c1814f6866a495d8c27ef7db30",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-three-installed.log": "c7a91aa48f0c8b2431d33595c939c54ea1054401",
+    "carr-library/docs/acceptance/canonical-audio-fixtures-20261204/strict-three-source.log": "f30863205452611e14364c391f3b1fe6724f5c0d",
+    "carr-library/tests/audio/test_clip_crossfade.py": "49657bbabc419a45725f4cce1dd48f4119da75cd",
+    "carr-library/tests/audio/test_omnivoice_output_signal.py": "6ea02b2e1f59d9d1ff1952036c920e88aa6a9893",
+    "carr-library/tests/audio/test_res01_copy_enrollment.py": "5fdbcfbcebba1b4c349e90f22df21036876b7986",
+    "carr-library/tests/audio/test_res04_output_inventory.py": "7cdd0701824493c2b835e6f41a40f0e6f7aacd09"
+  },
+  "fixture_test_names_signatures_and_parameterization_unchanged": true,
+  "fixture_paths": [
+    "carr-library/tests/audio/test_clip_crossfade.py",
+    "carr-library/tests/audio/test_omnivoice_output_signal.py",
+    "carr-library/tests/audio/test_res01_copy_enrollment.py",
+    "carr-library/tests/audio/test_res04_output_inventory.py"
+  ],
+  "fixture_paths_absent_from_owner_installed69": true,
+  "production_packaging_scripts_and_bulk_equal_owner_candidate": true,
+  "all_nonworkflow_paths_match_automatic_canonical_owner_merge": true,
+  "original_87c_book_gates_and_evidence_retained": true
+}
