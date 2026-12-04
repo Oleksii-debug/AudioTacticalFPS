@@ -1,0 +1,117 @@
+name: RES-06 completion marker source acceptance
+on:
+  push:
+    branches: ['resonance/res06-completion-marker-ci-50cbabb']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      BASE_SOURCE: '0af628b81b3d2270c3905db9fa4cc9bc91d72c7a'
+      CANDIDATE_SOURCE: '50cbabb92699941a211de590ea9e692947a09c82'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Confirm exact candidate source and install only test dependencies
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$CANDIDATE_SOURCE" HEAD -- carr-library
+          python -B - <<'PY'
+          import importlib.metadata as metadata
+          import os, pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate: application must not be installed.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(pathlib.Path('src').resolve()), str(pathlib.Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+      - name: Reproduce against exact base and restore candidate
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import os, pathlib, subprocess, sys, xml.etree.ElementTree as ET
+          path = pathlib.Path('src/carr_library/assistant/production.py')
+          expected = path.read_bytes()
+          repo_path = 'carr-library/' + path.as_posix()
+          original = subprocess.check_output(['git', 'show', os.environ['BASE_SOURCE'] + ':' + repo_path])
+          try:
+              path.write_bytes(original)
+              completed = subprocess.run([sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+                 'tests/assistant/test_res06_completion_marker.py', '--junitxml=marker-before.xml'])
+          finally:
+              path.write_bytes(expected)
+          assert path.read_bytes() == expected
+          assert completed.returncode == 1, completed.returncode
+          root = ET.parse('marker-before.xml').getroot()
+          cases = root.findall('.//testcase')
+          failed = [c.find('failure') for c in cases if c.find('failure') is not None]
+          assert len(cases) == 15 and len(failed) == 13, (len(cases), len(failed))
+          assert all('DID NOT RAISE' in (f.get('message', '') + (f.text or '')) for f in failed)
+          print('Baseline: 13 reproduced acceptance defects; 2 passing controls.')
+          PY
+          git diff --exit-code
+      - name: Require exact candidate and neighboring regression suites
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -p no:cacheprovider tests/assistant/test_res06_completion_marker.py
+          python -B -m pytest -q -p no:cacheprovider \
+            tests/assistant/test_res06_renderer_identity.py \
+            tests/assistant/test_res06_render_dispatch_cancel.py \
+            tests/assistant/test_res06_audio_production_boundary.py \
+            tests/assistant/test_res06_direct_operation_receipt.py \
+            tests/assistant/test_res06_json_object_planning.py \
+            tests/assistant/test_res06_local_step_schema.py
+          git diff --exit-code
+      - name: Provision Linux test-only FFmpeg if absent
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg
+          ffmpeg -version
+          ffprobe -version
+      - name: Real shared renderer and editable handoff on Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          ffmpeg -version
+          python -B -m pytest -q -p no:cacheprovider tests/assistant/test_res06_real_studio_production.py -k 'voice_free_manual_and_agent_render_without_speech_runtime and wav' --junitxml=real-wav.xml
+          python -B - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('real-wav.xml').getroot().findall('.//testcase')
+          assert len(cases) == 4 and all(not list(c) for c in cases), 'Four actual WAV cases must pass without skip.'
+          PY
