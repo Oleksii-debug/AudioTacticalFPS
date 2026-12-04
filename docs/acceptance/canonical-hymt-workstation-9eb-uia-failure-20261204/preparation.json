@@ -1,0 +1,288 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "application_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "application_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "asset_capacity": {
+    "actual_free_bytes": 235229265920,
+    "available_physical_bytes": 14125465600,
+    "minimum_available_bytes": 10737418240,
+    "required_bytes": 21635970649,
+    "total_physical_bytes": 17174360064,
+    "volume": "D:\\"
+  },
+  "available_before_build": {
+    "available_physical_bytes": 14285897728,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "bundle_manifest_sha256": "5cd10a989a0e83c97bafdf2169272163acace30c7bf04407295302b9f61b2400",
+  "commands": [
+    {
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "download",
+        "--only-binary=:all:",
+        "--no-deps",
+        "--require-hashes",
+        "--no-cache-dir",
+        "-r",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\windows-semantic-cp311.lock",
+        "--dest",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\wheelhouse"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47273752117-1",
+      "elapsed_seconds": 6.516,
+      "family_quiescent": true,
+      "label": "locked-windows-wheels",
+      "owned_launcher_pid": 5436,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "locked-windows-wheels.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 16159,
+        "file": "locked-windows-wheels.stdout.txt",
+        "sha256": "2bbdae3c6b80259875685910b70f0b1489af6d987452535cfee106c5d8734ef8"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--no-cache-dir",
+        "--wheel-dir",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\application",
+        "."
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\build-source\\carr-library",
+      "elapsed_seconds": 3.625,
+      "family_quiescent": true,
+      "label": "first-party-wheel",
+      "owned_launcher_pid": 5544,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "first-party-wheel.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 777,
+        "file": "first-party-wheel.stdout.txt",
+        "sha256": "8ac1efd4fb2fd42cd76f30bf41e25d08a21c5cf33dd685b5081cce895d6e9156"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\build_windows_bundle.py",
+        "--wheel",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\application\\universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "--wheelhouse",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\wheelhouse",
+        "--lock",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\windows-semantic-cp311.lock",
+        "--sbom",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\windows-semantic-sbom.cdx.json",
+        "--python-archive",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\python.tar.gz",
+        "--source-commit",
+        "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+        "--output",
+        "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle"
+      ],
+      "cwd": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+      "elapsed_seconds": 17.203,
+      "family_quiescent": true,
+      "label": "source-bound-bundle",
+      "owned_launcher_pid": 4420,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-bound-bundle.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 208,
+        "file": "source-bound-bundle.stdout.txt",
+        "sha256": "b48ac8448f74e8032797c67a8b2b07cf817d38073b7e2a3df6dd22141c52aad2"
+      },
+      "timeout_seconds": 900
+    }
+  ],
+  "control": {
+    "files": {
+      ".github/scripts/invoke-canonical-hymt-workstation-offline.ps1": {
+        "bytes": 17544,
+        "git_blob": "a80799d1c3026d4f7ccd3af731ad4070b85e2952",
+        "sha256": "e2d596e95eb4610887eb5141f81da2f7e774b43cd79f6d3236ae683ef311d622"
+      },
+      ".github/workflows/resonance-canonical-hymt-workstation.yml": {
+        "bytes": 26683,
+        "git_blob": "3f35106d70471469db42733892807e64a9d827c6",
+        "sha256": "2c36244cf2066c260ba19a805a66ebceeef623e02588fdbbdccb88412f0c190c"
+      },
+      "carr-library/scripts/check_installed_hymt3_observer.py": {
+        "bytes": 8223,
+        "git_blob": "07f7c758c1a858f804ea0c0b7d92cafc4a20dcb5",
+        "sha256": "2b808113fd929d4f08ab5a7bbcbcc6d956e1ed3d5d195bbec452e092db6edacf"
+      },
+      "carr-library/scripts/qualify_hymt3_workstation_public.py": {
+        "bytes": 67447,
+        "git_blob": "b003a0e9ed16ee181ac4b28f995df8b9db94decb",
+        "sha256": "d630ed3a3f2f125e3a5cd8e6f1f9704d05f8a2c3df50c6785dd69abbe8a124f5"
+      },
+      "carr-library/scripts/res09_installed_hymt3_observer.py": {
+        "bytes": 12448,
+        "git_blob": "1d6409ff6de0621b2fa1727af01b5e40bf908102",
+        "sha256": "ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c"
+      },
+      "carr-library/scripts/res09_installed_hymt3_service.py": {
+        "bytes": 22241,
+        "git_blob": "dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f",
+        "sha256": "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
+      },
+      "carr-library/scripts/windows_hymt3_workstation_smoke.py": {
+        "bytes": 72822,
+        "git_blob": "432bb89f50a7323043ade3193ca2c9a0a8d58008",
+        "sha256": "61f325e9b6acbcfc170bb1c1173ed94a4423c2be0fd5094210db5956eb7b9d14"
+      },
+      "carr-library/scripts/windows_local_companion_gui_smoke.py": {
+        "bytes": 96479,
+        "git_blob": "8e5743a771cb936707f1607e1ece33e0840c71e0",
+        "sha256": "40d26dc16723544ae88dd15f48157acacb517600eeccb304a6d6c2173c946ace"
+      },
+      "carr-library/tests/ui/test_hymt3_workstation_probe.py": {
+        "bytes": 23533,
+        "git_blob": "8902aa2bd4ca463cec7181b40f55bd16a2381cdd",
+        "sha256": "7bcb2ca18f196631dc308569dc9d42750b8b5e23fa6c439559c36c371f16ce8a"
+      }
+    },
+    "workflow_commit": "9ebecd96e98aeeff22243aace797412475ad86b3"
+  },
+  "host": {
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "immediately_before_model": {
+    "available_physical_bytes": 14125371392,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "models_executed": false,
+  "original_readback": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "originals": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "source_url": "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q8_0.gguf"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d",
+      "source_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/171527522610996f5f0acf12334e185156ca8f44/LICENSE"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "source_url": "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/LICENSE.txt"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+      "source_url": "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/README.md"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "source_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-win-cpu-x64.zip"
+    }
+  },
+  "plan_sha256": "e60c452ab47fe4ead9d3a5d2931c57e7439519011e1f639c8bc04d0e10cc8d9d",
+  "python_archive": {
+    "bytes": 25470122,
+    "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "source_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  "remaining_capacity": {
+    "actual_free_bytes": 226478170112,
+    "available_physical_bytes": 13870931968,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "schema": "resonance.public-installed-hymt3-preparation/1",
+  "scope": "independent_source_built_installation",
+  "source_after_equal": true,
+  "status": "PREPARED_NOT_INSTALLED",
+  "volume_selection": {
+    "candidates": [
+      {
+        "free_bytes": 235695087616,
+        "parent": "D:\\a\\_temp",
+        "total_bytes": 236205371392,
+        "volume": "D:\\"
+      },
+      {
+        "free_bytes": 82512162816,
+        "parent": "C:\\Users\\runneradmin\\AppData\\Local\\Temp",
+        "total_bytes": 274284392448,
+        "volume": "C:\\"
+      }
+    ],
+    "leaf": "hymt3-installed-47273752117-1",
+    "selected": {
+      "free_bytes": 235695087616,
+      "parent": "D:\\a\\_temp",
+      "total_bytes": 236205371392,
+      "volume": "D:\\"
+    }
+  }
+}

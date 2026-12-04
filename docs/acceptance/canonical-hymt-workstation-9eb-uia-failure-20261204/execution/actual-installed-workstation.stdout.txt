@@ -1,0 +1,24 @@
+FAIL: Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 1205, in main
+    run_locale(args, modules, helper, manifest_path, directory, locale, row)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 1072, in run_locale
+    raise primary
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 997, in run_locale
+    driver.run(source_file, original_bytes, exports)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 919, in run
+    raise self.primary
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 900, in tick
+    self.waiting = next(self.generator)
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 706, in scenario
+    yield from self.configure()
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 538, in configure
+    yield from self.observe(dialog, [('profiles', profiles, 'list', self.api_t('Saved provider accounts'), None, False)],
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 418, in observe
+    self.modules['provider_check'].validate_rows(wanted, value['rows'])
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\tests\ui\native_federated_provider_smoke.py", line 55, in validate_rows
+    require(uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\tests\ui\native_federated_provider_smoke.py", line 42, in require
+    raise AssertionError(message)
+AssertionError: profiles: actual UIA name, role, enabled state or focus did not match.
+

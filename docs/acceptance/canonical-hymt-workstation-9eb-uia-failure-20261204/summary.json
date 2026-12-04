@@ -1,0 +1,219 @@
+{
+  "schema": "resonance.canonical-hymt-workstation-failure-evidence/1",
+  "status": "FAIL",
+  "workflow_commit": "9ebecd96e98aeeff22243aace797412475ad86b3",
+  "workflow_tree": "d70d96d231bfac368385558e0f440afa40406290",
+  "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "product_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "run_id": 47273752117,
+  "job_id": 144842384844,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47273752117",
+  "source_prerequisites": {
+    "status": "PASS",
+    "total": 31,
+    "gui": 19,
+    "retention_and_callback": 5,
+    "original_observer": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "commands": [
+    {
+      "label": "actual-offline-install",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 20.172,
+      "timeout_seconds": 1200,
+      "family_quiescent": true
+    },
+    {
+      "label": "actual-shipped-prepare",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 72.672,
+      "timeout_seconds": 900,
+      "family_quiescent": true
+    },
+    {
+      "label": "bootstrap-external-socket",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.094,
+      "timeout_seconds": 30,
+      "family_quiescent": true
+    },
+    {
+      "label": "installed-external-socket",
+      "status": "PASS",
+      "returncode": 0,
+      "elapsed_seconds": 0.563,
+      "timeout_seconds": 30,
+      "family_quiescent": true
+    },
+    {
+      "label": "actual-installed-workstation",
+      "status": "FAIL",
+      "returncode": 1,
+      "elapsed_seconds": 23.562,
+      "timeout_seconds": 3600,
+      "family_quiescent": true
+    }
+  ],
+  "external_sockets": [
+    {
+      "observation": {
+        "errno": 13,
+        "external_socket": "DENIED",
+        "winerror": 10013
+      },
+      "program": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\runtime\\python.exe",
+      "role": "bootstrap"
+    },
+    {
+      "observation": {
+        "errno": 13,
+        "external_socket": "DENIED",
+        "winerror": 10013
+      },
+      "program": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Scripts\\python.exe",
+      "role": "installed"
+    }
+  ],
+  "actual_gui": {
+    "status": "FAIL",
+    "locale": "en",
+    "passed_checks": [
+      "native profile field: Friendly account name",
+      "native profile field: Address shown by your local translator"
+    ],
+    "approvals": [],
+    "native_ready": {
+      "api_weight_attestation": false,
+      "bridge_pid": 3164,
+      "endpoint": "http://127.0.0.1:18090",
+      "family": "hy-mt3-7b-q8_0-llama-cpu-1",
+      "manifest_sha256": "f43ca34bbcced09621cf3ce4cd6d3e03514071c02547d733f2dad0492803855f",
+      "model_sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "native_archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "native_pid": 1092,
+      "source_lock_sha256": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+    },
+    "native_owners": [
+      {
+        "capacity": {
+          "available_memory_bytes": 14255513600,
+          "minimum_memory_bytes": 10737418240
+        },
+        "closed": true,
+        "failure": null,
+        "family_quiescent": true,
+        "limits": {
+          "active_process_limit": 1,
+          "cpu_affinity": 3,
+          "job_memory_bytes": 12884901888
+        },
+        "pid": 1092,
+        "poll": 1
+      }
+    ],
+    "cleanup": "PASS",
+    "uk": "NOT_RUN"
+  },
+  "first_failure": {
+    "stage": "configure/profile-list independent UIA/MSAA read",
+    "message": "profiles: actual UIA name, role, enabled state or focus did not match.",
+    "failed_observation_path": "workstation/en/providers-01.json",
+    "raw_observation": "RETAINED_IN_EXACT_ARTIFACT; SEPARATE_GET_READ_PENDING",
+    "previous_observation": {
+      "bytes": 414,
+      "client_pid": 684,
+      "file": "providers-00.json",
+      "label": "native profile entry",
+      "sha256": "c2c334ba2ab4dbae10457d917e7d02611c04b739e06263707a3044e728e7ca29"
+    }
+  },
+  "source_after_equal": true,
+  "bundle_after_equal": true,
+  "original_inputs_after_equal": true,
+  "held_contexts_exited": true,
+  "installed_after_equal": true,
+  "source_and_installed_after_equal": true,
+  "firewall": {
+    "programs": 29,
+    "before_after_exact": true,
+    "cleanup": "PASS",
+    "restore_only": "PASS",
+    "original_persistent_profiles_restored": true
+  },
+  "prior_failure_preserved": "c8037ab8e62c0ab55884c3a08ed8555adb877f42",
+  "new_linguistic_quality_review": "NOT_RUN",
+  "new_native_acceptance": "NOT_QUALIFIED",
+  "new_source_or_predicate_change": "NONE",
+  "records": [
+    {
+      "path": "job.log",
+      "bytes": 371232,
+      "sha256": "52ed8242022d77424032aac7673c15aa84a9a7be668120cdf1e7770f407afaf6"
+    },
+    {
+      "path": "preparation.json",
+      "bytes": 10826,
+      "sha256": "c3b650ce08f63c9d94b603a2b06e0e8899b3a880f263719379d8ee1d427b5a93"
+    },
+    {
+      "path": "prerequisite.json",
+      "bytes": 908,
+      "sha256": "e468219f3afaebbf01abac0b4058c1d16b53637af5aa0fda53dd1e86b876560e"
+    },
+    {
+      "path": "acceptance.json",
+      "bytes": 12548,
+      "sha256": "a08d5289294ccdb18c22c7d326898024c2dff3fc34ea72555a59e7bdffd3d443"
+    },
+    {
+      "path": "firewall-final.json",
+      "bytes": 42363,
+      "sha256": "f89704e4fb6911fff6606a3897362260b50b35a104a67ebbe617559784ff314c"
+    },
+    {
+      "path": "firewall-cleanup.json",
+      "bytes": 3053,
+      "sha256": "08102c596b5c823ecdb4f9a73ff77ef95d2a3bacfb879eccef58ccc8c21ec9f1"
+    },
+    {
+      "path": "firewall-always-cleanup.json",
+      "bytes": 3147,
+      "sha256": "91e8b7bd24bb2d8f624e45bd2683f61f5752908c8f0a69f5119b5c1b3b2cdfe1"
+    },
+    {
+      "path": "execution/actual-installed-workstation.stdout.txt",
+      "bytes": 2102,
+      "sha256": "d13e6fd4c8c3d94a00a227c28b69285591d96cc1ff87fae09af28685b7dcd427"
+    },
+    {
+      "path": "execution/actual-installed-workstation.stderr.txt",
+      "bytes": 2723,
+      "sha256": "529e021461640c94a3db6d16b493ec3f4c313efa64b3c6e8203b77694ac8f192"
+    },
+    {
+      "path": "workstation/qualification.json",
+      "bytes": 85946,
+      "sha256": "2d78a1632f3919d0a499c4abc887f98d70004d4460d64bc34ee0689fbdb31fd0"
+    },
+    {
+      "path": "source-contracts/source-contracts.txt",
+      "bytes": 8419,
+      "sha256": "0479900ebd7be8eafe8c7f86901adc37e7411196df499145f1a4aa2253e69968"
+    },
+    {
+      "path": "source-contracts/qualification.json",
+      "bytes": 914,
+      "sha256": "a03e1d6f286f3bab9adc2660b11f55f904d98fe94d68091d1970ad286a25063c"
+    },
+    {
+      "path": "artifact-api.json",
+      "bytes": 918,
+      "sha256": "d69b2d1c246d5576b6bca375d2705c0b58d847cea89ae41c3120f7de2eb82954"
+    }
+  ]
+}

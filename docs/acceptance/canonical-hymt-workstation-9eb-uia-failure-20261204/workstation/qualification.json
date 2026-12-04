@@ -1,0 +1,1344 @@
+{
+  "corpus64_or96_repeated": false,
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 1205, in main\n    run_locale(args, modules, helper, manifest_path, directory, locale, row)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 1072, in run_locale\n    raise primary\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 997, in run_locale\n    driver.run(source_file, original_bytes, exports)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 919, in run\n    raise self.primary\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 900, in tick\n    self.waiting = next(self.generator)\n                   ^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 706, in scenario\n    yield from self.configure()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 538, in configure\n    yield from self.observe(dialog, [('profiles', profiles, 'list', self.api_t('Saved provider accounts'), None, False)],\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 418, in observe\n    self.modules['provider_check'].validate_rows(wanted, value['rows'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 55, in validate_rows\n    require(uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 42, in require\n    raise AssertionError(message)\nAssertionError: profiles: actual UIA name, role, enabled state or focus did not match.\n",
+  "firewall": "EXTERNAL_STRONG_OS_CARRIER_REQUIRED",
+  "held_contexts_exited": true,
+  "installed": {
+    "base_prefix": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\runtime",
+    "bootstrap": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\bootstrap",
+    "bundle_manifest_sha256": "5cd10a989a0e83c97bafdf2169272163acace30c7bf04407295302b9f61b2400",
+    "carr_library": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library",
+    "prefix": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv",
+    "python_files": 474
+  },
+  "installed_after_equal": true,
+  "language_quality": "EXISTING_SCOPED_MACHINE_DRAFT_POLICY_UNCHANGED",
+  "loaded_installed_modules": {
+    "bootstrap": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\bootstrap\\__init__.py",
+      "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+    },
+    "bootstrap.vendor": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\bootstrap\\vendor\\__init__.py",
+      "sha256": "8f17e00a2c1af36780350b8fc4e599391d0f3b1d0b602526175a90fb303b7858"
+    },
+    "bootstrap.vendor.cairn_extractors": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\bootstrap\\vendor\\cairn_extractors\\__init__.py",
+      "sha256": "5cfe4d235642e2dc5d0560660168817947750552a1a536f00aaefb9a356ec23f"
+    },
+    "bootstrap.vendor.cairn_extractors.hasher": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\bootstrap\\vendor\\cairn_extractors\\hasher.py",
+      "sha256": "819a0f42a2d526734637316532aad16313156b970a3ee7590093e6031dbec46b"
+    },
+    "carr_library": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\__init__.py",
+      "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+    },
+    "carr_library.application": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+    },
+    "carr_library.assistant": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\__init__.py",
+      "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+    },
+    "carr_library.assistant.backup_receipt": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\backup_receipt.py",
+      "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+    },
+    "carr_library.assistant.local_tools": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\local_tools.py",
+      "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+    },
+    "carr_library.assistant.models": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\models.py",
+      "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+    },
+    "carr_library.assistant.planner": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\planner.py",
+      "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+    },
+    "carr_library.assistant.schedule_model": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\schedule_model.py",
+      "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+    },
+    "carr_library.assistant.service": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\service.py",
+      "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+    },
+    "carr_library.assistant.snapshots": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\snapshots.py",
+      "sha256": "04264de851e9a650ece840df24ad7b1085a1130942a9f3088201d3e2a9570051"
+    },
+    "carr_library.assistant.state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\state.py",
+      "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+    },
+    "carr_library.assistant.templates": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\templates.py",
+      "sha256": "9ec2f805189b48c3d6008d6b89a5e1294adfe311f1636b4301934520f0c68e63"
+    },
+    "carr_library.assistant.translation": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\translation.py",
+      "sha256": "25b3e223782efd32222fad84f38e21e5654d11bbd5df20c1fe00d853f22fc1ad"
+    },
+    "carr_library.assistant.translation_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\translation_state.py",
+      "sha256": "7d17f37385dd28ef277f288c209d0f41129ec764fe679f3431c696eb7c8d7761"
+    },
+    "carr_library.assistant.translation_structure": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\translation_structure.py",
+      "sha256": "c38afa86df9be433942cb9755cb0976a7fd14fa0a7d6753307d99ee123873de3"
+    },
+    "carr_library.assistant.validation": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\assistant\\validation.py",
+      "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+    },
+    "carr_library.audio": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\__init__.py",
+      "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+    },
+    "carr_library.audio.book_audio": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\book_audio.py",
+      "sha256": "03276803c3becb550fa38adf35e0b2bc22b4708ad9c505127a084ea0caaafa56"
+    },
+    "carr_library.audio.book_batch": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\book_batch.py",
+      "sha256": "6666648e03199c69458347f53df3fc898f9d9febb41ca4a1d866c415b4207748"
+    },
+    "carr_library.audio.book_export": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\book_export.py",
+      "sha256": "0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420"
+    },
+    "carr_library.audio.book_plan": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\book_plan.py",
+      "sha256": "5d8063e4ecfdd3c8c53c1cb8e063727c9d87f23237cefea82e8897bb6d7de756"
+    },
+    "carr_library.audio.book_store": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\book_store.py",
+      "sha256": "fab45276aecf48e3b51dd4c4a8208db43a16781e46c754bfb6c23015ed232c07"
+    },
+    "carr_library.audio.capture_process": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\capture_process.py",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    "carr_library.audio.capture_types": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\capture_types.py",
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+    },
+    "carr_library.audio.cleanup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\cleanup.py",
+      "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"
+    },
+    "carr_library.audio.daisy": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\daisy.py",
+      "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+    },
+    "carr_library.audio.dordiai_discovery": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\dordiai_discovery.py",
+      "sha256": "80e0570a277eb7002c1b72bec019fc998034ef73241d8264f41a5dc7431f0759"
+    },
+    "carr_library.audio.dordiai_worker": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\dordiai_worker.py",
+      "sha256": "d9e0185a935e38cc2e41803e10642e1714ded4a89070241123b0c1127f5aaa13"
+    },
+    "carr_library.audio.engines": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\engines.py",
+      "sha256": "0cdfe934c8062f36a26ba455e97d88add2004c57d82de126f10e7116d851e09c"
+    },
+    "carr_library.audio.export_measurement": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\export_measurement.py",
+      "sha256": "9d986445911b70aaaa67dfb8cd1f18a4f1d0f51cfa62a03c463b7f1c8033c4b5"
+    },
+    "carr_library.audio.ffmpeg": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\ffmpeg.py",
+      "sha256": "d6f6447d77e2745422139f9006fdd90feb003607e7f2e6424afdc9e4752ff76e"
+    },
+    "carr_library.audio.jobs": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\jobs.py",
+      "sha256": "8c2f4a8b9a3130224674c6a8235f53765c2eba75f4599c2050ce3810727da39d"
+    },
+    "carr_library.audio.legacy_playlist_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\legacy_playlist_state.py",
+      "sha256": "41ced6e132599cf3264d75e18e26e5b4917e7b52a0c009de944a45bc648deefa"
+    },
+    "carr_library.audio.loudness_measurement": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\loudness_measurement.py",
+      "sha256": "6e7a673ba46b85549e6a919aad7db756ebfbd64d4c6fef406038d5f210393aad"
+    },
+    "carr_library.audio.managed": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\managed.py",
+      "sha256": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045"
+    },
+    "carr_library.audio.media_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_backup.py",
+      "sha256": "9b7d752ccc9024aed3358ea49acb8eb3d1a66b44ae84729286d0e3358df871a8"
+    },
+    "carr_library.audio.media_conversion": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_conversion.py",
+      "sha256": "01b6eb0e4f630d335c15a93ace42b6119e2fa6a8109dcb56a2fbb4ef49d2cf82"
+    },
+    "carr_library.audio.media_types": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_types.py",
+      "sha256": "0cf95d4c1aff1e4886179d73aba365100eb09667f0ef3e67f8eb8227d6af36e9"
+    },
+    "carr_library.audio.media_worker": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\media_worker.py",
+      "sha256": "24e1c28b2325a0224d0fb06ca9b2d6b22c052d9aab2e8e320a35e3ad577eba53"
+    },
+    "carr_library.audio.model_manifest": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\model_manifest.py",
+      "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+    },
+    "carr_library.audio.models": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\models.py",
+      "sha256": "3f5a1e97969241a2ae9818329550a3e4c0412140895b43ced81d3222f0ad05ac"
+    },
+    "carr_library.audio.mp3_gapless": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\mp3_gapless.py",
+      "sha256": "06fc807c9de3b3d66c60a594d43a7060972e7bbdf1a187b0a8e15a1913185f11"
+    },
+    "carr_library.audio.paths": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\paths.py",
+      "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+    },
+    "carr_library.audio.peak_guard": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\peak_guard.py",
+      "sha256": "ca31db270a4ae5d8e138da5dfa6d558fde296d9c8b4a5d110d2a025d4720554b"
+    },
+    "carr_library.audio.playback": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\playback.py",
+      "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23"
+    },
+    "carr_library.audio.playback_processing": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\playback_processing.py",
+      "sha256": "bd20d05c51e8f956f206e09c4ba18a4cd7b6f3dec301e1c9f5822ed6cffeac15"
+    },
+    "carr_library.audio.player": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\player.py",
+      "sha256": "53758e8ab9135bf95c94f8f9feab9fdd746735cbf1b1439d596598441629d054"
+    },
+    "carr_library.audio.production": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\production.py",
+      "sha256": "5d7cb351f7bf3de9147ffeed3168341d457020409599daec126efff7a4fbe105"
+    },
+    "carr_library.audio.production_markers": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\production_markers.py",
+      "sha256": "3bc27196fb703fa3b746b6b86a742a0b8c5e2994e2ee76fd66c4736a8ea0cfda"
+    },
+    "carr_library.audio.publishing": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\publishing.py",
+      "sha256": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3"
+    },
+    "carr_library.audio.recording": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\recording.py",
+      "sha256": "7725d882cdc3be57bc07523ffc01e3686ab2e3d926c7611b156d297039b44ef5"
+    },
+    "carr_library.audio.recording_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\recording_backup.py",
+      "sha256": "5e58a2ddd77c189f71e790bc00bc5e540bdc3a67012b4fc3eb432c5a98cc28b4"
+    },
+    "carr_library.audio.runtime": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\runtime.py",
+      "sha256": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b"
+    },
+    "carr_library.audio.studio_document": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\studio_document.py",
+      "sha256": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414"
+    },
+    "carr_library.audio.voice_profile_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\voice_profile_backup.py",
+      "sha256": "b3333e729f241d6fb837ad1cb2ec8f3b6772f2410ffaa6b7c99cb50114c49725"
+    },
+    "carr_library.audio.voice_profiles": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\voice_profiles.py",
+      "sha256": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382"
+    },
+    "carr_library.audio.windows_job": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\audio\\windows_job.py",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    "carr_library.backup_capacity": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\backup_capacity.py",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+    },
+    "carr_library.backup_files": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\backup_files.py",
+      "sha256": "9ce3c55a88055a28a723ab9b99c52993463fa6c92972e3357aec0f325a64c8e0"
+    },
+    "carr_library.backup_historical": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\backup_historical.py",
+      "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa"
+    },
+    "carr_library.backup_legacy_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\backup_legacy_state.py",
+      "sha256": "48653ac2d6ae93bc887bd8ef00e8e6da9de284d5ebb8f4e0f82c8b9c4dbf45e8"
+    },
+    "carr_library.catalog._filetype.archive": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\_filetype\\archive.py",
+      "sha256": "2be41e49c62fb03c9e615c77f6f4ba32b545f850a65cdc884e347e2e8f65e0b3"
+    },
+    "carr_library.catalog._filetype.base": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\_filetype\\base.py",
+      "sha256": "76fbea563b92ab0b5b876ab23fb42799e594594b1fac7c09feb384809983419f"
+    },
+    "carr_library.catalog._rispy_parser": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\_rispy_parser.py",
+      "sha256": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d"
+    },
+    "carr_library.catalog.insights": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\insights.py",
+      "sha256": "4a26b578baeb862312e7618c904338767df7c4bdaf02ae059b30592fee087ecc"
+    },
+    "carr_library.catalog.intake": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\intake.py",
+      "sha256": "8e36c232bafb52a46b60cb521b033f30cfe28cb7babbfc01e6987ec0f8e14d72"
+    },
+    "carr_library.catalog.membership": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\membership.py",
+      "sha256": "ba7794fded1d551c9c2fbaada7910ef122cde23d58f8acab9cbeec06dd051bc0"
+    },
+    "carr_library.catalog.office_archive": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\office_archive.py",
+      "sha256": "46858ca6721ac0bc650e00dddbde47a1f0d05451c636e59603f3bea5c0a59593"
+    },
+    "carr_library.catalog.quality": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\quality.py",
+      "sha256": "e770dc72c855be43bfba8095231f81fdefd3c41b02eedcbae655c91573dd5fab"
+    },
+    "carr_library.catalog.read_views": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\read_views.py",
+      "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+    },
+    "carr_library.catalog.reference_exchange": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\reference_exchange.py",
+      "sha256": "8e39d888998cebf4811f3e1215e07514d7f7ca696cdce0dd33cc6b4af1129cdf"
+    },
+    "carr_library.catalog.registration": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\registration.py",
+      "sha256": "d51ace5a5feba65b426ea9a2820e0f3ea852acb256b7dead1b5dabc983eb27a1"
+    },
+    "carr_library.catalog.ris_apply": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\ris_apply.py",
+      "sha256": "f34c3fa98df9fdbb7df8200032c98c37bff3d12713394a3c437f50cb1a686203"
+    },
+    "carr_library.catalog.ris_preview": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\catalog\\ris_preview.py",
+      "sha256": "9ecfa50652d157722063b2668229a521471990d47e772a1c2e3efe7b829320cf"
+    },
+    "carr_library.citations.anchors": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\anchors.py",
+      "sha256": "f36f7470025c6453607cbb1b87805c0e0c44e27af4d8555b037e9b206406bd60"
+    },
+    "carr_library.citations.csl": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\csl.py",
+      "sha256": "03407f5f78fbc2b4ff37aed4d21cd19c12336c7130a3ee571f1497276af26fcb"
+    },
+    "carr_library.citations.historical": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\historical.py",
+      "sha256": "a4421f05e5c80c614219c4b4b00456d7f1ac6b66e2cd769045a0b9c711613d9e"
+    },
+    "carr_library.citations.pdf_review_attestation": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\pdf_review_attestation.py",
+      "sha256": "adcd3a922a218e9aa4bf7aaebc1331bef5322f807383c37dced26dafbdbe14fd"
+    },
+    "carr_library.citations.printed_label_attestation": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\printed_label_attestation.py",
+      "sha256": "55014b472cbc4bbefbd5f69bb18de8d820068649511f2dc77b8c0e4bbc3ccaab"
+    },
+    "carr_library.citations.text_attestation": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\citations\\text_attestation.py",
+      "sha256": "554a567d495d25125e4fa5f0b9a9ecd2ca4700d977bf75a9dd95cd75241af3a2"
+    },
+    "carr_library.conversion": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\__init__.py",
+      "sha256": "f03ec241d7df3697d80f4b288fdaca70125b841410d8532665c2859f3448865f"
+    },
+    "carr_library.conversion.calibre": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\calibre.py",
+      "sha256": "31208ff3c3320bb6e1ce662f962ed7d35ab58667f8789de878ddf38c27ed4696"
+    },
+    "carr_library.conversion.capabilities": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\capabilities.py",
+      "sha256": "f72969b72764c2fe9696172687b0a60974147f3938ee51f9570d872bf8ddda80"
+    },
+    "carr_library.conversion.models": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\models.py",
+      "sha256": "b59cc89a5363304c2490fc2e3cbad7eacc271b41b7bcc7b3134b4fe063c57384"
+    },
+    "carr_library.conversion.office": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\office.py",
+      "sha256": "002f1df757b793a41c56e5f056107045fd803b1ae608ec1e5b31f35117336bde"
+    },
+    "carr_library.conversion.office_profile": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\office_profile.py",
+      "sha256": "495a8fbe4530e43eec7a9c0cf94230b648c5811d4717cc28ea34256de59b1327"
+    },
+    "carr_library.conversion.service": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\conversion\\service.py",
+      "sha256": "2884f6aa9ef76a92b2dfcf12db1a6d7b553c185780f9bc61e9659dbaabf11ae0"
+    },
+    "carr_library.data_paths": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\data_paths.py",
+      "sha256": "e7136a7538df7b3549c87ab1b2a260dee9677c9e4073f3d0d399dea0ced285c1"
+    },
+    "carr_library.delivery_contract": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\delivery_contract.py",
+      "sha256": "436b48ec584f7a9554d5fa7ce35fa4d4d48bc44a7ef5245a4b772137f275d4be"
+    },
+    "carr_library.evidence_drafts": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\evidence_drafts.py",
+      "sha256": "a2ab87f9b1fca0768b6e46dbb34cbe85fd84d584638d79d70b197dd14afb2cab"
+    },
+    "carr_library.extract.document_formats": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\document_formats.py",
+      "sha256": "96dcec60e3091c454607fbf0fb42bc80f4d1a16e4993436297ab62339737336c"
+    },
+    "carr_library.extract.epub_ordered": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\epub_ordered.py",
+      "sha256": "716337dd7de8e64c2ea0e120fe147c653984bdfe2891c2723b143db446772f16"
+    },
+    "carr_library.extract.language_manager": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\language_manager.py",
+      "sha256": "3abd63da47ce1d9dfce31fb782de9467566db490d0bddf25554f5389a7f38b5f"
+    },
+    "carr_library.extract.ocr_languages": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\ocr_languages.py",
+      "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+    },
+    "carr_library.extract.ocr_model_catalog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\ocr_model_catalog.py",
+      "sha256": "2f5d7660f7aeeb8c73f5d0a92aacfac0e81374389c0b84c99eb81c53c002ac0a"
+    },
+    "carr_library.extract.ocr_process": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\ocr_process.py",
+      "sha256": "9f7142d85bb8214a1e3c62bcbdab4e1cbc91a851b468e980d52bbd357860431e"
+    },
+    "carr_library.extract.ocr_runtime": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\ocr_runtime.py",
+      "sha256": "ae66e7aa566ff89410a34db4781a003b6c866a713167cae6b87f29baae5bd6b8"
+    },
+    "carr_library.extract.page_ocr": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\page_ocr.py",
+      "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+    },
+    "carr_library.extract.pinned_tessdata": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\extract\\pinned_tessdata.py",
+      "sha256": "02bbfccd560d26c42acfeaf6f0f7798c4a0ec025cf0bc70d2964b9894f2a1735"
+    },
+    "carr_library.file_publication": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\file_publication.py",
+      "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+    },
+    "carr_library.incremental_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\incremental_backup.py",
+      "sha256": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea"
+    },
+    "carr_library.ingest.batch_scan": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\batch_scan.py",
+      "sha256": "cb4099d60b9811c97191b4d7c90a31813974b1e733b2828ca67ca275c695713d"
+    },
+    "carr_library.ingest.batches": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\batches.py",
+      "sha256": "cc85b231b1360875774f869f1de46980b3c68537e294271d8fb525d682cc567e"
+    },
+    "carr_library.ingest.bundle": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\bundle.py",
+      "sha256": "2a277135bf517dcd63b954e883ddb28a443232da2dc10db902aaf5bf6e2b2008"
+    },
+    "carr_library.ingest.catalog_asset_copy": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\catalog_asset_copy.py",
+      "sha256": "6bf2c048b25176dda254f6ff53fb84d5854b4a11ebbd0cc404273dc6b18208c0"
+    },
+    "carr_library.ingest.pipeline": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\pipeline.py",
+      "sha256": "46f36dc8601de8d9bd168004f986228c6d07c7d099172ea3431eb82fd3b4f865"
+    },
+    "carr_library.ingest.restore": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\restore.py",
+      "sha256": "d5c32b90c6abb1b516bb61a737c46563f109e8c05b271c97b12847ddcbbedb6d"
+    },
+    "carr_library.ingest.retained_assets": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\retained_assets.py",
+      "sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7"
+    },
+    "carr_library.ingest.source_profiles": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\source_profiles.py",
+      "sha256": "f2415185135869592d689e80c2399d50e25d2709436c2a491b88559c139aaa4b"
+    },
+    "carr_library.ingest.streamed_text": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\streamed_text.py",
+      "sha256": "3addaf5a07747285e0f3be60785c7b2ae01462b76f0ef0cbf94e2d11cdaf8f84"
+    },
+    "carr_library.ingest.worker": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\worker.py",
+      "sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa"
+    },
+    "carr_library.ingest.writer_guard": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ingest\\writer_guard.py",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+    },
+    "carr_library.installation_lease": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\installation_lease.py",
+      "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+    },
+    "carr_library.installed_setup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\installed_setup.py",
+      "sha256": "71825ffca1e43bb680131db6ffa65f9e208d071aac59f80bf4c42a9a4dd78385"
+    },
+    "carr_library.keybindings": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\keybindings.py",
+      "sha256": "85a4c837ccc9880b15c1e39ae1534ce5fec432a52b0bac710e603b0068399ef6"
+    },
+    "carr_library.keyboard_preferences": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\keyboard_preferences.py",
+      "sha256": "227e349100dd6bd0f78579bf7c004ef2044f54e7e2bb821e29b79171f72eeb9b"
+    },
+    "carr_library.language_qualification": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\language_qualification\\__init__.py",
+      "sha256": "179c764d00373e7d0d856c22f80c2a7bc91a557cb666e79ca38b3e4faf4b0955"
+    },
+    "carr_library.language_qualification.catalog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\language_qualification\\catalog.py",
+      "sha256": "55185c16306043843d0be8876bef83b95e4b9196c68d521bc4656456acfd8161"
+    },
+    "carr_library.legacy_transcription": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\legacy_transcription.py",
+      "sha256": "72d8794c577e02a5ff9680ea7776f2ccca778514911ca0ee45b1846130e6ac54"
+    },
+    "carr_library.legacy_transcription_schema": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\legacy_transcription_schema.py",
+      "sha256": "2e51774766e81d9396bd6d55a6dec48365a665753551f3150bb0575e7df895b4"
+    },
+    "carr_library.legacy_transcription_values": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\legacy_transcription_values.py",
+      "sha256": "55503ace0d026b6b1017017d56b6668c94fb21ca33db9f0147849f224518da81"
+    },
+    "carr_library.legacy_ui_preferences": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\legacy_ui_preferences.py",
+      "sha256": "4a75701436ac5396e4fcbf0fe12aba8dc07f546214b414e8da9eb46737194919"
+    },
+    "carr_library.library_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\library_backup.py",
+      "sha256": "f4644ce2fb23633cd1f76df8774e52d389ea26fce0cadc3d3010b4a20ba522de"
+    },
+    "carr_library.native_checks": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\native_checks.py",
+      "sha256": "80590fa9df271bd0135eb91299f7b6dcd789e9878a6181f396ff6dccd02454f2"
+    },
+    "carr_library.native_file_metadata": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\native_file_metadata.py",
+      "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+    },
+    "carr_library.offline_policy": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\offline_policy.py",
+      "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+    },
+    "carr_library.operations": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\__init__.py",
+      "sha256": "ebdea3c82f21127155b3be7f6823ff75292644e9abd93857cff7660543c80bf7"
+    },
+    "carr_library.operations._locks": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\_locks.py",
+      "sha256": "933ab31bbc5a98820a4bf200ca8c0b71a493739a27262d7566fc1360bde1e84c"
+    },
+    "carr_library.operations._state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\_state.py",
+      "sha256": "1646abc27c420bcff9d6e1c2d94a6baabd1317aebd602dd5c0835e93b51d2157"
+    },
+    "carr_library.operations.admission": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\admission.py",
+      "sha256": "bd1fa54fcc3a29c661af1ecdf00b9e2c50183b2cb27fd0885f4cd1be47700627"
+    },
+    "carr_library.operations.broker": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\broker.py",
+      "sha256": "5227868b38f53f1aa75ec9133fa5a6d78c869c6e76f82b52ffdf3f5a16363735"
+    },
+    "carr_library.operations.facade": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\facade.py",
+      "sha256": "72c0af4ce17ad0f723a400ce2943ba1ee81157953eb11d19849ca04d13feebcd"
+    },
+    "carr_library.operations.models": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\models.py",
+      "sha256": "35fe34c16dbcfb3b5764c0f537c6152d3bb145ad0304b53917e8e8a75a2198e6"
+    },
+    "carr_library.operations.policy_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\operations\\policy_backup.py",
+      "sha256": "7a5b9098bfbd1c8f23c69f9df45353ccb839dcea711c388dcd6e91cd7cc72e4c"
+    },
+    "carr_library.pending_backup": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\pending_backup.py",
+      "sha256": "41556944497cf4d1a7d6f754e058d4034d06d76731a1d3c69b86858469bdbd36"
+    },
+    "carr_library.progress": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\progress.py",
+      "sha256": "0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4"
+    },
+    "carr_library.progress_audio": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\progress_audio.py",
+      "sha256": "28f485dcfeb663327c0183a30a2b7bd3a7f21ab9b6ededfd3621182924ec515f"
+    },
+    "carr_library.providers": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\providers.py",
+      "sha256": "ba8b80f8527856c42a172bdb70c5bb07fc9bded5472d87ffa292df7dddaa9e61"
+    },
+    "carr_library.reader.appearance": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\appearance.py",
+      "sha256": "b157f77a420bb0640f319751378108673f77024ca00d9382d32db69f21e2b4c2"
+    },
+    "carr_library.reader.book_source": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\book_source.py",
+      "sha256": "bd2ca28f294f88ec5b66cd1d7fef88d0d4e19667da80124f63005e872b52487e"
+    },
+    "carr_library.reader.context": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\context.py",
+      "sha256": "a0f5c24d1f67348c93eb95851d839cdc79a41450b8195ae67b1819f5c0c031e9"
+    },
+    "carr_library.reader.ebook": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\ebook.py",
+      "sha256": "762ddc70867cddb5678789d03d21022b4a8771a768ce40add215acaabed15591"
+    },
+    "carr_library.reader.ebook_contents": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\ebook_contents.py",
+      "sha256": "775090289588bbad23a4a1ec6700da5874e1596529e0b5826fc99caae047234d"
+    },
+    "carr_library.reader.language_routing": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\language_routing.py",
+      "sha256": "ebcc4122cb69272913af1b84cd0bf0c1dd799f70a6c05ab974a35b87e59fec46"
+    },
+    "carr_library.reader.legacy_reading": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\legacy_reading.py",
+      "sha256": "cbbd321133c1656b732eeee6ab186f96c6aba4c421e3d0161524a091835e4501"
+    },
+    "carr_library.reader.live_speech": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\live_speech.py",
+      "sha256": "3c88e64d6d03a52120cf15e3c2d31f3011bbcab1b37324cc9285713f9c1faf14"
+    },
+    "carr_library.reader.media_overlay": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\media_overlay.py",
+      "sha256": "53b5bb70f8df3830b49f9f3f0ffaa3384602f94834863f544736eb69337ad091"
+    },
+    "carr_library.reader.narration": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\narration.py",
+      "sha256": "26ae0829f7aa07b5bea1d496c48a60cc7b0b14ddf0e38e9bafbcb1905ccf36dd"
+    },
+    "carr_library.reader.narration_text": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\narration_text.py",
+      "sha256": "24688a902d2a41e1572577882b0681351b19812923e4a7056946ef2cbfd23b18"
+    },
+    "carr_library.reader.publication_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\publication_state.py",
+      "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+    },
+    "carr_library.reader.reading_desk": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\reading_desk.py",
+      "sha256": "c4c0a848218fa635ad3960e8f6b3f83384e8164bf72323977c4e3f70f0d65f8f"
+    },
+    "carr_library.reader.reading_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\reading_state.py",
+      "sha256": "6d8aeba239c4e542c8d7b9d7686d57ae1d5352e7bb5594c87892cec2f6ac0f7b"
+    },
+    "carr_library.reader.source_file": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\reader\\source_file.py",
+      "sha256": "38854d62307c58be91c97a346f31a0247194444ba99d1025bcd1fb6ad654188c"
+    },
+    "carr_library.research._vendor_rispy.config": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\_vendor_rispy\\config.py",
+      "sha256": "ea3484cac636d44c03f7f9e5177bc90565b237c156166adecbaeca3eb6a79f73"
+    },
+    "carr_library.research.academic_library": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\academic_library.py",
+      "sha256": "bd028fbf1e972bdb8d8f13b510d7c9ca805e1c92412913562facc73bcb4bb026"
+    },
+    "carr_library.research.anchored_export": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\anchored_export.py",
+      "sha256": "90bc77bc3a7966554dc1d260813dfeecc391aeedb35fc4074674b51a59c541d0"
+    },
+    "carr_library.research.bibliography_file": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\bibliography_file.py",
+      "sha256": "d1595d4c39d6c25ccae43523a334c151dc5b106e8784cd7d4ae735d9386622ec"
+    },
+    "carr_library.research.evidence_export": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\evidence_export.py",
+      "sha256": "248d65aa34169aef64c127c58cc88d3c1656b313b9051da133c1a5096b76a29a"
+    },
+    "carr_library.research.export_file": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\export_file.py",
+      "sha256": "4e7a66ffe77261d82c7a85f1cb8af1109c2ef341bc5c39dd440da3940398334f"
+    },
+    "carr_library.research.outline_export": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\outline_export.py",
+      "sha256": "44c9791cce5b0dbcf3b17f17899eea56a1eb3d28697df57aecd613b2c275e11c"
+    },
+    "carr_library.research.query_manager": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\query_manager.py",
+      "sha256": "f92ef0c3a354499cac438a6012eaca74eb5d2d17bc0c6e41a5418e3d08ab03ca"
+    },
+    "carr_library.research.saved_evidence": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\saved_evidence.py",
+      "sha256": "3af260abd9a6c69e3c2f8199162c85852bb06b95932c9f689a93f275ad9948ce"
+    },
+    "carr_library.research.saved_topic_query": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\saved_topic_query.py",
+      "sha256": "7dab20027b312c8d9413c76b92816f83737cb616e780f56dab09fa12c032dd9e"
+    },
+    "carr_library.research.span_snapshot": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\span_snapshot.py",
+      "sha256": "c35123a4688d08403f2bce6b5126b40a89970574c4aff77dcef25b39e6db0559"
+    },
+    "carr_library.research.topic_literature_matrix": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\topic_literature_matrix.py",
+      "sha256": "5ca49d0bf68dbaba32e3a9569fe27aa5da07fd708715659dbf2cbc04e8f2f7cd"
+    },
+    "carr_library.research.topic_search": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\topic_search.py",
+      "sha256": "989bce141cd2d19bfc95d41f5ff74ba6db0cb18cc9f0b60da10f7ad779feb085"
+    },
+    "carr_library.research.topic_tree": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\research\\topic_tree.py",
+      "sha256": "9a34f4c1369011c19db7f272361b5c7f840011331e0b0dc97fc1043d7f7748a7"
+    },
+    "carr_library.runtime_settings": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\runtime_settings.py",
+      "sha256": "3e769cff827511fb0a0b0c366a5b178bff80c57d350975fa50ae7219bebbdc42"
+    },
+    "carr_library.search.federated": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\search\\federated.py",
+      "sha256": "302056cff36df42f58dddcef0ee89c66e17194ff0dc48f0a9f39041fe188af9d"
+    },
+    "carr_library.search.literal": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\search\\literal.py",
+      "sha256": "a59810df2ee20314c38f033fff1b6006fea272595e01dba49037876a6ae1bb82"
+    },
+    "carr_library.search.thematic": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\search\\thematic.py",
+      "sha256": "f5a22e056a29c273677a31653f75ecd8b651a91d9de844ca4656b3a2bbe07df3"
+    },
+    "carr_library.security": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\__init__.py",
+      "sha256": "389f550afdf98ef55194cefa91b815f82b6fc21475bb4a0a1080ffbed1d8d32f"
+    },
+    "carr_library.security._files": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\_files.py",
+      "sha256": "9033bc64aa1541afe8f6e40d7bf7bdba136ef2d07e61023f64a51f8f7da989cd"
+    },
+    "carr_library.security.anchors": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\anchors.py",
+      "sha256": "81d59f23da6710d654e027ec26230cb603c25581771dea09ed51da584fe6cb26"
+    },
+    "carr_library.security.boundary": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\boundary.py",
+      "sha256": "60fe38d06826ed0822d565742e2c6ce744c85dbb6ebd3b2277d6990f72a579ec"
+    },
+    "carr_library.security.controller": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\controller.py",
+      "sha256": "0ecc23fbae2e033595ceae7af9334566d9054115eb8f9a5cc34bf2e045955d5e"
+    },
+    "carr_library.security.credentials": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\credentials.py",
+      "sha256": "c3bda6cd7f4d0647bf663ffae8d684faf24cae23a1f8ace77636d19e10dee77e"
+    },
+    "carr_library.security.entitlements": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\entitlements.py",
+      "sha256": "45bb0c5669993bb2ffe33575092f011086f4427c5972b4e5c4495eecb8c7622e"
+    },
+    "carr_library.security.refresh": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\refresh.py",
+      "sha256": "a378183ec84bfad0e861f9d162609bbd25a7bcf346665795d3ff4c2921efc474"
+    },
+    "carr_library.security.updates": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\security\\updates.py",
+      "sha256": "3bde197db8dae43a7ba09f22269c3d6267d3a1546b9d1a1564abab38d2502bd9"
+    },
+    "carr_library.storage.academic_schema": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\storage\\academic_schema.py",
+      "sha256": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0"
+    },
+    "carr_library.storage.research_schema": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\storage\\research_schema.py",
+      "sha256": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90"
+    },
+    "carr_library.storage.revisions": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\storage\\revisions.py",
+      "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452"
+    },
+    "carr_library.storage.schema_identity": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\storage\\schema_identity.py",
+      "sha256": "1b695fe4e8601897d40d50b451854f0963913976b20d90726a7c7a6e161abbf0"
+    },
+    "carr_library.sync": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\sync\\__init__.py",
+      "sha256": "c07c744635107ad836290ea07ac9817383cf8c1f70e4548aff678299679ec7c9"
+    },
+    "carr_library.sync.vault": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\sync\\vault.py",
+      "sha256": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861"
+    },
+    "carr_library.transcription_receipt": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\transcription_receipt.py",
+      "sha256": "8a164070f6e498ba7cef07450a63f115efc48a50dc443161b486619052398d5e"
+    },
+    "carr_library.transcription_service": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\transcription_service.py",
+      "sha256": "eae4ba5366fa40fc300a715c31bb383578d7879f1afc8dbc9921ab9d074cdc04"
+    },
+    "carr_library.transcription_state": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\transcription_state.py",
+      "sha256": "70bc0414cacb5f3d213dde8939cedc625be2c31ee381add41525698276c18e3e"
+    },
+    "carr_library.ui": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "carr_library.ui._vendor.wx_grid": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\_vendor\\wx_grid\\__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "carr_library.ui._vendor.wx_grid.grid": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\_vendor\\wx_grid\\grid.py",
+      "sha256": "a882fbd283b30b20b139fe2e6ce7ef42f67dbabad57f9fa2f53109f4b04756ff"
+    },
+    "carr_library.ui._vendor.wx_grid.model": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\_vendor\\wx_grid\\model.py",
+      "sha256": "4641a35dcaf106cf5b4b14ca5be0fe6091a57e79c98c1d2f138c052f42911ace"
+    },
+    "carr_library.ui.academic_actions": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\academic_actions.py",
+      "sha256": "1077adc06649a1eedc3df126c739bcf641dd7bc0eb4c3fd19e925bd64be2ddd3"
+    },
+    "carr_library.ui.academic_tools": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\academic_tools.py",
+      "sha256": "35577518430e8062d1244b7c4887144c9f509afa708be4a677a8c816de516d40"
+    },
+    "carr_library.ui.accessible_edit_name": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\accessible_edit_name.py",
+      "sha256": "e3762fd5e529f86a29cc2e3ca776d849e0aadf55e88983bb181192deb9f1eda6"
+    },
+    "carr_library.ui.acquisition_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\acquisition_dialog.py",
+      "sha256": "2447b8bf95c1e96d140ed50304f45ac82e0c40bb8bc5fc2fea64f7975c5a653d"
+    },
+    "carr_library.ui.acquisition_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\acquisition_labels.py",
+      "sha256": "36f23156b9d3d161f0023d85a24e7d693aaaaba1c0f0f425e031a76151fbc500"
+    },
+    "carr_library.ui.api_connection_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\api_connection_labels.py",
+      "sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369"
+    },
+    "carr_library.ui.api_connections": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\api_connections.py",
+      "sha256": "55575fa752b9242ae9a90398599de5f2bddc092ba370c725bb8357a723b447a5"
+    },
+    "carr_library.ui.assistant_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\assistant_dialog.py",
+      "sha256": "4256cb54f4b1f87525c8f69f3a7acb7beed44e20b7e516bee9d8c15bf9c3e5ab"
+    },
+    "carr_library.ui.audio_studio": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py",
+      "sha256": "33d6cb3875918d7c2c75274c2da79215ae874e53a7e20bb63df7d2d63397450a"
+    },
+    "carr_library.ui.backup_dialog_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\backup_dialog_labels.py",
+      "sha256": "8c6e7b2bff05f3f6fcfed80e1170c69a1a171cd8b42f7eb131de39e681aee7c9"
+    },
+    "carr_library.ui.bibliography_import": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\bibliography_import.py",
+      "sha256": "7697ad7565bdb2db27102a2aea94cc3c787823b50f70a2e7ca524a621d8d5b8b"
+    },
+    "carr_library.ui.book_batch_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\book_batch_dialog.py",
+      "sha256": "47ee491ccd0cc6494ed3d1df806ecf759663f335e82fc9fe71e647508851edaa"
+    },
+    "carr_library.ui.builtin_keyboard_commands": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\builtin_keyboard_commands.py",
+      "sha256": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a"
+    },
+    "carr_library.ui.catalog_insights_actions": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\catalog_insights_actions.py",
+      "sha256": "e3ddb33734f4f824e4352a0e95690e90b8f377f53e08ad21688ab5fd93088ed0"
+    },
+    "carr_library.ui.catalog_metadata_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\catalog_metadata_dialog.py",
+      "sha256": "5c685114241e00b16021a266f7239541d30a9abaf7b69c11c100401f67eba11f"
+    },
+    "carr_library.ui.catalog_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\catalog_panel.py",
+      "sha256": "9782ca4502fcd9ee649ff8e9a14a550f0ed4b99829c3aec447fe475ea087e70e"
+    },
+    "carr_library.ui.catalog_quality": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\catalog_quality.py",
+      "sha256": "4c031ee7c1ece6d4a26e915a7e39d2511df026038840eab0d060002383d7cbe7"
+    },
+    "carr_library.ui.catalog_tools_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\catalog_tools_dialog.py",
+      "sha256": "1c8f6571248c879f58faa08d50d62c7843a04f34060235dd9f6769523c5d48ce"
+    },
+    "carr_library.ui.command_registry": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\command_registry.py",
+      "sha256": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015"
+    },
+    "carr_library.ui.desktop_app": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+      "sha256": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02"
+    },
+    "carr_library.ui.desktop_evidence_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_evidence_panel.py",
+      "sha256": "625b36c885e78f780f84de5cd784b6c06744d22d77da1b8ae879589949ca1f54"
+    },
+    "carr_library.ui.document_conversion": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\document_conversion.py",
+      "sha256": "9b78330314cf012657ad26bbcb625d0b41505c2cf75cfeb9820a5ab722d66e5b"
+    },
+    "carr_library.ui.ebook_actions": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\ebook_actions.py",
+      "sha256": "35d8ecec3bee5bbd336329593e00a4961695c4556b33ff0ffa63003be15f4af7"
+    },
+    "carr_library.ui.ebook_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\ebook_dialog.py",
+      "sha256": "aea57d98abbd24cd191a4f2d0199800a81b808fe6e908e5d767ca472c9d11686"
+    },
+    "carr_library.ui.ebook_locale": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\ebook_locale.py",
+      "sha256": "a83337c151896da6bafc6118d14ef9db85ee866295675437c14942b6b14488ec"
+    },
+    "carr_library.ui.ebook_model": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\ebook_model.py",
+      "sha256": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461"
+    },
+    "carr_library.ui.ebook_reader": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\ebook_reader.py",
+      "sha256": "a7b08161c0a4e62d72fb3040e8cd6398b9cd190dce1378b5f94a5105b8f5d91d"
+    },
+    "carr_library.ui.edition_search": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\edition_search.py",
+      "sha256": "9c761fc6c1c7983e978be3da5edf441cbd29c956b9d39ca90449a461a14b0123"
+    },
+    "carr_library.ui.engine_settings": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\engine_settings.py",
+      "sha256": "d1784870673e83cdef213a98a346026c01343dd2a6ea0cb7b41f1dd99f9347cc"
+    },
+    "carr_library.ui.engine_settings_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\engine_settings_labels.py",
+      "sha256": "5122727bf2406b32d3da942e4e034183a362097008cdf982b0956e79b3569181"
+    },
+    "carr_library.ui.evidence_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\evidence_panel.py",
+      "sha256": "fd4896a3cfec1555129a85a76e4f64a854bc3c4ed33c1a467b42fd899b1c1b28"
+    },
+    "carr_library.ui.export_destination": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\export_destination.py",
+      "sha256": "c7070aec9ef76a84c9b6b556f41e9ce07a83c5b2ee8a58c0e43162cdb0429952"
+    },
+    "carr_library.ui.federated_search": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+      "sha256": "d753742ffbbc0a90acf5b75aa71e625b814de13fbd5bd7983e24a7fdaa4d3c64"
+    },
+    "carr_library.ui.incremental_backup_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\incremental_backup_dialog.py",
+      "sha256": "25483620249b4f2c8a786d08b960c5804388d161c38f4fba60608203ccff1b4f"
+    },
+    "carr_library.ui.keyboard_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\keyboard_labels.py",
+      "sha256": "639c6139c604e40763f93061b5e1a0989f7d7489aae3b40f3dee52afe79d72d3"
+    },
+    "carr_library.ui.keyboard_settings": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\keyboard_settings.py",
+      "sha256": "8b8ee352d4367f678caad592838e1843480ab4c9623487b3496a389bbc213d55"
+    },
+    "carr_library.ui.language_matrix": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\language_matrix.py",
+      "sha256": "5e99ee32821a7f973c1bf39b0fa219953ec533c753144bfee8a8b415250fcb33"
+    },
+    "carr_library.ui.language_matrix_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\language_matrix_labels.py",
+      "sha256": "05384177d78512e706523e8c5febd63e608721bd426016adb68a94f49a01a44e"
+    },
+    "carr_library.ui.literal_static_text": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\literal_static_text.py",
+      "sha256": "70c6096009bdd9b605b950310b62f9a2b6aee475d1a793bc5d7740ce3e0bd89f"
+    },
+    "carr_library.ui.literature_matrix": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\literature_matrix.py",
+      "sha256": "70bfc59f6b082c3acd864882e353841ccde7a768797e40e40abfdf9f8e8f43a5"
+    },
+    "carr_library.ui.media_conversion": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\media_conversion.py",
+      "sha256": "c8a43cfbd04091753077ff8ff025140f0cbd1008c001ba74fde197b129129488"
+    },
+    "carr_library.ui.media_overlay_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\media_overlay_dialog.py",
+      "sha256": "75f11b976c66c6bee5c3c80e91ab0a485e6eb9398a316d00259b60f98feb2d68"
+    },
+    "carr_library.ui.menu_localization": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\menu_localization.py",
+      "sha256": "69d9ce4c1afad2abeaa3be14352aa40f2f03d76c5885039412c5fde155c8255e"
+    },
+    "carr_library.ui.narration_editor": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\narration_editor.py",
+      "sha256": "7938ede6fef2a698e958667b808c5a96570421c247c059a7a302b9fb5fe5c95a"
+    },
+    "carr_library.ui.notebook_search": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\notebook_search.py",
+      "sha256": "e33db7cdad41674251e6f2d68d35d7b7df4cd56b805de297523afe247610782d"
+    },
+    "carr_library.ui.operation_progress": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\operation_progress.py",
+      "sha256": "5ba83475b20838576cdc15c36c82e92abef5ae1d5502145eeecfebc1ec504460"
+    },
+    "carr_library.ui.operations_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\operations_dialog.py",
+      "sha256": "c28e9d19209e06c2e2fa1c73d1a8d1d124e5d83b794b092ff83921339a6b6b74"
+    },
+    "carr_library.ui.operations_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\operations_labels.py",
+      "sha256": "601b7c453a99b52222a50bcd3c6603788f0596d6f9f253f5c343ce816af8ddee"
+    },
+    "carr_library.ui.page_context_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\page_context_dialog.py",
+      "sha256": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6"
+    },
+    "carr_library.ui.paged_search_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\paged_search_panel.py",
+      "sha256": "57920f7e170dd43621245b856df8e60ce0519626a471da4a39db610a3aaf4db9"
+    },
+    "carr_library.ui.portable_sync": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\portable_sync.py",
+      "sha256": "3c560106c555420ae07600ab7d147c9cbd9e3fe4eaa1afe01ba846587bee1eb8"
+    },
+    "carr_library.ui.productivity": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\productivity.py",
+      "sha256": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab"
+    },
+    "carr_library.ui.progress_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\progress_labels.py",
+      "sha256": "f532c38e59405a99b5cbcf3cdf7614cecba683d9dfab24b6b13031e370ff4409"
+    },
+    "carr_library.ui.publication_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\publication_labels.py",
+      "sha256": "96f0e31ea89a83705c27ed1fe72e752ebb795c9394b0cb4197ead63446465b4e"
+    },
+    "carr_library.ui.query_manager": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\query_manager.py",
+      "sha256": "b7c51f839f8f97217d265d28f0dd27a8a506fb69d9352282caa5eaff4ebecb02"
+    },
+    "carr_library.ui.reader_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\reader_labels.py",
+      "sha256": "92860e6a94c673245ce73cefa2c9194b69bec31a04ed884564ec1605338cd4d5"
+    },
+    "carr_library.ui.reading_desk": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\reading_desk.py",
+      "sha256": "4d15873dda5375d7d64a9b238973e48163eeaaed4cec3bef63067480089cc3f7"
+    },
+    "carr_library.ui.reading_import": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\reading_import.py",
+      "sha256": "e27d79bd5b88161ef6710f39acc02ed6b23f43b957b270c89cb472e56c4aea21"
+    },
+    "carr_library.ui.recording_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\recording_dialog.py",
+      "sha256": "538ba6670f50bb1a4f6958fb92ca6b199020d6f10e0b9c544b38e50d961c3052"
+    },
+    "carr_library.ui.research_actions": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\research_actions.py",
+      "sha256": "a3dc3bc6189d0789c2f8a1f52b9eb0822145e58a06efc60a3ddc467e2d4f4678"
+    },
+    "carr_library.ui.save_all": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\save_all.py",
+      "sha256": "554d82d1266eeaa0369147f1082855a7443ce839d9a442272afc16bc613bd107"
+    },
+    "carr_library.ui.saved_search_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\saved_search_labels.py",
+      "sha256": "01aa9237ddcf3e7192267c80aa62660244cf376ddfc67730041f0a0a47edcd7c"
+    },
+    "carr_library.ui.scope_bindings": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\scope_bindings.py",
+      "sha256": "f49c59508a7f08df4b4e8d9b898992fd1200386223cddf18a1f9c95fc96e06f8"
+    },
+    "carr_library.ui.search_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\search_labels.py",
+      "sha256": "8cc28e5191909789c57a6e93004b9c69e855c2e5617a2c10c6c07ddad1fc6de7"
+    },
+    "carr_library.ui.search_model": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\search_model.py",
+      "sha256": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73"
+    },
+    "carr_library.ui.search_paging": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\search_paging.py",
+      "sha256": "584afdfd43ef864d783b2b2c89bf838a8934d5e9d1df76b864ef26dd7a4888ca"
+    },
+    "carr_library.ui.search_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\search_panel.py",
+      "sha256": "a1d5f79c28532d9d21272744da70cbdde473606d66b784a42104ef37fcab3e1e"
+    },
+    "carr_library.ui.source_launch": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\source_launch.py",
+      "sha256": "8c2e87eee3a0e0437ac8518f98f1219affd4cbfea8412a6fc954bd59939dc92d"
+    },
+    "carr_library.ui.source_review": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\source_review.py",
+      "sha256": "f383f47ce12a8cd2caab657f33494322d9242ec7ef10a0b9d0cda0384b664185"
+    },
+    "carr_library.ui.studio_dialog_language": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\studio_dialog_language.py",
+      "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b"
+    },
+    "carr_library.ui.studio_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\studio_labels.py",
+      "sha256": "fdf81abdf0931ea070d7c84402b89c72af0c5373b47e52f7b50f1d8960ab0cc8"
+    },
+    "carr_library.ui.topic_panel": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\topic_panel.py",
+      "sha256": "babc00b200f0ac56d5fb14102f6fcdbf24fd931fa02fd96410a628a2ea98c9b9"
+    },
+    "carr_library.ui.transcription_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\transcription_dialog.py",
+      "sha256": "86324b7310e94f1cdca70b4054e6da19bf5797d9e3c3cfb0de98a19f30b68c7b"
+    },
+    "carr_library.ui.transcription_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\transcription_labels.py",
+      "sha256": "2083634f0ec6114e8614322589cf6850eac9b59955e18e2fba3a7f503625f7c6"
+    },
+    "carr_library.ui.translation_dialog": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\translation_dialog.py",
+      "sha256": "cba6fdf62b2f16f1b4d667b125ba1b0a917e4e3106f731de4006501962b6f226"
+    },
+    "carr_library.ui.translation_labels": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\translation_labels.py",
+      "sha256": "112a619d2395221a2deb3cd2b9789347954c3930202fcb17145fc58a4cefa252"
+    },
+    "carr_library.ui.trust_status": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\trust_status.py",
+      "sha256": "fae3d81eced64b4ad729a23023edbfb8d550398dcbfa7a49a50c121ffe0eca9e"
+    },
+    "carr_library.ui.workspace_shell": {
+      "path": "D:\\a\\_temp\\hymt3-installed-47273752117-1\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\workspace_shell.py",
+      "sha256": "36c92e95caed1a8c84c2c505040fea2b6bc816511b0f1d80e0c7e4f151bf936f"
+    }
+  },
+  "locales": {
+    "en": {
+      "approvals": [],
+      "checks": [
+        "native profile field: Friendly account name",
+        "native profile field: Address shown by your local translator"
+      ],
+      "cleanup": "PASS",
+      "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 900, in tick\n    self.waiting = next(self.generator)\n                   ^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 706, in scenario\n    yield from self.configure()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 538, in configure\n    yield from self.observe(dialog, [('profiles', profiles, 'list', self.api_t('Saved provider accounts'), None, False)],\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 418, in observe\n    self.modules['provider_check'].validate_rows(wanted, value['rows'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 55, in validate_rows\n    require(uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 42, in require\n    raise AssertionError(message)\nAssertionError: profiles: actual UIA name, role, enabled state or focus did not match.\n",
+      "failure_stage": "desktop ready",
+      "keyboard": [
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 32,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 313,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 317,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 13,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 131842
+        },
+        {
+          "key": 13,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66320
+        },
+        {
+          "key": 13,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 197378
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 9,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        },
+        {
+          "key": 27,
+          "modifiers": [],
+          "pid": 3164,
+          "window": 66286
+        }
+      ],
+      "locale": "en",
+      "native_after_stop": {
+        "pid": 1092,
+        "returncode_after_owned_stop": 1,
+        "stopped": true
+      },
+      "native_owners": [
+        {
+          "capacity": {
+            "available_memory_bytes": 14255513600,
+            "minimum_memory_bytes": 10737418240
+          },
+          "closed": true,
+          "failure": null,
+          "family_quiescent": true,
+          "limits": {
+            "active_process_limit": 1,
+            "cpu_affinity": 3,
+            "job_memory_bytes": 12884901888
+          },
+          "pid": 1092,
+          "poll": 1
+        }
+      ],
+      "primary_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 997, in run_locale\n    driver.run(source_file, original_bytes, exports)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 919, in run\n    raise self.primary\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 900, in tick\n    self.waiting = next(self.generator)\n                   ^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 706, in scenario\n    yield from self.configure()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 538, in configure\n    yield from self.observe(dialog, [('profiles', profiles, 'list', self.api_t('Saved provider accounts'), None, False)],\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py\", line 418, in observe\n    self.modules['provider_check'].validate_rows(wanted, value['rows'])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 55, in validate_rows\n    require(uia.get('result') == 'OBSERVED' and uia.get('name') == target['expected_name']\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\tests\\ui\\native_federated_provider_smoke.py\", line 42, in require\n    raise AssertionError(message)\nAssertionError: profiles: actual UIA name, role, enabled state or focus did not match.\n",
+      "profile": {
+        "capabilities": [
+          "translation"
+        ],
+        "credential_ref": null,
+        "endpoint": "http://127.0.0.1:18090",
+        "id": "6eb94746919943f6a42977f90ec64101",
+        "local": true,
+        "model": "hy-mt3-7b-q8_0-llama-cpu-1",
+        "name": "Local English/Ukrainian translator (Hy-MT3)",
+        "provider": "libretranslate-local"
+      },
+      "providers": [
+        {
+          "bytes": 414,
+          "client_pid": 684,
+          "file": "providers-00.json",
+          "label": "native profile entry",
+          "sha256": "c2c334ba2ab4dbae10457d917e7d02611c04b739e06263707a3044e728e7ca29"
+        }
+      ],
+      "ready": {
+        "api_weight_attestation": false,
+        "bridge_pid": 3164,
+        "endpoint": "http://127.0.0.1:18090",
+        "family": "hy-mt3-7b-q8_0-llama-cpu-1",
+        "manifest_sha256": "f43ca34bbcced09621cf3ce4cd6d3e03514071c02547d733f2dad0492803855f",
+        "model_sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+        "native_archive_sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+        "native_pid": 1092,
+        "source_lock_sha256": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+      },
+      "status": "FAIL"
+    }
+  },
+  "native_or_product_authority_modified": false,
+  "nvda": "NOT_RUN",
+  "prepared_manifest_sha256": "f43ca34bbcced09621cf3ce4cd6d3e03514071c02547d733f2dad0492803855f",
+  "prior_45_post_backend_repeated": false,
+  "prior_backend": {
+    "git_blob": "1a269355d12d3c6bfe8163c06504925a6c085089",
+    "job": 144629650850,
+    "run": 47211456501,
+    "scope": "PRIOR_BACKEND_ONLY_NOT_THIS_GUI_EXECUTION",
+    "sha256": "eaa1f2999f5a129dc3a8582549b321c30e6fbb74a1335e00ec0f87495f06b87a"
+  },
+  "private_artifacts_or_code": false,
+  "schema": "resonance.installed-hymt3-native-workstation/1",
+  "setup_console_keyboard": "NOT_RUN; unchanged shipped run API is the runtime owner",
+  "shipped_helper_sha256": {
+    "SetupLocalTranslator.cmd": "841e8f99a0eb86ad9039212e9e939ddc14cfcc29eaac73a91078007713e55c29",
+    "StartLocalTranslator.cmd": "0d7877296d2d8ab7dc0b060a9b52650f765983d5cbf7a05ba6d0dc792d3cf9e5",
+    "tools/hymt3-setup/NOTICES.txt": "183b62c5830441aaa0d548075cc540f69ebf2f6429292c04d83eff8f58d6d3a0",
+    "tools/hymt3-setup/resonance_hymt3_bridge.py": "81dabd73ebbbabdb05f2261edea7277f667f8118bb1ef6857b76193f755b1041",
+    "tools/hymt3-setup/resonance_hymt3_protocol.py": "10a2bab2ef7faea25cdf483b8a4196afc789cc7f4d84e7b4b1acc9ff936fec9e",
+    "tools/hymt3-setup/setup_local_translation.py": "5a6bd72d5b4f608bc43c931f86b842ba5227a84964afbcd3ae59bc3ca1e28d74",
+    "tools/hymt3-setup/source-lock.json": "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+  },
+  "source_after_equal": true,
+  "source_and_installed_after_equal": true,
+  "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "status": "FAIL"
+}
