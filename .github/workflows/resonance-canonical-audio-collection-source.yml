@@ -1,0 +1,284 @@
+name: Canonical audio collection source closure
+
+on:
+  push:
+    branches: ['resonance/canonical-audio-collection-5b-20261204']
+    paths:
+      - '.github/workflows/resonance-canonical-audio-collection-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-audio-collection-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Windows / original product / 76 two-mode cases and complete collection
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PRODUCT_SHA: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
+      PRODUCT_TREE: 9693dd478440b531950d87b06655c2620129a6c7
+      QA_SHA: 6f3bef26a158cdf288d592e7f5abba66f9dc96d6
+      QA_TREE: 2dc866287550ca381f5227519769d5c23d283af3
+      SOURCE_PINS: >-
+        {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","packaging/windows-cp311.lock":"70203838a49053d37fb3f3edc79bcdf223a40f4b","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/ci_audio_check.py":"a593876380427b181b3a7a23cb81afbbb9b817ec","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","tests/__init__.py":"6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331","tests/audio/test_dordiai_native_child.py":"8992da753b66357d1d13c902c8376476aaf7e963","tests/audio/test_dordiai_discovery.py":"2b579fc2486cc39d64c914d9bf3f6d06fd0f5599","tests/audio/test_owned_audio_processes.py":"7933c55f8e7240766e18ec2c5b803411648055d0","tests/audio/test_dordiai_output_identity.py":"68263134bdc7b1ed006fafce21af947ce0f4021c","tests/audio/test_local_setup_runtime.py":"b2c1440e43017170de820ca88e9c14ca2bdd0dd2"}
+    steps:
+      - name: Preserve original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 6f3bef26a158cdf288d592e7f5abba66f9dc96d6
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind both complete trees and unchanged production bytes
+        run: |
+          set -euo pipefail
+          mkdir -p ../../canonical-audio-collection-results
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, pathlib, stat, struct, subprocess, sys
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-collection-results'
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9) and struct.calcsize('P') == 8
+          def git(root, *args):
+              return subprocess.check_output(['git', *args], cwd=root)
+          def tree(root):
+              result = {}
+              for row in git(root, 'ls-tree', '--full-tree', '-r', '-z', 'HEAD').split(b'\0'):
+                  if row:
+                      header, name = row.split(b'\t', 1)
+                      mode, kind, blob = header.decode('ascii').split()
+                      assert kind == 'blob' and mode == '100644'
+                      result[name.decode('utf-8')] = blob
+              return result
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+              assert git(root, 'rev-parse', 'HEAD').decode().strip() == os.environ[prefix + '_SHA']
+              assert git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ[prefix + '_TREE']
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          original, corrected = tree(product), tree(qa)
+          assert len(original) == len(corrected) == 4124 and set(original) == set(corrected)
+          expected_delta = {'carr-library/tests/audio/test_dordiai_native_child.py',
+                            'carr-library/tests/audio/test_local_setup_runtime.py'}
+          assert {p for p in original if original[p] != corrected[p]} == expected_delta
+          def admitted(root, relative, expected):
+              path = root.parent / relative
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= 2 * 1024 * 1024
+              with path.open('rb', buffering=0) as stream:
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+                  after = os.fstat(stream.fileno())
+              identity = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+              assert identity(before) == identity(after) == identity(path.lstat()) and len(raw) == before.st_size
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+              return raw
+          production = {p: b for p, b in original.items()
+                        if p.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}
+          assert len(production) == 550 and sum(p.endswith('.py') for p in production) == 476
+          hashes = {}
+          for relative, blob in production.items():
+              left = admitted(product, relative, blob)
+              right = admitted(qa, relative, blob)
+              assert left == right
+              hashes[relative] = {'git_blob': blob, 'bytes': len(left), 'sha256': hashlib.sha256(left).hexdigest()}
+          pins = json.loads(os.environ['SOURCE_PINS'])
+          assert len(pins) == 12
+          for relative, expected in pins.items():
+              raw = admitted(qa, 'carr-library/' + relative, expected)
+              if relative.endswith('.py'):
+                  compile(raw, relative, 'exec', dont_inherit=True)
+          spec = importlib.util.spec_from_file_location('fixed_audio_final_selectors', qa / 'scripts/final_core_selectors.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          plan = module.read_plan()
+          assert len(plan['module_blobs']) == 109 and module.COUNTS == {'source': 105, 'installed': 81, 'installed_media': 19}
+          record = {'schema': 'resonance.audio-collection-source/1', 'status': 'SOURCE_BOUND',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'qa_commit': os.environ['QA_SHA'], 'qa_tree': os.environ['QA_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'source_pins': pins,
+              'changed_paths': sorted(expected_delta), 'production_files': hashes,
+              'selector_plan_sha256': module.PLAN_SHA256, 'selector_modules': 109,
+              'scope': 'Test-only import and display-ID corrections; original product bytes unchanged.'}
+          (output / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps({'status': record['status'], 'production_files': len(hashes),
+              'python_files': 476, 'changed_paths': sorted(expected_delta)}))
+          PY
+      - name: Prepare the original public audio source dependency profile
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -I -B -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          # This is the original source application, with no optional model or
+          # native-runtime acquisition and no delivery/runtime build.
+          python -I -B -m pip install --no-deps --no-build-isolation ../../product/carr-library
+          python -I -B -m pip check
+          python -I -B -m pip list --format=json > ../../canonical-audio-collection-results/dependencies.json
+      - name: Require complete 36 and 40 through the original owned runner
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 \
+            tests/audio/test_dordiai_native_child.py tests/audio/test_local_setup_runtime.py \
+            2>&1 | tee ../../canonical-audio-collection-results/per-module.txt
+      - name: Require the same 76 actual cases under the failed bulk import mode
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -B -X utf8 scripts/ci_audio_check.py -q -rs --tb=short \
+            -o xfail_strict=true -o faulthandler_timeout=90 --import-mode=importlib \
+            --junitxml=../../canonical-audio-collection-results/importlib.xml \
+            tests/audio/test_dordiai_native_child.py tests/audio/test_local_setup_runtime.py \
+            2>&1 | tee ../../canonical-audio-collection-results/importlib.txt
+          cp audio-ci-results/audio-collection.json ../../canonical-audio-collection-results/importlib-collection.json
+      - name: Collect the complete original audio selection without executing it
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          # Exactly the original failed selection; only collect-only and
+          # compact display are added. No test selector or input is removed.
+          python -B -X utf8 scripts/ci_audio_check.py --collect-only -qq --tb=short \
+            --import-mode=importlib tests/assistant tests/audio \
+            tests/reader/test_narration_text.py tests/ui/test_audio_studio.py \
+            tests/ui/test_audio_playback_controls.py tests/ui/test_api_connections.py \
+            tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py \
+            tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py \
+            tests/e2e/test_audio_cli.py \
+            2>&1 | tee ../../canonical-audio-collection-results/full-collection.txt
+          cp audio-ci-results/audio-collection.json ../../canonical-audio-collection-results/full-collection.json
+      - name: Verify exact execution counts, full collection and unchanged production
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, xml.etree.ElementTree as ET
+          qa = pathlib.Path.cwd().resolve()
+          product = qa.parents[1] / 'product' / 'carr-library'
+          output = qa.parents[1] / 'canonical-audio-collection-results'
+          def read(name, limit):
+              raw = (output / name).read_bytes()
+              assert len(raw) <= limit, name
+              return raw
+          before = json.loads(read('source-before.json', 256 * 1024))
+          text = read('per-module.txt', 32 * 1024 * 1024).decode('utf-8-sig')
+          pattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=[0-9]+\.[0-9]{2}$')
+          rows = [m.groups() for line in text.splitlines() if (m := pattern.fullmatch(line))]
+          expected = {'tests/audio/test_dordiai_native_child.py': 36,
+                      'tests/audio/test_local_setup_runtime.py': 40}
+          assert len(rows) == 2 and {r[1] for r in rows} == set(expected)
+          for status, name, passed, failed, skipped, code in rows:
+              assert (status, int(passed), int(failed), int(skipped), int(code)) == ('PASS', expected[name], 0, 0, 0)
+          assert [line for line in text.splitlines() if line.startswith('Required suites complete:')] == [
+              'Required suites complete: 2; passed=2; failed=0']
+          cases = list(ET.fromstring(read('importlib.xml', 512 * 1024)).iter('testcase'))
+          assert len(cases) == 76
+          assert all(not any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')) for case in cases)
+          assert all(not suite.findall('error') for suite in ET.fromstring(read('importlib.xml', 512 * 1024)).iter('testsuite'))
+          for name, count in (('importlib-collection.json', 76), ('full-collection.json', 25143)):
+              record = json.loads(read(name, 256 * 1024))
+              assert record['collected'] == count and record['oversized_count'] == 0 and record['oversized_labels'] == []
+              assert record['limit_utf16_units'] == 32767
+              assert record['max_assignment_utf16_units_with_nul'] <= 32767
+          for relative, row in before['production_files'].items():
+              for root in (product, qa):
+                  raw = (root.parent / relative).read_bytes()
+                  assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256'], relative
+          for relative, expected_blob in before['source_pins'].items():
+              raw = (qa / relative).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected_blob, relative
+          for root, prefix in ((product, 'PRODUCT'), (qa, 'QA')):
+              for suffix, expected_name in (('HEAD', '_SHA'), ('HEAD^{tree}', '_TREE')):
+                  assert subprocess.check_output(['git', 'rev-parse', suffix], cwd=root).decode().strip() == os.environ[prefix + expected_name]
+              assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()
+          receipt = {'schema': 'resonance.audio-collection-source/1', 'status': 'PASS',
+              'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],
+              'qa_commit': os.environ['QA_SHA'], 'qa_tree': os.environ['QA_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'], 'per_module_cases': 76, 'importlib_cases': 76,
+              'full_original_selection_collected': 25143, 'production_files_unchanged': 550,
+              'production_python_files_unchanged': 476, 'original_failure': 'PRESERVED',
+              'full_audio_selection_execution': 'NOT_RUN_BY_THIS_GATE',
+              'models_or_audio_runtime_acquired': False,
+              'whole_product_delivery': 'NOT_QUALIFIED_BY_THIS_SOURCE_GATE'}
+          (output / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+      - name: Retain exact bounded observations including first failure
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().resolve().parents[1] / 'canonical-audio-collection-results'
+          names = ('source-before.json', 'dependencies.json', 'per-module.txt', 'importlib.xml',
+                   'importlib.txt', 'importlib-collection.json', 'full-collection.txt',
+                   'full-collection.json', 'qualification.json')
+          total = 0
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          for name in names:
+              try:
+                  path = root / name
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not getattr(before, 'st_file_attributes', 0) & 0x400
+                  maximum = 32 * 1024 * 1024 if name.endswith('.txt') else 512 * 1024
+                  assert 0 <= before.st_size <= maximum
+                  with path.open('rb', buffering=0) as stream:
+                      assert identity(before) == identity(os.fstat(stream.fileno()))
+                      digest, seen, prefix, tail = hashlib.sha256(), 0, bytearray(), bytearray()
+                      while block := stream.read(65536):
+                          seen += len(block)
+                          assert seen <= maximum
+                          digest.update(block)
+                          if len(prefix) < 256 * 1024:
+                              prefix.extend(block[:256 * 1024 - len(prefix)])
+                          tail.extend(block)
+                          if len(tail) > 65536:
+                              del tail[:-65536]
+                      assert seen == before.st_size
+                      assert identity(before) == identity(os.fstat(stream.fileno())) == identity(path.lstat())
+                  complete = seen <= 256 * 1024
+                  selected = bytes(prefix if complete else tail)
+                  total += len(selected)
+                  assert total <= 2 * 1024 * 1024
+                  print(json.dumps({'name': name, 'bytes': seen, 'sha256': digest.hexdigest(),
+                      'representation': 'COMPLETE_UTF8' if complete else 'EXPLICIT_UTF8_TAIL_65536',
+                      'content': selected.decode('utf-8', errors='backslashreplace')}, ensure_ascii=True))
+              except FileNotFoundError:
+                  print(json.dumps({'name': name, 'observation': 'NOT_CREATED'}))
+              except Exception as error:
+                  print(json.dumps({'name': name, 'observation': 'OBSERVATION_FAILED',
+                      'error_type': type(error).__name__, 'error': str(error)}, ensure_ascii=True))
+          PY
