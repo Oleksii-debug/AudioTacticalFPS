@@ -1,0 +1,20 @@
+{
+  "schema": "resonance-local-summary-language-independent-peer/1",
+  "status": "CLEAR_SYSTEM_ONLY_GENERIC_LANGUAGE_RULE",
+  "packet": "33ff0c6fd7be7656c20f3c41f66e205f7396c84c",
+  "baseline": "6b841a2490ca00c2ad3e9a0d78346fff9b741898",
+  "candidate": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+  "full_single_forward_inverse": true,
+  "executable_tail_byte_identical": true,
+  "checks": [
+    "Only the final SYSTEM paragraph changes; the request factory, source ranges, response parser, admission, approvals, ledger, budgets and cancellation stay exact.",
+    "The summary language follows the actual user's command or explicitly requested reply language; English examples are only structural.",
+    "The rule expressly preserves JSON keys, tool names, supplied names and literal narration, applying localization only to human-readable summary.",
+    "No Ukrainian-only answer, authored case phrase, asset filename, test ID, response replacement, fallback or additional POST was introduced.",
+    "The prior actual P05 reported a correct missing-recording question in the wrong language; this generic instruction addresses that observed mismatch without claiming functional success."
+  ],
+  "native_six_cases_and_expected_results": "UNCHANGED",
+  "source_execution": "NOT_RUN_BY_PEER",
+  "model_execution": "NOT_RUN",
+  "blockers": []
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-indexed-planning-ci-fixture-correction/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "74266ec9be996490aaacc4fd8db2ebb58e03fe42",
+  "base_tree": "f8b1c04c03534b2e57ff2e6864a85723d62db4f6",
+  "production_llm": "79eba7038e79f683cf953bcb07618ea3382b5de3",
+  "actual_evidence": [
+    {
+      "run": 47223353779,
+      "job": 144671092715,
+      "raw": "f6ab40c17dd12b1f33ee2bba6dd2f82e57ffe4a8",
+      "scope": "Linux current main:218 prior source groups PASS; loopback instruction-only suffix alone fails"
+    },
+    {
+      "run": 47223353779,
+      "job": 144671093257,
+      "raw": "c1582a804213c69646e7d1ebc47c93aa1bd7b810",
+      "scope": "Windows current main: same17-case loopback module1FAIL/16PASS; other40-case local modulePASS"
+    },
+    {
+      "run": 47223353876,
+      "job": 144671092831,
+      "raw": "6090aae680383af227cc60a042e7b7e6c7c7acc1",
+      "scope": "V3 Linux source23+installed22 groupsPASS; same loopback stale assertion"
+    },
+    {
+      "run": 47223353876,
+      "job": 144671093277,
+      "raw": "5b55a60f26705b74274d9ca827788552df023395",
+      "scope": "V3 Windows source23+installed22 groupsPASS; same loopback stale assertion"
+    },
+    {
+      "run": 47218152004,
+      "job": 144652993477,
+      "application": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+      "raw": "c08ee9963d94bb67ce1b8632b89370c295d821f8",
+      "modules": 125,
+      "passed": 5695,
+      "failed": 2,
+      "skipped": 0,
+      "failures": [
+        "literal prompt sentence changed",
+        "proposal cancellation fixture stop() rejects instruction keyword"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "base": "9ced86618304c787286a64b69e6b81a8ba1c1294",
+      "transforms": [
+        {
+          "before": "assert payload['messages'][0]['content'].endswith('{\"instruction\": \"Create one named library.\"}')",
+          "after": "assert payload['messages'][0]['content'].endswith('{\"instruction_lines\": [[1, \"Create one named library.\"]]}')"
+        }
+      ],
+      "bytes": 21764,
+      "sha256": "a391129a2cbc993bb73ab8ceeb0973d934b9a2165f56172fb7c786f433bbb528",
+      "blob": "fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+      "base": "6bcef691dad215782341eb12841a7a1738bf3dec",
+      "transforms": [
+        {
+          "before": "    assert 'decoded arguments.text equals the selected passage exactly' in llm.SYSTEM",
+          "after": "    assert 'JSON escaping is permitted only when decoded text is identical.' in llm.SYSTEM\n    assert 'The application copies the inclusive range exactly.' in llm.SYSTEM"
+        },
+        {
+          "before": "    assert json.loads(request.text[len(llm.SYSTEM):]) == {\"instruction\": instruction}",
+          "after": "    payload = json.loads(request.text[len(llm.SYSTEM):])\n    assert payload == {\"instruction_lines\": [\n        [number, line] for number, line in enumerate(instruction.splitlines(keepends=True), 1)]}\n    assert \"\".join(line for _, line in payload[\"instruction_lines\"]) == instruction"
+        }
+      ],
+      "bytes": 3836,
+      "sha256": "a35c88f17c3f68552635a41085285e50a5a0c738b2e6dffea789732426483bae",
+      "blob": "f989c8ef6daec255c3cc02efab9cdd867dfe660c"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+      "base": "98b0ad3390f70524b5b5ce86f53d5b2412f91d10",
+      "transforms": [
+        {
+          "before": "        original = llm.parse_local_proposal\n        def stop(*args):\n            result = original(*args)\n            e.stopped = True",
+          "after": "        original = llm.parse_local_proposal\n        def stop(*args, **kwargs):\n            assert kwargs == {'instruction': GOAL}\n            result = original(*args, **kwargs)\n            e.stopped = True"
+        }
+      ],
+      "bytes": 8967,
+      "sha256": "2363d98121931378cf8f9921a3e9f1fb3191827cbdff7f3cdc4e32bdbe44e6fc",
+      "blob": "27147a394c934574c09184e9c77efddccaedec64"
+    }
+  ],
+  "changes": [
+    "One real-loopback expected suffix changes to the actual indexed instruction_lines object; scope, original-source nontransmission, one POST, separate review and execution remain exact.",
+    "Complete20 literal-mode cases remain. Current prompt assertions cover exact decoded text and exact inclusive range; five original codepoint cases require the full indexed object plus exact source reconstruction.",
+    "Complete17 proposal-authority cases remain. Only the proposal-boundary wrapper forwards the new keyword and asserts it equals the actual original GOAL before delegating unchanged parsing and stop.",
+    "Production source, application fixtures, model outputs, timeouts, scope/approval and all other assertions are unchanged."
+  ],
+  "execution": "NOT_RUN",
+  "full_tree_request_assertion_scan": "PREPARING_READ_ONLY_JOB",
+  "main_ref": "UNCHANGED"
+}

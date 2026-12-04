@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-director-indexed-complete25-source-gate/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "d90f5a0b92839415a9042947260abb28aa788132",
+  "base_tree": "c28c0a48e5eae35bb4b277b9629c1c34edb137ab",
+  "branch": "resonance/director-indexed-fixture-20261203-764ac38",
+  "files": [
+    {
+      "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+      "before": "18aae009575015c62437fa37d49b5343b7cbcb73",
+      "after": "dc955a2f676191fff947c304e35ede30986b2955"
+    },
+    {
+      "path": ".github/workflows/resonance-director-indexed-fixture.yml",
+      "before": null,
+      "after": "908d5b10dab82275fdaa894ce1e653b911f740fb"
+    }
+  ],
+  "fixture_transform_packet": "4b139bc7e0f59c00f068aa9b711823697da4b63f",
+  "fixture_peer": "5daac2869491b2711374bd258c1b27cf5944f328",
+  "complete_scanner_triage": "e4231421d9e75251ec1043326254803fb55b4884",
+  "workflow_recipe": {
+    "runner_matrix": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "setup": "Existing source/install recipe from the successful V3 completion workflow; Python3.11 and pip .[test,sync].",
+    "runner": "carr-library/scripts/ci_check.py f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+    "source_command": "python -B scripts/ci_check.py tests/assistant/test_res06_local_director_piper.py",
+    "installed_command": "python -I -B scripts/ci_check.py --installed tests/assistant/test_res06_local_director_piper.py",
+    "count": "All25 in each mode on each OS; exact clean count required; no selected test methods or exclusions.",
+    "network": "Original runner denies all network during both test invocations.",
+    "bounds": "20minute aggregate job/10minute dependency step; unchanged ci_check per-module/per-case behavior.",
+    "source_admission": "Exact d90 parent/tree, only two declared paths,9 original methods,3259 full leaves; helper/test/runner Git bytes checked before and after."
+  },
+  "unchanged": {
+    "production_source_files": 530,
+    "packaging_files": 121,
+    "original_director_harness": "136f1d2f1618be0c4d801a95eea01a28665a8b48",
+    "native_probe": "UNCHANGED_NOT_RUN",
+    "main_ref": "UNCHANGED"
+  },
+  "scope": "Synthetic existing complete fixture suite; no model download, audio synthesis, native user-action qualification or public owner payload.",
+  "execution": "NOT_RUN"
+}

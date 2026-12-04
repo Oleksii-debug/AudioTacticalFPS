@@ -1,0 +1,135 @@
+name: Resonance indexed director fixture contracts
+
+on:
+  push:
+    branches: [resonance/director-indexed-fixture-20261203-764ac38]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-director-indexed-fixture-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  director-contracts:
+    name: ${{ matrix.os }} complete director25 source and installed
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit only the one corrected fixture over exact current application
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, json, os, subprocess
+          from pathlib import Path
+          root = Path.cwd().parent
+          base = 'd90f5a0b92839415a9042947260abb28aa788132'
+          tree = 'c28c0a48e5eae35bb4b277b9629c1c34edb137ab'
+          test = 'carr-library/tests/assistant/test_res06_local_director_piper.py'
+          workflow = '.github/workflows/resonance-director-indexed-fixture.yml'
+          pins = {
+              test: 'dc955a2f676191fff947c304e35ede30986b2955',
+              'carr-library/scripts/qualify_local_director_piper.py': '136f1d2f1618be0c4d801a95eea01a28665a8b48',
+              'carr-library/scripts/ci_check.py': 'f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d',
+          }
+          def git(*args):
+              return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+          if git('rev-parse', 'HEAD') != os.environ['GITHUB_SHA'] or git('rev-parse', 'HEAD^') != base:
+              raise SystemExit('The qualification is not the exact direct application child.')
+          if git('rev-parse', base + '^{tree}') != tree:
+              raise SystemExit('The application tree differs.')
+          if set(git('diff', '--name-only', base, 'HEAD').splitlines()) != {test, workflow}:
+              raise SystemExit('Only this fixture and the source workflow may differ.')
+          if git('rev-parse', base + ':' + test) != '18aae009575015c62437fa37d49b5343b7cbcb73':
+              raise SystemExit('The original director fixture differs.')
+          for relative, expected in pins.items():
+              if git('rev-parse', 'HEAD:' + relative) != expected or git('hash-object', str(root / relative)) != expected:
+                  raise SystemExit('A reviewed helper or fixture differs: ' + relative)
+          source = (root / test).read_text(encoding='utf-8')
+          module = ast.parse(source)
+          if len([item for item in module.body if isinstance(item, ast.FunctionDef) and item.name.startswith('test_')]) != 9:
+              raise SystemExit('The nine original test methods were not retained.')
+          leaves = git('ls-tree', '-r', '--name-only', 'HEAD').splitlines()
+          if len(leaves) != 3259:
+              raise SystemExit('The complete source tree count differs.')
+          output = Path('director-contract-results')
+          output.mkdir()
+          report = dict(schema=1, application_commit=base, application_tree=tree,
+              qualification_commit=os.environ['GITHUB_SHA'], expected_cases_per_mode=25,
+              original_methods=9, pins=pins, source_files=len(leaves),
+              production_and_packaging='BYTE_IDENTICAL_TO_APPLICATION',
+              native_model='NOT_RUN', native_audio='NOT_RUN')
+          (output / 'source-admission.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Install the existing source and test dependency recipe
+        id: runtime
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync]'
+          python -m pip check
+          python -m pip list --format=json > director-contract-results/installed-packages.json
+      - name: Run the complete25 source contracts with all network access denied
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py tests/assistant/test_res06_local_director_piper.py 2>&1 | tee director-contract-results/source.txt
+      - name: Run the complete25 isolated installed contracts with byte identity
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed tests/assistant/test_res06_local_director_piper.py 2>&1 | tee director-contract-results/installed.txt
+      - name: Require both exact counts and unchanged reviewed source bytes
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          output = Path('director-contract-results')
+          admitted = json.loads((output / 'source-admission.json').read_text(encoding='utf-8'))
+          root = Path.cwd().parent
+          for relative, expected in admitted['pins'].items():
+              observed = subprocess.check_output(['git', '-C', str(root), 'hash-object', str(root / relative)], text=True).strip()
+              if observed != expected:
+                  raise SystemExit('A source or fixture byte changed during qualification.')
+          pattern = r'^PASS: tests/assistant/test_res06_local_director_piper\.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$'
+          for mode in ('source', 'installed'):
+              raw = (output / (mode + '.txt')).read_text(encoding='utf-8')
+              if len(re.findall(pattern, raw, flags=re.MULTILINE)) != 1:
+                  raise SystemExit('The complete25 clean ' + mode + ' cases were not observed.')
+          print(json.dumps(dict(status='PASS', original_methods=9, source_cases=25,
+              installed_cases=25, skips=0, production_and_packaging='UNCHANGED',
+              native_model='NOT_RUN', native_audio='NOT_RUN'), indent=2))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: indexed-director-contracts-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/director-contract-results/
+          if-no-files-found: error
+          retention-days: 7

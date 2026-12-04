@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_CLEAR",
+  "packet": "03fc5d64f0953ca56ad75fe903313c4de6cb6e8b",
+  "checks": [
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "base": "9ced86618304c787286a64b69e6b81a8ba1c1294",
+      "candidate": "fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72",
+      "transforms": 1,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+      "base": "6bcef691dad215782341eb12841a7a1738bf3dec",
+      "candidate": "f989c8ef6daec255c3cc02efab9cdd867dfe660c",
+      "transforms": 2,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+      "base": "98b0ad3390f70524b5b5ce86f53d5b2412f91d10",
+      "candidate": "27147a394c934574c09184e9c77efddccaedec64",
+      "transforms": 1,
+      "inverse_exact": true
+    }
+  ],
+  "reason": "Each original failure is contract drift after intentional indexed request/caller changes. Complete17/20/17 cases remain. Literal payload independently uses splitlines for the five unchanged LF-only fixture strings, asserts full indexed object and exact source reconstruction. Proposal cancellation wrapper requires exact original GOAL keyword, delegates same parser, then sets cancellation; later unchanged review/noexecution assertions remain.",
+  "not_changed": [
+    "production Python",
+    "actual native model outputs or cases",
+    "request count/approval/scope",
+    "review/persistence/cancellation assertions",
+    "timeouts/budgets"
+  ],
+  "actual_execution": "PENDING_ISOLATED_AND_MAIN_GATES"
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "resonance-indexed-director-fixture-final-wire-correction/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "discovered_by": {
+    "run": 47229533670,
+    "job": 144692640780,
+    "whole_tree_scan": "bc60001bc9a3ff586a874009449dda1b8fa14523",
+    "raw": "aaf6d74c8601d1fd966d924b9f5b1380bc62e251"
+  },
+  "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+  "baseline": "18aae009575015c62437fa37d49b5343b7cbcb73",
+  "candidate": "dc955a2f676191fff947c304e35ede30986b2955",
+  "transforms": [
+    {
+      "before": "def response(probe, arguments, *, tool='audio.plan', extra=False, model=None):",
+      "after": "def indexed_instruction(content):\n    value = json.loads(content.split('USER INSTRUCTION JSON:\\n', 1)[1])\n    assert type(value) is dict and set(value) == {'instruction_lines'}\n    rows = value['instruction_lines']\n    assert type(rows) is list and rows\n    assert all(type(row) is list and len(row) == 2 and type(row[0]) is int\n               and row[0] == number and type(row[1]) is str\n               for number, row in enumerate(rows, 1))\n    return ''.join(row[1] for row in rows)\n\n\ndef response(probe, arguments, *, tool='audio.plan', extra=False, model=None):"
+    },
+    {
+      "before": "        instruction = json.loads(body['messages'][0]['content'].split(\n            'USER INSTRUCTION JSON:\\n', 1)[1])['instruction']",
+      "after": "        instruction = indexed_instruction(body['messages'][0]['content'])"
+    },
+    {
+      "before": "        instruction = json.loads(content.split('USER INSTRUCTION JSON:\\n', 1)[1])['instruction']",
+      "after": "        instruction = indexed_instruction(content)"
+    }
+  ],
+  "original_methods": 9,
+  "expected_cases": 25,
+  "production_probe_unchanged": "136f1d2f1618be0c4d801a95eea01a28665a8b48",
+  "reason": "Two synthetic request observers still decode the removed instruction-only key. The test-only indexed decoder validates exactly instruction_lines, ordinary numbered row pairs and contiguous1-based order, then concatenates untouched source values. Existing selected voice, exact authored block, final line break, response/ledger/zero-retry/cancellation/no-render/authority assertions remain exact.",
+  "production_changes": 0,
+  "actual_model_native_fixture_changes": 0,
+  "source_execution": "NOT_RUN",
+  "main_ref": "UNCHANGED"
+}

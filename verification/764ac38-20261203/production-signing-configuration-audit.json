@@ -1,0 +1,197 @@
+{
+  "schema": "resonance-production-signing-existing-source-audit/1",
+  "status": "PRODUCTION_SIGNING_NOT_ESTABLISHED_BY_INSPECTED_PIPELINE",
+  "application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "tree": "c28c0a48e5eae35bb4b277b9629c1c34edb137ab",
+  "scope": {
+    "files": 204,
+    "workflows": 61,
+    "all_packaging_files": 121,
+    "security_and_selected_delivery_sources": 22,
+    "primary_inventory": "87446c0d54675920315dc4f8e91d0639bfd81f53",
+    "extra_inventory": [
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "sha": "1c08c11ebbe8877897b0bb7422e3a05f9ded3185"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/refresh.py",
+        "sha": "66b355d4a209032bceb4be0bded5abab78f6771f"
+      },
+      {
+        "path": "carr-library/tests/security/conftest.py",
+        "sha": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_transport.py",
+        "sha": "f18507117ed6597faafa157a2f85ccacffb2286a"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/anchors.py",
+        "sha": "9e23357be0177e8ba573fd385c6512f393b34862"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/_files.py",
+        "sha": "a9bbef6b387d38bceba11c21861fa0eeaa16086b"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/managed_installation.py",
+        "sha": "2adc9461c4426ea648e2e8cd2c403ea36f626b60"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/__main__.py",
+        "sha": "75ef29f011139b1e2ced64182dd6825a285384b6"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/entitlements.py",
+        "sha": "9ef49f0d0f2680b812850dba75bb9e7b3eab921d"
+      },
+      {
+        "path": "carr-library/scripts/windows_sapi4_setup_smoke.py",
+        "sha": "b9ba0cd624ed236fa9e699880ddc5e92aecad8f3"
+      },
+      {
+        "path": "carr-library/scripts/retain_standard_setup.py",
+        "sha": "6b47aa300106252ddb693b04cd9560151d440c9e"
+      },
+      {
+        "path": "carr-library/scripts/windows_ukrainian_voice_setup.py",
+        "sha": "743f1113a836aa7bfc14debfc2c994361a24d98f"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/installation.py",
+        "sha": "6a784ca0554bf9d649e4e4536b8fca3c59d1c5de"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/boundary.py",
+        "sha": "fcc03e8fd9eb754a1991925ce9711016ec14ea39"
+      },
+      {
+        "path": "carr-library/scripts/publish_owner_draft.py",
+        "sha": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "sha": "76f89c293248411365cfa468011db10d9822502f"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/__init__.py",
+        "sha": "b78a8f29038fa7c8f8f3dacd9a92084a799b13f1"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/credentials.py",
+        "sha": "6c712c24c78b70e072fe4424c477677153338598"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/updates.py",
+        "sha": "0086f1abf28be615d6d10ec4b170fc54e69e85d0"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/update_http_worker.py",
+        "sha": "499f63d4386441cdc9fabfec52d3e373094b4c73"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/windows_registration.py",
+        "sha": "0bc14013a8c689534f39ede564578245f9271440"
+      },
+      {
+        "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+        "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      },
+      {
+        "path": "carr-library/packaging/.gitattributes",
+        "sha": "342045ec1c63b31f284582913ccd1aed80d37efd"
+      }
+    ],
+    "secret_values_requested": false,
+    "secret_endpoint_queries": false,
+    "certificate_store_or_external_account_probes": false,
+    "scope_does_not_prove_external_credentials_absent": true
+  },
+  "findings": [
+    {
+      "id": "SETUP_BUILD",
+      "source": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "fact": "prepare records unsigned-private-candidate/authenticode_verified false; compile calls pinned ISCC only and records the resulting bytes/hash. No signing argument or invocation exists."
+    },
+    {
+      "id": "INNO_TEMPLATE",
+      "source": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "fact": "No SignTool or SignedUninstaller production hook is declared."
+    },
+    {
+      "id": "LAUNCHER_ADMISSION",
+      "sources": [
+        "beb1c95f9ec999be261bda1c38593a4f849525d0",
+        "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d",
+        "ca389c5a6289b7ad0e6e76c0f3330d6099402a8e",
+        "6bc2b3e53b444c21c8d9009836ad9f493aa709e8"
+      ],
+      "fact": "Launchers are explicitly unsigned candidates; the current PE probe rejects nonempty certificate table, and bundle admission requires unsigned-private-candidate receipt."
+    },
+    {
+      "id": "SETUP_RECEIPTS",
+      "sources": [
+        "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+        "6b47aa300106252ddb693b04cd9560151d440c9e",
+        "f7ad5d260eb4c30809cbcb536094c13cc7b4c023"
+      ],
+      "fact": "Managed setup receipt schema requires the unsigned-private-candidate status. Native smoke emits authenticode_verified false. Final retention explicitly requires that false flag and unsigned status, and writes an unsigned candidate notice."
+    },
+    {
+      "id": "CI",
+      "source": "a21b7eec37510519750566c4efc0734a925a792d",
+      "fact": "Current Windows build runs the unsigned launcher, bundle, Inno compiler and actual lifecycle; it refuses unrelated Authenticode claims. No code-signing credential or signing-service invocation was found across all61 workflows."
+    },
+    {
+      "id": "DEPENDENCY_SIGNATURES",
+      "sources": [
+        "8222437089386c87599299d45bf4ea2ce84f2db9",
+        "23e320e961667c60231eb340ca7185dce556eedf",
+        "f677c6a7981800f7c73ab310fb7113bfa20f71c2"
+      ],
+      "fact": "Existing Get-AuthenticodeSignature checks concern downloaded Inno/Microsoft inputs and NVDA workflow dependencies; those signatures do not authenticate Resonance output."
+    },
+    {
+      "id": "TUF_DISTINCTION",
+      "sources": [
+        "a8a706b177e0013578612ce97c74e21f485c6cd5",
+        "75ef29f011139b1e2ced64182dd6825a285384b6",
+        "76f89c293248411365cfa468011db10d9822502f",
+        "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18"
+      ],
+      "fact": "Managed target helper emits unsigned target with publisher_authority NOT_PROVISIONED. Security CLI verifies independently configured public keys/TUF roots and has no signing command. Native update/source tests generate ephemeral fixture role keys and explicitly retain production_publisher NOT_CONFIGURED."
+    }
+  ],
+  "named_workflow_credential_references": [
+    "secrets.GITHUB_TOKEN"
+  ],
+  "signer_configuration_matches": [],
+  "concrete_remaining_steps": [
+    {
+      "kind": "configuration",
+      "step": "Declare the actual owner-authorized production signer identity and its existing certificate/HSM/service credential reference; expected publisher identity and timestamp policy must be explicit. This audit did not request or read key material."
+    },
+    {
+      "kind": "build",
+      "step": "Add a separately reviewed production signing phase for the intended product executables and Inno-generated uninstaller/Setup, before their final sealing and receipt hashes. Preserve the current unsigned private route as an explicit separate scope."
+    },
+    {
+      "kind": "admission",
+      "step": "Add real Windows signature/signer/timestamp validation and a distinct signed receipt contract; update the current certificate-table rejection, unsigned-only launcher/managed-setup/final-retention predicates only for that verified signed route. Do not flip qualification booleans."
+    },
+    {
+      "kind": "qualification",
+      "step": "Bind final signed bytes to final hashes and run the required native installation/repair/uninstall and signature checks before the existing private delivery. TUF production publisher configuration remains a separate declared authority if production updates are required."
+    }
+  ],
+  "actions": {
+    "source_or_workflow_modified": false,
+    "product_signed": false,
+    "keys_generated_or_requested": false,
+    "public_release": false,
+    "existing_native_jobs_changed": false
+  }
+}

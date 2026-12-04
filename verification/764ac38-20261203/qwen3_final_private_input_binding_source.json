@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-qwen3-final-private-input-binding/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_review_prior": "c66376747de2daec2f287d88b4f2059f821db41b",
+  "peer_prior": "60bb2e2eadd72f0ddf55da39271e3fb981e8937e",
+  "baseline": {
+    "source": "7e4b5bbc3d66e2deeda51deb9d63c53d021d948e",
+    "tests": "3d0094d7d7635f97f72f75fc66c1ea11b09f7e06"
+  },
+  "final": {
+    "source": "ed2433e681033207124e0f9aa590be20b70a94bc",
+    "tests": "3aefa94f1d1cdadfc67af83100a889039925ef8b",
+    "contract": "90ca6422bb658d4cad9b326096bcb4b368defb93",
+    "contract_bytes": 1644,
+    "contract_sha256": "43ab736951813f1adfcbe940bd11836f64f403539dcf6d4732b70fd01bd364cb",
+    "selected_bytes": 4280915290,
+    "full_readback": "EXACT",
+    "full_inverse": "EXACT"
+  },
+  "transforms": {
+    "source": [
+      {
+        "before": "<FINAL_PRIVATE_CONTRACT_SHA256_NOT_YET_AVAILABLE>",
+        "after": "43ab736951813f1adfcbe940bd11836f64f403539dcf6d4732b70fd01bd364cb"
+      },
+      {
+        "before": "\"qwen3-converted-inputs.json\", 492062,",
+        "after": "\"qwen3-converted-inputs.json\", 492067,"
+      },
+      {
+        "before": "51143c97f13284855512bac04aa5ea838a1aaabbf1c5c5bbc97e2da23359885e",
+        "after": "2e15c96782b1955c8d7d552cd9ae4adf551e1fd24b4a0dec6708f2147d880b9d"
+      }
+    ],
+    "tests": [
+      {
+        "before": "sum(item[\"bytes\"] for item in value[\"files\"].values()), 4280915285)",
+        "after": "sum(item[\"bytes\"] for item in value[\"files\"].values()), 4280915290)"
+      }
+    ]
+  },
+  "actual_input_provenance": {
+    "run": 47229802930,
+    "job": 144693575511,
+    "raw": "ec16b01bf60ccd98e584ffd36bed58a1679deaa2",
+    "status": "Original conversion/publication reported PASS by producer; exact final six-row contract independently fetched and totals checked here.",
+    "release": {
+      "id": 468499847,
+      "tag": "resonance-owner-47229802930-1-e8290196",
+      "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+      "asset_count": 6
+    }
+  },
+  "unchanged": [
+    "Every reader function body including source admission, guard, token scope, no-auth redirected stream, ordinary files, size/hash/disk/deadline/no-replace and cleanup",
+    "All 12 original contract methods and refusal cases; only measured aggregate literal changes",
+    "Input donor545/tree2883 and consuming f07/tree f00a remain separately bound",
+    "All three GGUF, license and model-card size/hash pins"
+  ],
+  "source_execution": "NOT_RUN",
+  "native_conversion_input_acquisition": "NOT_RUN_BY_THIS_REVIEW",
+  "refs": "UNCHANGED"
+}

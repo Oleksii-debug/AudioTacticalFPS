@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-indexed-wire-fixture-v3-gate/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "74266ec9be996490aaacc4fd8db2ebb58e03fe42",
+  "base_tree": "f8b1c04c03534b2e57ff2e6864a85723d62db4f6",
+  "fixture_packet": "03fc5d64f0953ca56ad75fe903313c4de6cb6e8b",
+  "fixture_files": [
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "base": "9ced86618304c787286a64b69e6b81a8ba1c1294",
+      "transforms": [
+        {
+          "before": "assert payload['messages'][0]['content'].endswith('{\"instruction\": \"Create one named library.\"}')",
+          "after": "assert payload['messages'][0]['content'].endswith('{\"instruction_lines\": [[1, \"Create one named library.\"]]}')"
+        }
+      ],
+      "bytes": 21764,
+      "sha256": "a391129a2cbc993bb73ab8ceeb0973d934b9a2165f56172fb7c786f433bbb528",
+      "blob": "fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+      "base": "6bcef691dad215782341eb12841a7a1738bf3dec",
+      "transforms": [
+        {
+          "before": "    assert 'decoded arguments.text equals the selected passage exactly' in llm.SYSTEM",
+          "after": "    assert 'JSON escaping is permitted only when decoded text is identical.' in llm.SYSTEM\n    assert 'The application copies the inclusive range exactly.' in llm.SYSTEM"
+        },
+        {
+          "before": "    assert json.loads(request.text[len(llm.SYSTEM):]) == {\"instruction\": instruction}",
+          "after": "    payload = json.loads(request.text[len(llm.SYSTEM):])\n    assert payload == {\"instruction_lines\": [\n        [number, line] for number, line in enumerate(instruction.splitlines(keepends=True), 1)]}\n    assert \"\".join(line for _, line in payload[\"instruction_lines\"]) == instruction"
+        }
+      ],
+      "bytes": 3836,
+      "sha256": "a35c88f17c3f68552635a41085285e50a5a0c738b2e6dffea789732426483bae",
+      "blob": "f989c8ef6daec255c3cc02efab9cdd867dfe660c"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+      "base": "98b0ad3390f70524b5b5ce86f53d5b2412f91d10",
+      "transforms": [
+        {
+          "before": "        original = llm.parse_local_proposal\n        def stop(*args):\n            result = original(*args)\n            e.stopped = True",
+          "after": "        original = llm.parse_local_proposal\n        def stop(*args, **kwargs):\n            assert kwargs == {'instruction': GOAL}\n            result = original(*args, **kwargs)\n            e.stopped = True"
+        }
+      ],
+      "bytes": 8967,
+      "sha256": "2363d98121931378cf8f9921a3e9f1fb3191827cbdff7f3cdc4e32bdbe44e6fc",
+      "blob": "27147a394c934574c09184e9c77efddccaedec64"
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/carr-v3-contracts.yml",
+    "baseline": "0a0aa34e32940c818967a479b389422510107f2b",
+    "candidate": "e8d46858f3b88a2d6f380b63e511f3de88140c59",
+    "transforms": [
+      {
+        "before": "branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']",
+        "after": "branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', resonance/indexed-wire-contracts-20261203-764ac38]"
+      },
+      {
+        "before": "tests/packaging/test_ci_check.py 2>&1 | tee v3-contract-results/source.txt",
+        "after": "tests/packaging/test_ci_check.py tests/assistant/test_res06_literal_mode_regression.py 2>&1 | tee v3-contract-results/source.txt"
+      },
+      {
+        "before": "tests/ui/test_backup_capacity.py 2>&1 | tee v3-contract-results/installed.txt",
+        "after": "tests/ui/test_backup_capacity.py tests/assistant/test_res06_literal_mode_regression.py 2>&1 | tee v3-contract-results/installed.txt"
+      },
+      {
+        "before": "tests/loopback/test_translation_local_adapter.py 2>&1 | tee v3-contract-results/loopback.txt",
+        "after": "tests/loopback/test_translation_local_adapter.py tests/assistant/test_res06_proposal_authority.py 2>&1 | tee v3-contract-results/loopback.txt"
+      },
+      {
+        "before": "          retention-days: 7",
+        "after": "          retention-days: 7\n\n  wire-assertion-scan:\n    name: Read every current indexed request and call assertion\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          ref: ${{ github.sha }}\n          fetch-depth: 2\n          persist-credentials: false\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0\n        with:\n          python-version: '3.11'\n      - name: Retain the full immutable-tree assertion search before any test execution\n        shell: bash\n        run: |\n          set -euo pipefail\n          python -I -B - <<'PY'\n          import hashlib, json, os, re, subprocess\n          from pathlib import Path\n          \n          BASE = \"74266ec9be996490aaacc4fd8db2ebb58e03fe42\"\n          BASE_TREE = \"f8b1c04c03534b2e57ff2e6864a85723d62db4f6\"\n          EXPECTED = {\n              \"carr-library/tests/loopback/test_local_planning.py\": \"fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72\",\n              \"carr-library/tests/assistant/test_res06_literal_mode_regression.py\": \"f989c8ef6daec255c3cc02efab9cdd867dfe660c\",\n              \"carr-library/tests/assistant/test_res06_proposal_authority.py\": \"27147a394c934574c09184e9c77efddccaedec64\"\n          }\n          WORKFLOW = \".github/workflows/carr-v3-contracts.yml\"\n          TERMS = (\"instruction\", \"local_plan_request\", \"parse_local_proposal\", \"selected passage exactly\")\n          \n          def git(*args):\n              return subprocess.check_output([\"git\", \"--no-replace-objects\", *args], timeout=30)\n          \n          head = git(\"rev-parse\", \"HEAD\").decode().strip()\n          assert head == os.environ[\"GITHUB_SHA\"]\n          assert git(\"rev-parse\", \"HEAD^\").decode().strip() == BASE\n          assert git(\"rev-parse\", BASE + \"^{tree}\").decode().strip() == BASE_TREE\n          assert not git(\"status\", \"--porcelain\", \"--untracked-files=no\").strip()\n          changed = git(\"diff\", \"--name-only\", \"--no-renames\", BASE, head, \"--\").decode().splitlines()\n          assert set(changed) == set(EXPECTED) | {WORKFLOW}\n          for path, blob in EXPECTED.items():\n              assert git(\"rev-parse\", head + \":\" + path).decode().strip() == blob\n          \n          def inventory(commit):\n              raw = git(\"ls-tree\", \"-r\", \"-z\", \"--full-tree\", commit)\n              entries = {}\n              for item in raw.split(b\"\\0\"):\n                  if not item:\n                      continue\n                  metadata, raw_path = item.split(b\"\\t\", 1)\n                  mode, kind, blob = metadata.decode(\"ascii\").split()\n                  assert kind == \"blob\" and mode in (\"100644\", \"100755\")\n                  path = raw_path.decode(\"utf-8\")\n                  assert path not in entries\n                  entries[path] = dict(mode=mode, blob=blob)\n              assert len(entries) == 3258\n              return entries, hashlib.sha256(raw).hexdigest()\n          \n          before, before_sha = inventory(BASE)\n          after, after_sha = inventory(head)\n          assert set(before) == set(after)\n          for prefix in (\"carr-library/src/\", \"carr-library/packaging/\"):\n              assert {p: row for p, row in before.items() if p.startswith(prefix)} == {\n                  p: row for p, row in after.items() if p.startswith(prefix)}\n          \n          def matches(commit, entries):\n              command = [\"git\", \"--no-replace-objects\", \"-c\", \"color.ui=false\", \"grep\",\n                         \"-n\", \"-I\", \"--full-name\", \"-F\"]\n              for term in TERMS:\n                  command.extend((\"-e\", term))\n              command.extend((commit, \"--\"))\n              result = subprocess.run(command, capture_output=True, timeout=60)\n              assert result.returncode in (0, 1), \"Tracked-source search failed.\"\n              assert len(result.stdout) <= 8 * 1024**2, \"Complete source-search output exceeds its retained bound.\"\n              found = []\n              for line in result.stdout.decode(\"utf-8\").split(\"\\n\"):\n                  if not line:\n                      continue\n                  match = re.fullmatch(re.escape(commit) + r\":(.+?):([0-9]+):(.*)\", line)\n                  assert match is not None, \"Unexpected tracked-source search framing.\"\n                  path, number, text = match.groups()\n                  assert path in entries\n                  found.append(dict(path=path, blob=entries[path][\"blob\"], line=int(number), text=text))\n              assert len(found) <= 10000\n              return dict(matched_lines=len(found), matched_files=len({row[\"path\"] for row in found}),\n                          complete_match_output_sha256=hashlib.sha256(result.stdout).hexdigest(),\n                          complete_match_output_bytes=len(result.stdout), matches=found)\n          \n          report = dict(schema=\"resonance-indexed-request-whole-tree-scan/1\",\n              base_commit=BASE, base_tree=BASE_TREE, qualification_commit=head,\n              source_files=3258, changed_paths=sorted(changed), exact_changed_blobs=EXPECTED,\n              complete_tree_before_sha256=before_sha, complete_tree_after_sha256=after_sha,\n              production_and_packaging_bytes=\"UNCHANGED\", search_terms=TERMS,\n              search_scope=\"Every Git-tracked text file in each complete immutable tree; Git -I omits binary bodies.\",\n              base=matches(BASE, before), candidate=matches(head, after),\n              no_source_execution=True, remaining_match_semantics=\"REQUIRES_SOURCE_REVIEW\")\n          assert not git(\"status\", \"--porcelain\", \"--untracked-files=no\").strip()\n          assert inventory(head) == (after, after_sha)\n          target = Path(\"indexed-wire-scan\")\n          target.mkdir()\n          raw = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2) + \"\\n\"\n          (target / \"complete-scan.json\").write_text(raw, encoding=\"utf-8\")\n          safe = raw.replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n          assert json.loads(safe) == json.loads(raw)\n          print(safe, end=\"\")\n          PY\n      - if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9\n        with:\n          name: indexed-wire-scan-${{ github.sha }}-${{ github.run_attempt }}\n          path: indexed-wire-scan/\n          if-no-files-found: error\n          retention-days: 7\n"
+      }
+    ]
+  },
+  "branch": "resonance/indexed-wire-contracts-20261203-764ac38",
+  "source_scope": "Existing full V3 OS matrix and all original selectors/deadlines retained; literal20 appended to source and installed groups, authority17 appended to the existing actual numeric-loopback17+40. Full changed cases54; original source23/installed22 retained as24/23.",
+  "scanner_scope": "Separate5-minute read-only job inventories both complete3258-leaf trees, verifies exactly4 replacements/immutable production+packaging, searches every tracked text file for all instruction/local_plan_request/parse_local_proposal/source exactness references, retains complete bounded match rows with source blobs. No application code import/execution in this scanner.",
+  "test_or_native_execution": "NOT_RUN",
+  "main_ref": "UNCHANGED",
+  "previous_workflow": "5d2f9d1981a7a5c1855443e07c6d186664c6c19e",
+  "prepublication_refinement": {
+    "before": "              for line in result.stdout.decode(\"utf-8\").splitlines():\n",
+    "after": "              for line in result.stdout.decode(\"utf-8\").split(\"\\n\"):\n                  if not line:\n                      continue\n",
+    "reason": "Git grep is LF-framed; Unicode line separators inside valid public source strings must remain in the same retained source record."
+  }
+}

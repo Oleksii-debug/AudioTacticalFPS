@@ -1,0 +1,100 @@
+{
+  "schema": "resonance-qwen3-observed-publication-source/1",
+  "status": "SOURCE_REVIEW_READY_EXECUTION_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/qwen3-translation-20261203-764ac38",
+  "parent": "b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474",
+  "base_tree": "51eb28006aa1f8d15cbd0d3d7bc529d5dea9b8a0",
+  "tree": "edb9c424221fae6372ecaf8a431e5f575486b500",
+  "paths": [
+    {
+      "path": ".github/workflows/resonance-qwen3-translation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "841f6c814d59d62eacd405f1d9f386c42c4ead8a"
+    },
+    {
+      "path": "carr-library/scripts/observe_owner_publisher.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+    }
+  ],
+  "workflow": {
+    "before": "b0f6e329811820b828dbb99dd6ab628a83db3390",
+    "after": "841f6c814d59d62eacd405f1d9f386c42c4ead8a",
+    "bytes": 13760,
+    "sha256": "e7b6ea61af5df83127a388e7abd2f765d999c1138424f088c6724405e90c77b0",
+    "transforms": [
+      {
+        "before": "Admit exact sources and all34 finite contracts before payload acquisition",
+        "after": "Admit exact sources and all40 finite contracts before payload acquisition"
+      },
+      {
+        "before": "              \"carr-library/tests/packaging/test_qwen3_conversion.py\":\"814c4b7e9b5068e1dddaee39a8b32b0958ec82fd\",\n",
+        "after": "              \"carr-library/tests/packaging/test_qwen3_conversion.py\":\"814c4b7e9b5068e1dddaee39a8b32b0958ec82fd\",\n              \"carr-library/scripts/observe_owner_publisher.py\":\"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/tests/packaging/test_owner_publisher_observation.py\":\"0eefac5232fcbb126aed709b217a21ee8805eb48\",\n"
+      },
+      {
+        "before": "              (\"carr-library/tests/packaging/test_owner_draft_delivery.py\",13),\n",
+        "after": "              (\"carr-library/tests/packaging/test_owner_draft_delivery.py\",13),\n              (\"carr-library/tests/packaging/test_owner_publisher_observation.py\",6),\n"
+      },
+      {
+        "before": "result.testsRun == 34",
+        "after": "result.testsRun == 40"
+      },
+      {
+        "before": "{\"status\":\"PASS\",\"tests\":34,\"source_before\":before,\"source_after\":after}",
+        "after": "{\"status\":\"PASS\",\"tests\":40,\"source_before\":before,\"source_after\":after}"
+      },
+      {
+        "before": "          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py \\\n",
+        "after": "          python -I -B -X utf8 carr-library/scripts/observe_owner_publisher.py \\\n            --qualification-root \"$GITHUB_WORKSPACE/qualification\" --qualification-commit \"$GITHUB_SHA\" \\\n            --observation \"$Q3_EVIDENCE/publication-request-observation.json\" -- \\\n"
+      },
+      {
+        "before": "      - name: Retain public source and execution evidence without any model or wheel payload\n",
+        "after": "      - name: Expose only bounded numeric publication outcome\n        if: always() && env.Q3_EVIDENCE != ''\n        timeout-minutes: 2\n        run: |\n          set -euo pipefail\n          python -I -B -X utf8 - <<'PY'\n          import json, os, pathlib\n          path=pathlib.Path(os.environ[\"Q3_EVIDENCE\"])/\"publication-request-observation.json\"\n          if path.is_file():\n              assert path.stat().st_size <= 2*1024**2\n              report=json.loads(path.read_bytes())\n              assert report[\"schema\"]==\"resonance-owner-publisher-request-observation/1\"\n              rows=report[\"records\"]\n              assert type(rows) is list and len(rows)<=512\n              selected=[row for row in rows if row.get(\"status\")==403 or \"transport_error_type\" in row]\n              selected.extend(rows[-8:])\n              fields=(\"sequence\",\"method\",\"stage\",\"host\",\"authenticated\",\"started_at_epoch\",\n                      \"responded_at_epoch\",\"status\",\"numeric_headers\",\"closed\",\"transport_error_type\")\n              summary={\"status\":report[\"status\"],\"bounded_error_code\":report.get(\"bounded_error_code\"),\n                       \"request_count\":len(rows),\"publisher_class_restored\":report.get(\"publisher_class_restored\"),\n                       \"source_unchanged\":report.get(\"source_before\")==report.get(\"source_after\"),\n                       \"requests\":[{key:row[key] for key in fields if key in row} for row in selected]}\n              print(\"PUBLICATION_NUMERIC_OUTCOME=\"+json.dumps(summary,sort_keys=True))\n          else:\n              print('PUBLICATION_NUMERIC_OUTCOME={\"status\":\"PUBLICATION_NOT_REACHED\"}')\n          PY\n      - name: Retain public source and execution evidence without any model or wheel payload\n"
+      }
+    ],
+    "forward_inverse_exact": true
+  },
+  "whole_union": {
+    "before": 3266,
+    "after": 3268,
+    "changed_paths": 3,
+    "all_other_paths_modes_and_blobs_equal": true
+  },
+  "observer": {
+    "blob": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "tests_blob": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "source_review": "54ba83cc07b5c13d0dc67657669d732cc37a069e",
+    "actual_probe": {
+      "run": 47228393442,
+      "job": 144688651317,
+      "status": "SUCCESS",
+      "tests": 19,
+      "requests": 24,
+      "raw": "58205fb5928eb07e619e23936deacb43a5b10bca",
+      "original_observation": "0ab272d00adcacf7972ae31bc296e2776cdc7410"
+    }
+  },
+  "scope": {
+    "all_original_34_tests_retained": true,
+    "new_complete_observer_tests": 6,
+    "source_tests": 40,
+    "publisher_arguments_unchanged": true,
+    "stock_publisher_and_status_guards_unchanged": true,
+    "retry_or_wait_added": false,
+    "credential_or_transport_change": false,
+    "model_converter_assets_offline_budgets_unchanged": true,
+    "original_partial_drafts_untouched": true,
+    "original_http403_cause": "UNOBSERVED",
+    "next_attempt": "One root-authorized instrumented full acquisition/conversion/private-publication attempt; stop on a repeated403 and inspect its exact numeric stage."
+  }
+}

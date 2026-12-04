@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-keyless-attestation-feasibility/1",
+  "review_date": "2026-12-03",
+  "scope": "READ_ONLY_SOURCE_AND_OFFICIAL_DOCUMENTATION_NO_SIGNING_OR_PUBLICATION",
+  "repository": {
+    "id": 1341777614,
+    "full_name": "Oleksii-debug/AudioTacticalFPS",
+    "private": false,
+    "visibility": "public",
+    "default_branch": "main"
+  },
+  "prior_authenticode_source_audit": "a841132287f0eeb186f6d6cb6397515d914a0fd5",
+  "conclusion": {
+    "technically_feasible_without_preexisting_signer_secret": true,
+    "supported_route": "GitHub Actions OIDC and a short-lived Sigstore certificate sign a detached statement binding an artifact name and digest.",
+    "authenticode_changes": false,
+    "windows_publisher_identity_established": false,
+    "production_authenticode_requirement_completed": false,
+    "metadata_publication_required_for_current_repository": true,
+    "executed": false
+  },
+  "privacy": {
+    "official_public_repository_behavior": "Generated bundle is stored by GitHub and written to the public immutable Sigstore transparency log.",
+    "exposed_metadata": "At minimum the subject name/digest plus workflow, repository, commit, run/event and certificate identity; custom predicate contents are also part of the signed statement.",
+    "private_draft_preserves_binary_privacy_but_not_attestation_metadata": true,
+    "show_summary_false_is_not_a_privacy_control": true,
+    "private_repository_supported_route": "GitHub private Sigstore has no transparency log; official documentation requires GitHub Enterprise Cloud for private/internal repository attestations.",
+    "account_entitlement": "NOT_QUERIED_OR_ESTABLISHED",
+    "unsupported_private_signing_override": "Not proposed or used."
+  },
+  "source_observations": {
+    "official_action_revision": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+    "read_files": [
+      "action.yml",
+      "src/index.ts",
+      "src/main.ts",
+      "src/subject.ts",
+      "src/attest.ts",
+      "src/provenance.ts"
+    ],
+    "artifact_handling": "Subject code streams the file into a digest and passes name/digest to attestation; output is a separate JSON Sigstore bundle, not a rewritten PE.",
+    "publication": "The official API signs/uploads the statement; main logs certificate and attestation identities even with summary suppressed.",
+    "actual_repo_visibility_read": "public"
+  },
+  "concrete_plan_if_authorized": {
+    "entrypoint": "A separately reviewed final-artifact attestation stage, after final byte identity and qualification are admitted.",
+    "inputs": [
+      "One exact final Setup file basename, size and SHA256 from the final build/native/delivery contract.",
+      "Exact source repository numeric ID 1341777614, accepted application commit/tree, original build run/job and qualification receipt hashes.",
+      "A pinned official actions/attest revision; review the complete concrete workflow before execution."
+    ],
+    "permissions": {
+      "contents": "read",
+      "id-token": "write",
+      "attestations": "write"
+    },
+    "scope_controls": [
+      "Use one explicit subject path; do not discover all runner artifacts or use a broad glob.",
+      "push-to-registry=false and create-storage-record=false; no package registry or binary publication.",
+      "Allow only reviewed public metadata in the statement; exclude draft bodies, signed URLs, private paths, personal profiles and original user inputs.",
+      "Rehash the exact file before and after attestation and verification; any change refuses delivery."
+    ],
+    "provenance_modes": [
+      {
+        "mode": "Same original build workflow",
+        "claim": "Official default SLSA provenance can identify that actual producing workflow and source revision."
+      },
+      {
+        "mode": "Later workflow recovering an existing final Setup",
+        "claim": "Use a clearly named custom qualification/retention predicate with the original producing run and digest. The signing workflow's certificate binds the later workflow revision; do not misrepresent it as the original builder or set source-digest to the application commit if those revisions differ."
+      }
+    ],
+    "deliverables": [
+      "Separate Sigstore bundle, exact-file verification JSON, trusted-root snapshot and simple owner verification instructions.",
+      "Retain Setup's accurate existing Authenticode=false/unsigned status until actual Authenticode signing and Windows verification occur."
+    ]
+  },
+  "verification": {
+    "online": "gh attestation verify EXACT_SETUP --repo Oleksii-debug/AudioTacticalFPS --signer-workflow EXACT_REVIEWED_WORKFLOW --source-digest ACTUAL_SIGNING_SOURCE_COMMIT --deny-self-hosted-runners --format json",
+    "custom_predicate": "Also require --predicate-type EXACT_CUSTOM_URI and independently compare the admitted original build/application/receipt fields.",
+    "offline": "Use the saved bundle with --bundle and a freshly acquired --custom-trusted-root snapshot; compare sourceRepositoryIdentifier with 1341777614 to avoid repository-name reuse ambiguity.",
+    "trust_limit": "The certificate and witnessed timestamps carry platform identity. Workflow-controlled predicate fields still require policy checks; attestation does not establish product quality."
+  },
+  "remaining_decision": "Root requested feasibility only. Publication of immutable public attestation metadata and the distinct scope of keyless provenance must be settled before any signing execution.",
+  "official_sources": [
+    {
+      "url": "https://docs.github.com/en/actions/concepts/security/artifact-attestations",
+      "supports": "Public immutable log, private instance distinction, signed provenance fields and limits."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+      "supports": "Supported plans, OIDC/token permissions and binary workflow integration."
+    },
+    {
+      "url": "https://github.com/actions/attest/blob/main/README.md",
+      "supports": "Current action, explicit subjects, custom predicates, bundle output and registry/summary controls."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/actions/attest/1e69f48acb82d1966a394da916b4c1698aa569d6/src/main.ts",
+      "supports": "Pinned implementation instance selection, publication/logging and separate bundle output."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/actions/attest/1e69f48acb82d1966a394da916b4c1698aa569d6/src/subject.ts",
+      "supports": "Read-only artifact hashing and subject naming."
+    },
+    {
+      "url": "https://cli.github.com/manual/gh_attestation_verify",
+      "supports": "Repository, signer, digest, runner, predicate policy and verification trust boundaries."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline",
+      "supports": "Offline bundle/root procedure and numeric repository identity."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/authenticode",
+      "supports": "Separate Microsoft Authenticode publisher/certificate mechanism."
+    }
+  ],
+  "actions": {
+    "existing_credentials_queried": false,
+    "secrets_read": false,
+    "signer_created": false,
+    "source_or_running_application_changed": false,
+    "attestation_generated": false,
+    "public_metadata_published": false,
+    "artifact_released": false
+  }
+}

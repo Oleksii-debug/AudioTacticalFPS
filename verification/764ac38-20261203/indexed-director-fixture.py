@@ -1,0 +1,313 @@
+"""Admission tests use synthetic HTTP only; the workflow separately requires real Qwen/Piper."""
+import base64
+import hashlib
+import importlib
+import json
+from pathlib import Path
+
+import pytest
+
+from carr_library.application import LibraryApp
+from carr_library.assistant import AssistantService, Scope
+from carr_library.assistant.production import LocalProduction
+from carr_library.audio.engines import VoiceRegistry
+from carr_library.providers import DirectTransport, ProfileStore, ProviderProfile
+from tests.assistant.test_res06_registered_profile_handoff import FixtureEngine, VOICE
+
+
+@pytest.fixture
+def case(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / 'scripts'))
+    probe = importlib.import_module('qualify_local_director_piper')
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'assistant-output'
+    output.mkdir()
+    engine = FixtureEngine()
+    registry = VoiceRegistry([engine])
+    service = AssistantService(app, production=LocalProduction(app.root, registry=registry))
+    scope = Scope(output_root=output, max_bytes=probe.BUDGET)
+    profile = ProviderProfile('public-qwen', 'Public test model', 'openai-compatible',
+                              probe.ENDPOINT, probe.MODEL_ID, ('llm',), local=True)
+    ProfileStore(app.root / 'api-connections.json').save(profile)
+    return probe, service, scope, profile, engine
+
+
+def indexed_instruction(content):
+    value = json.loads(content.split('USER INSTRUCTION JSON:\n', 1)[1])
+    assert type(value) is dict and set(value) == {'instruction_lines'}
+    rows = value['instruction_lines']
+    assert type(rows) is list and rows
+    assert all(type(row) is list and len(row) == 2 and type(row[0]) is int
+               and row[0] == number and type(row[1]) is str
+               for number, row in enumerate(rows, 1))
+    return ''.join(row[1] for row in rows)
+
+
+def response(probe, arguments, *, tool='audio.plan', extra=False, model=None):
+    steps = [{'tool': tool, 'arguments': arguments}]
+    if extra:
+        steps.append({'tool': 'voice.list', 'arguments': {}})
+    wire = json.dumps({'schema': 'carr-assistant-plan/1', 'summary': 'Authored public test',
+                       'steps': steps}, ensure_ascii=False)
+    return json.dumps({'model': model or probe.MODEL_ID, 'choices': [{
+        'index': 0, 'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': wire}
+    }]}, ensure_ascii=False).encode()
+
+
+@pytest.mark.parametrize('variant', ['exact', 'changed-text', 'wrong-voice', 'wrong-language',
+    'output-override', 'direct-render', 'extra-step', 'malformed', 'wrong-model', 'clarification',
+    'missing-title', 'missing-final-line-break'])
+def test_model_response_must_match_operator_fixture_before_any_job(case, monkeypatch, variant):
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    arguments = probe.exact_arguments(script)
+    if variant == 'changed-text':
+        arguments['text'] = script.replace(probe.SECOND, 'Змінений текст.')
+    elif variant == 'wrong-voice':
+        arguments['text'] = script.replace(VOICE, 'unselected:voice')
+    elif variant == 'wrong-language':
+        arguments['text'] = script.replace('language=uk-UA', 'language=en')
+    elif variant == 'output-override':
+        arguments['format'] = 'mp3'
+    elif variant == 'missing-title':
+        del arguments['title']
+    elif variant == 'missing-final-line-break':
+        arguments['text'] = script[:-1]
+    encoded = response(probe, arguments, tool='audio.produce' if variant == 'direct-render' else 'audio.plan',
+                       extra=variant == 'extra-step', model='other-model' if variant == 'wrong-model' else None)
+    if variant == 'malformed':
+        encoded = encoded[:-1]
+    elif variant == 'clarification':
+        document = json.loads(encoded)
+        document['choices'][0]['message']['content'] = json.dumps({
+            'schema': 'carr-assistant-plan/1',
+            'summary': 'Which local voice ID should I use?', 'steps': []})
+        encoded = json.dumps(document).encode()
+    calls = []
+    evidence = {}
+
+    def post(self, selected, route, payload, headers, **options):
+        body = json.loads(payload)
+        assert selected == profile and route == '/chat/completions' and not headers
+        assert body['model'] == probe.MODEL_ID and body['response_format'] == {'type': 'json_object'}
+        assert body['stream'] is False
+        instruction = indexed_instruction(body['messages'][0]['content'])
+        assert ('The operator has selected the verified local Piper voice ID '
+                + json.dumps(VOICE) + ' for the Narrator role, language uk-UA.') in instruction
+        calls.append(payload)
+        return encoded
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    if variant == 'exact':
+        plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+                                             selected_voice=VOICE, evidence=evidence)
+        assert dict(plan.steps[0].arguments) == probe.exact_arguments(script)
+        assert receipt['model_calls'] == 1 and receipt['estimated_micros'] == 0
+        assert receipt['automatic_retry'] is False and receipt['calls'][0]['status'] == 'RECEIVED'
+        assert receipt['response_sha256'] == receipt['calls'][0]['response_sha256']
+        # The ordinary typed Studio adapter must accept the exact saved role,
+        # parser defaults, source and output contract before real runtime CI.
+        typed, _ = service.production.editable_plan(dict(plan.steps[0].arguments), max_bytes=scope.max_bytes)
+        probe.check_plan(typed, script, VOICE)
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            probe.propose_fixture(service, scope, script, profile.id,
+                                  selected_voice=VOICE, evidence=evidence)
+    assert base64.b64decode(evidence['transport_observations'][0]['response_body_base64']) == encoded
+    assert len(calls) == 1 and engine.calls == []
+    assert service.store.identities() == () and not list(scope.output_root.iterdir())
+
+
+def test_explicit_voice_selection_cannot_diverge_from_authored_source(case, monkeypatch):
+    probe, service, scope, profile, engine = case
+    calls = []
+    monkeypatch.setattr(DirectTransport, 'post', lambda *args, **kwargs: calls.append(True))
+    with pytest.raises(ValueError, match='explicit selected voice'):
+        probe.propose_fixture(service, scope, probe.script_for(VOICE), profile.id,
+                              selected_voice='unselected:voice')
+    assert calls == [] and engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+@pytest.mark.parametrize('when', ['before-dispatch', 'after-response'])
+def test_cancelled_proposal_never_submits_or_synthesizes(case, monkeypatch, when):
+    probe, service, scope, profile, engine = case
+    stopped = [when == 'before-dispatch']
+    calls = []
+
+    def post(self, selected, route, payload, headers, **options):
+        assert not stopped[0]
+        calls.append(payload)
+        stopped[0] = True
+        return response(probe, probe.exact_arguments(probe.script_for(VOICE)))
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    with pytest.raises((ValueError, InterruptedError)):
+        probe.propose_fixture(service, scope, probe.script_for(VOICE), profile.id,
+                              selected_voice=VOICE, cancelled=lambda: stopped[0])
+    assert len(calls) == (0 if when == 'before-dispatch' else 1)
+    assert not engine.calls and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+def test_model_call_is_not_retried_after_uncertain_transport(case, monkeypatch):
+    probe, service, scope, profile, engine = case
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(True)
+        raise TimeoutError('No complete local response within its existing deadline.')
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    with pytest.raises((ValueError, TimeoutError)):
+        probe.propose_fixture(service, scope, probe.script_for(VOICE), profile.id,
+                              selected_voice=VOICE)
+    assert calls == [True] and not engine.calls and service.store.identities() == ()
+
+
+@pytest.mark.parametrize('kind', ['request', 'response'])
+def test_wire_budgets_are_enforced_without_another_request(case, monkeypatch, kind):
+    probe, _, _, profile, _ = case
+    calls = []
+
+    def post(*args, **kwargs):
+        calls.append(True)
+        return b'x' * (probe.MAX_RESPONSE_BYTES + 1)
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    observer = probe.OneLocalRequest(profile)
+    payload = (b'x' * (probe.MAX_REQUEST_BYTES + 1) if kind == 'request' else
+               json.dumps({'model': probe.MODEL_ID, 'stream': False,
+                           'response_format': {'type': 'json_object'}}).encode())
+    with pytest.raises(ValueError, match='body budget'):
+        observer.post(profile, '/chat/completions', payload, {})
+    assert calls == ([] if kind == 'request' else [True])
+    if kind == 'response':
+        with pytest.raises(ValueError, match='Only the selected'):
+            observer.post(profile, '/chat/completions', payload, {})
+        assert calls == [True]
+
+
+def test_reviewed_model_plan_reopens_as_the_same_editable_project(case, monkeypatch):
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    monkeypatch.setattr(DirectTransport, 'post',
+        lambda *args, **kwargs: response(probe, probe.exact_arguments(script)))
+    plan, receipt = probe.propose_fixture(service, scope, script, profile.id, selected_voice=VOICE)
+    root = service.app.root.parent / 'handoff'
+    root.mkdir()
+    registry = probe.ObservedRegistry(VoiceRegistry([engine]))
+    studio, saved, job, snapshot, row = probe.open_typed_plan(
+        service, plan, scope, script, VOICE, root, registry, None)
+    probe.check_plan(studio.plan(), script, VOICE)
+    assert studio.script == script and saved.is_file()
+    assert row['rendered'] is False and receipt['model_calls'] == 1
+    assert service.store.identities() == (job,)
+    assert engine.calls == registry.calls == []
+    assert not list(studio.output_dir.iterdir()) and not list(scope.output_root.iterdir())
+
+
+@pytest.mark.parametrize('variant', ['exact', 'swapped', 'repeated', 'changed'])
+def test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm(case, tmp_path, variant):
+    """Geometry and output hashes alone cannot establish which text was sent."""
+    import wave
+    probe, _, _, _, _ = case
+
+    class SamePCM:
+        def synthesize(self, text, output, **settings):
+            with wave.open(str(output), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 32, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x01\x00' * 32)
+            return output
+
+    observed = probe.ObservedRegistry(SamePCM())
+    texts = [probe.FIRST, probe.SECOND]
+    if variant == 'swapped':
+        texts.reverse()
+    elif variant == 'repeated':
+        texts[1] = probe.FIRST
+    elif variant == 'changed':
+        texts[1] = probe.EDITED
+    for index, text in enumerate(texts):
+        observed.synthesize(text, tmp_path / f'{index}.wav', voice=VOICE, language=probe.LANGUAGE)
+    assert len(observed.calls) == 2 and len({row['pcm_sha256'] for row in observed.calls}) == 1
+    assert all(row['voice'] == VOICE and row['language'] == probe.LANGUAGE for row in observed.calls)
+    if variant == 'exact':
+        probe.verify_initial_synthesis(observed.calls, VOICE)
+    else:
+        with pytest.raises(ValueError, match='ordered text'):
+            probe.verify_initial_synthesis(observed.calls, VOICE)
+
+
+def test_request_explicitly_preserves_title_and_the_final_script_line_break(case, monkeypatch):
+    """The instruction names all three keys and retains the complete literal script."""
+    probe, service, scope, profile, engine = case
+    script = probe.script_for(VOICE)
+    calls = []
+
+    def post(self, selected, route, payload, headers, **options):
+        body = json.loads(payload)
+        content = body['messages'][0]['content']
+        instruction = indexed_instruction(content)
+        start, end = 'BEGIN AUTHORED SCRIPT\n', 'END AUTHORED SCRIPT\n'
+        assert instruction.count(start) == instruction.count(end) == 1
+        authored = instruction.split(start, 1)[1].split(end, 1)[0]
+        assert authored == script and authored.endswith('\n')
+        assert f'voice="{VOICE}"' in authored
+        assert 'exactly the keys text, input_kind and title' in instruction
+        assert 'Set input_kind to "script" and title to "' + probe.TITLE + '"' in instruction
+        assert 'Do not trim the final line break or omit title.' in instruction
+        calls.append(payload)
+        return response(probe, probe.exact_arguments(script))
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    plan, receipt = probe.propose_fixture(service, scope, script, profile.id,
+                                         selected_voice=VOICE)
+    assert dict(plan.steps[0].arguments) == probe.exact_arguments(script)
+    assert len(calls) == receipt['model_calls'] == 1
+    assert engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())
+
+
+def test_recorded_real_proposal_still_requires_title_and_terminal_line_break(case):
+    """Replay actual CI bytes without filling metadata or repairing model output.
+
+    Run47011278283, artifact15676404984, source ecb378141b735b278253d8dff7796218e5f61380.
+    This response has ordinary newlines and quotes; title and the final LF are absent.
+    """
+    from carr_library.assistant.llm import parse_local_proposal
+    probe, service, scope, _, engine = case
+    encoded = base64.b64decode(
+        'eyJjaG9pY2VzIjpbeyJmaW5pc2hfcmVhc29uIjoic3RvcCIsImluZGV4IjowLCJtZXNzYWdlIjp7InJvbGUiOiJhc3Npc3Rh'
+        'bnQiLCJjb250ZW50Ijoie1wic2NoZW1hXCI6XCJjYXJyLWFzc2lzdGFudC1wbGFuLzFcIixcInN1bW1hcnlcIjpcIkVkaXRh'
+        'YmxlIHNjZW5lXCIsXCJzdGVwc1wiOlt7XCJ0b29sXCI6XCJhdWRpby5wbGFuXCIsXCJhcmd1bWVudHNcIjp7XCJ0ZXh0XCI6'
+        'XCJbb3V0cHV0IGZvcm1hdD13YXYgc2FtcGxlX3JhdGU9MjQwMDAgc3RlbXM9dHJ1ZSBkaXNrX2J1ZGdldF9tYj0yNTZdXFxu'
+        'W3JvbGUgTmFycmF0b3Igdm9pY2U9XFxcImxvY2FsLWM5NmVjMGVlZDA2MzIyMzM4YWU1OTVlYWU5ZWQ2NDYxOjc1YTJhMmRj'
+        'MWM2MTA3NzFjZWM3YTJhYjpzcGVha2VyOjBcXFwiIGxhbmd1YWdlPXVrLVVBXVxcbiMg0JHRltCx0LvRltC+0YLQtdC60LBc'
+        'XG5OYXJyYXRvcjog0J3QsMyB0YjQsCDQsdGW0LHQu9GW0L7RgtC1zIHQutCwINC30LHQtdGA0ZbQs9CwzIHRlCDQutC90LjM'
+        'gdCz0LguXFxuW3BhdXNlIDAuMV1cXG5OYXJyYXRvcjog0JrQvtC20L3QtSDRgdC70L7MgdCy0L4g0LzQsNGUINGB0LLQvtGU'
+        'zIEg0LzRlsyB0YHRhtC1LlwiLFwiaW5wdXRfa2luZFwiOlwic2NyaXB0XCJ9fV19In19XSwiY3JlYXRlZCI6MTc5NjI2NDk2'
+        'NCwibW9kZWwiOiJxd2VuMi41LTdiLWluc3RydWN0LXE0X2tfbSIsInN5c3RlbV9maW5nZXJwcmludCI6ImI2MDAwLTQ3NjJh'
+        'ZDczIiwib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uIiwidXNhZ2UiOnsiY29tcGxldGlvbl90b2tlbnMiOjE4NiwicHJvbXB0'
+        'X3Rva2VucyI6MjE1OCwidG90YWxfdG9rZW5zIjoyMzQ0fSwiaWQiOiJjaGF0Y21wbC1EY2kzWWRpaVNvaTNhbWJpMTBJQ2lY'
+        'Q3dCZDU3QUY0QSIsInRpbWluZ3MiOnsicHJvbXB0X24iOjIxNTgsInByb21wdF9tcyI6NjEyMDYuNDYzLCJwcm9tcHRfcGVy'
+        'X3Rva2VuX21zIjoyOC4zNjI1ODcxMTc3MDE1NzYsInByb21wdF9wZXJfc2Vjb25kIjozNS4yNTc3MTQ1MzI1MzIyOSwicHJl'
+        'ZGljdGVkX24iOjE4NiwicHJlZGljdGVkX21zIjo0MzQ5OC4xMTksInByZWRpY3RlZF9wZXJfdG9rZW5fbXMiOjIzMy44NjA4'
+        'NTQ4Mzg3MDk2OCwicHJlZGljdGVkX3Blcl9zZWNvbmQiOjQuMjc2MDQ2OTcxMTM0NTQ1fX0='
+    )
+    assert len(encoded) == 1133
+    assert hashlib.sha256(encoded).hexdigest() == 'f59a27db39985eb3739f5c22a565742dce72424e7288c3c3affa1c1beab350dc'
+    wire = json.loads(encoded)
+    assert wire['model'] == probe.MODEL_ID and wire['choices'][0]['finish_reason'] == 'stop'
+    plan = parse_local_proposal(wire['choices'][0]['message']['content'], scope)
+    voice = 'local-c96ec0eed06322338ae595eae9ed6461:75a2a2dc1c610771cec7a2ab:speaker:0'
+    script = probe.script_for(voice)
+    arguments = dict(plan.steps[0].arguments)
+    assert set(arguments) == {'text', 'input_kind'} and arguments['input_kind'] == 'script'
+    assert arguments['text'] == script[:-1] and script.endswith('\n')
+    assert arguments['text'].count('\n') == 5 and '\\n' not in arguments['text']
+    assert '\\"' not in arguments['text']
+    with pytest.raises(ValueError, match='changed the authorized script or supplied other arguments'):
+        probe.validate_fixture(plan, scope, script)
+    assert engine.calls == [] and service.store.identities() == ()
+    assert not list(scope.output_root.iterdir())

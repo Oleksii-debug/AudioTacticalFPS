@@ -1,0 +1,94 @@
+{
+  "schema": "independent-standard-setup-nvda-d90-identity-peer/1",
+  "reviewer": "release_state",
+  "packet": "160b0a73d30f0a222fb61e7595d3c81ef1e382a4",
+  "baseline_packet": "59e31b9447c915c16d060367fdff9a551e93847d",
+  "baseline_peer": "a422f45be6251f18f8d1997bb1546cf3b5524cb0",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "tree": "c28c0a48e5eae35bb4b277b9629c1c34edb137ab",
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "baseline": "3b21f3eee46e65a55c05bcd41c08990c5db1fe2b",
+      "candidate": "75dfb24d4743a3e85c5c58ce1561ac5f825ea9d5",
+      "changes": 2,
+      "complete_forward_inverse": "EXACT",
+      "chars": 10352
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "baseline": "c21b87049184f93a2213ecf3e19694f61a36e5c3",
+      "candidate": "00ec8e906d7a194ddcab722de58dcadad847f64d",
+      "changes": 2,
+      "complete_forward_inverse": "EXACT",
+      "chars": 25408
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "baseline": "46636500d732f4e415790f2245b04a052624aff2",
+      "candidate": "363b5dc694a5812442e520d13fa18b2eb3b25f0d",
+      "changes": 3,
+      "complete_forward_inverse": "EXACT",
+      "chars": 45469
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+      "baseline": "078c5b09b6ba105434d010071e76f318370d2385",
+      "candidate": "acee6069bb656dff04373be17b414a7446dea915",
+      "changes": 2,
+      "complete_forward_inverse": "EXACT",
+      "chars": 8370
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "baseline": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "candidate": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "changes": 0,
+      "complete_forward_inverse": "EXACT",
+      "chars": 17493
+    }
+  ],
+  "verified": [
+    "Independently fetched all nine distinct complete before/after source blobs; each of9 declared literal replacements occurs exactly once, reproduces the final source and reverses byte-for-byte.",
+    "Only APP commit/tree and the wizard's companion installed-admission blob change; all counts475/547/564/563,54 source cases,16 native observations and original deadlines/cleanup/visibility guards remain exact.",
+    "The unchanged17-method wizard test module is byte-identical; private asset bytes reader and11 contracts remain qualifier-only frozen inputs from the prior reviewed template.",
+    "Independently read the complete untruncated d90 tree and commit:3258 leaves,530 source leaves and121 packaging leaves; original installed NVDA helper, standard lifecycle helper and retained-Setup collector match exact app blobs.",
+    "No final private asset contract or native workflow is inferred. The actual compiled Setup and five-asset owner metadata must still bind the final caller."
+  ],
+  "frozen_application_paths": {
+    "private_asset_bytes_reader": {
+      "sha": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+      "paths": []
+    },
+    "private_asset_tests11": {
+      "sha": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
+      "paths": []
+    },
+    "nvda_helper": {
+      "sha": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "paths": [
+        "carr-library/scripts/windows_installed_nvda_smoke.py"
+      ]
+    },
+    "standard_lifecycle_helper": {
+      "sha": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "paths": [
+        "carr-library/scripts/windows_standard_installer_smoke.py"
+      ]
+    },
+    "retention": {
+      "sha": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "paths": [
+        "carr-library/scripts/retain_standard_setup.py"
+      ]
+    }
+  },
+  "execution": {
+    "changed_binding_source_execution": "NOT_RUN",
+    "new_native_nvda": "NOT_RUN",
+    "manual_acceptance": "NOT_RUN",
+    "actual_input_contract": "PENDING"
+  },
+  "refs": "NOT_MUTATED"
+}
