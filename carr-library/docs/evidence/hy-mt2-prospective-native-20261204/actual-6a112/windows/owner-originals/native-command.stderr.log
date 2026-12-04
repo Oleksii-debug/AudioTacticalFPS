@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hymt2_source.py", line 787, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hymt2_source.py", line 780, in main
+    report = run(args)
+             ^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hymt2_source.py", line 768, in run
+    raise primary.with_traceback(primary.__traceback__)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\qualify_res09_hymt2_source.py", line 669, in run
+    gguf.admit(observed_metadata)  # Original header remains even on refusal.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library\scripts\res09_hymt2_gguf.py", line 195, in admit
+    raise ValueError('The actual dense Q8_0 header differs from the pinned official model configuration.')
+ValueError: The actual dense Q8_0 header differs from the pinned official model configuration.

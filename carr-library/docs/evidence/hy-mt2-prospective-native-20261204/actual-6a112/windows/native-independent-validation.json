@@ -1,0 +1,73 @@
+{
+  "schema": "res09-hymt2-actual-header-refusal-validation/1",
+  "status": "ORIGINAL_FAILURE_PRESERVED",
+  "native_original_files": 21,
+  "all_file_and_completion_hashes_match": true,
+  "all_17_accepted_metadata_originals_match": true,
+  "emitted_provenance_equals_original_file": true,
+  "qualification_equals_original_provenance": true,
+  "source_control": "6a112fb2fce5d9c31ece3e6c7ecef11e1c759a31",
+  "selected_product": "0e5456b0199e8e64eedb83c97972897236907889",
+  "first_failure": {
+    "path": "carr-library/scripts/res09_hymt2_gguf.py",
+    "line": 195,
+    "message": "ValueError: The actual dense Q8_0 header differs from the pinned official model configuration.",
+    "scalar_checks": 11,
+    "scalar_mismatches": [
+      {
+        "key": "tokenizer.ggml.eos_token_id",
+        "expected": 127960,
+        "actual": 3,
+        "actual_vocabulary_piece": "$"
+      }
+    ]
+  },
+  "actual_declared_runtime_roles": {
+    "bos": {
+      "id": 127958,
+      "piece": "<|startoftext|>"
+    },
+    "eos": {
+      "id": 3,
+      "piece": "$"
+    },
+    "eot": {
+      "id": 127960,
+      "piece": "<|eos|>"
+    }
+  },
+  "actual_named_runtime_tokens": {
+    "<|endoftext|>": 127957,
+    "<|startoftext|>": 127958,
+    "<|eos|>": 127960,
+    "<|extra_0|>": 127962,
+    "<|extra_4|>": 127966,
+    "<|extra_5|>": 127967
+  },
+  "observed_gguf_file": {
+    "bytes": 7551,
+    "sha256": "5bdd1cb4766dd741748919befbb285e823b03d9c5638f1fee2ffe9c1f2ea8d0a",
+    "git_blob": "bb9cfa7c3013a1045d8819fd35d6cdccc287eb14"
+  },
+  "original_owner_streams": {
+    "stdout": {
+      "bytes": 268039,
+      "sha256": "b9ff8630ff2a05a51b280896f534ab53999ce9aea6d72ecf60d067094dab5250",
+      "git_blob": "67742da27daba7ac279bb57b2a4769391d412636"
+    },
+    "stderr": {
+      "bytes": 1337,
+      "sha256": "e22e5456e52755a5c83d1ec89a2b0e0487225177b104f99734eb055bade2298a",
+      "git_blob": "9e4fa9e6563ff076733a7418b72b7c1cfc8fe674"
+    }
+  },
+  "owner_stream_reconstruction": "Full primary timestamp prefixes were removed. CRLF and the sole runner-inserted stderr error prefix were handled only when the exact original receiver-reported lengths and SHA256 matched.",
+  "unframed_outer_process_receipt": "The optional artifact contains additional files. Its ZIP bytes and unframed outer process receipt have not been independently read here; no such observation is claimed.",
+  "server_process_entry_present": false,
+  "probe_process_entry_present": false,
+  "readiness": "NOT_RUN",
+  "native_inference": "NOT_RUN",
+  "original_output_pairs": 0,
+  "provider_registration": "NOT_RUN",
+  "quality_acceptance": "NOT_ACCEPTED"
+}
