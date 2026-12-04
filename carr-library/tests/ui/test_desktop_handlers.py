@@ -65,6 +65,8 @@ def frame(classes):
     value.cancel_button,value.choice,value.book = Mock(),Mock(),Mock()
     value.menu_bar = Mock()
     value.menu_bar.GetMenuCount.return_value = 3
+    menus = [Mock() for _ in range(3)]
+    value.menu_bar.GetMenu.side_effect = menus.__getitem__
     value.report = Mock()
     value.executor = Mock()
     return value
@@ -155,7 +157,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     assert 'Open Audio Studio...\tCtrl+Alt+A' in labels
     assert 'AI and API &connections...' in labels
     assert 'Academic library...\tCtrl+Shift+B' in labels
-    assert 'DOI lookup and open-access sources...' in labels
+    assert 'DOI or ISBN lookup and open-access sources...' in labels
     assert 'Document formats' in labels
     assert 'Import Center: files, folders and queues' in labels
     for handler in (value.import_center, value.open_academic_library, value.export_topic):
@@ -168,7 +170,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     handlers['Document formats'](None)
     assert env['show_text'].call_args.args == (value, 'Document formats', supported_formats_text())
     env['show_acquisition_dialog'].assert_not_called()
-    handlers['DOI lookup and open-access sources...'](None)
+    handlers['DOI or ISBN lookup and open-access sources...'](None)
     env['show_acquisition_dialog'].assert_called_once_with(value)
     value.help(None)
     guide = env['show_text'].call_args.args[2]
