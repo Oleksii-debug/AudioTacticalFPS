@@ -175,7 +175,7 @@ class StandardSetupNvdaContracts(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()), [])
 
     def speech(self, text="Install", **changes):
-        row = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "silence",
+        row = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "SpeechSpySynthDriver",
                "text": text, "focus": {"process_id": 88, "window_handle": 99, "role": "BUTTON", "name": "Install"}}
         for name, value in changes.items():
             if name in row["focus"]:
@@ -189,7 +189,7 @@ class StandardSetupNvdaContracts(unittest.TestCase):
         row = self.speech()
         self.assertEqual(subject.speech_match([row], **expected), [row])
         for changes in ({"pid": 78}, {"process_id": 89}, {"window_handle": 100},
-                        {"role": "PANE"}, {"name": "Install another program"}, {"synth": "espeak"}, {"kind": "focus"}, {"text": "Cancel"}):
+                        {"role": "PANE"}, {"name": "Install another program"}, {"synth": "silence"}, {"kind": "focus"}, {"text": "Cancel"}):
             with self.subTest(changes=changes):
                 self.assertEqual(subject.speech_match([self.speech(**changes)], **expected), [])
 
@@ -491,7 +491,7 @@ class NvdaFocusSynchronizationContracts(unittest.TestCase):
             self.assertEqual(key, wx.WXK_TAB)
             with log.open("ab") as stream:
                 stream.write(b"Input: kb(desktop):NVDA+tab\n")
-            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+            append({"kind": "generated_speech", "pid": 77, "synth": "SpeechSpySynthDriver",
                     "text": "Select Destination Location Resonance",
                     "focus": {"process_id": 88, "window_handle": reply_hwnd}})
             return True
@@ -662,7 +662,7 @@ class ReadonlySummarySelectionContracts(unittest.TestCase):
             with log.open("ab") as stream:
                 stream.write(b"Input: kb(desktop):NVDA+tab\n")
             spoken = content if state.positions == (0, units) else content.splitlines()[0]
-            append({"kind": "generated_speech", "pid": 77, "synth": "silence",
+            append({"kind": "generated_speech", "pid": 77, "synth": "SpeechSpySynthDriver",
                     "text": spoken, "focus": focus})
             return True
         def modifier(action, key):
@@ -1156,7 +1156,7 @@ class ForegroundWindowQueryContracts(unittest.TestCase):
 
     @staticmethod
     def event(*, foreground_pid=88, foreground_hwnd=101, **changes):
-        value = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "silence",
+        value = {"sequence": 1, "kind": "generated_speech", "pid": 77, "synth": "SpeechSpySynthDriver",
                  "text": subject.PROGRESS,
                  "focus": {"process_id": 999, "window_handle": 999,
                            "role": "BUTTON", "name": "Unrelated stale focus"},
@@ -1215,7 +1215,7 @@ class ForegroundWindowQueryContracts(unittest.TestCase):
         self.assertTrue(subject.window_metadata_ready([valid], nvda_pid=77, setup_pid=88, root=101))
         variants = [
             self.event(foreground_pid=89), self.event(foreground_hwnd=102),
-            self.event(pid=78), self.event(synth="espeak"), self.event(kind="focus"),
+            self.event(pid=78), self.event(synth="silence"), self.event(kind="focus"),
             self.event(text="Some other progress"), self.event(foreground=None),
         ]
         for row in variants:
@@ -1342,7 +1342,8 @@ class ForegroundWindowQueryContracts(unittest.TestCase):
             return obj
         env = {"api": SimpleNamespace(getFocusObject=lambda: observed("focus", focus),
                getForegroundObject=lambda: observed("foreground", foreground)),
-               "synthDriverHandler": SimpleNamespace(getSynth=lambda: SimpleNamespace(name="silence"))}
+               "synthDriverHandler": SimpleNamespace(getSynth=lambda: SimpleNamespace(name="SpeechSpySynthDriver")),
+               "IndexCommand": type("IndexCommand", (), {})}
         selected = ast.ClassDef(name="Observed", bases=[], keywords=[], body=methods, decorator_list=[])
         module = ast.fix_missing_locations(ast.Module(body=[selected], type_ignores=[]))
         exec(compile(module, "<exact-qualification-observer-methods>", "exec"), env)
@@ -1368,6 +1369,183 @@ class ForegroundWindowQueryContracts(unittest.TestCase):
         with self.assertRaises(OSError):
             instance.event_gainFocus(focus, lambda: next_calls.append(True))
         self.assertEqual(next_calls, [True, True])
+
+
+
+class GenuineSynthStartupContracts(unittest.TestCase):
+    """Finite data/source controls; actual NVDA callbacks remain separate native evidence."""
+
+    @staticmethod
+    def startup():
+        common = {"pid": 77, "synth": "SpeechSpySynthDriver"}
+        sent = {**common, "sequence": 4, "monotonic": 1.0, "kind": "synth_speech",
+                "text": "Existing startup focus speech", "indexes": [7]}
+        completed = {**common, "sequence": 5, "monotonic": 1.025, "kind": "synth_index", "index": 7}
+        return sent, completed
+
+    def test_only_disposable_wizard_profile_changes_and_original_preparation_stays_exact(self):
+        path = PROJECT / "scripts/windows_installed_nvda_smoke.py"
+        raw = path.read_bytes()
+        self.assertEqual(subject.blob(raw), subject.PINNED["scripts/windows_installed_nvda_smoke.py"])
+        prepared = runpy.run_path(str(path))["PROFILE"]
+        original = prepared.encode("utf-8")
+        actual = subject.wizard_configuration(prepared)
+        self.assertEqual(prepared.encode("utf-8"), original)
+        self.assertNotIn("\n", actual.replace("\r\n", ""))
+        self.assertEqual(actual.count("\tsynth = speechSpySynthDriver\r\n"), 1)
+        self.assertNotIn("volume", actual)
+        recovered = actual.replace("\tsynth = speechSpySynthDriver\r\n",
+                                   "\tsynth = silence\r\n").replace(
+            "\tenableScratchpadDir = True\r\n", "\tenableScratchpadDir = False\r\n")
+        self.assertEqual(recovered.encode("utf-8"), original)
+        for changed in (prepared.replace("synth = silence", "synth = auto"),
+                        prepared + "\tsynth = silence\r\n",
+                        prepared + "\tsynth = speechSpySynthDriver\r\n",
+                        prepared.replace("enableScratchpadDir = False", "enableScratchpadDir = True"),
+                        prepared.replace("\r\n", "\n"), None):
+            with self.subTest(changed=repr(changed)[:80]), self.assertRaises(AssertionError):
+                subject.wizard_configuration(changed)
+        self.assertEqual(path.read_bytes(), raw)
+        driver = (PROJECT.parent / subject.SYSTEM_TEST_SYNTH).read_bytes()
+        self.assertEqual(subject.blob(driver), "994865f480671d1037ff8e2526063e5df74592a3")
+        self.assertEqual(digest(driver), "2d6b90aa9abb85fd43687865094432b34370002b52ac2149d297b148a842a3a2")
+
+    def test_current_ordered_real_index_pair_is_required_without_manufacturing_completion(self):
+        sent, completed = self.startup()
+        original = copy.deepcopy([sent, completed])
+        self.assertEqual(subject.synth_preflight([sent, completed], nvda_pid=77),
+                         {"sent": sent, "completed": completed})
+        self.assertEqual([sent, completed], original)
+        refusals = [
+            [], [sent], [completed], [completed, sent],
+            [sent, {**completed, "index": 8}],
+            [sent, {**completed, "index": True}],
+            [{**sent, "indexes": [True]}, completed],
+            [{**sent, "indexes": [0]}, completed],
+            [{**sent, "indexes": [10000]}, completed],
+            [{**sent, "indexes": [7, "8"]}, completed],
+            [{**sent, "indexes": (7,)}, completed],
+            [sent, {**completed, "kind": "synth_done"}],
+            [{**sent, "kind": "generated_speech"}, completed],
+            [sent, {**completed, "sequence": sent["sequence"]}],
+            [sent, {**completed, "sequence": True}],
+            [sent, {**completed, "monotonic": .5}],
+        ]
+        for position in (0, 1):
+            for changes in ({"pid": 78}, {"synth": "silence"}, {"synth": "oneCore"},
+                            {"synth": "espeak"}, {"synth": "speechSpySynthDriver"},
+                            {"monotonic": float("nan")}, {"monotonic": float("inf")},
+                            {"monotonic": True}):
+                rows = copy.deepcopy([sent, completed])
+                rows[position].update(changes)
+                refusals.append(rows)
+        for index, rows in enumerate(refusals):
+            with self.subTest(index=index):
+                self.assertEqual(subject.synth_preflight(rows, nvda_pid=77), {})
+        self.assertEqual(subject.synth_preflight([sent, completed], nvda_pid=78), {})
+
+    def test_exact_live_driver_identity_is_required_for_both_speech_matchers(self):
+        focused = StandardSetupNvdaContracts().speech()
+        window = ForegroundWindowQueryContracts.event()
+        focus_args = dict(nvda_pid=77, setup_pid=88, hwnd=99, required=("Install",),
+                          role="BUTTON", name="Install")
+        window_args = dict(nvda_pid=77, setup_pid=88, root=101, required=(subject.PROGRESS,))
+        self.assertEqual(subject.speech_match([focused], **focus_args), [focused])
+        self.assertEqual(subject.window_speech_match([window], **window_args), [window])
+        for other in ("silence", "espeak", "oneCore", "speechSpySynthDriver", None):
+            with self.subTest(synth=other):
+                self.assertEqual(subject.speech_match([{**focused, "synth": other}], **focus_args), [])
+                self.assertEqual(subject.window_speech_match([{**window, "synth": other}], **window_args), [])
+
+    def test_passive_observer_retains_real_index_values_and_unregisters_without_speech_changes(self):
+        import ast
+        import threading
+        import time
+
+        class Action:
+            def __init__(self):
+                self.handlers = []
+            def register(self, handler):
+                self.handlers.append(handler)
+            def unregister(self, handler):
+                self.handlers.remove(handler)
+            def notify(self, **kwargs):
+                for handler in list(self.handlers):
+                    handler(**kwargs)
+
+        class IndexCommand:
+            def __init__(self, index):
+                self.index = index
+
+        stopped = []
+        class Base:
+            def terminate(self):
+                stopped.append(True)
+
+        raw = (PROJECT.parent / subject.WINDOW_OBSERVER).read_bytes()
+        self.assertEqual(subject.blob(raw), subject.WINDOW_OBSERVER_BLOB)
+        classes = [node for node in ast.parse(raw).body
+                   if isinstance(node, ast.ClassDef) and node.name == "GlobalPlugin"]
+        self.assertEqual(len(classes), 1)
+        startup, generated, outgoing, done, index_reached = (Action() for _ in range(5))
+        class SpeechSpySynthDriver:
+            __module__ = "synthDrivers.speechSpySynthDriver"
+            name = "SpeechSpySynthDriver"
+            supportedNotifications = {done, index_reached}
+        synth = SpeechSpySynthDriver()
+        obj = SimpleNamespace(name="Existing host focus", role=SimpleNamespace(name="TERMINAL"),
+            states=[SimpleNamespace(name="FOCUSED")], processID=88, windowHandle=101,
+            appModule=SimpleNamespace(appName="finite-source-fixture"))
+        driver_path = PROJECT.parent / subject.SYSTEM_TEST_SYNTH
+        with TemporaryDirectory() as directory:
+            env = {
+                "__file__": str(PROJECT.parent / subject.WINDOW_OBSERVER),
+                "json": json, "os": os, "Path": Path, "threading": threading, "time": time,
+                "sys": SimpleNamespace(executable=__import__("sys").executable,
+                    modules={SpeechSpySynthDriver.__module__: SimpleNamespace(__file__=str(driver_path))}),
+                "globalPluginHandler": SimpleNamespace(GlobalPlugin=Base),
+                "globalVars": SimpleNamespace(appArgs=SimpleNamespace(configPath=directory)),
+                "core": SimpleNamespace(postNvdaStartup=startup),
+                "pre_speech": generated, "IndexCommand": IndexCommand,
+                "versionInfo": SimpleNamespace(version="finite-source-fixture"),
+                "synthDriverHandler": SimpleNamespace(getSynth=lambda: synth,
+                    pre_synthSpeak=outgoing, synthDoneSpeaking=done, synthIndexReached=index_reached),
+                "api": SimpleNamespace(getFocusObject=lambda: obj, getForegroundObject=lambda: obj),
+            }
+            module = ast.fix_missing_locations(ast.Module(body=classes, type_ignores=[]))
+            exec(compile(module, "<exact-passive-index-observer>", "exec"), env)
+            observed = env["GlobalPlugin"]()
+            actions = (startup, generated, outgoing, done, index_reached)
+            self.assertEqual([len(action.handlers) for action in actions], [1] * 5)
+            command = IndexCommand(7)
+            sequence = ["Existing stock speech", command]
+            startup.notify()
+            generated.notify(speechSequence=sequence, symbolLevel=None, priority=None)
+            outgoing.notify(speechSequence=sequence)
+            before_completion = subject.event_rows(Path(directory) / "resonance-speech.jsonl")
+            self.assertEqual(subject.synth_preflight(before_completion, nvda_pid=os.getpid()), {})
+            index_reached.notify(synth=synth, index=7)
+            done.notify(synth=synth)
+            rows = subject.event_rows(Path(directory) / "resonance-speech.jsonl")
+            completed = subject.synth_preflight(rows, nvda_pid=os.getpid())
+            self.assertEqual((completed["sent"]["indexes"], completed["completed"]["index"]), ([7], 7))
+            self.assertLess(completed["sent"]["sequence"], completed["completed"]["sequence"])
+            self.assertLessEqual(completed["sent"]["monotonic"], completed["completed"]["monotonic"])
+            ready = next(row for row in rows if row["kind"] == "ready")
+            self.assertEqual(ready["synth"], "SpeechSpySynthDriver")
+            self.assertEqual(ready["synth_module"], "synthDrivers.speechSpySynthDriver")
+            self.assertEqual(ready["synth_path"], str(driver_path.resolve()))
+            self.assertNotIn("synth_volume", ready)
+            self.assertIs(ready["index_notifications"], True)
+            self.assertIs(ready["done_notifications"], True)
+            self.assertEqual(sequence, ["Existing stock speech", command])
+            self.assertEqual(command.index, 7)
+            observed.terminate()
+            self.assertTrue(observed._stream.closed)
+            self.assertEqual([action.handlers for action in actions], [[]] * 5)
+            self.assertEqual(stopped, [True])
+            self.assertEqual(subject.event_rows(Path(directory) / "resonance-speech.jsonl")[-1]["kind"],
+                             "observer_stopped")
 
 
 

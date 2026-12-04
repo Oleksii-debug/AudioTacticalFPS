@@ -17,6 +17,7 @@ import api
 import core
 import globalPluginHandler
 import globalVars
+from speech.commands import IndexCommand
 from speech.extensions import pre_speech
 import synthDriverHandler
 import versionInfo
@@ -33,6 +34,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         pre_speech.register(self._generated)
         synthDriverHandler.pre_synthSpeak.register(self._speech)
         synthDriverHandler.synthDoneSpeaking.register(self._done)
+        synthDriverHandler.synthIndexReached.register(self._index)
         self._write("observer_loaded", nvda_version=versionInfo.version)
 
     def _write(self, kind, **values):
@@ -58,6 +60,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         synth = synthDriverHandler.getSynth()
         self._write("ready", nvda_version=versionInfo.version,
                     synth=synth.name if synth is not None else None,
+                    synth_module=type(synth).__module__ if synth is not None else None,
+                    synth_path=(str(Path(sys.modules[type(synth).__module__].__file__).resolve())
+                                if synth is not None else None),
+                    index_notifications=(synth is not None and
+                        synthDriverHandler.synthIndexReached in synth.supportedNotifications),
+                    done_notifications=(synth is not None and
+                        synthDriverHandler.synthDoneSpeaking in synth.supportedNotifications),
                     config_path=str(Path(globalVars.appArgs.configPath).resolve()),
                     observer_path=str(Path(__file__).resolve()),
                     executable_path=str(Path(sys.executable).resolve()))
@@ -81,8 +90,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     commands=[type(item).__name__ for item in speechSequence
                               if not isinstance(item, str)],
                     synth=synthDriverHandler.getSynth().name,
+                    indexes=[item.index for item in speechSequence if isinstance(item, IndexCommand)],
                     focus=self._object(api.getFocusObject()),
                     foreground=self._object(api.getForegroundObject()))
+
+    def _index(self, synth, index):
+        self._write("synth_index", synth=synth.name, index=index)
 
     def _done(self, synth):
         self._write("synth_done", synth=synth.name)
@@ -99,6 +112,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         pre_speech.unregister(self._generated)
         synthDriverHandler.pre_synthSpeak.unregister(self._speech)
         synthDriverHandler.synthDoneSpeaking.unregister(self._done)
+        synthDriverHandler.synthIndexReached.unregister(self._index)
         self._write("observer_stopped")
         self._stream.close()
         super().terminate()

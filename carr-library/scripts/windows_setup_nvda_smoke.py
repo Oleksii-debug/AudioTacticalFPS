@@ -14,6 +14,7 @@ from ctypes import wintypes
 from hashlib import sha1, sha256
 import io
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -78,7 +79,11 @@ PINNED = {
     "packaging/windows_installer/toolchain.lock.json": "5092ad9c032b5b497f00b841295263a997534f9c",
 }
 WINDOW_OBSERVER = "carr-library/scripts/qualification/setup_nvda_window_capture.py"
-WINDOW_OBSERVER_BLOB = "cd21c8e2e9e6925d7bf78799fce1dd0f77a96d38"
+WINDOW_OBSERVER_BLOB = "20733328fb80a8e8b2cff86b55e74c390aeaaedf"
+SYSTEM_TEST_SYNTH = "carr-library/scripts/qualification/setup_nvda_speech_spy.py"
+SYSTEM_TEST_SYNTH_BLOB = "994865f480671d1037ff8e2526063e5df74592a3"
+WIZARD_SYNTH_MODULE = "speechSpySynthDriver"
+WIZARD_SYNTH = "SpeechSpySynthDriver"
 MAX_EVIDENCE = 130 * 1024 * 1024
 MAX_MEMBER = 32 * 1024 * 1024
 MAX_EVENTS = 8 * 1024 * 1024
@@ -403,9 +408,47 @@ def event_rows(path):
     return rows
 
 
+def wizard_configuration(base):
+    """Derive only the disposable wizard profile; portable preparation stays exact."""
+    before = "\tsynth = silence\r\n"
+    scratchpad = "\tenableScratchpadDir = False\r\n"
+    require(type(base) is str and base.count(before) == 1 and base.count(scratchpad) == 1
+            and WIZARD_SYNTH_MODULE not in base, "The original dedicated NVDA profile changed.")
+    return base.replace(before, "\tsynth = " + WIZARD_SYNTH_MODULE + "\r\n").replace(
+        scratchpad, "\tenableScratchpadDir = True\r\n")
+
+
+def synth_preflight(rows, *, nvda_pid):
+    """Require an actual completed stock index from this exact NVDA test-synth session."""
+    def current(row):
+        return (type(row) is dict and row.get("pid") == nvda_pid
+                and row.get("synth") == WIZARD_SYNTH
+                and type(row.get("sequence")) is int and row["sequence"] > 0
+                and type(row.get("monotonic")) in (int, float)
+                and math.isfinite(row["monotonic"]) and row["monotonic"] >= 0)
+    sent = {}
+    for row in rows:
+        if not current(row):
+            continue
+        if row.get("kind") == "synth_speech":
+            indexes = row.get("indexes")
+            if type(indexes) is list and all(type(index) is int and 1 <= index <= 9999 for index in indexes):
+                for index in indexes:
+                    sent[index] = row
+        elif row.get("kind") == "synth_index":
+            index = row.get("index")
+            if type(index) is not int or not 1 <= index <= 9999:
+                continue
+            before = sent.get(index)
+            if (before is not None and before["sequence"] < row["sequence"]
+                    and before["monotonic"] <= row["monotonic"]):
+                return {"sent": before, "completed": row}
+    return {}
+
+
 def speech_match(rows, *, nvda_pid, setup_pid, hwnd, required, role=None, name=None):
     selected = [row for row in rows if row.get("kind") == "generated_speech"
-                and row.get("pid") == nvda_pid and row.get("synth") == "silence"
+                and row.get("pid") == nvda_pid and row.get("synth") == WIZARD_SYNTH
                 and row.get("focus", {}).get("process_id") == setup_pid
                 and (hwnd is None or row.get("focus", {}).get("window_handle") == hwnd)
                 and (role is None or row.get("focus", {}).get("role") == role)
@@ -429,7 +472,7 @@ def required_complete(observations):
 def window_speech_match(rows, *, nvda_pid, setup_pid, root, required):
     """Bind NVDA+B to its actual foreground object, independently of child focus."""
     selected = [row for row in rows if row.get("kind") == "generated_speech"
-                and row.get("pid") == nvda_pid and row.get("synth") == "silence"
+                and row.get("pid") == nvda_pid and row.get("synth") == WIZARD_SYNTH
                 and type(row.get("foreground")) is dict
                 and row["foreground"].get("process_id") == setup_pid
                 and row["foreground"].get("window_handle") == root]
@@ -935,7 +978,12 @@ def run_native(args, shared, nvda, standard, retained, before):
     observer = shared["committed"](args.qualification_root, args.qualification_commit, WINDOW_OBSERVER)
     require(blob(observer) == WINDOW_OBSERVER_BLOB, "The exact window observation source changed.")
     plugin.write_bytes(observer)
-    configuration = nvda["PROFILE"].replace("enableScratchpadDir = False", "enableScratchpadDir = True")
+    synth_source = shared["committed"](args.qualification_root, args.qualification_commit, SYSTEM_TEST_SYNTH)
+    require(blob(synth_source) == SYSTEM_TEST_SYNTH_BLOB, "The exact upstream system-test synth changed.")
+    synth_path = profile / ("scratchpad/synthDrivers/" + WIZARD_SYNTH_MODULE + ".py")
+    synth_path.parent.mkdir(parents=True)
+    synth_path.write_bytes(synth_source)
+    configuration = wizard_configuration(nvda["PROFILE"])
     (profile / "nvda.ini").write_bytes(configuration.encode("utf-8"))
     target = args.work_dir.parent / "Resonance wizard Україна Ω"
     require(not os.path.lexists(target), "The native installation directory must be new.")
@@ -944,7 +992,8 @@ def run_native(args, shared, nvda, standard, retained, before):
               "original_retention_scope": retained["original"], "driver_installed": before,
               "wrapper_admission": retained["wrapper_admission"],
               "wizard_ui_language": "en (only bundled installer language)", "nvda_ui_language": "uk",
-              "synthesizer": "silence", "observations": [], "authenticode_verified": False,
+              "synthesizer": WIZARD_SYNTH, "speech_scope": "GENERATED-SPEECH_INTEGRATION",
+              "observations": [], "authenticode_verified": False,
               "human_nvda_acceptance": "NOT_RUN", "audio_listening": "NOT_RUN",
               "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN",
               "windows_shell_or_smartscreen": "NOT_RUN",
@@ -962,7 +1011,16 @@ def run_native(args, shared, nvda, standard, retained, before):
                nvda["nvda_arguments"](profile, work / "nvda.log") if value != "--disable-addons"]]
     report["observer"] = {"git_blob": WINDOW_OBSERVER_BLOB,
                           "base_git_blob": PINNED["tests/ui/nvda_capture_plugin.py"],
-                          "purpose": "Read-only pinned focus/foreground/generated-speech observer in an empty private scratchpad"}
+                          "purpose": "Read-only pinned focus/foreground/generated-speech and actual index-completion observer in an empty private scratchpad"}
+    report["system_test_synth"] = {
+        "git_blob": SYSTEM_TEST_SYNTH_BLOB, "qualification_path": SYSTEM_TEST_SYNTH,
+        "upstream_repository": "nvaccess/nvda",
+        "upstream_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+        "upstream_path": "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py",
+        "module": WIZARD_SYNTH_MODULE, "name": WIZARD_SYNTH, "copied_path": str(synth_path.resolve()),
+        "source_unchanged": True, "scope": "GENERATED-SPEECH_INTEGRATION",
+        "voice_playback": "NOT_RUN", "audio_endpoint_required": False,
+    }
     installed = False
     run_deadline = time.monotonic() + RUN_SECONDS
     try:
@@ -971,17 +1029,24 @@ def run_native(args, shared, nvda, standard, retained, before):
             events = profile / "resonance-speech.jsonl"
             while True:
                 require(screen_reader.poll() is None and time.monotonic() < deadline,
-                        "Owned pinned NVDA did not become ready.")
+                        "Owned pinned NVDA did not become ready with a genuine stock index completion.")
                 rows = [row for row in event_rows(events) if row.get("kind") == "ready"]
                 if rows:
                     require(len(rows) == 1 and rows[0]["nvda_version"] == nvda["NVDA"]["version"]
-                            and rows[0]["pid"] == screen_reader.pid and rows[0]["synth"] == "silence"
+                            and rows[0]["pid"] == screen_reader.pid and rows[0]["synth"] == WIZARD_SYNTH
+                            and rows[0].get("synth_module") == "synthDrivers." + WIZARD_SYNTH_MODULE
+                            and Path(rows[0]["synth_path"]).resolve() == synth_path.resolve()
+                            and rows[0].get("index_notifications") is True
+                            and rows[0].get("done_notifications") is True
                             and Path(rows[0]["executable_path"]).resolve() == (work / "portable/nvda.exe").resolve()
                             and Path(rows[0]["config_path"]).resolve() == profile.resolve()
                             and Path(rows[0]["observer_path"]).resolve() == plugin.resolve(),
                             "The live NVDA observer has a different identity.")
                     report["nvda_ready"] = rows[0]
-                    break
+                    completed = synth_preflight(event_rows(events), nvda_pid=screen_reader.pid)
+                    if completed:
+                        report["synth_preflight"] = completed
+                        break
                 pump()
                 time.sleep(.025)
             def observer(child, native):
@@ -1063,6 +1128,8 @@ def run_native(args, shared, nvda, standard, retained, before):
                 require(child.wait(timeout=1) == 0, "Visible native Setup did not finish successfully.")
             installed = True
             verify_observations(report, nvda["read_log"](work / "nvda.log"), event_rows(events))
+            require(synth_preflight(event_rows(events), nvda_pid=screen_reader.pid) == report["synth_preflight"],
+                    "The original live synth preflight no longer rederives from retained events.")
             registered = standard["registry"]()
             require(registered and Path(registered["InstallLocation"]).resolve() == target.resolve()
                     and registered["NoModify"] == 0, "The visible wizard did not register this exact installation.")
@@ -1078,6 +1145,8 @@ def run_native(args, shared, nvda, standard, retained, before):
             report["actual_visible_install"] = "PASS"
             report["installed_native_identity_and_selftest"] = "PASS"
         nvda["refuse_existing_nvda"]()
+        require(synth_path.read_bytes() == synth_source and blob(plugin.read_bytes()) == WINDOW_OBSERVER_BLOB,
+                "The exact disposable upstream synth or passive observer changed.")
         require((profile / "nvda.ini").read_bytes() == configuration.encode("utf-8"),
                 "The dedicated NVDA configuration changed.")
         require(nvda["inventory"](work / "portable") == prepared["portable_files"],
