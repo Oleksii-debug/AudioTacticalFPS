@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "tests/test_transcription_diarization.py"
 EXPECTED_CASES = 79
-EXPECTED_PYTHON_FILES = 474
+EXPECTED_PYTHON_FILES = 475
 PINS = {
     "tests/test_transcription_diarization.py": "0b95a5285510df372986bbca29f7f047b332a641",
     "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",

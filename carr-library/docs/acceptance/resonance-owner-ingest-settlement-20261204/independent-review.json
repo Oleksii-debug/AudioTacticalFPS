@@ -1,0 +1,187 @@
+{
+  "schema": "resonance-owner-count-review/1",
+  "status": "APPROVE_FINAL_SOURCE_WHEEL_COUNTS_AND_ADDITIVE_WORKFLOW",
+  "target_commit": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+  "receiving_base_branch": "resonance/owner-canonical-convergence-20261204",
+  "receiving_base_api_verified": true,
+  "unrelated_carr_library_head_at_review": "75c78e8fc3baef79109250b939df650ee0b19fa5",
+  "source_patch_scope": "Seven production paths: four f9 callers, final shared helper46ee504f, Storage.__init__/transaction/stage_revision only, audio _close_stage_resource only.",
+  "declared_python_inventory": {
+    "before": 474,
+    "after_expected": 475,
+    "method": "Enumerate exact committed pyproject explicit packages and direct .py files from d38 Git tree; add exactly one new helper within already declared ingest package.",
+    "wheel_or_installed_measurement": "Actual newly built wheel verified:475 declared Python/required runtime files,546 payload files. Installed execution is a separate receipt.",
+    "after_measured": 475
+  },
+  "automatic_existing_controls": [
+    "packaging/source_wheel.py:_inventory includes direct modules of declared packages",
+    "scripts/ci_check.py:INSTALLED_IDENTITY compares complete declared source/installed Python sets and hashes",
+    "scripts/qualify_owner_setup_cmd.py:IDENTITY calls existing verify_packaged_python and records actual positive count",
+    "packaging/setup_local_install.py validates positive required_runtime_files bounded by payload_files"
+  ],
+  "minimal_count_edits_after_wheel_proof": [
+    {
+      "file": "carr-library/scripts/installed_bulk_qualification.py",
+      "symbol": "EXPECTED_PYTHON_FILES",
+      "before": 474,
+      "after_expected": 475,
+      "after_verified": 475
+    },
+    {
+      "file": "carr-library/scripts/diagnose_installed_diarization.py",
+      "symbol": "EXPECTED_PYTHON_FILES",
+      "before": 474,
+      "after_expected": 475,
+      "after_verified": 475
+    }
+  ],
+  "unchanged_bulk_selection": {
+    "EXPECTED_TOTAL": 6637,
+    "EXPECTED_CASES": {
+      "A": 6520,
+      "B": 117
+    },
+    "reason": "Four new focused regression modules are not appended to the existing239-occurrence bulk selector inventory. Runtime file count and bulk case count measure different sets."
+  },
+  "new_complete_test_modules": [
+    {
+      "path": "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "cases": 40
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_postcheck.py",
+      "cases": 12
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "cases": 51
+    },
+    {
+      "path": "tests/ingest/test_res12_terminal_receipt.py",
+      "cases": 24
+    },
+    {
+      "path": "tests/storage/test_res12_storage_transaction_owners.py",
+      "cases": 12
+    },
+    {
+      "path": "tests/ingest/test_res12_ingest_journal_owners.py",
+      "cases": 23
+    },
+    {
+      "path": "tests/storage/test_res12_revision_savepoint_owners.py",
+      "cases": 14
+    },
+    {
+      "path": "tests/ingest/test_res12_sqlite_commit_death.py",
+      "cases": 15
+    }
+  ],
+  "new_test_cases": 191,
+  "receiving_pr_scope": "Qualified7 production files,8 exact canonical whole-test files,two measured runtime-count constants,two additive workflow command edits,and compact receipts.",
+  "trigger_boundary": {
+    "pull_request_native_build": false,
+    "push_to_receiving_base_starts_existing_owner_workflow": true,
+    "workflow_dispatch_existing": true,
+    "concurrency_key": "github.sha",
+    "cancel_in_progress": false,
+    "new_build_started": false
+  },
+  "excluded_unrelated_scope": {
+    "whole27_source_gate": "Not transferred to bounded owner acceptance; gold fixture/evaluate_retrieval differ and are unrelated to this receiving scope.",
+    "constructor_scope": "Only approved cleanup hunk; schema/migration/admission branching remains owner-identical.",
+    "extra_compatibility_workflow_modules": "Nine local compatibility modules remain local17-gate coverage; do not add realOCR/Tesseract preassembly prerequisites.",
+    "canonical_2162": "Not merged."
+  },
+  "candidate_product_checkpoint": "9434705c750a0efe03277cad89ba6d72ba63234c",
+  "candidate_product_tree": "9ae9e12542763cc8f957dda0ed2675fe089bc508",
+  "wheel_measurement": {
+    "source_commit": "9434705c750a0efe03277cad89ba6d72ba63234c",
+    "source_tree": "9ae9e12542763cc8f957dda0ed2675fe089bc508",
+    "wheel_sha256": "230c9e15d68e37d3aa2a001a4bdbad6a06cead720356ba32525adeea808c4638",
+    "payload_files": 546,
+    "declared_python_files": 475,
+    "required_runtime_files": 475,
+    "helper_sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "primary_receipt_sha256": "494dcc3dc39ab56614400c56ad85ab16e0e0e836e9f8b71a817f8bedee38a220"
+  },
+  "local_source_qualification": {
+    "modules": 17,
+    "passed": 272,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "New8/191 plus9 unchanged owner compatibility modules/81; all whole modules."
+  },
+  "constructor_review": {
+    "status": "APPROVE",
+    "baseline_owner_storage12": {
+      "passed": 2,
+      "failed": 10
+    },
+    "first_bounded_patch_storage12": {
+      "passed": 6,
+      "failed": 6
+    },
+    "final_storage12": {
+      "passed": 12,
+      "failed": 0
+    },
+    "delta": "Move row_factory inside existing try; reuse already adopted _close_stage_resource to preserve the primary on close failure.",
+    "schema_migration_admission_branching_and_backup_unchanged": true,
+    "exact_accepted_canonical_method": true
+  },
+  "workflow_addition": {
+    "status": "ADDITIVE_WORKFLOW_REVIEW_PASS",
+    "base": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+    "candidate_product_checkpoint": "9434705c750a0efe03277cad89ba6d72ba63234c",
+    "file": ".github/workflows/resonance-owner-install.yml",
+    "before_sha256": "ad0188149b48ecadf401ff52c27709a0a75890d5f23fe5bd4c7ef16de8b36fa6",
+    "after_sha256": "01f49dd25a1a8a5ace6e87e5c017365ef77572f21a2695dea1f2649a57bcd77a",
+    "changed_lines": 2,
+    "changed_step_indexes": [
+      3,
+      8
+    ],
+    "new_whole_modules": 8,
+    "new_focused_cases": 191,
+    "commands": [
+      {
+        "command": "source-contracts",
+        "before": 57,
+        "after": 65,
+        "all_existing_selectors_preserved_in_order": true,
+        "added_whole_modules": [
+          "tests/ingest/test_res12_catalog_acknowledgement.py",
+          "tests/ingest/test_res12_catalog_postcheck.py",
+          "tests/ingest/test_res12_catalog_publication_recovery.py",
+          "tests/ingest/test_res12_terminal_receipt.py",
+          "tests/storage/test_res12_storage_transaction_owners.py",
+          "tests/ingest/test_res12_ingest_journal_owners.py",
+          "tests/storage/test_res12_revision_savepoint_owners.py",
+          "tests/ingest/test_res12_sqlite_commit_death.py"
+        ]
+      },
+      {
+        "command": "installed-contracts",
+        "before": 69,
+        "after": 77,
+        "all_existing_selectors_preserved_in_order": true,
+        "added_whole_modules": [
+          "tests/ingest/test_res12_catalog_acknowledgement.py",
+          "tests/ingest/test_res12_catalog_postcheck.py",
+          "tests/ingest/test_res12_catalog_publication_recovery.py",
+          "tests/ingest/test_res12_terminal_receipt.py",
+          "tests/storage/test_res12_storage_transaction_owners.py",
+          "tests/ingest/test_res12_ingest_journal_owners.py",
+          "tests/storage/test_res12_revision_savepoint_owners.py",
+          "tests/ingest/test_res12_sqlite_commit_death.py"
+        ]
+      }
+    ],
+    "other_workflow_bytes_preserved": true,
+    "routing_sapi_loopback_native_setup_nvda_archive_digest_gates_preserved": true,
+    "budgets_and_permissions_unchanged": true,
+    "new_build_started": false
+  },
+  "installed_native_acceptance": "No final owner native claim; active d38 producer untouched."
+}
