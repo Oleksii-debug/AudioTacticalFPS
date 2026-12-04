@@ -283,7 +283,120 @@ def verify_packaged_python(source_checkout, selected_packages):
     return total
 '''
 
-PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + """
+
+# This is shared verbatim by the isolated pytest child and its ordinary tests.
+# The native fatal-signal handler remains installed by pytest. Only the timed
+# diagnostic uses a Python thread, so its synchronous frame walk holds the GIL.
+TRACEBACK_OBSERVER = r'''
+import faulthandler
+import json
+import math
+import os
+import threading
+import time
+
+def _traceback_retain(first, later):
+    if first is None:
+        return later
+    if later is not None and later is not first:
+        try:
+            first.add_note('Required traceback observer also failed: '
+                           + type(later).__name__ + ': ' + str(later)[:2048])
+        except BaseException:
+            pass
+    return first
+
+class RequiredTracebackObserver:
+    def __init__(self, seconds, descriptor, nodeid):
+        if (type(seconds) not in (int, float) or not math.isfinite(seconds)
+                or seconds <= 0 or type(descriptor) is not int or descriptor < 0):
+            raise ValueError('The required traceback needs a positive finite timeout and an owned output.')
+        self.seconds, self.descriptor, self.nodeid = seconds, descriptor, nodeid
+        self._cancel, self._done = threading.Event(), threading.Event()
+        self._thread = threading.Thread(target=self._observe,
+            name='required-test-traceback', daemon=True)
+        self._fd, self._error = None, None
+        self._attempted = self._finished = False
+        self._final = None
+
+    def _dump(self):
+        row = dict(nodeid=self.nodeid, requested_seconds=self.seconds,
+                   observed_monotonic_seconds=time.monotonic(),
+                   observer='python-thread-synchronous-gil-frame-walk')
+        data = ('REQUIRED_TEST_TRACEBACK ' + json.dumps(row, ensure_ascii=True)
+                + '\n').encode('ascii')
+        if len(data) > 16384:
+            raise ValueError('The required traceback header exceeds its bound.')
+        view = memoryview(data)
+        while view:
+            count = os.write(self._fd, view)
+            if count <= 0:
+                raise OSError('The required traceback header write made no progress.')
+            view = view[count:]
+        faulthandler.dump_traceback(file=self._fd, all_threads=True)
+
+    def _observe(self):
+        try:
+            # Like pytest's original timed diagnostic, emit at most once.
+            # Native code which retains the GIL can delay this observation;
+            # the independent process-family deadline still enforces 600s.
+            if not self._cancel.wait(self.seconds):
+                self._dump()
+        except BaseException as error:
+            self._error = error
+        finally:
+            self._done.set()
+
+    def start(self):
+        if self._attempted or self._finished or self._fd is not None:
+            raise RuntimeError('A required traceback observer can start only once.')
+        self._fd = os.dup(self.descriptor)
+        self._attempted = True
+        try:
+            self._thread.start()
+        except BaseException as error:
+            # For this fresh standard Thread, a RuntimeError with no identity
+            # is a rejected native thread creation. An interrupted/ambiguous
+            # start retains the output until its target positively finishes.
+            if type(error) is RuntimeError:
+                try:
+                    if self._thread.ident is None:
+                        self._attempted = False
+                except BaseException as later:
+                    _traceback_retain(error, later)
+            raise
+
+    def finish(self, first=None):
+        while True:
+            try:
+                if self._finished:
+                    return _traceback_retain(first, self._final)
+                if self._attempted:
+                    self._cancel.set()
+                    if not self._done.is_set():
+                        self._done.wait(.05)
+                        continue
+                    self._thread.join()
+                    if self._thread.is_alive():
+                        continue
+                first = _traceback_retain(first, self._error)
+                descriptor, self._fd = self._fd, None
+                if descriptor is not None:
+                    try:
+                        # Detach first: a reported close error cannot authorize
+                        # a second close of an ambiguous descriptor number.
+                        os.close(descriptor)
+                    except BaseException as error:
+                        first = _traceback_retain(first, error)
+                self._finished, self._final = True, first
+                return first
+            except BaseException as error:
+                # Predicates, joining and bookkeeping share the retained
+                # primary. No interrupt authorizes early output release.
+                first = _traceback_retain(first, error)
+'''
+
+PYTEST_CHILD = NETWORK_POLICY + INSTALLED_IDENTITY + TRACEBACK_OBSERVER + """
 execution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)
 if execution_mode not in ('source', 'installed'):
     raise SystemExit('Invalid required-test package origin')
@@ -307,6 +420,32 @@ else:
 
 import pytest
 from collections import Counter
+from _pytest import faulthandler as pytest_faulthandler
+import inspect
+from pathlib import Path
+
+# pytest 9.0.2 has no public switch that replaces only the timed watchdog
+# while keeping its fatal handler and stderr lifetime. A second public hook
+# would leave that watchdog active. Keep every existing caller's timeout
+# option, guard this one private function, and restore it after pytest.main.
+original_timeout = pytest_faulthandler.get_timeout_config_value
+parameters = tuple(inspect.signature(original_timeout).parameters.values())
+if (pytest.__version__ != '9.0.2'
+        or original_timeout.__module__ != '_pytest.faulthandler'
+        or original_timeout.__name__ != 'get_timeout_config_value'
+        or Path(original_timeout.__code__.co_filename).resolve(strict=True)
+           != Path(pytest_faulthandler.__file__).resolve(strict=True)
+        or len(parameters) != 1 or parameters[0].name != 'config'
+        or parameters[0].kind is not inspect.Parameter.POSITIONAL_OR_KEYWORD
+        or parameters[0].default is not inspect.Parameter.empty):
+    raise RuntimeError('The required traceback adapter needs the reviewed pytest 9.0.2 function origin and signature.')
+print('REQUIRED_TRACEBACK_DIAGNOSTIC ' + json.dumps(dict(
+    pytest='9.0.2', native_timed_watchdog='REPLACED',
+    requested_timeout_option='faulthandler_timeout',
+    observer='owned-python-thread-synchronous-gil-frame-walk',
+    fatal_signal_handler='UNCHANGED',
+    limitation='Snapshot may be delayed while native code holds the GIL; external suite deadline is unchanged.')),
+    flush=True)
 
 class RejectExpectedFailures:
     seen = False
@@ -314,6 +453,56 @@ class RejectExpectedFailures:
     def __init__(self):
         self.selected = Counter()
         self.completed = Counter()
+
+        self.observers = []
+
+    @pytest.hookimpl(wrapper=True, tryfirst=True)
+    def pytest_runtest_protocol(self, item):
+        seconds = original_timeout(item.config)
+        if seconds <= 0:
+            return (yield)
+        descriptor = item.config.stash[pytest_faulthandler.fault_handler_stderr_fd_key]
+        observer = RequiredTracebackObserver(seconds, descriptor, item.nodeid)
+        self.observers.append(observer)
+        first, result = None, None
+        try:
+            observer.start()
+            result = yield
+        except BaseException as error:
+            first = error
+        while True:
+            try:
+                final = observer.finish(first)
+                break
+            except BaseException as later:
+                first = _traceback_retain(first, later)
+        try:
+            self.observers.remove(observer)
+        except BaseException as later:
+            final = _traceback_retain(final, later)
+        if first is not None or isinstance(final, (KeyboardInterrupt, SystemExit)):
+            raise final.with_traceback(final.__traceback__)
+        if final is not None:
+            self.seen = True
+            # A diagnostic failure must not erase an already recorded test
+            # failure or its JUnit phases. It still makes the suite fail.
+            try:
+                print('FAIL: required traceback observer: '
+                      + type(final).__name__ + ': ' + str(final), flush=True)
+            except BaseException as later:
+                _traceback_retain(final, later)
+        return result
+
+    def finish_observers(self, first=None):
+        while True:
+            try:
+                if not self.observers:
+                    return first
+                observer = self.observers[0]
+                first = observer.finish(first)
+                self.observers.remove(observer)
+            except BaseException as later:
+                first = _traceback_retain(first, later)
 
     def pytest_collection_finish(self, session):
         self.selected = Counter(item.nodeid for item in session.items)
@@ -337,14 +526,38 @@ class RejectExpectedFailures:
             self.seen = True
 
 policy = RejectExpectedFailures()
-status = pytest.main(sys.argv[1:], plugins=[policy])
+# Preserve the requested faulthandler_timeout option for our observer and all
+# callers of PYTEST_CHILD. Suppress only pytest's native watchdog dispatch;
+# its original fatal-handler enable/disable and stderr ownership stay intact.
+primary = None
+try:
+    pytest_faulthandler.get_timeout_config_value = lambda config: 0.0
+    status = pytest.main(sys.argv[1:], plugins=[policy])
+except BaseException as error:
+    primary = error
+finally:
+    while True:
+        try:
+            primary = policy.finish_observers(primary)
+            break
+        except BaseException as later:
+            primary = _traceback_retain(primary, later)
+    while True:
+        try:
+            pytest_faulthandler.get_timeout_config_value = original_timeout
+            if pytest_faulthandler.get_timeout_config_value is original_timeout:
+                break
+        except BaseException as later:
+            primary = _traceback_retain(primary, later)
+if primary is not None:
+    raise primary.with_traceback(primary.__traceback__)
 expected = Counter((nodeid, phase) for nodeid in policy.selected.elements()
                    for phase in ('setup', 'call', 'teardown'))
 if status == pytest.ExitCode.OK and (not expected or expected != policy.completed):
     print('FAIL: missing required test execution', flush=True)
     status = pytest.ExitCode.TESTS_FAILED
 if policy.seen:
-    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection', flush=True)
+    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection or traceback observer failure', flush=True)
     if status == pytest.ExitCode.OK:
         status = pytest.ExitCode.TESTS_FAILED
 raise SystemExit(status)

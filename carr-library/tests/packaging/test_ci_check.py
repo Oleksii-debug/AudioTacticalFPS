@@ -708,6 +708,319 @@ finally:
         self._actual_pipe_parent('close-success')
 
 
+
+    def _run_traceback_fixture(self, body):
+        """Ordinary Python children; no native crash, race or stress workload."""
+        prefix = r'''
+import errno, faulthandler, json, os, pathlib, runpy, sys, tempfile, threading
+from unittest import mock
+namespace = runpy.run_path(sys.argv[1])
+observer_namespace = {}
+exec(namespace['TRACEBACK_OBSERVER'], observer_namespace)
+Observer = observer_namespace['RequiredTracebackObserver']
+root = pathlib.Path(sys.argv[2])
+def closed(descriptor):
+    try:
+        os.fstat(descriptor)
+    except OSError as error:
+        assert error.errno == errno.EBADF, error
+    else:
+        raise AssertionError('The owned diagnostic descriptor is still open.')
+'''
+        with tempfile.TemporaryDirectory(prefix='CI observer Україна ') as temporary:
+            environment = {key: value for key, value in os.environ.items()
+                           if key.upper() not in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS')}
+            environment['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+            result = subprocess.run(
+                [sys.executable, '-I', '-B', '-X', 'utf8', '-c', prefix + body,
+                 str(SCRIPT), temporary], cwd=temporary, env=environment,
+                capture_output=True, text=True, encoding='utf-8',
+                errors='backslashreplace', timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def test_owned_traceback_observer_emits_real_snapshot_and_cancels_requested_120(self):
+        result = self._run_traceback_fixture(r'''
+with tempfile.TemporaryFile(mode='w+b') as output:
+    observer = Observer(.02, output.fileno(), 'test_Україна')
+    observer.start()
+    descriptor = observer._fd
+    try:
+        assert observer._done.wait(5), 'ordinary snapshot did not finish'
+    finally:
+        error = observer.finish()
+    assert error is None, error
+    assert not observer._thread.is_alive()
+    closed(descriptor)
+    assert not output.closed
+    output.seek(0)
+    original = output.read()
+    header, _, stack = original.partition(b'\n')
+    row = json.loads(header.removeprefix(b'REQUIRED_TEST_TRACEBACK '))
+    assert row['nodeid'] == 'test_Україна' and row['requested_seconds'] == .02
+    assert b'_observe' in stack and b'File ' in stack, original
+    assert observer.finish() is None
+with tempfile.TemporaryFile(mode='w+b') as output:
+    observer = Observer(120, output.fileno(), 'ordinary-cancel-before-snapshot')
+    observer.start()
+    descriptor = observer._fd
+    assert observer.seconds == 120
+    assert observer.finish() is None
+    assert not observer._thread.is_alive()
+    closed(descriptor)
+    output.seek(0)
+    assert output.read() == b''
+print('PASS: actual synchronous snapshot and joined 120s cancellation')
+''')
+        self.assertIn('actual synchronous snapshot', result.stdout)
+
+    def test_owned_traceback_retains_output_through_predicate_and_join_interrupts(self):
+        self._run_traceback_fixture(r'''
+with tempfile.TemporaryFile(mode='w+b') as output:
+    observer = Observer(.01, output.fileno(), 'ordinary-held-output')
+    entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+    def held_dump():
+        os.write(observer._fd, b'ordinary writer entered\n')
+        entered.set()
+        assert release.wait(5), 'fixture release missing'
+        os.write(observer._fd, b'ordinary writer finished\n')
+    observer._dump = held_dump
+    observer.start()
+    descriptor = observer._fd
+    assert entered.wait(5)
+    first = RuntimeError('original test boundary')
+    actual_is_set, actual_join = observer._done.is_set, observer._thread.join
+    observed = {'predicate': False, 'join': False}
+    def interrupted_predicate():
+        if not observed['predicate']:
+            observed['predicate'] = True
+            os.fstat(descriptor)
+            raise KeyboardInterrupt('later predicate interrupt')
+        return actual_is_set()
+    def interrupted_join():
+        actual_join()
+        if not observed['join']:
+            observed['join'] = True
+            os.fstat(descriptor)
+            raise SystemExit('later joined interrupt')
+    observer._done.is_set, observer._thread.join = interrupted_predicate, interrupted_join
+    outcome = []
+    def finish():
+        outcome.append(observer.finish(first))
+        finished.set()
+    closer = threading.Thread(target=finish, daemon=True)
+    closer.start()
+    try:
+        assert not finished.wait(.05), 'live observer was released early'
+        os.fstat(descriptor)
+    finally:
+        release.set()
+        closer.join(5)
+    assert not closer.is_alive() and finished.is_set()
+    assert outcome == [first], outcome
+    assert all(observed.values())
+    assert any('predicate interrupt' in note for note in first.__notes__)
+    assert any('joined interrupt' in note for note in first.__notes__)
+    closed(descriptor)
+    output.seek(0)
+    assert output.read().endswith(b'ordinary writer finished\n')
+''')
+
+    def test_owned_traceback_preserves_snapshot_start_and_output_close_failures(self):
+        self._run_traceback_fixture(r'''
+class BadNotes(RuntimeError):
+    def add_note(self, note):
+        raise OSError('secondary diagnostic note failure')
+for supplied in (None, BadNotes('original caller failure')):
+    with tempfile.TemporaryFile(mode='w+b') as output:
+        observer = Observer(.01, output.fileno(), 'ordinary-failed-snapshot')
+        snapshot = OSError('original snapshot failure')
+        def fail_snapshot():
+            raise snapshot
+        observer._dump = fail_snapshot
+        observer.start()
+        descriptor = observer._fd
+        assert observer._done.wait(5)
+        actual_close, calls = os.close, []
+        def close_then_fail(selected):
+            if selected == descriptor:
+                calls.append(selected)
+                actual_close(selected)
+                raise OSError('later output close failure')
+            return actual_close(selected)
+        with mock.patch.object(os, 'close', close_then_fail):
+            final = observer.finish(supplied)
+            assert observer.finish(supplied) is final
+        assert final is (snapshot if supplied is None else supplied)
+        assert calls == [descriptor]
+        assert not observer._thread.is_alive()
+        closed(descriptor)
+        if supplied is None:
+            assert any('later output close failure' in note for note in final.__notes__)
+with tempfile.TemporaryFile(mode='w+b') as output:
+    observer = Observer(120, output.fileno(), 'ordinary-rejected-start')
+    original = RuntimeError('inert rejected native thread creation')
+    with mock.patch.object(observer._thread, 'start', side_effect=original):
+        try:
+            observer.start()
+        except RuntimeError as error:
+            assert error is original
+        else:
+            raise AssertionError('rejected start was accepted')
+    descriptor = observer._fd
+    assert observer.finish(original) is original
+    closed(descriptor)
+with tempfile.TemporaryFile(mode='w+b') as output:
+    observer = Observer(120, output.fileno(), 'ordinary-interrupted-start')
+    actual_start = observer._thread.start
+    original = KeyboardInterrupt('interrupt after ordinary thread start')
+    def started_then_interrupted():
+        actual_start()
+        raise original
+    with mock.patch.object(observer._thread, 'start', started_then_interrupted):
+        try:
+            observer.start()
+        except KeyboardInterrupt as error:
+            assert error is original
+        else:
+            raise AssertionError('start interruption was lost')
+    descriptor = observer._fd
+    assert observer.finish(original) is original
+    assert not observer._thread.is_alive()
+    closed(descriptor)
+''')
+
+    def test_actual_pytest_traceback_adapter_retains_failures_and_restores_original_api(self):
+        settings = self.run_fixture(
+            "import faulthandler, threading\n"
+            "def test_actual_timeout(pytestconfig):\n"
+            "    assert float(pytestconfig.getini('faulthandler_timeout')) == 120\n"
+            "    assert faulthandler.is_enabled()\n"
+            "    assert any(t.name == 'required-test-traceback' for t in threading.enumerate())\n",
+            'test_sample.py')
+        self.assertEqual(settings.returncode, 0, settings.stdout + settings.stderr)
+        self.assertIn('"native_timed_watchdog": "REPLACED"', settings.stdout)
+        result = self._run_traceback_fixture(r'''
+import pytest
+from _pytest import faulthandler as pytest_fault
+import xml.etree.ElementTree as ET
+original_timeout = pytest_fault.get_timeout_config_value
+real_main, real_close = pytest.main, os.close
+fatal_was_enabled = faulthandler.is_enabled()
+for mode in ('test-and-diagnostic-failure', 'diagnostic-only', 'fixture-setup-failure',
+             'setup-failure', 'setup-interrupt', 'interrupt'):
+    directory = root / mode
+    directory.mkdir()
+    target = directory / ('test_' + mode.replace('-', '_') + '.py')
+    report = directory / 'junit.xml'
+    body = ("import faulthandler, threading\n"
+            "def test_ordinary():\n"
+            "    assert faulthandler.is_enabled()\n"
+            "    threading.Event().wait(.08)\n")
+    if mode == 'test-and-diagnostic-failure':
+        body += "    assert False, 'original ordinary test failure'\n"
+    elif mode == 'interrupt':
+        body += "    raise KeyboardInterrupt('original ordinary interruption')\n"
+    elif mode == 'fixture-setup-failure':
+        body += ("import pytest\n"
+                 "@pytest.fixture(autouse=True)\n"
+                 "def fail_setup():\n"
+                 "    raise RuntimeError('original actual fixture setup failure')\n")
+    target.write_text(body, encoding='utf-8')
+    live, observers = {}, []
+    setup_error = (KeyboardInterrupt('original pytest setup interruption')
+                   if mode == 'setup-interrupt' else RuntimeError('original pytest setup failure'))
+    diagnostic = OSError('inert diagnostic failure')
+    def run_main(args, plugins):
+        assert pytest_fault.get_timeout_config_value is not original_timeout
+        if mode in ('setup-failure', 'setup-interrupt'):
+            raise setup_error
+        cls = live['RequiredTracebackObserver']
+        original_start = cls.start
+        def capture_start(selected):
+            if mode in ('test-and-diagnostic-failure', 'diagnostic-only'):
+                def fail_dump():
+                    raise diagnostic
+                selected._dump = fail_dump
+            original_start(selected)
+            observers.append(dict(owner=selected, descriptor=selected._fd, closed=False))
+        cls.start = capture_start
+        return real_main(args, plugins=plugins)
+    def observe_close(descriptor):
+        active = [row for row in observers
+                  if not row['closed'] and row['descriptor'] == descriptor]
+        for row in active:
+            assert row['owner']._done.is_set()
+            assert not row['owner']._thread.is_alive()
+        result = real_close(descriptor)
+        for row in active:
+            row['closed'] = True
+        return result
+    old_argv = sys.argv
+    sys.argv = ['required-child', 'offline', 'source', str(directory),
+                '-o', 'addopts=', '-o', 'faulthandler_timeout=.01', '-s',
+                '--junitxml', str(report), str(target)]
+    try:
+        with (mock.patch.object(pytest, 'main', run_main),
+              mock.patch.object(os, 'close', observe_close),
+              mock.patch.object(faulthandler, 'dump_traceback_later',
+                                side_effect=AssertionError('native timed watchdog remained active'))):
+            try:
+                exec(namespace['PYTEST_CHILD'], live)
+            except BaseException as error:
+                caught = error
+            else:
+                raise AssertionError('failed observer or original test was accepted')
+    finally:
+        sys.argv = old_argv
+    assert pytest_fault.get_timeout_config_value is original_timeout
+    assert faulthandler.is_enabled() is fatal_was_enabled
+    assert not any(t.name == 'required-test-traceback' for t in threading.enumerate())
+    # Observe the actual close while its owner is joined. A later fstat on
+    # the number could instead describe an unrelated descriptor reused by pytest.
+    assert all(row['closed'] and not row['owner']._thread.is_alive() for row in observers)
+    if mode in ('setup-failure', 'setup-interrupt'):
+        assert caught is setup_error
+        assert not observers
+    elif mode == 'interrupt':
+        assert isinstance(caught, SystemExit) and caught.code == 2, repr(caught)
+    else:
+        assert isinstance(caught, SystemExit) and caught.code == 1, repr(caught)
+        cases = list(ET.parse(report).iter('testcase'))
+        assert len(cases) == 1
+        if mode == 'fixture-setup-failure':
+            error = cases[0].find('error')
+            assert error is not None and 'original actual fixture setup failure' in error.text
+        else:
+            failure = cases[0].find('failure')
+            if mode == 'test-and-diagnostic-failure':
+                assert failure is not None and 'original ordinary test failure' in failure.text
+            else:
+                assert failure is None
+for selected, attribute, replacement in (
+        (pytest, '__version__', 'unreviewed'),
+        (pytest_fault, 'get_timeout_config_value', lambda config: 120.0)):
+    with mock.patch.object(selected, attribute, replacement):
+        old_argv = sys.argv
+        expected_timeout = pytest_fault.get_timeout_config_value
+        sys.argv = ['required-child', 'offline', 'source', str(root)]
+        try:
+            try:
+                exec(namespace['PYTEST_CHILD'], {})
+            except RuntimeError as error:
+                assert 'reviewed pytest 9.0.2' in str(error)
+            else:
+                raise AssertionError('unreviewed diagnostic API was accepted')
+            assert pytest_fault.get_timeout_config_value is expected_timeout
+        finally:
+            sys.argv = old_argv
+assert pytest_fault.get_timeout_config_value is original_timeout
+print('PASS: original pytest failures, diagnostics, interrupts and restoration')
+''')
+        self.assertIn('original ordinary test failure', result.stdout)
+        self.assertIn('inert diagnostic failure', result.stdout)
+        self.assertIn('original pytest failures, diagnostics, interrupts and restoration', result.stdout)
+
 class SyncPlatformPolicyTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix='Sync policy Україна ')
