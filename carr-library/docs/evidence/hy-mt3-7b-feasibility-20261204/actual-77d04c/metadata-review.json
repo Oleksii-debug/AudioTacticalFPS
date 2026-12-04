@@ -1,0 +1,456 @@
+{
+  "schema": "resonance-hymt3-metadata-original-review/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "control_commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+  "control_tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842",
+  "root_source_review": "26607a020fc1b1f1d8b68523ba005b56f289ff6f",
+  "run_id": 47335719762,
+  "run_attempt": 1,
+  "job_id": 145050428854,
+  "observed_conclusion": "SUCCESS",
+  "primary": {
+    "bytes": 417129,
+    "sha256": "0cab953327ef92001c30dc2424a2f8f02eb39c0b6085e1d1d2f769cc4cba14b6",
+    "git_blob_sha1": "63c1c91a95b661c1a88673bc2bc8623c17c5cf15",
+    "fetch_attempts": 1
+  },
+  "reconstruction": {
+    "status": "COMPLETE",
+    "frames": 125,
+    "file_frames": 30,
+    "data_chunks": 64,
+    "complete_frames": 30,
+    "footer_frames": 1,
+    "original_files": 30,
+    "original_bytes": 271597,
+    "all_bytes_sha256_and_git_blobs_checked": true,
+    "all_utf8_roundtrips_exact": true
+  },
+  "source": {
+    "compiled_files": [
+      "carr-library/scripts/inspect_hymt3_inputs.py",
+      "carr-library/tests/test_inspect_hymt3_inputs.py"
+    ],
+    "errors": 0,
+    "failures": 0,
+    "model_download": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "skipped": 0,
+    "source_after": {
+      "clean": true,
+      "commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+      "tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842"
+    },
+    "source_before": {
+      "clean": true,
+      "commit": "77d04c02e6089ed2366d9639d7913c2a82757528",
+      "tree": "e9a0774beb13bb7c84fe57637216bbf2de8fa842"
+    },
+    "status": "PASS",
+    "tests": 20,
+    "literal_methods": [
+      "test_actual_model_template_and_tokenizer_contract",
+      "test_archive_inventory_reads_all_crc_without_extracting_or_executing",
+      "test_archive_unsafe_names_aliases_types_and_limits",
+      "test_archive_whole_digest_and_unselected_member_crc",
+      "test_complete_collection_and_changed_after_metadata_retains_originals",
+      "test_complete_special_map_and_original_metadata_hashes",
+      "test_duplicate_and_nonfinite_json_are_refused",
+      "test_exact_generation_termination_and_config_types",
+      "test_exact_release_tag_and_asset_binding",
+      "test_exact_source_identity_sanitizes_read_only_git",
+      "test_fixed_fetch_routes_and_credentials_do_not_cross_redirects",
+      "test_fresh_inspection_records_size_gap_without_native_claim",
+      "test_git_blob_length_and_literal_pointer_admission",
+      "test_hf_revision_tree_and_small_file_allowance",
+      "test_missing_extra_noncanonical_and_non_special_controls_are_refused",
+      "test_mt2_revisions_pointer_and_weight_routes_do_not_admit",
+      "test_outcome_retains_first_failure_and_never_promotes_partial_inspection",
+      "test_primary_frames_roundtrip_and_write_failures",
+      "test_rejected_control_bytes_survive_original_first_error",
+      "test_response_deadline_bounds_and_first_error_close"
+    ],
+    "actual_setup_log_version": "CPython 3.11.9"
+  },
+  "api_before_after": [
+    {
+      "name": "base-info",
+      "bytes": 3768,
+      "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "base-tree",
+      "bytes": 2706,
+      "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "gguf-info",
+      "bytes": 2248,
+      "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "gguf-tree",
+      "bytes": 1409,
+      "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "runtime-asset",
+      "bytes": 1675,
+      "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "runtime-release",
+      "bytes": 23787,
+      "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+      "before_after_byte_equal": true
+    },
+    {
+      "name": "runtime-tag",
+      "bytes": 334,
+      "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+      "before_after_byte_equal": true
+    }
+  ],
+  "fixed_hf_files": [
+    {
+      "path": "hf/base/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/base/README.md",
+      "bytes": 21221,
+      "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+      "blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+    },
+    {
+      "path": "hf/base/chat_template.jinja",
+      "bytes": 662,
+      "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+      "blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+    },
+    {
+      "path": "hf/base/config.json",
+      "bytes": 1349,
+      "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+      "blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+    },
+    {
+      "path": "hf/base/generation_config.json",
+      "bytes": 217,
+      "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+      "blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+    },
+    {
+      "path": "hf/base/special_tokens_map.json",
+      "bytes": 431,
+      "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+      "blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+    },
+    {
+      "path": "hf/base/tokenizer_config.json",
+      "bytes": 37763,
+      "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+      "blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+    },
+    {
+      "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "bytes": 135,
+      "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+      "blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+    },
+    {
+      "path": "hf/gguf/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/gguf/README.md",
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+      "blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+    }
+  ],
+  "metadata_observations": {
+    "generation_bos": {
+      "declaration": "ABSENT",
+      "model_config_bos": 127958,
+      "native_role": "NOT_OBSERVED",
+      "tokenizer_bos": 127958,
+      "value": null
+    },
+    "generation_eos": {
+      "ids": [
+        127960,
+        127967
+      ],
+      "native_eog_equivalence": "NOT_OBSERVED",
+      "pieces": [
+        "<|eos|>",
+        "<|extra_5|>"
+      ]
+    },
+    "original_generation_configuration": {
+      "do_sample": true,
+      "eos_token_id": [
+        127960,
+        127967
+      ],
+      "pad_token_id": 127961,
+      "repetition_penalty": 1.05,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "transformers_version": "4.57.1"
+    },
+    "original_special_token_count": 209,
+    "all209_original_rows_exact": true,
+    "model_pointer": {
+      "bytes": 8725748608,
+      "previous_hymt2_model_bytes": 7981928896,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "size_difference_bytes": 743819712,
+      "size_difference_reason": "NOT_OBSERVED"
+    },
+    "full_vocabulary_and_merges": "NOT_OBSERVED",
+    "native_token_roles": "NOT_OBSERVED",
+    "native_eog_set": "NOT_OBSERVED",
+    "gguf_header_and_tensors": "NOT_OBSERVED",
+    "runtime_compatibility": "NOT_ESTABLISHED"
+  },
+  "archive": {
+    "bytes": 14492619,
+    "sha256": "f4c815459375aec5da1ad065722fa65976d6e80d3a8bcdbd6e7fecfeca55830c",
+    "original_inventory": "originals/runtime-inventory.json",
+    "members": 36,
+    "full_crc": "PASS",
+    "notice_paths": [
+      "runtime-notices/LICENSE-curl",
+      "runtime-notices/LICENSE-httplib",
+      "runtime-notices/LICENSE-jsonhpp",
+      "runtime-notices/LICENSE-linenoise"
+    ],
+    "extracted": false,
+    "executed": false
+  },
+  "prior_failure": {
+    "run_id": 47333742941,
+    "proof_commit": "7506be8e9a5caac998a11fa91a7f33052e848524",
+    "original_failure_preserved": true,
+    "original_fixed_hf_files_and_runtime_inventory_identical": true
+  },
+  "limits": {
+    "context_tokens": 2048,
+    "cpu_threads": 2,
+    "maximum_model_file_bytes": 10737418240,
+    "probe_seconds": 10800,
+    "readiness_seconds": 600,
+    "request_seconds": 180,
+    "total_seconds": 14400
+  },
+  "scope": {
+    "model_download": "NOT_RUN",
+    "model_header_download": "NOT_RUN",
+    "runtime_execution": "NOT_RUN",
+    "model_execution": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "quality": "NOT_ACCEPTED",
+    "metadata_only": "COMPLETE_RECONSTRUCTION_FOR_ROOT_REVIEW"
+  },
+  "all_originals": [
+    {
+      "path": "api/after/base-info.json",
+      "bytes": 3768,
+      "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+      "blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c"
+    },
+    {
+      "path": "api/after/base-tree.json",
+      "bytes": 2706,
+      "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+      "blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1"
+    },
+    {
+      "path": "api/after/gguf-info.json",
+      "bytes": 2248,
+      "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+      "blob": "b38ea0c22fb68331afca0a59ae9826655a749f23"
+    },
+    {
+      "path": "api/after/gguf-tree.json",
+      "bytes": 1409,
+      "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+      "blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68"
+    },
+    {
+      "path": "api/after/runtime-asset.json",
+      "bytes": 1675,
+      "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+      "blob": "0db5a2f6c8e625b10f5adad702671544c34d4a9e"
+    },
+    {
+      "path": "api/after/runtime-release.json",
+      "bytes": 23787,
+      "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+      "blob": "dccecdc6ca574330544da71841f7817494226d32"
+    },
+    {
+      "path": "api/after/runtime-tag.json",
+      "bytes": 334,
+      "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+      "blob": "fc04d5331b599ed25595340a327df9dfc5f50716"
+    },
+    {
+      "path": "api/before/base-info.json",
+      "bytes": 3768,
+      "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+      "blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c"
+    },
+    {
+      "path": "api/before/base-tree.json",
+      "bytes": 2706,
+      "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+      "blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1"
+    },
+    {
+      "path": "api/before/gguf-info.json",
+      "bytes": 2248,
+      "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+      "blob": "b38ea0c22fb68331afca0a59ae9826655a749f23"
+    },
+    {
+      "path": "api/before/gguf-tree.json",
+      "bytes": 1409,
+      "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+      "blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68"
+    },
+    {
+      "path": "api/before/runtime-asset.json",
+      "bytes": 1675,
+      "sha256": "e2fcac321a07c8f48aa16433ac43594b515e9d180e7ad4bf26f81003dd19115b",
+      "blob": "0db5a2f6c8e625b10f5adad702671544c34d4a9e"
+    },
+    {
+      "path": "api/before/runtime-release.json",
+      "bytes": 23787,
+      "sha256": "2939fffaf727222478fb5f547899660a797c45868ba8ce66a82dfa24c4f926d2",
+      "blob": "dccecdc6ca574330544da71841f7817494226d32"
+    },
+    {
+      "path": "api/before/runtime-tag.json",
+      "bytes": 334,
+      "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+      "blob": "fc04d5331b599ed25595340a327df9dfc5f50716"
+    },
+    {
+      "path": "hf/base/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/base/README.md",
+      "bytes": 21221,
+      "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+      "blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+    },
+    {
+      "path": "hf/base/chat_template.jinja",
+      "bytes": 662,
+      "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+      "blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+    },
+    {
+      "path": "hf/base/config.json",
+      "bytes": 1349,
+      "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+      "blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+    },
+    {
+      "path": "hf/base/generation_config.json",
+      "bytes": 217,
+      "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+      "blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+    },
+    {
+      "path": "hf/base/special_tokens_map.json",
+      "bytes": 431,
+      "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+      "blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+    },
+    {
+      "path": "hf/base/tokenizer_config.json",
+      "bytes": 37763,
+      "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+      "blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+    },
+    {
+      "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "bytes": 135,
+      "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+      "blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+    },
+    {
+      "path": "hf/gguf/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/gguf/README.md",
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+      "blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+    },
+    {
+      "path": "runtime-inventory.json",
+      "bytes": 8644,
+      "sha256": "4a34c8d3a61750be4460d7fe98f5b4723e615603c90004c53106e20f2c2e46d7",
+      "blob": "5b37a788203261de66a7b517e497de629441c2fa"
+    },
+    {
+      "path": "runtime-notices/LICENSE-curl",
+      "bytes": 1062,
+      "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d",
+      "blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c"
+    },
+    {
+      "path": "runtime-notices/LICENSE-httplib",
+      "bytes": 1095,
+      "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9",
+      "blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d"
+    },
+    {
+      "path": "runtime-notices/LICENSE-jsonhpp",
+      "bytes": 1096,
+      "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831",
+      "blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d"
+    },
+    {
+      "path": "runtime-notices/LICENSE-linenoise",
+      "bytes": 1498,
+      "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378",
+      "blob": "455160f181435bfd84c1923352e4a41e69cc2941"
+    },
+    {
+      "path": "inspection.json",
+      "bytes": 83897,
+      "sha256": "9bfcd45380f69d9e0de251f31d6b242e9c42abfdda9c1d4553f5189642f32cc3",
+      "blob": "f4db665fa18ad56b9fac6d649181b7a6114bddee"
+    }
+  ],
+  "notes": [
+    "The terminal observation is a preserved earlier checkpoint; this review completes its pending reconstruction.",
+    "Generation top_p 0.8 is retained as original metadata. No equivalence to the README recommended sampling recipe is asserted.",
+    "The raw GGUF header, vocabulary, token types, EOG roles, tensor directory and 743819712-byte size increase remain unobserved.",
+    "Runtime ZIP contains exactly four retained notice members; no absent LLAMA_LICENSE member is invented."
+  ]
+}
