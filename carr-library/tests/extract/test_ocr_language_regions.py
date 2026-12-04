@@ -360,3 +360,90 @@ def test_unverified_line_cannot_authorize_monolingual_replacement(monkeypatch, c
         'short_then_conflict': 'insufficient_text'}[case]
     if case == 'short_then_conflict':
         assert region['conflicting_line']['source_line'] == [1, 1, 3]
+
+
+@pytest.mark.parametrize('case', ['region', 'document', 'complete'])
+def test_prefix_language_evidence_cannot_authorize_unexamined_suffix(monkeypatch, case):
+    from carr_library.extract.language_detection import MAX_SAMPLE_BYTES
+
+    if case == 'region':
+        texts = [(EN + ' ') * 110 + UK]
+    elif case == 'document':
+        texts = [(EN + ' ') * 49 + EN, (EN + ' ') * 50 + EN]
+    else:
+        texts = [EN, EN]
+    raw, tsv = '\n\n'.join(texts), layout(texts)
+    calls = []
+
+    class PrefixClassifier:
+        def __init__(self, *, remaining):
+            self.remaining = remaining
+
+        def identify(self, text):
+            self.remaining()
+            # Simulate the published detector's byte-bound flag, not its accuracy.
+            return {'status': 'confident', 'language': 'en',
+                    'predicted_language': 'en', 'confidence': .99, 'margin': .95,
+                    'sample_truncated': len(text.encode('utf-8')) > MAX_SAMPLE_BYTES}
+
+    monkeypatch.setattr(regions, 'Detector', PrefixClassifier)
+    callback = fixture_recognize(calls)
+
+    def recognize(image, name, **kwargs):
+        result = callback(image, name, **kwargs)
+        return (raw, tsv) if name == 'language-page' else result
+
+    with Image.new('RGB', (1000, 400), 'white') as image:
+        before = sha256(image.tobytes()).hexdigest()
+        result, candidate = regions.language_candidates(image, raw, tsv,
+            Config(languages='eng+ukr', automatic_languages=True), lambda: 30, recognize)
+        assert sha256(image.tobytes()).hexdigest() == before
+
+    if case == 'complete':
+        assert candidate == (raw, tsv)
+        assert result['chosen_page_model'] == 'eng'
+        assert [call['name'] for call in calls] == [
+            'language-region-1', 'language-region-2', 'language-page']
+    else:
+        assert candidate is None
+        assert 'chosen_page_model' not in result
+        assert result['document']['sample_truncated'] is True
+        assert result['document_selection'] == 'truncated_language_sample'
+        if case == 'region':
+            assert not calls
+            assert result['regions'][0]['status'] == 'truncated_language_sample'
+            assert result['regions'][0]['first_pass_text'] == texts[0]
+        else:
+            assert [call['name'] for call in calls] == [
+                'language-region-1', 'language-region-2']
+            assert all(row['status'] == 'ocr_candidate' for row in result['regions'])
+
+
+@pytest.mark.parametrize('first_language,later_language,expected_conflict', [
+    ('en', 'en', False), ('uk', 'en', False),
+    ('en', 'uk', True), ('uk', 'uk', True),
+])
+def test_truncated_line_is_unverified_and_does_not_hide_later_conflict(
+        first_language, later_language, expected_conflict):
+    from carr_library.extract.language_detection import MAX_SAMPLE_BYTES
+    long_text = (EN + ' ') * 110 + UK
+    assert len(long_text.encode('utf-8')) > MAX_SAMPLE_BYTES
+    words = [
+        {'line': (1, 1, 1), 'text': long_text, 'confidence': 99},
+        {'line': (1, 1, 2), 'text': EN, 'confidence': 99},
+    ]
+
+    class Classifier:
+        def identify(self, text):
+            truncated = len(text.encode('utf-8')) > MAX_SAMPLE_BYTES
+            return {'status': 'confident',
+                    'language': first_language if truncated else later_language,
+                    'sample_truncated': truncated}
+
+    conflict, reviewed, limited, unverified = regions._conflicting_line(
+        words, 'en', Classifier(), lambda: 30, 2)
+    assert reviewed == 2 and limited is False
+    assert unverified == {'source_line': [1, 1, 1], 'reason': 'truncated_language_sample'}
+    assert bool(conflict) is expected_conflict
+    if conflict:
+        assert conflict['source_line'] == [1, 1, 2]
