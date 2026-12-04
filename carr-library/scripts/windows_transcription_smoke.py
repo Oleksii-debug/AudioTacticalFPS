@@ -644,7 +644,7 @@ def run_native(*, source=False):
                         or ffmpeg != ffmpeg_path or inference_mode != expected_mode or not callable(progress)):
                     raise AssertionError('Native speaker action did not retain its reviewed inputs.')
                 progress('verifying')
-                progress('detecting_speakers')
+                progress('decoding')
                 entered.set()
                 try:
                     while not release.wait(.01):
@@ -725,8 +725,8 @@ def run_native(*, source=False):
                                                      + view.status.GetValue())
                             schedule_speaker()
                             return
-                        phase_label = ('Розрізнення мовців у початковому записі' if language == 'uk'
-                                       else 'Detecting speakers in the original recording')
+                        phase_label = ('Локальне декодування запису' if language == 'uk'
+                                       else 'Decoding the recording locally')
                         if view.status.GetValue() != phase_label:
                             schedule_speaker()
                             return
