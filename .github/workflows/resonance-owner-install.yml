@@ -1,7 +1,7 @@
 name: Resonance owner-local Windows installation and delivery
 on:
   push:
-    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202']
+    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202', 'resonance/owner-cli-dispatch-2133-20261204']
     paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml']
   workflow_dispatch:
 permissions:
@@ -40,6 +40,18 @@ jobs:
           python-version: '3.11'
           architecture: x64
 
+      - name: Require native CMD argument routing before assembling the delivery
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'owner-install-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'owner-install-results/launcher-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py scripts/qualification/test_windows_launcher_command_routing.py 2>&1 | Tee-Object 'owner-install-results/native-command-routing.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Require current owner-setup and transfer contracts
         run: |
           $ErrorActionPreference = 'Stop'
@@ -51,7 +63,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+          python -B scripts/ci_check.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
           python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13

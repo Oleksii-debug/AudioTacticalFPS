@@ -19,6 +19,18 @@ from time import monotonic, sleep
 LAUNCHERS = ('ResearchLibrary.cmd', 'CheckInstallation.cmd')
 INCOMPLETE = ('Installation is incomplete. Extract a fresh package into a new '
               'folder and run Install.cmd.')
+COMMAND_HELP = (
+    (('books',), 'Reviewed retained books through the current managed audio producer'),
+    (('backup-repository',), 'Readable local incremental storage'),
+    (('sync',), 'Checked local portable snapshots of every library in a data folder'),
+    (('operations',), 'Resonance tasks and resource allowances'),
+    (('transcription',), 'Resonance retained local transcription'),
+    (('translation',), 'Explicit document/batch translation CLI'),
+    (('assistant',), 'Scoped local assistant: preview first'),
+    (('import-large',), 'Preserve one large original'),
+    (('import-text',), 'Import a selected UTF-8 text in bounded logical fragments'),
+    (('assistant', 'schedule'), 'Explicit foreground schedules for the current approved assistant journal'),
+)
 
 
 def _run_launcher(cmd, folder, name, *arguments, timeout=120):
@@ -44,6 +56,30 @@ def _reports(output):
         if isinstance(report, dict):
             reports.append(report)
     return reports
+
+
+def _command_helps(cmd, bundle):
+    """Require the real command parsers, including bundles with MiniLM defaults.
+
+    Root help also exits successfully, so exit status alone cannot establish
+    that the launcher kept the command name in the first argument position.
+    Help does not open a library, load a model, or execute a user job.
+    """
+    checks = []
+    marker = bundle / '.venv' / '.installation-complete'
+    marker_bytes = marker.read_bytes()
+    for arguments, expected in COMMAND_HELP:
+        command = ' '.join(arguments)
+        result = _run_launcher(cmd, bundle, 'ResearchLibrary.cmd', *arguments, '--help', timeout=30)
+        output = result.stdout + result.stderr
+        normalized = ' '.join(output.split())
+        _require(result.returncode == 0 and expected in normalized,
+                 f'ResearchLibrary.cmd {command} did not reach its command parser: '
+                 f'exit={result.returncode}; {output[-4000:]}')
+        _require(marker.read_bytes() == marker_bytes,
+                 'Command help changed the installation completion marker.')
+        checks.append(f'ResearchLibrary.cmd {command}: actual command help passed')
+    return checks
 
 
 MODEL_FILES = ('SetupLocalModel.cmd', 'StartLocalModel.cmd',
@@ -288,6 +324,7 @@ def exercise(bundle, *, local_model_helpers=False, local_translator_helpers=Fals
                      'CheckInstallation.cmd did not complete its native dependency checks.')
         _require(marker.is_file(), 'The real installation completion marker disappeared.')
         checks.append(name + ': completed install passed')
+    checks.extend(_command_helps(cmd, bundle))
     if local_model_helpers:
         checks.extend(_model_declines(cmd, bundle))
     if local_translator_helpers:
