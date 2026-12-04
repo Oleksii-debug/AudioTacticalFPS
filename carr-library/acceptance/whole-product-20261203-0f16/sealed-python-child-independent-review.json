@@ -1,0 +1,47 @@
+{
+  "schema": "res02-dordiai-sealed-runtime-fixture-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "catalog_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+  "baseline": "8ec04890c8d7893755b09612291a86f9720bf313",
+  "candidate": "56f5935399f86240e00a47d25f078f2f509863ce",
+  "author_proof": "87f1bde6dd4c38199fc039feb9ffc953669fc2e0",
+  "method": "Fetched original immutable Git blobs, independently read complete candidate, checked exact unique insertion reversal; no test execution.",
+  "checks": {
+    "exactReverse": true,
+    "addedPhysicalLines": 3,
+    "insert1Occurrences": 1,
+    "insert2Occurrences": 1,
+    "beforeFirstChildStdlib": true,
+    "onlyCandidate": "SOURCE_ONLY_NO_EXECUTION",
+    "existing_test_functions": 9,
+    "existing_cases": 36,
+    "case_expansion": [
+      1,
+      1,
+      15,
+      2,
+      1,
+      3,
+      6,
+      1,
+      6
+    ],
+    "protocol_argv": "BYTE_UNCHANGED",
+    "security_and_cleanup_assertions": "BYTE_UNCHANGED",
+    "production_files_and_manifest_verifier": "UNCHANGED",
+    "child_assertion": "sys.dont_write_bytecode is required before base64 and other fixture runtime imports",
+    "fixture_environment": "Only synthetic copied-interpreter fixture adds PYTHONDONTWRITEBYTECODE=1 beside its existing PYTHONHOME",
+    "output_and_error_requirements": "UNCHANGED"
+  },
+  "causality_limit": "The original first base64 cache checksum mismatch does not identify the actual writer or establish that only one file changed. This closes a source-proven fixture no-bytecode-policy gap; actual installed36/full-seal verification is still pending.",
+  "execution": {
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "tests": "NOT_RUN_BY_REVIEWER",
+    "native": "NOT_RUN_BY_REVIEWER",
+    "diagnostic": "AWAITING_EXACT_HELPER_AND_WORKFLOW_REVIEW",
+    "refs": "UNCHANGED"
+  }
+}

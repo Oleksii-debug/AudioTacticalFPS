@@ -1,0 +1,72 @@
+{
+  "schema": "res02-integrated-post-bulk-seal-checkpoint/1",
+  "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "source_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+  "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+  "run_id": 47244949850,
+  "run_attempt": 1,
+  "integrated_job": 144745736842,
+  "conclusion": "FAILURE",
+  "source_suite": {
+    "status": "PASS",
+    "modules": 303,
+    "passed": 7910,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installed_bulk": {
+    "status": "PASS",
+    "collected": 7225,
+    "passed": 7225,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2909.55,
+    "managed_ocr_all_seven": "PASS",
+    "second_independent_restore": "PASS",
+    "post_pytest_dll_origin": "PASS",
+    "strict_junit_receipt": "PASS"
+  },
+  "post_bulk_seal": {
+    "status": "FAIL",
+    "first_reported_path": "runtime/Lib/__pycache__/base64.cpython-311.pyc",
+    "prior_seal": "PASS",
+    "specific_actual_writer": "NOT_LOGGED",
+    "expected_and_observed_pyc_bytes": "NOT_CAPTURED",
+    "scope": "Not a test failure or timeout; original failure retained."
+  },
+  "standard_step51": "SKIPPED",
+  "raw": {
+    "blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+    "bytes": 5433956,
+    "sha256": "83ab2d94aa521fb8112848ef93a8b9e185dadec3b00b4045c73c80d6c04057c8",
+    "crlf": 37276,
+    "bom": "PRESERVED"
+  },
+  "fixture_correction": {
+    "path": "tests/audio/test_dordiai_native_child.py",
+    "baseline": "8ec04890c8d7893755b09612291a86f9720bf313",
+    "candidate": "56f5935399f86240e00a47d25f078f2f509863ce",
+    "added_lines": 3,
+    "existing_cases": 36,
+    "production_changes": false,
+    "full_selected_scan_modules": 270,
+    "actual_installed_regression": "PENDING"
+  },
+  "receiver51bec": "RETIRED_UNPUBLISHED_UNEXECUTED",
+  "final_manifest": null,
+  "private_join": "NOT_RUN",
+  "owner_assembly": "NOT_RUN",
+  "files": {
+    "final-4633-integrated-outcome.json": "9acfb7c1e6d61065e4df785e6373b5c4831cedb5",
+    "final-4633-integrated-original.log": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+    "final-4633-integrated-cohort-receipts.json": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+    "final-4633-integrated-seal-failure.txt": "bd57690aff119a4adffe0bbe5908a4fc8d94230c",
+    "final-4633-integrated-terminal-jobs.json": "f42c8e83abb564fb810718266534fb697551e755",
+    "final-4633-integrated-terminal-run.json": "ef035500c34e5ded84af52ed0c99b9aaa8a26c30",
+    "final-4633-integrated-terminal-artifacts.json": "ffd0bf2b6c1610645e2cbd08718e7cee158b2af3",
+    "sealed-python-child-source-proof.json": "1616b94ed09fb2c87616b51ca1e93c8da737c199",
+    "sealed-python-child-selected-module-scan.json": "49359b2c50c96ccffceca37e5a810b1e889a5081",
+    "sealed-python-child-root-review.json": "87f1bde6dd4c38199fc039feb9ffc953669fc2e0",
+    "sealed-python-child-independent-review.json": "707e2a79d8366d0a8d6847dfcbd09c0b8628ec81"
+  }
+}

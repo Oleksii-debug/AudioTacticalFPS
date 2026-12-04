@@ -639,3 +639,15 @@ Primary product artifact `15797520786` має 664 927 224 bytes і SHA256 `3a969
 **Підготовка receiver — DONE; виконання — NOT_RUN.** [Artifact-bound candidate](../acceptance/whole-product-20261203-0f16/final-4633-artifact-bound-receiver-candidate.json) `51bec4a2` та його [незалежний review](../acceptance/whole-product-20261203-0f16/final-4633-artifact-bound-receiver-independent-review.json) збережено без публікації чи запуску. Умова активації незмінна: SUCCESS усіх чотирьох exact4633 public workflows і всіх восьми required jobs їхніх поточних attempts.
 
 Current integrated job `144745736842` і full CARR лишаються PENDING у цій контрольній точці. Producer manifest `d035ebf05fd625350b5d3b921f5ce256058ab3626e9710d2b10e6f67ab9d3a9e` — кандидат, **не фінальний qualified CORE M**. Final M лишається None; same-CORE private join 77/15 — UNBOUND, owner ZIP — NOT_RUN, загальне приймання всіх 18 напрямів не оголошено.
+
+
+## Source 4633 — повні тести пройдено, зміну runtime-кешу локалізовано
+
+| Стан | Точний завершений обсяг або відкрита межа | Доказ |
+|---|---|---|
+| `DONE` | Source: **303 повні модулі / 7 910 PASS**, 0 FAIL/SKIP. Installed bulk: **7 225 collected / 7 225 PASS**, 0 FAIL/SKIP, 2 909,55 с. Це окремі набори; числа не додаються як унікальні функції. | [Фактичний integrated job](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244949850/job/144745736842); оригінальний outcome `9acfb7c1e6d61065e4df785e6373b5c4831cedb5`. |
+| `DONE` | Усі сім managed OCR випадків, у тому числі повторне незалежне відновлення, виконані у повному installed bulk. Канонічна SQLite schema 6 і обидві перевірки backup container v5 збережені. | Той самий exact-source run; test blob `4cb26a9d859dffe379ca73f05027daa5a2dd2e5c`. Попередній FAIL 8165 збережено. |
+| `IN_PROGRESS` | Після успішного bulk і DLL/JUnit перевірок повний seal відхилив змінений `runtime/Lib/__pycache__/base64.cpython-311.pyc`. Це не timeout і не падіння testcase. Standard setup step51 не виконався. | Оригінальний raw `bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3`; точний failure excerpt `bd57690aff119a4adffe0bbe5908a4fc8d94230c`. |
+| `IN_PROGRESS` | Знайдено synthetic native-child fixture, який копіює базовий Python та використовує sealed `PYTHONHOME`. Підготовлено лише 3 додані рядки: локальна заборона bytecode та раннє підтвердження цієї політики в child. Усі 36 сценаріїв і security/ownership assertions незмінні. | Candidate `56f5935399f86240e00a47d25f078f2f509863ce`; source proof `1616b94ed09fb2c87616b51ca1e93c8da737c199`; незалежний review `707e2a79d8366d0a8d6847dfcbd09c0b8628ec81`. Потрібен actual installed36 + повний seal до/після. |
+
+Усі оригінали, розділені cohort receipts і source review зібрані в [точному індексі](../acceptance/whole-product-20261203-0f16/final-4633-integrated-seal-checkpoint.json). Specific writer не записаний у старому журналі; сам source review не замінює фактичного повтору. Installer, manifest inventory, `.pyc` та checksum verifier не послаблено. **Whole CARR 4633 — FAIL; receiver51bec не публікувався, final M=None, private join і owner ZIP ще NOT_RUN.**

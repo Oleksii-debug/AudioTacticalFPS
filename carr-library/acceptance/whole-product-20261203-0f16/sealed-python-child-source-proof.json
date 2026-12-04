@@ -1,0 +1,123 @@
+{
+  "schema": "res-dordiai-native-fixture-bytecode-source-proof/1",
+  "status": "PREPARED_SOURCE_ONLY_NATIVE_REPRODUCTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "root_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+  "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+  "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+  "baseline": "8ec04890c8d7893755b09612291a86f9720bf313",
+  "candidate": "56f5935399f86240e00a47d25f078f2f509863ce",
+  "edits": [
+    {
+      "location": "CHILD before base64 import",
+      "before": "CHILD = r'''\nimport base64,json,os,sys,time",
+      "after": "CHILD = r'''\nimport sys\nassert sys.dont_write_bytecode, 'Synthetic native child must not write trusted runtime bytecode.'\nimport base64,json,os,sys,time"
+    },
+    {
+      "location": "native_installation after existing PYTHONHOME selection",
+      "before": "    monkeypatch.setenv('PYTHONHOME', sys.base_prefix)\n",
+      "after": "    monkeypatch.setenv('PYTHONHOME', sys.base_prefix)\n    monkeypatch.setenv('PYTHONDONTWRITEBYTECODE', '1')\n"
+    }
+  ],
+  "added_lines": 3,
+  "removed_lines": 0,
+  "reverse_whole_source_equal": true,
+  "all_nine_test_functions_decorators_and_security_assertions_byte_identical": true,
+  "existing_parameterized_cases": 36,
+  "protocol_argv_unchanged": true,
+  "production_changed": false,
+  "environment_chain": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "blob": "8ec04890c8d7893755b09612291a86f9720bf313",
+      "lines": "27, 47-49, 116-120",
+      "fact": "Copies sys._base_executable; points PYTHONHOME at sys.base_prefix; native argv voice-child.exe serve-pipe has no Python flags. The child begins by importing base64. Neither opt-in source-child fixture is requested."
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+      "blob": "2b579fc2486cc39d64c914d9bf3f6d06fd0f5599",
+      "lines": "75-102",
+      "fact": "Maps the worker interpreter to the actual test interpreter; does not establish no-bytecode env."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "dcc94b74cb4462f15cd8c6f66054440e13ac396c",
+      "lines": "898-907, 935-938",
+      "fact": "Actual bridge runs with -I -B; _stream passes offline_environment to start_owned_process."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "020c17afb5aca0582683b851c43b99495b464536",
+      "lines": "352-361",
+      "fact": "Copies os.environ, removes proxy/credential keys, preserves PYTHONHOME and PYTHONDONTWRITEBYTECODE."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+      "lines": "129-184",
+      "fact": "Snapshots environment before worker code, requires exact native argv, overwrites child env with a copy of this snapshot. Outer -I -B does not itself add -B to its separately launched native interpreter."
+    },
+    {
+      "path": "carr-library/tests/conftest.py",
+      "blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e",
+      "lines": "8-30",
+      "fact": "source_child_env/path set no-bytecode only when requested; neither fixture is autouse."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.11.18/Python/initconfig.c",
+      "lines": "1602-1605",
+      "fact": "For a process that uses the environment, nonzero PYTHONDONTWRITEBYTECODE sets config->write_bytecode=0."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/python/cpython/v3.11.18/Lib/importlib/_bootstrap_external.py",
+      "lines": "1072-1086",
+      "fact": "When import compilation is needed, cache writes are guarded by not sys.dont_write_bytecode."
+    }
+  ],
+  "selected_source_scan": {
+    "proof": "49359b2c50c96ccffceca37e5a810b1e889a5081",
+    "exact_selected_modules": 270,
+    "no_other_selected_copied_Python_shared_PYTHONHOME_fixture_found": true,
+    "no_selected_py_compile_or_compileall_found": true,
+    "direct_literal_isolated_Python_launches_also_use_B": true,
+    "scope": "Bounded static scan and identified helper closure; no syscall attribution or generic all-writers claim."
+  },
+  "actual_failure": {
+    "raw_blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+    "seal_before_bulk": "PASS at 2026-12-04T02:39:02.9091202Z",
+    "selected_dordiai_module_executed_at": "2026-12-04T02:48:24.2768493Z",
+    "installed_cases_passed": 7225,
+    "installed_seconds": 2909.55,
+    "seal_failure_at": "2026-12-04T03:27:36.9334994Z",
+    "failure": "bundle checksum failed: runtime/Lib/__pycache__/base64.cpython-311.pyc",
+    "concrete_gap": "A selected native fixture can write bytecode into the shared sealed interpreter standard library.",
+    "individual_writer_runtime_attribution": "NOT_YET_REPRODUCED",
+    "upstream_cache_regeneration_reason": "UNKNOWN",
+    "other_changed_members": "UNKNOWN; verifier reports first failed member"
+  },
+  "required_diagnostic": {
+    "original_artifact": 15797520786,
+    "source_of_runtime": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+    "full_module_cases": 36,
+    "parent_and_verifier_flags": [
+      "-I",
+      "-B"
+    ],
+    "ambient_PYTHONDONTWRITEBYTECODE": "REMOVE_FROM_WORKFLOW_AND_TEST_CHILD_ENV_TO_AVOID_MASKING_FIX",
+    "fixture_child_assertion": "sys.dont_write_bytecode before base64 import",
+    "seal_before_and_after": "FULL_UNCHANGED_VERIFIER_REQUIRED",
+    "no_reseal": true,
+    "no_skip": true,
+    "no_protocol_relaxation": true,
+    "model_or_final_product_acceptance": "NOT_SUBSTITUTED"
+  },
+  "execution": {
+    "compile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "tests": "NOT_RUN",
+    "native": "NOT_RUN",
+    "refs_changed": false
+  }
+}

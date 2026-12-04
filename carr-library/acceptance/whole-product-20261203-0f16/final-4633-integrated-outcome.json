@@ -1,0 +1,253 @@
+{
+  "schema": "res-windows-integrated-outcome/1",
+  "status": "FAIL_POST_TEST_SEALED_RUNTIME_CHECKSUM",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "source_tree": "e1bea9c1614ef31c2ca944059edf3dd816b3c79c",
+  "product_tree": "0ba174f0a808e64ce0c01e3f812a0d1180893e4c",
+  "workflow_blob": "235ea34c2743ba82c621071859e090c342181f75",
+  "branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "run_id": 47244949850,
+  "run_attempt": 1,
+  "job_id": 144745736842,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "failure",
+    "job_status": "completed",
+    "job_conclusion": "failure",
+    "started_at": "2026-12-04T01:36:59Z",
+    "completed_at": "2026-12-04T03:27:43Z",
+    "step50": {
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 50,
+      "started_at": "2026-12-04T02:30:26Z",
+      "completed_at": "2026-12-04T03:27:37Z"
+    },
+    "step51": {
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 51,
+      "started_at": "2026-12-04T03:27:37Z",
+      "completed_at": "2026-12-04T03:27:37Z"
+    },
+    "evidence_preservation": {
+      "name": "Preserve exact-commit runtime and test evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 52,
+      "started_at": "2026-12-04T03:27:37Z",
+      "completed_at": "2026-12-04T03:27:39Z"
+    },
+    "api_step_metadata": "Terminal API matches original process exit1, successful artifact upload, and skipped step51. Earlier live metadata contained stale concurrent in_progress fields and was not used to infer completed counts."
+  },
+  "originals": {
+    "raw": {
+      "bytes": 5433956,
+      "sha256": "83ab2d94aa521fb8112848ef93a8b9e185dadec3b00b4045c73c80d6c04057c8",
+      "git_blob": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+      "characters": 5432840,
+      "bom": "preserved U+FEFF",
+      "line_endings": "37276 CRLF; zero lone LF",
+      "format": "exact UTF-8 re-encoding of connector-decoded complete job log; original HTTP log byte stream was not exposed",
+      "fetched_once": true,
+      "normalized_before_storage": false
+    },
+    "workflow_run_api": {
+      "sha": "ef035500c34e5ded84af52ed0c99b9aaa8a26c30",
+      "identity": {
+        "bytes": 13715,
+        "sha256": "23022d2344171e8eff4d8a5f70245419ba678f9cabda4b676dcf45149c604b23",
+        "git_blob": "ef035500c34e5ded84af52ed0c99b9aaa8a26c30"
+      }
+    },
+    "terminal_attempt_jobs_api": {
+      "sha": "f42c8e83abb564fb810718266534fb697551e755",
+      "identity": {
+        "bytes": 26317,
+        "sha256": "5c06cb3ba6fa1de023f5ee6411b0e484aff7b1ba705f88e47fd5686da8932675",
+        "git_blob": "f42c8e83abb564fb810718266534fb697551e755"
+      }
+    },
+    "artifacts_api": {
+      "sha": "ffd0bf2b6c1610645e2cbd08718e7cee158b2af3",
+      "identity": {
+        "bytes": 4822,
+        "sha256": "383314dcc162d523e51e104bb2400b863c8e1267c2c97be6de0efb4a8194f464",
+        "git_blob": "ffd0bf2b6c1610645e2cbd08718e7cee158b2af3"
+      }
+    },
+    "exact_failure_excerpt": {
+      "sha": "bd57690aff119a4adffe0bbe5908a4fc8d94230c",
+      "identity": {
+        "bytes": 1941,
+        "sha256": "6d1e86443abb1071dc0f60c550a27e59daeb451649fcade73b0fd0010ee01ad9",
+        "git_blob": "bd57690aff119a4adffe0bbe5908a4fc8d94230c"
+      },
+      "raw_line_range_inclusive": [
+        37194,
+        37209
+      ]
+    },
+    "derived_ci_check_receipts": {
+      "blob": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+      "bytes": 789264,
+      "sha256": "4fa1b2d35d1f8e9f2e22699412628156bd90bfd9d6fa5ea3a1f8bee78e7570d6",
+      "git_blob": "330901f155ab3f7b8c6fd50bd6ab2c30716deac8",
+      "rows": 495,
+      "printed_json_records": 118
+    }
+  },
+  "completed_source_workflows": {
+    "status": "PASS_THIS_COHORT",
+    "step_number": 47,
+    "complete_modules": 303,
+    "distinct_modules": 303,
+    "passed": 7910,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "raw_start_line": 20135,
+    "raw_end_line": 33975,
+    "reported_summary": "Required suites complete: 303; passed=303; failed=0",
+    "limitation": "This source cohort is distinct from installed bulk acceptance; no cross-cohort sum."
+  },
+  "installed_step50": {
+    "status": "FAIL_POST_TEST_SEAL",
+    "started_at": "2026-12-04T02:30:26Z",
+    "terminal_exit_at": "2026-12-04T03:27:37.9535384Z",
+    "process_exit": 1,
+    "reason": "All final installed bulk tests and the strict JUnit receipt passed. The subsequent unchanged bundle integrity verification rejected one sealed runtime bytecode file.",
+    "configured_step_minutes": 90,
+    "configured_outer_job_minutes": 210,
+    "aggregate_deadline_reached": false,
+    "final_bulk_pytest": {
+      "status": "PASS_THIS_COHORT",
+      "python": "3.11.18",
+      "pytest": "9.0.2",
+      "collected": 7225,
+      "passed": 7225,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "warnings": 1,
+      "elapsed_seconds": 2909.55,
+      "process_exit": 0,
+      "exit_evidence": "The workflow exits on nonzero pytest immediately before the printed JUnit checker; both subsequent private DLL check and strict JUnit PASS were reached.",
+      "raw_collection_line": 36837,
+      "raw_summary_line": 37201,
+      "junit_path": "carr-library/ci-results/full-bundle-workflows.xml",
+      "junit_read_directly": false,
+      "summary": "7225 passed, 1 warning in 2909.55s (0:48:29)",
+      "reached_collection_and_session_end": true
+    },
+    "affected_ocr_module": {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "blob": "4cb26a9d859dffe379ca73f05027daa5a2dd2e5c",
+      "module_progress": ".......",
+      "raw_line": 36946,
+      "passed": 7,
+      "failed": 0,
+      "status": "PASS_IN_ACTUAL_INSTALLED_FULL_COHORT",
+      "former_failure": "SQLite schema assertion now uses CURRENT_SCHEMA_VERSION; complete test body including the second restore was no longer stopped at the old assertion.",
+      "backup_container_version_assertions": "Both version5 assertions unchanged."
+    },
+    "post_test_checks": {
+      "private_native_dll_paths": "PASS",
+      "private_native_dll_raw_line": 37202,
+      "strict_junit_receipt": "PASS",
+      "strict_junit_raw_line": 37203,
+      "post_test_sealed_bundle": "FAIL",
+      "observed_error": "ValueError: bundle checksum failed: runtime/Lib/__pycache__/base64.cpython-311.pyc",
+      "verifier_path": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\install_windows.py",
+      "verifier_line": 448,
+      "raw_trace_lines_inclusive": [
+        37204,
+        37209
+      ]
+    },
+    "seal_boundary": {
+      "pre_bulk_verification": "PASS",
+      "pre_bulk_raw_line": 36831,
+      "pre_bulk_command_workflow_line": 1209,
+      "post_bulk_command_workflow_line": 1530,
+      "installer_blob": "fad5059a254eb510be6ee9173a1881027d456656",
+      "installer_behavior": "verify iterates sealed files and compares _file_digest(root,path) against each manifest digest; the named bytecode file failed that exact comparison.",
+      "commands": "Both boundary verifier processes use -I -B; the main bulk interpreter also uses -I -B.",
+      "specific_writer": "UNDETERMINED_FROM_ORIGINAL_LOG",
+      "expected_file_sha256": null,
+      "actual_file_sha256": null,
+      "mutation_bytes_available": false,
+      "inference": "The named sealed file had a digest mismatch after the bulk phase despite a successful before-bulk seal check. This packet does not identify which child or operation wrote it.",
+      "source_changed_for_this_packet": false
+    },
+    "other_completed_cohorts_not_added_to_final_bulk": [
+      {
+        "scope": "installed OCR inventory",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed cp1252/UTF8-off origin contract",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed local translation adapter",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed managed translation",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed HTTPS updater",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "installed sync platform selection",
+        "collected": 398,
+        "selected": 383,
+        "passed": 383,
+        "failed": 0,
+        "unexpected_skips": 0,
+        "declared_posix_deselections": 15
+      }
+    ],
+    "not_reached_after_checksum_failure": [
+      "post-verification sealed application wheel retention and associated success outputs",
+      "integrated step51 standard setup, install, repair and uninstall"
+    ]
+  },
+  "evidence_artifact": {
+    "id": 15805916447,
+    "name": "carr-windows-4633cfb4791dc081e58efd66fd77a0ae21f1c521-1",
+    "bytes": 834782,
+    "sha256": "09cc195fb99cc0ced5a846e7ca5eed665146e16ab70a1a3414115e5596ca1e5a",
+    "reported_files": 397,
+    "upload": "SUCCESS",
+    "downloaded_for_this_analysis": false
+  },
+  "scope_limits": {
+    "whole_CARR": "FAIL",
+    "current_integrated_acceptance": "FAIL",
+    "separate_native_delivery": "Retains independently preserved current4633 SUCCESS; not relabelled by this failure.",
+    "final_public_receiver": "UNPUBLISHED_AND_NOT_RUN",
+    "qualified_CORE_manifest_sha256": null,
+    "private_installed_join": "NOT_RUN",
+    "owner_complete_delivery": "NOT_RUN",
+    "no_new_runs_or_refs": true,
+    "assertions_and_integrity_gates": "UNCHANGED"
+  }
+}

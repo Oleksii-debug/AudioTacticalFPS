@@ -1,0 +1,19 @@
+{
+  "schema": "res02-sealed-python-child-fix-source-review/1",
+  "source_commit": "4633cfb4791dc081e58efd66fd77a0ae21f1c521",
+  "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+  "prior_blob": "8ec04890c8d7893755b09612291a86f9720bf313",
+  "candidate_blob": "56f5935399f86240e00a47d25f078f2f509863ce",
+  "reviewer": "root",
+  "exact_added_lines": 3,
+  "reverse_identity": true,
+  "existing_cases": 36,
+  "existing_case_bodies_protocol_and_security_assertions": "UNCHANGED",
+  "new_early_child_assertion": "sys.dont_write_bytecode before base64 and other runtime imports",
+  "fixture_environment": "PYTHONDONTWRITEBYTECODE=1 is set next to the copied interpreter PYTHONHOME",
+  "failure_original": "bc8cb91c493304b99a5bc1ba2ca8f2705e1c76c3",
+  "failure_scope": "All7225installedPASS; before-bulksealPASS; after-bulkchecksumFAIL; actualwriter not logged",
+  "runtime_policy": "No package, source, seal, inventory, cache files or production behavior changed.",
+  "qualification": "PENDING_ACTUAL_FULL_36_INSTALLED_CASES_AND_FULL_SEAL",
+  "local_compile": "NOT_RUN_EXECUTOR_HTTP502"
+}
