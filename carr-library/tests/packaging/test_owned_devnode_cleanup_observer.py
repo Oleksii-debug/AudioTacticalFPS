@@ -463,10 +463,11 @@ def run_observation(evidence, driver, *, phase=observer.BEFORE, dll=None, exit_c
         path.write_bytes(payload)
         code = ("import base64,pathlib,sys;"
                 "sys.stdout.buffer.write(pathlib.Path(sys.argv[1]).read_bytes());"
-                "sys.stderr.buffer.write(base64.b64decode(sys.argv[3]));"
+                "assert sys.argv[3].startswith('b64:');"
+                "sys.stderr.buffer.write(base64.b64decode(sys.argv[3][4:], validate=True));"
                 "raise SystemExit(int(sys.argv[2]))")
         child = [str(Path(sys.executable).resolve(strict=True)), "-I", "-B", "-c",
-                 code, str(path), str(exit_code), base64.b64encode(stderr).decode("ascii")]
+                 code, str(path), str(exit_code), "b64:" + base64.b64encode(stderr).decode("ascii")]
         streams = original_execute(child, work, family, record, seconds=seconds)
         if mutation is not None:
             mutation()
@@ -879,6 +880,7 @@ class WorkerReadmissionContracts(unittest.TestCase):
 
 @contextmanager
 def controller_context(evidence):
+    evidence = Path(evidence).resolve(strict=True)
     events = []
     product, helpers = wiring.PRODUCT, wiring.HELPERS
     product_identity, helper_identity = dict(commit="1" * 40), dict(commit="2" * 40)
