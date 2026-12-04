@@ -1,0 +1,125 @@
+name: Resonance Hy-MT3 fixed trial source contracts
+on:
+  push:
+    branches: ['resonance/hymt3-fixed-trial-source-20261204']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-hymt3-trial-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+          - os: windows-2022
+            python: '3.11.9'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      TRIAL_PRODUCT: ${{ github.workspace }}/product/carr-library
+      TRIAL_SOURCE: 438aa720f550ef8b359e5aa9fd55b4f2f5972382
+      TRIAL_TREE: c866cd7dddc8f609e7ca6faf3692073ebe389db7
+    defaults:
+      run:
+        shell: bash
+        working-directory: trial
+    steps:
+      - name: Preserve exact source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.TRIAL_SOURCE }}
+          path: trial
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 8090f6d3b5edfff9bbc0870c8898456e9a6fe815
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind complete source and all four reviewed trial files
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib,json,os,pathlib,runpy,subprocess
+          root=pathlib.Path.cwd()
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['TRIAL_SOURCE']
+          assert subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip()==os.environ['TRIAL_TREE']
+          pins={
+              '.github/scripts/hymt3_translation_trial.py':'99434a128af27bb9b185284720fe7af2ab055a2c',
+              'carr-library/tests/packaging/test_hymt3_translation_trial.py':'992f91cd8180b615b8489465bf4e9ffd8333c69c',
+              '.github/scripts/invoke-hymt3-trial-offline.ps1':'25f74310ebfb2de6eb23a9f12833d458efe7d9de',
+              '.github/scripts/hymt3-runtime-inputs.json':'e9ff89171b0fff61ee18405c5f87587eb0c4119b',
+          }
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,name
+              if name.endswith('.py'): compile(raw,str(root/name),'exec')
+          api=runpy.run_path(str(root/'.github/scripts/hymt3_translation_trial.py'))
+          api['checked_sources'](pathlib.Path(os.environ['TRIAL_PRODUCT']).resolve(strict=True))
+          assert len(api['runtime_inputs']()['files'])==36
+          out=root/'trial-results'
+          out.mkdir()
+          (out/'source.json').write_text(json.dumps({'source':os.environ['TRIAL_SOURCE'],
+              'tree':os.environ['TRIAL_TREE'],'fixed_blobs':pins,'model_acquisition':'NONE',
+              'native_inference':'NOT_RUN','product_admission':False},sort_keys=True)+'\n',encoding='utf-8')
+          print('PASS: exact source and syntax; no model or native execution.')
+          PY
+      - name: Require the actual Windows PowerShell parser
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $pwd '.github/scripts/invoke-hymt3-trial-offline.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if (@($errors).Count -ne 0) { throw ($errors | Out-String) }
+          Write-Output 'PASS: actual PowerShell parser; policy execution NOT_RUN.'
+      - name: Require twenty-three bounded source contracts with actual immutable file checks
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 carr-library/tests/packaging/test_hymt3_translation_trial.py 2>&1 | tee trial-results/contracts.txt
+          python -I -S -B -X utf8 - <<'PY'
+          import json,pathlib
+          raw=pathlib.Path('trial-results/contracts.txt').read_bytes()
+          assert len(raw)<=128*1024
+          rows=[]
+          for line in raw.decode('utf-8').splitlines():
+              try: rows.append(json.loads(line))
+              except ValueError: pass
+          assert rows==[{'status':'PASS','cases':23,'failures':0,'errors':0,'skipped':0,'expected_failures':0,'unexpected_successes':0,
+              'model_acquisition':'NONE','native_inference':'NOT_RUN','product_admission':False}],rows
+          PY
+          git diff --exit-code HEAD -- .
+          git -C ../product diff --exit-code HEAD -- .
+      - name: Retain bounded complete source evidence
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib,json,pathlib,stat
+          for name in ('source.json','contracts.txt'):
+              path=pathlib.Path('trial-results')/name
+              if not path.exists():
+                  print(json.dumps({'member':name,'status':'NOT_PRODUCED'}))
+                  continue
+              value=path.lstat()
+              assert stat.S_ISREG(value.st_mode) and value.st_nlink==1 and value.st_size<=128*1024
+              raw=path.read_bytes()
+              assert len(raw)==value.st_size
+              print(json.dumps({'member':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'text':raw.decode('utf-8'),'complete':True},ensure_ascii=True))
+          PY
