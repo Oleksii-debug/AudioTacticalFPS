@@ -77,7 +77,8 @@ def target_image(prepared):
     audio = prepared["audio_endpoint"]
     owned = audio["ownership"]
     windows, image, raw = audio["windows_directory"], owned["service_image"], owned["service_image_raw"]
-    require(owned["service"] == "VBAudioVACMME" and owned["service_type"] == 1,
+    require(owned["service"] == "VBAudioVACMME" and type(owned["service_type"]) is int
+            and owned["service_type"] == 1,
             "The original exact x64 kernel service is absent.")
     window_key, image_key = path_key(windows), path_key(image)
     require(re.fullmatch(r"[a-z]:\\[^\\]+(?:\\[^\\]+)*", window_key)
@@ -104,8 +105,9 @@ def target_image(prepared):
     # These are explicit whole names, not basename, arbitrary-prefix or inferred
     # device-volume aliases. Unknown filename namespaces cannot prove absence.
     names = [image, "\\SystemRoot" + suffix]
-    require(len({path_key(value) for value in names}) == 2,
-            "The two exact original image spellings are not distinct.")
+    require(len({path_key(value) for value in names}) == 2
+            and path_key(raw) in {path_key(value) for value in names},
+            "The raw service image does not match the two exact whole original spellings.")
     return dict(service=owned["service"], image_raw=raw, image=image,
         matching_names=names, original_file=dict(file), matching="WHOLE_ASCII_CASE_ONLY")
 
@@ -420,11 +422,19 @@ def recheck(context):
 
 def require_before_settlement(evidence, product, helpers, control_commit, driver, native_control, current):
     directory = Path(evidence) / "readonly-endpoint"
+    def present(path):
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return False
+        return True
     request = directory / (BEFORE + ".request.json")
-    if not request.exists():
-        require(not any((directory / (BEFORE + suffix)).exists()
-                        for suffix in (".json", ".stdout.bin", ".stderr.bin")),
-                "A loaded-image query result exists without its exclusive creation request.")
+    if not present(request):
+        orphans = [directory / (BEFORE + suffix)
+                   for suffix in (".json", ".audio.json", ".stdout.bin", ".stderr.bin", "-work")]
+        orphans.append(Path(evidence) / (BEFORE + ".json"))
+        require(not any(present(path) for path in orphans),
+                "A loaded-image query original or work path exists without its exclusive creation request.")
         return dict(status="NOT_STARTED", endpoint_cleanup_authority="UNCHANGED")
     context = admit(BEFORE, evidence, product, helpers, control_commit, driver, native_control, current)
     settled, _ = _query_originals(context)
