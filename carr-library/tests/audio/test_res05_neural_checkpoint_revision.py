@@ -17,8 +17,11 @@ def settings_hash(settings):
     return hashlib.sha256(json.dumps(settings,sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8')).hexdigest()
 
 
-@pytest.mark.parametrize('engine,old_revision', [('musicgen',None),('musicgen',1),('ace-step',None),('ace-step',0),('fluidsynth',None),('procedural',None)])
-def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revision):
+@pytest.mark.parametrize('engine,old_revision,device', [
+    ('musicgen',None,'cpu'),('musicgen',1,'cpu'),('ace-step',None,'cpu'),
+    ('ace-step',0,'cpu'),('ace-step',None,'cuda'),('ace-step',0,'cuda'),
+    ('fluidsynth',None,'cpu'),('procedural',None,'cpu')])
+def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revision,device):
     binary=shutil.which('ffmpeg')
     if not binary: pytest.skip('local FFmpeg not installed')
     model=None
@@ -27,7 +30,7 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
         for name in (['state_dict.bin','compression_state_dict.bin'] if engine=='musicgen' else ['asset.bin']):
             (folder/name).write_bytes(b'synthetic asset, not model weights')
         manifest=folder/'manifest.json'
-        manifest.write_text(json.dumps(dict(schema_version=1,engine=engine,model_id='synthetic-revision-fixture',revision='a'*40,license='CC-BY-NC-4.0' if engine=='musicgen' else 'synthetic-only',license_accepted=True,trusted_weights=True,personal_noncommercial=True,files={f.name:digest(f) for f in folder.iterdir()},settings={'chunk_seconds':10,'output_rights_notice':'synthetic fixture only'})),encoding='utf-8')
+        manifest.write_text(json.dumps(dict(schema_version=1,engine=engine,model_id='synthetic-revision-fixture',revision='a'*40,license='CC-BY-NC-4.0' if engine=='musicgen' else 'synthetic-only',license_accepted=True,trusted_weights=True,personal_noncommercial=True,files={f.name:digest(f) for f in folder.iterdir()},settings={'chunk_seconds':10,'device':device,'output_rights_notice':'synthetic fixture only'})),encoding='utf-8')
         model=LocalModelManifest.load(manifest,engine=engine)
     monkeypatch.setattr(music,'_music_profile',lambda *_:None)
     calls=[]
@@ -58,6 +61,18 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
         state_path.write_bytes(original)
     else:
         assert 'musicgen_context_revision' not in state['settings']
+    if engine=='ace-step' and device=='cuda':
+        assert state['settings']['acestep_device_revision']==1
+        legacy=json.loads(original)
+        del legacy['settings']['acestep_device_revision']
+        legacy['settings_sha256']=settings_hash(legacy['settings'])
+        state_path.write_text(json.dumps(legacy),encoding='utf-8')
+        old_bytes=state_path.read_bytes()
+        with pytest.raises(ValueError,match='another score'):music._render_music(target,**options)
+        assert not target.exists() and len(calls)==1 and digest(part)==original_digest and state_path.read_bytes()==old_bytes
+        state_path.write_bytes(original)
+    else:
+        assert 'acestep_device_revision' not in state['settings']
     if engine in ('musicgen','ace-step'):
         key,revision,other = ('musicgen_receipt_revision',2,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
         assert state['settings'][key]==revision
