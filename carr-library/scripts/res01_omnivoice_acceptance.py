@@ -341,13 +341,22 @@ def verify_pcm_correspondence(master, decoded, frames, gain_db):
             remaining -= count
 
 
-def verify_dry_stem(result, ffmpeg, project):
-    """Reconstruct the dry fixture's chapter mix from its actual narrator stem."""
+def verify_dry_stem(result, ffmpeg, project, *, pre_master=False):
+    """Reconstruct the dry fixture, including the programme limiter for v3+."""
     from tempfile import TemporaryDirectory
 
     folder = Path(result['output']).parent
-    require(result.get('stem_labels') == {'stem-001.wav': 'Narrator'},
-            'The dry probe must not claim pre-master processing.')
+    label = 'Narrator (pre-master)' if pre_master else 'Narrator'
+    require(result.get('stem_labels') == {'stem-001.wav': label},
+            'The dry probe stem label differs from the requested render schema.')
+    if pre_master:
+        report = result.get('master_processing')
+        require(isinstance(report, dict) and report.get('effects') == []
+                and type(report.get('mix')) in (int, float) and report['mix'] == 1
+                and report.get('frames') == result['frames']
+                and report.get('sample_rate') == 24000
+                and report.get('output_sha256') == sha(folder / 'master.wav'),
+                'Unexpected master processing for the dry probe.')
     def geometry(audio, frames):
         require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
                 == (24000, 2, 2, frames), 'Unexpected dry-stem reconstruction geometry.')
@@ -355,6 +364,7 @@ def verify_dry_stem(result, ffmpeg, project):
     with TemporaryDirectory(prefix='.res01-stem-', dir=project) as temp:
         source = Path(temp) / 'stem-chapter.wav'
         decoded = Path(temp) / 'limited-chapter.wav'
+        limited = []
         with wave.open(str(folder / 'stem-001.wav'), 'rb') as stem:
             geometry(stem, result['frames'])
             cursor = 0
@@ -381,21 +391,79 @@ def verify_dry_stem(result, ffmpeg, project):
                     '-filter_complex', graph, '-map', '[out]', '-ar', '24000', '-ac', '2',
                     '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(decoded)],
                     check=True, timeout=300, capture_output=True)
-                with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
-                        str(folder / f'chapter-{index:06d}.wav'), 'rb') as actual:
-                    geometry(reconstructed, frames)
-                    geometry(actual, frames)
-                    remaining = frames
-                    while remaining:
-                        count = min(remaining, 16384)
-                        raw = reconstructed.readframes(count)
-                        require(len(raw) == count * 4 and raw == actual.readframes(count),
-                                'Narrator stem does not reconstruct the dry chapter PCM.')
-                        remaining -= count
+                if pre_master:
+                    part = Path(temp) / f'limited-{index:06d}.wav'
+                    decoded.rename(part)
+                    limited.append((part, frames))
+                else:
+                    with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
+                            str(folder / f'chapter-{index:06d}.wav'), 'rb') as actual:
+                        geometry(reconstructed, frames)
+                        geometry(actual, frames)
+                        remaining = frames
+                        while remaining:
+                            count = min(remaining, 16384)
+                            raw = reconstructed.readframes(count)
+                            require(len(raw) == count * 4 and raw == actual.readframes(count),
+                                    'Narrator stem does not reconstruct the dry chapter PCM.')
+                            remaining -= count
+                    decoded.unlink()
                 source.unlink()
-                decoded.unlink()
                 cursor = end
             require(cursor == result['frames'], 'Incomplete dry-stem chapter partition.')
+        if pre_master:
+            # Schema v3+ chapters are slices of the programme after a second,
+            # whole-programme limiter. Resetting that limiter at a chapter
+            # boundary would certify the wrong signal when its state carries.
+            assembled = Path(temp) / 'assembled.wav'
+            with wave.open(str(assembled), 'wb') as audio:
+                audio.setparams((2, 2, 24000, result['frames'], 'NONE', 'not compressed'))
+                for part, frames in limited:
+                    with wave.open(str(part), 'rb') as chapter:
+                        geometry(chapter, frames)
+                        remaining = frames
+                        while remaining:
+                            count = min(remaining, 16384)
+                            raw = chapter.readframes(count)
+                            require(len(raw) == count * 4, 'Incomplete reconstructed scene PCM.')
+                            audio.writeframesraw(raw)
+                            remaining -= count
+                    part.unlink()
+            frames = result['frames']
+            graph = ('[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
+                     'alimiter=limit=0.95:level=0:latency=1,'
+                     f'aresample=24000,apad=whole_len={frames},atrim=end_sample={frames}[out]')
+            subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                '-protocol_whitelist', 'file', '-f', 'wav', '-i', str(assembled),
+                '-filter_complex', graph, '-map', '[out]', '-ar', '24000', '-ac', '2',
+                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(decoded)],
+                check=True, timeout=300, capture_output=True)
+            with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
+                    str(folder / 'master.wav'), 'rb') as actual:
+                geometry(reconstructed, frames)
+                geometry(actual, frames)
+                remaining = frames
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = reconstructed.readframes(count)
+                    require(len(raw) == count * 4 and raw == actual.readframes(count),
+                            'Narrator stem does not reconstruct the dry programme PCM.')
+                    remaining -= count
+
+
+def verify_scene_render(result, expected, plan, ffmpeg, project):
+    """Use the requested schema, never an untrusted label, to select the verifier."""
+    pre_master = plan.render_schema_version >= 3
+    require(not plan.master_effects and plan.master_mix == 1,
+            'The fixed dry probe must not request master effects.')
+    label = 'Narrator (pre-master)' if pre_master else 'Narrator'
+    events = verify_render(result, expected, stem_label=label)
+    verify_requested_timeline(result, plan)
+    verify_chapter_metadata(result, plan)
+    verify_embedded_chapters(result, ffmpeg)
+    verify_dry_stem(result, ffmpeg, project, pre_master=pre_master)
+    verify_listening_copy(result, ffmpeg, project)
+    return events
 
 
 def verify_listening_copy(result, ffmpeg, project):
@@ -617,12 +685,7 @@ def run(args):
     if args.extended:
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
-    old = verify_render(first, expected)
-    verify_requested_timeline(first, studio.plan())
-    verify_chapter_metadata(first, studio.plan())
-    verify_embedded_chapters(first, ffmpeg)
-    verify_dry_stem(first, ffmpeg, project)
-    verify_listening_copy(first, ffmpeg, project)
+    old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
         pieces.extend(speech_segments(expected[2], 400))
@@ -634,23 +697,14 @@ def run(args):
     studio.open(saved)
     expected[1] = CASES[languages[1]][1]
     second = render()
-    new = verify_render(second, expected)
-    verify_requested_timeline(second, studio.plan())
-    verify_chapter_metadata(second, studio.plan())
-    verify_embedded_chapters(second, ffmpeg)
-    verify_dry_stem(second, ffmpeg, project)
-    verify_listening_copy(second, ffmpeg, project)
+    new = verify_scene_render(second, expected, studio.plan(), ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
             'Text edit did not synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
             'Selective PCM reuse failed.')
     replay = render()
-    verify_requested_timeline(replay, studio.plan())
-    verify_chapter_metadata(replay, studio.plan())
-    verify_embedded_chapters(replay, ffmpeg)
-    verify_dry_stem(replay, ffmpeg, project)
-    require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
-    verify_listening_copy(replay, ffmpeg, project)
+    require(verify_scene_render(replay, expected, studio.plan(), ffmpeg, project) == new,
+            'Completed replay differs from verified render.')
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
     require(studio.draft.source_text == script and sha(reference) == reference_sha
