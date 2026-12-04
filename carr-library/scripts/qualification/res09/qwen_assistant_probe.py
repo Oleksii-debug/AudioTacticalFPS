@@ -72,7 +72,7 @@ class ObservedTransport:
         require(profile == self.profile and route == "/chat/completions" and headers == {},
                 "The local model request escaped its exact profile or credential-free route.")
         expected = {"model": profile.model, "messages": [{"role": "user", "content": self.request.text}],
-                    "stream": False, "response_format": {"type": "json_object"}}
+                    "stream": False, "response_format": {"type": "json_object"}, "temperature": 0}
         require(type(payload) is bytes and json.loads(payload) == expected,
                 "The actual assistant wire differs from its unchanged production request.")
         require(all(value.encode("utf-8") not in payload for value in self.forbidden),
