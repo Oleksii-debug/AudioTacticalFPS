@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-fixed-sampling-source-installed-workflow-peer/1",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "status": "SOURCE_REVIEW_CLEAR",
+  "packet": "bab1deb2fdb5b96fbeb3abf61e4761c7ee7dfdde",
+  "workflow_before_observability": "a0ee5ee7e2e05ae73f742bdf75a635fdb7fa3c52",
+  "workflow_final": "4704b81e5dfd7e4c8a90ab959f492cd2a3426e11",
+  "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "application_parent": "d90f5a0b92839415a9042947260abb28aa788132",
+  "review": [
+    "Full workflow read, exact application commit/tree independently fetched. Actual5339 versus d90 differs in exactly the five source/test paths admitted by the preflight.",
+    "Three-commit checkout depth covers qualifier→5339→d90. Full Git path/mode/type/blob equality keeps every application leaf unchanged by the one-added-workflow qualifier.",
+    "Pre-checkout working-directory override is explicit. Pins, AST admission and git diff checks fit the exact application source; Windows newline preservation remains explicit.",
+    "All seven offline modules plus complete real numeric-loopback module use unchanged ci_check and correct source versus isolated-installed arguments; no collection trimming/skips/XFAIL acceptance.",
+    "Exact45 JSON/81 local/25 director/17 real-loopback counts are required in each mode. All four generic gateway/transport/ledger/wait modules must have complete clean positive counts, and source/installed maps must be equal.",
+    "Scanner processes complete immutable tracked-text results, LF framing, fixed-string terms, bounded stdout/stderr and SHA/byte totals. No matched code executes. Semantic triage remains explicit after actual output.",
+    "Only observability correction adds the 8MiB escaped-ASCII report bound and prints the same round-trip-checked JSON already saved. Full source-level forward/inverse to a0ee is exact; no additional API request/search/test is introduced.",
+    "35minute aggregate/10minute dependency limits retain unchanged per-suite owned deadlines. Evidence upload contains source diagnostics only, no model/runtime/owner input payload."
+  ],
+  "observability_transform": {
+    "before": "          assert json.loads(encoded) == report\n          (output/'source-and-wire-scan.json').write_text(encoded+'\\n', encoding='utf-8')\n",
+    "after": "          assert json.loads(encoded) == report and len(encoded.encode('ascii')) <= 8*1024**2\n          (output/'source-and-wire-scan.json').write_text(encoded+'\\n', encoding='utf-8')\n          print(encoded)\n",
+    "inverse": "EXACT"
+  },
+  "concrete_blockers": [],
+  "source_execution": "NOT_RUN",
+  "native_model": "NOT_RUN",
+  "refs": "UNCHANGED_BY_REVIEW"
+}

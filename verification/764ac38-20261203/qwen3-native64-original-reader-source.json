@@ -1,0 +1,117 @@
+{
+  "schema": "resonance-qwen3-native64-evidence-reader-source/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/inspect-qwen3-native64-20261203-764ac38",
+  "parent": "f29c050efdf59dbaabdb0f66d0dfe4af92912284",
+  "parent_tree": "2760c28ef97b686e158a3459064b2a611554e061",
+  "path": ".github/workflows/resonance-inspect-qwen3-converted-inputs.yml",
+  "before": "152a7c3a4bcf28af70bd3316a15174099b42f93b",
+  "after": "367598a7b8eea4610942391cb5c34e9042259e49",
+  "bytes": 7456,
+  "sha256": "acb712af6dddb549ecc8c2a5889b37bbb6445476546774466d387c58af69aef4",
+  "transforms": [
+    {
+      "before": "name: Inspect completed Qwen3 conversion and six private inputs",
+      "after": "name: Inspect original Qwen3 installed full64 evidence"
+    },
+    {
+      "before": "resonance/inspect-qwen3-published-inputs-20261203-764ac38",
+      "after": "resonance/inspect-qwen3-native64-20261203-764ac38"
+    },
+    {
+      "before": "ARTIFACT_ID = 15787225262",
+      "after": "ARTIFACT_ID = __NATIVE_ARTIFACT_ID__"
+    },
+    {
+      "before": "EXPECTED_SIZE = 7161192",
+      "after": "EXPECTED_SIZE = __NATIVE_ARTIFACT_BYTES__"
+    },
+    {
+      "before": "EXPECTED_SHA = \"84903880dd4c405c9d9ac84d55b20ad9fcd9344aef042508a5c6f40ecf9e2896\"",
+      "after": "EXPECTED_SHA = \"__NATIVE_ARTIFACT_SHA256__\""
+    },
+    {
+      "before": "SOURCE = \"93a4de07625f26f4403396cb1e0a142054dfe4f2\"",
+      "after": "SOURCE = \"71bed41ae1ea74d7f2d95e93bc7a9e14e6482649\""
+    },
+    {
+      "before": "Read the exact conversion evidence without executing any archive content",
+      "after": "Read the exact installed owner evidence without executing any archive content"
+    },
+    {
+      "before": "actual conversion and complete private handoff run.",
+      "after": "actual installed owner qualification run."
+    },
+    {
+      "before": "                  if name.name in (\"abi-child.json\", \"conversion-child.json\"):\n                      value = json.loads(data.decode(\"utf-8-sig\"), object_pairs_hook=unique,\n                                         parse_constant=bad_constant)\n                      require(isinstance(value, dict), \"The original child receipt is not an object.\")\n                      keep = (\"schema\", \"status\", \"mode\", \"metadata_sha256\", \"model\",\n                              \"framework_preflight\", \"network\", \"conversion\",\n                              \"elapsed_seconds\", \"peak_rss_bytes\")\n                      summary = {key: value[key] for key in keep if key in value}\n                      for before, after in ((\"source_before\", \"source_after\"),\n                                            (\"installed_before\", \"installed_after\")):\n                          require(isinstance(value.get(before), dict)\n                                  and isinstance(value.get(after), dict),\n                                  \"The original before/after identity objects are missing.\")\n                          original = value[before]\n                          summary[before + \"_summary\"] = {\n                              \"commit\": original.get(\"commit\"),\n                              \"wheel_count\": original.get(\"wheel_count\"),\n                              \"files_count\": len(original.get(\"files\", {})),\n                              \"unchanged\": original == value[after]}\n                      require(len(json.dumps(summary).encode(\"utf-8\")) <= 1024**2,\n                              \"Selected original child fields exceed their output bound.\")\n                      selected[entry.filename] = summary\n                  elif name.suffix in (\".json\", \".txt\", \".log\"):",
+      "after": "                  if name.suffix in (\".json\", \".txt\", \".log\", \".html\"):"
+    },
+    {
+      "before": "              require(len(files) == 12, \"The complete original twelve-file conversion inventory differs.\")\n              required = ",
+      "after": "              required = "
+    },
+    {
+      "before": "required = (\"private-input-retention.json\", \"private-input-publication.json\", \"conversion-owner.json\", \"abi-owner.json\", \"publication-request-observation.json\")",
+      "after": "required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\", \"kit-build.json\", \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\")"
+    },
+    {
+      "before": "              require(set(PurePosixPath(name).name for name in selected) == {\"abi-child.json\", \"conversion-child.json\"},\n                      \"The two exact original child receipts are required.\")\n              print(\"QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN\", flush=True)\n",
+      "after": "              print(\"QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN\", flush=True)\n"
+    },
+    {
+      "before": "\"original_run\": 47229802930",
+      "after": "\"original_run\": 47232743079"
+    },
+    {
+      "before": "\"original_status\": \"SUCCESS\"",
+      "after": "\"original_status\": \"__NATIVE_ORIGINAL_RUN_STATUS__\""
+    },
+    {
+      "before": "\"selected_original_child_fields\": selected",
+      "after": "\"selected_original_child_fields\": selected,\n                  \"quality_completeness_and_semantic_verdict\": \"NOT_INFERRED_BY_DATA_READER\""
+    },
+    {
+      "before": "          PY\n\n      - name: Observe current anonymous metadata status without downloading private payload\n        shell: bash\n        run: |\n          python3 -I -B - <<'PY'\n          import http.client, json, time\n          paths = (\n              (\"release_metadata\", \"/repos/Oleksii-debug/AudioTacticalFPS/releases/468499847\"),\n              (\"second_shard_metadata\", \"/repos/Oleksii-debug/AudioTacticalFPS/releases/assets/829611461\"),\n          )\n          results = []\n          for stage, path in paths:\n              row = {\"stage\": stage, \"observed_at_epoch\": int(time.time()), \"credentials\": False,\n                     \"payload_downloaded\": False}\n              connection = http.client.HTTPSConnection(\"api.github.com\", timeout=30)\n              try:\n                  connection.request(\"GET\", path, headers={\n                      \"Accept\": \"application/vnd.github+json\",\n                      \"User-Agent\": \"Resonance-numeric-private-status-diagnostic\",\n                      \"X-GitHub-Api-Version\": \"2022-11-28\"})\n                  response = connection.getresponse()\n                  row[\"status\"] = response.status\n                  for name in (\"X-RateLimit-Limit\", \"X-RateLimit-Remaining\", \"X-RateLimit-Reset\", \"Retry-After\"):\n                      value = response.getheader(name)\n                      row[name.lower()] = int(value) if value is not None and len(value) <= 16 and value.isascii() and value.isdecimal() else None\n              except (OSError, ValueError, http.client.HTTPException) as error:\n                  row[\"transport_error_type\"] = type(error).__name__\n              finally:\n                  connection.close()\n              results.append(row)\n          print(\"QWEN3_CURRENT_ANONYMOUS_STATUS_JSON=\" + json.dumps({\n              \"schema\": 1, \"scope\": \"Current bounded status observation; not a retrospective cause or a privacy admission.\",\n              \"original_handoff_status\": \"PASS\", \"observations\": results}, sort_keys=True))\n          PY\n",
+      "after": "          PY\n\n"
+    },
+    {
+      "before": "__NATIVE_ARTIFACT_ID__",
+      "after": "15789595488"
+    },
+    {
+      "before": "__NATIVE_ARTIFACT_BYTES__",
+      "after": "320550"
+    },
+    {
+      "before": "__NATIVE_ARTIFACT_SHA256__",
+      "after": "f4162335a50d7facf06fe412f06669e323b4b4f61a85b33cbd353110f1b278cf"
+    },
+    {
+      "before": "__NATIVE_ORIGINAL_RUN_STATUS__",
+      "after": "SUCCESS"
+    }
+  ],
+  "exact_forward_and_inverse": true,
+  "original": {
+    "commit": "71bed41ae1ea74d7f2d95e93bc7a9e14e6482649",
+    "run": 47232743079,
+    "job": 144703795770,
+    "status": "SUCCESS",
+    "raw": "f6011fe76cb73bb2cf94d662b4b860f5cc5989f3",
+    "artifact": 15789595488,
+    "bytes": 320550,
+    "sha256": "f4162335a50d7facf06fe412f06669e323b4b4f61a85b33cbd353110f1b278cf"
+  },
+  "scope": "One read-only workflow: exact artifact download, full CRC/hash/member inventory, bounded original synthetic JSON/text/log/HTML only; no checkout/extract/import/native/payload execution. Source passed earlier same executed network boundary; final artifact output content is still unread.",
+  "guards_preserved": [
+    "actions:read",
+    "original token removed before separate HTTPS redirect",
+    "complete artifact SHA/size",
+    "max2000 members",
+    "160MiB expanded",
+    "64MiB per regular member",
+    "1MiB per decoded text",
+    "2MiB total selected text"
+  ],
+  "native_claims": "Original complete run SUCCESS; no linguistic verdict inferred. Data reader performs no native workload."
+}

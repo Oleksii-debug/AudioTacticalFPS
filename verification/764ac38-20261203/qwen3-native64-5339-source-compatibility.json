@@ -1,0 +1,213 @@
+{
+  "schema": "resonance-qwen3-final-application-compatibility/1",
+  "scope": "SOURCE_COMPATIBILITY_ONLY_NO_QUALIFICATION_RELABEL",
+  "native_application": {
+    "commit": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+    "tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+    "qualifier": "71bed41ae1ea74d7f2d95e93bc7a9e14e6482649",
+    "run": 47232743079,
+    "job": 144703795770
+  },
+  "final_application": {
+    "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+    "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+    "wheel_proof": "b3f948640593e74133576571290a5ed7aa78f2e2"
+  },
+  "whole_tree": {
+    "before_leaves": 3258,
+    "after_leaves": 3258,
+    "all_changes": [
+      {
+        "path": "carr-library/docs/OWNER_COMPONENTS_START_UK.md",
+        "before": "189723b342815471d4bf53caafbe5c318d90790c",
+        "after": "01b4bdff4933c3d5814a977074110d908f16c289"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "before": "a82b0628db95bc9d275040b4eb3c571a7d5491e2",
+        "after": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc"
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "before": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
+        "after": "ab2cc125e3d75efc2b857ae85a367c15f443d416"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_local_llm.py",
+        "before": "6d6ce3cc1b2fffefd1ab6aa2c804a84996e1d61b",
+        "after": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+        "before": "b5735038c733eb34cd9d12b79b9e80a3f9fd9b81",
+        "after": "14c16910dfde57c3bf3c9d76e6d53cb74ac067a4"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+        "before": "6bcef691dad215782341eb12841a7a1738bf3dec",
+        "after": "f989c8ef6daec255c3cc02efab9cdd867dfe660c"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+        "before": "18aae009575015c62437fa37d49b5343b7cbcb73",
+        "after": "dc955a2f676191fff947c304e35ede30986b2955"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_prompt_studio_contract.py",
+        "before": "55a0e2e1d08ab2fd69e35601f34864de591b9f02",
+        "after": "5e8e3efec4da07cfd4ca9922e5e02133c3a9b3c0"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+        "before": "98b0ad3390f70524b5b5ce86f53d5b2412f91d10",
+        "after": "27147a394c934574c09184e9c77efddccaedec64"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_dialog_manifest_authority.py",
+        "before": "1f961a7320e586372e5a447e6d5e3cecbe13d96b",
+        "after": "68b1484024d065532fbe4aae30b835062160b13a"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_named_manifest_authority.py",
+        "before": "b93fd21c737f83743227b227459b4c2bd4f6c592",
+        "after": "104bf73d3e32b2ce14d282bd3f4c46b8639be070"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_local_planning.py",
+        "before": "9ced86618304c787286a64b69e6b81a8ba1c1294",
+        "after": "3e2a8abfc3ceb3e488a96d9999aaf066ac838b22"
+      },
+      {
+        "path": "carr-library/tests/ui/native_source_review_smoke.py",
+        "before": "3652ff0dd5c3eb33957ee16d5084226636be70d8",
+        "after": "c160459aff7d4c0555d182d673f76c169c384ee2"
+      }
+    ],
+    "src_leaves": 530,
+    "unchanged_src_leaves": 528,
+    "packaging_leaves": 121,
+    "all_packaging_unchanged": true
+  },
+  "provider_inverse": {
+    "before": "@dataclass(frozen=True)\nclass LocalPlanRequest(ProviderRequest):\n    \"\"\"JSON-object decoding for the explicitly approved loopback planner only.\n\n    A separate request type binds the wire format to the approval fingerprint\n    without changing fingerprints or payloads of any existing generic task.\n    \"\"\"\n    response_format: str = 'json_object'\n\n    def __post_init__(self):\n        super().__post_init__()\n        if self.capability != 'llm' or self.response_format != 'json_object':\n            raise ProviderError('Local planning requires the JSON-object response format.')\n",
+    "after": "@dataclass(frozen=True)\nclass LocalPlanRequest(ProviderRequest):\n    \"\"\"JSON-object decoding with fixed sampling for the approved loopback planner.\n\n    A separate request type binds the wire format to the approval fingerprint\n    without changing fingerprints or payloads of any existing generic task.\n    \"\"\"\n    response_format: str = 'json_object'\n    temperature: int = 0\n\n    def __post_init__(self):\n        super().__post_init__()\n        if self.capability != 'llm' or self.response_format != 'json_object':\n            raise ProviderError('Local planning requires the JSON-object response format.')\n        if type(self.temperature) is not int or self.temperature != 0:\n            raise ProviderError('Local planning requires fixed integer-zero temperature.')\n",
+    "added_wire_line": "                body['temperature'] = request.temperature\n",
+    "inverse_exact": true
+  },
+  "separate_llm_scope": "The complete local-planning module changes include indexed-line helper/parser and prompt changes. Qwen3 translation does not use that module; no SYSTEM-only claim is made across this full comparison.",
+  "protected_paths": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "blob": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_assets.py",
+      "blob": "f4d0b650afd8a17b2acdb4ff2094f0675fbc37d9",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "blob": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_local.py",
+      "blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "blob": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_runtime.py",
+      "blob": "11c366da446cceb6cdf41c69d3cdbb09d76778a1",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_setup.py",
+      "blob": "91cc01e3f6a2f736caca9534065c8cdcaf8f2e58",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "blob": "2a99052305002e91bb831bc14b3eb39bb32f9395",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_worker.py",
+      "blob": "87e354e48cddb4175afdcbabc270a6852160ff6a",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/native_runtime.py",
+      "blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "3b989fba4c7556c8f8102ca8ebc205b043b7495d",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "blob": "d9b7230e7d77c59e6e7f3a9fa6101bb0c69340ca",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "blob": "1d99a67e5f4bc9a2a8aca389ef4c3aa89afc3ed9",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "blob": "b81f1a49cfc4993b604a6debb031ad4a469b28d3",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_setup.py",
+      "blob": "145b1165b7d061b064eb381da06e3b17b9b70732",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_sources.py",
+      "blob": "4a35be99e6fa69153ed077a5ced74dd177382d38",
+      "unchanged": true
+    }
+  ],
+  "owner_setup": {
+    "template_blob": "900906505ee24d8f158900f0d20eab73bd8b9b74",
+    "template_sha256": "754097285eabd970df640683c45a31e03b13bd9e1ea2b543e88aac6aab0bfffd",
+    "source_peer": "01e10d913210131fa2ba9ab4a91721933c703636",
+    "admission": "Dynamic installed-entrypoint/installation lease, installed Windows x64 CORE3.11.18 and exact Qwen3 adapter/protocol; independent complete runtime/manifest/lock inventory. No fixed whole-application f07 commit or wheel hash is a delivered-setup admission predicate."
+  },
+  "counts": {
+    "required_python": 475,
+    "payload_files": 547,
+    "archive_members": 564,
+    "installed_non_record": 563
+  },
+  "limitations": {
+    "new_5339_native_execution": "NOT_RUN_BY_THIS_RECORD",
+    "native_f07_identity": "PRESERVED",
+    "linguistic_quality": "PENDING_INDEPENDENT_FULL64_REVIEW",
+    "default_promotion": "NOT_QUALIFIED"
+  }
+}

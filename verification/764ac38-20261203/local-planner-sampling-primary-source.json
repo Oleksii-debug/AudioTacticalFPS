@@ -1,0 +1,104 @@
+{
+  "schema": "resonance-pinned-llama-local-planning-sampling-evidence/1",
+  "status": "PRIMARY_PINNED_SOURCE_CONFIRMED_NO_NEW_MODEL_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "application_provider_blob": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
+  "source_lock_blob": "fe41486242086f745062a45c06d460fbad36c749",
+  "stock_setup_blob": "056417b51a8a61ae2d2783a532ae5830fc8d376f",
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "release": "b6000",
+    "windows_archive_sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d"
+  },
+  "sources": [
+    {
+      "path": "common/common.h",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/common/common.h",
+      "characters": 30544,
+      "relevant_lines": [
+        131,
+        142,
+        143
+      ],
+      "finding": "The sampling defaults initialize seed to LLAMA_DEFAULT_SEED, temperature to 0.80 and dynamic temperature range to zero.",
+      "complete_source_retrieved": true
+    },
+    {
+      "path": "tools/server/server.cpp",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/tools/server/server.cpp",
+      "characters": 201714,
+      "relevant_lines": [
+        280,
+        294
+      ],
+      "finding": "Request temperature and seed override their default sampling values; absent fields retain the corresponding server defaults."
+    },
+    {
+      "path": "tools/server/utils.hpp",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/tools/server/utils.hpp",
+      "characters": 50309,
+      "relevant_lines": [
+        591,
+        844,
+        847
+      ],
+      "finding": "The OpenAI chat parser forwards remaining JSON request properties, including the supplied temperature, into native completion parameters."
+    },
+    {
+      "path": "common/sampling.cpp",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/common/sampling.cpp",
+      "characters": 21377,
+      "relevant_lines": [
+        263,
+        264,
+        276
+      ],
+      "finding": "The configured temperature sampler is installed in the normal chain before the final distribution sampler."
+    },
+    {
+      "path": "src/llama-sampling.cpp",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/src/llama-sampling.cpp",
+      "characters": 85918,
+      "relevant_lines": [
+        179,
+        180,
+        181,
+        305,
+        306,
+        310,
+        313
+      ],
+      "finding": "At temperature<=0 the sampler retains only the highest logit; other candidates receive negative infinity. The default seed obtains randomness from random_device or system clock."
+    },
+    {
+      "path": "tools/server/README.md",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/4762ad7316dcdec20016ab5985fb46a27902204d/tools/server/README.md",
+      "characters": 62141,
+      "relevant_lines": [
+        113,
+        410
+      ],
+      "finding": "The pinned server CLI/API documentation both state a default temperature of 0.8."
+    }
+  ],
+  "current_application": {
+    "stock_command_lines": [
+      312,
+      317
+    ],
+    "stock_command_has_temperature_or_seed_override": false,
+    "request_dataclass_has_temperature": false,
+    "typed_wire_has_temperature": false,
+    "source_observer_exact_old_body": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f"
+  },
+  "inference": "The current stock local planning route leaves request sampling at the pinned server's nonzero default. An explicit integer temperature zero in only LocalPlanRequest is a narrowly scoped control that enters its existing asdict approval fingerprint and ordinary JSON wire.",
+  "limits": [
+    "This is source evidence, not a measured claim that stochastic sampling caused any particular prior semantic failure.",
+    "Greedy sampling removes the configured sampling randomness; it does not guarantee semantic correctness or bitwise cross-platform reproducibility.",
+    "No seed sweep, alternate model, retry, best-of selection, response rewriting or native-case change is proposed."
+  ],
+  "candidate_source_packet": "8656bcb6ab23f80e378237ef1a54ca5f49acda80",
+  "execution": "NOT_RUN_BY_THIS_REVIEW"
+}

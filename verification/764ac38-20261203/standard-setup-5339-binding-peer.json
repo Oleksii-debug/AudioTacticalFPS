@@ -1,0 +1,92 @@
+{
+  "schema": "independent-final-standard-setup-5339-identity-peer/1",
+  "reviewer": "product_failures",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "packet": "f0e8708dc6c3f580a65615850faf4bb07ab2d670",
+  "prior_peer": "1145c2491a9e0eed8710c41d8df2aee33a79da95",
+  "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "before": "75dfb24d4743a3e85c5c58ce1561ac5f825ea9d5",
+      "after": "e5ab443fa59f893473a472bcb350db6be518f53b",
+      "transforms": 2,
+      "chars": 10352,
+      "all_other_bytes_exact": true,
+      "test_methods": null
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "before": "00ec8e906d7a194ddcab722de58dcadad847f64d",
+      "after": "fb6b8ecd0ff12ca1f1a1bac229b4c6c8043e3d54",
+      "transforms": 2,
+      "chars": 25408,
+      "all_other_bytes_exact": true,
+      "test_methods": null
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "before": "363b5dc694a5812442e520d13fa18b2eb3b25f0d",
+      "after": "832e6081b6a51207c71fd1926aa8eaf1e3c7c24b",
+      "transforms": 3,
+      "chars": 45469,
+      "all_other_bytes_exact": true,
+      "test_methods": null
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+      "before": "acee6069bb656dff04373be17b414a7446dea915",
+      "after": "3f5879cc735322153836462f5e87ca6e4fddabca",
+      "transforms": 2,
+      "chars": 8370,
+      "all_other_bytes_exact": true,
+      "test_methods": null
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "before": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "after": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "transforms": 0,
+      "chars": 17493,
+      "all_other_bytes_exact": true,
+      "test_methods": 17
+    }
+  ],
+  "proof": {
+    "distinct_complete_blobs_fetched": 9,
+    "unique_literal_changes": 9,
+    "forward_inverse_full_byte_equality": true,
+    "only_commit_tree_and_matching_admission_blob": true,
+    "unchanged17_method_test_exact": true,
+    "unchanged_counts": {
+      "python": 475,
+      "payload": 547,
+      "wheel_zip": 564,
+      "installed_non_record": 563
+    },
+    "no_deadline_native_action_visibility_cleanup_or_acceptance_delta": true,
+    "frozen_application_paths": {
+      "carr-library/scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+      "carr-library/scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "carr-library/scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+      "carr-library/packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8"
+    },
+    "complete_application_tree_leaves": 3258,
+    "source_leaves": 530,
+    "packaging_leaves": 121
+  },
+  "historical_source54": {
+    "receipt": "0da079b9af3894ae4b4de5814ebc4b95c897261c",
+    "observed_then": "54 PASS at originalf885; not relabelled as execution of this rebind"
+  },
+  "remaining": {
+    "final_private_five_asset_contract": "PENDING",
+    "final_workflow": "UNBOUND_UNPUBLISHED",
+    "new_source_execution": "NOT_RUN",
+    "native16_wizard": "NOT_RUN",
+    "windows_shell_smartscreen": "NOT_RUN",
+    "manual_acceptance": "NOT_RUN"
+  },
+  "review_mutations": "Only this public source-review receipt; no application/helper/ref mutation or payload acquisition."
+}

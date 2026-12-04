@@ -1,0 +1,100 @@
+{
+  "schema": "resonance-local-plan-fixed-sampling-source/1",
+  "status": "SOURCE_CANDIDATE_NOT_PUBLISHED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "base_tree": "c28c0a48e5eae35bb4b277b9629c1c34edb137ab",
+  "application_files": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
+      "after": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "transforms": [
+        {
+          "before": "    \"\"\"JSON-object decoding for the explicitly approved loopback planner only.",
+          "after": "    \"\"\"JSON-object decoding with fixed sampling for the approved loopback planner."
+        },
+        {
+          "before": "    response_format: str = 'json_object'\n\n    def __post_init__(self):",
+          "after": "    response_format: str = 'json_object'\n    temperature: int = 0\n\n    def __post_init__(self):"
+        },
+        {
+          "before": "        if self.capability != 'llm' or self.response_format != 'json_object':\n            raise ProviderError('Local planning requires the JSON-object response format.')",
+          "after": "        if self.capability != 'llm' or self.response_format != 'json_object':\n            raise ProviderError('Local planning requires the JSON-object response format.')\n        if type(self.temperature) is not int or self.temperature != 0:\n            raise ProviderError('Local planning requires fixed integer-zero temperature.')"
+        },
+        {
+          "before": "            if isinstance(request, LocalPlanRequest):\n                body['response_format'] = {'type': request.response_format}",
+          "after": "            if isinstance(request, LocalPlanRequest):\n                body['response_format'] = {'type': request.response_format}\n                body['temperature'] = request.temperature"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+      "before": "fdd2b7073f68608df51911cd3b3bdbecb77c3295",
+      "after": "14c16910dfde57c3bf3c9d76e6d53cb74ac067a4",
+      "transforms": [
+        {
+          "before": "from dataclasses import replace",
+          "after": "from dataclasses import asdict, FrozenInstanceError, replace"
+        },
+        {
+          "before": "    assert payload['stream'] is False\n    assert json.loads(payload['messages'][0]['content'][len(SYSTEM):])",
+          "after": "    assert payload['stream'] is False\n    assert type(payload['temperature']) is int and payload['temperature'] == 0\n    assert payload == {'model': c.profile.model,\n        'messages': [{'role': 'user', 'content': request.text}], 'stream': False,\n        'response_format': {'type': 'json_object'}, 'temperature': 0}\n    assert json.loads(payload['messages'][0]['content'][len(SYSTEM):])"
+        },
+        {
+          "before": "    assert 'response_format' not in c.state.calls[0][2]",
+          "after": "    assert 'response_format' not in c.state.calls[0][2]\n    assert c.state.calls[0][2] == {'model': c.profile.model,\n        'messages': [{'role': 'user', 'content': generic.text}], 'stream': False}"
+        }
+      ],
+      "appended_tests": "\n\nclass ZeroTemperature(int):\n    \"\"\"An integer subclass must not silently widen the fixed wire contract.\"\"\"\n\n\n@pytest.mark.parametrize('bad_temperature', [\n    pytest.param(False, id='bool-false'),\n    pytest.param(True, id='bool-true'),\n    pytest.param(0.0, id='float-zero'),\n    pytest.param(-0.0, id='float-negative-zero'),\n    pytest.param(0.5, id='fraction'),\n    pytest.param(-1, id='negative-integer'),\n    pytest.param(1, id='positive-integer'),\n    pytest.param(None, id='null'),\n    pytest.param('0', id='text'),\n    pytest.param(b'0', id='bytes'),\n    pytest.param([], id='list'),\n    pytest.param({}, id='mapping'),\n    pytest.param(float('nan'), id='nan'),\n    pytest.param(float('inf'), id='positive-infinity'),\n    pytest.param(float('-inf'), id='negative-infinity'),\n    pytest.param(ZeroTemperature(0), id='integer-subclass'),\n])\ndef test_planning_temperature_is_fixed_without_type_coercion(bad_temperature):\n    with pytest.raises(ProviderError, match='fixed integer-zero temperature'):\n        replace(local_plan_request('List libraries'), temperature=bad_temperature)\n\n\ndef test_temperature_is_bound_and_an_old_format_only_approval_is_refused(context):\n    c = context\n    request = local_plan_request('List libraries')\n    expected = {'capability': 'llm', 'text': request.text, 'voice': None,\n                'duration_seconds': None, 'response_format': 'json_object',\n                'temperature': 0}\n    assert type(request.temperature) is int and request.temperature == 0\n    assert asdict(request) == expected\n    assert request.fingerprint(c.profile) == _digest({\n        'profile': c.profile.fingerprint, 'request': expected})\n    old_request = {key: value for key, value in expected.items() if key != 'temperature'}\n    old_hash = _digest({'profile': c.profile.fingerprint, 'request': old_request})\n    assert old_hash != request.fingerprint(c.profile)\n    grant = JobApproval(uuid4().hex, c.profile.fingerprint, (old_hash,),\n                        allow_loopback=True)\n    with pytest.raises(ProviderError, match='outside the approved job'):\n        c.gateway.perform(c.profile, request, approval=grant,\n                          operation_id=uuid4().hex, estimated_micros=0)\n    assert c.state.calls == [] and c.ledger.report(grant.job_id) == []\n\n\ndef test_temperature_mutation_cannot_reuse_an_approved_request(context):\n    c = context\n    request = local_plan_request('List libraries')\n    grant = approval(c.profile, request)\n    with pytest.raises(FrozenInstanceError):\n        request.temperature = 1\n    # Even a forced mutation of a frozen Python object changes the approval hash.\n    object.__setattr__(request, 'temperature', 1)\n    with pytest.raises(ProviderError, match='outside the approved job'):\n        c.gateway.perform(c.profile, request, approval=grant,\n                          operation_id=uuid4().hex, estimated_micros=0)\n    assert c.state.calls == [] and c.ledger.report(grant.job_id) == []\n\n\ndef test_uncertain_fixed_sampling_request_has_one_post_and_no_replay(context):\n    c = context\n    request = local_plan_request('List libraries')\n    grant = approval(c.profile, request)\n    operation = uuid4().hex\n    c.state.failure = True\n    with pytest.raises(ProviderError):\n        c.gateway.perform(c.profile, request, approval=grant,\n                          operation_id=operation, estimated_micros=0)\n    row, = c.ledger.report(grant.job_id)\n    assert row['state'] == 'uncertain' and row['request_hash'] == request.fingerprint(c.profile)\n    assert row['estimate_micros'] == 0 and row['output_sha256'] is None\n    assert len(c.state.calls) == 1\n    wire = c.state.calls[0][2]\n    assert type(wire['temperature']) is int and wire['temperature'] == 0\n    assert wire['response_format'] == {'type': 'json_object'}\n    with pytest.raises(ProviderError, match='already recorded'):\n        c.gateway.perform(c.profile, request, approval=grant,\n                          operation_id=operation, estimated_micros=0)\n    assert len(c.state.calls) == 1 and c.service.jobs() == ()\n"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "before": "fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72",
+      "after": "3e2a8abfc3ceb3e488a96d9999aaf066ac838b22",
+      "transforms": [
+        {
+          "before": "    assert payload['stream'] is False\n    assert payload['messages'][0]['content'].endswith",
+          "after": "    assert payload['stream'] is False\n    assert type(payload['temperature']) is int and payload['temperature'] == 0\n    assert payload['response_format'] == {'type': 'json_object'}\n    assert set(payload) == {'model', 'messages', 'stream', 'response_format', 'temperature'}\n    assert payload['messages'][0]['content'].endswith"
+        }
+      ]
+    }
+  ],
+  "qualification_only_file": {
+    "path": "carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+    "before": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+    "after": "4c748f53d8735a6f2baeeec7495eda01c0f6785c",
+    "transforms": [
+      {
+        "before": "                    \"stream\": False, \"response_format\": {\"type\": \"json_object\"}}",
+        "after": "                    \"stream\": False, \"response_format\": {\"type\": \"json_object\"}, \"temperature\": 0}"
+      }
+    ]
+  },
+  "full_unique_forward_inverse": true,
+  "new_unit_contracts": {
+    "old_methods": 16,
+    "new_methods": 20,
+    "original_cases": 26,
+    "added_cases": 19,
+    "total_cases": 45,
+    "controls": [
+      "Exact integer zero defaults and exact request fingerprint.",
+      "Sixteen coercion/malformed-value refusals including bool, float zero, nonzero, nonfinite, containers and integer subclass.",
+      "Old format-only approval is refused before HTTP or ledger reservation.",
+      "Normal frozen assignment and forced post-approval mutation cannot reuse authorization.",
+      "Uncertain actual transport observation stays one POST and cannot be replayed.",
+      "Complete generic ProviderRequest body and legacy generic hash remain exact.",
+      "Existing real numeric-loopback test asserts the precise five-field JSON body and integer zero."
+    ]
+  },
+  "unchanged": [
+    "All original unit and loopback cases and assertions retained; strengthened request checks only.",
+    "Generic ProviderRequest and all generic/translation payload and fingerprint code paths.",
+    "Response parser, all six native case instructions/expected results/steps and their deadlines.",
+    "No automatic retry, alternate sampling attempt, output repair or new authority.",
+    "Stock model/runtime assets, startup command, network boundary and owned lifetime."
+  ],
+  "gate": "Preparing source-only existing ci_check gate and whole tracked-text wire expectation scan; no execution result yet.",
+  "main_ref": "UNCHANGED"
+}

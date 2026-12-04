@@ -1,0 +1,62 @@
+{
+  "schema": "resonance-local-plan-fixed-sampling-independent-peer/1",
+  "reviewer": "release_state",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "status": "SOURCE_REVIEW_CLEAR",
+  "packet": "8656bcb6ab23f80e378237ef1a54ca5f49acda80",
+  "base_application": "d90f5a0b92839415a9042947260abb28aa788132",
+  "base_tree": "c28c0a48e5eae35bb4b277b9629c1c34edb137ab",
+  "proofs": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "7cfb937e936f6d1273c9ebc04a45fc95f6f7def2",
+      "after": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+      "replacements": 4,
+      "appended_tests": false,
+      "forward": "EXACT",
+      "inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+      "before": "fdd2b7073f68608df51911cd3b3bdbecb77c3295",
+      "after": "14c16910dfde57c3bf3c9d76e6d53cb74ac067a4",
+      "replacements": 3,
+      "appended_tests": true,
+      "forward": "EXACT",
+      "inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_local_planning.py",
+      "before": "fb2dece0cb4acbc08fe5ea8d5cf5794cb5cb0b72",
+      "after": "3e2a8abfc3ceb3e488a96d9999aaf066ac838b22",
+      "replacements": 1,
+      "appended_tests": false,
+      "forward": "EXACT",
+      "inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+      "before": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+      "after": "4c748f53d8735a6f2baeeec7495eda01c0f6785c",
+      "replacements": 1,
+      "appended_tests": false,
+      "forward": "EXACT",
+      "inverse": "EXACT"
+    }
+  ],
+  "reviewed": {
+    "typed_constructor": "Only LocalPlanRequest gains temperature:int=0. Exact builtin-int zero is required after unchanged base and json_object checks; dataclass positional compatibility is retained because the new default field is appended.",
+    "approval": "Inherited ProviderRequest.fingerprint uses asdict(self), so the new field enters only typed local-planner hashes. A format-only historical hash cannot authorize the new request. Current CLI/UI/native callers derive approval from the actual typed request.",
+    "wire": "Only the existing isinstance(LocalPlanRequest) sub-branch adds temperature. Model, original indexed text, streamFalse and response_format remain exact. Prior local-only/single-call/zero-cost/profile/credential admission and request bounds are unchanged.",
+    "generic_and_translation": "Generic ProviderRequest class/method and all translation dispatch/wire code are byte-identical. Complete generic payload and legacy generic hash receive explicit regression assertions.",
+    "new_tests": "The original26 cases are retained with three additive assertion/import transformations. Sixteen invalid-value cases plus fingerprint/refusal, mutation/refusal and uncertain-single-POST cases give19 new expected cases;20 methods/45 cases total. The real ledger returns lists, and failure marks an already-submitted call uncertain; the new assertions match the current implementation.",
+    "real_loopback": "Only exact temperature type/value, response_format and five-field set assertions are added to the existing17-case real numeric-loopback module; goals/scope/approved actions remain untouched.",
+    "native_probe": "Exactly one expected-body literal changes to include integer zero. Every one of the six case instructions/expected results/actions, owned transport delegation, one-POST limit, payload evidence and deadlines is byte-identical.",
+    "execution_boundary": "No model-quality or model determinism outcome is inferred from this source review. Actual source45/loopback17 and the unchanged six-case model qualification remain required."
+  },
+  "concrete_blockers": [],
+  "compilation": "NOT_RUN",
+  "source_tests": "NOT_RUN",
+  "native_model": "NOT_RUN",
+  "refs": "UNCHANGED_BY_REVIEW"
+}

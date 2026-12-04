@@ -1,0 +1,27 @@
+{
+  "schema": "resonance-fixed-local-planning-source-gate-final/1",
+  "baseline_packet": "bab1deb2fdb5b96fbeb3abf61e4761c7ee7dfdde",
+  "workflow": {
+    "before": "a0ee5ee7e2e05ae73f742bdf75a635fdb7fa3c52",
+    "after": "4704b81e5dfd7e4c8a90ab959f492cd2a3426e11",
+    "only_delta": {
+      "before": "          assert json.loads(encoded) == report\n          (output/'source-and-wire-scan.json').write_text(encoded+'\\n', encoding='utf-8')\n          print(json.dumps({'status':'SOURCE_ADMITTED','application':app,",
+      "after": "          assert json.loads(encoded) == report and len(encoded.encode('ascii')) <= 8*1024**2\n          (output/'source-and-wire-scan.json').write_text(encoded+'\\n', encoding='utf-8')\n          print(encoded)\n          print(json.dumps({'status':'SOURCE_ADMITTED','application':app,"
+    }
+  },
+  "application": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "commit": "cd2266c465beccd829147380a88efe807b717343",
+  "tree": "4b78a0ccbd50035eda82ca7025cd207e75b2a43a",
+  "sole_parent": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "full_union": {
+    "application_leaves": 3258,
+    "qualification_leaves": 3259,
+    "added_paths": 1,
+    "all_original_leaves_and_modes_exact": true
+  },
+  "scan_full_primary_log": "The same safe ASCII #/:: escaped JSON is both retained as a file and printed; serialized whole report is additionally capped at8MiB.",
+  "sampling_primary_source": "471abcbd1a3a85daf21a1d5589f9ba1e70b756b0",
+  "actual_status": "NOT_RUN",
+  "main_ref": "UNCHANGED_BY_THIS_GATE"
+}

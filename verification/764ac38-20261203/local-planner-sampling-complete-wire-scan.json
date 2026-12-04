@@ -1,0 +1,1407 @@
+{
+  "all_application_leaves_and_modes_exact": true,
+  "application_commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+  "application_tree": "1d8174ddc6fbec7f67500a9a914c0368906c709b",
+  "model_execution": "NOT_RUN",
+  "pins": {
+    "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+    "carr-library/scripts/qualify_local_director_piper.py": "136f1d2f1618be0c4d801a95eea01a28665a8b48",
+    "carr-library/src/carr_library/assistant/llm.py": "d64237e0c34d80100eaad6f6b64e34c1b99a55dc",
+    "carr-library/src/carr_library/providers.py": "ab2cc125e3d75efc2b857ae85a367c15f443d416",
+    "carr-library/tests/assistant/test_res06_json_object_planning.py": "14c16910dfde57c3bf3c9d76e6d53cb74ac067a4",
+    "carr-library/tests/assistant/test_res06_local_director_piper.py": "dc955a2f676191fff947c304e35ede30986b2955",
+    "carr-library/tests/loopback/test_local_planning.py": "3e2a8abfc3ceb3e488a96d9999aaf066ac838b22"
+  },
+  "qualification_commit": "cd2266c465beccd829147380a88efe807b717343",
+  "qualification_files": 3259,
+  "remaining_match_semantics": "REQUIRES_COMPLETE_REVIEW",
+  "scan": {
+    "application": {
+      "bytes": 28346,
+      "commit": "5339dd90f0600028c3a8adfe97d7d161b6a2ad47",
+      "matched_files": 49,
+      "matched_lines": 149,
+      "matches": [
+        {
+          "line": 9,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/artifact-audit.log",
+          "text": "QUALITY_ROW {\"direction\": \"en-uk\", \"id\": \"Q009\", \"source\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\", \"derivative\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0432\u043f\u0430\u043b\u0430 \u0437 -3 \u0434\u043e -12 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"reference\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"source_sha256\": \"5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df\", \"derivative_sha256\": \"37d95f2b59833694d7d3fce7f7f9188b59228a1c27c3686c9fd37522c1c93505\", \"output_present\": true, \"unchanged_source\": false, \"source_paragraphs\": 1, \"nonempty_derivative_paragraphs\": 1, \"exact_tokens\": {}, \"checklist\": \"Negative signs, units, direction and endpoints.\", \"semantic_review\": \"NOT_RUN\", \"fluency_review\": \"NOT_RUN\"}"
+        },
+        {
+          "line": 41,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/artifact-audit.log",
+          "text": "QUALITY_ROW {\"direction\": \"uk-en\", \"id\": \"Q009\", \"source\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"derivative\": \"Temperatures dropped from \u22123 to \u221212 degrees Celsius.\", \"reference\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\", \"source_sha256\": \"1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d\", \"derivative_sha256\": \"5108a223aeee34437a26c3a4f88ee93195d434b488af5f27e40479e13c767f56\", \"output_present\": true, \"unchanged_source\": false, \"source_paragraphs\": 1, \"nonempty_derivative_paragraphs\": 1, \"exact_tokens\": {}, \"checklist\": \"Negative signs, units, direction and endpoints.\", \"semantic_review\": \"NOT_RUN\", \"fluency_review\": \"NOT_RUN\"}"
+        },
+        {
+          "line": 190,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"source\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\","
+        },
+        {
+          "line": 804,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"reference\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\","
+        },
+        {
+          "line": 816,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"triage_reason\": \"Temperatures changes the singular measured temperature to a plural; endpoints, negative signs and units remain correct.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-answer.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-answer.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-topic.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-topic.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 20,
+          "path": "carr-library/docs/evidence/semantic-cache-scale.json",
+          "text": "    \"read_temperature\": \"Reopened and repeated reads use the same OS page cache; neither is a cold-disk measurement\","
+        },
+        {
+          "line": 220,
+          "path": "carr-library/scripts/benchmark_semantic_cache.py",
+          "text": "                   'read_temperature': 'Reopened and repeated reads use the same OS page cache; neither is a cold-disk measurement',"
+        },
+        {
+          "line": 82,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "                and body.get('response_format') == {'type': 'json_object'},"
+        },
+        {
+          "line": 103,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 130,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "    request_hash = local_plan_request(instruction).fingerprint(profile)"
+        },
+        {
+          "line": 20,
+          "path": "carr-library/scripts/res09_quality_cases.py",
+          "text": "    ('Q009', 'The temperature fell from \u22123 to \u221212 degrees Celsius.', '\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.', 'Negative signs, units, direction and endpoints.'),"
+        },
+        {
+          "line": 375,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://api.crossref.org/works/' + quote(doi, safe=''),"
+        },
+        {
+          "line": 380,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://api.unpaywall.org/v2/' + quote(doi, safe=''),"
+        },
+        {
+          "line": 383,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://www.ebi.ac.uk/europepmc/webservices/rest/search',"
+        },
+        {
+          "line": 100,
+          "path": "carr-library/src/carr_library/assistant/cli.py",
+          "text": "        from .llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 132,
+          "path": "carr-library/src/carr_library/assistant/cli.py",
+          "text": "                request = local_plan_request(instruction)"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "                         ProviderGateway, ProviderProfile, LocalPlanRequest)"
+        },
+        {
+          "line": 200,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "def local_plan_request(instruction):"
+        },
+        {
+          "line": 205,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "    return LocalPlanRequest('llm', SYSTEM + json.dumps("
+        },
+        {
+          "line": 438,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 68,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 171,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        },
+        {
+          "line": 68,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 171,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        },
+        {
+          "line": 546,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "class LocalPlanRequest(ProviderRequest):"
+        },
+        {
+          "line": 552,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "    response_format: str = 'json_object'"
+        },
+        {
+          "line": 553,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "    temperature: int = 0"
+        },
+        {
+          "line": 557,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "        if self.capability != 'llm' or self.response_format != 'json_object':"
+        },
+        {
+          "line": 559,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "        if type(self.temperature) is not int or self.temperature != 0:"
+        },
+        {
+          "line": 560,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "            raise ProviderError('Local planning requires fixed integer-zero temperature.')"
+        },
+        {
+          "line": 1371,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "        if isinstance(request, LocalPlanRequest) and ("
+        },
+        {
+          "line": 1406,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "            if isinstance(request, LocalPlanRequest):"
+        },
+        {
+          "line": 1407,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "                body['response_format'] = {'type': request.response_format}"
+        },
+        {
+          "line": 1408,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "                body['temperature'] = request.temperature"
+        },
+        {
+          "line": 347,
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "text": "                request = ProviderRequest(capability, text, voice, duration)"
+        },
+        {
+          "line": 395,
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "text": "        from ..assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 401,
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "text": "            request = local_plan_request(goal)"
+        },
+        {
+          "line": 390,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://attacker.example/works/10.1234%2Ftest')"
+        },
+        {
+          "line": 392,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://api.crossref.org/members')"
+        },
+        {
+          "line": 394,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://api.crossref.org/works/10.1234%2Ftest',"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    PlanNeedsInput, local_plan_request, parse_local_proposal, propose_local_plan,"
+        },
+        {
+          "line": 43,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 428,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        request = local_plan_request(instruction)"
+        },
+        {
+          "line": 434,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        assert request.capability == 'llm' and request.response_format == 'json_object'"
+        },
+        {
+          "line": 521,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    assert json.loads(local_plan_request(accepted).text[len(SYSTEM):]) == {"
+        },
+        {
+          "line": 524,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        local_plan_request(accepted + 'x')"
+        },
+        {
+          "line": 563,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    assert payload == local_plan_request(instruction).text"
+        },
+        {
+          "line": 260,
+          "path": "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 304,
+          "path": "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    SYSTEM, PlanNeedsInput, local_plan_request, parse_local_proposal, propose_local_plan,"
+        },
+        {
+          "line": 17,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    BudgetLedger, JobApproval, LocalPlanRequest, ProviderError,"
+        },
+        {
+          "line": 48,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "def test_local_plan_requests_json_and_remains_unapproved(context):"
+        },
+        {
+          "line": 51,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request(goal)"
+        },
+        {
+          "line": 52,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert type(request) is LocalPlanRequest"
+        },
+        {
+          "line": 61,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert payload['response_format'] == {'type':'json_object'}"
+        },
+        {
+          "line": 63,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert type(payload['temperature']) is int and payload['temperature'] == 0"
+        },
+        {
+          "line": 66,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "        'response_format': {'type': 'json_object'}, 'temperature': 0}"
+        },
+        {
+          "line": 74,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    generic = ProviderRequest('llm', 'List my libraries')"
+        },
+        {
+          "line": 81,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert 'response_format' not in c.state.calls[0][2]"
+        },
+        {
+          "line": 88,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    constrained = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 89,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    generic = ProviderRequest('llm', constrained.text)"
+        },
+        {
+          "line": 104,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 116,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 127,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "        replace(local_plan_request('List libraries'), response_format=bad_format)"
+        },
+        {
+          "line": 133,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 139,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert c.state.calls[0][2]['response_format'] == {'type':'json_object'}"
+        },
+        {
+          "line": 148,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 262,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 273,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "@pytest.mark.parametrize('bad_temperature', ["
+        },
+        {
+          "line": 291,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "def test_planning_temperature_is_fixed_without_type_coercion(bad_temperature):"
+        },
+        {
+          "line": 292,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    with pytest.raises(ProviderError, match='fixed integer-zero temperature'):"
+        },
+        {
+          "line": 293,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "        replace(local_plan_request('List libraries'), temperature=bad_temperature)"
+        },
+        {
+          "line": 296,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "def test_temperature_is_bound_and_an_old_format_only_approval_is_refused(context):"
+        },
+        {
+          "line": 298,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List libraries')"
+        },
+        {
+          "line": 300,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "                'duration_seconds': None, 'response_format': 'json_object',"
+        },
+        {
+          "line": 301,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "                'temperature': 0}"
+        },
+        {
+          "line": 302,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert type(request.temperature) is int and request.temperature == 0"
+        },
+        {
+          "line": 306,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    old_request = {key: value for key, value in expected.items() if key != 'temperature'}"
+        },
+        {
+          "line": 317,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "def test_temperature_mutation_cannot_reuse_an_approved_request(context):"
+        },
+        {
+          "line": 319,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List libraries')"
+        },
+        {
+          "line": 322,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "        request.temperature = 1"
+        },
+        {
+          "line": 324,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    object.__setattr__(request, 'temperature', 1)"
+        },
+        {
+          "line": 333,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List libraries')"
+        },
+        {
+          "line": 345,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert type(wire['temperature']) is int and wire['temperature'] == 0"
+        },
+        {
+          "line": 346,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert wire['response_format'] == {'type': 'json_object'}"
+        },
+        {
+          "line": 91,
+          "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+          "text": "    request = llm.local_plan_request(instruction)"
+        },
+        {
+          "line": 9,
+          "path": "carr-library/tests/assistant/test_res06_local_budget_review_handoff.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 103,
+          "path": "carr-library/tests/assistant/test_res06_local_budget_review_handoff.py",
+          "text": "        request = local_plan_request(instruction)"
+        },
+        {
+          "line": 92,
+          "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+          "text": "        assert body['model'] == probe.MODEL_ID and body['response_format'] == {'type': 'json_object'}"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+          "text": "                           'response_format': {'type': 'json_object'}}).encode())"
+        },
+        {
+          "line": 79,
+          "path": "carr-library/tests/assistant/test_res06_local_wire_budget.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic local review')"
+        },
+        {
+          "line": 187,
+          "path": "carr-library/tests/assistant/test_res06_local_wire_budget.py",
+          "text": "        request = ProviderRequest('llm', 'Synthetic local review')"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/tests/assistant/test_res06_music_profile_admission.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 225,
+          "path": "carr-library/tests/assistant/test_res06_music_profile_admission.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 52,
+          "path": "carr-library/tests/assistant/test_res06_prompt_studio_contract.py",
+          "text": "    request = llm.local_plan_request(instruction)"
+        },
+        {
+          "line": 96,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "        (llm.local_plan_request(GOAL).fingerprint(e.profile),), allow_loopback=True)"
+        },
+        {
+          "line": 161,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    original = llm.local_plan_request"
+        },
+        {
+          "line": 166,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    monkeypatch.setattr(llm, 'local_plan_request', change)"
+        },
+        {
+          "line": 175,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    original = llm.local_plan_request"
+        },
+        {
+          "line": 180,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    monkeypatch.setattr(llm, 'local_plan_request', stop)"
+        },
+        {
+          "line": 11,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 78,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "        (local_plan_request(GOAL).fingerprint(e.profile),), allow_loopback=True)"
+        },
+        {
+          "line": 105,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "    assert wire['messages'] == [{'role':'user','content':local_plan_request(GOAL).text}]"
+        },
+        {
+          "line": 21,
+          "path": "carr-library/tests/assistant/test_res06_real_studio_production.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 127,
+          "path": "carr-library/tests/assistant/test_res06_real_studio_production.py",
+          "text": "                    (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 8,
+          "path": "carr-library/tests/assistant/test_res06_review_to_studio.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 56,
+          "path": "carr-library/tests/assistant/test_res06_review_to_studio.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 10,
+          "path": "carr-library/tests/assistant/test_res06_review_voice_loopback.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 65,
+          "path": "carr-library/tests/assistant/test_res06_review_voice_loopback.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 113,
+          "path": "carr-library/tests/assistant/test_res06_script_disk_budget.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 185,
+          "path": "carr-library/tests/assistant/test_res06_script_disk_budget.py",
+          "text": "                    (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 245,
+          "path": "carr-library/tests/e2e/test_google_translation_gateway.py",
+          "text": "    request = ProviderRequest('llm', 'Previously approved exact text')"
+        },
+        {
+          "line": 58,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "        self.request = ProviderRequest('llm', 'Synthetic text only.')"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "        request = ProviderRequest('music', 'Original quiet instrumental.', duration_seconds=10)"
+        },
+        {
+          "line": 190,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "            ProviderRequest('sound_effects', 'Door', duration_seconds=100)"
+        },
+        {
+          "line": 37,
+          "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+          "text": "    request = api.ProviderRequest('llm', 'Synthetic non-private request.')"
+        },
+        {
+          "line": 21,
+          "path": "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 95,
+          "path": "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+          "text": "request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 250,
+          "path": "carr-library/tests/e2e/test_res14_http_response_framing.py",
+          "text": "    request = providers.ProviderRequest('llm', 'Synthetic request')"
+        },
+        {
+          "line": 25,
+          "path": "carr-library/tests/e2e/test_res14_llm_response_admission.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 37,
+          "path": "carr-library/tests/e2e/test_res14_provider_composition.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic input')"
+        },
+        {
+          "line": 20,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 93,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 113,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    assert type(payload['temperature']) is int and payload['temperature'] == 0"
+        },
+        {
+          "line": 114,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    assert payload['response_format'] == {'type': 'json_object'}"
+        },
+        {
+          "line": 115,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    assert set(payload) == {'model', 'messages', 'stream', 'response_format', 'temperature'}"
+        },
+        {
+          "line": 152,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 304,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 49,
+          "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+          "text": "            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],"
+        },
+        {
+          "line": 148,
+          "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+          "text": "        assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']"
+        },
+        {
+          "line": 49,
+          "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+          "text": "            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],"
+        },
+        {
+          "line": 148,
+          "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+          "text": "        assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']"
+        },
+        {
+          "line": 38,
+          "path": "carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 5,
+          "path": "carr-library/tests/search/fixtures/res11_dual_intent_uk_en_sk.json",
+          "text": "    {\"id\":\"seed-ed2-en\",\"text\":\"The revised 2021 report corrected the seed counts: soaking beans for 48 hours did not improve germination compared with the dry control. Water temperature was not recorded.\"},"
+        },
+        {
+          "line": 31,
+          "path": "carr-library/tests/search/fixtures/res11_dual_intent_uk_en_sk.json",
+          "text": "    {\"language\":\"en\",\"text\":\"At exactly what water temperature were the beans soaked?\",\"topic\":[\"seed-ed1-uk\",\"seed-ed2-en\",\"seed-ed2-sk\",\"seed-background\"],\"answer\":[]},"
+        },
+        {
+          "line": 200,
+          "path": "carr-library/tests/search/fixtures/res11_prominence_fresh_uk_en_sk.json",
+          "text": "      \"text\": \"What was the exact kiln firing temperature of the excavated pottery?\","
+        },
+        {
+          "line": 50,
+          "path": "carr-library/tests/search/fixtures/res11_retrieval_gold_v1.json",
+          "text": "    {\"language\":\"en\",\"text\":\"Bus battery recycling through high-temperature metal recovery\",\"relevant\":[]},"
+        },
+        {
+          "line": 108,
+          "path": "carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+          "text": "      \"text\": \"What happens to the efficiency of air-source heating when outdoor temperatures fall sharply?\","
+        },
+        {
+          "line": 46,
+          "path": "carr-library/tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"In cabbage fermentation at two temperatures, daily acidity measurements showed that pH declined faster in the warmer batch.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "            request = ProviderRequest('llm', 'Synthetic task')"
+        },
+        {
+          "line": 58,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "            request = ProviderRequest('llm', 'Synthetic task')"
+        },
+        {
+          "line": 77,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "                    controller.run(profile, ProviderRequest('llm', 'Test'), Path(temp) / 'result.txt',"
+        }
+      ],
+      "sha256": "04336ba6bb34051905aa4f58e984b153eb0eeac34483eb92a1ee0eacdbabec4b"
+    },
+    "previous": {
+      "bytes": 23918,
+      "commit": "d90f5a0b92839415a9042947260abb28aa788132",
+      "matched_files": 49,
+      "matched_lines": 123,
+      "matches": [
+        {
+          "line": 9,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/artifact-audit.log",
+          "text": "QUALITY_ROW {\"direction\": \"en-uk\", \"id\": \"Q009\", \"source\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\", \"derivative\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0432\u043f\u0430\u043b\u0430 \u0437 -3 \u0434\u043e -12 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"reference\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"source_sha256\": \"5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df\", \"derivative_sha256\": \"37d95f2b59833694d7d3fce7f7f9188b59228a1c27c3686c9fd37522c1c93505\", \"output_present\": true, \"unchanged_source\": false, \"source_paragraphs\": 1, \"nonempty_derivative_paragraphs\": 1, \"exact_tokens\": {}, \"checklist\": \"Negative signs, units, direction and endpoints.\", \"semantic_review\": \"NOT_RUN\", \"fluency_review\": \"NOT_RUN\"}"
+        },
+        {
+          "line": 41,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/artifact-audit.log",
+          "text": "QUALITY_ROW {\"direction\": \"uk-en\", \"id\": \"Q009\", \"source\": \"\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.\", \"derivative\": \"Temperatures dropped from \u22123 to \u221212 degrees Celsius.\", \"reference\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\", \"source_sha256\": \"1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d\", \"derivative_sha256\": \"5108a223aeee34437a26c3a4f88ee93195d434b488af5f27e40479e13c767f56\", \"output_present\": true, \"unchanged_source\": false, \"source_paragraphs\": 1, \"nonempty_derivative_paragraphs\": 1, \"exact_tokens\": {}, \"checklist\": \"Negative signs, units, direction and endpoints.\", \"semantic_review\": \"NOT_RUN\", \"fluency_review\": \"NOT_RUN\"}"
+        },
+        {
+          "line": 190,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"source\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\","
+        },
+        {
+          "line": 804,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"reference\": \"The temperature fell from \u22123 to \u221212 degrees Celsius.\","
+        },
+        {
+          "line": 816,
+          "path": "carr-library/docs/acceptance/res09-madlad-runtime-20261203/quality-triage.json",
+          "text": "      \"triage_reason\": \"Temperatures changes the singular measured temperature to a plural; endpoints, negative signs and units remain correct.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-answer.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-answer.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-topic.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/docs/acceptance/res11-20261202/windows-model/holdout-topic.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 20,
+          "path": "carr-library/docs/evidence/semantic-cache-scale.json",
+          "text": "    \"read_temperature\": \"Reopened and repeated reads use the same OS page cache; neither is a cold-disk measurement\","
+        },
+        {
+          "line": 220,
+          "path": "carr-library/scripts/benchmark_semantic_cache.py",
+          "text": "                   'read_temperature': 'Reopened and repeated reads use the same OS page cache; neither is a cold-disk measurement',"
+        },
+        {
+          "line": 82,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "                and body.get('response_format') == {'type': 'json_object'},"
+        },
+        {
+          "line": 103,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 130,
+          "path": "carr-library/scripts/qualify_local_director_piper.py",
+          "text": "    request_hash = local_plan_request(instruction).fingerprint(profile)"
+        },
+        {
+          "line": 20,
+          "path": "carr-library/scripts/res09_quality_cases.py",
+          "text": "    ('Q009', 'The temperature fell from \u22123 to \u221212 degrees Celsius.', '\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0437\u043d\u0438\u0437\u0438\u043b\u0430\u0441\u044f \u0432\u0456\u0434 \u22123 \u0434\u043e \u221212 \u0433\u0440\u0430\u0434\u0443\u0441\u0456\u0432 \u0426\u0435\u043b\u044c\u0441\u0456\u044f.', 'Negative signs, units, direction and endpoints.'),"
+        },
+        {
+          "line": 375,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://api.crossref.org/works/' + quote(doi, safe=''),"
+        },
+        {
+          "line": 380,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://api.unpaywall.org/v2/' + quote(doi, safe=''),"
+        },
+        {
+          "line": 383,
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "text": "        return ProviderRequest(provider, 'https://www.ebi.ac.uk/europepmc/webservices/rest/search',"
+        },
+        {
+          "line": 100,
+          "path": "carr-library/src/carr_library/assistant/cli.py",
+          "text": "        from .llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 132,
+          "path": "carr-library/src/carr_library/assistant/cli.py",
+          "text": "                request = local_plan_request(instruction)"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "                         ProviderGateway, ProviderProfile, LocalPlanRequest)"
+        },
+        {
+          "line": 195,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "def local_plan_request(instruction):"
+        },
+        {
+          "line": 200,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "    return LocalPlanRequest('llm', SYSTEM + json.dumps("
+        },
+        {
+          "line": 433,
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 68,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 171,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        },
+        {
+          "line": 68,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "            'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,"
+        },
+        {
+          "line": 171,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "    expected = {'max_tokens': MAX_OUTPUT_TOKENS, 'seed': 42, 'temperature': 0,"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "text": "                   for key in ('temperature', 'top_p', 'min_p', 'repeat_penalty'))"
+        },
+        {
+          "line": 546,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "class LocalPlanRequest(ProviderRequest):"
+        },
+        {
+          "line": 552,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "    response_format: str = 'json_object'"
+        },
+        {
+          "line": 556,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "        if self.capability != 'llm' or self.response_format != 'json_object':"
+        },
+        {
+          "line": 1368,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "        if isinstance(request, LocalPlanRequest) and ("
+        },
+        {
+          "line": 1403,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "            if isinstance(request, LocalPlanRequest):"
+        },
+        {
+          "line": 1404,
+          "path": "carr-library/src/carr_library/providers.py",
+          "text": "                body['response_format'] = {'type': request.response_format}"
+        },
+        {
+          "line": 347,
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "text": "                request = ProviderRequest(capability, text, voice, duration)"
+        },
+        {
+          "line": 395,
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "text": "        from ..assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 401,
+          "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+          "text": "            request = local_plan_request(goal)"
+        },
+        {
+          "line": 390,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://attacker.example/works/10.1234%2Ftest')"
+        },
+        {
+          "line": 392,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://api.crossref.org/members')"
+        },
+        {
+          "line": 394,
+          "path": "carr-library/tests/acquisition/test_providers.py",
+          "text": "        ProviderRequest('crossref', 'https://api.crossref.org/works/10.1234%2Ftest',"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    PlanNeedsInput, local_plan_request, parse_local_proposal, propose_local_plan,"
+        },
+        {
+          "line": 43,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 428,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        request = local_plan_request(instruction)"
+        },
+        {
+          "line": 434,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        assert request.capability == 'llm' and request.response_format == 'json_object'"
+        },
+        {
+          "line": 521,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    assert json.loads(local_plan_request(accepted).text[len(SYSTEM):]) == {"
+        },
+        {
+          "line": 524,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "        local_plan_request(accepted + 'x')"
+        },
+        {
+          "line": 563,
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "text": "    assert payload == local_plan_request(instruction).text"
+        },
+        {
+          "line": 260,
+          "path": "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 304,
+          "path": "carr-library/tests/assistant/test_res06_durable_review_handoff.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 12,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    SYSTEM, PlanNeedsInput, local_plan_request, parse_local_proposal, propose_local_plan,"
+        },
+        {
+          "line": 17,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    BudgetLedger, JobApproval, LocalPlanRequest, ProviderError,"
+        },
+        {
+          "line": 48,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "def test_local_plan_requests_json_and_remains_unapproved(context):"
+        },
+        {
+          "line": 51,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request(goal)"
+        },
+        {
+          "line": 52,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert type(request) is LocalPlanRequest"
+        },
+        {
+          "line": 61,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert payload['response_format'] == {'type':'json_object'}"
+        },
+        {
+          "line": 70,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    generic = ProviderRequest('llm', 'List my libraries')"
+        },
+        {
+          "line": 77,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert 'response_format' not in c.state.calls[0][2]"
+        },
+        {
+          "line": 82,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    constrained = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 83,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    generic = ProviderRequest('llm', constrained.text)"
+        },
+        {
+          "line": 98,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 110,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    request = local_plan_request('List my libraries')"
+        },
+        {
+          "line": 121,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "        replace(local_plan_request('List libraries'), response_format=bad_format)"
+        },
+        {
+          "line": 127,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 133,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    assert c.state.calls[0][2]['response_format'] == {'type':'json_object'}"
+        },
+        {
+          "line": 142,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 256,
+          "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+          "text": "    grant = approval(c.profile, local_plan_request(goal))"
+        },
+        {
+          "line": 91,
+          "path": "carr-library/tests/assistant/test_res06_literal_mode_regression.py",
+          "text": "    request = llm.local_plan_request(instruction)"
+        },
+        {
+          "line": 9,
+          "path": "carr-library/tests/assistant/test_res06_local_budget_review_handoff.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 103,
+          "path": "carr-library/tests/assistant/test_res06_local_budget_review_handoff.py",
+          "text": "        request = local_plan_request(instruction)"
+        },
+        {
+          "line": 81,
+          "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+          "text": "        assert body['model'] == probe.MODEL_ID and body['response_format'] == {'type': 'json_object'}"
+        },
+        {
+          "line": 171,
+          "path": "carr-library/tests/assistant/test_res06_local_director_piper.py",
+          "text": "                           'response_format': {'type': 'json_object'}}).encode())"
+        },
+        {
+          "line": 79,
+          "path": "carr-library/tests/assistant/test_res06_local_wire_budget.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic local review')"
+        },
+        {
+          "line": 187,
+          "path": "carr-library/tests/assistant/test_res06_local_wire_budget.py",
+          "text": "        request = ProviderRequest('llm', 'Synthetic local review')"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/tests/assistant/test_res06_music_profile_admission.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 225,
+          "path": "carr-library/tests/assistant/test_res06_music_profile_admission.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 52,
+          "path": "carr-library/tests/assistant/test_res06_prompt_studio_contract.py",
+          "text": "    request = llm.local_plan_request(instruction)"
+        },
+        {
+          "line": 96,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "        (llm.local_plan_request(GOAL).fingerprint(e.profile),), allow_loopback=True)"
+        },
+        {
+          "line": 161,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    original = llm.local_plan_request"
+        },
+        {
+          "line": 166,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    monkeypatch.setattr(llm, 'local_plan_request', change)"
+        },
+        {
+          "line": 175,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    original = llm.local_plan_request"
+        },
+        {
+          "line": 180,
+          "path": "carr-library/tests/assistant/test_res06_proposal_authority.py",
+          "text": "    monkeypatch.setattr(llm, 'local_plan_request', stop)"
+        },
+        {
+          "line": 11,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 78,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "        (local_plan_request(GOAL).fingerprint(e.profile),), allow_loopback=True)"
+        },
+        {
+          "line": 105,
+          "path": "carr-library/tests/assistant/test_res06_real_loopback_review.py",
+          "text": "    assert wire['messages'] == [{'role':'user','content':local_plan_request(GOAL).text}]"
+        },
+        {
+          "line": 21,
+          "path": "carr-library/tests/assistant/test_res06_real_studio_production.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 127,
+          "path": "carr-library/tests/assistant/test_res06_real_studio_production.py",
+          "text": "                    (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 8,
+          "path": "carr-library/tests/assistant/test_res06_review_to_studio.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 56,
+          "path": "carr-library/tests/assistant/test_res06_review_to_studio.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 10,
+          "path": "carr-library/tests/assistant/test_res06_review_voice_loopback.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 65,
+          "path": "carr-library/tests/assistant/test_res06_review_voice_loopback.py",
+          "text": "                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 113,
+          "path": "carr-library/tests/assistant/test_res06_script_disk_budget.py",
+          "text": "    from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 185,
+          "path": "carr-library/tests/assistant/test_res06_script_disk_budget.py",
+          "text": "                    (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)"
+        },
+        {
+          "line": 245,
+          "path": "carr-library/tests/e2e/test_google_translation_gateway.py",
+          "text": "    request = ProviderRequest('llm', 'Previously approved exact text')"
+        },
+        {
+          "line": 58,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "        self.request = ProviderRequest('llm', 'Synthetic text only.')"
+        },
+        {
+          "line": 181,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "        request = ProviderRequest('music', 'Original quiet instrumental.', duration_seconds=10)"
+        },
+        {
+          "line": 190,
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "text": "            ProviderRequest('sound_effects', 'Door', duration_seconds=100)"
+        },
+        {
+          "line": 37,
+          "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+          "text": "    request = api.ProviderRequest('llm', 'Synthetic non-private request.')"
+        },
+        {
+          "line": 21,
+          "path": "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 95,
+          "path": "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+          "text": "request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 250,
+          "path": "carr-library/tests/e2e/test_res14_http_response_framing.py",
+          "text": "    request = providers.ProviderRequest('llm', 'Synthetic request')"
+        },
+        {
+          "line": 25,
+          "path": "carr-library/tests/e2e/test_res14_llm_response_admission.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic text')"
+        },
+        {
+          "line": 37,
+          "path": "carr-library/tests/e2e/test_res14_provider_composition.py",
+          "text": "    request = ProviderRequest('llm', 'Synthetic input')"
+        },
+        {
+          "line": 20,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "from carr_library.assistant.llm import local_plan_request, propose_local_plan"
+        },
+        {
+          "line": 93,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 149,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 301,
+          "path": "carr-library/tests/loopback/test_local_planning.py",
+          "text": "    request = local_plan_request(instruction)"
+        },
+        {
+          "line": 49,
+          "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+          "text": "            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],"
+        },
+        {
+          "line": 148,
+          "path": "carr-library/tests/loopback/test_translation_qwen3_adapter.py",
+          "text": "        assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']"
+        },
+        {
+          "line": 49,
+          "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+          "text": "            'temperature': body['temperature'], 'top_k': body['top_k'], 'top_p': body['top_p'],"
+        },
+        {
+          "line": 148,
+          "path": "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+          "text": "        assert body['temperature'] == 0 and body['seed'] == 42 and not body['stream']"
+        },
+        {
+          "line": 38,
+          "path": "carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"A handbook describes cork and felt sleeves for insulated metal bottles without reporting comparative temperature measurements.\""
+        },
+        {
+          "line": 94,
+          "path": "carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"The 2020 replication found no longer sound decay from synthetic violin strings than from metal strings. Room temperature was unrecorded.\""
+        },
+        {
+          "line": 5,
+          "path": "carr-library/tests/search/fixtures/res11_dual_intent_uk_en_sk.json",
+          "text": "    {\"id\":\"seed-ed2-en\",\"text\":\"The revised 2021 report corrected the seed counts: soaking beans for 48 hours did not improve germination compared with the dry control. Water temperature was not recorded.\"},"
+        },
+        {
+          "line": 31,
+          "path": "carr-library/tests/search/fixtures/res11_dual_intent_uk_en_sk.json",
+          "text": "    {\"language\":\"en\",\"text\":\"At exactly what water temperature were the beans soaked?\",\"topic\":[\"seed-ed1-uk\",\"seed-ed2-en\",\"seed-ed2-sk\",\"seed-background\"],\"answer\":[]},"
+        },
+        {
+          "line": 200,
+          "path": "carr-library/tests/search/fixtures/res11_prominence_fresh_uk_en_sk.json",
+          "text": "      \"text\": \"What was the exact kiln firing temperature of the excavated pottery?\","
+        },
+        {
+          "line": 50,
+          "path": "carr-library/tests/search/fixtures/res11_retrieval_gold_v1.json",
+          "text": "    {\"language\":\"en\",\"text\":\"Bus battery recycling through high-temperature metal recovery\",\"relevant\":[]},"
+        },
+        {
+          "line": 108,
+          "path": "carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+          "text": "      \"text\": \"What happens to the efficiency of air-source heating when outdoor temperatures fall sharply?\","
+        },
+        {
+          "line": 46,
+          "path": "carr-library/tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json",
+          "text": "      \"text\": \"In cabbage fermentation at two temperatures, daily acidity measurements showed that pH declined faster in the warmer batch.\""
+        },
+        {
+          "line": 38,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "            request = ProviderRequest('llm', 'Synthetic task')"
+        },
+        {
+          "line": 58,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "            request = ProviderRequest('llm', 'Synthetic task')"
+        },
+        {
+          "line": 77,
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "text": "                    controller.run(profile, ProviderRequest('llm', 'Test'), Path(temp) / 'result.txt',"
+        }
+      ],
+      "sha256": "081a116126cb3371867242744a862bdb62cc89eb442a3c6b2ee69efc5acf630b"
+    }
+  },
+  "schema": 1,
+  "source_files": 3258,
+  "terms": [
+    "LocalPlanRequest",
+    "local_plan_request",
+    "response_format",
+    "temperature",
+    "ProviderRequest("
+  ]
+}
