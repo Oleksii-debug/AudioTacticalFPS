@@ -15,9 +15,13 @@ concurrency:
 
 env:
   PRODUCT_SHA: '75ffb29717a42551e1d248a17be595ac572446fc'
-  SOURCE_GATE_SHA: 'UNBOUND'
-  # Prospective only: root must bind actual source44 originals before publication.
-  SOURCE_GATE_RUN: 'UNBOUND'
+  SOURCE_GATE_SHA: '32c34236f400adedc9383e8e7e20ef185b6d0752'
+  # Exact source44 originals independently accepted by root before native publication.
+  SOURCE_GATE_RUN: '47320767942'
+  SOURCE_PROOF_COMMIT: '22a0f75c89d72d710922e9cdbff7c27f7c2b62c2'
+  SOURCE_PROOF_TREE: '7db3e2397635a6c4c19244e8e27924d637a743b0'
+  SOURCE_PROOF_MANIFEST_SHA256: 'a23cbe7630c12ad7caba8cb85b635840c29b6a9f4d36db556f2a90448ac3f630'
+  SOURCE_ROOT_ACCEPTANCE_COMMIT: '8643d42f9399f03d252796b805f381d5196b3d52'
   FULL_SOURCE_GATE_SHA: 'b8e604298f47af384e2352a958a7f6557e36c13a'
   FULL_SOURCE_GATE_RUN: '47297077535'
   FULL_SOURCE_PROOF_COMMIT: '1d117a1f2ee06f5ec8960a9a82aa723a545a25c0'
@@ -302,7 +306,12 @@ jobs:
                       or row.get('status') != 'completed' or row.get('conclusion') != 'success' for row in rows)):
               raise ValueError('The exact complete source44 gate has not passed on both selected operating systems.')
           record = dict(run=actual, jobs=jobs, product_commit=os.environ['PRODUCT_SHA'],
-                        acceptance='SOURCE_ONLY_44; no native or installed qualification inferred')
+                        original_evidence_commit=os.environ['SOURCE_PROOF_COMMIT'],
+                        original_evidence_tree=os.environ['SOURCE_PROOF_TREE'],
+                        root_accepted_manifest_sha256=os.environ['SOURCE_PROOF_MANIFEST_SHA256'],
+                        root_acceptance_commit=os.environ['SOURCE_ROOT_ACCEPTANCE_COMMIT'],
+                        original12_reconstructed_here=False, complete_tests_repeated=False,
+                        acceptance='SOURCE_ONLY_44; original12 independently root-reviewed; no native or installed qualification inferred')
           path = pathlib.Path(os.environ['COMPOSED_EVIDENCE']) / 'source-gate.json'
           with path.open('x', encoding='utf-8', newline='\n') as output:
               json.dump(record, output, indent=2)

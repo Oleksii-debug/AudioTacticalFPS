@@ -1,13 +1,18 @@
-# Prospective current75ff OmniVoice inference Stop
+# Current75ff OmniVoice inference Stop: source accepted, native candidate
 
 ## Status and exact authorities
 
-This candidate is source preparation only. The new complete source44 gate and
-new native inference Stop are **NOT_RUN**. No branch or CI run is created by this
-candidate. The prospective native workflow has `SOURCE_GATE_SHA=UNBOUND` and
-`SOURCE_GATE_RUN=UNBOUND`; its first step refuses those values before checkout or
-runtime preparation. Root review and actual source44 original acceptance must
-precede binding or publication.
+The complete source44 gate passed on both operating systems at exact source
+`32c34236f400adedc9383e8e7e20ef185b6d0752`, run47320767942 / attempt1.
+Root independently accepted both primaries and all12 framed originals in
+`8643d42f9399f03d252796b805f381d5196b3d52`. Each platform has44 ordered
+cases, zero failures/errors/skips and25 exact loaded current75ff source files.
+
+This native-only binding candidate is **UNPUBLISHED**; native inference Stop is
+**NOT_RUN**. It binds that actual source head/run and original proof22a without
+changing the qualifier, tests, source workflow, runtime acquisition or bounds.
+The existing first-step UNBOUND refusal remains. Root review of this exact
+binding and fresh trigger/ref checks must precede native publication.
 
 | Authority | Exact immutable input |
 | --- | --- |
@@ -16,6 +21,10 @@ precede binding or publication.
 | Product source tree | `832bfac916a5b0eb40007cdb0031b9f9670eab10` |
 | Product bootstrap tree | `f0122ae5349f55ccf39137ca85961e230bfc2212` |
 | Product process/test owner | `426cb9191f1a84710b2c0a5d4ddcad3766617e61` |
+| Accepted source44 control and run | `32c34236f400adedc9383e8e7e20ef185b6d0752`; 47320767942 / attempt1 |
+| Source44 original12 proof | `22a0f75c89d72d710922e9cdbff7c27f7c2b62c2` / tree `7db3e2397635a6c4c19244e8e27924d637a743b0` |
+| Source44 proof manifest | 14,606 bytes; SHA256 `a23cbe7630c12ad7caba8cb85b635840c29b6a9f4d36db556f2a90448ac3f630` |
+| Source44 root acceptance | `8643d42f9399f03d252796b805f381d5196b3d52` / tree `23a12ec7c6fb347ab4fd89b0d92ef8744227ea50` |
 | Root-accepted full320 control and run | `b8e604298f47af384e2352a958a7f6557e36c13a`; 47297077535 / attempt1 |
 | Full320 original14 proof | `1d117a1f2ee06f5ec8960a9a82aa723a545a25c0` / tree `8e43d5d4739e2373eb479821f39002d56f4897a1` |
 | Full320 root acceptance | `0d17c8ef436d11de5d47fef010c49fc5227abe9a` |
@@ -116,8 +125,19 @@ Framing uses `OMNI_STOP_SOURCE_ORIGINAL_BEGIN/CHUNK/END/COMPLETE`; artifact
 upload remains separate. This makes the actual JUnit and provenance bytes
 available from one primary log without extracting a ZIP.
 
-Prospective source branch:
+Actual source branch:
 `verification/res14-omnivoice-inference-stop-source-20261204`.
+
+The exact source proof prefix is
+`carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/`.
+Root acceptance is retained at
+`carr-library/docs/acceptance/OMNIVOICE_INFERENCE_STOP_ROOT_SOURCE44_ACCEPTANCE_20261204.json`,
+blob `67323c71147af884c7d692f7958c180c2ea504a5` (11,423 bytes, SHA256
+`17c3d83c76aaf1162e88381912579e2925f821751810a2c9699471cdd397c126`).
+The native source-gate receipt binds these previously admitted original-proof
+and root-acceptance identities. Its unchanged API gate rechecks exact source44
+run/head/branch/workflow, attempt1 and both successful jobs. It does not
+reconstruct the12 source originals or repeat the44 source cases.
 
 ## Prospective native input and evidence scope
 
@@ -131,7 +151,7 @@ jobs. It uses the reviewed950c first-party gate and separately binds the accepte
 1d117 proof commit/tree, expected manifest SHA256
 `52c71ec5221df3437db6d180e55787f2eeb9d21d4b1b59e5097ea732d4acda9f`,
 and root acceptance0d17. That authority must agree with the exact75ff input
-manifest. It is independent of the still-UNBOUND source44 head/run.
+manifest. It is independent of the separately accepted source44 head/run.
 
 This step re-admits the actual Actions metadata and binds the already
 root-reviewed original14 authority. It does not reconstruct those14 phase
