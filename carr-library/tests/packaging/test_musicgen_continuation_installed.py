@@ -174,3 +174,35 @@ def test_identity_only_mode_uses_actual_entrypoint_without_calling_generation(tm
     assert report["installed_before"] == report["installed_after"]
     assert report["installed_entrypoint_returned"] is True and report["held_verifier_exited"] is True
     assert_actual_lease_released(args)
+
+
+def test_prepare_delegates_original_cli_under_real_lease_and_retains_complete_original_result(tmp_path, monkeypatch):
+    args, _ = fixture(tmp_path, monkeypatch, phase="prepare")
+    (args.work / "code-companion").mkdir()
+    code_path = args.work / "code-companion/runtime-code.json"
+    code_path.write_bytes(b'{"explicit_source_fixture":true}\n')
+    original_code = code_path.read_bytes()
+    args.code_sha256 = hashlib.sha256(original_code).hexdigest()
+    calls = []
+    original_loader = API.load_script
+    prepared = {"status":"ORIGINAL_PREPARE_VERIFY_RESULT", "files": {"unchanged":"original"}}
+    def delegated(argv):
+        assert_actual_lease_live(args)
+        calls.append(list(argv))
+        return 0
+    def loader(name, path, expected):
+        if name == "_musicgen_installed_original_model_setup":
+            assert path == args.product / "carr-library/packaging/setup_musicgen_models.py"
+            assert expected == API.SETUP
+            return SimpleNamespace(main=delegated, verify=lambda path: prepared)
+        return original_loader(name, path, expected)
+    monkeypatch.setattr(API, "load_script", loader)
+    assert API.installed_qualify(args) == 0
+    assert calls == [["--companion", str(args.work / "code-companion"), "--prepare",
+                     "--output", str(args.work / "prepared-musicgen"), "--accept-personal-noncommercial"]]
+    report = json.loads((args.work / "evidence/continuation-prepare-installed.json").read_bytes())
+    assert report["status"] == "PASS" and report["model_inference"] == "NOT_RUN"
+    assert report["model_preparation"] == prepared
+    assert report["code_receipt"]["sha256"] == args.code_sha256
+    assert code_path.read_bytes() == original_code
+    assert_actual_lease_released(args)

@@ -645,7 +645,26 @@ def installed_qualify(args):
                         and first.get("installed_before") == first.get("installed_after") == baseline[1],
                         "The first accepted checkpoint was not qualified in this same installed core.")
                 report["first_installed_receipt"] = first_id
-            result = 0 if args.phase == "check" else qualify(args)
+            if args.phase == "check":
+                result = 0
+            elif args.phase == "prepare":
+                code_path = args.work / "code-companion/runtime-code.json"
+                code_raw, code_id = snapshot(code_path, 16 * 1024**2)
+                require(re.fullmatch(r"[0-9a-f]{64}", args.code_sha256 or "")
+                        and code_id["sha256"] == args.code_sha256,
+                        "The original pre-weight code receipt differs.")
+                setup = load_script("_musicgen_installed_original_model_setup",
+                    args.product / "carr-library/packaging/setup_musicgen_models.py", SETUP)
+                result = setup.main(["--companion", str(args.work / "code-companion"),
+                    "--prepare", "--output", str(args.work / "prepared-musicgen"),
+                    "--accept-personal-noncommercial"])
+                require(type(result) is int and result == 0, "The original installed model setup failed.")
+                report["model_preparation"] = setup.verify(args.work / "prepared-musicgen/local-model.json")
+                require(snapshot(code_path, 16 * 1024**2)[0] == code_raw,
+                        "Original model setup changed the independent pre-weight code receipt.")
+                report["code_receipt"] = code_id
+            else:
+                result = qualify(args)
         except BaseException as error:
             primary = error
         finally:
@@ -681,7 +700,7 @@ def installed_qualify(args):
                 "The actual installed continuation returned a different exit.")
         report["installed_entrypoint_returned"] = True
         report["returncode"] = returned
-        if args.phase != "check":
+        if args.phase in ("first", "resume"):
             raw, original_id = snapshot(evidence / ("continuation-" + args.phase + ".json"), 8 * 1024**2)
             original = decode(raw)
             require(original.get("status") == ("CANCELLED_WITH_ACCEPTED_FIRST_CHUNK" if args.phase == "first"
@@ -708,7 +727,7 @@ def installed_qualify(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("first", "resume", "check"))
+    parser.add_argument("phase", choices=("first", "resume", "check", "prepare"))
     parser.add_argument("--product", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--code-sha256", required=True)
@@ -718,7 +737,8 @@ def main():
     args = parser.parse_args()
     require((args.bundle is None) == (args.bundle_manifest_sha256 is None),
             "Supply both installed-context arguments together.")
-    require(args.phase != "check" or args.bundle is not None, "Identity-only checks require an installed context.")
+    require(args.phase in ("first", "resume") or args.bundle is not None,
+            "Identity and original model preparation require an installed context.")
     return installed_qualify(args) if args.bundle is not None else qualify(args)
 
 
