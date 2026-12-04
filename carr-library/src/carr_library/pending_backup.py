@@ -10,7 +10,7 @@ Jobs, checkpoints, reviews, workspaces, editions and extraction identities stay
 byte-for-byte intact. Missing original bytes fail the snapshot explicitly.
 """
 from collections import Counter
-from contextlib import closing, contextmanager, ExitStack
+from contextlib import contextmanager, ExitStack
 from dataclasses import asdict
 from hashlib import sha256
 import json
@@ -239,6 +239,12 @@ def _config(value):
     validate_configuration(value)
 
 
+def _pending_db(db):
+    """Use the shared cleanup owner with SQLite's additional error family."""
+    return _close_stage_resource(db, label='Pending SQLite connection',
+                                 close_errors=(OSError, sqlite3.Error))
+
+
 def _catalog(path, *, limits=None):
     limits = limits or capacity()
     path = local_path(path, exists=True)
@@ -254,8 +260,8 @@ def _catalog(path, *, limits=None):
         if version not in (3, 4, 5, 6) or schema_fingerprint(db) != expected_schema_fingerprint(version):
             raise ValueError('Pending imports require the canonical catalog schema.')
     except BaseException:
-        db.close()
-        raise
+        with _pending_db(db):
+            raise
     return db
 
 
@@ -428,7 +434,7 @@ def _journal_schema(db):
     def signature(connection):
         return [(row[0], row[1], row[2], ' '.join(row[3].split()) if row[3] else None)
                 for row in connection.execute('SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name')]
-    with closing(sqlite3.connect(':memory:')) as expected:
+    with _pending_db(sqlite3.connect(':memory:')) as expected:
         expected.executescript(_SCHEMA)
         if signature(db) != signature(expected) or db.execute('PRAGMA user_version').fetchone()[0] != 0:
             raise ValueError('Pending import journal has an unsupported schema.')
@@ -456,7 +462,7 @@ def _recover_live_journal(path, cancelled, *, limits):
             local_path(sidecar, exists=True)
     deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
     try:
-        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True,
+        with _pending_db(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True,
                                      isolation_level=None, timeout=0)) as db:
             db.set_progress_handler(
                 lambda: int(cancelled() or time.monotonic() >= deadline), 10_000)
@@ -564,14 +570,14 @@ def _journal(path, catalog, cancelled, *, limits=None):
             jobs[row['id']] = row
         return db, jobs
     except sqlite3.Error:
-        db.close()
         # SQLite's progress handler reports interruption as OperationalError.
-        # Preserve cooperative cancellation as a paused/cancelled operation.
-        _check(cancelled)
-        raise
+        # Determine the primary cancellation before closing the connection.
+        with _pending_db(db):
+            _check(cancelled)
+            raise
     except BaseException:
-        db.close()
-        raise
+        with _pending_db(db):
+            raise
 
 
 def _checkpoint(checkpoint, job, ordinal, kind):
@@ -877,17 +883,17 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
         catalog_path = app.database
     journal = None
     files, assets, bindings, profiles = [], {}, [], {}
-    try:
-        with closing(_catalog(catalog_path, limits=limits)) as catalog:
+    with ExitStack() as journal_owner:
+        with _pending_db(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             journal_path = root / 'imports.sqlite'
             if optional_present(journal_path):
                 _recover_live_journal(journal_path, cancelled, limits=limits)
                 source_db, _ = _journal(journal_path, catalog, cancelled, limits=limits)
                 with ExitStack() as owners:
-                    owners.enter_context(closing(source_db))
+                    owners.enter_context(_pending_db(source_db))
                     page_size = source_db.execute('PRAGMA page_size').fetchone()[0]
-                    backup = owners.enter_context(closing(sqlite3.connect(target / 'imports.sqlite')))
+                    backup = owners.enter_context(_pending_db(sqlite3.connect(target / 'imports.sqlite')))
                     def progress(status, remaining, total):
                         _check(cancelled)
                         if total * page_size > limits['pending'] - sidecar_bytes:
@@ -902,6 +908,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                     if backup.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                         raise ValueError('Pending journal snapshot is not self-contained.')
                 journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled, limits=limits)
+                journal_owner.enter_context(_pending_db(journal))
                 entry = _entry(target / 'imports.sqlite', 'imports.sqlite', cancelled)
                 if entry['size_bytes'] + sidecar_bytes > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
@@ -981,9 +988,6 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
         for entry in files:
             if entry['filename'] in before and _entry(root / entry['filename'], entry['filename'], cancelled) != entry:
                 raise ValueError('Pending import state changed during backup; retry after pausing imports.')
-    finally:
-        if journal is not None:
-            journal.close()
     result = dict(version=1, data_dir=str(root), files=sorted(files, key=lambda item: item['filename']),
                   assets=sorted(assets.values(), key=lambda item: item['filename']), sources=bindings)
     scan_pages = _scan_manifest(batches)
@@ -1203,11 +1207,12 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
     limits = pending_capacity(metadata)
     names = {entry['filename'] for entry in metadata['files']}
     journal = None
-    try:
-        with closing(_catalog(catalog_path, limits=limits)) as catalog:
+    with ExitStack() as journal_owner:
+        with _pending_db(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             if 'imports.sqlite' in names:
                 journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
+                journal_owner.enter_context(_pending_db(journal))
             requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled,
                                                    expected_files={entry['filename']: entry for entry in metadata['files']})
             _relations(requests, batches, reviews, jobs, journal, cancelled=cancelled)
@@ -1258,9 +1263,6 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                         raise ValueError('Pending original MIME or checksum mismatch.')
                 _source_checkpoints(asset, path, jobs, journal, cancelled)
             return requests, batches, assets, bindings
-    finally:
-        if journal is not None:
-            journal.close()
 
 
 def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
