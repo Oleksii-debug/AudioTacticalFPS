@@ -1,5 +1,63 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 04.12.2026 — #1823 MERGED; актуальний зріз 18 вимог і реальні обмеження OCR
+
+**DONE — source acceptance exact donor, not product release.** Donor `02e48d885b59b96d48d291bd67fc7678e03a6248`: independently parsed six push job logs; 305 strict receipts unique within jobs, all failed=skipped=pytest_exit=0. Separate PR-event run [47244170350](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244170350) actually ran both source jobs (not skipped): Windows 235/12336, Linux 38/1156, 0 FAIL/SKIP. Windows admission regression 4 PASS; Linux direct JUnit receipt gate 118 PASS includes that module, separately counted. No summing overlapping suites across jobs/OS.
+
+| Exact push evidence | Strict suites | PASS | FAIL | SKIP |
+|---|---:|---:|---:|---:|
+| [Windows platform](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136410/job/144742767243) | 235 | 12336 | 0 | 0 |
+| [Linux platform](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136410/job/144742766597) | 38 | 1156 | 0 | 0 |
+| [Windows recovery](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136566/job/144742766839) | 10 | 369 | 0 | 0 |
+| [Linux recovery](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136566/job/144742767195) | 10 | 369 | 0 | 0 |
+| [Windows import/citation](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136507/job/144742766673) | 6 | 427 | 0 | 0 |
+| [Linux import/citation](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47244136507/job/144742767039) | 6 | 427 | 0 | 0 |
+
+**DONE — GitHub actually merged #1823** at `d3acde01b91499e12bf56b1ded2cd6a56b9c4dc2`. Receiver `a6f766dc2a00813f50e3e6bf9ba3a2f8cbc7dd1f`, common ancestor `33704bd6aa6913c41ca0d1536f3fb1a1b75ceccc`. Four complete, non-truncated recursive trees: ancestor 3614, receiver 3623, donor 3615, merged 3624 leaf records. 3601 unchanged, 17 receiver-only, six donor-only, zero divergent paths and zero unexpected merged mode/type/blob records. All 12 independent receiver commits retained. No canonical branch mutations. Exact merged runtime is distinct from tested donor; new exact source [run 47252261495](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47252261495) started on separate qualification ref at merged SHA; final outcome pending.
+
+**Independent accepted-lane evidence, not transferred to merge SHA:** #1821 RES-06 exact donor `05824fafba008ef0097796b351f214f45b7a87cf`, [job 144741988752](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47243926820/job/144741988752), 833 PASS across eight strict suites, professional receipt module 68 PASS. Actual Piper two-line render, completed render reuse, actual Qwen direct review and actual direct Piper/verified replay all PASS. No human listening or professional clone quality claim. #1819 RES-08 exact donor `39bc9a6ea501ad18fb46f902e46e11ee19a4e8a7`, [run 47243529089](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47243529089), Linux 32 suites/1109 PASS, Windows 79/4540 PASS; actual Windows wx independent playback JSON 40 checks PASS, including five invalid positions retaining owned PCM and stopped Pause/Stop behavior, no physical audio or NVDA. Both PRs independently merged on receiver.
+
+**DONE diagnostic execution / FAIL OCR quality, rows 10 and 18.** RES-10 [merged multilingual glyph evidence](../../scripts/qualification/res10/MULTILINGUAL_GLYPHS_20261204.md) identified missing Slovak letters and Ukrainian Ґ/ґ. Independent RES-15 Linux Tesseract 5.5.0 census: 161 installed traineddata files, 160 extracted LSTM alphabets, auxiliary osd has no extracted LSTM alphabet. None of the extracted NFC symbol sets contains Ґ/ґ, Ĺ/ĺ or Ŕ/ŕ; no standalone combining acute observed. Exact local ukr and slk SHA256 match RES-10. New synthetic native comparison, eight identical clean two-line fixtures (two fonts, positive and negative controls) × four configurations ukr, Cyrillic, ukr+Cyrillic, Cyrillic+ukr: 32 native calls exit=0, each config matched 0/24 expected Ґ/ґ, zero false target matches, CER 5.357%, all four negative controls exact. This does not establish a universal limitation of other upstream model releases; no automatic spelling repair or engine promotion. [Exact tested census script](res15-ocr-alphabet-20261204/census.py) and [exact tested probe](res15-ocr-alphabet-20261204/ghe_probe.py), Git blobs 566fc8afefec12fca4e00b7c131eddd672c83c2f and b1877bb874770429ac55babf60800600845206e0. Raw output SHA256 census 10147561cbe5d98163e1ad93d7f1cacd7f3a02f63e90d336fc932a05098a5204, probe dbf75e2758e71725768252888dc8c2553f9cf494b61ec8ae37d8b23fd03634a7; raw JSON delivered separately. Commands in that folder: python census.py; python ghe_probe.py. Windows, actual product OCR integration and human acceptance remain NOT_RUN here.
+
+### Актуальний зріз: усі 18 фінальних gate OPEN
+
+База цього зрізу для кожного рядка — `d3acde01b91499e12bf56b1ded2cd6a56b9c4dc2`. Source evidence у таблиці — виконані strict receipts donor `02e48d885b59b96d48d291bd67fc7678e03a6248` Windows, якщо окремо не вказана інша ревізія. Не переносити verdict на інтегрований SHA до його власного приймання.
+
+| № | Модуль / звичайний вхід | Критерій | Перевірений доказ | Незакрита дія |
+|---|---|---|---|---|
+| 1 | audio/kx47_voice_profile.py, kx47_named_voice.py, kx47_omnivoice.py; ui/voice_profiles.py | Дозволений референс, один профіль і різні мови, стабільна ідентичність | OmniVoice admission 31, language evidence 33, KX47 OmniVoice 37 PASS | OPEN — current real authorized multilingual clone, timbre/listening, rights |
+| 2 | reader/speech_normalization.py, reading_state.py; ui/reading_desk.py | Точний текст, навігація, SAPI/Piper, вимова | Normalization 228, Piper reader 33/stress 200, SAPI admission 21 PASS | OPEN — real native SAPI4/5, current TTS and hearing |
+| 3 | audio/production.py, book_audio.py; ui/audio_studio.py, book_batch_dialog.py | Ролі, окремі дублі, глави, WAV/MP3, повторний рендер | Production 32, chapter metadata 556, real synthetic Flite/FFmpeg Studio 16 PASS | OPEN — long material, real authorized voices and listening |
+| 4 | audio/ffmpeg.py, recording.py; ui/audio_studio.py, audio_effects.py | Запис, DSP, мікшер, LUFS/true peak | Capture settlement 64, publication close 8 PASS | OPEN — current native Studio, hardware recording and listening |
+| 5 | audio/music.py; ui/audio_generation.py | Локальна музика, MIDI/нейронні рушії, кеш | MusicGen context 99, FluidSynth clock 183 PASS | OPEN — actual neural generation, rights, native playback |
+| 6 | assistant/production.py, llm.py; ui/assistant_dialog.py | Локальний типізований план, згода, спільні production services | Local step schema 22, review 7, real synthetic Studio 16; separate exact #1821 Qwen/Piper actual route PASS | OPEN — professional real voice/manual route and independent hearing |
+| 7 | transcription_service.py, transcription_quality.py; ui/transcription_dialog.py | ASR, таймкоди, WER/DER, мови та мовці | Bridge 29, finalization 21, session guard 18 PASS; historical real ASR evidence retained | OPEN — noise/clean tradeoff, diarization/DER, supplied worker |
+| 8 | audio/player.py, media_conversion.py; ui/playback_controls.py | Відтворення, навігація кадрами, черга, конвертація | Master playback preflight 742, cancel boundaries 193 PASS; separate #1819 native 40 PASS | OPEN — actual device/keyboard and long conversion |
+| 9 | assistant/translation_local.py; ui/translation_dialog.py | UA↔EN, терміни, оригінал, відновлення | Loopback 19, observer/schema 224, wire response 48 PASS | OPEN — actual translation quality, long jobs |
+| 10 | extract/, ingest/; ui/import_center.py, ocr_options.py | Змішані документи, OCR, точні джерела | Mixed corpus 1, TSV authority 13, gold metadata 37 PASS; exact local native glyph FAIL above | OPEN — verified glyph-capable model and large corpus |
+| 11 | catalog/, storage/, ingest/; ui/catalog_panel.py | Ізоляція, дублікати, масштаб і відновлення | Retained assets 51, mixed corpus 1, gold metadata 37 PASS | OPEN — 5000-file/large libraries, replay and restore |
+| 12 | search/, semantic.py, semantic_cache.py; ui/search_panel.py | Лексичний, семантичний, міжмовний пошук | Retrieval metrics 35, model-free evaluation 31, gold metadata 37 PASS | OPEN — held-out multilingual relevance and exact scale |
+| 13 | research/saved_evidence.py, citations/; ui/research_actions.py, word_citations_dialog.py | Цитата прив'язана до оригіналу/ревізії/сторінки; Word/Zotero | Gold metadata 37, revision snapshot 6, Word transport 29 PASS | OPEN — real Word/Zotero and independent citation checks |
+| 14 | providers.py, assistant/translation_local.py; ui/api_connections.py | Згода, ключі, бюджет, без повторного списання | HTTP framing 119, gateway loopback 19 PASS | OPEN — native vault, complete provider ledger |
+| 15 | library_backup.py, pending_backup.py, audio/backup.py; ui/save_all.py | Save All, crash/ENOSPC, restore, без replay | Project backup 34, publication close 8, ambiguous restore 4; 369 route PASS per OS | OPEN — complete native recovery graph and Windows lease equivalents |
+| 16 | ui/menu_localization.py, command_registry.py, language_matrix.py; audio/daisy.py | UK/EN, усі меню, клавіатура, UIA/MSAA/NVDA, DAISY | Main menu 18, publication 35, Braille ABI 31 PASS; historical #1825 signed-driver failure | OPEN — actual NVDA speech, full menus, physical Braille/device |
+| 17 | security/, managed_installation.py, delivery_contract.py; ui/trust_status.py | Підпис, SBOM, права, update/rollback | Wheel license 507, update metadata 26, delivery admission 57 PASS | OPEN — actual signed release, distribution rights, rollback |
+| 18 | language_qualification/catalog.py; ui/language_matrix.py | 135 catalog identities, declaration separate from execution | Catalog 32, UI 14, language boundary 8 PASS; independent local glyph inventory above | OPEN — actual per-engine/per-feature language qualification |
+
+| Мовна можливість | Заявлена підтримка / declared | Фактичний bounded evidence |
+|---|---|---|
+| Інтерфейс | UK/EN першого релізу | Main menu 18 source PASS; real NVDA NOT_RUN |
+| TTS | Встановлений рушій і мовні ресурси | Exact #1821 actual public Piper route PASS, not acoustic acceptance |
+| Клонування | Один дозволений профіль для доступних мов рушія | OmniVoice source contracts; prior GGUF/CPU inventory 646 declared IDs, not tested languages |
+| Вимова | Engine/dictionary-specific | Normalization 228 and Piper stress 200 source PASS; listening NOT_RUN |
+| OCR | Мови моделей OCR | Native exact installed Tesseract glyph FAIL, source text-authority PASS |
+| ASR | Мови встановленої моделі | Historical actual public mixed split timing PASS; quality not accepted |
+| Переклад | Локальний рушій і доступна пара | Source loopback/observer PASS; linguistic quality remains OPEN |
+| Пошук | Лексичний та локальний семантичний | Retrieval metrics 35 and model-free evaluation 31 PASS; held-out multilingual relevance OPEN |
+
+Команда source acceptance: python -B scripts/ci_check.py --jobs 2 <selected suites>; Linux direct receipt gate additionally scripts/res15_check_junit.py --pytest --noconftest. Exact selectors, commands and direct receipts in primary logs. Both requested synthetic routes (document→library→search→citation and script→voices/takes→scene→export/recovery) passed in the bounded donor scope; actual authorized neural voice, long real material, hearing and actual NVDA not implied. #1825 diagnostic confirmed driver trust failure; do not weaken signatures. No final application build/install. All 18 product gates remain OPEN. Next: exact merged runtime qualification; model/native quality; final Windows/NVDA/signing/rollback.
+
+
 ## 04.12.2026 — #1804: exact source PASS; PR-event admission regression
 
 **DONE — independently audited six actual push jobs on `afed98d3082c7f331b7c6bc279c1065b3bfc2451`.** 304 unique-in-job strict receipts; each pytest_exit=0, failed=0, skipped=0. Verified checkout identity in each log. Do not sum repeated suites across OS or jobs.
