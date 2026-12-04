@@ -1,0 +1,213 @@
+{
+  "schema": "canonical-integration-retake-packet/1",
+  "state": "DONE",
+  "generated_utc": "2026-12-04T22:51:49.681982+00:00",
+  "source_commit": "adf9f2f9bdc9bba5fa369891f7d8739d9ea01843",
+  "source_tree": "8e42e3a6be0822413e4a05eef92db2fbb4e0c232",
+  "reason_for_retake": "New accepted runtime and harness changes since the historical c1d6 result; all 16 selected modules rerun once in both source and installed modes.",
+  "changed_runtime_and_harness_paths_since_c1d6": [
+    "carr-library/scripts/ci_check.py",
+    "carr-library/src/carr_library/assistant/service.py",
+    "carr-library/src/carr_library/audio/jobs.py",
+    "carr-library/src/carr_library/audio/media_conversion.py",
+    "carr-library/src/carr_library/citations/bibliography_workbench.py",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+    "carr-library/src/carr_library/ingest/pipeline.py",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py",
+    "carr-library/src/carr_library/research/academic_library.py",
+    "carr-library/src/carr_library/storage/revisions.py",
+    "carr-library/src/carr_library/ui/audio_studio.py",
+    "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+    "carr-library/src/carr_library/ui/narration_editor.py",
+    "carr-library/src/carr_library/ui/playback_queue.py",
+    "carr-library/src/carr_library/ui/productivity.py",
+    "carr-library/src/carr_library/ui/save_all.py"
+  ],
+  "source_result": {
+    "status": "PASS",
+    "suites": 16,
+    "unique_passed_cases": 2574,
+    "failed": 0,
+    "skipped": 0,
+    "returncode": 0,
+    "elapsed_seconds": 64.25466774699998
+  },
+  "installed_result": {
+    "status": "PASS",
+    "suites": 16,
+    "unique_passed_cases": 2574,
+    "failed": 0,
+    "skipped": 0,
+    "returncode": 0,
+    "elapsed_seconds": 70.25139709399991,
+    "isolated_origin_checks": 16,
+    "declared_python_files_each": 475
+  },
+  "unique_case_count_note": "The same 2574 cases were run in two modes; do not sum them as unique tests.",
+  "source_bytes_unchanged_during_both_runs": true,
+  "wheel": {
+    "wheel": "/workspace/scratch/65d05310cdc5/installed-adf9f2f9-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "wheel_bytes": 2737595,
+    "wheel_sha256": "4e9147f23ebbd7aa710563ff00dd3b724fb919bb61cf1ad12e3c92f96d0b58ef",
+    "python_module_count": 475,
+    "private_reader_helper_included": true,
+    "private_reader_helper_sha256": "28ed744d71ff8fe4eaa9a2e12a6056ceda16364c78603c5ff232244192dc1d19",
+    "historical_c1d6_wheel_unchanged": true,
+    "historical_c1d6_wheel_sha256": "8fc7ab9b4be1bf336d9b14094e1198d7abdbc540187989a5823bfd25c69b5d37"
+  },
+  "verification": {
+    "source_commit": "adf9f2f9bdc9bba5fa369891f7d8739d9ea01843",
+    "source_tree": "8e42e3a6be0822413e4a05eef92db2fbb4e0c232",
+    "wheel_sha256": "4e9147f23ebbd7aa710563ff00dd3b724fb919bb61cf1ad12e3c92f96d0b58ef",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 546,
+    "required_runtime_files": 475
+  },
+  "dependencies": "Owned application environment reused, shared dependencies read-only; no downloads or shared test-env changes.",
+  "compressed_logs": [
+    {
+      "file": "source-strict.stdout.log.gz",
+      "bytes": 24609,
+      "sha256": "c01bb2965a845bb76eac123d3599882306dcd40dd14eb34c7d7ef9fcbd4142f7",
+      "uncompressed_file": "source-strict.stdout.log",
+      "uncompressed_bytes": 4321714,
+      "uncompressed_sha256": "3aed8838e16580601d9c31e40e5cdcefd6ed894bc9ebed87e764d4bec84b951a",
+      "lossless_round_trip_verified": true
+    },
+    {
+      "file": "installed-strict.stdout.log.gz",
+      "bytes": 24822,
+      "sha256": "db54a013d6aeb1ff2f8654328f92f0eae9469a8dc39f40232593690cfe0d8914",
+      "uncompressed_file": "installed-strict.stdout.log",
+      "uncompressed_bytes": 4319293,
+      "uncompressed_sha256": "5b9505a75e2bb0cecf13bc338a199e371a99fb73f571bfa7ad525d27d25dc90a",
+      "lossless_round_trip_verified": true
+    },
+    {
+      "file": "wheel-build.stdout.log.gz",
+      "bytes": 13191,
+      "sha256": "4f0e949fe8378a8493a1e88fa06aae13d95b1d6a366f08ac782c6809f88212da",
+      "uncompressed_file": "wheel-build.stdout.log",
+      "uncompressed_bytes": 140363,
+      "uncompressed_sha256": "8b3ddc55726b3698e13216b886f3b03526ca6e8224af24f5643e5003bb65d405",
+      "lossless_round_trip_verified": true
+    },
+    {
+      "file": "install.stdout.log.gz",
+      "bytes": 217,
+      "sha256": "dcb4fbc2da67b8cafd0c04a7facd98e77a7bbd0d54ccfebddb254d1f0e388920",
+      "uncompressed_file": "install.stdout.log",
+      "uncompressed_bytes": 472,
+      "uncompressed_sha256": "b52064fd6a61493467805bb2c7cd99de6143dfb82d65033ec19a6c9a14613ac3",
+      "lossless_round_trip_verified": true
+    },
+    {
+      "file": "pip-check.stdout.log.gz",
+      "bytes": 50,
+      "sha256": "19331bf55e9bdcae3bc4f121388ff289d6083fc54f6766dfde9259f47e5f1c8f",
+      "uncompressed_file": "pip-check.stdout.log",
+      "uncompressed_bytes": 30,
+      "uncompressed_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "lossless_round_trip_verified": true
+    }
+  ],
+  "files_to_copy_with_this_manifest": [
+    {
+      "file": "README_UK.md",
+      "bytes": 5335,
+      "sha256": "8dc735072c1b8af0e7386c274e9ffea7326291b6ead4a32bafd0041907f5b60e"
+    },
+    {
+      "file": "build_exact.py",
+      "bytes": 5301,
+      "sha256": "958f1975c9df988c721670d85f7911673d5af55c66acea39c01ab5fdb080b626"
+    },
+    {
+      "file": "install-record.json",
+      "bytes": 2602,
+      "sha256": "408478b236e27ded7978e87d7dce80553e67b6c452a5f46831245940fab73609"
+    },
+    {
+      "file": "install.stdout.log.gz",
+      "bytes": 217,
+      "sha256": "dcb4fbc2da67b8cafd0c04a7facd98e77a7bbd0d54ccfebddb254d1f0e388920"
+    },
+    {
+      "file": "installed-origin.json",
+      "bytes": 3232,
+      "sha256": "bc7880b62098ad002aec4c2f97912d7307f2d5a8d67ea4fbb02662d9dda25aab"
+    },
+    {
+      "file": "installed-strict.json",
+      "bytes": 81753,
+      "sha256": "427155bf794922f516b91d0296f3e012b86f3d841a8fb98e3a76646887e11d2f"
+    },
+    {
+      "file": "installed-strict.receipts.log",
+      "bytes": 4597,
+      "sha256": "dba9fe575f22725c7935fef71d147ce60ccbbc4a7c079d77a31ce0e62898ebd1"
+    },
+    {
+      "file": "installed-strict.stdout.log.gz",
+      "bytes": 24822,
+      "sha256": "db54a013d6aeb1ff2f8654328f92f0eae9469a8dc39f40232593690cfe0d8914"
+    },
+    {
+      "file": "pip-check.stdout.log.gz",
+      "bytes": 50,
+      "sha256": "19331bf55e9bdcae3bc4f121388ff289d6083fc54f6766dfde9259f47e5f1c8f"
+    },
+    {
+      "file": "run_exact.py",
+      "bytes": 9498,
+      "sha256": "e38c2f55caf33ea7f77a7cf5c6b5066b3ae492a632b2949abf60ce8dc8c82eb3"
+    },
+    {
+      "file": "source-strict.json",
+      "bytes": 81580,
+      "sha256": "56f845b15060854f198ec4ca2ae9af79b29f7a7c829a44f375fa667f64b13c0a"
+    },
+    {
+      "file": "source-strict.receipts.log",
+      "bytes": 3012,
+      "sha256": "c7a3b4ea96372ff73093e64557bea95abd4fed43724824bfc9bbcc7000e9434c"
+    },
+    {
+      "file": "source-strict.stdout.log.gz",
+      "bytes": 24609,
+      "sha256": "c01bb2965a845bb76eac123d3599882306dcd40dd14eb34c7d7ef9fcbd4142f7"
+    },
+    {
+      "file": "verify_existing_wheel.py",
+      "bytes": 1609,
+      "sha256": "8d327e7c1d6e744c1e9dbdc30a198e0875156b3f33930ce6ec9e6b4b7f18625a"
+    },
+    {
+      "file": "wheel-build.stdout.log.gz",
+      "bytes": 13191,
+      "sha256": "4f0e949fe8378a8493a1e88fa06aae13d95b1d6a366f08ac782c6809f88212da"
+    },
+    {
+      "file": "wheel-source-verification.json",
+      "bytes": 2608,
+      "sha256": "cac285fc4903e837cfe06c25678134526e477fd7c3f0b3d400e25fefc3f32f98"
+    }
+  ],
+  "packet_bytes_excluding_manifest": 264016,
+  "scratch_only_excluded_from_commit": [
+    "source-strict.stdout.log",
+    "installed-strict.stdout.log",
+    "wheel-build.stdout.log",
+    "/workspace/scratch/65d05310cdc5/installed-adf9f2f9-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "install.stdout.log",
+    "pip-check.stdout.log"
+  ],
+  "not_run": [
+    "Windows execution",
+    "Windows installer build or execution",
+    "Physical playback or NVDA",
+    "Neural model inference",
+    "Separate full installed bulk qualification"
+  ]
+}

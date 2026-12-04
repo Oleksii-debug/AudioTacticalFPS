@@ -172,7 +172,7 @@ def test_real_commit_process_death(tmp_path, monkeypatch, route, boundary):
 
 @pytest.mark.parametrize("route", ["ordinary", "streamed", "file-pdf"])
 @pytest.mark.parametrize("kind", ["io", "stop"])
-def test_repeated_commit_errors_preserve_pending_publication_recovery(tmp_path, monkeypatch, route, kind):
+def test_commit_returns_error_after_actual_publication(tmp_path, monkeypatch, route, kind):
     target = tmp_path / "library.sqlite"
     relative, original = _source(tmp_path, route)
     original_connect = sqlite3.connect

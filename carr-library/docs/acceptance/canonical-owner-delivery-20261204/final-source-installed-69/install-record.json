@@ -1,0 +1,45 @@
+{
+  "source_commit": "69a59b17c7b5432fa36cd7993031fcb7af5b19e4",
+  "wheel_sha256": "db93c00eb5057ef64066bade699ea691d741fb9e60dfc8add706f1e17700b82b",
+  "commands": [
+    {
+      "command": [
+        "/tmp/resonance-qualification-69a59b17-20261204/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "/tmp/resonance-qualification-69a59b17-20261204/wheel-build/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+      ],
+      "returncode": 0,
+      "stdout_file": "install.stdout.log",
+      "stdout_sha256": "d22a08a3da55f89ffa06667913a4045274004c63a1d60680b6bf2c2ab4b37f46"
+    },
+    {
+      "command": [
+        "/tmp/resonance-qualification-69a59b17-20261204/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "stdout_file": "pip-check.stdout.log",
+      "stdout_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  ],
+  "origin_command": [
+    "/tmp/resonance-qualification-69a59b17-20261204/environment/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,importlib,importlib.metadata as m,json,site,sys\nfrom pathlib import Path\nrepo=Path(sys.argv[1]);selected={}\nfor name in ('carr_library','bootstrap','carr_library.reader._capture_original','carr_library.audio.media_worker','carr_library.conversion.service','carr_library.audio.jobs','carr_library.ingest.pipeline'):\n module=importlib.import_module(name);path=Path(module.__file__).resolve(strict=True)\n assert path.is_relative_to(Path(sys.prefix).resolve()) and not path.is_relative_to(repo)\n if name=='bootstrap': expected=repo/'carr-library/bootstrap/__init__.py'\n elif name=='carr_library': expected=repo/'carr-library/src/carr_library/__init__.py'\n else: expected=(repo/'carr-library/src').joinpath(*name.split('.')).with_suffix('.py')\n assert path.read_bytes()==expected.read_bytes()\n selected[name]=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())\nprint(json.dumps(dict(isolated=bool(sys.flags.isolated),bytecode_disabled=bool(sys.flags.dont_write_bytecode),user_site_enabled=site.ENABLE_USER_SITE,python=sys.executable,prefix=sys.prefix,sys_path=sys.path,selected_modules=selected,pytest=m.version('pytest'),reportlab=m.version('reportlab')),indent=2))\n",
+    "/tmp/resonance-owner-final-20261204"
+  ],
+  "shared_test_environment_modified": false,
+  "downloads": false,
+  "old_c1d6_and_adf_wheels_unchanged": true
+}
