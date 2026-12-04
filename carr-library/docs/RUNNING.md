@@ -22,7 +22,10 @@ restart it and open the same `Setup.cmd` again. After success, open
 
 ## Optional complete Windows archive
 
-For the complete `Resonance-Windows-<revision>.zip` delivery:
+For a complete `Resonance-Windows-<revision>.zip` delivery, first read its
+`START_HERE_UK.txt` and use the setup command named there. If it names
+`Setup.cmd`, follow the steps above. The following separate route applies
+only when the received instructions name `SetupOnThisPC.cmd`:
 
 1. Extract the entire ZIP into a new local folder. Open the extracted
    `Universal-Research-Library` folder. Do not launch files inside the ZIP viewer.
@@ -49,9 +52,10 @@ for the Ukrainian setup guide and the recorded installed path.
 ## Already prepared offline Windows package
 
 This separate route applies to a complete package whose supplemental native
-runtime has already been prepared locally. Follow the setup command named in the received `START_HERE_UK.txt`: the
-Application/Sources delivery uses `Setup.cmd`, and the optional complete archive
-uses `SetupOnThisPC.cmd`. Running an inner `Install.cmd` directly does not perform
+runtime has already been prepared locally. Follow the setup command named in the
+received `START_HERE_UK.txt`. The Application/Sources delivery uses `Setup.cmd`;
+for a complete archive, its instructions identify the appropriate setup route.
+Running an inner `Install.cmd` directly does not perform
 the prerequisite preparation.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
