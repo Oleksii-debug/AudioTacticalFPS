@@ -1,4 +1,7 @@
 """Regression for sparse language overrides and actual synthesis routing."""
+import struct
+import wave
+
 import pytest
 from carr_library.audio.production import _srt_document
 from carr_library.audio.models import SAMPLE_RATES
@@ -6,6 +9,7 @@ from carr_library.audio.models import SAMPLE_RATES
 from verify_selective_render import (
     PAUSE_FRAMES, SHORT_PROFILES, SHORT_LANGUAGE_OVERRIDES,
     verify_delivery_events, verify_synthesis_requests, verify_line_timing, verify_srt_cues,
+    verify_caption_identity, verify_chapter_pcm,
 )
 
 
@@ -180,3 +184,76 @@ def test_measured_subtitle_timeline(fault):
     else:
         with pytest.raises(AssertionError):
             verify_line_timing(timeline)
+
+@pytest.mark.parametrize('fault', ['valid', 'role', 'swap-roles', 'text', 'missing', 'extra', 'short-expected-roles'])
+def test_authored_caption_identity(fault):
+    texts = ['Так?', 'Yes.']
+    roles = ['Guide', 'Guest']
+    lines = [dict(role=role, text=text) for role, text in zip(roles, texts)]
+    if fault == 'role':
+        lines[0]['role'] = 'Unknown'
+    elif fault == 'swap-roles':
+        lines[0]['role'], lines[1]['role'] = lines[1]['role'], lines[0]['role']
+    elif fault == 'text':
+        lines[0]['text'] += '!'
+    elif fault == 'missing':
+        lines.pop()
+    elif fault == 'extra':
+        lines.append(lines[0].copy())
+    elif fault == 'short-expected-roles':
+        roles.pop()
+    if fault == 'valid':
+        verify_caption_identity(lines, texts, roles)
+    else:
+        with pytest.raises(AssertionError):
+            verify_caption_identity(lines, texts, roles)
+
+
+@pytest.mark.parametrize('fault', ['valid', 'swapped', 'repeated', 'last-frame', 'master-frame',
+                                   'truncated-both', 'wrong-width', 'wrong-rate', 'wrong-channels',
+                                   'chapter-gap', 'chapter-overlap', 'short-inventory'])
+def test_exact_chapter_pcm(tmp_path, fault):
+    rate, count = 8000, 4101
+    a, b = struct.pack('<hh', 101, -202) * count, struct.pack('<hh', -303, 404) * count
+    master, first, second = a + b, a, b
+    chapters = [dict(start_frame=0, end_frame=count), dict(start_frame=count, end_frame=2 * count)]
+    width, channels, chapter_rate = 2, 2, rate
+    if fault == 'swapped':
+        first, second = b, a
+    elif fault == 'repeated':
+        second = a
+    elif fault == 'last-frame':
+        second = second[:-4] + bytes(4)
+    elif fault == 'master-frame':
+        master = master[:-4] + bytes(4)
+    elif fault == 'wrong-width':
+        width, first = 1, bytes(count * 2)
+    elif fault == 'wrong-rate':
+        chapter_rate = 16000
+    elif fault == 'wrong-channels':
+        channels, first = 1, bytes(count * 2)
+    elif fault == 'chapter-gap':
+        chapters[1]['start_frame'] += 1
+    elif fault == 'chapter-overlap':
+        chapters[1]['start_frame'] -= 1
+    elif fault == 'short-inventory':
+        chapters.pop()
+
+    def write(name, pcm, *, sample_width=2, channel_count=2, sample_rate=rate):
+        with wave.open(str(tmp_path / name), 'wb') as audio:
+            audio.setparams((channel_count, sample_width, sample_rate, 0, 'NONE', 'not compressed'))
+            audio.writeframes(pcm)
+
+    write('master.wav', master)
+    write('chapter-000001.wav', first, sample_width=width, channel_count=channels, sample_rate=chapter_rate)
+    write('chapter-000002.wav', second)
+    if fault == 'truncated-both':
+        # Preserve headers, but remove a physical frame from both files.
+        for name in ('master.wav', 'chapter-000002.wav'):
+            path = tmp_path / name
+            path.write_bytes(path.read_bytes()[:-4])
+    if fault == 'valid':
+        verify_chapter_pcm(tmp_path, chapters, rate)
+    else:
+        with pytest.raises(AssertionError):
+            verify_chapter_pcm(tmp_path, chapters, rate)
