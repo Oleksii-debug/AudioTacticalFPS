@@ -731,3 +731,53 @@ def test_invalid_mode_never_launches_owned_child(environment):
         env['run'](inference_mode='unknown')
     assert env['calls'] == []
     assert_clean(env)
+
+
+@pytest.mark.parametrize('duration_ms', [30001, 60000])
+def test_long_streaming_recording_is_one_owned_call_with_global_timestamps(
+        environment, tmp_path, monkeypatch, duration_ms):
+    """Source/owned synthetic child contract; not a neural identity-quality claim."""
+    env = environment
+    frames = duration_ms * 16
+    write_wav(env['media'], frames=frames)
+    env['project']['duration_ms'] = duration_ms
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    start_ms = duration_ms - 1000
+    env['project']['cues'][-1].update(start_ms=start_ms, end_ms=duration_ms)
+    start = f'{start_ms // 1000}.{start_ms % 1000:03d}'
+    anchor = "        ('4.000', '1.000', 'speaker_1'),"
+    assert WORKER.count(anchor) == 1
+    worker = WORKER.replace(anchor, anchor + "\n        (" + repr(start) + ", '1.000', 'speaker_1'),")
+    (tmp_path / 'native_protocol.py').write_text(worker, encoding='utf-8')
+    original_run = native.capture_process.run_process
+    observed_frames = []
+    def inspect(args, **kwargs):
+        with wave.open(args[2], 'rb') as audio:
+            observed_frames.append(audio.getnframes())
+        return original_run(args, **kwargs)
+    monkeypatch.setattr(native.capture_process, 'run_process', inspect)
+    before = deepcopy(env['project'])
+    result = env['run']()
+    assert env['project'] == before
+    assert observed_frames == [frames]
+    assert len(env['calls']) == 1
+    args, _ = env['calls'][0]
+    assert '--preset' in args and '--offline' not in args
+    annotation = result['speaker_annotation']['observation']
+    assert annotation['duration_ms'] == duration_ms
+    assert annotation['speakers'][-1] == dict(
+        speaker='speaker_1', start_ms=start_ms, end_ms=duration_ms)
+    assert 'speaker_1' in result['cues'][0]['speakers']
+    assert result['cues'][-1]['speakers'] == ['speaker_1']
+    assert_clean(env)
+
+
+def test_long_full_attention_refusal_cannot_fallback_or_launch(environment):
+    env = environment
+    env['project']['duration_ms'] = 30001
+    before = deepcopy(env['project'])
+    with pytest.raises(ValueError, match='30-second'):
+        env['run'](inference_mode='full-attention')
+    assert env['project'] == before
+    assert env['calls'] == []
+    assert_clean(env)
