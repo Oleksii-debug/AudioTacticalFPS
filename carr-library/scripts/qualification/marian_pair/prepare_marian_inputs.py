@@ -296,6 +296,19 @@ def member_name(value):
     return relative
 
 
+def owning_metadata(path, name, version):
+    """Only the owning distribution's top-level metadata controls its wheel."""
+    parts = PurePosixPath(path).parts
+    if (len(parts) != 2 or parts[1] not in ("METADATA", "WHEEL", "RECORD")
+            or not parts[0].endswith(".dist-info")):
+        return None
+    distribution, separator, actual_version = parts[0][:-len(".dist-info")].rpartition("-")
+    canonical = re.sub(r"[-_.]+", "-", distribution).lower()
+    require(separator and canonical == name and actual_version == version,
+            "Original wheel has foreign top-level distribution metadata.")
+    return parts[1]
+
+
 def audit_archive(path, row, totals):
     require(regular(path).st_size == row["bytes"] and digest(path) == row["sha256"],
             "Original wheel bytes changed.")
@@ -318,7 +331,7 @@ def audit_archive(path, row, totals):
                 require(entry.file_size == 0, "Directory member carries payload.")
                 continue
             observed, count = hashlib.sha256(), 0
-            capture = entry.filename.endswith((".dist-info/METADATA", ".dist-info/WHEEL", ".dist-info/RECORD"))
+            capture = owning_metadata(entry.filename, row["name"], row["version"]) is not None
             require(not capture or entry.file_size <= 2 * 1024**2, "Wheel metadata exceeds allowance.")
             chunks = [] if capture else None
             with archive.open(entry) as stream:
@@ -334,7 +347,7 @@ def audit_archive(path, row, totals):
     require(digest(path) == row["sha256"], "Wheel changed during complete CRC/hash read.")
     by_suffix = {}
     for suffix in ("METADATA", "WHEEL", "RECORD"):
-        matching = [name for name in selected if name.endswith(".dist-info/" + suffix)]
+        matching = [name for name in selected if PurePosixPath(name).name == suffix]
         require(len(matching) == 1, "Complete distribution metadata is missing or ambiguous.")
         by_suffix[suffix] = matching[0]
     require(len({name.rsplit("/", 1)[0] for name in by_suffix.values()}) == 1,
@@ -582,7 +595,7 @@ def audit_installed(args, wheels):
             entries = archive.infolist()
             names = [entry.filename for entry in entries]
             require(len(names) == len(set(names)), "Duplicate original wheel member.")
-            local_rows = []
+            local_rows, wheel_records = [], 0
             for entry in entries:
                 relative = PurePosixPath(entry.filename)
                 mode = stat.S_IFMT(entry.external_attr >> 16)
@@ -602,8 +615,9 @@ def audit_installed(args, wheels):
                         count += len(block)
                 require(count == entry.file_size, "Incomplete original wheel member.")
                 local_rows.append({"path": entry.filename, "bytes": count, "sha256": value.hexdigest()})
-                if entry.filename.endswith(".dist-info/RECORD"):
+                if owning_metadata(entry.filename, row["name"], row["version"]) == "RECORD":
                     record_count += 1
+                    wheel_records += 1
                     continue
                 if ".data/" in entry.filename:
                     _, tail = entry.filename.split(".data/", 1)
@@ -619,6 +633,7 @@ def audit_installed(args, wheels):
                         "Installed bytes differ from the original pinned wheel: " + entry.filename)
                 installed.append({"distribution": row["name"], "path": str(target.relative_to(prefix)),
                                   "bytes": count, "sha256": value.hexdigest()})
+        require(wheel_records == 1, "Original wheel must contain exactly its one top-level RECORD.")
         require(digest(wheel) == row["sha256"], "Original wheel changed during installed audit.")
         inventory.append({"filename": row["filename"], "sha256": row["sha256"], "members": local_rows})
     require(record_count == 30, "Incomplete original distribution RECORD coverage.")

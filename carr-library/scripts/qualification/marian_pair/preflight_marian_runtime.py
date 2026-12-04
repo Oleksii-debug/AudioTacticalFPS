@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import sys
 
-INPUT_BLOB = "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4"
+INPUT_BLOB = "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
 CONVERTER_BLOB = "4874a8a9788e634cccbe24accd4dba5ed1912a83"
 
 

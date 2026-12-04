@@ -13,19 +13,19 @@ import zipfile
 
 APP = "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
 APP_TREE = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
-INPUTS = "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4"
+INPUTS = "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
 CONVERTER = "4874a8a9788e634cccbe24accd4dba5ed1912a83"
 CORE = "3d10587b9feaa13724e6adb8b817332221fd36f2"
-ABI = "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e"
+ABI = "053553ad0a223717036e44f01e4f459c53bda655"
 LONG = "2a7f078672bc7bbc48bb736616ac7fcbd6139374"
-OWNER = "6e9c2387572a99c9ac219f2583733471ceb17265"
+OWNER = "b6578b0f8135b12973b4ec410e0a9ffa4fe0104c"
 BOOTSTRAP = "face0b8695b00551051d5a84f2e891c667ca4357"
 METADATA = "74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166"
 CONTRACT = "2b1761c99bad1a1a6e50820af23270432dcdf8cac17fe635f90d751da9aa8317"
 APACHE = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
 ZIP_NAME = "Resonance-Marian-EN-UK-Conversion-Inputs.zip"
 QUALIFICATION_NAME = "Resonance-Marian-EN-UK-Conversion-Qualification.json"
-EXPECTED_TESTS = {"runtime": 26, "inputs": 16, "long-sources": 4, "owner": 2, "binder": 4, "publisher": 13}
+EXPECTED_TESTS = {"runtime": 26, "inputs": 23, "long-sources": 4, "owner": 2, "binder": 4, "publisher": 13}
 
 
 def require(value, message):

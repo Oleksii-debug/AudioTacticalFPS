@@ -20,8 +20,8 @@ import time
 
 CHILD_BLOBS = {
     "convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
-    "prepare_marian_inputs.py": "6efbaa5bf4c022c6440db6a0b19d6adf4df074c4",
-    "preflight_marian_runtime.py": "5f9d450d14ba8bdb723a1628168d5cf44e9ce90e",
+    "prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+    "preflight_marian_runtime.py": "053553ad0a223717036e44f01e4f459c53bda655",
     "check_marian_long_sources.py": "2a7f078672bc7bbc48bb736616ac7fcbd6139374",
     "marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
 }
