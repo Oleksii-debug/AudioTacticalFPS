@@ -380,6 +380,10 @@ def validate_runtime_sbom(bom, pins):
         actual.add(identity)
         if identity not in expected:
             raise ValueError("runtime SBOM does not match the dependency lock")
+        # The selected Python wheel identity must also match any supplied PURL.
+        # The supported flat inventory uses canonical PyPI URLs without qualifiers.
+        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{item['version']}":
+            raise ValueError("runtime SBOM package URL does not match the dependency lock")
         if "bom-ref" in item:
             ref = item["bom-ref"]
             if type(ref) is not str or not ref.strip() or ref in refs:
