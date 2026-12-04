@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3c17479cc5549caaaccee07a221afdad5915bbc5
+          ref: cf751b6526974c58af95052fc8c6943b2cc3fa63
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -39,11 +39,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-native-results
-          test "$(git rev-parse HEAD)" = 3c17479cc5549caaaccee07a221afdad5915bbc5
+          test "$(git rev-parse HEAD)" = cf751b6526974c58af95052fc8c6943b2cc3fa63
           test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 0b6a5f1b973515991eb19c1a824dfa99a4feab31
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_cache_receipt_create_only.py)" = 3732a0bfa81ddc19246a127143a99d0e627d71e8
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_uncertain_receipt.py)" = 6e13f455d5d1d733dbd3235aa6f530f6f04a7191
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_chunk_cache_budget.py)" = 45a77dcb86ee1a05c194e8d6579c14e2efef5fbc
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res03_cache_stop.py)" = b395f5651344c994ba13402466c2a8000d738c41
           git rev-parse HEAD > res12-native-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -88,6 +89,24 @@ jobs:
           assert failed == {'test_seal_never_replaces_foreign_receipt[existing]', 'test_seal_never_replaces_foreign_receipt[after_payload]', 'test_seal_never_replaces_foreign_receipt[after_stage]', 'test_native_no_replace_protects_receipt_after_admission'}, failed
           assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
           print('Baseline: four receipt conflict failures; two controls pass.')
+          PY
+      - name: Reproduce obsolete Stop fixture on unchanged cache lookup
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          testfile=tests/audio/test_res03_cache_stop.py
+          git show 2cd71ebb91a4ee2e91d3f0a6fd4eee3daa029762:carr-library/$testfile > "$testfile"
+          test "$(git hash-object "$testfile")" = 0de3403980183b262507445a3cc9b4f84ab00f08
+          trap 'git restore --source=HEAD -- "$testfile"' EXIT
+          rc=0
+          python -m pytest -ra -q "$testfile" -k test_stop_arrives_during_cache_miss --junitxml=res12-native-results/old-stop-fixture.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/old-stop-fixture.xml').findall('.//testcase')
+          assert len(cases) == 1
+          assert 'DID NOT RAISE' in cases[0].find('failure').attrib['message']
+          print('Old Stop fixture did not reach lstat admission; corrected fixture will require it.')
           PY
       - name: Exact candidate and cache rollback/recovery contracts
         if: steps.admission.outcome == 'success' && !cancelled()
