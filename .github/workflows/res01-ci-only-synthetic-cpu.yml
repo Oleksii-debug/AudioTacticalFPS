@@ -1,0 +1,257 @@
+name: RES-01 CI-only composed AVX2 scene qualification
+on:
+  pull_request:
+    branches: [resonance/res01-avx2-product-guard-807f670]
+    paths: ['.github/workflows/res01-ci-only-synthetic-cpu.yml', 'carr-library/docs/reference/kx47/omnivoice_languages.tsv']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  public-byte-check:
+    if: github.head_ref == 'resonance/res01-ci-only-avx2-c3c7962'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require only the two diagnostic additions over the exact combined product candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "c3c7962012bd80fd56b791c12384ba40e17efab2"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv')"
+          git rev-parse HEAD
+          git rev-parse HEAD^
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Fetch and hash only the two public pinned GGUF files
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          evidence = root / 'evidence'
+          evidence.mkdir(parents=True, exist_ok=False)
+          models = root / 'toolkit' / 'Моделі' / 'GGUF'
+          models.mkdir(parents=True)
+          revision = '361609388ae572a820d085185bbbe2a2aac4b30e'
+          expected = {
+              'omnivoice-base-Q4_K_M.gguf': '4836ba5affcb83c04d08b3e96b6e48ac839947ee3864188739807b68e0e159c6',
+              'omnivoice-tokenizer-Q4_K_M.gguf': '988fc32bc699bce361c44e9af8383be9811960441f293eb5ab4ec6bf6386378d',
+          }
+          result = {'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                    'repository': 'Serveurperso/OmniVoice-GGUF', 'revision': revision,
+                    'weights_license': 'CC-BY-NC-4.0', 'inference': 'NOT_RUN', 'files': {}}
+          assert result['source_sha'] == '${{ github.event.pull_request.head.sha }}'
+          def save():
+              (evidence / 'public-weight-hashes.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+          save()
+          for name, pin in expected.items():
+              url = f'https://huggingface.co/Serveurperso/OmniVoice-GGUF/resolve/{revision}/{name}'
+              temp = models / (name + '.partial')
+              subprocess.run(['curl.exe', '--fail', '--location', '--retry', '2',
+                              '--connect-timeout', '30', '--max-time', '480',
+                              '--max-filesize', '1073741824', '--proto', '=https',
+                              '--proto-redir', '=https', '--silent', '--show-error',
+                              '--output', str(temp), url], check=True)
+              with temp.open('rb') as stream:
+                  magic = stream.read(4)
+                  stream.seek(0)
+                  actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+              result['files'][name] = {'sha256': actual, 'expected': pin, 'bytes': temp.stat().st_size,
+                                       'status': 'PASS' if actual == pin and magic == b'GGUF' else 'FAIL'}
+              save()
+              if result['files'][name]['status'] != 'PASS':
+                  raise SystemExit('Public GGUF bytes do not match the reviewed pin: ' + name)
+              temp.rename(models / name)
+              print(name, actual, 'PASS')
+          PY
+      - name: Acquire the previously accepted native CPU artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, pathlib, subprocess, zipfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          archive = root / 'cpu-artifact.zip'
+          with archive.open('wb') as stream:
+              subprocess.run(['gh', 'api', 'repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15782596861/zip'],
+                             stdout=stream, check=True)
+          with archive.open('rb') as stream:
+              checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if checksum != '6dc44998b6558f9e56b4848313ec303ee967fdd58cc428513e9ac537315ff691':
+              raise SystemExit('Native artifact archive does not match the reviewed digest.')
+          target = root / 'toolkit' / 'Інструменти' / 'OmniVoiceCPUAVX2'
+          target.mkdir(parents=True)
+          expected = {'libomnivoice.dll': '6b230d7dcdcbcb2cbef01bd340a62d544c4a17a40d91be35be07036db9a15f65',
+                      'capability.exe': '653ffbfbf3b43dbb613a7483a149707642fd10c335333ddf6d2b2da95773849e'}
+          with zipfile.ZipFile(archive) as bundle:
+              for name, pin in expected.items():
+                  a = bundle.read('omnivoice-cpu-observations/build-a/' + name)
+                  b = bundle.read('omnivoice-cpu-observations/build-b/' + name)
+                  if a != b or hashlib.sha256(a).hexdigest() != pin:
+                      raise SystemExit('Native AVX2 bytes differ from the accepted package: ' + name)
+                  (target / name).write_bytes(a)
+                  print(name, pin, 'PASS')
+          PY
+      - name: Verify the full physical inventory through the product runtime
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==2.3.5
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          toolkit = root / 'toolkit'
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          from carr_library.audio import kx47_omnivoice as omni
+          # Exact non-personal language catalog from owner-authorized KX-47 handoff, diagnostic only.
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/docs/reference/kx47/omnivoice_languages.tsv'], text=True).strip() == '08c21639a6fba927c7116e6fdd9af4570adb1bd7'
+          for name, rel in [('unified_model.py', omni._SCRIPT), ('omnivoice_languages.tsv', omni._CATALOG)]:
+              target = toolkit / rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(subprocess.check_output(['git', 'show', 'HEAD:carr-library/docs/reference/kx47/' + name]))
+          subprocess.run([sys.executable, '-m', 'venv', '--without-pip', '--system-site-packages', str(toolkit / '.venv-host')], check=True)
+          native, assets = omni._runtime_spec('CPU', root=toolkit)
+          assert native == omni._AVX2_NATIVE
+          identity = omni.digest(assets)
+          with omni._runtime(toolkit, lambda: False, device='CPU', runtime_sha=identity) as (_, _, interpreter, declared):
+              assert {'uk', 'en', 'ja', 'pl', 'sk'} <= declared
+              receipt = {'status': 'PHYSICAL_RUNTIME_INVENTORY_PASS',
+                         'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                         'product_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip(),
+                         'runtime_pack': native, 'runtime_sha256': identity, 'runtime_hashes': assets,
+                         'interpreter_sha256': interpreter, 'declared_languages': sorted(declared),
+                         'rendered_languages': [], 'inference': 'NOT_RUN', 'listening_quality': 'NOT_RUN',
+                         'NVDA': 'NOT_RUN', 'commercial_clearance': 'NOT_RUN'}
+              (root / 'evidence' / 'physical-runtime.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+          print('PHYSICAL_RUNTIME_INVENTORY_PASS', identity, 'declared:', len(declared))
+          PY
+      - name: Prepare the product-pinned FFmpeg runtime without installing the application
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, subprocess, sys
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          from carr_library.audio.runtime import (
+              FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_BYTES, FFMPEG_ARCHIVE_SHA256,
+              FFMPEG_WINDOWS_SHA256, file_sha256, verify_runtime)
+          archive = root / 'ffmpeg-pinned.zip'
+          target = root / 'audio-runtime'
+          subprocess.run(['curl.exe', '--fail', '--location', '--retry', '2',
+                          '--connect-timeout', '30', '--max-time', '480',
+                          '--max-filesize', str(FFMPEG_ARCHIVE_BYTES),
+                          '--proto', '=https', '--proto-redir', '=https',
+                          '--silent', '--show-error', '--output', str(archive),
+                          FFMPEG_ARCHIVE_URL], check=True)
+          if archive.stat().st_size != FFMPEG_ARCHIVE_BYTES or file_sha256(archive) != FFMPEG_ARCHIVE_SHA256:
+              raise RuntimeError('Pinned FFmpeg archive identity mismatch.')
+          subprocess.run([sys.executable, 'packaging/prepare_ffmpeg_runtime.py',
+                          '--archive', str(archive), '--destination', str(target),
+                          '--verify-native'], check=True, timeout=300)
+          manifest = verify_runtime(target)
+          if manifest['native_validation']['status'] != 'PASS' or file_sha256(target / 'ffmpeg.exe') != FFMPEG_WINDOWS_SHA256:
+              raise RuntimeError('Pinned FFmpeg native verification failed.')
+          (root / 'evidence' / 'ffmpeg-runtime.json').write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+          print('PINNED_FFMPEG_NATIVE_PASS', FFMPEG_WINDOWS_SHA256)
+          PY
+      - name: Create a monolingual synthetic English reference without private recordings
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.Speech
+          $root = Join-Path $env:RUNNER_TEMP 'res01-public-gguf'
+          $text = 'This is a synthetic reference for an offline speech test. The morning is quiet and the sky is clear.'
+          $speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          try {
+            $english = @($speaker.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.TwoLetterISOLanguageName -eq 'en' })
+            if ($english.Count -eq 0) { throw 'No installed English synthetic speech voice.' }
+            $speaker.SelectVoice($english[0].VoiceInfo.Name)
+            $format = [System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(24000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+            $speaker.SetOutputToWaveFile((Join-Path $root 'synthetic.wav'), $format)
+            $speaker.Speak($text)
+            $speaker.SetOutputToNull()
+          } finally { $speaker.Dispose() }
+          [IO.File]::WriteAllText((Join-Path $root 'synthetic.txt'), $text, (New-Object System.Text.UTF8Encoding($false)))
+      - name: Execute the existing product bilingual scene acceptance with the dedicated CPU pack
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, runpy, shutil, subprocess, sys, wave
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-public-gguf'
+          evidence = root / 'evidence'
+          output = root / 'synthetic-scene'
+          reference = root / 'synthetic.wav'
+          transcript = root / 'synthetic.txt'
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256, file_sha256, verify_runtime
+          from carr_library.operations import ResourceLimits
+          allowance = ResourceLimits().cpu_slots
+          print('DEFAULT_BROKER_CPU_SLOTS', allowance)
+          if allowance < 2:
+              raise RuntimeError('This runner does not admit two CPU slots under the existing policy.')
+          ffmpeg = (root / 'audio-runtime' / 'ffmpeg.exe').resolve(strict=True)
+          manifest = verify_runtime(ffmpeg.parent)
+          if manifest['native_validation']['status'] != 'PASS' or file_sha256(ffmpeg) != FFMPEG_WINDOWS_SHA256:
+              raise RuntimeError('The explicit pinned FFmpeg runtime is not qualified.')
+          with wave.open(str(reference), 'rb') as wav:
+              assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (24000, 1, 2)
+              assert 72000 <= wav.getnframes() <= 720000
+          sys.path.insert(0, str(pathlib.Path.cwd() / 'src'))
+          sys.argv = ['res01_omnivoice_acceptance.py', '--toolkit', str(root / 'toolkit'),
+                      '--reference', str(reference), '--transcript', str(transcript),
+                      '--ffmpeg', str(ffmpeg), '--output', str(output),
+                      '--reference-language', 'en', '--languages', 'en', 'uk',
+                      '--device', 'CPU', '--authorized',
+                      '--personal-noncommercial', '--reference-is-monolingual']
+          try:
+              runpy.run_path('scripts/res01_omnivoice_acceptance.py', run_name='__main__')
+              receipt = json.loads((output / 'acceptance.json').read_text(encoding='utf-8'))
+              assert receipt['status'] == 'PASS' and receipt['device'] == 'CPU'
+              assert receipt['rendered_languages'] == ['en', 'uk']
+              assert receipt['runtime_pack'] == 'Інструменти/OmniVoiceCPUAVX2'
+              assert receipt['profile_reopened'] and receipt['checkpoint_cancelled']
+              assert receipt['edited_calls'] == 1 and receipt['exact_replay_calls'] == 0
+              print('SYNTHETIC_AVX2_BILINGUAL_SCENE_PASS')
+          finally:
+              for name in ('preflight.json', 'acceptance.json'):
+                  src = output / name
+                  if src.is_file():
+                      shutil.copyfile(src, evidence / name)
+              (evidence / 'synthetic-fixture-boundary.json').write_text(json.dumps({
+                  'reference_kind': 'locally generated English system speech; no human recording',
+                  'reference_language': 'en', 'target_languages': ['en', 'uk'],
+                  'noncommercial_diagnostic_only': True, 'listening_quality': 'NOT_RUN',
+                  'NVDA': 'NOT_RUN', 'LoRA': 'NOT_RUN', 'commercial_clearance': 'NOT_RUN',
+                  'source_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                  'workflow_event_sha': os.environ['GITHUB_SHA'],
+                  'private_audio_uploaded': False
+              }, indent=2), encoding='utf-8')
+          PY
+      - name: Retain only public metadata and receipts, never weights or voices
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res01-synthetic-avx2-scene-evidence-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/res01-public-gguf/evidence/
+          if-no-files-found: error
+          retention-days: 7
