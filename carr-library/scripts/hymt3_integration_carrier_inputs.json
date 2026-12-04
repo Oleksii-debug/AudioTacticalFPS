@@ -1,0 +1,4266 @@
+{
+  "schema": "hymt3-portable-integration-carrier-inputs/1",
+  "scope": "PORTABLE_INSTALLED_BASE18_HY3_ONLY",
+  "product": {
+    "commit": "5d0377af260636a2e6ab9580d6d26c1a7a4d056c",
+    "tree": "e49317e09374846497ce76060e9863627b54753d",
+    "source_tree": "ff704b4d98a73a0921bae0ec7708821c21641ca1",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+  },
+  "source_gate": {
+    "control": "f9e7289fc8f85020e5d326662874a95e20c98ce8",
+    "control_tree": "d29ed963b370ca40a4c1fbe9300ed57639bcb9d8",
+    "driver_blob": "966e59cfec715436836687375c54c4c16867bd15",
+    "driver_sha256": "def15110eda660f098201d96bdd21e1228c06234a26a16a26d4c3bc2ee22bddb",
+    "cases_blob": "0d56b9ab149d9bc275ac14d95dc0b8a0c850679d",
+    "cases_sha256": "c2e1df0a234ce72e1d4569a892391f5ec62d045abcd5a161b8a4fb80ff5cdb20",
+    "run_id": "UNBOUND",
+    "run_attempt": 1,
+    "module_count": 332,
+    "platform_modules": {
+      "linux": 300,
+      "windows": 329
+    },
+    "status": "UNBOUND",
+    "proof_commit": "UNBOUND",
+    "proof_tree": "UNBOUND",
+    "admission_bytes": "UNBOUND",
+    "admission_sha256": "UNBOUND",
+    "branch": "verification/current-product-hymt3-pair-source-20261204",
+    "workflow": ".github/workflows/current-product-hymt3-source.yml"
+  },
+  "build_tools": {
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0",
+    "packaging": "26.4"
+  },
+  "python_archive": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 11,
+    "patch": 18,
+    "prerelease": "",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "variant": null,
+    "build": "20261110",
+    "maximum_bytes": 536870912
+  },
+  "zig_archive": {
+    "url": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip",
+    "sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+    "bytes": 82229343,
+    "maximum_entries": 50000,
+    "maximum_expanded_bytes": 1073741824,
+    "top_directory": "zig-x86_64-windows-0.14.1"
+  },
+  "physical_entry_authority": {
+    "commit": "88ae8e1b8af41d3034963c23b742c470a28810b9",
+    "path": "carr-library/scripts/qualify_owned_vbcable_cleanup.py",
+    "git_blob": "8c6d97b1e9e38ce445226f92607a2146c4d05c9a",
+    "bytes": 96426,
+    "uses": [
+      "runtime_snapshot",
+      "parse_source_configuration",
+      "require_source_environment",
+      "require_no_source_shadow",
+      "current_process_image",
+      "require_process_image"
+    ],
+    "hardcoded_source_runtime_entry_used": false
+  },
+  "fixed_source_files": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "git_blob": "9b5ca6dff2a4b2e82d639f577867c1afbf20d6cf",
+      "bytes": 4231
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "git_blob": "8e74ae23a7f299824dcee67c326580738be98651",
+      "bytes": 14980
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "git_blob": "f2fc3c26becc988e26aa70889597f3f6ba851796",
+      "bytes": 53852
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "git_blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "bytes": 25222
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "bytes": 34447
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "git_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "bytes": 15899
+    },
+    {
+      "path": "carr-library/packaging/windows-python.json",
+      "git_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "bytes": 822
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/build_launcher.py",
+      "git_blob": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+      "bytes": 5511
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_pe.py",
+      "git_blob": "ca389c5a6289b7ad0e6e76c0f3330d6099402a8e",
+      "bytes": 8619
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/toolchain.lock.json",
+      "git_blob": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+      "bytes": 591
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+      "bytes": 11448
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher_core.h",
+      "git_blob": "456ff2695b5b5749290e054d1f8031e483999374",
+      "bytes": 2359
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.rc",
+      "git_blob": "7cf42ebb63320940ad33bda24747a292bd67ed63",
+      "bytes": 25
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.manifest",
+      "git_blob": "cfaea634d9705ae75f23b9423350e051cce7b732",
+      "bytes": 929
+    },
+    {
+      "path": "carr-library/src/carr_library/installed_setup.py",
+      "git_blob": "7a2786cd4e64123d694c37578985510e12dafa50",
+      "bytes": 10301
+    },
+    {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "bytes": 12562
+    }
+  ],
+  "payloads": [
+    {
+      "installed_relative": "bootstrap/__init__.py",
+      "source_relative": "carr-library/bootstrap/__init__.py",
+      "git_blob": "6981b7faa1cca8d29f37fe85751c110c693dae55",
+      "bytes": 42,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/bootstrap_smoke.py",
+      "source_relative": "carr-library/bootstrap/bootstrap_smoke.py",
+      "git_blob": "086217288b3bfd1248e7da7781a2af5e859b4cf5",
+      "bytes": 4256,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/external_reuse.py",
+      "source_relative": "carr-library/bootstrap/external_reuse.py",
+      "git_blob": "e8db699528710cd4930507ead147ae75da63cfb5",
+      "bytes": 3196,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/test_external_reuse.py",
+      "source_relative": "carr-library/bootstrap/test_external_reuse.py",
+      "git_blob": "265bbf8875321bb831eec1b1029b5d07d69947e4",
+      "bytes": 2339,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/test_universal_library.py",
+      "source_relative": "carr-library/bootstrap/test_universal_library.py",
+      "git_blob": "dceacef0f7b8330b6a6895af21199532e11cfe1c",
+      "bytes": 2555,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/universal_library.py",
+      "source_relative": "carr-library/bootstrap/universal_library.py",
+      "git_blob": "803f463fd4ae92f3bf97af50e1b892c4b187cd47",
+      "bytes": 9802,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/__init__.py",
+      "source_relative": "carr-library/bootstrap/vendor/__init__.py",
+      "git_blob": "d201ab774dd15640e516f3b6c7007245381a2f1f",
+      "bytes": 61,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/LICENSE",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/LICENSE",
+      "git_blob": "7f60bd126b932ca626c4f19ae6d4086690f56825",
+      "bytes": 1071,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/UPSTREAM.json",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/UPSTREAM.json",
+      "git_blob": "82736936c37872ce015ed2f5118bb32998197987",
+      "bytes": 1602,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/__init__.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/__init__.py",
+      "git_blob": "3d2788bd441c79083f0d5a5b0bbba085ee8899bd",
+      "bytes": 93,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/base.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/base.py",
+      "git_blob": "c64aa541c7a8deed7e0039cc38b845548a9d57f8",
+      "bytes": 1518,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/csv_extractor.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/csv_extractor.py",
+      "git_blob": "9ed7a0481799e277b6588c1acd347f13ce2192ea",
+      "bytes": 1086,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/docx_extractor.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/docx_extractor.py",
+      "git_blob": "cf89f4569fc87f982cbebca5bdd9a60535278bf1",
+      "bytes": 5107,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/hasher.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/hasher.py",
+      "git_blob": "b872612f8470191b53af83e41af02f637cbaee69",
+      "bytes": 1066,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/html_extractor.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/html_extractor.py",
+      "git_blob": "c91772c65d9f75cc12457b58ae0c03629cff614f",
+      "bytes": 1354,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/txt_extractor.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/txt_extractor.py",
+      "git_blob": "ed96b96beef0538567532fb5156c8b88f139268a",
+      "bytes": 796,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "bootstrap/vendor/cairn_extractors/xlsx_extractor.py",
+      "source_relative": "carr-library/bootstrap/vendor/cairn_extractors/xlsx_extractor.py",
+      "git_blob": "65715374e438112b96cbd7fb12d8216e37ea391b",
+      "bytes": 1794,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/__init__.py",
+      "source_relative": "carr-library/src/carr_library/__init__.py",
+      "git_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+      "bytes": 181,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/__main__.py",
+      "source_relative": "carr-library/src/carr_library/__main__.py",
+      "git_blob": "74996be27a1923ba7d2c66b707a7476cae3a3be5",
+      "bytes": 21405,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/__init__.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/__init__.py",
+      "git_blob": "4ae1a83dff75b13a59a226f15635eb0ce1929a3a",
+      "bytes": 144,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/cli.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/cli.py",
+      "git_blob": "a7bab856c120084fcb889cd4b272eaac70aa6780",
+      "bytes": 8101,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/models.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/models.py",
+      "git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+      "bytes": 12491,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/network_worker.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/network_worker.py",
+      "git_blob": "48541e7c9535d400faf26d89828b7f5296c1c832",
+      "bytes": 2998,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/providers.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/providers.py",
+      "git_blob": "e7dbe48ac5aeb08307271e558d731ef0c702da6e",
+      "bytes": 29998,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/service.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/service.py",
+      "git_blob": "edef7d08ea6d2ee9b51dfebdf954e130c9328803",
+      "bytes": 29434,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/acquisition/transport.py",
+      "source_relative": "carr-library/src/carr_library/acquisition/transport.py",
+      "git_blob": "2c99e2877c27a5e0b82af9ececf7dd49d93d3328",
+      "bytes": 21939,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/application.py",
+      "source_relative": "carr-library/src/carr_library/application.py",
+      "git_blob": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "bytes": 85004,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/__init__.py",
+      "source_relative": "carr-library/src/carr_library/assistant/__init__.py",
+      "git_blob": "6686f8a0eb25f839ac8a1f9b168b942040552cf0",
+      "bytes": 267,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/backup_receipt.py",
+      "source_relative": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "git_blob": "13b1fc0d45e180d96db2b75a73e6866094f787d7",
+      "bytes": 14483,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/cli.py",
+      "source_relative": "carr-library/src/carr_library/assistant/cli.py",
+      "git_blob": "1d18d1264d0cf494c61a1de17e9ecd83344f102d",
+      "bytes": 9506,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/evaluation-recipes.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/evaluation-recipes.json",
+      "git_blob": "2f9566e628cf6c59d37ee109f9a4ea16bbf0244a",
+      "bytes": 769,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/LICENSE.txt",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/LICENSE.txt",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+      "bytes": 9673,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/README.md",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/README.md",
+      "git_blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e",
+      "bytes": 21221,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/chat_template.jinja",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/chat_template.jinja",
+      "git_blob": "cfa52f550c16e3be14adcf73aa87454840365af2",
+      "bytes": 662,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/config.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/config.json",
+      "git_blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca",
+      "bytes": 1349,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/generation_config.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/generation_config.json",
+      "git_blob": "6029032f51d6ae962d02e6e291144c1a512ddf94",
+      "bytes": 217,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/special_tokens_map.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/special_tokens_map.json",
+      "git_blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0",
+      "bytes": 431,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/base/tokenizer_config.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/base/tokenizer_config.json",
+      "git_blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab",
+      "bytes": 37763,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/gguf/Hy-MT3-7B-Q8_0.gguf.lfs-pointer.txt",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/gguf/Hy-MT3-7B-Q8_0.gguf.lfs-pointer.txt",
+      "git_blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78",
+      "bytes": 135,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/gguf/LICENSE.txt",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/gguf/LICENSE.txt",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+      "bytes": 9673,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/hf/gguf/README.md",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/hf/gguf/README.md",
+      "git_blob": "35287e2b457916b76fb3c65d30f715fe38035b32",
+      "bytes": 21327,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/inspection.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/inspection.json",
+      "git_blob": "f4db665fa18ad56b9fac6d649181b7a6114bddee",
+      "bytes": 83897,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-inventory.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-inventory.json",
+      "git_blob": "5b37a788203261de66a7b517e497de629441c2fa",
+      "bytes": 8644,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-curl",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-curl",
+      "git_blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c",
+      "bytes": 1062,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-httplib",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-httplib",
+      "git_blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d",
+      "bytes": 1095,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-jsonhpp",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-jsonhpp",
+      "git_blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d",
+      "bytes": 1096,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-linenoise",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-notices/LICENSE-linenoise",
+      "git_blob": "455160f181435bfd84c1923352e4a41e69cc2941",
+      "bytes": 1498,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/originals/runtime-source/LLAMA_LICENSE.txt",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/originals/runtime-source/LLAMA_LICENSE.txt",
+      "git_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "bytes": 1078,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/hymt3_data/source-lock.json",
+      "source_relative": "carr-library/src/carr_library/assistant/hymt3_data/source-lock.json",
+      "git_blob": "b5698e79180eb75efa6246fa672d08760013e68d",
+      "bytes": 15609,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/assistant/llm.py",
+      "source_relative": "carr-library/src/carr_library/assistant/llm.py",
+      "git_blob": "5ebcdd2a896186a9686626ed1336693b1a5fd940",
+      "bytes": 19351,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/local_tools.py",
+      "source_relative": "carr-library/src/carr_library/assistant/local_tools.py",
+      "git_blob": "1b36d8fd93c4bf992893034f2551c7270beffc5e",
+      "bytes": 13983,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/models.py",
+      "source_relative": "carr-library/src/carr_library/assistant/models.py",
+      "git_blob": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+      "bytes": 10208,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/planner.py",
+      "source_relative": "carr-library/src/carr_library/assistant/planner.py",
+      "git_blob": "75020bbd0ad9de3239e1d658432b9a13da5e7635",
+      "bytes": 6493,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/production.py",
+      "source_relative": "carr-library/src/carr_library/assistant/production.py",
+      "git_blob": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+      "bytes": 23022,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/proposal_review.py",
+      "source_relative": "carr-library/src/carr_library/assistant/proposal_review.py",
+      "git_blob": "a1bf9f58aac20a8efc72d3886c062c8eb5dd3512",
+      "bytes": 4761,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/render_receipt.py",
+      "source_relative": "carr-library/src/carr_library/assistant/render_receipt.py",
+      "git_blob": "08d794f586bfaba6909942ff7b75909dfdb4633a",
+      "bytes": 2640,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/schedule_cli.py",
+      "source_relative": "carr-library/src/carr_library/assistant/schedule_cli.py",
+      "git_blob": "17fdb75cffc192c098de75df73066139207a8e91",
+      "bytes": 5671,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/schedule_model.py",
+      "source_relative": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "git_blob": "a96e8fb8acd693165e5bc74e1870c6517477d48c",
+      "bytes": 4585,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/scheduling.py",
+      "source_relative": "carr-library/src/carr_library/assistant/scheduling.py",
+      "git_blob": "b6e5dc70c421f8b59a5f2b3ba407dd5bd2a87c66",
+      "bytes": 15379,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/service.py",
+      "source_relative": "carr-library/src/carr_library/assistant/service.py",
+      "git_blob": "ff9203a0223b673d546b940462882ac9c4a59bdf",
+      "bytes": 37034,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/snapshots.py",
+      "source_relative": "carr-library/src/carr_library/assistant/snapshots.py",
+      "git_blob": "730984bdf1c51bc2f0f9175f7da28c5f1456d128",
+      "bytes": 12249,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/state.py",
+      "source_relative": "carr-library/src/carr_library/assistant/state.py",
+      "git_blob": "7475995dda031eeb8ef9eb7683ea62036150d968",
+      "bytes": 9927,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/studio_handoff.py",
+      "source_relative": "carr-library/src/carr_library/assistant/studio_handoff.py",
+      "git_blob": "703a79fa37b4d5475c71349780830f918cbee886",
+      "bytes": 1353,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/templates.py",
+      "source_relative": "carr-library/src/carr_library/assistant/templates.py",
+      "git_blob": "3fb55551d1b035f2867a9d1ac50e5426f18fa2a0",
+      "bytes": 19558,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/transcription.py",
+      "source_relative": "carr-library/src/carr_library/assistant/transcription.py",
+      "git_blob": "67ce21cfec52b6af835478e656b677b3413297a6",
+      "bytes": 14814,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/transcription_model.py",
+      "source_relative": "carr-library/src/carr_library/assistant/transcription_model.py",
+      "git_blob": "0d29fb67bedf405ccd32559c334777fd32916d18",
+      "bytes": 9049,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation.py",
+      "git_blob": "8bd879d5b6b836e7a14673201f11f06402cfdd1c",
+      "bytes": 38823,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3.py",
+      "git_blob": "0c15fbc638c152eba44ecdfda823167de86d33ff",
+      "bytes": 21405,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_assets.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_assets.py",
+      "git_blob": "488f9c57b9cf4d3b0e98f380fbb1aff69fc7a2af",
+      "bytes": 16483,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_evidence.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_evidence.py",
+      "git_blob": "42d6df347008e038669b4cf2b2061901eaac3282",
+      "bytes": 15458,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_gguf.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_gguf.py",
+      "git_blob": "c49a13c4d8ca97d4300eb1038a545f14d8c0774d",
+      "bytes": 17412,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_job.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_job.py",
+      "git_blob": "c4d672343f529967616a506eb644f67c2f772a10",
+      "bytes": 13021,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_model.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_model.py",
+      "git_blob": "8de71d92923c2c9c63b7a5c564e0b1e9d36ec911",
+      "bytes": 24088,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_protocol.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_protocol.py",
+      "git_blob": "375ecceec345453044854d9f1b2d4bb77edb58f8",
+      "bytes": 12937,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_runtime.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_runtime.py",
+      "git_blob": "9d09aafd17095420d139dc4792c87472f928eba4",
+      "bytes": 35694,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_hymt3_setup.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_hymt3_setup.py",
+      "git_blob": "2cddfca4982d3781a48c0926375db2afe8098f45",
+      "bytes": 24938,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_literals.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_literals.py",
+      "git_blob": "14dcc286b7079c7ae33acebae1afbeb047ec3181",
+      "bytes": 7815,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_local.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_local.py",
+      "git_blob": "62841bdeba2aebc9900f5ecff84cad01e42f7d5f",
+      "bytes": 7280,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_qwen.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "git_blob": "0ac6f4246ef9d76b69e996081132c2c942dcae8e",
+      "bytes": 11975,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_qwen3.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+      "git_blob": "ded2584817a2cc038ad08cfa27dcd225d4ab9e5b",
+      "bytes": 13200,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_review.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_review.py",
+      "git_blob": "831825b9a0462c7a37532e533f1d2ac9acf2aed1",
+      "bytes": 2595,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_state.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_state.py",
+      "git_blob": "5850be83c7de412d02e6a1dbe156acc9bf284093",
+      "bytes": 34731,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/translation_structure.py",
+      "source_relative": "carr-library/src/carr_library/assistant/translation_structure.py",
+      "git_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+      "bytes": 24240,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/assistant/validation.py",
+      "source_relative": "carr-library/src/carr_library/assistant/validation.py",
+      "git_blob": "2c6c9925fd3832212228462bfc447bc197448bdc",
+      "bytes": 16583,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/OMNIVOICE_LANGUAGES.md",
+      "source_relative": "carr-library/src/carr_library/audio/OMNIVOICE_LANGUAGES.md",
+      "git_blob": "c3da3ac30f0da74681312d55950ef917433df6cb",
+      "bytes": 2982,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/audio/__init__.py",
+      "source_relative": "carr-library/src/carr_library/audio/__init__.py",
+      "git_blob": "fa4f87daacff1691f322fa3f67ea92bf0983dd50",
+      "bytes": 83,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/backup.py",
+      "source_relative": "carr-library/src/carr_library/audio/backup.py",
+      "git_blob": "85e5663866019309604452d073c3f182dc241c22",
+      "bytes": 47507,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_audio.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_audio.py",
+      "git_blob": "06792bab77958ae32ac1363d72900c25d0a8e374",
+      "bytes": 18654,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_batch.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_batch.py",
+      "git_blob": "0ac8e41af38559fd895001afb69aa858cb80ee0b",
+      "bytes": 14883,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_cli.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_cli.py",
+      "git_blob": "e2beaa12f9c069b2add6cbc85701de59f00167a5",
+      "bytes": 18947,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_export.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_export.py",
+      "git_blob": "d064285074cbade3700d51580eb6c6fc460bfad5",
+      "bytes": 10080,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_landmarks.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "git_blob": "2049d5d9d872573d9b314ccc14470463a0c1a236",
+      "bytes": 9816,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_plan.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_plan.py",
+      "git_blob": "e226d35d1e253b98d37ffa297f9e18fc2da062ec",
+      "bytes": 23556,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/book_store.py",
+      "source_relative": "carr-library/src/carr_library/audio/book_store.py",
+      "git_blob": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9",
+      "bytes": 14009,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/builtin_effect_presets.py",
+      "source_relative": "carr-library/src/carr_library/audio/builtin_effect_presets.py",
+      "git_blob": "c1e10b5480f354ae172c84004637f145262c3dfd",
+      "bytes": 1483,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/capture_process.py",
+      "source_relative": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "bytes": 19714,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/capture_types.py",
+      "source_relative": "carr-library/src/carr_library/audio/capture_types.py",
+      "git_blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "bytes": 3069,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/cleanup.py",
+      "source_relative": "carr-library/src/carr_library/audio/cleanup.py",
+      "git_blob": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "bytes": 4261,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/clip_audio.py",
+      "source_relative": "carr-library/src/carr_library/audio/clip_audio.py",
+      "git_blob": "a132e9dc6ad28967cdf4672be821aadbfe289059",
+      "bytes": 12584,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/clip_consolidation.py",
+      "source_relative": "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "git_blob": "085d47dd418a791ae326a4ddf8960c71854a16c9",
+      "bytes": 18871,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/clips.py",
+      "source_relative": "carr-library/src/carr_library/audio/clips.py",
+      "git_blob": "cf3efda74b633b15f6cb03ff2d5270912a57e9fe",
+      "bytes": 32485,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/daisy.py",
+      "source_relative": "carr-library/src/carr_library/audio/daisy.py",
+      "git_blob": "9d608f342ca7fc2a8bddcf887ad6253fc33bc986",
+      "bytes": 23123,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/dordiai_discovery.py",
+      "source_relative": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "git_blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "bytes": 9620,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/dordiai_worker.py",
+      "source_relative": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "git_blob": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd",
+      "bytes": 9846,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/effect_editing.py",
+      "source_relative": "carr-library/src/carr_library/audio/effect_editing.py",
+      "git_blob": "b75e83746328831afce5e7e777d1d70fe1f5a3c6",
+      "bytes": 13068,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/engines.py",
+      "source_relative": "carr-library/src/carr_library/audio/engines.py",
+      "git_blob": "94e21efd267edea92e971959a95bed78967c40ca",
+      "bytes": 65674,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/export_measurement.py",
+      "source_relative": "carr-library/src/carr_library/audio/export_measurement.py",
+      "git_blob": "a28d3e502bd4a27bce278dc18be68b73f75e32e6",
+      "bytes": 4301,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/ffmpeg.py",
+      "source_relative": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "bytes": 37970,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/jobs.py",
+      "source_relative": "carr-library/src/carr_library/audio/jobs.py",
+      "git_blob": "9c1a78a7f5025b8a2e702c0f746b30d273bfa8d0",
+      "bytes": 49114,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/kx47_named_voice.py",
+      "source_relative": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "git_blob": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+      "bytes": 16171,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/kx47_omnivoice.py",
+      "source_relative": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "git_blob": "67326d18ece3ddb45882d5324083c0ead61e3081",
+      "bytes": 22890,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/kx47_voice_profile.py",
+      "source_relative": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "git_blob": "d1a527529ef3d79631736ddf68d3c99df163400c",
+      "bytes": 20682,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/legacy_playlist.py",
+      "source_relative": "carr-library/src/carr_library/audio/legacy_playlist.py",
+      "git_blob": "9179e971917ca5b66ed662e6e3670415fc709f08",
+      "bytes": 23076,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/legacy_playlist_state.py",
+      "source_relative": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+      "git_blob": "41046d29cf47b0c3ca66a95450c64ddf7360fd39",
+      "bytes": 16232,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/legacy_project.py",
+      "source_relative": "carr-library/src/carr_library/audio/legacy_project.py",
+      "git_blob": "eb7d5a5858c63273e629461e40441a2f243d34d2",
+      "bytes": 25634,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/loudness_measurement.py",
+      "source_relative": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "git_blob": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+      "bytes": 1414,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/managed.py",
+      "source_relative": "carr-library/src/carr_library/audio/managed.py",
+      "git_blob": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+      "bytes": 6800,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/markers.py",
+      "source_relative": "carr-library/src/carr_library/audio/markers.py",
+      "git_blob": "bc468b08864fd20b6e210a11da62b134d5b59735",
+      "bytes": 8874,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/master_loudness.py",
+      "source_relative": "carr-library/src/carr_library/audio/master_loudness.py",
+      "git_blob": "49a1117b388c37a707a9c7c68096bf6c583416d8",
+      "bytes": 4811,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/mastering.py",
+      "source_relative": "carr-library/src/carr_library/audio/mastering.py",
+      "git_blob": "6522bc7e36182c190cef1d28e778cb4ebfd6a91c",
+      "bytes": 7610,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/measured_audio.py",
+      "source_relative": "carr-library/src/carr_library/audio/measured_audio.py",
+      "git_blob": "d5088c2abb74a40f782e2ac5da8055c89ccab02a",
+      "bytes": 30269,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/media_backup.py",
+      "source_relative": "carr-library/src/carr_library/audio/media_backup.py",
+      "git_blob": "68bc5828cdff3d0d4fec85abc92393da37f63b1b",
+      "bytes": 9829,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/media_conversion.py",
+      "source_relative": "carr-library/src/carr_library/audio/media_conversion.py",
+      "git_blob": "98f4baa8e023e202ee69b944624ce7396774e490",
+      "bytes": 25515,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/media_types.py",
+      "source_relative": "carr-library/src/carr_library/audio/media_types.py",
+      "git_blob": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "bytes": 17878,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/media_worker.py",
+      "source_relative": "carr-library/src/carr_library/audio/media_worker.py",
+      "git_blob": "ad72f64213fecdb26b4a7e0516a30411572da44f",
+      "bytes": 43998,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/model_manifest.py",
+      "source_relative": "carr-library/src/carr_library/audio/model_manifest.py",
+      "git_blob": "94ae80e24c92cc77e55dd2fb044c9bc870c7916c",
+      "bytes": 18630,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/models.py",
+      "source_relative": "carr-library/src/carr_library/audio/models.py",
+      "git_blob": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+      "bytes": 33801,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/mp3_gapless.py",
+      "source_relative": "carr-library/src/carr_library/audio/mp3_gapless.py",
+      "git_blob": "cacbc88cbcccc913c8ac70152fea51d514176b12",
+      "bytes": 7654,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/music.py",
+      "source_relative": "carr-library/src/carr_library/audio/music.py",
+      "git_blob": "b02e63d4289b68c23aca91c7f85c0917b168dab5",
+      "bytes": 94803,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/music_binary.py",
+      "source_relative": "carr-library/src/carr_library/audio/music_binary.py",
+      "git_blob": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+      "bytes": 2804,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/omnivoice_avx2.py",
+      "source_relative": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "git_blob": "65840fe0b8e0a386c92ffc4f54f968a407504344",
+      "bytes": 22636,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/omnivoice_avx2_contract.py",
+      "source_relative": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+      "git_blob": "14e0fbc6af8969fec161e46a67a233386d0ac73f",
+      "bytes": 26401,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/omnivoice_avx2_languages.py",
+      "source_relative": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+      "git_blob": "e24e998eab7f76fd1b38c36e5b94e88779add9f3",
+      "bytes": 19457,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/omnivoice_avx2_setup.py",
+      "source_relative": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+      "git_blob": "4d1c061c9a2ddbb086cc4081e1932a4532636ac5",
+      "bytes": 11345,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/omnivoice_avx2_worker.py",
+      "source_relative": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+      "git_blob": "24076e4c65463f6969fd1496a73eb2fe4856d4b9",
+      "bytes": 14771,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/openvoice_npz.py",
+      "source_relative": "carr-library/src/carr_library/audio/openvoice_npz.py",
+      "git_blob": "00e867910fcb4e1dfbd815ac661220afe16f1a5b",
+      "bytes": 5852,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/paths.py",
+      "source_relative": "carr-library/src/carr_library/audio/paths.py",
+      "git_blob": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "bytes": 1191,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/peak_guard.py",
+      "source_relative": "carr-library/src/carr_library/audio/peak_guard.py",
+      "git_blob": "23f34e12edabb7698dbba589e5fdb74a10515bc3",
+      "bytes": 5697,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/piper_module_worker.py",
+      "source_relative": "carr-library/src/carr_library/audio/piper_module_worker.py",
+      "git_blob": "f5df0a941b345c1807ce40dc769fec2910d4fab3",
+      "bytes": 11760,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/playback.py",
+      "source_relative": "carr-library/src/carr_library/audio/playback.py",
+      "git_blob": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "bytes": 32815,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/playback_devices.py",
+      "source_relative": "carr-library/src/carr_library/audio/playback_devices.py",
+      "git_blob": "fa001a4a3d3f785b7ba24f0cae11b685271f6c73",
+      "bytes": 7757,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/playback_processing.py",
+      "source_relative": "carr-library/src/carr_library/audio/playback_processing.py",
+      "git_blob": "fe11bf0c53e192af4d0e828d5fe5243b84240133",
+      "bytes": 15490,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/player.py",
+      "source_relative": "carr-library/src/carr_library/audio/player.py",
+      "git_blob": "eb81ba192024dee9d8fb7be152fe4e037e4b411a",
+      "bytes": 25716,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/playlist.py",
+      "source_relative": "carr-library/src/carr_library/audio/playlist.py",
+      "git_blob": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5",
+      "bytes": 26325,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/production.py",
+      "source_relative": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "57754683fe064ac15d83ae1e5b238fc100628e0f",
+      "bytes": 109481,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/production_markers.py",
+      "source_relative": "carr-library/src/carr_library/audio/production_markers.py",
+      "git_blob": "91f7d15e49d209b49d25f1c7f67e8fcfb256a1e6",
+      "bytes": 4304,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/publishing.py",
+      "source_relative": "carr-library/src/carr_library/audio/publishing.py",
+      "git_blob": "18ad6d4bf2fbe7b3bc6b1b5ea93edc6178ee5508",
+      "bytes": 81288,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/recording.py",
+      "source_relative": "carr-library/src/carr_library/audio/recording.py",
+      "git_blob": "019d308fd71a3102f78f534bb4b8d29826497e0c",
+      "bytes": 56350,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/recording_backup.py",
+      "source_relative": "carr-library/src/carr_library/audio/recording_backup.py",
+      "git_blob": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040",
+      "bytes": 7688,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/recording_monitor.py",
+      "source_relative": "carr-library/src/carr_library/audio/recording_monitor.py",
+      "git_blob": "ceee07685bde12f6d97624db3068a362cdf2373e",
+      "bytes": 11916,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/runtime.py",
+      "source_relative": "carr-library/src/carr_library/audio/runtime.py",
+      "git_blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "bytes": 13703,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/sapi_native_worker.py",
+      "source_relative": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+      "git_blob": "4f5891540ea6721b719acc99f31b1b8a3c086689",
+      "bytes": 10689,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/studio_document.py",
+      "source_relative": "carr-library/src/carr_library/audio/studio_document.py",
+      "git_blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+      "bytes": 6701,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/voice_profile_backup.py",
+      "source_relative": "carr-library/src/carr_library/audio/voice_profile_backup.py",
+      "git_blob": "05069e9a17d2adfb8fe8e8faa999d730045dd331",
+      "bytes": 4738,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/voice_profile_exchange.py",
+      "source_relative": "carr-library/src/carr_library/audio/voice_profile_exchange.py",
+      "git_blob": "21f12dee7440907a28f182819b7bba50cf390d12",
+      "bytes": 15226,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/voice_profiles.py",
+      "source_relative": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "git_blob": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+      "bytes": 39619,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/voiceworkshop_contour.py",
+      "source_relative": "carr-library/src/carr_library/audio/voiceworkshop_contour.py",
+      "git_blob": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2",
+      "bytes": 6038,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/voiceworkshop_review.py",
+      "source_relative": "carr-library/src/carr_library/audio/voiceworkshop_review.py",
+      "git_blob": "2417c7e0ba5e63a643d6e8432000be7c2668da4f",
+      "bytes": 39598,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/windows_job.py",
+      "source_relative": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "bytes": 22256,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio/windows_recording.py",
+      "source_relative": "carr-library/src/carr_library/audio/windows_recording.py",
+      "git_blob": "032f3c647ddf9620f8f63f0330fb0796d7767a6d",
+      "bytes": 9354,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/audio_cli.py",
+      "source_relative": "carr-library/src/carr_library/audio_cli.py",
+      "git_blob": "62ad63bb573ed4e465f82360ff58a13e6a6634ef",
+      "bytes": 9720,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/backup_capacity.py",
+      "source_relative": "carr-library/src/carr_library/backup_capacity.py",
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "bytes": 1855,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/backup_files.py",
+      "source_relative": "carr-library/src/carr_library/backup_files.py",
+      "git_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41",
+      "bytes": 4419,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/backup_historical.py",
+      "source_relative": "carr-library/src/carr_library/backup_historical.py",
+      "git_blob": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "bytes": 15911,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/backup_legacy_state.py",
+      "source_relative": "carr-library/src/carr_library/backup_legacy_state.py",
+      "git_blob": "773d2a18400aaa9aeacdcd17190c4a8f1e3087c9",
+      "bytes": 12541,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/bibliography_cli.py",
+      "source_relative": "carr-library/src/carr_library/bibliography_cli.py",
+      "git_blob": "48e08487ab17ac4b7e4c27096c717075cae2992e",
+      "bytes": 7838,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/EPUB_METADATA_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/EPUB_METADATA_REUSE.md",
+      "git_blob": "ae88aee78903ddafa6555edcce77d1ac334449be",
+      "bytes": 2439,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/MEMBERSHIP_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/MEMBERSHIP_REUSE.md",
+      "git_blob": "20cd2383886836965e4003e3fb764ee15d3949a5",
+      "bytes": 3169,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/METADATA_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/METADATA_REUSE.md",
+      "git_blob": "4594636bd5ccf4d352ddc2d3cfbb3a470e9fb675",
+      "bytes": 3688,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/READ_VIEWS_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/READ_VIEWS_REUSE.md",
+      "git_blob": "5d537a39b2c0c6dfa83cf6feadd0438556d7abf1",
+      "bytes": 2347,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/REFERENCE_EXCHANGE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/REFERENCE_EXCHANGE.md",
+      "git_blob": "5d0d6e663559376c8f4d87781ba5ed8a5cebc47c",
+      "bytes": 2722,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/REGISTRATION_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/REGISTRATION_REUSE.md",
+      "git_blob": "910d0f3c11214f9f3688f7c90823ff35a82d2c0e",
+      "bytes": 3641,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/RIS_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/catalog/RIS_REUSE.md",
+      "git_blob": "279ca69185e2fa250d29761a225770c6e4a33b2c",
+      "bytes": 2543,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/_filetype/LICENSE",
+      "source_relative": "carr-library/src/carr_library/catalog/_filetype/LICENSE",
+      "git_blob": "d5dbb7e344c68026011fef2d937ddb940acd0e8a",
+      "bytes": 1082,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/_filetype/UPSTREAM.md",
+      "source_relative": "carr-library/src/carr_library/catalog/_filetype/UPSTREAM.md",
+      "git_blob": "b0ace1ef47c0a9a0f92a22be628ad8b7bdfc1d20",
+      "bytes": 665,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/_filetype/archive.py",
+      "source_relative": "carr-library/src/carr_library/catalog/_filetype/archive.py",
+      "git_blob": "df7e8a66cf10b3b2b1adf4629b0f26f5aa7b8f1b",
+      "bytes": 2223,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/_filetype/base.py",
+      "source_relative": "carr-library/src/carr_library/catalog/_filetype/base.py",
+      "git_blob": "7c0c0d26d9344907eb6d5cba107dd927c8477d5d",
+      "bytes": 647,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/_rispy_LICENSE",
+      "source_relative": "carr-library/src/carr_library/catalog/_rispy_LICENSE",
+      "git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+      "bytes": 1070,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/catalog/_rispy_parser.py",
+      "source_relative": "carr-library/src/carr_library/catalog/_rispy_parser.py",
+      "git_blob": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+      "bytes": 11668,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/bibliography.py",
+      "source_relative": "carr-library/src/carr_library/catalog/bibliography.py",
+      "git_blob": "1c8547f11e78926b050c7caccfa5ce9bb1009b25",
+      "bytes": 9142,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/catalog_reports.py",
+      "source_relative": "carr-library/src/carr_library/catalog/catalog_reports.py",
+      "git_blob": "7e9111a7b8981b86a24af819073069cca9d8cf57",
+      "bytes": 19313,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/epub_metadata.py",
+      "source_relative": "carr-library/src/carr_library/catalog/epub_metadata.py",
+      "git_blob": "f006f38332eac1544345f0e384d684c0f0ea5257",
+      "bytes": 3354,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/insights.py",
+      "source_relative": "carr-library/src/carr_library/catalog/insights.py",
+      "git_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5",
+      "bytes": 21180,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/intake.py",
+      "source_relative": "carr-library/src/carr_library/catalog/intake.py",
+      "git_blob": "0b3dfff16d4b7f8e4186398aaf8d8732efa24bdd",
+      "bytes": 5044,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/membership.py",
+      "source_relative": "carr-library/src/carr_library/catalog/membership.py",
+      "git_blob": "72f73d21babfe281240b88768f3b46a8677d1a80",
+      "bytes": 7839,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/metadata_preview.py",
+      "source_relative": "carr-library/src/carr_library/catalog/metadata_preview.py",
+      "git_blob": "300732fcc195d6a30dcc1c190eea3b5cc2eb2542",
+      "bytes": 2617,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/office_archive.py",
+      "source_relative": "carr-library/src/carr_library/catalog/office_archive.py",
+      "git_blob": "144099370c3f07ebc765e43299d9d7f50faae1d4",
+      "bytes": 14979,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/quality.py",
+      "source_relative": "carr-library/src/carr_library/catalog/quality.py",
+      "git_blob": "08d2dfa557455a37e50def0d6ae73b63631977f0",
+      "bytes": 7592,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/read_views.py",
+      "source_relative": "carr-library/src/carr_library/catalog/read_views.py",
+      "git_blob": "ea78c56db8ad5ace49167e55789419e227b53943",
+      "bytes": 5155,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/reference_exchange.py",
+      "source_relative": "carr-library/src/carr_library/catalog/reference_exchange.py",
+      "git_blob": "022b328ffb99e22d8627c32176cb53443d365193",
+      "bytes": 11701,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/registration.py",
+      "source_relative": "carr-library/src/carr_library/catalog/registration.py",
+      "git_blob": "c75cbbda43eba2e7843ce0e11119614ca523f050",
+      "bytes": 3410,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/ris_apply.py",
+      "source_relative": "carr-library/src/carr_library/catalog/ris_apply.py",
+      "git_blob": "a23d4b076ac6d63f66a89a32664ea852aee4d1ca",
+      "bytes": 5291,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/catalog/ris_preview.py",
+      "source_relative": "carr-library/src/carr_library/catalog/ris_preview.py",
+      "git_blob": "96c00b2a713431cd3adbe4cee3338e83c5ed6129",
+      "bytes": 3629,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/AUTHORIZED_ACTION.md",
+      "source_relative": "carr-library/src/carr_library/citations/AUTHORIZED_ACTION.md",
+      "git_blob": "9e03315cec67847cee454476fee0315f9446c925",
+      "bytes": 3563,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/HISTORICAL.md",
+      "source_relative": "carr-library/src/carr_library/citations/HISTORICAL.md",
+      "git_blob": "12eece6ed05d3e1ac0fbf1720b2470a8451714d2",
+      "bytes": 2030,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/PDF_REVIEW_ATTESTATION.md",
+      "source_relative": "carr-library/src/carr_library/citations/PDF_REVIEW_ATTESTATION.md",
+      "git_blob": "3d50ba86ea58901b73374e748beb3b97a7fbefbe",
+      "bytes": 2412,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/PRINTED_LABEL_ATTESTATION.md",
+      "source_relative": "carr-library/src/carr_library/citations/PRINTED_LABEL_ATTESTATION.md",
+      "git_blob": "e229a8b9a65069e0a12986634fb060962660c6bb",
+      "bytes": 2458,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/README.md",
+      "source_relative": "carr-library/src/carr_library/citations/README.md",
+      "git_blob": "d383f90cd1e0a8a7b1d897d5d11de86595de568c",
+      "bytes": 6004,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/SPAN_APPROVAL_INTEGRATION.md",
+      "source_relative": "carr-library/src/carr_library/citations/SPAN_APPROVAL_INTEGRATION.md",
+      "git_blob": "afbeb7e0d85623b448265044ff4eb82f6e922a66",
+      "bytes": 3975,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/TEXT_ATTESTATION.md",
+      "source_relative": "carr-library/src/carr_library/citations/TEXT_ATTESTATION.md",
+      "git_blob": "e1ac99268aa73da518ef301c1cb9dbc456fe8ed8",
+      "bytes": 2800,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/AGPLv3",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/AGPLv3",
+      "git_blob": "dba13ed2ddf783ee8118c6a581dbf75305f816a3",
+      "bytes": 34520,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/CPAL",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/CPAL",
+      "git_blob": "ff98dbf084cd8e8428976d84e9056e9876a4bec1",
+      "bytes": 28740,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/LICENSE",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/LICENSE",
+      "git_blob": "dbc0a018c367d83f061e706d52007d988d083d2a",
+      "bytes": 1017,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/QUICKJS_CORE_NOTICES",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_CORE_NOTICES",
+      "git_blob": "6e164400bb9b57f3f4d419371d9b912b4bd56b67",
+      "bytes": 15667,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/QUICKJS_NG_LICENSE",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/QUICKJS_NG_LICENSE",
+      "git_blob": "e608446086584de7607482f2d4354be6f83c5769",
+      "bytes": 1075,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/UPSTREAM.json",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/UPSTREAM.json",
+      "git_blob": "5c9a42c08c1d9854f5aeb071672c8b25986e9761",
+      "bytes": 3275,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/_vendor_citeproc/citeproc.js",
+      "source_relative": "carr-library/src/carr_library/citations/_vendor_citeproc/citeproc.js",
+      "git_blob": "42f0b50109fd0d3aec77b124ab6bb4c590286fb3",
+      "bytes": 967493,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/anchors.py",
+      "source_relative": "carr-library/src/carr_library/citations/anchors.py",
+      "git_blob": "861f926e10447ba59ae07b75954ee9b27028735f",
+      "bytes": 7937,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/authorized_action.py",
+      "source_relative": "carr-library/src/carr_library/citations/authorized_action.py",
+      "git_blob": "58b6809cabf8f333d8aaba69af7544b3660f2a4b",
+      "bytes": 2517,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/bibliography_workbench.py",
+      "source_relative": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+      "git_blob": "ef8dce5e77408a4fb07b2b9cb429d4af3933299b",
+      "bytes": 14645,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/csl.py",
+      "source_relative": "carr-library/src/carr_library/citations/csl.py",
+      "git_blob": "24e3b8fdf6cd5bb3f7f388f699b4cc008cd3ea3d",
+      "bytes": 49766,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/documents.py",
+      "source_relative": "carr-library/src/carr_library/citations/documents.py",
+      "git_blob": "37841c21b535cd14eec6638d6f06faed35cac403",
+      "bytes": 14586,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/file_pdf_attestation.py",
+      "source_relative": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+      "git_blob": "cd824341ee28464869a0a2d3df4e35b2ff57a133",
+      "bytes": 2383,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/historical.py",
+      "source_relative": "carr-library/src/carr_library/citations/historical.py",
+      "git_blob": "4438576d15534f2f72a361e1ff3ef5d84b49f528",
+      "bytes": 2751,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/pdf_review_attestation.py",
+      "source_relative": "carr-library/src/carr_library/citations/pdf_review_attestation.py",
+      "git_blob": "a194ba6702b3bb0b4677d1dea0e47a57dd320400",
+      "bytes": 4420,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/printed_label_attestation.py",
+      "source_relative": "carr-library/src/carr_library/citations/printed_label_attestation.py",
+      "git_blob": "4c9a65a79a27ad068452e2eb9cb50df4998a51c9",
+      "bytes": 1520,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/regeneration.py",
+      "source_relative": "carr-library/src/carr_library/citations/regeneration.py",
+      "git_blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445",
+      "bytes": 8446,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/streamed_text_attestation.py",
+      "source_relative": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+      "git_blob": "a5d82e441fd0d55eef539a20917880649c35a9da",
+      "bytes": 3290,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/UPSTREAM_LOCALES_README.md",
+      "source_relative": "carr-library/src/carr_library/citations/styles/UPSTREAM_LOCALES_README.md",
+      "git_blob": "3dba681bd510d36184f317dc2431aeeb2b7cfb1f",
+      "bytes": 1777,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/UPSTREAM_STYLES_README.md",
+      "source_relative": "carr-library/src/carr_library/citations/styles/UPSTREAM_STYLES_README.md",
+      "git_blob": "d8eacace4110a4abb693fb4ca9c653654595a8cf",
+      "bytes": 6573,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/apa.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/apa.csl",
+      "git_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+      "bytes": 85817,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/chicago-author-date.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/chicago-author-date.csl",
+      "git_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+      "bytes": 167761,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/chicago-notes-bibliography.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/chicago-notes-bibliography.csl",
+      "git_blob": "af4289099035133f51975bf133f235e85daf0eef",
+      "bytes": 242663,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/harvard-cite-them-right.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/harvard-cite-them-right.csl",
+      "git_blob": "b177f1bdc692f67e3279bd8e7f4a93c2f36bb51c",
+      "bytes": 10569,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/ieee.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/ieee.csl",
+      "git_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+      "bytes": 17587,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/locales-en-GB.xml",
+      "source_relative": "carr-library/src/carr_library/citations/styles/locales-en-GB.xml",
+      "git_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+      "bytes": 32644,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/locales-en-US.xml",
+      "source_relative": "carr-library/src/carr_library/citations/styles/locales-en-US.xml",
+      "git_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+      "bytes": 32649,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/locales-sk-SK.xml",
+      "source_relative": "carr-library/src/carr_library/citations/styles/locales-sk-SK.xml",
+      "git_blob": "4f37a54b397f6cec0cff8576a23a8cf07fd187e9",
+      "bytes": 25336,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/locales-uk-UA.xml",
+      "source_relative": "carr-library/src/carr_library/citations/styles/locales-uk-UA.xml",
+      "git_blob": "4934f2ab2b6974ac937b469cc791e18731b3b5e1",
+      "bytes": 26752,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/modern-language-association.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/modern-language-association.csl",
+      "git_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+      "bytes": 44381,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/styles/nlm-citation-sequence.csl",
+      "source_relative": "carr-library/src/carr_library/citations/styles/nlm-citation-sequence.csl",
+      "git_blob": "1285bd9316ccfda091777881d65d38552449913c",
+      "bytes": 18126,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/citations/text_attestation.py",
+      "source_relative": "carr-library/src/carr_library/citations/text_attestation.py",
+      "git_blob": "f6455f37946c692a410740c0107f6a39cdb5ef69",
+      "bytes": 2745,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/word_bridge.py",
+      "source_relative": "carr-library/src/carr_library/citations/word_bridge.py",
+      "git_blob": "115b29a291dbc62bbef73b77d826667eb58becdc",
+      "bytes": 34133,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/word_native.py",
+      "source_relative": "carr-library/src/carr_library/citations/word_native.py",
+      "git_blob": "667875de61deb484e761e45c532b43a890870cdf",
+      "bytes": 26260,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/word_records.py",
+      "source_relative": "carr-library/src/carr_library/citations/word_records.py",
+      "git_blob": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+      "bytes": 28110,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/word_transport.py",
+      "source_relative": "carr-library/src/carr_library/citations/word_transport.py",
+      "git_blob": "fcdf91b215c0e0a5c7eaa0dbeed1feb23ef66c08",
+      "bytes": 17404,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/citations/word_worker.py",
+      "source_relative": "carr-library/src/carr_library/citations/word_worker.py",
+      "git_blob": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+      "bytes": 7767,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/__init__.py",
+      "source_relative": "carr-library/src/carr_library/conversion/__init__.py",
+      "git_blob": "50d168925c3f9548ec6b72a234e152301ccea7e6",
+      "bytes": 396,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/adapters.py",
+      "source_relative": "carr-library/src/carr_library/conversion/adapters.py",
+      "git_blob": "96310d6eeaf0ae134c51fa740beb8f7e93322bae",
+      "bytes": 17917,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/calibre.py",
+      "source_relative": "carr-library/src/carr_library/conversion/calibre.py",
+      "git_blob": "67a42e8f200b3220d3d5d2b83f7ccd59c2f6b339",
+      "bytes": 19364,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/capabilities.py",
+      "source_relative": "carr-library/src/carr_library/conversion/capabilities.py",
+      "git_blob": "1d0e23a98e2eee6827ec9f4f33e9eb13a314a903",
+      "bytes": 5817,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/models.py",
+      "source_relative": "carr-library/src/carr_library/conversion/models.py",
+      "git_blob": "eedd0780c167f101b7493f0186fc406739c95f0e",
+      "bytes": 1862,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/office.py",
+      "source_relative": "carr-library/src/carr_library/conversion/office.py",
+      "git_blob": "f25a8ab70f1c07d7913bc257e3d1db554e61e804",
+      "bytes": 21698,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/office_profile.py",
+      "source_relative": "carr-library/src/carr_library/conversion/office_profile.py",
+      "git_blob": "4cfa52c174ed16db4597a1380126224ae023ac2c",
+      "bytes": 3909,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/service.py",
+      "source_relative": "carr-library/src/carr_library/conversion/service.py",
+      "git_blob": "c4778be31efc5c7cf4ba16cb38244cdce63dca3b",
+      "bytes": 23313,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/conversion/worker.py",
+      "source_relative": "carr-library/src/carr_library/conversion/worker.py",
+      "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "bytes": 8876,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/data_paths.py",
+      "source_relative": "carr-library/src/carr_library/data_paths.py",
+      "git_blob": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+      "bytes": 2419,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/delivery_contract.py",
+      "source_relative": "carr-library/src/carr_library/delivery_contract.py",
+      "git_blob": "dbba328488f5d17daf27ef87aa140411052a375a",
+      "bytes": 15127,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/evidence_drafts.py",
+      "source_relative": "carr-library/src/carr_library/evidence_drafts.py",
+      "git_blob": "37cd55b5839baff7835e2925263d3a95922480be",
+      "bytes": 13612,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/DOCX_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/extract/DOCX_REUSE.md",
+      "git_blob": "86ec06f080c16d056aafad9b98bce6178cf7ed91",
+      "bytes": 4175,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/EPUB_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/extract/EPUB_REUSE.md",
+      "git_blob": "65256e68133ca63f8c1d72f098bb0d69ba82238a",
+      "bytes": 3892,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/OCR_MODELS.md",
+      "source_relative": "carr-library/src/carr_library/extract/OCR_MODELS.md",
+      "git_blob": "4d70414af150f1eda4fe4752569264032e04065b",
+      "bytes": 6701,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/OCR_MODEL_CATALOG_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/extract/OCR_MODEL_CATALOG_REUSE.md",
+      "git_blob": "e7c4c50f34bb9b51f7a7d4d9277b9526af206ce4",
+      "bytes": 10283,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/OCR_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/extract/OCR_REUSE.md",
+      "git_blob": "a2a6850e62bfe61d0ebef1e828c436792bb1f472",
+      "bytes": 6357,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/ORIENTATION_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/extract/ORIENTATION_REUSE.md",
+      "git_blob": "81abfd86c2e74db02862fe1380b253807ea10e05",
+      "bytes": 3442,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/PY3LANGID_LICENSE",
+      "source_relative": "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+      "git_blob": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12",
+      "bytes": 1676,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/RUNTIME_IDENTITY.md",
+      "source_relative": "carr-library/src/carr_library/extract/RUNTIME_IDENTITY.md",
+      "git_blob": "d8a41e4f2274ae0604b47f11593b0933dfd24a86",
+      "bytes": 3200,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/TESSDATA_BEST_LICENSE",
+      "source_relative": "carr-library/src/carr_library/extract/TESSDATA_BEST_LICENSE",
+      "git_blob": "d9a10c0d8e868ebf8da0b3dc95bb0be634c34bfe",
+      "bytes": 10173,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/TESSDATA_FAST_LICENSE",
+      "source_relative": "carr-library/src/carr_library/extract/TESSDATA_FAST_LICENSE",
+      "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "bytes": 11358,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/document_formats.py",
+      "source_relative": "carr-library/src/carr_library/extract/document_formats.py",
+      "git_blob": "59ebe546aeaf8fbf82a383a54cf0ddbf340b1943",
+      "bytes": 14754,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/document_formats_text.py",
+      "source_relative": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "git_blob": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+      "bytes": 29099,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/document_formats_xml.py",
+      "source_relative": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "git_blob": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+      "bytes": 40665,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/docx_ordered.py",
+      "source_relative": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "git_blob": "28f4561172c3e51cbbfc5107b3c10f556f00c4a2",
+      "bytes": 6105,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/epub_ordered.py",
+      "source_relative": "carr-library/src/carr_library/extract/epub_ordered.py",
+      "git_blob": "c8bcde67e44b0506ac2ca528633aa1b968b69303",
+      "bytes": 38833,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/language_detection.py",
+      "source_relative": "carr-library/src/carr_library/extract/language_detection.py",
+      "git_blob": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+      "bytes": 11195,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/language_manager.py",
+      "source_relative": "carr-library/src/carr_library/extract/language_manager.py",
+      "git_blob": "17381bcb40a7ed1fd92ee39c243c60cdd4de1b7c",
+      "bytes": 13337,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/managed_ocr.py",
+      "source_relative": "carr-library/src/carr_library/extract/managed_ocr.py",
+      "git_blob": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+      "bytes": 4486,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/model_catalog.py",
+      "source_relative": "carr-library/src/carr_library/extract/model_catalog.py",
+      "git_blob": "6c8765e3ebb83206903bc74e4fc3751e862056d1",
+      "bytes": 5301,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr-language-detector.json",
+      "source_relative": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+      "git_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "bytes": 1847,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr-model-catalog.json",
+      "source_relative": "carr-library/src/carr_library/extract/ocr-model-catalog.json",
+      "git_blob": "620838122518996f48fe07cd888dddfb4eacd36f",
+      "bytes": 137251,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_languages.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "git_blob": "22c2ad33d06fe8ab593246c021e370b757643364",
+      "bytes": 21707,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_model_catalog.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_model_catalog.py",
+      "git_blob": "a7e7456206bad46345ba51bd9db86aaedbeb513a",
+      "bytes": 16566,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_model_store.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_model_store.py",
+      "git_blob": "7b4530d1832de55be9af25fb5d078bc0b92b6367",
+      "bytes": 19084,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_orientation_bridge.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_orientation_bridge.py",
+      "git_blob": "4570018cda3fcbf1f132fea6d560a8b2cb972938",
+      "bytes": 5231,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_page_coverage.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_page_coverage.py",
+      "git_blob": "312053972d91c151a6ace8dfcca1aaeccad852aa",
+      "bytes": 1587,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_process.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_process.py",
+      "git_blob": "4d4827c45f7a4684879dcafe17c93d52cbbd88d3",
+      "bytes": 18382,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_regions.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "git_blob": "590e5eeeab6df1b928d911b2a40d948fcc73e2a1",
+      "bytes": 10692,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/ocr_runtime.py",
+      "source_relative": "carr-library/src/carr_library/extract/ocr_runtime.py",
+      "git_blob": "bc939724405ed6611e2567cc649143819baf2985",
+      "bytes": 20919,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/orientation.py",
+      "source_relative": "carr-library/src/carr_library/extract/orientation.py",
+      "git_blob": "7c74ac06511153ce254193f5bf4e54b3d70bad8a",
+      "bytes": 4402,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/page_ocr.py",
+      "source_relative": "carr-library/src/carr_library/extract/page_ocr.py",
+      "git_blob": "361578ae3915ee798188128e48a954fd4ad7c951",
+      "bytes": 21416,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/pinned_tessdata.py",
+      "source_relative": "carr-library/src/carr_library/extract/pinned_tessdata.py",
+      "git_blob": "13541a673d10fec4a9599879e7954ff90ec092e3",
+      "bytes": 2862,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/extract/runtime_identity.py",
+      "source_relative": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "git_blob": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+      "bytes": 6675,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/file_publication.py",
+      "source_relative": "carr-library/src/carr_library/file_publication.py",
+      "git_blob": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "bytes": 2514,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/incremental_backup.py",
+      "source_relative": "carr-library/src/carr_library/incremental_backup.py",
+      "git_blob": "57fe2d9f25644fbc0cc472355e49537c2298ff7e",
+      "bytes": 13675,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/incremental_backup_cli.py",
+      "source_relative": "carr-library/src/carr_library/incremental_backup_cli.py",
+      "git_blob": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+      "bytes": 5152,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/ASSET_COPY.md",
+      "source_relative": "carr-library/src/carr_library/ingest/ASSET_COPY.md",
+      "git_blob": "ad826a9bdd6ac043a45ec6934ea55b60fbbabb32",
+      "bytes": 3725,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/BUNDLE.md",
+      "source_relative": "carr-library/src/carr_library/ingest/BUNDLE.md",
+      "git_blob": "6a7eea093e1be4f94f1f297c30f89e0b7ba44557",
+      "bytes": 3885,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/CATALOG_ASSET_COPY.md",
+      "source_relative": "carr-library/src/carr_library/ingest/CATALOG_ASSET_COPY.md",
+      "git_blob": "06c53d9dcdfaf4d88bf4a93777b475fc2bc4f44b",
+      "bytes": 3962,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/GUARDED_ROUNDTRIP.md",
+      "source_relative": "carr-library/src/carr_library/ingest/GUARDED_ROUNDTRIP.md",
+      "git_blob": "bb0492abe30357fdd07bd4b727972301f17e7d83",
+      "bytes": 2833,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/IMPORT_ROUNDTRIP.md",
+      "source_relative": "carr-library/src/carr_library/ingest/IMPORT_ROUNDTRIP.md",
+      "git_blob": "41a1e483e835bdadcca1f6b55793040c5890d7c5",
+      "bytes": 3988,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/README.md",
+      "source_relative": "carr-library/src/carr_library/ingest/README.md",
+      "git_blob": "7958c10e8f43c7836f764881816d84b71c2907dc",
+      "bytes": 4823,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/RESTORE.md",
+      "source_relative": "carr-library/src/carr_library/ingest/RESTORE.md",
+      "git_blob": "52a4145df87708e2b6a04b22ae3a35996106df36",
+      "bytes": 4009,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/RETAINED_ASSETS.md",
+      "source_relative": "carr-library/src/carr_library/ingest/RETAINED_ASSETS.md",
+      "git_blob": "c2046e2d6bf95348870e7be6db148fa951db5d62",
+      "bytes": 4143,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/WRITER_GUARD.md",
+      "source_relative": "carr-library/src/carr_library/ingest/WRITER_GUARD.md",
+      "git_blob": "cbbbd94866596bc7b3fe9b7b94957b0a9da3a915",
+      "bytes": 3327,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ingest/asset_copy.py",
+      "source_relative": "carr-library/src/carr_library/ingest/asset_copy.py",
+      "git_blob": "0e5df593a191b43983ad332a327d33151837709a",
+      "bytes": 3600,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/batch_scan.py",
+      "source_relative": "carr-library/src/carr_library/ingest/batch_scan.py",
+      "git_blob": "fdcccfcf0947d1907dbd29a8c44d50ce44c9d95c",
+      "bytes": 10678,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/batches.py",
+      "source_relative": "carr-library/src/carr_library/ingest/batches.py",
+      "git_blob": "fadab72df378fd521eadcd5de8df340145ac6be3",
+      "bytes": 30624,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/bundle.py",
+      "source_relative": "carr-library/src/carr_library/ingest/bundle.py",
+      "git_blob": "8c1189647da75d78e88209686e326c85d460c818",
+      "bytes": 4653,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/catalog_asset_copy.py",
+      "source_relative": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+      "git_blob": "e7e4bd82687366dbaafb949e9dc21d0d1e082ca2",
+      "bytes": 6526,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/file_pdf.py",
+      "source_relative": "carr-library/src/carr_library/ingest/file_pdf.py",
+      "git_blob": "fe75615e59b72130b22d2072ad6ccfec2816dba2",
+      "bytes": 6654,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/file_pdf_ingest.py",
+      "source_relative": "carr-library/src/carr_library/ingest/file_pdf_ingest.py",
+      "git_blob": "fc2c284bde5855b164aa0df2596a2c2f140a84f4",
+      "bytes": 12540,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/pipeline.py",
+      "source_relative": "carr-library/src/carr_library/ingest/pipeline.py",
+      "git_blob": "95e4eec9b7ec68bc4651d5901091af99a2531b2d",
+      "bytes": 14365,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/publication_identity.py",
+      "source_relative": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "git_blob": "a08cc421ca6fdd3ee2224d35edfdcc00c022b2ce",
+      "bytes": 6169,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/restore.py",
+      "source_relative": "carr-library/src/carr_library/ingest/restore.py",
+      "git_blob": "2c534d0476cc109a179416bb1549f397d83aa3c4",
+      "bytes": 4847,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/retained_assets.py",
+      "source_relative": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "git_blob": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+      "bytes": 14158,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/scan_pages.py",
+      "source_relative": "carr-library/src/carr_library/ingest/scan_pages.py",
+      "git_blob": "5741084ddb79bd94fe4ba97ef960a8fac60e6383",
+      "bytes": 22799,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/source_profiles.py",
+      "source_relative": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "git_blob": "545d24b04c3a086f61cc9be801ba53f5dbf37d3c",
+      "bytes": 5681,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/streamed_ingest.py",
+      "source_relative": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "git_blob": "07d1083c3399c4eaa0288e2f09e00985595e8ea7",
+      "bytes": 10313,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/streamed_text.py",
+      "source_relative": "carr-library/src/carr_library/ingest/streamed_text.py",
+      "git_blob": "bd3cacd5de9e3c213f5b6e692419352e72c4e352",
+      "bytes": 10168,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/worker.py",
+      "source_relative": "carr-library/src/carr_library/ingest/worker.py",
+      "git_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "bytes": 54916,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ingest/writer_guard.py",
+      "source_relative": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "bytes": 6676,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/installation_lease.py",
+      "source_relative": "carr-library/src/carr_library/installation_lease.py",
+      "git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "bytes": 12562,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/installed_setup.py",
+      "source_relative": "carr-library/src/carr_library/installed_setup.py",
+      "git_blob": "7a2786cd4e64123d694c37578985510e12dafa50",
+      "bytes": 10301,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/keybindings.py",
+      "source_relative": "carr-library/src/carr_library/keybindings.py",
+      "git_blob": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d",
+      "bytes": 8061,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/keyboard_preferences.py",
+      "source_relative": "carr-library/src/carr_library/keyboard_preferences.py",
+      "git_blob": "27cbc621ef2147050e37f0aaaf0214364ed1e451",
+      "bytes": 9403,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/language_qualification/__init__.py",
+      "source_relative": "carr-library/src/carr_library/language_qualification/__init__.py",
+      "git_blob": "f51435c8cd1e5070dd0fe64323013c447991a827",
+      "bytes": 768,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/language_qualification/catalog.py",
+      "source_relative": "carr-library/src/carr_library/language_qualification/catalog.py",
+      "git_blob": "c918b98eabfe207a9ad5d42e2cab697b142e57e7",
+      "bytes": 27473,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md",
+      "source_relative": "carr-library/src/carr_library/language_qualification/data/LANGUAGE_COVERAGE_DEV2_UK.md",
+      "git_blob": "8081b24c7c33eff578e7896052d4221cfff8c684",
+      "bytes": 5888,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md",
+      "source_relative": "carr-library/src/carr_library/language_qualification/data/SELECTED_LANGUAGES_UK.md",
+      "git_blob": "caea8c5a8a5698971d75a565cba9a5a9c00b411f",
+      "bytes": 12281,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/large_import_cli.py",
+      "source_relative": "carr-library/src/carr_library/large_import_cli.py",
+      "git_blob": "ced20df9ed70f69fdc5f1fc82a31937b7afea3cb",
+      "bytes": 4200,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/legacy_transcription.py",
+      "source_relative": "carr-library/src/carr_library/legacy_transcription.py",
+      "git_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "bytes": 34924,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/legacy_transcription_schema.py",
+      "source_relative": "carr-library/src/carr_library/legacy_transcription_schema.py",
+      "git_blob": "fe727156b604bde5bde8c6d256e47833d9b31b59",
+      "bytes": 28593,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/legacy_transcription_values.py",
+      "source_relative": "carr-library/src/carr_library/legacy_transcription_values.py",
+      "git_blob": "7a0a20daf75e87e03eb5b98222435f73a9673b9c",
+      "bytes": 9147,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/legacy_ui_preferences.py",
+      "source_relative": "carr-library/src/carr_library/legacy_ui_preferences.py",
+      "git_blob": "afeb99c59b6633293e412f3ef1e5bfd886ebd2c9",
+      "bytes": 12718,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/library_backup.py",
+      "source_relative": "carr-library/src/carr_library/library_backup.py",
+      "git_blob": "465051d14b498b37de0268d7f46fd390b64c912e",
+      "bytes": 117925,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/local_transcription_setup.py",
+      "source_relative": "carr-library/src/carr_library/local_transcription_setup.py",
+      "git_blob": "a5b8773458b2bf323c20312968d629a4012b4c57",
+      "bytes": 14411,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/managed_installation.py",
+      "source_relative": "carr-library/src/carr_library/managed_installation.py",
+      "git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "bytes": 4177,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/native_checks.py",
+      "source_relative": "carr-library/src/carr_library/native_checks.py",
+      "git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+      "bytes": 7487,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/native_file_metadata.py",
+      "source_relative": "carr-library/src/carr_library/native_file_metadata.py",
+      "git_blob": "148a20112a70b0543d14782061c83a9426246a18",
+      "bytes": 2292,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/native_runtime.py",
+      "source_relative": "carr-library/src/carr_library/native_runtime.py",
+      "git_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+      "bytes": 16308,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/offline_policy.py",
+      "source_relative": "carr-library/src/carr_library/offline_policy.py",
+      "git_blob": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+      "bytes": 1534,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/__init__.py",
+      "source_relative": "carr-library/src/carr_library/operations/__init__.py",
+      "git_blob": "93c56c0e9a9ed0ce87f9ff8a4a1f46fc1fca05f7",
+      "bytes": 659,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/_locks.py",
+      "source_relative": "carr-library/src/carr_library/operations/_locks.py",
+      "git_blob": "b6960770dea40749cb301c7dbad27337cc6e3c19",
+      "bytes": 9479,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/_state.py",
+      "source_relative": "carr-library/src/carr_library/operations/_state.py",
+      "git_blob": "1d836de88c84e2cbb9ef74f4a4eab8b0280f4e99",
+      "bytes": 6364,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/admission.py",
+      "source_relative": "carr-library/src/carr_library/operations/admission.py",
+      "git_blob": "821b046791e2d247acfce68d283be61119a7e380",
+      "bytes": 7831,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/broker.py",
+      "source_relative": "carr-library/src/carr_library/operations/broker.py",
+      "git_blob": "e947330c8a21ed7b25fd7e72510954da79545eb8",
+      "bytes": 29490,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/facade.py",
+      "source_relative": "carr-library/src/carr_library/operations/facade.py",
+      "git_blob": "5558d7e280505788ac100d1a406e92aa5126430b",
+      "bytes": 22706,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/models.py",
+      "source_relative": "carr-library/src/carr_library/operations/models.py",
+      "git_blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+      "bytes": 7463,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations/policy_backup.py",
+      "source_relative": "carr-library/src/carr_library/operations/policy_backup.py",
+      "git_blob": "c77b32dce72afe867c852de15bbcd7a475c6947a",
+      "bytes": 4667,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/operations_cli.py",
+      "source_relative": "carr-library/src/carr_library/operations_cli.py",
+      "git_blob": "0ff177983859a801cf100a9fd8548a7586004f97",
+      "bytes": 2211,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/pending_backup.py",
+      "source_relative": "carr-library/src/carr_library/pending_backup.py",
+      "git_blob": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+      "bytes": 78394,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/preferences.py",
+      "source_relative": "carr-library/src/carr_library/preferences.py",
+      "git_blob": "1e21384a73c4583fb9d8dec80d8441095b1cc785",
+      "bytes": 5029,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/progress.py",
+      "source_relative": "carr-library/src/carr_library/progress.py",
+      "git_blob": "f48403b4a62bce74a0d2b8419b3069b97de5a7d6",
+      "bytes": 23211,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/progress_audio.py",
+      "source_relative": "carr-library/src/carr_library/progress_audio.py",
+      "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+      "bytes": 17696,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/providers.py",
+      "source_relative": "carr-library/src/carr_library/providers.py",
+      "git_blob": "b9b70bcd846263d9d1ff21328b2452997f3aa2c9",
+      "bytes": 94322,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/appearance.py",
+      "source_relative": "carr-library/src/carr_library/reader/appearance.py",
+      "git_blob": "8e611daf8a33b3c1332aa250a9222f1dde2b144f",
+      "bytes": 9682,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/book_source.py",
+      "source_relative": "carr-library/src/carr_library/reader/book_source.py",
+      "git_blob": "4c26927434a2ec2eea6c63cba80461c6de203f73",
+      "bytes": 18150,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/braille_export.py",
+      "source_relative": "carr-library/src/carr_library/reader/braille_export.py",
+      "git_blob": "adc3c669b2e3240e19f09ef7ed088e60059ae13a",
+      "bytes": 7673,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/context.py",
+      "source_relative": "carr-library/src/carr_library/reader/context.py",
+      "git_blob": "d185db9f86eddc98a31034422ce4e362a09e0192",
+      "bytes": 3400,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/ebook.py",
+      "source_relative": "carr-library/src/carr_library/reader/ebook.py",
+      "git_blob": "917b78f869ea4b1b59be95b461f437c20fd8a9fe",
+      "bytes": 11456,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/ebook_contents.py",
+      "source_relative": "carr-library/src/carr_library/reader/ebook_contents.py",
+      "git_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de",
+      "bytes": 19813,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/language_routing.py",
+      "source_relative": "carr-library/src/carr_library/reader/language_routing.py",
+      "git_blob": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+      "bytes": 3695,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/legacy_reading.py",
+      "source_relative": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "git_blob": "4febcf8f23e3f5c6d61d0aff58add7d12fcd1916",
+      "bytes": 31575,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/live_speech.py",
+      "source_relative": "carr-library/src/carr_library/reader/live_speech.py",
+      "git_blob": "3287a16ebd4039fb52f817c3878881d9dc5b5801",
+      "bytes": 32603,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/media_overlay.py",
+      "source_relative": "carr-library/src/carr_library/reader/media_overlay.py",
+      "git_blob": "d495ebf3b7761c96e104a77a712cadfaab559880",
+      "bytes": 26317,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/narration.py",
+      "source_relative": "carr-library/src/carr_library/reader/narration.py",
+      "git_blob": "c12977f945c2d57fb030d95c3a621f75c922d62d",
+      "bytes": 41703,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/narration_text.py",
+      "source_relative": "carr-library/src/carr_library/reader/narration_text.py",
+      "git_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34",
+      "bytes": 19004,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/pacing.py",
+      "source_relative": "carr-library/src/carr_library/reader/pacing.py",
+      "git_blob": "ab4b8be8420c45890b4ca966bbfe5306b7f832b0",
+      "bytes": 4641,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/pronunciation_worker.py",
+      "source_relative": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+      "git_blob": "0881666d6667d15ae95448c2c929d15a22ae5065",
+      "bytes": 6865,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/publication_state.py",
+      "source_relative": "carr-library/src/carr_library/reader/publication_state.py",
+      "git_blob": "f3c3c12cc0434a2fc7071557311839c211d79e09",
+      "bytes": 4276,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/reading_desk.py",
+      "source_relative": "carr-library/src/carr_library/reader/reading_desk.py",
+      "git_blob": "e888079dc1147a05352a5b60a34281f1d6940856",
+      "bytes": 12721,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/reading_state.py",
+      "source_relative": "carr-library/src/carr_library/reader/reading_state.py",
+      "git_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+      "bytes": 21033,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/source_file.py",
+      "source_relative": "carr-library/src/carr_library/reader/source_file.py",
+      "git_blob": "a2b964dd9323e830fe4d2f9f73b18ba808864c0c",
+      "bytes": 18844,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/speech_normalization.py",
+      "source_relative": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "git_blob": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+      "bytes": 42798,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/spell_worker.py",
+      "source_relative": "carr-library/src/carr_library/reader/spell_worker.py",
+      "git_blob": "c41154915ad3a0871eaa66ecb514ccaa86fe4dae",
+      "bytes": 10421,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/spellcheck.py",
+      "source_relative": "carr-library/src/carr_library/reader/spellcheck.py",
+      "git_blob": "79c89243fced81cbb8f45689dbc3d9496291422b",
+      "bytes": 16382,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/reader/spellcheck_backend.json",
+      "source_relative": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+      "git_blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+      "bytes": 3021,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/reader/ukrainian_stress.py",
+      "source_relative": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "git_blob": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+      "bytes": 5112,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/EXPORT_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/research/EXPORT_REUSE.md",
+      "git_blob": "1afb5f5725602062603b23b168f90465b146834f",
+      "bytes": 3813,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/research/LITERATURE_MATRIX_REUSE.md",
+      "source_relative": "carr-library/src/carr_library/research/LITERATURE_MATRIX_REUSE.md",
+      "git_blob": "78c7b137756cba4e6bb3cbae0c17e44061c2c4a3",
+      "bytes": 6225,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/research/_vendor_rispy/LICENSE",
+      "source_relative": "carr-library/src/carr_library/research/_vendor_rispy/LICENSE",
+      "git_blob": "61a240b3b02b5ff26c10deaed955fa7f32940dde",
+      "bytes": 1070,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/research/_vendor_rispy/config.py",
+      "source_relative": "carr-library/src/carr_library/research/_vendor_rispy/config.py",
+      "git_blob": "a66e088afbd88134cd49a4fe173ad080f95a5c42",
+      "bytes": 5780,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/_vendor_rispy/utils.py",
+      "source_relative": "carr-library/src/carr_library/research/_vendor_rispy/utils.py",
+      "git_blob": "62c522c9574142fdb369eaef5d5c4b55b074581b",
+      "bytes": 1610,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/_vendor_rispy/writer.py",
+      "source_relative": "carr-library/src/carr_library/research/_vendor_rispy/writer.py",
+      "git_blob": "785b85de40bf1d1b522213775adbc66217b99dcb",
+      "bytes": 8465,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/academic_documents.py",
+      "source_relative": "carr-library/src/carr_library/research/academic_documents.py",
+      "git_blob": "b7bd1f62e067b7faa56b30cc3f1c9e218c6e122e",
+      "bytes": 15174,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/academic_library.py",
+      "source_relative": "carr-library/src/carr_library/research/academic_library.py",
+      "git_blob": "f4420ac94bc1978537c87fa05d13d56886d15580",
+      "bytes": 50245,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/anchored_export.py",
+      "source_relative": "carr-library/src/carr_library/research/anchored_export.py",
+      "git_blob": "728a0509394139033b06b220bfc796823ded21d1",
+      "bytes": 5009,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/bibliography_file.py",
+      "source_relative": "carr-library/src/carr_library/research/bibliography_file.py",
+      "git_blob": "9ed890b4f0f624ddee336761eb71ea0a62e98598",
+      "bytes": 6255,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/bibtex_import.py",
+      "source_relative": "carr-library/src/carr_library/research/bibtex_import.py",
+      "git_blob": "a1318094ab658f79cf0ee5579099124f8a96d855",
+      "bytes": 27104,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/evidence_export.py",
+      "source_relative": "carr-library/src/carr_library/research/evidence_export.py",
+      "git_blob": "8767ee77864383426ad5496e8b56c0bc7b72378b",
+      "bytes": 15264,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/export_file.py",
+      "source_relative": "carr-library/src/carr_library/research/export_file.py",
+      "git_blob": "ece5950892142fdf48bb383ee0de0119d9ba72b3",
+      "bytes": 19624,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/literature_matrix.py",
+      "source_relative": "carr-library/src/carr_library/research/literature_matrix.py",
+      "git_blob": "35678a81dbb48239b96968dbbbaee9c8780512b1",
+      "bytes": 12046,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/notebook_search.py",
+      "source_relative": "carr-library/src/carr_library/research/notebook_search.py",
+      "git_blob": "65cfb661be704b50e507267451d482bb8fb78375",
+      "bytes": 12444,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/outline_export.py",
+      "source_relative": "carr-library/src/carr_library/research/outline_export.py",
+      "git_blob": "f7a9fc003804a751e8f65af6d99a7f89fd86e54c",
+      "bytes": 12804,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/query_manager.py",
+      "source_relative": "carr-library/src/carr_library/research/query_manager.py",
+      "git_blob": "927eef30c751189d65d9ea2b8f380dd3ceaff7af",
+      "bytes": 7412,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/review_matrix.py",
+      "source_relative": "carr-library/src/carr_library/research/review_matrix.py",
+      "git_blob": "7f118e4ef7d6457be031ae951831d12d28b42222",
+      "bytes": 8740,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/saved_evidence.py",
+      "source_relative": "carr-library/src/carr_library/research/saved_evidence.py",
+      "git_blob": "584c237dd8cf0f64cbf49443ec75c5fce1472ac1",
+      "bytes": 7487,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/saved_topic_query.py",
+      "source_relative": "carr-library/src/carr_library/research/saved_topic_query.py",
+      "git_blob": "313646b3e1174938c5c8918932084d4b0d487021",
+      "bytes": 5674,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/span_snapshot.py",
+      "source_relative": "carr-library/src/carr_library/research/span_snapshot.py",
+      "git_blob": "40a8e3f381a264d2c5735c82501185d81127ec75",
+      "bytes": 4542,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/topic_literature_matrix.py",
+      "source_relative": "carr-library/src/carr_library/research/topic_literature_matrix.py",
+      "git_blob": "540d06041761b8b7d69c8554f729c634b2fe2490",
+      "bytes": 17868,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/topic_search.py",
+      "source_relative": "carr-library/src/carr_library/research/topic_search.py",
+      "git_blob": "344c72169fa487dcb12f6f90192913f0b68d4f67",
+      "bytes": 7155,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/research/topic_tree.py",
+      "source_relative": "carr-library/src/carr_library/research/topic_tree.py",
+      "git_blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+      "bytes": 6156,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/runtime_settings.py",
+      "source_relative": "carr-library/src/carr_library/runtime_settings.py",
+      "git_blob": "399fcf97715499df0a4a86cc799d9b502b8f8e6c",
+      "bytes": 25303,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/_vendor/rifflux/LICENSE",
+      "source_relative": "carr-library/src/carr_library/search/_vendor/rifflux/LICENSE",
+      "git_blob": "e53903fda3f5eef44b59bbad0490f8dd4030de53",
+      "bytes": 1066,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/search/_vendor/rifflux/UPSTREAM.md",
+      "source_relative": "carr-library/src/carr_library/search/_vendor/rifflux/UPSTREAM.md",
+      "git_blob": "6336847e1ad6a7f2d26d71c99a80b73bd8ed7a53",
+      "bytes": 638,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/search/_vendor/rifflux/rrf.py",
+      "source_relative": "carr-library/src/carr_library/search/_vendor/rifflux/rrf.py",
+      "git_blob": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+      "bytes": 407,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/advanced.py",
+      "source_relative": "carr-library/src/carr_library/search/advanced.py",
+      "git_blob": "e7145794a2fa4bd7952546da3f7f9a282c22a55a",
+      "bytes": 14307,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/federated.py",
+      "source_relative": "carr-library/src/carr_library/search/federated.py",
+      "git_blob": "60f62375baa72f29b1288b471bdd49ac4e7cab4d",
+      "bytes": 14905,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/federated_pages.py",
+      "source_relative": "carr-library/src/carr_library/search/federated_pages.py",
+      "git_blob": "2d5927085daf746d3ca3e038988adc9a8a2292f6",
+      "bytes": 8760,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/literal.py",
+      "source_relative": "carr-library/src/carr_library/search/literal.py",
+      "git_blob": "49e0dd2e29d77d0baaa2addb721fb15d2d810085",
+      "bytes": 18242,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/pagination.py",
+      "source_relative": "carr-library/src/carr_library/search/pagination.py",
+      "git_blob": "7f3bc976dd7a3d9e70640d1c7d9937e2f819eb28",
+      "bytes": 17198,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/presentation.py",
+      "source_relative": "carr-library/src/carr_library/search/presentation.py",
+      "git_blob": "9d235a2fcf0f735260fbf518ff3044add3801ae8",
+      "bytes": 10916,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/semantic_prominence.py",
+      "source_relative": "carr-library/src/carr_library/search/semantic_prominence.py",
+      "git_blob": "ba6d11cf2216a959c1dac6ba6f05f620a11b76ce",
+      "bytes": 1258,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/semantic_windows.py",
+      "source_relative": "carr-library/src/carr_library/search/semantic_windows.py",
+      "git_blob": "f0c2474971d96aae841a9dec822527424db7c491",
+      "bytes": 11435,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/search/thematic.py",
+      "source_relative": "carr-library/src/carr_library/search/thematic.py",
+      "git_blob": "08085c9d2ed6838cba92e0bf19d1303cdacf2663",
+      "bytes": 27211,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/__init__.py",
+      "source_relative": "carr-library/src/carr_library/security/__init__.py",
+      "git_blob": "b78a8f29038fa7c8f8f3dacd9a92084a799b13f1",
+      "bytes": 237,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/__main__.py",
+      "source_relative": "carr-library/src/carr_library/security/__main__.py",
+      "git_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "bytes": 3917,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/_files.py",
+      "source_relative": "carr-library/src/carr_library/security/_files.py",
+      "git_blob": "a9bbef6b387d38bceba11c21861fa0eeaa16086b",
+      "bytes": 9378,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/academic_migration.py",
+      "source_relative": "carr-library/src/carr_library/security/academic_migration.py",
+      "git_blob": "9475862c076ed65154875f4e9d5669fb85dadd18",
+      "bytes": 13983,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/anchors.py",
+      "source_relative": "carr-library/src/carr_library/security/anchors.py",
+      "git_blob": "df49603b28a3011dd7d06d599a07d6c087004fee",
+      "bytes": 5942,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/boundary.py",
+      "source_relative": "carr-library/src/carr_library/security/boundary.py",
+      "git_blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "bytes": 3580,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/controller.py",
+      "source_relative": "carr-library/src/carr_library/security/controller.py",
+      "git_blob": "5aedd123d6d915677e68c53408f18efeb2e47184",
+      "bytes": 8567,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/credentials.py",
+      "source_relative": "carr-library/src/carr_library/security/credentials.py",
+      "git_blob": "e38a8966d24412b2bc7e2b46801ad9ab3cc5ee96",
+      "bytes": 1985,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/entitlements.py",
+      "source_relative": "carr-library/src/carr_library/security/entitlements.py",
+      "git_blob": "3d6b136c4d18e58bbd3e53baf0e9d45ac4a50224",
+      "bytes": 20175,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/installation.py",
+      "source_relative": "carr-library/src/carr_library/security/installation.py",
+      "git_blob": "1eb7d1ca77c18012a1086eadab92072a0783bc04",
+      "bytes": 33179,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/maintenance.py",
+      "source_relative": "carr-library/src/carr_library/security/maintenance.py",
+      "git_blob": "4d4edd8dfa444c3eb1694bb356862724f2381622",
+      "bytes": 7936,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/managed_installation.py",
+      "source_relative": "carr-library/src/carr_library/security/managed_installation.py",
+      "git_blob": "bd76ab73512254e4efda06b2722ee3080f924f11",
+      "bytes": 33904,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/refresh.py",
+      "source_relative": "carr-library/src/carr_library/security/refresh.py",
+      "git_blob": "f6e3ce273b38fc2faecb88444c1d2e541f64d1a3",
+      "bytes": 18464,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/schema_transition_health.py",
+      "source_relative": "carr-library/src/carr_library/security/schema_transition_health.py",
+      "git_blob": "d227c4f9b0577df516afdc9c2e15772aca73bd7d",
+      "bytes": 19436,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/schema_transition_records.py",
+      "source_relative": "carr-library/src/carr_library/security/schema_transition_records.py",
+      "git_blob": "000bd36714e5fe29201c70a0316e543c909e8975",
+      "bytes": 10660,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/schema_transition_snapshot.py",
+      "source_relative": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
+      "git_blob": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+      "bytes": 12195,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/update_http_worker.py",
+      "source_relative": "carr-library/src/carr_library/security/update_http_worker.py",
+      "git_blob": "499f63d4386441cdc9fabfec52d3e373094b4c73",
+      "bytes": 9560,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/update_transport.py",
+      "source_relative": "carr-library/src/carr_library/security/update_transport.py",
+      "git_blob": "f18507117ed6597faafa157a2f85ccacffb2286a",
+      "bytes": 13648,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/updates.py",
+      "source_relative": "carr-library/src/carr_library/security/updates.py",
+      "git_blob": "0db5d3e3335510967fc4d5f40faaa87e411b53cd",
+      "bytes": 22219,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/security/windows_registration.py",
+      "source_relative": "carr-library/src/carr_library/security/windows_registration.py",
+      "git_blob": "0bc14013a8c689534f39ede564578245f9271440",
+      "bytes": 11308,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/semantic.py",
+      "source_relative": "carr-library/src/carr_library/semantic.py",
+      "git_blob": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+      "bytes": 20772,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/semantic_cache.py",
+      "source_relative": "carr-library/src/carr_library/semantic_cache.py",
+      "git_blob": "a10a632631c0066bbc44950a78318b1be97cb06f",
+      "bytes": 14787,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/storage/README.md",
+      "source_relative": "carr-library/src/carr_library/storage/README.md",
+      "git_blob": "1b0bee8778f8dd6caef1484f18c58d6f9c0f1cbd",
+      "bytes": 3792,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/storage/academic_schema.py",
+      "source_relative": "carr-library/src/carr_library/storage/academic_schema.py",
+      "git_blob": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "bytes": 3373,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/storage/research_schema.py",
+      "source_relative": "carr-library/src/carr_library/storage/research_schema.py",
+      "git_blob": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "bytes": 6179,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/storage/revisions.py",
+      "source_relative": "carr-library/src/carr_library/storage/revisions.py",
+      "git_blob": "b11d33d2da0aecad41db80652624561836a65162",
+      "bytes": 30845,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/storage/schema_identity.py",
+      "source_relative": "carr-library/src/carr_library/storage/schema_identity.py",
+      "git_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "bytes": 1294,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/streamed_import_cli.py",
+      "source_relative": "carr-library/src/carr_library/streamed_import_cli.py",
+      "git_blob": "bb562a89fe2b9d9c049ee02872451917bc39a7c5",
+      "bytes": 3440,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/__init__.py",
+      "source_relative": "carr-library/src/carr_library/sync/__init__.py",
+      "git_blob": "71c75685bebc6a01fc1b6c09dfe310ccbd48f659",
+      "bytes": 87,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/archive.py",
+      "source_relative": "carr-library/src/carr_library/sync/archive.py",
+      "git_blob": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+      "bytes": 25148,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/cli.py",
+      "source_relative": "carr-library/src/carr_library/sync/cli.py",
+      "git_blob": "770e3dbb89a0980deb8c5a00db11531281da4eac",
+      "bytes": 5591,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/crypto.py",
+      "source_relative": "carr-library/src/carr_library/sync/crypto.py",
+      "git_blob": "9542a15d3cf964f6c7298a63c42eefed24bfeea5",
+      "bytes": 20239,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/service.py",
+      "source_relative": "carr-library/src/carr_library/sync/service.py",
+      "git_blob": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+      "bytes": 31707,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/sync/vault.py",
+      "source_relative": "carr-library/src/carr_library/sync/vault.py",
+      "git_blob": "f43f02c9b7dddbf47313dfbb346497aedd4f3121",
+      "bytes": 34604,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_backup.py",
+      "source_relative": "carr-library/src/carr_library/transcription_backup.py",
+      "git_blob": "5f71327f637f25d6478d8bfbee47b87afebd812f",
+      "bytes": 46237,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_cli.py",
+      "source_relative": "carr-library/src/carr_library/transcription_cli.py",
+      "git_blob": "406e960e51e7c71a890015dcf6248807c59e8d53",
+      "bytes": 27638,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_diarization.py",
+      "source_relative": "carr-library/src/carr_library/transcription_diarization.py",
+      "git_blob": "d61dbfaf36d858cb53fb3ba35fdccad6c433333f",
+      "bytes": 21568,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_exports.py",
+      "source_relative": "carr-library/src/carr_library/transcription_exports.py",
+      "git_blob": "35453cca1df2aece925dc757cf977b818edf12b5",
+      "bytes": 12211,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_quality.py",
+      "source_relative": "carr-library/src/carr_library/transcription_quality.py",
+      "git_blob": "4f89889ace1fd8556d4bd71ae1a2f8a467febcb3",
+      "bytes": 7072,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_receipt.py",
+      "source_relative": "carr-library/src/carr_library/transcription_receipt.py",
+      "git_blob": "59d1099caefc936c21802d6a3fb5d23d741aba27",
+      "bytes": 26630,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_service.py",
+      "source_relative": "carr-library/src/carr_library/transcription_service.py",
+      "git_blob": "3660bf75ac484301672fc6ec3a76250a3b981750",
+      "bytes": 32109,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_state.py",
+      "source_relative": "carr-library/src/carr_library/transcription_state.py",
+      "git_blob": "d7bb4b0556f57cb6cfd552e63fb9b409d8354a45",
+      "bytes": 11510,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_subtitles.py",
+      "source_relative": "carr-library/src/carr_library/transcription_subtitles.py",
+      "git_blob": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+      "bytes": 29385,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/transcription_timing.py",
+      "source_relative": "carr-library/src/carr_library/transcription_timing.py",
+      "git_blob": "7737f50fef61948a851975988ed2e57c23439b47",
+      "bytes": 7622,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/translation_cli.py",
+      "source_relative": "carr-library/src/carr_library/translation_cli.py",
+      "git_blob": "8389dcd78aab5d918606f6b2b74b402835521a55",
+      "bytes": 12654,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/UPSTREAM.md",
+      "source_relative": "carr-library/src/carr_library/ui/UPSTREAM.md",
+      "git_blob": "a62f64665bc4fe6b0cfa59fe8fbece209d1c4f05",
+      "bytes": 4179,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ui/__init__.py",
+      "source_relative": "carr-library/src/carr_library/ui/__init__.py",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/_vendor/wx_grid/LICENSE",
+      "source_relative": "carr-library/src/carr_library/ui/_vendor/wx_grid/LICENSE",
+      "git_blob": "68304e5db650d9d40fe554a633566ab2217a092a",
+      "bytes": 1090,
+      "required_runtime": false
+    },
+    {
+      "installed_relative": "carr_library/ui/_vendor/wx_grid/__init__.py",
+      "source_relative": "carr-library/src/carr_library/ui/_vendor/wx_grid/__init__.py",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/_vendor/wx_grid/grid.py",
+      "source_relative": "carr-library/src/carr_library/ui/_vendor/wx_grid/grid.py",
+      "git_blob": "d6e90ffa00712f6b8d1469b05cb6a7df4120dd95",
+      "bytes": 8211,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/_vendor/wx_grid/model.py",
+      "source_relative": "carr-library/src/carr_library/ui/_vendor/wx_grid/model.py",
+      "git_blob": "94d3e1ea816dfbf7ffe5fc26cbc751107d95d325",
+      "bytes": 3383,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/academic_actions.py",
+      "source_relative": "carr-library/src/carr_library/ui/academic_actions.py",
+      "git_blob": "5287cff82ad64798726c3b467100478c88462649",
+      "bytes": 18322,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/academic_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/academic_labels.py",
+      "git_blob": "bd2319fb591279855faab5890b4db4af830768eb",
+      "bytes": 21384,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/academic_library_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "git_blob": "b56e05f0ea704cef20894fcc1b943998d854fd15",
+      "bytes": 61230,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/academic_tools.py",
+      "source_relative": "carr-library/src/carr_library/ui/academic_tools.py",
+      "git_blob": "d9605ca4f4d85283089f7437b3494c56fdcaa70f",
+      "bytes": 18527,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/accessible_check_list.py",
+      "source_relative": "carr-library/src/carr_library/ui/accessible_check_list.py",
+      "git_blob": "e0baeb9251ab0eefdb86c25ee7f36a1b2dff39e4",
+      "bytes": 12234,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/accessible_edit_name.py",
+      "source_relative": "carr-library/src/carr_library/ui/accessible_edit_name.py",
+      "git_blob": "02a4dd6874ed1389c64443606297ad1c609104ca",
+      "bytes": 11212,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/acquisition_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/acquisition_dialog.py",
+      "git_blob": "6cc89ff4cdc9538df1f08b2b772061468a6df877",
+      "bytes": 42470,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/acquisition_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/acquisition_labels.py",
+      "git_blob": "8aed6ffb7e995cbd2e25c804dd2d3ba4d284160f",
+      "bytes": 23791,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/advanced_search.py",
+      "source_relative": "carr-library/src/carr_library/ui/advanced_search.py",
+      "git_blob": "4efe82abeac0203d2f58c058f655105d2853ecf7",
+      "bytes": 11296,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/api_connection_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "git_blob": "b6750450a4ed14158ab470ccfb07c77d207be1d0",
+      "bytes": 11669,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/api_connections.py",
+      "source_relative": "carr-library/src/carr_library/ui/api_connections.py",
+      "git_blob": "3dbc9f611080debcdc298b58850484eace1cdf2d",
+      "bytes": 21361,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/assistant_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "git_blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "bytes": 45707,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/assistant_schedule.py",
+      "source_relative": "carr-library/src/carr_library/ui/assistant_schedule.py",
+      "git_blob": "d22f4bd2112dfab9070e38edc625910c1d26b5a9",
+      "bytes": 6562,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/assistant_templates.py",
+      "source_relative": "carr-library/src/carr_library/ui/assistant_templates.py",
+      "git_blob": "2c7c6197ad641cd42b398e57461bac3adc727749",
+      "bytes": 12367,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_clips.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_clips.py",
+      "git_blob": "3948ab5cf3a616513eb659e264ea177fb000e6a7",
+      "bytes": 12365,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_effects.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_effects.py",
+      "git_blob": "2634f3396622a80fd06ec159b48c925a9fa057fa",
+      "bytes": 20394,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_generation.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_generation.py",
+      "git_blob": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+      "bytes": 9674,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_markers.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_markers.py",
+      "git_blob": "6246121223afe92f178f824ce96d1e5f6e5224d3",
+      "bytes": 9659,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_publication.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_publication.py",
+      "git_blob": "bd2254bfb6dcfcbe978ee9cfe037a4a990824cad",
+      "bytes": 5401,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/audio_studio.py",
+      "source_relative": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "15bd4bf27ef23871e754f2e26b4bb105a66edd4e",
+      "bytes": 147555,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/backup_capacity.py",
+      "source_relative": "carr-library/src/carr_library/ui/backup_capacity.py",
+      "git_blob": "b3291d30fde81b51afa93b744b10137400147a23",
+      "bytes": 1341,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/backup_dialog_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/backup_dialog_labels.py",
+      "git_blob": "71619f0ff9611a4aa3c09b4a271c88eb85d4a7de",
+      "bytes": 11871,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/bibliography_import.py",
+      "source_relative": "carr-library/src/carr_library/ui/bibliography_import.py",
+      "git_blob": "c2b03a034c05b3d4f60faf714b22db6ed8143d7b",
+      "bytes": 25768,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/book_batch_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "git_blob": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+      "bytes": 42354,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/builtin_keyboard_commands.py",
+      "source_relative": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "git_blob": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+      "bytes": 5740,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/catalog_insights_actions.py",
+      "source_relative": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+      "git_blob": "39f8ad7447deea95493350e38c6a8319715b74b7",
+      "bytes": 13275,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/catalog_metadata_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/catalog_metadata_dialog.py",
+      "git_blob": "04a5edbfcfd6db351f4deee0baf72c4332b4e721",
+      "bytes": 14106,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/catalog_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/catalog_panel.py",
+      "git_blob": "76ebe21333f2d3c14b77d506bbd9e5bb4b1f1031",
+      "bytes": 19089,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/catalog_quality.py",
+      "source_relative": "carr-library/src/carr_library/ui/catalog_quality.py",
+      "git_blob": "4843f0519fa515e81b21dc73dfa873319079a87e",
+      "bytes": 21415,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/catalog_tools_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/catalog_tools_dialog.py",
+      "git_blob": "4cd50179973ab3d8ada698ec3108086cf11a3139",
+      "bytes": 26235,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/citation_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/citation_labels.py",
+      "git_blob": "ba39ee612f2d1d9af874d798b6285169065045a7",
+      "bytes": 10069,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/citation_styles_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "git_blob": "f46ec759a347177aa9532531a859b8c2bccb7d7a",
+      "bytes": 23330,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/clip_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/clip_labels.py",
+      "git_blob": "74f652306f2248c962329302d458e68d8ac158eb",
+      "bytes": 9123,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/command_registry.py",
+      "source_relative": "carr-library/src/carr_library/ui/command_registry.py",
+      "git_blob": "77f02048ba8348deea271b8b13e6b18a7d1e99cc",
+      "bytes": 8121,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/desktop_app.py",
+      "source_relative": "carr-library/src/carr_library/ui/desktop_app.py",
+      "git_blob": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+      "bytes": 91761,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/desktop_evidence_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "git_blob": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+      "bytes": 20228,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/dialogue_take.py",
+      "source_relative": "carr-library/src/carr_library/ui/dialogue_take.py",
+      "git_blob": "792cacb8192ba91f540fc067fe2469dfa03452ac",
+      "bytes": 17302,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/document_conversion.py",
+      "source_relative": "carr-library/src/carr_library/ui/document_conversion.py",
+      "git_blob": "dbf2b9ef6413cd9ae897f81d0d4f60b5772719c8",
+      "bytes": 18841,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ebook_actions.py",
+      "source_relative": "carr-library/src/carr_library/ui/ebook_actions.py",
+      "git_blob": "9c067a121069e25c282b92482b29f8e4ffc13ce3",
+      "bytes": 6436,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ebook_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/ebook_dialog.py",
+      "git_blob": "85ede49f3da884a1dacd1ef9f91276482b5fc234",
+      "bytes": 14220,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ebook_locale.py",
+      "source_relative": "carr-library/src/carr_library/ui/ebook_locale.py",
+      "git_blob": "74048392a759f02b65374385ec82d5e5e43e5d2a",
+      "bytes": 20129,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ebook_model.py",
+      "source_relative": "carr-library/src/carr_library/ui/ebook_model.py",
+      "git_blob": "fb48ea013eb47505334af6e87bc220c87c65b8a8",
+      "bytes": 16858,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ebook_reader.py",
+      "source_relative": "carr-library/src/carr_library/ui/ebook_reader.py",
+      "git_blob": "c8c88d2dbc868eff374d0560f2b2995876d75698",
+      "bytes": 15454,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/edition_search.py",
+      "source_relative": "carr-library/src/carr_library/ui/edition_search.py",
+      "git_blob": "db60d643901d5357e0525b610828d31506203312",
+      "bytes": 3299,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/engine_settings.py",
+      "source_relative": "carr-library/src/carr_library/ui/engine_settings.py",
+      "git_blob": "2e265b1b0e9b7c31d3d7a51031e85214edd648fb",
+      "bytes": 19606,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/engine_settings_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "git_blob": "08e8f7802565598d54d3f73367f66308454a76d7",
+      "bytes": 16733,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/evidence_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/evidence_panel.py",
+      "git_blob": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+      "bytes": 9352,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/export_destination.py",
+      "source_relative": "carr-library/src/carr_library/ui/export_destination.py",
+      "git_blob": "2cc82eff08eb95c4b7045456e6310092e1f97e2b",
+      "bytes": 1990,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/federated_search.py",
+      "source_relative": "carr-library/src/carr_library/ui/federated_search.py",
+      "git_blob": "a3e226e5b4ac28d9179b58ec7a79a8e9a8dcadec",
+      "bytes": 38611,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/hymt3_setup_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/hymt3_setup_dialog.py",
+      "git_blob": "c6a54e093433b96a5c71b810e946ec81eae74b9f",
+      "bytes": 31028,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/hymt3_translation_view.py",
+      "source_relative": "carr-library/src/carr_library/ui/hymt3_translation_view.py",
+      "git_blob": "e817d71dea68448bfeb389d5c7f399dafec11847",
+      "bytes": 7473,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/import_center.py",
+      "source_relative": "carr-library/src/carr_library/ui/import_center.py",
+      "git_blob": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99",
+      "bytes": 38174,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/incremental_backup_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+      "git_blob": "7844b379ad7f882aad006558f5a9754b5bdf05d2",
+      "bytes": 12621,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/job_control_state.py",
+      "source_relative": "carr-library/src/carr_library/ui/job_control_state.py",
+      "git_blob": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "bytes": 2157,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/keyboard_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/keyboard_labels.py",
+      "git_blob": "a519ce4e1a72300be2cc9ef8ab2a9f9ff827e33b",
+      "bytes": 10660,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/keyboard_settings.py",
+      "source_relative": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "git_blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "bytes": 34760,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/kx47_named_voice_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/kx47_named_voice_dialog.py",
+      "git_blob": "b89d10ce2fff141daa321d03bcd2cd231390c94c",
+      "bytes": 4926,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/kx47_omnivoice_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+      "git_blob": "9ac3f9ea3fac92f22967e1d3a2f4f59daeaa1bf8",
+      "bytes": 10358,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/language_matrix.py",
+      "source_relative": "carr-library/src/carr_library/ui/language_matrix.py",
+      "git_blob": "e779374c9c428d1c02ff0ab454773be1c05e32b7",
+      "bytes": 25384,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/language_matrix_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/language_matrix_labels.py",
+      "git_blob": "b4d46f742841934466ccf0601328c6c61f91f932",
+      "bytes": 10036,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/legacy_playlist.py",
+      "source_relative": "carr-library/src/carr_library/ui/legacy_playlist.py",
+      "git_blob": "65e318bcefd88c6abc3ad3fe942ae25255227c7c",
+      "bytes": 16775,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/legacy_studio_import.py",
+      "source_relative": "carr-library/src/carr_library/ui/legacy_studio_import.py",
+      "git_blob": "30d36c4931fffc3c06e5411073a20569abb1999e",
+      "bytes": 10834,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/legacy_transcription.py",
+      "source_relative": "carr-library/src/carr_library/ui/legacy_transcription.py",
+      "git_blob": "183224a07d984d6f210fdfa01b552da5e77aa7e4",
+      "bytes": 13964,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/literal_static_text.py",
+      "source_relative": "carr-library/src/carr_library/ui/literal_static_text.py",
+      "git_blob": "2c6ed221e7aa93eadd92f309ee907d42362d7939",
+      "bytes": 6516,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/literature_matrix.py",
+      "source_relative": "carr-library/src/carr_library/ui/literature_matrix.py",
+      "git_blob": "c2d328e998c3a49e9186a03a00a0ce0af1787d72",
+      "bytes": 17529,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/live_reading.py",
+      "source_relative": "carr-library/src/carr_library/ui/live_reading.py",
+      "git_blob": "e4333c377372f6fc8ee508183c958bfeefb8070e",
+      "bytes": 43632,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/media_conversion.py",
+      "source_relative": "carr-library/src/carr_library/ui/media_conversion.py",
+      "git_blob": "08ba7bea568f1bcaad11a45a86bb287c3e526ec0",
+      "bytes": 37888,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/media_overlay_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+      "git_blob": "899634f31e48465a6cfea4e210cc985199913c5b",
+      "bytes": 29751,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/menu_localization.py",
+      "source_relative": "carr-library/src/carr_library/ui/menu_localization.py",
+      "git_blob": "6821ee3c932e33d843f67f251033fde2c92ac3ac",
+      "bytes": 15460,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/narration_editor.py",
+      "source_relative": "carr-library/src/carr_library/ui/narration_editor.py",
+      "git_blob": "e8efbaf37e97503138f7789a62bed6444da91778",
+      "bytes": 43386,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/narration_editor_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/narration_editor_labels.py",
+      "git_blob": "a86eb0c578e3a210b6bcbc912a67a571dc41405a",
+      "bytes": 17521,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/notebook_search.py",
+      "source_relative": "carr-library/src/carr_library/ui/notebook_search.py",
+      "git_blob": "8ae6b4e34059f6145eff3a2f06207d472ddf426e",
+      "bytes": 30911,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ocr_language_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "git_blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "bytes": 37950,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ocr_model_manager.py",
+      "source_relative": "carr-library/src/carr_library/ui/ocr_model_manager.py",
+      "git_blob": "d87272c912134074be2254b0fe34a9dd000783af",
+      "bytes": 21750,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ocr_options.py",
+      "source_relative": "carr-library/src/carr_library/ui/ocr_options.py",
+      "git_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "bytes": 1682,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ocr_selection.py",
+      "source_relative": "carr-library/src/carr_library/ui/ocr_selection.py",
+      "git_blob": "4b284b6991779e7a234926d65db036f78387de5d",
+      "bytes": 5279,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/ocr_selector_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/ocr_selector_labels.py",
+      "git_blob": "22f0774c540497def28fa2517b57ccc5a63ecc40",
+      "bytes": 18153,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/omnivoice_toolkit_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/omnivoice_toolkit_dialog.py",
+      "git_blob": "8cd318377cefc4033789f8bdcf47d98e93c5db7d",
+      "bytes": 6047,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/operation_progress.py",
+      "source_relative": "carr-library/src/carr_library/ui/operation_progress.py",
+      "git_blob": "2f2c35a671f88eaf9d2ff9a51e76a1c824547c8e",
+      "bytes": 32741,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/operations_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/operations_dialog.py",
+      "git_blob": "b2eff15e015bb1aeebdd544d00214475fc8ba719",
+      "bytes": 23269,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/operations_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/operations_labels.py",
+      "git_blob": "0b3ddd736fdc967fc8a7434b7a4e95dd22efb2c6",
+      "bytes": 9933,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/paced_reading.py",
+      "source_relative": "carr-library/src/carr_library/ui/paced_reading.py",
+      "git_blob": "88e711c00fc75a8703c9b59d9569ad5b17e5771c",
+      "bytes": 13988,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/page_context_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/page_context_dialog.py",
+      "git_blob": "b1fc55fe49f5bcda65dd108810572ca0dff83714",
+      "bytes": 8080,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/paged_search_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/paged_search_panel.py",
+      "git_blob": "8fa5bfe083f64c845d0788d256ab9a53e38d3be1",
+      "bytes": 2528,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/pdfium_credits.py",
+      "source_relative": "carr-library/src/carr_library/ui/pdfium_credits.py",
+      "git_blob": "a54e17941152da45540298fc98ee2414ca00e7ac",
+      "bytes": 1561,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/playback_controls.py",
+      "source_relative": "carr-library/src/carr_library/ui/playback_controls.py",
+      "git_blob": "fd2cc3444afb87f718c6c48d197dd64925d790f2",
+      "bytes": 28956,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/playback_queue.py",
+      "source_relative": "carr-library/src/carr_library/ui/playback_queue.py",
+      "git_blob": "55b221f524e817c14600425916591cfbe22df0e6",
+      "bytes": 17707,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/portable_sync.py",
+      "source_relative": "carr-library/src/carr_library/ui/portable_sync.py",
+      "git_blob": "f63d8880060e02cea91b043f1a21df52dad1104b",
+      "bytes": 38127,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/productivity.py",
+      "source_relative": "carr-library/src/carr_library/ui/productivity.py",
+      "git_blob": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "bytes": 14148,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/progress_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/progress_labels.py",
+      "git_blob": "58b4cfb0c8117738b18b1710d2be9bc138d135be",
+      "bytes": 17351,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/publication_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/publication_labels.py",
+      "git_blob": "6549e00a32e095d4e52096314b77e80476087322",
+      "bytes": 11119,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/query_manager.py",
+      "source_relative": "carr-library/src/carr_library/ui/query_manager.py",
+      "git_blob": "b6463eef1f35ea7edc3191a0f5c85c461760200f",
+      "bytes": 11073,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/reader_appearance.py",
+      "source_relative": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "git_blob": "297ceb3698c4cf7bd72b5af8d8da430ba5b4f418",
+      "bytes": 26019,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/reading_desk.py",
+      "source_relative": "carr-library/src/carr_library/ui/reading_desk.py",
+      "git_blob": "f5523bd10ccf6303c06e9591c59684884f91989b",
+      "bytes": 33835,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/reading_import.py",
+      "source_relative": "carr-library/src/carr_library/ui/reading_import.py",
+      "git_blob": "192bbb2332a3f29cad86e0528a84b2678ce177cb",
+      "bytes": 11933,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/reading_shortcuts.py",
+      "source_relative": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "git_blob": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+      "bytes": 3482,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/recording_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "git_blob": "f632c682a170495a91082384d734617b47603fff",
+      "bytes": 35854,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/research_actions.py",
+      "source_relative": "carr-library/src/carr_library/ui/research_actions.py",
+      "git_blob": "42030920d26b02485851317f0ca315a5de53f085",
+      "bytes": 31728,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/save_all.py",
+      "source_relative": "carr-library/src/carr_library/ui/save_all.py",
+      "git_blob": "27f59557443a32c1eaf9e6bbaf02bfa0236be050",
+      "bytes": 13058,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/saved_search_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/saved_search_labels.py",
+      "git_blob": "3ba415fbdd78d1e0bce827ada60e76b73a48bacf",
+      "bytes": 7915,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/scope_bindings.py",
+      "source_relative": "carr-library/src/carr_library/ui/scope_bindings.py",
+      "git_blob": "4a6a7f4dd8d590c37c448742b67c2dcfcdf9d6bb",
+      "bytes": 6107,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/scope_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/scope_labels.py",
+      "git_blob": "63347f797bc3bdc61f6764a4e800f2c17061e047",
+      "bytes": 827,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/search_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/search_labels.py",
+      "git_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+      "bytes": 24343,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/search_model.py",
+      "source_relative": "carr-library/src/carr_library/ui/search_model.py",
+      "git_blob": "6e2b072e3da9fbbcf364852b275dd944ae228f38",
+      "bytes": 2083,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/search_paging.py",
+      "source_relative": "carr-library/src/carr_library/ui/search_paging.py",
+      "git_blob": "f680e9185683e2bde85d7b89168d9a1b8be82858",
+      "bytes": 1292,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/search_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/search_panel.py",
+      "git_blob": "5c1279b2b7e5f1df2acc9ec0517c82376a311237",
+      "bytes": 10312,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/search_result_notices.py",
+      "source_relative": "carr-library/src/carr_library/ui/search_result_notices.py",
+      "git_blob": "80bcd69543ef189cda85b1d072f1b25ea2a6a634",
+      "bytes": 1892,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/source_launch.py",
+      "source_relative": "carr-library/src/carr_library/ui/source_launch.py",
+      "git_blob": "97a8306412a39a67a52da671642c53e582811b8a",
+      "bytes": 4299,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/source_review.py",
+      "source_relative": "carr-library/src/carr_library/ui/source_review.py",
+      "git_blob": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+      "bytes": 20091,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/speech_preparation.py",
+      "source_relative": "carr-library/src/carr_library/ui/speech_preparation.py",
+      "git_blob": "bdad194ac55cf9b59f47e8356bbabbddde8dd47b",
+      "bytes": 22044,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/spellcheck_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/spellcheck_dialog.py",
+      "git_blob": "2025535c13656045897e2404ce6c72cad5e1a7dd",
+      "bytes": 30319,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/studio_dialog_language.py",
+      "source_relative": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+      "bytes": 1018,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/studio_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/studio_labels.py",
+      "git_blob": "bf60702612aa8e48773a8937122f30be7e011891",
+      "bytes": 54563,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/studio_render_summary.py",
+      "source_relative": "carr-library/src/carr_library/ui/studio_render_summary.py",
+      "git_blob": "a70d8187154840db7171b7babd4508e70b74b594",
+      "bytes": 7061,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/topic_panel.py",
+      "source_relative": "carr-library/src/carr_library/ui/topic_panel.py",
+      "git_blob": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+      "bytes": 8602,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/transcription_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "git_blob": "cde55742706143d6ad2a7c8f27b0fd22276d5f1d",
+      "bytes": 52489,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/transcription_diarization.py",
+      "source_relative": "carr-library/src/carr_library/ui/transcription_diarization.py",
+      "git_blob": "69d38d3d4ad8ed4055812747e85b5e9e62579ef6",
+      "bytes": 16910,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/transcription_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "git_blob": "6c8ff7df394486d4bba0242f63db42ffbaa0ed0b",
+      "bytes": 26215,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/transcription_subtitle_editor.py",
+      "source_relative": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "git_blob": "8b42f0db6044870126e9563e05d1e4f024d15651",
+      "bytes": 31634,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/translation_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "git_blob": "dd17d28d206b8b4b22bc24ded10bfed9139d7c6c",
+      "bytes": 34230,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/translation_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/translation_labels.py",
+      "git_blob": "7d887e1fcc57a7136a58f208ce52d4a8e335a133",
+      "bytes": 18985,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/translation_sources.py",
+      "source_relative": "carr-library/src/carr_library/ui/translation_sources.py",
+      "git_blob": "4a35be99e6fa69153ed077a5ced74dd177382d38",
+      "bytes": 12114,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/trust_status.py",
+      "source_relative": "carr-library/src/carr_library/ui/trust_status.py",
+      "git_blob": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "bytes": 10392,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/voice_corpus_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+      "git_blob": "e775a0dd7c0c55e1909bc175eb9281e63b6787c4",
+      "bytes": 15723,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/voice_profile_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/voice_profile_labels.py",
+      "git_blob": "e2d94c726d264d446fa60fedf52ab5462d61c58f",
+      "bytes": 18880,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/voice_profiles.py",
+      "source_relative": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "git_blob": "0b5ce6651bb8f630fc69819e221b2f40d43d37b8",
+      "bytes": 29505,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/word_citations_dialog.py",
+      "source_relative": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+      "git_blob": "7f2f591beb103d08a55c59a1b4c3ee7e87596bcd",
+      "bytes": 27988,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/word_labels.py",
+      "source_relative": "carr-library/src/carr_library/ui/word_labels.py",
+      "git_blob": "a87cadc42f96c6a3db73dd0ec0adadc32dfe792f",
+      "bytes": 13763,
+      "required_runtime": true
+    },
+    {
+      "installed_relative": "carr_library/ui/workspace_shell.py",
+      "source_relative": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "git_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+      "bytes": 15022,
+      "required_runtime": true
+    }
+  ],
+  "expected_payloads": 585,
+  "expected_runtime": 494,
+  "expected_dependencies": 18,
+  "new_payloads": 32,
+  "new_hymt3_original_files": 19,
+  "binary_retention": "EPHEMERAL_RUNNER_ONLY_NO_LOG_OR_ARTIFACT_BYTES",
+  "delivery_acceptance": "NOT_AUTHORIZED_BY_THIS_CARRIER",
+  "model_inference": "NOT_RUN"
+}
