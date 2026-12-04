@@ -865,3 +865,86 @@ def test_epub_v2_readable_content_binding(rendered, tmp_path, monkeypatch):
     assert sha256(original.read_bytes()).hexdigest() == old_hash
     assert publishing.inspect_epub(original) == accepted
     assert len(tone.calls) == 2
+
+
+def test_epub_v2_exact_source_page_binding(rendered, tmp_path, monkeypatch):
+    """A matching first pre is insufficient when the readable source page lies."""
+    import xml.etree.ElementTree as ET
+    from copy import deepcopy
+    from zipfile import ZipFile
+    from carr_library.audio import publishing
+
+    _, _, tone, service, result = rendered
+    original = tmp_path / 'exact-source.epub'
+    export_test_book(service, result, original)
+    accepted = publishing.inspect_epub(original)
+    assert accepted['schema'] == 'resonance-epub/2'
+    ns = '{' + publishing.XHTML + '}'
+    old_hash = sha256(original.read_bytes()).hexdigest()
+    cases = ('root-text', 'extra-body', 'head-title', 'head-meta', 'head-tail',
+             'body-text', 'body-tail', 'heading', 'notice', 'proof',
+             'extra-paragraph', 'pre-tail', 'pre-id', 'pre-class',
+             'nested-pre', 'duplicate-pre', 'formatting')
+    for fault in cases:
+        target = tmp_path / (fault + '.epub')
+        with ZipFile(original) as source, ZipFile(target, 'x') as output:
+            for info in source.infolist():
+                raw = source.read(info.filename)
+                if info.filename == 'EPUB/source.xhtml':
+                    root = ET.fromstring(raw)
+                    head, body = root
+                    if fault == 'root-text':
+                        root.text = 'Foreign text'
+                    elif fault == 'extra-body':
+                        ET.SubElement(root, ns + 'body')
+                    elif fault == 'head-title':
+                        head[0].text = 'Wrong title'
+                    elif fault == 'head-meta':
+                        head[1].set('charset', 'latin1')
+                    elif fault == 'head-tail':
+                        head.tail = 'Foreign text'
+                    elif fault == 'body-text':
+                        body.text = 'Foreign text'
+                    elif fault == 'body-tail':
+                        body.tail = 'Foreign text'
+                    elif fault == 'heading':
+                        body[0].text = 'Wrong source title'
+                    elif fault == 'notice':
+                        body[1].text = 'False synchronization claim'
+                    elif fault == 'proof':
+                        body[2].text = 'Source job: another job'
+                    elif fault == 'extra-paragraph':
+                        ET.SubElement(body, ns + 'p').text = 'Foreign text'
+                    elif fault == 'pre-tail':
+                        body[3].tail = 'Foreign text'
+                    elif fault == 'pre-id':
+                        body[3].set('id', 'another')
+                    elif fault == 'pre-class':
+                        body[3].set('class', 'another')
+                    elif fault == 'nested-pre':
+                        ET.SubElement(body[3], ns + 'span').text = body[3].text
+                        body[3].text = None
+                    elif fault == 'duplicate-pre':
+                        body.append(deepcopy(body[3]))
+                    elif fault == 'formatting':
+                        for node in (root, head, body):
+                            node.text = '\n  '
+                        for node in (*head, *body, head, body):
+                            node.tail = '\n  '
+                    else:
+                        raise AssertionError(fault)
+                    raw = publishing._xml(root)
+                output.writestr(info, raw)
+        mutated_hash = sha256(target.read_bytes()).hexdigest()
+        with monkeypatch.context() as legacy:
+            legacy.setattr(publishing, '_epub_v2_source', lambda *args: None)
+            assert publishing.inspect_epub(target) == accepted, fault
+        if fault == 'formatting':
+            assert publishing.inspect_epub(target) == accepted
+        else:
+            with pytest.raises(ValueError, match='EPUB source binding'):
+                publishing.inspect_epub(target)
+        assert sha256(target.read_bytes()).hexdigest() == mutated_hash
+    assert sha256(original.read_bytes()).hexdigest() == old_hash
+    assert publishing.inspect_epub(original) == accepted
+    assert len(tone.calls) == 2
