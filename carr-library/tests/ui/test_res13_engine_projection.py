@@ -78,7 +78,7 @@ def view():
                                 submit=Mock(return_value=True), stopped=Mock(return_value=False))
     v.list, v.name, v.details, v.status = Control(selection=0), Control('old name'), Control('old detail'), Control()
     v.list.items = ['Previous — piper — enabled']
-    v.buttons = {k: Control() for k in ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
+    v.buttons = {k: Control() for k in ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'sapi4', 'close')}
     v.store = SimpleNamespace(snapshot=Mock(return_value=SimpleNamespace(profiles=(row('Replacement'),), legacy=False)),
                               inspect=Mock(), register=Mock(), review=Mock(), set_enabled=Mock(), remove=Mock())
     v.dialog = object()
