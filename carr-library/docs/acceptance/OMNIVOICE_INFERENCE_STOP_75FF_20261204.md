@@ -99,6 +99,23 @@ unchanged product modules from the prior source350 are not rerun; current75ff
 already has root-accepted full320 evidence. This narrow gate does not replace or
 claim to reproduce full320.
 
+The source workflow also frames exactly six original artifacts into the primary
+job stream: `controller-junit.xml`, `controller-source-origins.json`,
+`dependencies.json`, `controller.json`, `controller-original.log` and
+`inference-stop-source.json`. This uses the existing verified exact-byte reader,
+6,144-byte base64 chunks, 16KiB frame cap and64MiB aggregate cap. The existing
+1MiB JUnit and64MiB source-log read limits remain. Other selected JSON originals
+use the existing4MiB metadata cap. No source case or dependency is added.
+
+The fixed six-file plan preserves available failure originals and the original
+source-step outcome. A successful source44 must bind both exact identities,
+all33 function names, the44-case zero-skip verdict, the actual original log
+hash, source origins and bootstrap input before its framing can be complete.
+The first collection/admission error survives a later frame-write error.
+Framing uses `OMNI_STOP_SOURCE_ORIGINAL_BEGIN/CHUNK/END/COMPLETE`; artifact
+upload remains separate. This makes the actual JUnit and provenance bytes
+available from one primary log without extracting a ZIP.
+
 Prospective source branch:
 `verification/res14-omnivoice-inference-stop-source-20261204`.
 

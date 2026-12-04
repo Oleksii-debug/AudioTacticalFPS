@@ -184,12 +184,145 @@ jobs:
           "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated check
           "$COMPOSED_PYTHON" -I -B -X utf8 -m pip --isolated list --format=json > "$COMPOSED_EVIDENCE/dependencies.json"
       - name: Require the complete 44-case controller module
+        id: source_contracts
         timeout-minutes: 10
         run: |
           set -euo pipefail
           "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_omnivoice_inference_stop_source.py \
             --project "$COMPOSED_PROJECT" --evidence "$COMPOSED_EVIDENCE" \
             --control-commit "$GITHUB_SHA"
+      - name: Retain six bounded source originals in the primary job stream
+        if: always() && steps.controller.outcome == 'success'
+        timeout-minutes: 4
+        env:
+          SOURCE_STEP_OUTCOME: ${{ steps.source_contracts.outcome }}
+        run: |
+          set -euo pipefail
+          "$COMPOSED_PYTHON" -I -B -X utf8 - <<'PY'
+          import base64, hashlib, importlib.util, json, os, pathlib, sys
+          product = pathlib.Path('product').resolve(strict=True)
+          control = pathlib.Path('control').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('source_original_exact_guard',
+              control / 'carr-library/scripts/qualify_omnivoice_avx2_product.py')
+          guard = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(guard)
+          product_before = guard.source_identity(product, guard.PRODUCT_COMMIT, product=True)
+          control_before = guard.source_identity(control, os.environ['GITHUB_SHA'])
+          guard.checked_source(control, pathlib.Path(spec.origin))
+          sys.path[:0] = [str(product / 'carr-library/src'), str(product / 'carr-library')]
+          root = pathlib.Path(os.environ['COMPOSED_EVIDENCE']).resolve(strict=True)
+          guard.independent_path(root, (product, control))
+          plan = (
+              ('controller-junit.xml', 1024**2),
+              ('controller-source-origins.json', 4 * 1024**2),
+              ('dependencies.json', 4 * 1024**2),
+              ('controller.json', 4 * 1024**2),
+              ('controller-original.log', 64 * 1024**2),
+              ('inference-stop-source.json', 4 * 1024**2),
+          )
+          prepared, missing, errors, total, first = [], [], [], 0, None
+
+          def retain(error, context):
+              global first
+              errors.append(dict(context=context, type=type(error).__name__, message=str(error)))
+              if first is None:
+                  first = error
+              else:
+                  first.add_note(context + ': ' + repr(error))
+
+          for relative, maximum in plan:
+              path = root / relative
+              if not os.path.lexists(path):
+                  missing.append(relative)
+                  continue
+              try:
+                  raw = guard.bounded_bytes(path, min(maximum, 64 * 1024**2 - total), allow_empty=True)
+                  total += len(raw)
+                  prepared.append((relative, raw,
+                      dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())))
+              except BaseException as error:
+                  retain(error, 'Original source file ' + relative)
+          originals = {name: row for name, raw, row in prepared}
+          payloads = {name: raw for name, raw, row in prepared}
+          passed = os.environ['SOURCE_STEP_OUTCOME'] == 'success'
+          if passed:
+              try:
+                  if missing or errors or set(originals) != {name for name, maximum in plan}:
+                      raise ValueError('Successful source44 requires all six exact original artifacts.')
+                  manifest_path = control / 'carr-library/tests/omnivoice_inference_stop_source_cases.json'
+                  driver_path = control / 'carr-library/scripts/qualify_omnivoice_inference_stop_source.py'
+                  guard.checked_source(control, manifest_path)
+                  guard.checked_source(control, driver_path)
+                  manifest_raw = guard.bounded_bytes(manifest_path, 1024**2)
+                  manifest = json.loads(manifest_raw)
+                  identity = dict(product=manifest['product'], control_commit=os.environ['GITHUB_SHA'],
+                      control_tree=control_before['tree'],
+                      manifest_sha256=hashlib.sha256(manifest_raw).hexdigest(),
+                      driver_sha256=hashlib.sha256(guard.bounded_bytes(driver_path, 1024**2)).hexdigest())
+                  report = json.loads(payloads['inference-stop-source.json'])
+                  origins = json.loads(payloads['controller-source-origins.json'])
+                  bootstrap = json.loads(payloads['controller.json'])
+                  expected_verdict = dict(status='PASS',
+                      path='tests/packaging/test_omnivoice_product_qualifier.py',
+                      passed=44, failed=0, skipped=0, pytest_exit=0)
+                  if (report.get('status') != 'PASS' or report.get('controller_cases') != 44
+                          or report.get('identity_before') != identity or report.get('identity_after') != identity
+                          or report.get('required_controller_suite') != manifest['controller_module']
+                          or report.get('controller_functions') != manifest['controller_functions']
+                          or report.get('accepted_product_source') != manifest['accepted_product_source']
+                          or report.get('controller_tests', {}).get('status') != 'PASS'
+                          or report['controller_tests'].get('module_results') != [expected_verdict]
+                          or report['controller_tests'].get('original_log') !=
+                              dict(path='controller-original.log', **originals['controller-original.log'])
+                          or origins.get('status') != 'PASS' or origins.get('product_commit') != guard.PRODUCT_COMMIT
+                          or type(origins.get('source_origins')) is not dict
+                          or 'carr_library.audio.omnivoice_avx2' not in origins.get('source_origins', {})
+                          or bootstrap.get('product') != manifest['product']
+                          or bootstrap.get('control_commit') != os.environ['GITHUB_SHA']):
+                      raise ValueError('The source44 original artifacts do not bind the exact successful whole module.')
+              except BaseException as error:
+                  retain(error, 'Successful source44 original admission')
+          try:
+              if (guard.source_identity(product, guard.PRODUCT_COMMIT, product=True) != product_before
+                      or guard.source_identity(control, os.environ['GITHUB_SHA']) != control_before):
+                  raise ValueError('Exact source identity changed during original retention.')
+          except BaseException as error:
+              retain(error, 'Final source identity')
+
+          def frame(tag, value):
+              line = 'OMNI_STOP_SOURCE_ORIGINAL_' + tag + ' ' + json.dumps(
+                  value, ensure_ascii=True, sort_keys=True, allow_nan=False) + '\n'
+              if len(line.encode('ascii')) > 16 * 1024:
+                  raise ValueError('An original evidence frame exceeds its fixed bound.')
+              if sys.stdout.write(line) != len(line):
+                  raise OSError('An original evidence frame was not fully written.')
+              sys.stdout.flush()
+
+          try:
+              for relative, raw, observed in prepared:
+                  chunks = max(1, (len(raw) + 6143) // 6144)
+                  identity = dict(schema=1, path=relative, **observed, chunks=chunks)
+                  frame('BEGIN', identity)
+                  for index in range(chunks):
+                      block = raw[index * 6144:(index + 1) * 6144]
+                      frame('CHUNK', dict(path=relative, index=index,
+                          data=base64.b64encode(block).decode('ascii')))
+                  frame('END', identity)
+              frame('COMPLETE', dict(schema=1, control_commit=os.environ['GITHUB_SHA'],
+                  product_commit=guard.PRODUCT_COMMIT, source_step_outcome=os.environ['SOURCE_STEP_OUTCOME'],
+                  operation_status='PASS' if passed else 'FAIL_OR_NOT_RUN',
+                  retention_status='INCOMPLETE' if errors else
+                      ('AVAILABLE_FAILURE_ORIGINALS' if missing else 'COMPLETE'),
+                  originals=originals, missing=missing, errors=errors, total_bytes=total,
+                  maximum_bytes=64 * 1024**2, fixed_file_count=6, controller_cases=44,
+                  application_build='NOT_RUN', application_install='NOT_RUN',
+                  model_execution='NOT_RUN', full_product_qualification='NOT_REPEATED',
+                  artifact_upload='SEPARATE_OUTCOME'))
+          except BaseException as error:
+              retain(error, 'Primary source original framing')
+          if first is not None:
+              raise first
+          PY
       - name: Retain original source logs and exact qualification input
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
