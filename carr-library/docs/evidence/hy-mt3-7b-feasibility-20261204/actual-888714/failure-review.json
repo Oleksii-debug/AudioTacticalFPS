@@ -1,0 +1,377 @@
+{
+  "schema": "res09-hymt3-metadata-original-failure-review/1",
+  "status": "PRESERVED_ORIGINAL_METADATA_ASSERTION_FAILURE",
+  "source_run": 47333742941,
+  "source_attempt": 1,
+  "source_job": 145043702164,
+  "control": "8887142844729a44908bf554a3540ee5801ee7d7",
+  "control_tree": "cb65c223435f09619e6133a37ae7016e196fff2e",
+  "primary": {
+    "bytes": 259742,
+    "sha256": "becd30ea6a80400d2837bfafc3941568a713813cefa2bc769691847c03572d02",
+    "git_blob": "22e06f4b824bd931e7bd53a34a8915354d560b29",
+    "fetch_count": 1
+  },
+  "framing": {
+    "frames": 88,
+    "chunks": 41,
+    "files": 23,
+    "bytes": 156134,
+    "footer": {
+      "files": 23,
+      "kind": "inspection-complete",
+      "model_downloaded": false,
+      "quality": "NOT_ACCEPTED",
+      "runtime_executed": false,
+      "source": {
+        "clean": true,
+        "commit": "8887142844729a44908bf554a3540ee5801ee7d7",
+        "tree": "cb65c223435f09619e6133a37ae7016e196fff2e"
+      },
+      "status": "FAIL"
+    },
+    "all_counts_and_hashes_exact": true
+  },
+  "actual_source": {
+    "status": "PASS",
+    "whole_methods": 20,
+    "actual_literal_ids": [
+      "test_actual_model_template_and_tokenizer_contract",
+      "test_archive_inventory_reads_all_crc_without_extracting_or_executing",
+      "test_archive_unsafe_names_aliases_types_and_limits",
+      "test_archive_whole_digest_and_unselected_member_crc",
+      "test_complete_collection_and_changed_after_metadata_retains_originals",
+      "test_complete_special_map_and_original_metadata_hashes",
+      "test_duplicate_and_nonfinite_json_are_refused",
+      "test_exact_generation_termination_and_config_types",
+      "test_exact_release_tag_and_asset_binding",
+      "test_exact_source_identity_sanitizes_read_only_git",
+      "test_fixed_fetch_routes_and_credentials_do_not_cross_redirects",
+      "test_fresh_inspection_records_size_gap_without_native_claim",
+      "test_git_blob_length_and_literal_pointer_admission",
+      "test_hf_revision_tree_and_small_file_allowance",
+      "test_missing_extra_noncanonical_and_non_special_controls_are_refused",
+      "test_mt2_revisions_pointer_and_weight_routes_do_not_admit",
+      "test_outcome_retains_first_failure_and_never_promotes_partial_inspection",
+      "test_primary_frames_roundtrip_and_write_failures",
+      "test_rejected_control_bytes_survive_original_first_error",
+      "test_response_deadline_bounds_and_first_error_close"
+    ],
+    "source_receipt": {
+      "compiled_files": [
+        "carr-library/scripts/inspect_hymt3_inputs.py",
+        "carr-library/tests/test_inspect_hymt3_inputs.py"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "model_download": "NOT_RUN",
+      "native_execution": "NOT_RUN",
+      "skipped": 0,
+      "source_after": {
+        "clean": true,
+        "commit": "8887142844729a44908bf554a3540ee5801ee7d7",
+        "tree": "cb65c223435f09619e6133a37ae7016e196fff2e"
+      },
+      "source_before": {
+        "clean": true,
+        "commit": "8887142844729a44908bf554a3540ee5801ee7d7",
+        "tree": "cb65c223435f09619e6133a37ae7016e196fff2e"
+      },
+      "status": "PASS",
+      "tests": 20
+    },
+    "exact_compiled_files": [
+      {
+        "path": "carr-library/scripts/inspect_hymt3_inputs.py",
+        "blob": "b47d0a85648b27475713c812d88adb3673f6e50d",
+        "bytes": 32068,
+        "sha256": "c9af943e7343a53e90ff42b8b8b0025ff33b6ba45c26087e716a38282bce0e35"
+      },
+      {
+        "path": "carr-library/tests/test_inspect_hymt3_inputs.py",
+        "blob": "d39fde65ef822fe7b494b24c6c1816270df81af4",
+        "bytes": 34689,
+        "sha256": "3c4b3785d54eed06a7088d4b90e04a2dcb85dd3b2981863f19d0f47201a5ac51"
+      }
+    ]
+  },
+  "actual_failure": {
+    "type": "ValueError",
+    "message": "The original generation BOS/pad IDs disagree with the complete tokenizer metadata.",
+    "source_path": "carr-library/scripts/inspect_hymt3_inputs.py",
+    "function": "metadata_observations",
+    "cause": "The observer requires generation_config.json to contain bos_token_id, but this exact original file omits that optional declaration.",
+    "observed_generation": {
+      "do_sample": true,
+      "eos_token_id": [
+        127960,
+        127967
+      ],
+      "pad_token_id": 127961,
+      "repetition_penalty": 1.05,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "transformers_version": "4.57.1"
+    },
+    "generation_original": {
+      "path": "originals/hf/base/generation_config.json",
+      "bytes": 217,
+      "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+      "git_blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+    },
+    "generation_bos_declaration": "ABSENT",
+    "model_config_bos": 127958,
+    "tokenizer_bos": {
+      "id": 127958,
+      "piece": "<|startoftext|>"
+    },
+    "pad_declaration_matches": true,
+    "ordered_eos_declaration_matches": true
+  },
+  "hf_before_bindings_and_all_ten_selected_git_blobs_verified": true,
+  "hf_originals": [
+    {
+      "path": "hf/base/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/base/README.md",
+      "bytes": 21221,
+      "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+      "git_blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e"
+    },
+    {
+      "path": "hf/base/chat_template.jinja",
+      "bytes": 662,
+      "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+      "git_blob": "cfa52f550c16e3be14adcf73aa87454840365af2"
+    },
+    {
+      "path": "hf/base/config.json",
+      "bytes": 1349,
+      "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+      "git_blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca"
+    },
+    {
+      "path": "hf/base/generation_config.json",
+      "bytes": 217,
+      "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+      "git_blob": "6029032f51d6ae962d02e6e291144c1a512ddf94"
+    },
+    {
+      "path": "hf/base/special_tokens_map.json",
+      "bytes": 431,
+      "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+      "git_blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0"
+    },
+    {
+      "path": "hf/base/tokenizer_config.json",
+      "bytes": 37763,
+      "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+      "git_blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab"
+    },
+    {
+      "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "bytes": 135,
+      "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+      "git_blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78"
+    },
+    {
+      "path": "hf/gguf/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c"
+    },
+    {
+      "path": "hf/gguf/README.md",
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+      "git_blob": "35287e2b457916b76fb3c65d30f715fe38035b32"
+    }
+  ],
+  "runtime_zip_as_data": {
+    "bytes": 14492619,
+    "sha256": "f4c815459375aec5da1ad065722fa65976d6e80d3a8bcdbd6e7fecfeca55830c",
+    "full_crc": "PASS",
+    "members": 36,
+    "executed": false,
+    "extracted": false
+  },
+  "remote_after_bindings": "NOT_REACHED",
+  "metadata_inspection_acceptance": "FAILED",
+  "native_header": "NOT_OBSERVED",
+  "native_token_roles": "NOT_OBSERVED",
+  "native_execution": "NOT_RUN",
+  "model_download": "NOT_RUN",
+  "model_header_download": "NOT_RUN",
+  "application_build_install": "NOT_RUN",
+  "quality": "NOT_ACCEPTED",
+  "retry": "NOT_RUN",
+  "prospective_correction": "Preserve generation BOS absence explicitly; if declared require exact integer 127958. Keep model/tokenizer BOS, generation pad and ordered EOS requirements unchanged. Use the captured 217-byte original fixture. Root review/publication remains separate.",
+  "originals": [
+    {
+      "path": "api/before/base-info.json",
+      "bytes": 3768,
+      "sha256": "cbfeda67bb899202ffe9a73eb41cdc25938c630db5b52ffdc002682ae8642935",
+      "git_blob": "ea09cca35b6a8fc4efedd34ca9d7f6973694a82c",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/base-tree.json",
+      "bytes": 2706,
+      "sha256": "b61ab521987f03598cd940ffc35cc3ba91e012ba3c56b32a9928fc4055e63930",
+      "git_blob": "bc4ccf462040416a08a19494a16ddf7863e4e7b1",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/gguf-info.json",
+      "bytes": 2248,
+      "sha256": "87b43e6282bcd77cdd63a97590671136ed5fdeed7c7fc134e52a7a4c5b1f3ef3",
+      "git_blob": "b38ea0c22fb68331afca0a59ae9826655a749f23",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/gguf-tree.json",
+      "bytes": 1409,
+      "sha256": "d08113d5007b37b1c525dd28c33636960cf3f02d42233bf292e6c6b5b074641b",
+      "git_blob": "c9c86921eaa30fb1faadc3fb3a3f915528a14c68",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/runtime-asset.json",
+      "bytes": 1675,
+      "sha256": "0f922fbacc943e63f391e60380bc820320a22b30e0d78303807070f8bd2c7897",
+      "git_blob": "c95d87055920e163811f3620678baf1b89fd83c8",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/runtime-release.json",
+      "bytes": 23787,
+      "sha256": "b84b4864992dea96862c0f53630fd8166eda47ff5e8c23257def998adaf14fed",
+      "git_blob": "c4274e766c930194070695b479af5a98f98a5f1c",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "api/before/runtime-tag.json",
+      "bytes": 334,
+      "sha256": "8152bcaed1d2dc8b092198668a40661254c8c058955ff76ce4c299101fa68ccf",
+      "git_blob": "fc04d5331b599ed25595340a327df9dfc5f50716",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/README.md",
+      "bytes": 21221,
+      "sha256": "dcba51d1b15ba208a4646ba96440ddae40ba748402051e7c738d20267fca575a",
+      "git_blob": "08571c1adfd84b3597fb1978325ab4b1bafad11e",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/chat_template.jinja",
+      "bytes": 662,
+      "sha256": "788ac16c5d7bfefc28655928ad524c8f378a44cb24d24fb125d6a5859b167677",
+      "git_blob": "cfa52f550c16e3be14adcf73aa87454840365af2",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/config.json",
+      "bytes": 1349,
+      "sha256": "fde831b202d5e43429c43a425d9d3d139e9453502a2dd84f64e362fa0dac983a",
+      "git_blob": "33721a59fe602c4f126fd8e8c93a6598da3657ca",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/generation_config.json",
+      "bytes": 217,
+      "sha256": "f786ed6734246caf78549360455c8bd56f6a8dae891a8e276235edb4a02bef47",
+      "git_blob": "6029032f51d6ae962d02e6e291144c1a512ddf94",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/special_tokens_map.json",
+      "bytes": 431,
+      "sha256": "c6571f2ee67c36fa93d7f688ee6fd43f5b84784e895f3e6a4eb8c2657379758e",
+      "git_blob": "69616c3ce4f112e9b3b7e24bc0b3cfb6e8a85ad0",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/base/tokenizer_config.json",
+      "bytes": 37763,
+      "sha256": "1fffdb809549222938f4a732645dd984c7c0b2973d592c2d01e05425274317da",
+      "git_blob": "35aaca5bec41602707a6a10c46faa419ddb2b6ab",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/gguf/Hy-MT3-7B-Q8_0.gguf",
+      "bytes": 135,
+      "sha256": "42c683ed8f4e7d5fd26fc6ce7d73024b019a2232e3415b471da2a5b1e15303ce",
+      "git_blob": "1c139e2b2e90345aa9d71a78292ec1c1a5061a78",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/gguf/LICENSE.txt",
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc",
+      "git_blob": "7a3099d9e85efe74232548b47874c3fafe71c96c",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "hf/gguf/README.md",
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b",
+      "git_blob": "35287e2b457916b76fb3c65d30f715fe38035b32",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "runtime-inventory.json",
+      "bytes": 8644,
+      "sha256": "4a34c8d3a61750be4460d7fe98f5b4723e615603c90004c53106e20f2c2e46d7",
+      "git_blob": "5b37a788203261de66a7b517e497de629441c2fa",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "runtime-notices/LICENSE-curl",
+      "bytes": 1062,
+      "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d",
+      "git_blob": "ecaca48e687318a3a5be6e6b7bef37a3c0470d9c",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "runtime-notices/LICENSE-httplib",
+      "bytes": 1095,
+      "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9",
+      "git_blob": "d95fc43e8f9fdb98e4fb550273545542d44bae6d",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "runtime-notices/LICENSE-jsonhpp",
+      "bytes": 1096,
+      "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831",
+      "git_blob": "7ea9a8d4f9a81081a69dd151581b3aa93c33f79d",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "runtime-notices/LICENSE-linenoise",
+      "bytes": 1498,
+      "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378",
+      "git_blob": "455160f181435bfd84c1923352e4a41e69cc2941",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "inspection.json",
+      "bytes": 4361,
+      "sha256": "c8baa087f9424a66ffb71806be54fb345de2dec1989f82dc62ee34f44f34937b",
+      "git_blob": "8cbd1a987c764c0e55e148bc7b480fdfe1616d88",
+      "encoding": "utf-8"
+    }
+  ]
+}
