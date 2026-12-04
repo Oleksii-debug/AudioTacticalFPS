@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 297e396a71732966d5fa909f27b409a3b2f97fbe
+          ref: bd72f9c04da693e78adae7b56394f69f94c6ca9b
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -38,10 +38,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-native-results
-          test "$(git rev-parse HEAD)" = 297e396a71732966d5fa909f27b409a3b2f97fbe
+          test "$(git rev-parse HEAD)" = bd72f9c04da693e78adae7b56394f69f94c6ca9b
           test "$(git rev-parse HEAD:carr-library/src/carr_library/storage/revisions.py)" = ac67cbaa207e11af279293e7f9ca262cc6802336
           test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 3bb27b87a471e2d107dfbf29e48b0ce372929c3c
-          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_sqlite_snapshot_owners.py)" = 4cf015400997cc3bd6baf4d7cc9c19ef656840ab
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_sqlite_snapshot_owners.py)" = 38990a970038f6ea785dc515147254930b36da70
           git rev-parse HEAD > res12-native-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
           if [[ "$RUNNER_OS" == Windows ]]; then
