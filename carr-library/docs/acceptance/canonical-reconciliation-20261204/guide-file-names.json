@@ -1,0 +1,34 @@
+{
+  "schema": "resonance.final-guide-filename-correction/1",
+  "status": "DONE_SOURCE_GUIDE_CORRECTION",
+  "source_code_qualification": "72a594edb5bff5bb1338191401733d182d0c78ba",
+  "proof_parent": "18d09a2752e1b0f0af54290cdc3538479c8201e1",
+  "builder_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+  "actual_staged_mapping": {
+    "docs/START_UK.txt": "START_UK.txt",
+    "docs/START_V3_UK.txt": "START_V3_UK.txt"
+  },
+  "reason": "The prior guide-only statement claimed a rename that the actual builder does not perform. Both files keep their respective names in the installed bundle.",
+  "changes": [
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e2a47755dfc446dff7f65fe59158e1ff1179294",
+      "sha256": "c0f34d7c5c454e023ca91de4f70dcedd94078dc9882de6563b5d58f13fff33e7",
+      "before_blob": "9f55eaff974c41321b3967e64633479c0f73365e"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cfa19112e50cce1acec3f141f347c6161cbaf71f",
+      "sha256": "e34d38c138079b39ce50410a714d90ce567859a194184f5d845c6cde11fd5765",
+      "before_blob": "9b012c1bb84585d7d09cebb8f61989676c9fd0b7"
+    }
+  ],
+  "runtime_bootstrap_packaging_test_changes": 0,
+  "setup_command_changes": 0,
+  "review": "OCR agent found the mismatch; root independently inspected the exact builder and installer/delivery references. The short start and README now name the full guide START_V3_UK.txt.",
+  "execution": "No tests repeated for two literal documentation corrections. All declared source execution remains bound to its recorded source; the new Windows producer must bind this documentation successor."
+}

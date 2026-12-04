@@ -18,7 +18,7 @@ directory. Open `Setup.cmd` there. It prepares the official Microsoft prerequisi
 when required, then installs the included program. If Windows requires a restart,
 restart it and open the same `Setup.cmd` again. After success, open
 `ResearchLibrary.exe` or `ResearchLibrary.cmd`. The full installed guide is
-`START_UK.txt`; local prerequisite details are in `LOCAL_NATIVE_SETUP.txt`.
+`START_V3_UK.txt`; local prerequisite details are in `LOCAL_NATIVE_SETUP.txt`.
 
 ## Optional complete Windows archive
 
