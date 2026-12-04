@@ -67,7 +67,7 @@ jobs:
           python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install only pinned source-test dependencies (not the application)
-        if: github.event_name == 'pull_request' && matrix.profile == 'default' && matrix.fixture == 'baseline'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default' && (matrix.fixture == 'baseline' || matrix.fixture == 'full-recording')
         run: |
           python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -77,7 +77,7 @@ jobs:
           python -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the production diarization service and retained mode contracts
-        if: github.event_name == 'pull_request' && matrix.profile == 'default' && matrix.fixture == 'baseline'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default' && (matrix.fixture == 'baseline' || matrix.fixture == 'full-recording')
         run: |
           python -B -m pytest -q -rs tests/test_transcription_diarization.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
