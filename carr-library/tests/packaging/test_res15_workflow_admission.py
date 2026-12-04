@@ -102,3 +102,33 @@ def test_current_trust_and_profile_selection(job):
         for command in selected:
             assert command.count(selector) == 1
             assert '--allow-loopback' not in command
+
+
+# Protect current integrated handoff boundaries, not only the isolated lane runs.
+ROUTE_PORTABLE = (
+    'tests/audio/test_res04_pcm_partitions.py',
+    'tests/audio/test_res12_project_restore_close.py',
+    'tests/citations/test_finish_label_integrity.py',
+    'tests/citations/test_res11_visible_printed_label.py',
+    'tests/storage/test_pending_backup.py',
+)
+ROUTE_WINDOWS_ONLY = (
+    'tests/audio/test_recording.py',
+    'tests/audio/test_res01_omnivoice_avx2_guard.py',
+)
+
+
+@pytest.mark.parametrize('job', ['windows-source', 'linux-retention'])
+def test_current_integrated_route_selection(job):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    section = source.split('  ' + job + ':\n', 1)[1]
+    section = re.split(r'(?m)^  [\w-]+:\s*$', section, maxsplit=1)[0]
+    commands = [line.split() for line in section.splitlines()
+                if 'python -B scripts/ci_check.py ' in line]
+    for selector in (*ROUTE_PORTABLE, *ROUTE_WINDOWS_ONLY):
+        expected = int(selector in ROUTE_PORTABLE or job == 'windows-source')
+        selected = [cmd for cmd in commands if selector in cmd]
+        assert len(selected) == expected, selector
+        for command in selected:
+            assert command.count(selector) == 1
+            assert '--allow-loopback' not in command

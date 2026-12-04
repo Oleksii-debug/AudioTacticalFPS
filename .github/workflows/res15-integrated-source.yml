@@ -486,6 +486,12 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/security/test_trust_file_boundaries.py tests/assistant/test_res06_registered_profile_handoff.py 2>&1 | Tee-Object res15-source-results/current-trust-profile.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current cross-module recording, voice admission, PCM and citation recovery
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py tests/audio/test_recording.py tests/audio/test_res01_omnivoice_avx2_guard.py 2>&1 | Tee-Object res15-source-results/current-cross-module-recovery.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Current signed update TLS loopback only
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
@@ -627,6 +633,12 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 tests/security/test_trust_file_boundaries.py 2>&1 | tee res15-linux-results/current-trust.txt
+      - name: Current portable PCM, citation and pending recovery
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res04_pcm_partitions.py tests/audio/test_res12_project_restore_close.py tests/citations/test_finish_label_integrity.py tests/citations/test_res11_visible_printed_label.py tests/storage/test_pending_backup.py 2>&1 | tee res15-linux-results/current-cross-module-recovery.txt
       - name: Current portable signed update TLS loopback only
         if: ${{ !cancelled() }}
         timeout-minutes: 12
