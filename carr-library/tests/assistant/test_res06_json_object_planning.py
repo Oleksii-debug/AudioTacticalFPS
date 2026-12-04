@@ -257,3 +257,72 @@ def test_actual_unnecessary_voice_question_remains_non_executable(context):
         propose_local_plan(c.service, c.gateway, c.profile, goal, Scope(),
             approval=grant, operation_id=uuid4().hex)
     assert c.service.jobs() == () and len(c.state.calls) == 1
+
+
+@pytest.mark.parametrize('boundary', ['dispatch', 'return'])
+@pytest.mark.parametrize('mutation', ['profile', 'remove', 'ledger', 'alias', 'stop', 'none'])
+def test_nonstopping_probe_cannot_invalidate_saved_model_authority(context, monkeypatch, boundary, mutation):
+    """Actual source service, gateway and SQLite ledger; synthetic model transport."""
+    import os
+    from carr_library.providers import ProfileStore
+
+    c = context
+    store = ProfileStore(c.app.root / 'api-connections.json')
+    store.save(c.profile)
+    goal = 'List my libraries'
+    grant = approval(c.profile, local_plan_request(goal))
+    original_profiles = store.profiles
+    original_review = c.service.review
+    reads = review_reads = 0
+    reviewed = fired = False
+
+    def profiles():
+        nonlocal reads
+        reads += 1
+        return original_profiles()
+
+    def review(*args, **kwargs):
+        nonlocal reviewed
+        plan = original_review(*args, **kwargs)
+        reviewed = True
+        return plan
+
+    monkeypatch.setattr(store, 'profiles', profiles)
+    monkeypatch.setattr(c.service, 'review', review)
+
+    def cancelled():
+        nonlocal fired, review_reads
+        if reviewed:
+            review_reads += 1
+        ready = (not c.state.calls and reads == 1) if boundary == 'dispatch' else review_reads == 2
+        if ready and not fired:
+            fired = True
+            if mutation == 'profile':
+                store.save(replace(c.profile, model='changed-model'))
+            elif mutation == 'remove':
+                store.path.unlink()
+            elif mutation == 'ledger':
+                candidate = c.ledger.path.with_suffix('.new')
+                candidate.write_bytes(b'synthetic replacement')
+                candidate.replace(c.ledger.path)
+            elif mutation == 'alias':
+                os.link(c.ledger.path, c.ledger.path.with_suffix('.alias'))
+            elif mutation == 'stop':
+                return True
+        return False
+
+    def run():
+        return propose_local_plan(c.service, c.gateway, c.profile, goal, Scope(),
+            approval=grant, operation_id=uuid4().hex, cancelled=cancelled, profile_store=store)
+
+    if mutation == 'none':
+        assert run().steps[0].tool == 'library.list'
+    elif mutation == 'stop':
+        with pytest.raises(ProviderError if boundary == 'dispatch' else InterruptedError):
+            run()
+    else:
+        with pytest.raises(PermissionError):
+            run()
+    assert fired
+    assert len(c.state.calls) == (1 if boundary == 'return' or mutation == 'none' else 0)
+    assert c.service.jobs() == ()
