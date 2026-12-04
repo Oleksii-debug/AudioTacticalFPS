@@ -1,0 +1,466 @@
+"""Read the fixed completed current Reader artifact without executing any member.
+
+Collector success means exact retrieval only. The original native/cleanup
+outcomes and final failure remain unmodified bytes for independent readmission.
+"""
+from __future__ import annotations
+import argparse
+import base64
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import stat
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+RUN, ATTEMPT, JOB = 47284222456, 1, 144876896977
+CONTROL = "7c7e1765cbc3b5b847d9fa05eb63a58c677fd53f"
+CONTROL_TREE = "954e0d3807be7ee6cfb6b4c0e66bc83f14997572"
+BRANCH = "verification/res02-current-product-origin-setupapi-fixture-native-20261204"
+WORKFLOW = ".github/workflows/res02-process-script-binding-native.yml"
+JOB_NAME = "Windows / helper163 + Reader43 + SetupAPI32 + controller12 + prerequisite190"
+ARTIFACT = {
+    "id": 15817322846, "name": "current-product-nvda-native-47284222456-1",
+    "bytes": 3037434,
+    "sha256": "a43a02870c4491210aee1519c04e3bc9c241d6134ad758e1d8fb36b6f821fda4",
+}
+PRODUCT = {
+    "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
+    "tree": "8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3",
+    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+}
+HELPERS = {
+    "commit": "023ae371d42e5ea43ffcec931ff1a79437132387",
+    "tree": "e2dda9a10a95d67e5042f36e1e1aab3a6214bd26",
+    "source_tree": "9207fb96499aad93f979c244e86d41a4e3c56dd0",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+}
+CONTROL_IDENTITY = dict(commit=CONTROL, tree=CONTROL_TREE,
+    source_tree=HELPERS["source_tree"], bootstrap_tree=HELPERS["bootstrap_tree"])
+# The frozen producer's complete83 paths, insertion order and original bounds.
+ORIGINALS = {
+    "native/report.json": 8388608,
+    "native/nvda-events.ndjson": 8388608,
+    "native/observer-complete.json": 65536,
+    "native/profile-before.ini": 65536,
+    "native/profile-after.ini": 65536,
+    "native/nvda.log": 8388608,
+    "native/owned-process.wav": 16778240,
+    "native-attempt.json": 65536,
+    "family-settlement.json": 65536,
+    "native.json": 8388608,
+    "prerequisites.json": 8388608,
+    "prerequisites-original.log": 8388608,
+    "control-contracts.json": 8388608,
+    "control-contracts-original.log": 8388608,
+    "cleanup-admission.json": 8388608,
+    "nvda-runtime.json": 8388608,
+    "nvda-audio.json": 8388608,
+    "nvda-render-endpoints.json": 8388608,
+    "nvda-portable-setup.log": 8388608,
+    "preparation.txt": 8388608,
+    "cleanup.txt": 8388608,
+    "vbcable-source-contracts.txt": 8388608,
+    "speaker-selection-source-contracts.txt": 8388608,
+    "devcon-contracts.txt": 8388608,
+    "devcon-contract.json": 8388608,
+    "dependencies.json": 8388608,
+    "pip-check.txt": 8388608,
+    "source-runtime.json": 8388608,
+    "source-inventory-before-prepare.txt": 8388608,
+    "source-inventory-final.txt": 8388608,
+    "source163/qualification.json": 8388608,
+    "source163/unittest-original.log": 8388608,
+    "vbcable-prerequisites/VBCABLE_Driver_Pack46.zip": 1324680,
+    "vbcable-prerequisites/vbcable-cleanup-pending.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-0.log": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-0.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-0.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-0.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-1.log": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-1.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-1.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-1.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-2.log": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-2.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-2.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-2.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-3.log": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-3.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-3.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-kernel-3.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-install.log": 8388608,
+    "vbcable-prerequisites/vbcable-install.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-install.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-install.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-remove-device.log": 8388608,
+    "vbcable-prerequisites/vbcable-remove-device.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-remove-device.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-remove-device.log.process.json": 8388608,
+    "vbcable-prerequisites/vbcable-delete-package.log": 8388608,
+    "vbcable-prerequisites/vbcable-delete-package.log.stderr": 8388608,
+    "vbcable-prerequisites/vbcable-delete-package.log.request.json": 8388608,
+    "vbcable-prerequisites/vbcable-delete-package.log.process.json": 8388608,
+    "product-source/qualification.json": 8388608,
+    "product-source/unittest-original.log": 8388608,
+    "current-product-reader.json": 8388608,
+    "device-relations.json": 8388608,
+    "service-after-refusal.json": 8388608,
+    "cleanup-readonly-admission.json": 8388608,
+    "setupapi-after-refusal.json": 8388608,
+    "readonly-endpoint/setupapi-after-refusal.json": 524288,
+    "native/reader-source.txt": 16384,
+    "native/reader-state-before.json": 65536,
+    "native/reader-state-after.json": 65536,
+    "readonly-endpoint/device-relations.json": 8388608,
+    "readonly-endpoint/device-relations.request.json": 8388608,
+    "readonly-endpoint/device-relations.audio.json": 8388608,
+    "readonly-endpoint/device-relations.stdout.bin": 65536,
+    "readonly-endpoint/device-relations.stderr.bin": 65536,
+    "readonly-endpoint/service-after-refusal.json": 8388608,
+    "readonly-endpoint/service-after-refusal.request.json": 8388608,
+    "readonly-endpoint/service-after-refusal.audio.json": 8388608,
+    "readonly-endpoint/service-after-refusal.stdout.bin": 65536,
+    "readonly-endpoint/service-after-refusal.stderr.bin": 65536
+}
+DEADLINE = time.monotonic() + 240
+MAX_EXPANDED, MAX_MEMBER = 128 * 1024**2, 32 * 1024**2
+MAX_ORIGINALS, MAX_JSON = 64 * 1024**2, 8 * 1024**2
+MAX_ENTRIES, MAX_META, CHUNK, SHARD_CHUNKS = 512, 512 * 1024, 6144, 128
+MAX_SHARDS, MAX_FRAME = 128, 16384
+ROOT = Path(__file__).resolve().parents[2]
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "Duplicate JSON key.")
+        result[key] = value
+    return result
+
+def decode(raw):
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique,
+        parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("ascii")
+
+def fingerprint(raw):
+    return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, newurl):
+        return None
+
+def read_bounded(response, maximum):
+    data = bytearray()
+    reader = getattr(response, "read1", response.read)
+    while True:
+        require(time.monotonic() < DEADLINE, "The fixed collection deadline expired.")
+        block = reader(min(65536, maximum + 1 - len(data)))
+        require(time.monotonic() < DEADLINE, "The fixed collection deadline expired.")
+        if not block:
+            return bytes(data)
+        data.extend(block)
+        require(len(data) <= maximum, "A response exceeded its byte bound.")
+
+def open_api(path, archive_bytes=0):
+    allowed = {
+        "/actions/runs/" + str(RUN),
+        "/actions/runs/" + str(RUN) + "/attempts/" + str(ATTEMPT) + "/jobs?per_page=100",
+        "/actions/artifacts/" + str(ARTIFACT["id"]),
+        "/actions/artifacts/" + str(ARTIFACT["id"]) + "/zip",
+    }
+    require(path in allowed and archive_bytes in (0, ARTIFACT["bytes"])
+            and bool(archive_bytes) == path.endswith("/zip"), "Invalid fixed API read.")
+    request = urllib.request.Request("https://api.github.com/repos/" + REPOSITORY + path,
+        headers={"Authorization": "Bearer " + os.environ["GH_READ_TOKEN"],
+                 "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+    try:
+        response = opener.open(request, timeout=25)
+    except urllib.error.HTTPError as error:
+        if not archive_bytes or error.code not in (301, 302, 303, 307, 308):
+            raise
+        location = error.headers.get("Location", "")
+        error.close()
+        parsed = urllib.parse.urlsplit(location)
+        host = (parsed.hostname or "").lower()
+        require(parsed.scheme == "https" and not parsed.username and not parsed.password
+                and parsed.port in (None, 443) and not parsed.fragment
+                and (host.endswith(".blob.core.windows.net")
+                     or host.endswith(".actions.githubusercontent.com")),
+                "The archive redirect is outside the admitted artifact hosts.")
+        # The repository token is absent from the signed URL request; the same
+        # NoRedirect opener refuses any additional redirect.
+        with opener.open(urllib.request.Request(location), timeout=25) as body:
+            return read_bounded(body, archive_bytes)
+    with response:
+        return read_bounded(response, archive_bytes or 1024**2)
+
+def validate_binding(run, jobs, artifact):
+    require(type(run["id"]) is int and run["id"] == RUN and run["head_sha"] == CONTROL
+            and run["head_branch"] == BRANCH and type(run["run_attempt"]) is int
+            and run["run_attempt"] == ATTEMPT and run["status"] == "completed"
+            and run["conclusion"] == "failure" and run["event"] == "push"
+            and run["path"] == WORKFLOW and run["pull_requests"] == [],
+            "The completed failed run, attempt or workflow changed.")
+    require(type(jobs["total_count"]) is int and jobs["total_count"] == 1
+            and len(jobs["jobs"]) == 1, "The original attempt-specific job inventory changed.")
+    job = jobs["jobs"][0]
+    require(type(job["id"]) is int and job["id"] == JOB and job["run_id"] == RUN
+            and job["head_sha"] == CONTROL and job["head_branch"] == BRANCH
+            and type(job["run_attempt"]) is int and job["run_attempt"] == ATTEMPT
+            and job["name"] == JOB_NAME and job["status"] == "completed"
+            and job["conclusion"] == "failure", "The original completed failed native job changed.")
+    owner = artifact["workflow_run"]
+    require(type(artifact["id"]) is int and artifact["id"] == ARTIFACT["id"]
+            and artifact["name"] == ARTIFACT["name"] and artifact["size_in_bytes"] == ARTIFACT["bytes"]
+            and artifact["digest"] == "sha256:" + ARTIFACT["sha256"]
+            and artifact["expired"] is False and owner["id"] == RUN
+            and owner["head_sha"] == CONTROL and owner["head_branch"] == BRANCH,
+            "The fixed native artifact identity changed.")
+
+def source_identity():
+    expected = os.environ.get("GITHUB_SHA", "")
+    require(len(expected) == 40 and all(c in "0123456789abcdef" for c in expected),
+            "The collector requires its literal selected source commit.")
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0")
+    def git(*args):
+        raw = subprocess.check_output(["git", "--no-replace-objects", "-c", "core.fsmonitor=false",
+            "-C", str(ROOT), *args], env=env, timeout=20)
+        require(len(raw) <= 1024**2, "The collector source inventory exceeds its bound.")
+        return raw.decode("utf-8").strip()
+    require(git("rev-parse", "HEAD") == expected, "The collector source commit changed.")
+    paths = (".github/workflows", "carr-library/src", "carr-library/bootstrap",
+             "carr-library/scripts", "carr-library/tests", "carr-library/packaging",
+             "carr-library/pyproject.toml")
+    require(not git("status", "--porcelain=v1", "--untracked-files=all",
+                    "--ignored=matching", "--", *paths),
+            "The collector executable source contains changed or extra files.")
+    return dict(commit=expected, tree=git("rev-parse", "HEAD^{tree}"), clean=True)
+
+
+def read_binding():
+    run = decode(open_api("/actions/runs/" + str(RUN)))
+    jobs = decode(open_api("/actions/runs/" + str(RUN) + "/attempts/"
+                           + str(ATTEMPT) + "/jobs?per_page=100"))
+    artifact = decode(open_api("/actions/artifacts/" + str(ARTIFACT["id"])))
+    validate_binding(run, jobs, artifact)
+    result = dict(run=run, jobs=jobs, artifact=artifact)
+    require(len(encoded(result)) <= MAX_META, "The complete API observation exceeds its bound.")
+    return result
+
+def read_archive(raw, pin):
+    require(type(raw) is bytes and len(raw) == pin["bytes"]
+            and hashlib.sha256(raw).hexdigest() == pin["sha256"],
+            "The complete ZIP differs from its fixed authenticated digest.")
+    selected, inventory, seen = {}, [], set()
+    names = {**ORIGINALS, "final.json": MAX_JSON}
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        require(1 <= len(entries) <= MAX_ENTRIES
+                and sum(item.file_size for item in entries) <= MAX_EXPANDED,
+                "The archive exceeds its entry or expanded byte bound.")
+        for item in entries:
+            path = PurePosixPath(item.filename)
+            canonical = str(path) + ("/" if item.is_dir() else "")
+            mode = stat.S_IFMT(item.external_attr >> 16)
+            require(item.orig_filename == item.filename and item.filename == canonical
+                    and item.filename.casefold() not in seen and not path.is_absolute()
+                    and 1 <= len(path.parts) <= 16 and len(item.filename) <= 512
+                    and all(part not in ("", ".", "..") and ":" not in part for part in path.parts)
+                    and "\\" not in item.filename and "\x00" not in item.filename
+                    and not item.flag_bits & 1
+                    and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    and mode in (0, stat.S_IFREG, stat.S_IFDIR)
+                    and 0 <= item.file_size <= MAX_MEMBER
+                    and (not item.is_dir() or item.file_size == 0),
+                    "An original ZIP member is ambiguous or outside its bounds.")
+            seen.add(item.filename.casefold())
+            keep = item.filename in names
+            if keep:
+                require(not item.is_dir() and item.file_size <= names[item.filename]
+                        and (item.filename != "final.json" or item.file_size > 0),
+                        "A selected original exceeds its fixed member bound.")
+            # Every actual member CRC is checked to EOF. Only the fixed evidence
+            # inventory is retained in memory. Nothing is extracted or executed.
+            digest, size, payload = hashlib.sha256(), 0, bytearray()
+            with archive.open(item) as stream:
+                while True:
+                    require(time.monotonic() < DEADLINE, "The fixed collection deadline expired.")
+                    block = stream.read(min(65536, item.file_size + 1 - size))
+                    if not block:
+                        break
+                    size += len(block)
+                    require(size <= item.file_size, "An original member length changed.")
+                    digest.update(block)
+                    if keep:
+                        payload.extend(block)
+            require(size == item.file_size, "An original member length changed.")
+            inventory.append(dict(path=item.filename, bytes=size, sha256=digest.hexdigest(),
+                                  crc32=item.CRC, crc_verified=True, selected=keep))
+            if keep:
+                selected[item.filename] = bytes(payload)
+    require("final.json" in selected, "The original final receipt is absent.")
+    require(sum(len(raw) for name, raw in selected.items() if name != "final.json") <= MAX_ORIGINALS,
+            "The complete original inventory exceeds its original total bound.")
+    return selected, inventory
+
+def validate_originals(selected):
+    final = decode(selected["final.json"])
+    require(final["schema"] == "resonance-current-product-nvda-qualification/1"
+            and final["phase"] == "final" and final["status"] == "FAIL"
+            and final["control"] == CONTROL and final["run_id"] == str(RUN)
+            and final["run_attempt"] == str(ATTEMPT),
+            "The original failed final receipt was changed or relabelled.")
+    identities = dict(product=PRODUCT, helpers=HELPERS, control=CONTROL_IDENTITY)
+    require(final["identity_before"] == final["identity_after"] == identities
+            and final["product"] == PRODUCT and final["helpers"] == HELPERS,
+            "The original product, helper or control identity changed.")
+    rows = final["original_evidence"]
+    require(type(rows) is list and len(rows) == len(ORIGINALS) == 83
+            and [row.get("path") for row in rows] == list(ORIGINALS),
+            "The complete fixed83 original inventory changed.")
+    present = {"final.json"}
+    for row in rows:
+        name = row["path"]
+        if row.get("status") == "ABSENT":
+            require(set(row) == {"path", "status"} and name not in selected,
+                    "An absent original was silently introduced.")
+        else:
+            require(row.get("status") == "PRESENT"
+                    and set(row) == {"path", "status", "bytes", "sha256"}
+                    and type(row["bytes"]) is int and 0 <= row["bytes"] <= ORIGINALS[name]
+                    and name in selected and fingerprint(selected[name]) == {
+                        "bytes": row["bytes"], "sha256": row["sha256"]},
+                    "A present original differs from its final receipt hash.")
+            present.add(name)
+    require(set(selected) == present, "The selected original inventory is incomplete.")
+    return final
+
+def build_manifest(selected, inventory, collector):
+    final = validate_originals(selected)
+    files, chunk_total = [], 0
+    for name, raw in sorted(selected.items()):
+        count = (len(raw) + CHUNK - 1) // CHUNK
+        files.append(dict(path=name, **fingerprint(raw), chunks=count, first_chunk=chunk_total))
+        chunk_total += count
+    shards = (chunk_total + SHARD_CHUNKS - 1) // SHARD_CHUNKS
+    require(1 <= shards <= MAX_SHARDS, "The complete fixed shard plan exceeds its bound.")
+    manifest = dict(schema="resonance-current-reader-artifact-collection/1",
+        status="COLLECTED_EXACT_ARTIFACT_ORIGINALS", repository=REPOSITORY,
+        source_run=RUN, source_attempt=ATTEMPT, source_job=JOB, source_control=CONTROL,
+        source_control_tree=CONTROL_TREE, source_branch=BRANCH, artifact=ARTIFACT,
+        collector=collector, product=PRODUCT, helpers=HELPERS,
+        original_final_status=final["status"], native_acceptance="NOT_READMITTED_BY_COLLECTOR",
+        complete_product_acceptance="NOT_ESTABLISHED", primary_job_log="UNAVAILABLE_TRANSPORT_CLOSED",
+        original_inventory=final["original_evidence"], archive_inventory=inventory,
+        files=files, chunks=chunk_total, shard_chunks=SHARD_CHUNKS, shards=shards,
+        archive_extraction="NOT_RUN", archive_member_execution="NOT_RUN",
+        driver_or_cleanup_operations="NOT_RUN")
+    require(len(encoded(manifest)) <= MAX_META, "The complete collection manifest exceeds its bound.")
+    return manifest
+
+def emit(kind, value):
+    require(kind in ("RES02_ARCHIVE_META_CHUNK", "RES02_ARCHIVE_ORIGINAL_CHUNK",
+                     "RES02_ARCHIVE_SHARD", "RES02_ARCHIVE_COLLECTION"),
+            "An unadmitted collector frame was requested.")
+    line = kind + " " + json.dumps(value, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n"
+    require(len(line.encode("ascii")) <= MAX_FRAME, "A complete collector frame exceeds its bound.")
+    require(sys.stdout.write(line) == len(line), "An original collector frame write was short.")
+    sys.stdout.flush()
+
+def emit_metadata(name, raw):
+    require(name in ("manifest.json", "binding-before.json", "binding-after.json")
+            and type(raw) is bytes and len(raw) <= MAX_META, "An unadmitted metadata original was requested.")
+    chunks = max(1, (len(raw) + CHUNK - 1) // CHUNK)
+    for index in range(chunks):
+        emit("RES02_ARCHIVE_META_CHUNK", dict(path=name, index=index, chunks=chunks,
+            **fingerprint(raw), data_base64=base64.b64encode(raw[index*CHUNK:(index+1)*CHUNK]).decode("ascii")))
+
+def emit_shard(manifest, selected, shard):
+    require(type(shard) is int and 0 <= shard < manifest["shards"],
+            "An unadmitted original shard was requested.")
+    manifest_hash = hashlib.sha256(encoded(manifest)).hexdigest()
+    start, end = shard * SHARD_CHUNKS, min((shard + 1) * SHARD_CHUNKS, manifest["chunks"])
+    emit("RES02_ARCHIVE_SHARD", dict(shard=shard, shards=manifest["shards"],
+        first_chunk=start, end_chunk=end, manifest_sha256=manifest_hash,
+        source_run=RUN, source_attempt=ATTEMPT, source_control=CONTROL, artifact=ARTIFACT))
+    emitted, raw_bytes = 0, 0
+    for file in manifest["files"]:
+        raw = selected[file["path"]]
+        require(fingerprint(raw) == {"bytes": file["bytes"], "sha256": file["sha256"]},
+                "An admitted original changed before emission.")
+        for index in range(file["chunks"]):
+            number = file["first_chunk"] + index
+            if start <= number < end:
+                block = raw[index*CHUNK:(index+1)*CHUNK]
+                emit("RES02_ARCHIVE_ORIGINAL_CHUNK", dict(path=file["path"], index=index,
+                    chunks=file["chunks"], bytes=file["bytes"], sha256=file["sha256"],
+                    global_chunk=number, shard=shard, shards=manifest["shards"],
+                    manifest_sha256=manifest_hash, data_base64=base64.b64encode(block).decode("ascii")))
+                emitted += 1
+                raw_bytes += len(block)
+    require(emitted == end - start and raw_bytes <= SHARD_CHUNKS * CHUNK,
+            "The complete original shard was not emitted.")
+    emit("RES02_ARCHIVE_COLLECTION", dict(status="COLLECTED_EXACT_ORIGINAL_SHARD",
+        shard=shard, shards=manifest["shards"], chunks=emitted, raw_bytes=raw_bytes,
+        manifest_sha256=manifest_hash, original_final_status="FAIL",
+        native_acceptance="NOT_READMITTED_BY_COLLECTOR", source_run=RUN, source_attempt=ATTEMPT))
+
+def write_plan(shards):
+    require(type(shards) is int and 1 <= shards <= MAX_SHARDS, "The shard plan exceeds its bound.")
+    path, temp = Path(os.environ["GITHUB_OUTPUT"]), Path(os.environ["RUNNER_TEMP"]).resolve(strict=True)
+    require(path == path.resolve(strict=True) and path.is_relative_to(temp)
+            and not path.is_symlink() and stat.S_ISREG(path.stat().st_mode)
+            and path.stat().st_nlink == 1, "The fixed GitHub output file is indirect or outside runner temp.")
+    line = "shards=" + json.dumps(list(range(shards)), separators=(",", ":")) + "\n"
+    with path.open("a", encoding="ascii", newline="") as stream:
+        require(stream.write(line) == len(line), "The fixed shard-plan write was short.")
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", choices=("inspect", "shard"), required=True)
+    parser.add_argument("--shard", type=int)
+    args = parser.parse_args(argv)
+    require((args.phase == "inspect" and args.shard is None)
+            or (args.phase == "shard" and type(args.shard) is int and 0 <= args.shard < MAX_SHARDS),
+            "Only the fixed complete collection or one bounded shard is admitted.")
+    collector = source_identity()
+    before = read_binding()
+    raw = open_api("/actions/artifacts/" + str(ARTIFACT["id"]) + "/zip", ARTIFACT["bytes"])
+    selected, inventory = read_archive(raw, ARTIFACT)
+    manifest = build_manifest(selected, inventory, collector)
+    after = read_binding()
+    require(source_identity() == collector, "The collector source identity changed.")
+    # These are separately labelled API observations, never reserialized copies
+    # of original archive members.
+    if args.phase == "inspect":
+        emit_metadata("binding-before.json", encoded(before))
+        emit_metadata("binding-after.json", encoded(after))
+        emit_metadata("manifest.json", encoded(manifest))
+        write_plan(manifest["shards"])
+        emit("RES02_ARCHIVE_COLLECTION", dict(status="COLLECTED_EXACT_ORIGINAL_INVENTORY",
+            source_run=RUN, source_attempt=ATTEMPT, files=len(selected), shards=manifest["shards"],
+            manifest_sha256=hashlib.sha256(encoded(manifest)).hexdigest(),
+            original_final_status="FAIL", native_acceptance="NOT_READMITTED_BY_COLLECTOR"))
+    else:
+        emit_shard(manifest, selected, args.shard)
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
