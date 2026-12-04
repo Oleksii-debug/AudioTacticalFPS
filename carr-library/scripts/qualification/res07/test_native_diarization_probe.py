@@ -163,6 +163,10 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertEqual(report["schema"], "res07-score-v1")
         self.assertEqual(report["metrics"]["der"]["result"]["der"], 0)
         self.assertEqual(report["metrics"]["der"]["result"]["reference_overlap_ms"], 5000)
+        diagnostic = report["metrics"]["der"]["result"]["diagnostics"]
+        self.assertEqual(diagnostic["reference_strata"]["overlap"]["der"], 0)
+        self.assertEqual(diagnostic["reference_strata"]["overlap"]["wall_ms"], 5000)
+        self.assertEqual(diagnostic["per_reference_speaker"]["a"]["recall"], 1)
         self.assertEqual(report["metrics"]["wer"]["status"], "NOT_RUN")
         self.assertEqual(report["metrics"]["cue_timing"]["status"], "NOT_RUN")
         observation = json.loads((evidence / "hypothesis.observation.json").read_text())
