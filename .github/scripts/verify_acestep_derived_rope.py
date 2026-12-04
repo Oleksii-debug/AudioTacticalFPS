@@ -275,6 +275,11 @@ def _audit_models(models, specs, core, torch, rope_class, report):
         current = registered_ropes(models[role], rope_class)
         require(set(current) == set(PATHS[role]), "The original rotary module path set differs.")
         graph[role] = current
+    require(len({id(module) for current in graph.values() for module in current.values()}) == 6,
+            "The six original rotary module paths must hold six distinct module identities.")
+    for role in ("dit", "text"):
+        current = graph[role]
+        report["current"] = {"role": role, "path": "FRESH_REFERENCE", "buffer": "inv_freq"}
         spec = specs[role]
         expected_values = analytic_values(spec)
         constructor = {key: value for key, value in spec.items() if key != "resolved_head_dim"}
@@ -288,16 +293,19 @@ def _audit_models(models, specs, core, torch, rope_class, report):
                 "The fresh source constructor contradicts the independent analytic frequencies.")
         for path in PATHS[role]:
             module = current[path]
+            report["current"] = {"role": role, "path": path, "buffer": None}
+            row = {"role": role, "path": path, "profile": spec,
+                   "analytic_values": expected_values, "fresh": fresh_row,
+                   "fresh_analytic_ulps": analytic_ulps}
+            report["modules"].append(row)
             initial = module_state(module, spec, rope_class)
             data = vars(module)
             require(data.get("rope_init_fn") is vars(reference)["rope_init_fn"],
                     "The actual rotary initializer differs from the pinned fresh source.")
-            row = {"role": role, "path": path, "profile": spec,
-                   "analytic_values": expected_values, "fresh": fresh_row,
-                   "fresh_analytic_ulps": analytic_ulps}
             views = []
             for name, value in (("inv_freq", data["_buffers"]["inv_freq"]),
                                 ("original_inv_freq", data.get("original_inv_freq"))):
+                report["current"]["buffer"] = name
                 view = core.TorchView.create(value, torch)
                 require(view.shape == (spec["resolved_head_dim"] // 2,)
                         and view.value.requires_grad is False,
@@ -315,17 +323,19 @@ def _audit_models(models, specs, core, torch, rope_class, report):
             row["same_tensor_object"] = views[0][1].value is views[1][1].value
             row["same_storage"] = views[0][1].storage.data_ptr() == views[1][1].storage.data_ptr()
             row["exact"] = all(row[name]["exact_fresh_bits"] for name in ("inv_freq", "original_inv_freq"))
-            retained.append((module, spec, initial, views))
-            report["modules"].append(row)
-    for module, spec, initial, views in retained:
+            retained.append((role, path, module, spec, initial, views))
+    for role, path, module, spec, initial, views in retained:
+        report["current"] = {"role": role, "path": path, "buffer": None, "phase": "SECOND_READ"}
         require(module_state(module, spec, rope_class) == initial,
                 "The retained original RoPE registry or configuration changed.")
         for name, view, before, raw in views:
+            report["current"]["buffer"] = name
             require(view.stamp() == before and view.read(0, len(raw)) == raw and view.stamp() == before,
                     "The retained actual derived-state bytes or storage changed.")
     for role in ("dit", "text"):
         require(registered_ropes(models[role], rope_class) == graph[role],
                 "The retained original model module graph changed.")
+    report["current"] = None
     report["status"] = "EXACT_DERIVED_ROPE" if all(row["exact"] for row in report["modules"]) else "MISMATCH"
     if report["status"] != "EXACT_DERIVED_ROPE":
         raise DerivedStateMismatch(report)

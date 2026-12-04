@@ -22,7 +22,7 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 CORE_BLOB = "eed0db4979cf0a265cd58a6bcc2b66a1c0eda5d4"
-CHECKER_BLOB = "835cf1ed42a2552de31bb05f4bdb50d8db19a9b0"
+CHECKER_BLOB = "f30dc141e0bba9b0da980fd36faa61ad62db055a"
 
 
 def git_blob(raw):
@@ -298,12 +298,20 @@ class CpuContracts(unittest.TestCase):
             lambda value: value.reshape(1, 4),
             lambda value: value.clone().requires_grad_(True),
         ]
-        for transform in operations:
-            models, specs = self.fixture()
-            module = self.get(models)
-            module.inv_freq = transform(module.inv_freq)
-            with self.assertRaises(CHECK.DerivedStateMismatch):
-                self.call(models, specs)
+        for name in ("inv_freq", "original_inv_freq"):
+            for transform in operations:
+                models, specs = self.fixture()
+                module = self.get(models)
+                setattr(module, name, transform(getattr(module, name)))
+                with self.assertRaises(CHECK.DerivedStateMismatch) as caught:
+                    self.call(models, specs)
+                report = caught.exception.report
+                self.assertEqual(report["current"],
+                                 {"role": "dit", "path": "decoder.rotary_emb", "buffer": name})
+                self.assertEqual(report["modules"][0]["path"], "decoder.rotary_emb")
+                if name == "original_inv_freq":
+                    self.assertTrue(report["modules"][0]["inv_freq"]["exact_fresh_bits"])
+                    self.assertEqual(len(report["modules"][0]["inv_freq"]["float32_le_hex"]), 32)
         models, specs = self.fixture()
         self.get(models).inv_freq[1] = float("nan")
         with self.assertRaises(CHECK.DerivedStateMismatch) as caught:
@@ -343,11 +351,13 @@ class CpuContracts(unittest.TestCase):
                 self.assertEqual(caught.exception.report["status"], "REFUSED")
 
     def test_real_missing_extra_and_aliased_module_paths_are_refused(self):
-        for mode in ("missing", "extra", "alias"):
+        for mode in ("missing", "extra", "alias", "expected_alias"):
             with self.subTest(mode=mode):
                 models, specs = self.fixture()
                 if mode == "missing":
                     del models["dit"].decoder._modules["rotary_emb"]
+                elif mode == "expected_alias":
+                    models["dit"].detokenizer._modules["rotary_emb"] = self.get(models)
                 else:
                     other = (self.get(models) if mode == "alias" else
                              self.rope_class(self.get(models).config, device=self.torch.device("cpu")))
@@ -355,7 +365,8 @@ class CpuContracts(unittest.TestCase):
                     models["dit"].add_module("extra", other)
                 with self.assertRaises(CHECK.DerivedStateMismatch) as caught:
                     self.call(models, specs)
-                self.assertIn("path set", caught.exception.report["error"])
+                self.assertIn("distinct module identities" if mode == "expected_alias" else "path set",
+                              caught.exception.report["error"])
 
     def test_independent_formula_rejects_a_broken_fresh_initializer(self):
         models, specs = self.fixture()
