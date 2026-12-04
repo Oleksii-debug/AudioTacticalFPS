@@ -1,0 +1,45 @@
+RUN: required suite: tests/packaging/test_canonical_core_receiver.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qa/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_a_real_hardlinked_input_is_refused PASSED [  4%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_actual_installed_callback_uses_original_lease_and_releases_it PASSED [  8%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_actual_streaming_data_descriptors_are_admitted_only_for_the_outer_transport PASSED [ 12%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_an_artifact_from_another_head_is_refused PASSED [ 16%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_another_product_commit_is_refused PASSED [ 20%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_boolean_attempt_is_not_a_real_attempt_number PASSED [ 24%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_bound_read_checks_real_file_size PASSED [ 28%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_changed_archive_bytes_are_refused_even_with_a_current_stat_stamp PASSED [ 32%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_changed_installed_identity_cannot_publish_a_receipt_or_keep_the_lease PASSED [ 36%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_complete_seekable_outer_transport_extracts_exact_declared_files PASSED [ 40%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_duplicate_json_fields_are_refused PASSED [ 44%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_duplicate_outer_names_are_refused_even_with_exact_transport_hash PASSED [ 48%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_existing_extraction_target_is_never_overwritten PASSED [ 52%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_expired_artifact_is_refused PASSED [ 56%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_explicit_source_fixture_accepts_only_all_original_producer_members PASSED [ 60%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_foreign_retained_path_is_refused PASSED [ 64%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_held_reread_discards_a_primed_buffer_even_when_metadata_is_frozen PASSED [ 68%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_incomplete_or_failed_producer_is_refused 
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_incomplete_or_failed_producer_is_refused PASSED [ 72%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_linked_outer_entry_is_refused_even_with_exact_transport_hash PASSED [ 76%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_missing_original_producer_job_is_refused PASSED [ 80%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_missing_retained_file_is_refused PASSED [ 84%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_receipt_collision_preserves_the_original_failure PASSED [ 88%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_receipt_failure_is_returned_when_there_was_no_prior_error PASSED [ 92%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_unbounded_aggregate_cannot_hide_behind_bounded_members PASSED [ 96%]
+tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_whole_transport_hash_does_not_replace_independent_member_hashes PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-a598ppmu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_actual_streaming_data_descriptors_are_admitted_only_for_the_outer_transport
+0.02s call     tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_actual_installed_callback_uses_original_lease_and_releases_it
+0.01s call     tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_complete_seekable_outer_transport_extracts_exact_declared_files
+0.01s call     tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_changed_installed_identity_cannot_publish_a_receipt_or_keep_the_lease
+0.00s call     tests/packaging/test_canonical_core_receiver.py::ReceiverBoundaries::test_held_reread_discards_a_primed_buffer_even_when_metadata_is_frozen
+==================== 25 passed, 2 subtests passed in 0.40s =====================
+PASS: tests/packaging/test_canonical_core_receiver.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.15
+Required suites complete: 1; passed=1; failed=0
