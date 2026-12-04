@@ -40,10 +40,12 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_SCHEMA = 'carr-translation-job/5'
-QWEN3_SCHEMA = 'carr-translation-job/6'
+LEGACY_QWEN3_SCHEMA = 'carr-translation-job/6'
+QWEN3_SCHEMA = 'carr-translation-job/7'
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
-QWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'
+LEGACY_QWEN3_CACHE_SCHEMA = 'carr-translation-languages/5'
+QWEN3_CACHE_SCHEMA = 'carr-translation-languages/6'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
 _CACHE = re.compile(r'languages-([a-zA-Z0-9_-]{1,100})\.json')
@@ -268,6 +270,39 @@ def _qwen_plan(value, profile, glossary):
     return _build_qwen_plan(value, profile, glossary)
 
 
+def _legacy_qwen3_plan(value, profile):
+    """Read-only protocol/1 hashes; never reconstruct executable authority."""
+    from .translation_qwen3 import messages, rendered_prompt
+    parts, mask = job_parts(value)
+    hashes = []
+    for part, remote in zip(parts, mask):
+        if not remote:
+            hashes.append(None)
+            continue
+        # Only the sampler changed. Freeze every old wire key/value here;
+        # current executable wire additions cannot relabel historical receipts.
+        prompt = rendered_prompt(messages(part, value['source_language'], value['target_language']))
+        if len(prompt.encode('utf-8')) + 64 > 2048:
+            raise ValueError('The historical Qwen3 source exceeds its input allowance.')
+        body = {'model': 'qwen3-4b-instruct-2507-q8_0', 'prompt': prompt, 'stream': False,
+                'temperature': 0, 'seed': 42, 'top_k': 1, 'top_p': 1, 'min_p': 0,
+                'repeat_penalty': 1, 'n_predict': 1536,
+                'cache_prompt': False, 'ignore_eos': False, 'stop': [],
+                'response_fields': ['index', 'content', 'model', 'prompt', 'stop', 'stop_type',
+                    'stopping_word', 'truncated', 'tokens_evaluated',
+                    'tokens_predicted', 'generation_settings'],
+                'json_schema': {'type': 'object',
+                    'properties': {'translation': {'type': 'string', 'minLength': 1}},
+                    'required': ['translation'], 'additionalProperties': False}}
+        request = {'text': part, 'source': value['source_language'],
+                   'target': value['target_language'], 'operation': 'text'}
+        hashes.append(text_hash(canonical({
+            'profile': profile.fingerprint, 'request': request,
+            'protocol': 'qwen3-2507-translation-native-chatml/1',
+            'route': '/completion', 'body': body})))
+    return tuple(parts), tuple(mask), tuple(hashes)
+
+
 def _hash(value):
     if not isinstance(value, str) or not _HEX.fullmatch(value):
         raise ValueError('Invalid translation content hash.')
@@ -298,8 +333,8 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
+    local = value.get('schema') in (LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -308,7 +343,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -327,7 +362,7 @@ def validate_translation_job(value, *, identity=None):
     if structured:
         from .translation_structure import validate_structure
         validate_structure(value['structure'], value['source_text'])
-    qwen = value['schema'] in (QWEN_SCHEMA, QWEN3_SCHEMA)
+    qwen = value['schema'] in (QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA)
     if not qwen:
         parts, mask = job_parts(value)
     if value['source_sha256'] != text_hash(value['source_text']):
@@ -337,7 +372,7 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    expected_provider = (QWEN3_TRANSLATION_PROVIDER if value['schema'] == QWEN3_SCHEMA else
+    expected_provider = (QWEN3_TRANSLATION_PROVIDER if value['schema'] in (LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA) else
                          QWEN_TRANSLATION_PROVIDER if value['schema'] == QWEN_SCHEMA else
                          LOCAL_TRANSLATION_PROVIDER if local else
                          'google-translation-v3' if advanced else 'google-translation-v2')
@@ -347,7 +382,8 @@ def validate_translation_job(value, *, identity=None):
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
     if qwen:
-        parts, mask, part_hashes = _qwen_plan(value, profile, glossary)
+        parts, mask, part_hashes = (_legacy_qwen3_plan(value, profile)
+            if value['schema'] == LEGACY_QWEN3_SCHEMA else _qwen_plan(value, profile, glossary))
         request_hashes = tuple(item for item in part_hashes if item is not None)
     else:
         requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
@@ -426,7 +462,7 @@ def validate_language_cache(value, *, profile_id=None):
     keys = {'schema', 'profile_id', 'profile_fingerprint', 'endpoint', 'model', 'fetched_at',
             'languages', 'languages_sha256', 'operation_id', 'request_hash', 'response_sha256'}
     if (type(value) is not dict or set(value) != keys
-            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
+            or value['schema'] not in (CACHE_SCHEMA, ADVANCED_CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
             or not isinstance(value['profile_id'], str)
             or not re.fullmatch('[a-zA-Z0-9_-]{1,100}', value['profile_id'])
             or (profile_id is not None and value['profile_id'] != profile_id)
@@ -434,13 +470,13 @@ def validate_language_cache(value, *, profile_id=None):
             or not re.fullmatch('[0-9a-f]{32}', value['operation_id'])):
         raise ValueError('Invalid translation language cache.')
     advanced = value['schema'] == ADVANCED_CACHE_SCHEMA
-    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
+    local = value['schema'] in (LOCAL_CACHE_SCHEMA, QWEN_CACHE_SCHEMA, LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA)
     if not advanced and not local and (value['endpoint'] != GOOGLE_TRANSLATION_ENDPOINT or value['model'] != 'nmt'):
         raise ValueError('Invalid Basic v2 language-cache endpoint or model.')
     _stamp(value['fetched_at'])
     for field in ('profile_fingerprint', 'languages_sha256', 'request_hash', 'response_sha256'):
         _hash(value[field])
-    if value['schema'] == QWEN3_CACHE_SCHEMA:
+    if value['schema'] in (LEGACY_QWEN3_CACHE_SCHEMA, QWEN3_CACHE_SCHEMA):
         from .translation_qwen3 import languages
         ProviderProfile(value['profile_id'], 'Historical Qwen3 adapter directions',
             QWEN3_TRANSLATION_PROVIDER, value['endpoint'], value['model'], ('translation',), local=True)
@@ -585,7 +621,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, QWEN3_SCHEMA):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, LEGACY_QWEN3_SCHEMA, QWEN3_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
@@ -616,6 +652,8 @@ class TranslationStore:
         return validate_state_document(path.name, read_bytes(path, maximum=MAX_JOB_BYTES))
 
     def save(self, value, *, new=False):
+        if value.get('schema') == LEGACY_QWEN3_SCHEMA:
+            raise ValueError('The previous Qwen3 recipe is read-only. Review a new translation job.')
         value['updated'] = now()
         validate_translation_job(value)
         self._publish(self.path(value['id']), value, new=new)

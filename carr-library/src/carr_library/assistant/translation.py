@@ -16,7 +16,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, profile_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, QWEN3_SCHEMA, QWEN3_CACHE_SCHEMA, LEGACY_QWEN3_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -351,6 +351,8 @@ class TranslationService:
                 raise PermissionError('The reviewed translation job changed before run. Inspect and approve it again.')
             if job['status'] == 'complete':
                 return self._summary(job)
+            if job['schema'] == LEGACY_QWEN3_SCHEMA:
+                raise ValueError('The previous Qwen3 recipe is read-only. Review a new translation job.')
             profile = self._binding(job)
             operations = self._operations(job)
             self._check_receipts(job, operations)
@@ -522,6 +524,8 @@ class TranslationService:
                 report.update(schema='carr-translation-export/4',
                     local_runtime_identity='not attested by the local API',
                     local_protocol=('Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
+                        if job['schema'] == LEGACY_QWEN3_SCHEMA else
+                        'Qwen3-4B-Instruct-2507 / llama.cpp b6000 native ChatML translation v2; official sampler 0.7/0.8/20/0; seed 42; adapter-defined en/uk directions'
                         if job['profile']['provider'] == QWEN3_TRANSLATION_PROVIDER else
                         'Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else

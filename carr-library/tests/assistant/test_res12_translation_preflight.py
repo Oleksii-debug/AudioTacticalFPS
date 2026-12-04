@@ -34,7 +34,7 @@ def test_local_review_rejection_preserves_checkpoint(monkeypatch, status, gate, 
     cancelled = Event()
     accepted = [{'index': 0, 'operation_id': 'job_0', 'text': 'accepted'}]
     intent = {'index': 1, 'operation_id': 'job_1'} if pending else None
-    job = dict(status=status, receipts=accepted, pending=intent, approval={},
+    job = dict(schema=mod.LOCAL_SCHEMA, status=status, receipts=accepted, pending=intent, approval={},
                source_language='en', target_language='uk', allocations=[0, 0])
     service.jobs = Store(job)
     service._binding = lambda value: profile
@@ -67,7 +67,7 @@ def test_unadmitted_job_is_not_rewritten(monkeypatch, gate):
     service = mod.TranslationService.__new__(mod.TranslationService)
     profile = SimpleNamespace(provider=mod.LOCAL_TRANSLATION_PROVIDER)
     intent = {'index': 0, 'operation_id': 'job_0'} if gate == 'uncertain-intent' else None
-    job = dict(status='queued', receipts=[], pending=intent, approval={},
+    job = dict(schema=mod.LOCAL_SCHEMA, status='queued', receipts=[], pending=intent, approval={},
                source_language='en', target_language='uk', allocations=[0])
     service.jobs = Store(job)
     def fail(*args):
@@ -88,7 +88,7 @@ def test_unadmitted_job_is_not_rewritten(monkeypatch, gate):
 def test_res12_invalid_local_inventory_preserves_rejection_if_attention_write_fails(monkeypatch):
     service = mod.TranslationService.__new__(mod.TranslationService)
     profile = SimpleNamespace(provider=mod.LOCAL_TRANSLATION_PROVIDER)
-    job = dict(status='queued', receipts=[], pending=None, approval={})
+    job = dict(schema=mod.LOCAL_SCHEMA, status='queued', receipts=[], pending=None, approval={})
     service.jobs = Store(job)
     service._binding = lambda value: profile
     service._operations = lambda value: {}
