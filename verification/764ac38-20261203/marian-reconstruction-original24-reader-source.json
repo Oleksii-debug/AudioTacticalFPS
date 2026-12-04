@@ -1,0 +1,102 @@
+{
+  "schema": "resonance-marian-reconstruction-original-reader-source/1",
+  "source_only": true,
+  "execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "donor": {
+    "workflow": "b69866003b4bdbcd60599b45bcf29c7f27a00c14",
+    "source_packet": "d768268f6b0794b32cea0d73fb3beaae52d47721",
+    "peer": "c75fd67a0533ccc677bffcc8a82c1d80bd45ac42",
+    "actual": "e19640cccf384a9e6d29832490637da828683ba7"
+  },
+  "path": ".github/workflows/resonance-inspect-marian-reconstruction.yml",
+  "branch": "resonance/inspect-marian-reconstruction-20261204-764ac38",
+  "workflow": "08f598ce5ada6eed9ca371017654cb37f2ccec9a",
+  "bytes": 16950,
+  "sha256": "9b86d97a257fca215b5a0fe61e49445eaa4393e5672cfcc148c1d54a599de7c3",
+  "base": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "leaves": 3258
+  },
+  "original": {
+    "commit": "f73d7df4d4edcf7298a43f5a41811f04e956148f",
+    "run": 47266899827,
+    "job": 144819643741,
+    "attempt": 1,
+    "status": "FAIL",
+    "artifact": 15809788889,
+    "bytes": 6493703,
+    "sha256": "a0f925a4b66c4aa8dbf697d35f1727ff85910ed925a95424ef53705110e51c57",
+    "raw": "ae99ed74032d5e6867e74d20f472eaf794cf9fe7",
+    "members": 24
+  },
+  "scope": {
+    "unchanged": "Exact three fixed execution-metadata GETs, API-only authentication, credential-free one-hop HTTPS, fixed whole ZIP SHA/CRC, all member/geometry bounds, four identity projections and output escaping.",
+    "new": "Exact measured reconstruction identity;24 complete members with20 retained original texts including publisher-observer-contracts.json and publisher-request-observation.json.",
+    "separate_gates": "Original source72 and observer6 are separate retained receipts; no conflation or new execution.",
+    "publication": "Original step16 failure preserved; no new private draft probes or conversion."
+  },
+  "transforms": [
+    {
+      "before": "name: Inspect original Marian pair conversion and failed publication",
+      "after": "name: Inspect measured Marian conversion reconstruction",
+      "count": 1
+    },
+    {
+      "before": "resonance/inspect-marian-conversion-20261204-764ac38",
+      "after": "resonance/inspect-marian-reconstruction-20261204-764ac38",
+      "count": 1
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-marian-conversion.yml",
+      "after": ".github/workflows/resonance-inspect-marian-reconstruction.yml",
+      "count": 1
+    },
+    {
+      "before": "          ARTIFACT_ID = 15806359930\n          EXPECTED_SIZE = 6489647\n          EXPECTED_SHA = \"a4ecef567ab0a458c4710a150246dc37f18705a9f288365c1dc6fe4a051c43c6\"\n          SOURCE = \"844ca7a7bf1e4ceec4a97615baec420ffce62567\"\n          RUN_ID = 47263886167\n          JOB_ID = 144809710658",
+      "after": "          ARTIFACT_ID = 15809788889\n          EXPECTED_SIZE = 6493703\n          EXPECTED_SHA = \"a0f925a4b66c4aa8dbf697d35f1727ff85910ed925a95424ef53705110e51c57\"\n          SOURCE = \"f73d7df4d4edcf7298a43f5a41811f04e956148f\"\n          RUN_ID = 47266899827\n          JOB_ID = 144819643741\n          ORIGINAL_CONCLUSION = \"failure\"",
+      "count": 1
+    },
+    {
+      "before": "run[\"conclusion\"] == \"failure\"",
+      "after": "run[\"conclusion\"] == ORIGINAL_CONCLUSION",
+      "count": 1
+    },
+    {
+      "before": "job[\"conclusion\"] == \"failure\"",
+      "after": "job[\"conclusion\"] == ORIGINAL_CONCLUSION",
+      "count": 1
+    },
+    {
+      "before": "steps[16][\"conclusion\"] == \"failure\"",
+      "after": "steps[16][\"conclusion\"] == ORIGINAL_CONCLUSION",
+      "count": 1
+    },
+    {
+      "before": "                  \"installed-after.json\", \"private-input-binding.json\", \"private-input-publication.json\",\n              }\n              require(len(files) == 22 and {PurePosixPath(name).name for name in files} == expected_names,\n                      \"The complete original twenty-two-file conversion inventory differs.\")\n              require(len(retained) == 18 and {PurePosixPath(name).name for name in selected} == {",
+      "after": "                  \"installed-after.json\", \"private-input-binding.json\", \"private-input-publication.json\",\n                  \"publisher-observer-contracts.json\", \"publisher-request-observation.json\",\n              }\n              require(len(files) == 24 and {PurePosixPath(name).name for name in files} == expected_names,\n                      \"The complete original twenty-four-file reconstruction inventory differs.\")\n              require(len(retained) == 20 and {PurePosixPath(name).name for name in selected} == {",
+      "count": 1
+    },
+    {
+      "before": "\"original_attempt\": 1, \"original_status\": \"FAIL\", \"new_native_execution\": \"NOT_RUN\",",
+      "after": "\"original_attempt\": 1, \"original_status\": ORIGINAL_CONCLUSION.upper(), \"new_native_execution\": \"NOT_RUN\",\n                  \"prior_failed_conversion_recovery\": \"e19640cccf384a9e6d29832490637da828683ba7\",",
+      "count": 1
+    },
+    {
+      "before": "MARIAN_CONVERSION_EVIDENCE_JSON_BEGIN",
+      "after": "MARIAN_RECONSTRUCTION_EVIDENCE_JSON_BEGIN",
+      "count": 1
+    },
+    {
+      "before": "MARIAN_CONVERSION_EVIDENCE_JSON_END",
+      "after": "MARIAN_RECONSTRUCTION_EVIDENCE_JSON_END",
+      "count": 1
+    }
+  ],
+  "proof": {
+    "forward_exact": true,
+    "inverse_restores_entire_b698": true,
+    "actual_metadata_independently_fetched": true
+  }
+}

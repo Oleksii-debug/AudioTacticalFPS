@@ -1,0 +1,116 @@
+{
+  "schema": "resonance-owner-publisher-observed-quota-and-design/1",
+  "status": "OBSERVED_CAUSE_AND_SOURCE_PLAN",
+  "actual": {
+    "run": 47266899827,
+    "job": 144819643741,
+    "commit": "f73d7df4d4edcf7298a43f5a41811f04e956148f",
+    "complete_original24": "760354e068f6c4af704ed91fb3f4503217ed1134",
+    "actual_recovery": "80fc054ace52811a35a0e73f42854be32bc8ccf0",
+    "independent_full20_text_rehash": true,
+    "records": [
+      {
+        "authenticated": true,
+        "closed": true,
+        "host": "api.github.com",
+        "method": "GET",
+        "numeric_headers": {
+          "retry-after": null,
+          "x-ratelimit-limit": 5000,
+          "x-ratelimit-remaining": 4962,
+          "x-ratelimit-reset": 1796359416
+        },
+        "request_url_or_body_recorded": false,
+        "responded_at_epoch": 1796359086,
+        "sequence": 1,
+        "stage": "repository_metadata",
+        "started_at_epoch": 1796359086,
+        "status": 200
+      },
+      {
+        "authenticated": true,
+        "closed": true,
+        "host": "api.github.com",
+        "method": "GET",
+        "numeric_headers": {
+          "retry-after": null,
+          "x-ratelimit-limit": 5000,
+          "x-ratelimit-remaining": 4961,
+          "x-ratelimit-reset": 1796359416
+        },
+        "request_url_or_body_recorded": false,
+        "responded_at_epoch": 1796359086,
+        "sequence": 2,
+        "stage": "default_container_commit",
+        "started_at_epoch": 1796359086,
+        "status": 200
+      },
+      {
+        "authenticated": false,
+        "closed": true,
+        "host": "api.github.com",
+        "method": "GET",
+        "numeric_headers": {
+          "retry-after": null,
+          "x-ratelimit-limit": 60,
+          "x-ratelimit-remaining": 0,
+          "x-ratelimit-reset": 1796359188
+        },
+        "request_url_or_body_recorded": false,
+        "responded_at_epoch": 1796359086,
+        "sequence": 3,
+        "stage": "application_source_commit",
+        "started_at_epoch": 1796359086,
+        "status": 403
+      }
+    ],
+    "publication_bytes": 0,
+    "draft_or_upload_attempted": false
+  },
+  "original_844ca_cause": "NOT_ESTABLISHED",
+  "comparison_to_original_844ca": {
+    "en-uk": {
+      "converted_files": true,
+      "delivered_files": true
+    },
+    "uk-en": {
+      "converted_files": true,
+      "delivered_files": true
+    }
+  },
+  "primary_sources": [
+    {
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2022-11-28",
+      "retrieved": "2026-12-04",
+      "supports": "Unauthenticated public API quota is tied to the originating IP; exhausted primary quota returns403 or429 with remaining0. Wait past the response reset; use response headers as authoritative."
+    },
+    {
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api",
+      "retrieved": "2026-12-04",
+      "supports": "Honor Retry-After and exhausted-quota reset time. A generic403 does not establish a private404 result."
+    }
+  ],
+  "narrow_policy": {
+    "helper": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "original_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "original_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "root_source_peer": "e1d1d22cbfca3b1b9b34a8da26065389780a9361",
+    "eligible": "Only original anonymous API GET403/429 with genuine exhausted quota and an explicit valid future reset; present malformed Retry-After refuses.",
+    "same_original_expected_200_or404_required": true,
+    "credential_status_or_url_substitution": false,
+    "mutation_or_upload_retry": false,
+    "max_cumulative_wait_seconds": 3605,
+    "max_retries_per_get": 2,
+    "max_total_wait_events": 8,
+    "max_sleep_seconds": 30,
+    "planned_total_publication_envelope_minutes": 80,
+    "enforces_separate18minute_nonwait_work_budget": false,
+    "original_http_timeout_seconds": 180,
+    "source_and_test_execution": "PENDING"
+  },
+  "privacy": {
+    "retains_response_bodies": false,
+    "retains_request_paths": false,
+    "wait_report_discloses_policy": true
+  }
+}

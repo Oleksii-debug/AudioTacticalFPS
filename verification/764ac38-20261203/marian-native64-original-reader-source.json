@@ -1,0 +1,88 @@
+{
+  "schema": "resonance-marian-native-evidence-reader-source/1",
+  "status": "UNBOUND_SOURCE_TEMPLATE_NOT_EXECUTABLE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": "99add63650699a5fa6f64c0c091ab5e272bfa4de",
+  "candidate": "a3811c744026d1d92960e74d133e68b7cb6a3b95",
+  "path": ".github/workflows/resonance-inspect-marian-native64.yml",
+  "bytes": 10824,
+  "sha256": "136207128b655de72e78a0ae8836c9bc8eec7a43f89a2db7245ca52ff345c936",
+  "transforms": [
+    {
+      "before": "name: Inspect original Qwen3 recipe2 installed full64 evidence",
+      "after": "name: Inspect original Marian installed full64 evidence"
+    },
+    {
+      "before": "resonance/inspect-qwen3-recipe2-native64-20261204-764ac38",
+      "after": "resonance/inspect-marian-native64-20261204-764ac38"
+    },
+    {
+      "before": ".github/workflows/resonance-inspect-qwen3-converted-inputs.yml",
+      "after": ".github/workflows/resonance-inspect-marian-native64.yml"
+    },
+    {
+      "before": "          ARTIFACT_ID = 15802990627\n          EXPECTED_SIZE = 322800\n          EXPECTED_SHA = \"3eaa896f0dccf4e0e4e8c9517072d6ac083d1056593a84c691fc9290a15ba9f9\"\n          SOURCE = \"c57bb6f637657f096e4508f92e12d034005a1fb7\"",
+      "after": "          ARTIFACT_ID = 0\n          EXPECTED_SIZE = 0\n          EXPECTED_SHA = \"<ACTUAL_MARIAN_ARTIFACT_SHA256_UNBOUND>\"\n          SOURCE = \"<ACTUAL_MARIAN_QUALIFICATION_COMMIT_UNBOUND>\""
+    },
+    {
+      "before": "          opener = build_opener(NoRedirect())",
+      "after": "          def kit_projection(value):\n              require(type(value) is dict, \"The original kit report is not a JSON object.\")\n              runtime = value.get(\"runtime\", {})\n              before, after = value.get(\"site_before\", {}), value.get(\"site_after\", {})\n              require(type(runtime) is dict and type(before) is dict and type(after) is dict,\n                      \"The original kit inventory shape differs.\")\n              return {\"original_fields\": {key: item for key, item in value.items()\n                          if key not in (\"runtime\", \"site_before\", \"site_after\")},\n                  \"selected_original_runtime_fields\": {key: item for key, item in runtime.items()\n                          if key != \"files\"},\n                  \"runtime_file_count\": len(runtime.get(\"files\", {})),\n                  \"site_before_after_equal\": before == after,\n                  \"selected_original_site_fields\": {key: after[key] for key in\n                          (\"schema\", \"status\", \"versions\", \"selected_wheels\") if key in after},\n                  \"site_file_count\": len(after.get(\"files\", {})),\n                  \"omitted_from_display_only\": [\"runtime.files\", \"site_before\", \"site_after\"]}\n          \n          def native_projection(value):\n              require(type(value) is dict, \"The original native report is not a JSON object.\")\n              result = {\"original_fields\": {key: item for key, item in value.items()\n                          if key not in (\"kit_before\", \"kit_after\")},\n                  \"omitted_from_display_only\": [\"kit_before\", \"kit_after\"]}\n              if \"kit_before\" in value and \"kit_after\" in value:\n                  result[\"kit_before_after_equal\"] = value[\"kit_before\"] == value[\"kit_after\"]\n              for key in (\"kit_before\", \"kit_after\"):\n                  if key in value:\n                      result[key + \"_projection\"] = kit_projection(value[key])\n              return result\n          \n          require(type(ARTIFACT_ID) is int and ARTIFACT_ID > 0\n                  and type(EXPECTED_SIZE) is int and 0 < EXPECTED_SIZE <= 16 * 1024**2\n                  and len(EXPECTED_SHA) == 64 and all(char in \"0123456789abcdef\" for char in EXPECTED_SHA)\n                  and len(SOURCE) == 40 and all(char in \"0123456789abcdef\" for char in SOURCE),\n                  \"The actual Marian artifact authority has not been bound.\")\n          \n          opener = build_opener(NoRedirect())"
+    },
+    {
+      "before": "                  if name.suffix in (\".json\", \".txt\", \".log\", \".html\"):\n                      require(len(data) <= 1024**2,\n                              \"The selected original conversion evidence exceeds its read-only output bound.\")\n                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n",
+      "after": "                  project = (kit_projection if entry.filename == \"kit-build.json\"\n                             or entry.filename.endswith(\"/kit-build.json\")\n                             else native_projection if entry.filename == \"native/qualification.json\"\n                             or entry.filename.endswith(\"/native/qualification.json\") else None)\n                  if project is not None:\n                      original = json.loads(data, object_pairs_hook=unique, parse_constant=bad_constant)\n                      projected = project(original)\n                      require(len(json.dumps(projected, ensure_ascii=True).encode(\"ascii\")) <= 1024**2,\n                              \"The selected original native report fields exceed their display bound.\")\n                      selected[entry.filename] = projected\n                  elif name.suffix in (\".json\", \".txt\", \".log\", \".html\"):\n                      require(len(data) <= 1024**2,\n                              \"The selected original native evidence exceeds its read-only output bound.\")\n                      retained[entry.filename] = data.decode(\"utf-8-sig\")\n"
+    },
+    {
+      "before": "              require(sum(len(value.encode(\"utf-8\")) for value in retained.values()) <= 2 * 1024**2,\n                      \"Selected original conversion evidence exceeds its output bound.\")",
+      "after": "              require(sum(len(value.encode(\"utf-8\")) for value in retained.values())\n                      + len(json.dumps(selected, ensure_ascii=True).encode(\"ascii\")) <= 4 * 1024**2,\n                      \"Selected original native evidence exceeds its output bound.\")"
+    },
+    {
+      "before": "              required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\", \"kit-build.json\", \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\")",
+      "after": "              required = (\"source/source-contracts.json\", \"core/source-wheel-before.json\", \"conversion-inputs.json\", \"windows-capacity-before-inputs.json\", \"native/run/all64-review.json\", \"native/run/matrix/quality-review-en-uk.json\", \"native/run/matrix/quality-review-uk-en.json\")"
+    },
+    {
+      "before": "              print(\"QWEN3_CONVERSION_EVIDENCE_JSON_BEGIN\", flush=True)",
+      "after": "              print(\"MARIAN_NATIVE_EVIDENCE_JSON_BEGIN\", flush=True)"
+    },
+    {
+      "before": "\"original_qualification_commit\": SOURCE, \"original_run\": 47248322867,",
+      "after": "\"original_qualification_commit\": SOURCE, \"original_run\": 0,"
+    },
+    {
+      "before": "\"original_status\": \"SUCCESS\", \"new_native_execution\": \"NOT_RUN\",",
+      "after": "\"original_status\": \"<ACTUAL_ORIGINAL_STATUS_UNBOUND>\", \"new_native_execution\": \"NOT_RUN\","
+    },
+    {
+      "before": "              print(\"QWEN3_CONVERSION_EVIDENCE_JSON_END\", flush=True)",
+      "after": "              print(\"MARIAN_NATIVE_EVIDENCE_JSON_END\", flush=True)"
+    }
+  ],
+  "full_forward_inverse": true,
+  "producer_sources": {
+    "builder": "5dea07a2e122dc25466a6ef6f0408e298d307da1",
+    "controller": "dd974ace87d4317d7764662d6a4e5005f2f27b58",
+    "probe": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
+    "binder": "b1d6f46207999a1203df2a0c80df5f24523e2570"
+  },
+  "scope": {
+    "artifact_id": "UNBOUND",
+    "artifact_bytes": "UNBOUND",
+    "artifact_sha256": "UNBOUND",
+    "actual_commit": "UNBOUND",
+    "actual_run": "UNBOUND",
+    "original_status": "UNBOUND",
+    "before_any_network": "positive exact ID/size and40/64hex admission refuses current sentinels",
+    "network_transport": "entire original token-pop/credential-free302/open/read code unchanged",
+    "archive": "entire original CRC/hash/path/mode/member and160MiB bounds unchanged",
+    "full_original_member_inventory": true,
+    "quality_wire_source_texts": "retained original UTF-8 strings, required all64 plus both direction reviews; no normalization or inference",
+    "selected_large_original_reports": [
+      "kit-build.json",
+      "native/qualification.json"
+    ],
+    "projection_rationale": "The Marian kit report contains complete25-wheel site audits twice and the native receipt embeds the kit twice. Full original member bytes are always CRC/read/SHA checked; these two known reports expose selected original fields plus explicitly labeled equality/count projections. No model payload is present or imported.",
+    "display_bound": "4MiB combined raw original selected texts and labeled JSON projections; each original text/project <=1MiB",
+    "quality_verdict": "NOT_INFERRED",
+    "publication": "NOT_DONE"
+  }
+}

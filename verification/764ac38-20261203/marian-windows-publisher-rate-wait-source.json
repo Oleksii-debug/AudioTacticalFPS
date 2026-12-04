@@ -1,0 +1,114 @@
+{
+  "schema": "resonance-marian-windows-publisher-wait-binding/1",
+  "scope": "Unexecuted Windows caller delta; final private conversion authority remains refused until measured.",
+  "baseline": {
+    "workflow_blob": "42a8c37c13140cbb29ecaec466dcdb6e5a1ac25a",
+    "bytes": 23580,
+    "sha256": "5e85330cd9d644f081cba33f119b0993ef3ee13ae21992b04814501c982bcaa7",
+    "structure_peer": "3b96d37d6f123e7c462d962d65437000b2ac598b",
+    "dependent_binding_peer": "e653e6550390d4d613562f45892e012d8ec29fb8",
+    "root_complete_read": "42a8 native caller fully read by root"
+  },
+  "candidate": {
+    "path": ".github/workflows/resonance-marian-owner-native.yml",
+    "blob": "a25a49c9bf8fd9a82069fc2f05d7012c1b882974",
+    "bytes": 25999,
+    "sha256": "86048dc55810e183610a105ccaff817b637788c89d9cda9871337ba13149e5b8"
+  },
+  "changes": [
+    {
+      "old": "    timeout-minutes: 210\n",
+      "new": "    timeout-minutes: 272\n",
+      "purpose": "Only add the 62-minute publication wait allowance to the job."
+    },
+    {
+      "old": "              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",",
+      "new": "              \"carr-library/scripts/publish_owner_draft.py\": \"7abbd74f15771e593894add35c5b6873ea5d23b0\",\n              \"carr-library/scripts/observe_owner_publisher.py\": \"2b42f92e6ce47808215ae489dc9aacddb8a35f2e\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\",",
+      "purpose": "Pin the original observer and the new opt-in helper with their separate source contracts."
+    },
+    {
+      "old": "          after=sources()\n          assert before==after and not git(\"diff\",\"--name-only\",\"HEAD\",\"--\")",
+      "new": "          publisher_reports=[]\n          publisher_selected=(\n              (\"carr-library/tests/packaging/test_owner_publisher_observation.py\",6),\n              (\"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\",24),\n          )\n          for path,count in publisher_selected:\n              result=subprocess.run([sys.executable,\"-I\",\"-B\",\"-X\",\"utf8\",\"-c\",script,str(root/path),str(count)],\n                                    capture_output=True,timeout=150,check=False)\n              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2\n              (evidence/(pathlib.Path(path).stem+\".stdout.log\")).write_bytes(result.stdout)\n              (evidence/(pathlib.Path(path).stem+\".stderr.log\")).write_bytes(result.stderr)\n              print(result.stderr.decode(\"utf-8\",errors=\"replace\"),end=\"\")\n              assert result.returncode==0, \"Complete publisher contract module failed: \"+path\n              row=json.loads(result.stdout.decode(\"utf-8\").splitlines()[-1])\n              assert row=={\"status\":\"PASS\",\"tests\":count,\"skipped\":0}\n              publisher_reports.append({\"path\":path,**row})\n          after=sources()\n          assert before==after and not git(\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          publisher_report={\"status\":\"PASS\",\"scope\":\"SEPARATE_PUBLISHER_SOURCE_CONTRACTS_ONLY\",\n                            \"source_commit\":git(\"rev-parse\",\"HEAD\"),\"tests\":sum(r[\"tests\"] for r in publisher_reports),\n                            \"modules\":publisher_reports,\"source_before\":before,\"source_after\":after,\n                            \"original_marian_source_tests\":109,\"publication\":\"NOT_RUN\"}\n          assert publisher_report[\"tests\"]==30\n          (evidence/\"publisher-wait-contracts.json\").write_text(json.dumps(publisher_report,indent=2)+\"\\n\",\n                                                              encoding=\"utf-8\",newline=\"\\n\")",
+      "purpose": "Run 6 unchanged observer and 24 wrapper contracts separately; retain all original109 count/assertions."
+    },
+    {
+      "old": "      - name: Retain the three complete owner assets only in a separately guarded private draft\n        timeout-minutes: 18\n",
+      "new": "      - name: Retain the three complete owner assets only in a separately guarded private draft\n        timeout-minutes: 80\n",
+      "purpose": "Allow the declared 3605-second cumulative wait plus the existing publication budget."
+    },
+    {
+      "old": "          python -I -B -X utf8 carr-library/scripts/publish_owner_draft.py --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 9bb3a812678d4b58001db98bd7d06fcdfa0ae983 --artifact-dir (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready') --manifest (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready/private-handoff-manifest.json') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'private-ready-publication.json')",
+      "new": "          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py --qualification-root (Get-Location).Path --qualification-commit $env:GITHUB_SHA --observation (Join-Path $env:MARIAN_OWNER_EVIDENCE 'private-ready-rate-wait.json') -- --repository $env:GITHUB_REPOSITORY --application-repository Oleksii-debug/AudioTacticalFPS --application-commit 9bb3a812678d4b58001db98bd7d06fcdfa0ae983 --artifact-dir (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready') --manifest (Join-Path $env:MARIAN_OWNER_STAGE 'private-ready/private-handoff-manifest.json') --receipt (Join-Path $env:MARIAN_OWNER_EVIDENCE 'private-ready-publication.json')",
+      "purpose": "Invoke the reviewed opt-in GET-only wrapper around the unchanged publisher with a separately retained numeric report."
+    }
+  ],
+  "new_sources": [
+    {
+      "path": "carr-library/scripts/observe_owner_publisher.py",
+      "blob": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+      "scope": "Unchanged original numeric observer"
+    },
+    {
+      "path": "carr-library/scripts/wait_owner_publisher.py",
+      "blob": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+      "scope": "Opt-in bounded same-anonymous-GET server-reset wait; root peer e1d1d22cbfca3b1b9b34a8da26065389780a9361"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "blob": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+      "methods": 6,
+      "scope": "Unchanged original observer contracts"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+      "blob": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+      "methods": 24,
+      "bytes": 26202,
+      "sha256": "1581e6935634a3bff3795d7c1eb44c4664e46379b434d3f47de3f3957867482d",
+      "scope": "Real stock publisher calls over synthetic HTTP/clock; no network or real sleep"
+    }
+  ],
+  "retained": {
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "original_source_tests": 109,
+    "binder_source_test_count": 109,
+    "installed_core_python": 475,
+    "total_wheel_members": 564,
+    "installed_non_record_members": 563,
+    "matrix_posts": 80,
+    "quality_rows": 64,
+    "exports_including_provenance": 14,
+    "model_and_native_deadlines_unchanged": true,
+    "private_input_schema_and_authority_unchanged": true
+  },
+  "separate_source_gate": {
+    "methods": 30,
+    "observer": 6,
+    "server_wait": 24,
+    "receipt": "source/publisher-wait-contracts.json",
+    "fresh_isolated_children": true
+  },
+  "budget": {
+    "original_publication_minutes": 18,
+    "candidate_publication_minutes": 80,
+    "max_cumulative_wait_seconds": 3605,
+    "original_job_minutes": 210,
+    "candidate_job_minutes": 272,
+    "only_added_allowance_minutes": 62
+  },
+  "public_observation": "private-ready-rate-wait.json contains bounded numeric request/wait metadata; original publisher and status/privacy rules unchanged.",
+  "remaining": [
+    "Actual successful two-asset private input contract; three reader constant bindings and workflow contract/blob pins; final complete tree verification; source30 execution; native80POST64; semantic quality review."
+  ],
+  "execution": {
+    "new_source_contracts": "NOT_RUN",
+    "windows_native": "NOT_RUN",
+    "publication": "NOT_RUN",
+    "model_quality": "NOT_REVIEWED"
+  },
+  "proof": {
+    "all_five_forward_unique": true,
+    "all_five_inverse_exact": true,
+    "remote_candidate_readback_exact": true
+  }
+}

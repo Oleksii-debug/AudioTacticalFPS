@@ -1,0 +1,147 @@
+{
+  "schema": "resonance-marian-server-wait-caller-source/1",
+  "status": "SOURCE_READY_UNPUBLISHED_AWAITING_REAL_PROBE43",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "original_leaves": 3258
+  },
+  "candidate": {
+    "commit": "dd0cecd11f3e59a068ea75bc7de16089874be4da",
+    "tree": "0968f0431d4e066b0fd24b5fbf9fc884fd51b41f",
+    "parent": "f73d7df4d4edcf7298a43f5a41811f04e956148f",
+    "parent_tree": "a28b86efec15bdad5cd91c922572e2e009901982",
+    "branch": "resonance/marian-pair-conversion-20261204-764ac38"
+  },
+  "cause_and_primary_source": "20197f14cc24252aca3b956fe4ef62e98cc06284",
+  "actual24_recovery": "80fc054ace52811a35a0e73f42854be32bc8ccf0",
+  "original_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "unchanged_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+  "helper": {
+    "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "path": "carr-library/scripts/wait_owner_publisher.py",
+    "peer": "e1d1d22cbfca3b1b9b34a8da26065389780a9361"
+  },
+  "tests": {
+    "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+    "count": 24,
+    "author": "product_failures",
+    "independent_peer": "0fbd98473b6b00a4a1a7f01955d4c315be7a6ce8"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-marian-pair-conversion.yml",
+    "sha": "8ffdf73721f027cf1ad6ad0a07dcb5269a445440",
+    "baseline": "3010247bd2e304efe7003caa6104842411af3fc3",
+    "transforms": [
+      {
+        "before": "name: Reconstruct exact Marian pair and observe private delivery",
+        "after": "name: Deliver the exact Marian pair with bounded server-directed GET waits",
+        "count": 1
+      },
+      {
+        "before": "          fetch-depth: 4",
+        "after": "          fetch-depth: 5",
+        "count": 1
+      },
+      {
+        "before": "          parent = \"844ca7a7bf1e4ceec4a97615baec420ffce62567\"\n          assert git(root,\"rev-parse\",\"HEAD^\") == parent\n          assert git(root,\"rev-parse\",\"HEAD^^\") == \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\"\n          assert git(root,\"rev-parse\",\"HEAD^^^\") == base\n          assert git(root,\"rev-parse\",parent+\"^{tree}\") == \"c8a6fa799f450e8484e5e5a7e4520574fc1125a6\"",
+        "after": "          parent = \"f73d7df4d4edcf7298a43f5a41811f04e956148f\"\n          assert git(root,\"rev-parse\",\"HEAD^\") == parent\n          assert git(root,\"rev-parse\",\"HEAD^^\") == \"844ca7a7bf1e4ceec4a97615baec420ffce62567\"\n          assert git(root,\"rev-parse\",\"HEAD^^^\") == \"f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77\"\n          assert git(root,\"rev-parse\",\"HEAD^^^^\") == base\n          assert git(root,\"rev-parse\",parent+\"^{tree}\") == \"a28b86efec15bdad5cd91c922572e2e009901982\"",
+        "count": 1
+      },
+      {
+        "before": "              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\"\n",
+        "after": "              \"carr-library/tests/packaging/test_owner_publisher_observation.py\": \"0eefac5232fcbb126aed709b217a21ee8805eb48\",\n              \"carr-library/scripts/wait_owner_publisher.py\": \"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\": \"99c17c07dff4d869570e4b819f1df46e4ef725bd\"\n",
+        "count": 1
+      },
+      {
+        "before": "len(current)==3280",
+        "after": "len(current)==3282",
+        "count": 1
+      },
+      {
+        "before": "          observer_additions = {\"carr-library/scripts/observe_owner_publisher.py\",\n                                \"carr-library/tests/packaging/test_owner_publisher_observation.py\"}\n          assert set(git(root,\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines()) == (\n              {\"M\\t\"+workflow} | {\"A\\t\"+p for p in observer_additions})",
+        "after": "          wait_additions = {\"carr-library/scripts/wait_owner_publisher.py\",\n                            \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\"}\n          assert set(git(root,\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines()) == (\n              {\"M\\t\"+workflow} | {\"A\\t\"+p for p in wait_additions})",
+        "count": 1
+      },
+      {
+        "before": "\"original_leaves\":3258,\"qualified_leaves\":3280",
+        "after": "\"original_leaves\":3258,\"qualified_leaves\":3282",
+        "count": 1
+      },
+      {
+        "before": "                  \"reconstruction\":{\"original_run\":47263886167,\"original_qualification_commit\":parent,\n                      \"current_run\":int(os.environ[\"GITHUB_RUN_ID\"]),\"current_qualification_commit\":git(root,\"rev-parse\",\"HEAD\"),\n                      \"reason\":\"Original sealed assets were not retained after failed private publication; reconstruct the same accepted inputs and converter recipe.\"}}",
+        "after": "                  \"reconstruction\":{\"original_run\":47263886167,\n                      \"original_qualification_commit\":\"844ca7a7bf1e4ceec4a97615baec420ffce62567\",\n                      \"preceding_reconstruction_run\":47266899827,\"preceding_reconstruction_commit\":parent,\n                      \"observed_quota_failure\":\"80fc054ace52811a35a0e73f42854be32bc8ccf0\",\n                      \"current_run\":int(os.environ[\"GITHUB_RUN_ID\"]),\"current_qualification_commit\":git(root,\"rev-parse\",\"HEAD\"),\n                      \"reason\":\"Prior sealed assets were not retained after publication failures; use the same accepted inputs and recipe with separately disclosed server-directed anonymous GET waits.\"}}",
+        "count": 1
+      },
+      {
+        "before": "          assert observer_good and not git(root,\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          PY\n",
+        "after": "          assert observer_good and not git(root,\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          # The original72 and observer6 remain separately reported unchanged gates.\n          wait_path = \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\"\n          wait_spec = importlib.util.spec_from_file_location(\"_marian_rate_wait_contracts\", root/wait_path)\n          wait_module = importlib.util.module_from_spec(wait_spec)\n          sys.modules[wait_spec.name] = wait_module\n          wait_spec.loader.exec_module(wait_module)\n          wait_suite = unittest.defaultTestLoader.loadTestsFromModule(wait_module)\n          assert wait_suite.countTestCases() == 24\n          wait_result = unittest.TextTestRunner(verbosity=2).run(wait_suite)\n          wait_after = source_state()\n          wait_good = (wait_result.testsRun == 24 and wait_result.wasSuccessful()\n                       and not wait_result.skipped and wait_after == observer_after)\n          wait_report = {\"schema\":\"resonance-owner-publisher-rate-wait-contracts/1\",\n              \"status\":\"PASS\" if wait_good else \"FAIL\",\"test_count\":wait_result.testsRun,\n              \"failed\":len(wait_result.failures)+len(wait_result.errors),\n              \"skipped\":len(wait_result.skipped),\"source_before\":observer_after,\"source_after\":wait_after,\n              \"original72_source_gate_unchanged\":True,\"observer6_gate_unchanged\":True,\n              \"reconstruction\":report[\"reconstruction\"]}\n          with (pathlib.Path(os.environ[\"MARIAN_EVIDENCE\"])/\"publisher-rate-wait-contracts.json\").open(\"x\",encoding=\"utf-8\") as stream:\n              json.dump(wait_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write(\"\\n\")\n          assert wait_good and not git(root,\"diff\",\"--name-only\",\"HEAD\",\"--\")\n          PY\n",
+        "count": 1
+      },
+      {
+        "before": "      - name: Retain the exact pair and runtime inputs in the proven private container\n        timeout-minutes: 18",
+        "after": "      - name: Retain the exact pair and runtime inputs in the proven private container\n        timeout-minutes: 80",
+        "count": 1
+      },
+      {
+        "before": "          python -I -B -X utf8 carr-library/scripts/observe_owner_publisher.py \\\n",
+        "after": "          python -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py \\\n",
+        "count": 1
+      }
+    ],
+    "all11_forward_inverse": true
+  },
+  "union": {
+    "before": 3280,
+    "after": 3282,
+    "added": [
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "mode": "100644"
+      }
+    ],
+    "changed": [
+      {
+        "path": ".github/workflows/resonance-marian-pair-conversion.yml",
+        "before": "3010247bd2e304efe7003caa6104842411af3fc3",
+        "after": "8ffdf73721f027cf1ad6ad0a07dcb5269a445440"
+      }
+    ],
+    "original3258_unchanged": true,
+    "no_deletion": true,
+    "tree": "0968f0431d4e066b0fd24b5fbf9fc884fd51b41f"
+  },
+  "gates": {
+    "unchanged_original_source72": 72,
+    "unchanged_observer_separate": 6,
+    "new_rate_wait_separate": 24,
+    "total": 102,
+    "materializer_source72_unchanged": true,
+    "prerequisite_actual43_harmless_probe_packet": "c58a0bfb1a4115a7f2afc3e32ce910882fef0a7e",
+    "prerequisite_status": "PENDING_ACTUAL"
+  },
+  "scope": {
+    "same_fixed16_official_inputs": true,
+    "same30and25_wheel_closures": true,
+    "same_converter_recipe_and_bounds": true,
+    "same_original_two_long_sources": true,
+    "no_translation_inference": true,
+    "original190minute_job_bound": true,
+    "pure_publication_total_envelope_minutes": 80,
+    "separate18minute_nonwait_timer": false,
+    "originalHTTP180_seconds": true,
+    "no_mutation_upload_retry": true,
+    "no_credential_or_status_substitution": true,
+    "private_checks": "Every original genuine200/404 requirement remains mandatory."
+  },
+  "provenance": "Retain both prior failures separately; new run/archive/qualification identities must be measured. Current no retained binary authority exists.",
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}

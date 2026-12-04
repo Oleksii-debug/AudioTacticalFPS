@@ -1,0 +1,1014 @@
+﻿2026-12-04T05:09:57.4708928Z Current runner version: '2.338.2'
+2026-12-04T05:09:57.4734227Z ##[group]Runner Image Provisioner
+2026-12-04T05:09:57.4735413Z Hosted Compute Agent
+2026-12-04T05:09:57.4736290Z Version: 20261111.635
+2026-12-04T05:09:57.4737062Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T05:09:57.4738069Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T05:09:57.4738955Z Worker ID: {7f5dad81-c943-45c6-be3d-950908f5e019}
+2026-12-04T05:09:57.4739818Z Region: westus3
+2026-12-04T05:09:57.4740601Z Cloud: Azure
+2026-12-04T05:09:57.4741663Z ##[endgroup]
+2026-12-04T05:09:57.4744129Z ##[group]Operating System
+2026-12-04T05:09:57.4745495Z Ubuntu
+2026-12-04T05:09:57.4746405Z 24.04.5
+2026-12-04T05:09:57.4747374Z LTS
+2026-12-04T05:09:57.4748254Z ##[endgroup]
+2026-12-04T05:09:57.4749130Z ##[group]Runner Image
+2026-12-04T05:09:57.4750151Z Image: ubuntu-24.04
+2026-12-04T05:09:57.4750995Z Version: 20261129.29.1
+2026-12-04T05:09:57.4753202Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T05:09:57.4755674Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T05:09:57.4757250Z ##[endgroup]
+2026-12-04T05:09:57.4758788Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T05:09:57.4761478Z Contents: write
+2026-12-04T05:09:57.4762380Z Metadata: read
+2026-12-04T05:09:57.4763281Z ##[endgroup]
+2026-12-04T05:09:57.4766052Z Secret source: Actions
+2026-12-04T05:09:57.4767500Z Cache mode: write
+2026-12-04T05:09:57.4768534Z Prepare workflow directory
+2026-12-04T05:09:57.5206514Z Prepare all required actions
+2026-12-04T05:09:57.5276242Z Getting action download info
+2026-12-04T05:09:57.8748619Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T05:09:58.0322210Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T05:09:58.1391496Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T05:09:58.3568155Z Complete job name: conversion
+2026-12-04T05:09:58.4496988Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T05:09:58.4498065Z with:
+2026-12-04T05:09:58.4498476Z   path: qualification
+2026-12-04T05:09:58.4498935Z   fetch-depth: 5
+2026-12-04T05:09:58.4499400Z   persist-credentials: false
+2026-12-04T05:09:58.4499948Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:09:58.4504308Z   token: ***
+2026-12-04T05:09:58.4504736Z   ssh-strict: true
+2026-12-04T05:09:58.4505155Z   ssh-user: git
+2026-12-04T05:09:58.4505558Z   clean: true
+2026-12-04T05:09:58.4505992Z   sparse-checkout-cone-mode: true
+2026-12-04T05:09:58.4506507Z   fetch-tags: false
+2026-12-04T05:09:58.4506946Z   show-progress: true
+2026-12-04T05:09:58.4507380Z   lfs: false
+2026-12-04T05:09:58.4507780Z   submodules: false
+2026-12-04T05:09:58.4508215Z   set-safe-directory: true
+2026-12-04T05:09:58.4508726Z   allow-unsafe-pr-checkout: false
+2026-12-04T05:09:58.4509503Z env:
+2026-12-04T05:09:58.4509925Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:09:58.4510489Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:09:58.4511356Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:09:58.4512342Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:09:58.4513151Z ##[endgroup]
+2026-12-04T05:09:58.7553158Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:09:58.7556078Z ##[group]Getting Git version info
+2026-12-04T05:09:58.7557006Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification'
+2026-12-04T05:09:58.7558980Z [command]/usr/bin/git version
+2026-12-04T05:09:58.7665714Z git version 2.56.1
+2026-12-04T05:09:58.7691483Z ##[endgroup]
+2026-12-04T05:09:58.7704358Z Temporarily overriding HOME='/home/runner/work/_temp/921ce182-df50-4772-8f9c-f6374ed7235b' before making global git config changes
+2026-12-04T05:09:58.7707147Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:09:58.7712224Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification
+2026-12-04T05:09:58.7890063Z ##[group]Determining repository object format
+2026-12-04T05:09:58.7929029Z ##[endgroup]
+2026-12-04T05:09:58.7947174Z ##[group]Initializing the repository
+2026-12-04T05:09:58.7949424Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification
+2026-12-04T05:09:58.7973770Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T05:09:58.7977618Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T05:09:58.7979394Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T05:09:58.7980729Z hint: call:
+2026-12-04T05:09:58.7981866Z hint:
+2026-12-04T05:09:58.7983127Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T05:09:58.7984383Z hint:
+2026-12-04T05:09:58.7985607Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T05:09:58.7987363Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T05:09:58.7988821Z hint:
+2026-12-04T05:09:58.7989587Z hint: 	git branch -m <name>
+2026-12-04T05:09:58.7990448Z hint:
+2026-12-04T05:09:58.7991776Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T05:09:58.7994069Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/
+2026-12-04T05:09:58.8008906Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:09:58.8116962Z ##[endgroup]
+2026-12-04T05:09:58.8123030Z ##[group]Disabling automatic garbage collection
+2026-12-04T05:09:58.8142642Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T05:09:58.8164960Z ##[endgroup]
+2026-12-04T05:09:58.8165897Z ##[group]Setting up auth
+2026-12-04T05:09:58.8166433Z Removing SSH command configuration
+2026-12-04T05:09:58.8167629Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:09:58.8218509Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:09:58.8773700Z Removing HTTP extra header
+2026-12-04T05:09:58.8781478Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:09:58.8826983Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:09:58.9070190Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:09:58.9077474Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:09:58.9132961Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:09:58.9385966Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T05:09:58.9437951Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path /home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:09:58.9484063Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:09:58.9529952Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/qualification/.git.path /github/runner_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:09:58.9573489Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/qualification/.git/worktrees/*.path /github/runner_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:09:58.9614772Z ##[endgroup]
+2026-12-04T05:09:58.9615556Z ##[group]Fetching the repository
+2026-12-04T05:09:58.9622583Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=5 origin +dd0cecd11f3e59a068ea75bc7de16089874be4da:refs/remotes/origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:00.8529197Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:10:00.8530705Z  * [new ref]         dd0cecd11f3e59a068ea75bc7de16089874be4da -> origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:00.8542813Z [command]/usr/bin/git branch --list --remote origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:00.8604046Z   origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:00.8631721Z [command]/usr/bin/git rev-parse refs/remotes/origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:00.8671849Z dd0cecd11f3e59a068ea75bc7de16089874be4da
+2026-12-04T05:10:00.8678136Z ##[endgroup]
+2026-12-04T05:10:00.8679993Z ##[group]Determining the checkout info
+2026-12-04T05:10:00.8682066Z ##[endgroup]
+2026-12-04T05:10:00.8685716Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T05:10:00.8764092Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T05:10:00.8808082Z ##[group]Checking out the ref
+2026-12-04T05:10:00.8813318Z [command]/usr/bin/git checkout --progress --force -B resonance/marian-pair-conversion-20261204-764ac38 refs/remotes/origin/resonance/marian-pair-conversion-20261204-764ac38
+2026-12-04T05:10:01.1738722Z Switched to a new branch 'resonance/marian-pair-conversion-20261204-764ac38'
+2026-12-04T05:10:01.1742268Z branch 'resonance/marian-pair-conversion-20261204-764ac38' set up to track 'origin/resonance/marian-pair-conversion-20261204-764ac38'.
+2026-12-04T05:10:01.1756636Z ##[endgroup]
+2026-12-04T05:10:01.1815902Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T05:10:01.1856432Z dd0cecd11f3e59a068ea75bc7de16089874be4da
+2026-12-04T05:10:01.1868083Z ##[group]Removing auth
+2026-12-04T05:10:01.1869355Z Removing SSH command configuration
+2026-12-04T05:10:01.1873303Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:10:01.1919839Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:10:01.2177577Z Removing HTTP extra header
+2026-12-04T05:10:01.2181003Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:10:01.2230861Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:10:01.2484292Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:10:01.2487886Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:10:01.2539209Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-04T05:10:01.2541463Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-04T05:10:01.2543431Z includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-04T05:10:01.2545144Z includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-04T05:10:01.2550231Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-04T05:10:01.2587194Z /home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:10:01.2599167Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-86f49763\-93ea\-490a\-b4ef\-386f6d1556e8\.config
+2026-12-04T05:10:01.2654402Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-04T05:10:01.2691829Z /home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:10:01.2703414Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-86f49763\-93ea\-490a\-b4ef\-386f6d1556e8\.config
+2026-12-04T05:10:01.2752374Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-04T05:10:01.2788915Z /github/runner_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:10:01.2798289Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/qualification/.git.path \/github\/runner_temp\/git\-credentials\-86f49763\-93ea\-490a\-b4ef\-386f6d1556e8\.config
+2026-12-04T05:10:01.2843213Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-04T05:10:01.2877958Z /github/runner_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config
+2026-12-04T05:10:01.2886827Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-86f49763\-93ea\-490a\-b4ef\-386f6d1556e8\.config
+2026-12-04T05:10:01.2931569Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:10:01.3180585Z Removing credentials config '/home/runner/work/_temp/git-credentials-86f49763-93ea-490a-b4ef-386f6d1556e8.config'
+2026-12-04T05:10:01.3197262Z ##[endgroup]
+2026-12-04T05:10:01.3537180Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T05:10:01.3538284Z with:
+2026-12-04T05:10:01.3539136Z   ref: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:01.3540072Z   path: application
+2026-12-04T05:10:01.3540885Z   fetch-depth: 1
+2026-12-04T05:10:01.3541861Z   persist-credentials: false
+2026-12-04T05:10:01.3542786Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:10:01.3546643Z   token: ***
+2026-12-04T05:10:01.3547492Z   ssh-strict: true
+2026-12-04T05:10:01.3548305Z   ssh-user: git
+2026-12-04T05:10:01.3549095Z   clean: true
+2026-12-04T05:10:01.3549920Z   sparse-checkout-cone-mode: true
+2026-12-04T05:10:01.3550810Z   fetch-tags: false
+2026-12-04T05:10:01.3551734Z   show-progress: true
+2026-12-04T05:10:01.3552553Z   lfs: false
+2026-12-04T05:10:01.3553371Z   submodules: false
+2026-12-04T05:10:01.3554201Z   set-safe-directory: true
+2026-12-04T05:10:01.3555082Z   allow-unsafe-pr-checkout: false
+2026-12-04T05:10:01.3555943Z env:
+2026-12-04T05:10:01.3556775Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:01.3557676Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:01.3558714Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:01.3559970Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:01.3561192Z ##[endgroup]
+2026-12-04T05:10:01.4483312Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:10:01.4485560Z ##[group]Getting Git version info
+2026-12-04T05:10:01.4487101Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application'
+2026-12-04T05:10:01.4542573Z [command]/usr/bin/git version
+2026-12-04T05:10:01.4590795Z git version 2.56.1
+2026-12-04T05:10:01.4618218Z ##[endgroup]
+2026-12-04T05:10:01.4627764Z Temporarily overriding HOME='/home/runner/work/_temp/b66f9778-6f9e-4640-8f1f-a5314e921418' before making global git config changes
+2026-12-04T05:10:01.4630887Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:10:01.4634715Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:01.4681838Z ##[group]Determining repository object format
+2026-12-04T05:10:01.4692217Z ##[endgroup]
+2026-12-04T05:10:01.4694969Z ##[group]Initializing the repository
+2026-12-04T05:10:01.4697017Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:01.4730126Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T05:10:01.4732788Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T05:10:01.4734770Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T05:10:01.4736998Z hint: call:
+2026-12-04T05:10:01.4738080Z hint:
+2026-12-04T05:10:01.4739393Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T05:10:01.4740726Z hint:
+2026-12-04T05:10:01.4742745Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T05:10:01.4744274Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T05:10:01.4745332Z hint:
+2026-12-04T05:10:01.4746147Z hint: 	git branch -m <name>
+2026-12-04T05:10:01.4747003Z hint:
+2026-12-04T05:10:01.4748030Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T05:10:01.4749487Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git/
+2026-12-04T05:10:01.4753513Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:10:01.4795951Z ##[endgroup]
+2026-12-04T05:10:01.4797408Z ##[group]Disabling automatic garbage collection
+2026-12-04T05:10:01.4799336Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T05:10:01.4846747Z ##[endgroup]
+2026-12-04T05:10:01.4848730Z ##[group]Setting up auth
+2026-12-04T05:10:01.4850481Z Removing SSH command configuration
+2026-12-04T05:10:01.4863827Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:10:01.4927280Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:10:01.5227762Z Removing HTTP extra header
+2026-12-04T05:10:01.5234722Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:10:01.5280570Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:10:01.5552553Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:10:01.5557134Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:10:01.5642133Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:10:01.5906793Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T05:10:01.5959232Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git.path /home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:01.6006649Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:01.6054136Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/application/.git.path /github/runner_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:01.6101435Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/application/.git/worktrees/*.path /github/runner_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:01.6144946Z ##[endgroup]
+2026-12-04T05:10:01.6146575Z ##[group]Fetching the repository
+2026-12-04T05:10:01.6150227Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:03.4801717Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T05:10:03.4802580Z  * branch            9bb3a812678d4b58001db98bd7d06fcdfa0ae983 -> FETCH_HEAD
+2026-12-04T05:10:03.4814363Z [command]/usr/bin/git rev-parse --verify --quiet 9bb3a812678d4b58001db98bd7d06fcdfa0ae983^{object}
+2026-12-04T05:10:03.4854140Z 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:03.4859141Z ##[endgroup]
+2026-12-04T05:10:03.4859790Z ##[group]Determining the checkout info
+2026-12-04T05:10:03.4860585Z ##[endgroup]
+2026-12-04T05:10:03.4866123Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T05:10:03.4942106Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T05:10:03.4972127Z ##[group]Checking out the ref
+2026-12-04T05:10:03.4978692Z [command]/usr/bin/git checkout --progress --force 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:03.7803803Z Note: switching to '9bb3a812678d4b58001db98bd7d06fcdfa0ae983'.
+2026-12-04T05:10:03.7804798Z 
+2026-12-04T05:10:03.7805659Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T05:10:03.7806759Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T05:10:03.7807832Z state without impacting any branches by switching back to a branch.
+2026-12-04T05:10:03.7808484Z 
+2026-12-04T05:10:03.7808965Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T05:10:03.7809833Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T05:10:03.7810793Z 
+2026-12-04T05:10:03.7811008Z   git switch -c <new-branch-name>
+2026-12-04T05:10:03.7811597Z 
+2026-12-04T05:10:03.7811787Z Or undo this operation with:
+2026-12-04T05:10:03.7812085Z 
+2026-12-04T05:10:03.7812245Z   git switch -
+2026-12-04T05:10:03.7812466Z 
+2026-12-04T05:10:03.7812851Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T05:10:03.7813428Z 
+2026-12-04T05:10:03.7813997Z HEAD is now at 9bb3a81 Qualify updated translation recipe and scoped backup controls for Windows delivery
+2026-12-04T05:10:03.7820065Z ##[endgroup]
+2026-12-04T05:10:03.7876751Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T05:10:03.7915438Z 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:03.7924806Z ##[group]Removing auth
+2026-12-04T05:10:03.7925246Z Removing SSH command configuration
+2026-12-04T05:10:03.7928994Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:10:03.7975099Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:10:03.8227982Z Removing HTTP extra header
+2026-12-04T05:10:03.8232883Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:10:03.8280454Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:10:03.8530508Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:10:03.8535393Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:10:03.8574116Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-04T05:10:03.8575403Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-04T05:10:03.8576131Z includeif.gitdir:/github/workspace/application/.git.path
+2026-12-04T05:10:03.8576638Z includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-04T05:10:03.8587191Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-04T05:10:03.8626921Z /home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:03.8638059Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-14a93eac\-c578\-42c0\-8574\-69f9f3a26188\.config
+2026-12-04T05:10:03.8693185Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-04T05:10:03.8728862Z /home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:03.8739198Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-14a93eac\-c578\-42c0\-8574\-69f9f3a26188\.config
+2026-12-04T05:10:03.8790489Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/application/.git.path
+2026-12-04T05:10:03.8828057Z /github/runner_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:03.8838301Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/application/.git.path \/github\/runner_temp\/git\-credentials\-14a93eac\-c578\-42c0\-8574\-69f9f3a26188\.config
+2026-12-04T05:10:03.8894228Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-04T05:10:03.8935869Z /github/runner_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config
+2026-12-04T05:10:03.8947128Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-14a93eac\-c578\-42c0\-8574\-69f9f3a26188\.config
+2026-12-04T05:10:03.9002429Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:10:03.9278129Z Removing credentials config '/home/runner/work/_temp/git-credentials-14a93eac-c578-42c0-8574-69f9f3a26188.config'
+2026-12-04T05:10:03.9290233Z ##[endgroup]
+2026-12-04T05:10:03.9530536Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T05:10:03.9530951Z with:
+2026-12-04T05:10:03.9531313Z   python-version: 3.12.16
+2026-12-04T05:10:03.9531541Z   architecture: x64
+2026-12-04T05:10:03.9531757Z   check-latest: false
+2026-12-04T05:10:03.9534465Z   token: ***
+2026-12-04T05:10:03.9534782Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T05:10:03.9535170Z   update-environment: true
+2026-12-04T05:10:03.9535416Z   allow-prereleases: false
+2026-12-04T05:10:03.9535637Z   freethreaded: false
+2026-12-04T05:10:03.9535836Z env:
+2026-12-04T05:10:03.9536025Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:03.9536271Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:03.9536612Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:03.9537118Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:03.9537545Z ##[endgroup]
+2026-12-04T05:10:04.0744023Z ##[group]Installed versions
+2026-12-04T05:10:04.0778571Z Successfully set up CPython (3.12.16)
+2026-12-04T05:10:04.0779437Z ##[endgroup]
+2026-12-04T05:10:04.0979199Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:04.0979609Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:04.0980245Z [36;1mmarian_stage="$RUNNER_TEMP/resonance-marian-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"[0m
+2026-12-04T05:10:04.0980695Z [36;1mtest ! -e "$marian_stage"[0m
+2026-12-04T05:10:04.0980958Z [36;1mmkdir -- "$marian_stage"[0m
+2026-12-04T05:10:04.0981616Z [36;1mmkdir -- "$marian_stage/evidence"[0m
+2026-12-04T05:10:04.0981916Z [36;1mmkdir -- "$marian_stage/converted"[0m
+2026-12-04T05:10:04.0982255Z [36;1mecho "MARIAN_ROOT=$marian_stage" >> "$GITHUB_ENV"[0m
+2026-12-04T05:10:04.0982652Z [36;1mecho "MARIAN_EVIDENCE=$marian_stage/evidence" >> "$GITHUB_ENV"[0m
+2026-12-04T05:10:04.0983351Z [36;1mecho "MARIAN_PREPARATION_ROOT=$GITHUB_WORKSPACE/qualification/carr-library/scripts/qualification/marian_pair" >> "$GITHUB_ENV"[0m
+2026-12-04T05:10:04.0984092Z [36;1mecho "MARIAN_APPLICATION=$GITHUB_WORKSPACE/application" >> "$GITHUB_ENV"[0m
+2026-12-04T05:10:04.0984711Z [36;1mpython -I -B -c 'import sys; print("MARIAN_BOOTSTRAP="+sys.executable)' >> "$GITHUB_ENV"[0m
+2026-12-04T05:10:04.1052625Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:04.1052986Z env:
+2026-12-04T05:10:04.1053196Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:04.1053466Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:04.1053814Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:04.1054340Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:04.1054843Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1055529Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:04.1056477Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1057323Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1058097Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1058942Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:04.1059589Z ##[endgroup]
+2026-12-04T05:10:04.1690171Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:04.1690941Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:04.1691679Z [36;1mpython -I -B -X utf8 - <<'PY' 2>&1 | tee "$MARIAN_EVIDENCE/source-contracts.log"[0m
+2026-12-04T05:10:04.1692270Z [36;1mimport ast, hashlib, importlib.util, json, os, pathlib, subprocess, sys, unittest[0m
+2026-12-04T05:10:04.1692872Z [36;1massert sys.version_info[:3] == (3,12,16) and sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-04T05:10:04.1693332Z [36;1mroot = pathlib.Path.cwd().resolve()[0m
+2026-12-04T05:10:04.1693710Z [36;1mapp = pathlib.Path(os.environ["MARIAN_APPLICATION"]).resolve()[0m
+2026-12-04T05:10:04.1694129Z [36;1mbase = "9bb3a812678d4b58001db98bd7d06fcdfa0ae983"[0m
+2026-12-04T05:10:04.1694490Z [36;1mtree = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"[0m
+2026-12-04T05:10:04.1694799Z [36;1mdef git(folder,*args):[0m
+2026-12-04T05:10:04.1695343Z [36;1m    return subprocess.check_output(["git","--no-replace-objects","-C",str(folder),*args],timeout=30).decode().strip()[0m
+2026-12-04T05:10:04.1695956Z [36;1mparent = "f73d7df4d4edcf7298a43f5a41811f04e956148f"[0m
+2026-12-04T05:10:04.1696348Z [36;1massert git(root,"rev-parse","HEAD^") == parent[0m
+2026-12-04T05:10:04.1696811Z [36;1massert git(root,"rev-parse","HEAD^^") == "844ca7a7bf1e4ceec4a97615baec420ffce62567"[0m
+2026-12-04T05:10:04.1697379Z [36;1massert git(root,"rev-parse","HEAD^^^") == "f9dbab3b5dc9dfe6bd7e98aa88dde6a2bc875a77"[0m
+2026-12-04T05:10:04.1697844Z [36;1massert git(root,"rev-parse","HEAD^^^^") == base[0m
+2026-12-04T05:10:04.1698318Z [36;1massert git(root,"rev-parse",parent+"^{tree}") == "a28b86efec15bdad5cd91c922572e2e009901982"[0m
+2026-12-04T05:10:04.1698813Z [36;1massert git(root,"rev-parse",base+"^{tree}") == tree[0m
+2026-12-04T05:10:04.1699292Z [36;1massert git(app,"rev-parse","HEAD") == base and git(app,"rev-parse","HEAD^{tree}") == tree[0m
+2026-12-04T05:10:04.1699710Z [36;1mexpected = {[0m
+2026-12-04T05:10:04.1700256Z [36;1m    "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",[0m
+2026-12-04T05:10:04.1701634Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",[0m
+2026-12-04T05:10:04.1702465Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "d70a851ebb270110cab19f68caa06295250336bd",[0m
+2026-12-04T05:10:04.1703273Z [36;1m    "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",[0m
+2026-12-04T05:10:04.1704090Z [36;1m    "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",[0m
+2026-12-04T05:10:04.1704893Z [36;1m    "carr-library/tests/qualification/test_marian_inputs.py": "eefb8cc7fdd1a4f325d57dcc248f92bf4d399162",[0m
+2026-12-04T05:10:04.1705740Z [36;1m    "carr-library/scripts/qualification/marian_pair/check_marian_long_sources.py": "2a7f078672bc7bbc48bb736616ac7fcbd6139374",[0m
+2026-12-04T05:10:04.1706567Z [36;1m    "carr-library/tests/qualification/test_marian_long_sources.py": "ffb87e1e9f1b30035a81e20b0c0ee947feaf74a8",[0m
+2026-12-04T05:10:04.1707385Z [36;1m    "carr-library/scripts/qualification/marian_pair/preflight_marian_runtime.py": "053553ad0a223717036e44f01e4f459c53bda655",[0m
+2026-12-04T05:10:04.1708251Z [36;1m    "carr-library/scripts/qualification/marian_pair/own_marian_conversion.py": "b6578b0f8135b12973b4ec410e0a9ffa4fe0104c",[0m
+2026-12-04T05:10:04.1709065Z [36;1m    "carr-library/tests/qualification/test_marian_conversion_owner.py": "1479da744170223b0e20675167e98e35c663c8f2",[0m
+2026-12-04T05:10:04.1709889Z [36;1m    "carr-library/scripts/qualification/marian_pair/retain_marian_conversion.py": "c59970edd396fd284ddac6a1dafcf421a0f74a86",[0m
+2026-12-04T05:10:04.1710722Z [36;1m    "carr-library/tests/qualification/test_marian_conversion_handoff.py": "2d8011df51659a652e7e214b2cdf06d739116650",[0m
+2026-12-04T05:10:04.1711920Z [36;1m    "carr-library/scripts/qualification/marian_pair/namespace_marian.py": "face0b8695b00551051d5a84f2e891c667ca4357",[0m
+2026-12-04T05:10:04.1712810Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",[0m
+2026-12-04T05:10:04.1713711Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",[0m
+2026-12-04T05:10:04.1714610Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock": "c181c3f92c0a264293258060dfbb254ac6674852",[0m
+2026-12-04T05:10:04.1715522Z [36;1m    "carr-library/scripts/qualification/marian_pair/marian-runtime-wheels.lock": "9b250e6fd94d3032588007cce7458979cedfe6b5",[0m
+2026-12-04T05:10:04.1716390Z [36;1m    "carr-library/scripts/qualification/marian_pair/APACHE-2.0.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",[0m
+2026-12-04T05:10:04.1717125Z [36;1m    "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",[0m
+2026-12-04T05:10:04.1717878Z [36;1m    "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",[0m
+2026-12-04T05:10:04.1718617Z [36;1m    "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",[0m
+2026-12-04T05:10:04.1719348Z [36;1m    "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd"[0m
+2026-12-04T05:10:04.1719856Z [36;1m}[0m
+2026-12-04T05:10:04.1720173Z [36;1mworkflow = ".github/workflows/resonance-marian-pair-conversion.yml"[0m
+2026-12-04T05:10:04.1720571Z [36;1mdef leaves(folder,ref):[0m
+2026-12-04T05:10:04.1721301Z [36;1m    raw=subprocess.check_output(["git","--no-replace-objects","-C",str(folder),"ls-tree","-r","--full-tree",ref],timeout=30)[0m
+2026-12-04T05:10:04.1721855Z [36;1m    result={}[0m
+2026-12-04T05:10:04.1722127Z [36;1m    for line in raw.decode().splitlines():[0m
+2026-12-04T05:10:04.1722662Z [36;1m        meta,name=line.split("\t",1);mode,kind,digest=meta.split()[0m
+2026-12-04T05:10:04.1723067Z [36;1m        assert kind=="blob" and name not in result[0m
+2026-12-04T05:10:04.1723396Z [36;1m        result[name]=(mode,kind,digest)[0m
+2026-12-04T05:10:04.1723690Z [36;1m    return result[0m
+2026-12-04T05:10:04.1723996Z [36;1moriginal,current = leaves(root,base),leaves(root,"HEAD")[0m
+2026-12-04T05:10:04.1724390Z [36;1massert len(original)==3258 and len(current)==3282[0m
+2026-12-04T05:10:04.1724806Z [36;1massert all(current.get(name)==row for name,row in original.items())[0m
+2026-12-04T05:10:04.1725260Z [36;1massert set(current)-set(original)==set(expected)|{workflow}[0m
+2026-12-04T05:10:04.1725867Z [36;1massert set(git(root,"diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*expected,workflow)}[0m
+2026-12-04T05:10:04.1726486Z [36;1mwait_additions = {"carr-library/scripts/wait_owner_publisher.py",[0m
+2026-12-04T05:10:04.1727003Z [36;1m                  "carr-library/tests/packaging/test_owner_publisher_rate_wait.py"}[0m
+2026-12-04T05:10:04.1727542Z [36;1massert set(git(root,"diff","--name-status",parent,"HEAD","--").splitlines()) == ([0m
+2026-12-04T05:10:04.1728005Z [36;1m    {"M\t"+workflow} | {"A\t"+p for p in wait_additions})[0m
+2026-12-04T05:10:04.1728317Z [36;1mexisting = {[0m
+2026-12-04T05:10:04.1728734Z [36;1m    "carr-library/scripts/publish_owner_draft.py":"7abbd74f15771e593894add35c5b6873ea5d23b0",[0m
+2026-12-04T05:10:04.1729442Z [36;1m    "carr-library/tests/packaging/test_owner_draft_delivery.py":"5200ea7f3539e827d108e8721896d9749a3ecf32",[0m
+2026-12-04T05:10:04.1729933Z [36;1m}[0m
+2026-12-04T05:10:04.1730124Z [36;1mdef source_state():[0m
+2026-12-04T05:10:04.1730356Z [36;1m    result={}[0m
+2026-12-04T05:10:04.1730631Z [36;1m    for name,pin in {**expected,**existing}.items():[0m
+2026-12-04T05:10:04.1730951Z [36;1m        target=root/name[0m
+2026-12-04T05:10:04.1731686Z [36;1m        assert target.is_file() and not target.is_symlink()[0m
+2026-12-04T05:10:04.1732047Z [36;1m        raw=target.read_bytes()[0m
+2026-12-04T05:10:04.1732570Z [36;1m        assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()==pin==git(root,"rev-parse","HEAD:"+name)[0m
+2026-12-04T05:10:04.1733100Z [36;1m        if name.endswith(".py"):[0m
+2026-12-04T05:10:04.1733572Z [36;1m            ast.parse(raw.decode("utf-8"),filename=name,feature_version=(3,12));compile(raw,name,"exec")[0m
+2026-12-04T05:10:04.1734211Z [36;1m        result[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":pin}[0m
+2026-12-04T05:10:04.1734646Z [36;1m    return result[0m
+2026-12-04T05:10:04.1734881Z [36;1mbefore=source_state()[0m
+2026-12-04T05:10:04.1735108Z [36;1mtests={[0m
+2026-12-04T05:10:04.1735473Z [36;1m    "runtime":("carr-library/tests/qualification/test_marian_pair_contracts.py",26),[0m
+2026-12-04T05:10:04.1736040Z [36;1m    "inputs":("carr-library/tests/qualification/test_marian_inputs.py",23),[0m
+2026-12-04T05:10:04.1736599Z [36;1m    "long-sources":("carr-library/tests/qualification/test_marian_long_sources.py",4),[0m
+2026-12-04T05:10:04.1737174Z [36;1m    "owner":("carr-library/tests/qualification/test_marian_conversion_owner.py",2),[0m
+2026-12-04T05:10:04.1737751Z [36;1m    "binder":("carr-library/tests/qualification/test_marian_conversion_handoff.py",4),[0m
+2026-12-04T05:10:04.1738321Z [36;1m    "publisher":("carr-library/tests/packaging/test_owner_draft_delivery.py",13),[0m
+2026-12-04T05:10:04.1738724Z [36;1m}[0m
+2026-12-04T05:10:04.1738925Z [36;1msuite=unittest.TestSuite()[0m
+2026-12-04T05:10:04.1739276Z [36;1mfor index,(label,(path,count)) in enumerate(tests.items()):[0m
+2026-12-04T05:10:04.1739800Z [36;1m    spec=importlib.util.spec_from_file_location("_marian_contract_"+str(index),root/path)[0m
+2026-12-04T05:10:04.1740493Z [36;1m    module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)[0m
+2026-12-04T05:10:04.1741467Z [36;1m    selected=unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-04T05:10:04.1741905Z [36;1m    assert selected.countTestCases()==count[0m
+2026-12-04T05:10:04.1742207Z [36;1m    suite.addTests(selected)[0m
+2026-12-04T05:10:04.1742543Z [36;1mresult=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T05:10:04.1742886Z [36;1mafter=source_state()[0m
+2026-12-04T05:10:04.1743315Z [36;1mgood=result.testsRun==72 and result.wasSuccessful() and not result.skipped and before==after[0m
+2026-12-04T05:10:04.1743976Z [36;1massert not git(root,"diff","--name-only","HEAD","--") and not git(app,"diff","--name-only","HEAD","--")[0m
+2026-12-04T05:10:04.1744624Z [36;1massert pathlib.Path("/usr/bin/unshare").is_file() and pathlib.Path("/usr/sbin/ip").is_file()[0m
+2026-12-04T05:10:04.1745280Z [36;1mreport={"status":"PASS" if good else "FAIL","tests":{label:count for label,(_,count) in tests.items()},[0m
+2026-12-04T05:10:04.1746008Z [36;1m        "test_count":result.testsRun,"failed":len(result.failures)+len(result.errors),"skipped":len(result.skipped),[0m
+2026-12-04T05:10:04.1746726Z [36;1m        "source_before":before,"source_after":after,"original_leaves":3258,"qualified_leaves":3282,[0m
+2026-12-04T05:10:04.1747223Z [36;1m        "reconstruction":{"original_run":47263886167,[0m
+2026-12-04T05:10:04.1747684Z [36;1m            "original_qualification_commit":"844ca7a7bf1e4ceec4a97615baec420ffce62567",[0m
+2026-12-04T05:10:04.1748282Z [36;1m            "preceding_reconstruction_run":47266899827,"preceding_reconstruction_commit":parent,[0m
+2026-12-04T05:10:04.1748849Z [36;1m            "observed_quota_failure":"80fc054ace52811a35a0e73f42854be32bc8ccf0",[0m
+2026-12-04T05:10:04.1749477Z [36;1m            "current_run":int(os.environ["GITHUB_RUN_ID"]),"current_qualification_commit":git(root,"rev-parse","HEAD"),[0m
+2026-12-04T05:10:04.1750634Z [36;1m            "reason":"Prior sealed assets were not retained after publication failures; use the same accepted inputs and recipe with separately disclosed server-directed anonymous GET waits."}}[0m
+2026-12-04T05:10:04.1751858Z [36;1mwith (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"source-contracts.json").open("x",encoding="utf-8") as stream:[0m
+2026-12-04T05:10:04.1752568Z [36;1m    json.dump(report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")[0m
+2026-12-04T05:10:04.1753007Z [36;1massert good[0m
+2026-12-04T05:10:04.1753332Z [36;1m# Preserve the original72 gate; record the unchanged observer's six[0m
+2026-12-04T05:10:04.1753810Z [36;1m# contracts separately before any input acquisition or execution.[0m
+2026-12-04T05:10:04.1754349Z [36;1mobserver_path = "carr-library/tests/packaging/test_owner_publisher_observation.py"[0m
+2026-12-04T05:10:04.1755044Z [36;1mobserver_spec = importlib.util.spec_from_file_location("_marian_publisher_observer_contracts", root/observer_path)[0m
+2026-12-04T05:10:04.1755686Z [36;1mobserver_module = importlib.util.module_from_spec(observer_spec)[0m
+2026-12-04T05:10:04.1756128Z [36;1msys.modules[observer_spec.name] = observer_module[0m
+2026-12-04T05:10:04.1756501Z [36;1mobserver_spec.loader.exec_module(observer_module)[0m
+2026-12-04T05:10:04.1756993Z [36;1mobserver_suite = unittest.defaultTestLoader.loadTestsFromModule(observer_module)[0m
+2026-12-04T05:10:04.1757476Z [36;1massert observer_suite.countTestCases() == 6[0m
+2026-12-04T05:10:04.1757915Z [36;1mobserver_result = unittest.TextTestRunner(verbosity=2).run(observer_suite)[0m
+2026-12-04T05:10:04.1758332Z [36;1mobserver_after = source_state()[0m
+2026-12-04T05:10:04.1758756Z [36;1mobserver_good = (observer_result.testsRun == 6 and observer_result.wasSuccessful()[0m
+2026-12-04T05:10:04.1759278Z [36;1m                 and not observer_result.skipped and observer_after == after)[0m
+2026-12-04T05:10:04.1759803Z [36;1mobserver_report = {"schema":"resonance-marian-publisher-observer-contracts/1",[0m
+2026-12-04T05:10:04.1760389Z [36;1m    "status":"PASS" if observer_good else "FAIL","test_count":observer_result.testsRun,[0m
+2026-12-04T05:10:04.1761066Z [36;1m    "failed":len(observer_result.failures)+len(observer_result.errors),[0m
+2026-12-04T05:10:04.1761812Z [36;1m    "skipped":len(observer_result.skipped),"source_before":after,"source_after":observer_after,[0m
+2026-12-04T05:10:04.1762430Z [36;1m    "original72_source_gate_unchanged":True,"reconstruction":report["reconstruction"]}[0m
+2026-12-04T05:10:04.1763176Z [36;1mwith (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"publisher-observer-contracts.json").open("x",encoding="utf-8") as stream:[0m
+2026-12-04T05:10:04.1763978Z [36;1m    json.dump(observer_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")[0m
+2026-12-04T05:10:04.1764568Z [36;1massert observer_good and not git(root,"diff","--name-only","HEAD","--")[0m
+2026-12-04T05:10:04.1765084Z [36;1m# The original72 and observer6 remain separately reported unchanged gates.[0m
+2026-12-04T05:10:04.1765622Z [36;1mwait_path = "carr-library/tests/packaging/test_owner_publisher_rate_wait.py"[0m
+2026-12-04T05:10:04.1766243Z [36;1mwait_spec = importlib.util.spec_from_file_location("_marian_rate_wait_contracts", root/wait_path)[0m
+2026-12-04T05:10:04.1766809Z [36;1mwait_module = importlib.util.module_from_spec(wait_spec)[0m
+2026-12-04T05:10:04.1767188Z [36;1msys.modules[wait_spec.name] = wait_module[0m
+2026-12-04T05:10:04.1767514Z [36;1mwait_spec.loader.exec_module(wait_module)[0m
+2026-12-04T05:10:04.1767946Z [36;1mwait_suite = unittest.defaultTestLoader.loadTestsFromModule(wait_module)[0m
+2026-12-04T05:10:04.1768397Z [36;1massert wait_suite.countTestCases() == 24[0m
+2026-12-04T05:10:04.1768794Z [36;1mwait_result = unittest.TextTestRunner(verbosity=2).run(wait_suite)[0m
+2026-12-04T05:10:04.1769170Z [36;1mwait_after = source_state()[0m
+2026-12-04T05:10:04.1769535Z [36;1mwait_good = (wait_result.testsRun == 24 and wait_result.wasSuccessful()[0m
+2026-12-04T05:10:04.1770007Z [36;1m             and not wait_result.skipped and wait_after == observer_after)[0m
+2026-12-04T05:10:04.1770630Z [36;1mwait_report = {"schema":"resonance-owner-publisher-rate-wait-contracts/1",[0m
+2026-12-04T05:10:04.1771380Z [36;1m    "status":"PASS" if wait_good else "FAIL","test_count":wait_result.testsRun,[0m
+2026-12-04T05:10:04.1771886Z [36;1m    "failed":len(wait_result.failures)+len(wait_result.errors),[0m
+2026-12-04T05:10:04.1772423Z [36;1m    "skipped":len(wait_result.skipped),"source_before":observer_after,"source_after":wait_after,[0m
+2026-12-04T05:10:04.1773008Z [36;1m    "original72_source_gate_unchanged":True,"observer6_gate_unchanged":True,[0m
+2026-12-04T05:10:04.1773443Z [36;1m    "reconstruction":report["reconstruction"]}[0m
+2026-12-04T05:10:04.1774058Z [36;1mwith (pathlib.Path(os.environ["MARIAN_EVIDENCE"])/"publisher-rate-wait-contracts.json").open("x",encoding="utf-8") as stream:[0m
+2026-12-04T05:10:04.1774839Z [36;1m    json.dump(wait_report,stream,ensure_ascii=True,sort_keys=True,indent=2);stream.write("\n")[0m
+2026-12-04T05:10:04.1775403Z [36;1massert wait_good and not git(root,"diff","--name-only","HEAD","--")[0m
+2026-12-04T05:10:04.1775768Z [36;1mPY[0m
+2026-12-04T05:10:04.1819263Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:04.1819600Z env:
+2026-12-04T05:10:04.1819808Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:04.1820065Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:04.1820415Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:04.1820948Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:04.1821650Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1822074Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:04.1822501Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1822880Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1823266Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:04.1823837Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:04.1824294Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:10:04.1824789Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:10:04.1825546Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:10:04.1826315Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:04.1826818Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:10:04.1827166Z ##[endgroup]
+2026-12-04T05:10:04.8342823Z test_a_missing_direction_never_falls_back (_marian_contract_0.MarianContracts.test_a_missing_direction_never_falls_back) ... ok
+2026-12-04T05:10:04.8347349Z test_automatic_or_unsupported_direction_is_refused (_marian_contract_0.MarianContracts.test_automatic_or_unsupported_direction_is_refused) ... ok
+2026-12-04T05:10:04.8352018Z test_cancel_after_translation_does_not_return_partial_result (_marian_contract_0.MarianContracts.test_cancel_after_translation_does_not_return_partial_result) ... ok
+2026-12-04T05:10:04.8354835Z test_cancel_before_translation_never_calls_model (_marian_contract_0.MarianContracts.test_cancel_before_translation_never_calls_model) ... ok
+2026-12-04T05:10:04.8368570Z test_changed_source_is_refused_before_copy_and_no_existing_file_is_overwritten (_marian_contract_0.MarianContracts.test_changed_source_is_refused_before_copy_and_no_existing_file_is_overwritten) ... ok
+2026-12-04T05:10:04.8580949Z test_complete_delivery_retains_original_small_files_and_license (_marian_contract_0.MarianContracts.test_complete_delivery_retains_original_small_files_and_license) ... ok
+2026-12-04T05:10:04.8589387Z test_complete_shape_is_accepted_as_data_only (_marian_contract_0.MarianContracts.test_complete_shape_is_accepted_as_data_only) ... ok
+2026-12-04T05:10:04.8613289Z test_delivery_cannot_be_prepopulated_or_reused (_marian_contract_0.MarianContracts.test_delivery_cannot_be_prepopulated_or_reused) ... ok
+2026-12-04T05:10:04.8746257Z test_delivery_refuses_extra_file_and_nested_directory (_marian_contract_0.MarianContracts.test_delivery_refuses_extra_file_and_nested_directory) ... ok
+2026-12-04T05:10:04.8906988Z test_delivery_refuses_hardlinked_original_and_changed_runtime_inventory (_marian_contract_0.MarianContracts.test_delivery_refuses_hardlinked_original_and_changed_runtime_inventory) ... ok
+2026-12-04T05:10:04.8909128Z test_duplicate_request_key_is_refused (_marian_contract_0.MarianContracts.test_duplicate_request_key_is_refused) ... ok
+2026-12-04T05:10:04.8914463Z test_each_direction_selects_its_own_model_and_beam (_marian_contract_0.MarianContracts.test_each_direction_selects_its_own_model_and_beam) ... ok
+2026-12-04T05:10:04.8917493Z test_empty_decoded_output_is_refused (_marian_contract_0.MarianContracts.test_empty_decoded_output_is_refused) ... ok
+2026-12-04T05:10:04.8926059Z test_foreign_revision_is_refused (_marian_contract_0.MarianContracts.test_foreign_revision_is_refused) ... ok
+2026-12-04T05:10:04.8928312Z test_generic_request_retains_exact_source (_marian_contract_0.MarianContracts.test_generic_request_retains_exact_source) ... ok
+2026-12-04T05:10:04.8931864Z test_later_control_token_refuses_before_any_translation (_marian_contract_0.MarianContracts.test_later_control_token_refuses_before_any_translation) ... ok
+2026-12-04T05:10:04.8938279Z test_lfs_pointer_identity_cannot_replace_fixed_weight_digest (_marian_contract_0.MarianContracts.test_lfs_pointer_identity_cannot_replace_fixed_weight_digest) ... ok
+2026-12-04T05:10:04.9282219Z test_long_source_is_completely_preflighted_without_character_loss (_marian_contract_0.MarianContracts.test_long_source_is_completely_preflighted_without_character_loss) ... ok
+2026-12-04T05:10:04.9287043Z test_missing_early_duplicate_or_oversized_eos_is_refused (_marian_contract_0.MarianContracts.test_missing_early_duplicate_or_oversized_eos_is_refused) ... ok
+2026-12-04T05:10:04.9293743Z test_missing_small_file_is_refused (_marian_contract_0.MarianContracts.test_missing_small_file_is_refused) ... ok
+2026-12-04T05:10:04.9300844Z test_only_fixed_canonical_license_bytes_are_admitted (_marian_contract_0.MarianContracts.test_only_fixed_canonical_license_bytes_are_admitted) ... ok
+2026-12-04T05:10:04.9306081Z test_oversized_unbroken_token_is_not_truncated (_marian_contract_0.MarianContracts.test_oversized_unbroken_token_is_not_truncated) ... ok
+2026-12-04T05:10:04.9310736Z test_real_file_receipt_and_hardlink_refusal (_marian_contract_0.MarianContracts.test_real_file_receipt_and_hardlink_refusal) ... ok
+2026-12-04T05:10:04.9317430Z test_unbound_metadata_is_refused_without_any_model_import (_marian_contract_0.MarianContracts.test_unbound_metadata_is_refused_without_any_model_import) ... ok
+2026-12-04T05:10:04.9354353Z test_worker_admission_keeps_distinct_pair_identity (_marian_contract_0.MarianContracts.test_worker_admission_keeps_distinct_pair_identity) ... ok
+2026-12-04T05:10:04.9363007Z test_wrong_metadata_digest_is_refused (_marian_contract_0.MarianContracts.test_wrong_metadata_digest_is_refused) ... ok
+2026-12-04T05:10:04.9378205Z test_changed_metadata_and_hardlink_are_refused_before_any_transport (_marian_contract_1.InputContracts.test_changed_metadata_and_hardlink_are_refused_before_any_transport) ... ok
+2026-12-04T05:10:04.9403074Z test_changed_recorded_payload_is_refused_even_with_new_outer_zip_hash (_marian_contract_1.InputContracts.test_changed_recorded_payload_is_refused_even_with_new_outer_zip_hash) ... ok
+2026-12-04T05:10:05.0011600Z test_complete30_installed_audit_counts_only_owning_records_and_checks_nested_bytes (_marian_contract_1.InputContracts.test_complete30_installed_audit_counts_only_owning_records_and_checks_nested_bytes) ... ok
+2026-12-04T05:10:05.0298003Z test_complete30_installed_audit_refuses_tampered_nested_record (_marian_contract_1.InputContracts.test_complete30_installed_audit_refuses_tampered_nested_record) ... ok
+2026-12-04T05:10:05.1156085Z test_complete30_installed_audit_requires_one_owning_record_per_wheel (_marian_contract_1.InputContracts.test_complete30_installed_audit_requires_one_owning_record_per_wheel) ... ok
+2026-12-04T05:10:05.1180213Z test_complete_actual_metadata_binds_only_sixteen_selected_models_and_two_locks (_marian_contract_1.InputContracts.test_complete_actual_metadata_binds_only_sixteen_selected_models_and_two_locks) ... ok
+2026-12-04T05:10:05.1195958Z test_complete_wheel_crc_record_and_empty_initializer_are_audited (_marian_contract_1.InputContracts.test_complete_wheel_crc_record_and_empty_initializer_are_audited) ... ok
+2026-12-04T05:10:05.1397754Z test_download_preserves_exact_hash_size_and_fixed_host_without_auth (_marian_contract_1.InputContracts.test_download_preserves_exact_hash_size_and_fixed_host_without_auth) ... ok
+2026-12-04T05:10:05.1948032Z test_download_size_short_long_and_wrong_hash_are_refused (_marian_contract_1.InputContracts.test_download_size_short_long_and_wrong_hash_are_refused) ... ok
+2026-12-04T05:10:05.1973589Z test_existing_target_site_is_never_overwritten (_marian_contract_1.InputContracts.test_existing_target_site_is_never_overwritten) ... ok
+2026-12-04T05:10:05.1986262Z test_missing_record_row_is_refused (_marian_contract_1.InputContracts.test_missing_record_row_is_refused) ... ok
+2026-12-04T05:10:05.2002736Z test_nested_distribution_metadata_is_complete_ordinary_archive_payload (_marian_contract_1.InputContracts.test_nested_distribution_metadata_is_complete_ordinary_archive_payload) ... ok
+2026-12-04T05:10:05.2020657Z test_nested_record_tampering_is_refused_even_after_resealing_outer_archive (_marian_contract_1.InputContracts.test_nested_record_tampering_is_refused_even_after_resealing_outer_archive) ... ok
+2026-12-04T05:10:05.2024944Z test_redirect_authorities_reject_credentials_fragment_and_non_https (_marian_contract_1.InputContracts.test_redirect_authorities_reject_credentials_fragment_and_non_https) ... ok
+2026-12-04T05:10:05.2030323Z test_signed_transport_text_is_suppressed (_marian_contract_1.InputContracts.test_signed_transport_text_is_suppressed) ... ok
+2026-12-04T05:10:05.2124430Z test_target_changed_extra_missing_and_hardlinked_files_are_refused (_marian_contract_1.InputContracts.test_target_changed_extra_missing_and_hardlinked_files_are_refused) ... ok
+2026-12-04T05:10:05.2229901Z test_target_install_preserves_all_original_bytes_without_generated_launchers (_marian_contract_1.InputContracts.test_target_install_preserves_all_original_bytes_without_generated_launchers) ... ok
+2026-12-04T05:10:05.2250685Z test_target_rejects_unreviewed_scripts_scheme_before_creating_site (_marian_contract_1.InputContracts.test_target_rejects_unreviewed_scripts_scheme_before_creating_site) ... ok
+2026-12-04T05:10:05.2447102Z test_target_site_preserves_and_reaudits_nested_record_bytes (_marian_contract_1.InputContracts.test_target_site_preserves_and_reaudits_nested_record_bytes) ... ok
+2026-12-04T05:10:05.2525008Z test_target_standard_purelib_relocation_is_explicit_and_byte_exact (_marian_contract_1.InputContracts.test_target_standard_purelib_relocation_is_explicit_and_byte_exact) ... ok
+2026-12-04T05:10:05.2614594Z test_top_level_owner_metadata_cannot_be_replaced_by_nested_or_foreign_metadata (_marian_contract_1.InputContracts.test_top_level_owner_metadata_cannot_be_replaced_by_nested_or_foreign_metadata) ... ok
+2026-12-04T05:10:05.2629282Z test_wheel_path_traversal_and_case_collision_are_refused (_marian_contract_1.InputContracts.test_wheel_path_traversal_and_case_collision_are_refused) ... ok
+2026-12-04T05:10:05.2635907Z test_wheel_symlink_mode_is_refused (_marian_contract_1.InputContracts.test_wheel_symlink_mode_is_refused) ... ok
+2026-12-04T05:10:05.2824314Z test_actual_original_sources_and_generic_splitter_are_admitted (_marian_contract_2.LongSourceContracts.test_actual_original_sources_and_generic_splitter_are_admitted) ... ok
+2026-12-04T05:10:05.2831651Z test_changed_original_source_and_missing_selected_definition_are_refused (_marian_contract_2.LongSourceContracts.test_changed_original_source_and_missing_selected_definition_are_refused) ... ok
+2026-12-04T05:10:05.5975540Z test_complete_existing_long_sources_keep_hashes_gaps_and_every_token_unit (_marian_contract_2.LongSourceContracts.test_complete_existing_long_sources_keep_hashes_gaps_and_every_token_unit) ... ok
+2026-12-04T05:10:05.6154472Z test_fragment_loss_is_refused_before_tokenizer_work (_marian_contract_2.LongSourceContracts.test_fragment_loss_is_refused_before_tokenizer_work) ... ok
+2026-12-04T05:10:08.7140244Z test_native_owner_settles_child_and_same_session_descendant (_marian_contract_3.OwnerContracts.test_native_owner_settles_child_and_same_session_descendant) ... ok
+2026-12-04T05:10:08.7142549Z test_owner_source_imports_no_runtime_or_model_packages (_marian_contract_3.OwnerContracts.test_owner_source_imports_no_runtime_or_model_packages) ... ok
+2026-12-04T05:10:08.7160890Z test_changed_original_and_existing_final_destination_are_refused (_marian_contract_4.HandoffContracts.test_changed_original_and_existing_final_destination_are_refused) ... ok
+2026-12-04T05:10:08.7167782Z test_hardlink_and_unsafe_zip_member_cannot_enter_retained_handoff (_marian_contract_4.HandoffContracts.test_hardlink_and_unsafe_zip_member_cannot_enter_retained_handoff) ... ok
+2026-12-04T05:10:08.7175799Z test_owned_child_needs_real_settlement_and_exact_original_receipt (_marian_contract_4.HandoffContracts.test_owned_child_needs_real_settlement_and_exact_original_receipt) ... ok
+2026-12-04T05:10:08.7193470Z test_sealed_archive_retains_all_bytes_including_empty_original_evidence (_marian_contract_4.HandoffContracts.test_sealed_archive_retains_all_bytes_including_empty_original_evidence) ... ok
+2026-12-04T05:10:08.7208302Z test_application_identity_is_separate_from_owner_container_repository (_marian_contract_5.OwnerDraftTests.test_application_identity_is_separate_from_owner_container_repository) ... ok
+2026-12-04T05:10:08.7216221Z test_credentials_cannot_be_sent_to_download_or_arbitrary_host (_marian_contract_5.OwnerDraftTests.test_credentials_cannot_be_sent_to_download_or_arbitrary_host) ... ok
+2026-12-04T05:10:08.7232109Z test_duplicate_paths_names_and_probe_name_are_rejected (_marian_contract_5.OwnerDraftTests.test_duplicate_paths_names_and_probe_name_are_rejected) ... ok
+2026-12-04T05:10:08.7245819Z test_linked_payload_is_rejected (_marian_contract_5.OwnerDraftTests.test_linked_payload_is_rejected) ... ok
+2026-12-04T05:10:08.7252228Z test_manifest_rejects_application_substitution (_marian_contract_5.OwnerDraftTests.test_manifest_rejects_application_substitution) ... ok
+2026-12-04T05:10:08.7265079Z test_manifest_rejects_missing_or_changed_bytes (_marian_contract_5.OwnerDraftTests.test_manifest_rejects_missing_or_changed_bytes) ... ok
+2026-12-04T05:10:08.7289230Z test_no_path_traversal_or_windows_path_aliases (_marian_contract_5.OwnerDraftTests.test_no_path_traversal_or_windows_path_aliases) ... ok
+2026-12-04T05:10:08.7297605Z test_probe_only_rejects_payload_before_any_api_access (_marian_contract_5.OwnerDraftTests.test_probe_only_rejects_payload_before_any_api_access) ... ok
+2026-12-04T05:10:08.7307279Z test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft (_marian_contract_5.OwnerDraftTests.test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft) ... ok
+2026-12-04T05:10:08.7319657Z test_real_payload_waits_for_all_anonymous_probe_routes (_marian_contract_5.OwnerDraftTests.test_real_payload_waits_for_all_anonymous_probe_routes) ... ok
+2026-12-04T05:10:08.7326138Z test_redirect_is_not_followed_and_anonymous_request_has_no_token (_marian_contract_5.OwnerDraftTests.test_redirect_is_not_followed_and_anonymous_request_has_no_token) ... ok
+2026-12-04T05:10:08.7337699Z test_upload_refuses_input_changed_after_review_before_network (_marian_contract_5.OwnerDraftTests.test_upload_refuses_input_changed_after_review_before_network) ... ok
+2026-12-04T05:10:08.7370885Z test_visibility_and_remote_digest_failures_never_upload_payload (_marian_contract_5.OwnerDraftTests.test_visibility_and_remote_digest_failures_never_upload_payload) ... ok
+2026-12-04T05:10:08.7372518Z 
+2026-12-04T05:10:08.7372845Z ----------------------------------------------------------------------
+2026-12-04T05:10:08.7373523Z Ran 72 tests in 3.904s
+2026-12-04T05:10:08.7373823Z 
+2026-12-04T05:10:08.7374063Z OK
+2026-12-04T05:10:09.1680006Z test_genuine404_passes_only_through_the_unchanged_original_check (_marian_publisher_observer_contracts.PublisherObservationContracts.test_genuine404_passes_only_through_the_unchanged_original_check) ... ok
+2026-12-04T05:10:09.1682315Z test_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted (_marian_publisher_observer_contracts.PublisherObservationContracts.test_malformed_numeric_headers_and_excess_requests_are_refused_or_omitted) ... ok
+2026-12-04T05:10:09.1684286Z test_metadata_observation_forwards_exact_request_without_url_body_or_credentials (_marian_publisher_observer_contracts.PublisherObservationContracts.test_metadata_observation_forwards_exact_request_without_url_body_or_credentials) ... ok
+2026-12-04T05:10:09.1686863Z test_original_anonymous403_remains_refusal_and_class_is_restored (_marian_publisher_observer_contracts.PublisherObservationContracts.test_original_anonymous403_remains_refusal_and_class_is_restored) ... ok
+2026-12-04T05:10:09.1689176Z test_streaming_upload_method_headers_and_arguments_are_unchanged (_marian_publisher_observer_contracts.PublisherObservationContracts.test_streaming_upload_method_headers_and_arguments_are_unchanged) ... ok
+2026-12-04T05:10:09.1690854Z test_transport_failure_reports_only_type_and_keeps_original_cleanup (_marian_publisher_observer_contracts.PublisherObservationContracts.test_transport_failure_reports_only_type_and_keeps_original_cleanup) ... ok
+2026-12-04T05:10:09.1691912Z 
+2026-12-04T05:10:09.1692075Z ----------------------------------------------------------------------
+2026-12-04T05:10:09.1692422Z Ran 6 tests in 0.002s
+2026-12-04T05:10:09.1692555Z 
+2026-12-04T05:10:09.1692636Z OK
+2026-12-04T05:10:09.4341282Z test_429_needs_the_same_explicit_exhausted_server_reset (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_429_needs_the_same_explicit_exhausted_server_reset) ... ok
+2026-12-04T05:10:09.4345247Z test_cancellation_during_wait_closes_and_restores_without_replay (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_cancellation_during_wait_closes_and_restores_without_replay) ... ok
+2026-12-04T05:10:09.4399307Z test_cumulative_seconds_bound_is_shared_across_separate_gets (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_cumulative_seconds_bound_is_shared_across_separate_gets) ... ok
+2026-12-04T05:10:09.4405889Z test_forward_wall_clock_jump_does_not_skip_monotonic_wait (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_forward_wall_clock_jump_does_not_skip_monotonic_wait) ... ok
+2026-12-04T05:10:09.4499610Z test_global_event_cap_is_shared_across_separate_gets (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_global_event_cap_is_shared_across_separate_gets) ... ok
+2026-12-04T05:10:09.4567876Z test_hidden_metadata_and_binary_wait_for_actual_404 (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_hidden_metadata_and_binary_wait_for_actual_404) ... ok
+2026-12-04T05:10:09.4574436Z test_measured_102_second_reset_closes_then_replays_the_exact_get (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_measured_102_second_reset_closes_then_replays_the_exact_get) ... ok
+2026-12-04T05:10:09.4606881Z test_missing_invalid_or_nonexhausted_rate_fields_never_wait (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_missing_invalid_or_nonexhausted_rate_fields_never_wait) ... ok
+2026-12-04T05:10:09.4612552Z test_monotonic_regression_refuses_and_restores (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_monotonic_regression_refuses_and_restores) ... ok
+2026-12-04T05:10:09.4615175Z test_nonfresh_observation_is_refused_before_any_connection (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_nonfresh_observation_is_refused_before_any_connection) ... ok
+2026-12-04T05:10:09.4641536Z test_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_nonquota_status_wrong_stage_host_auth_body_and_expected_type_do_not_wait) ... ok
+2026-12-04T05:10:09.4646814Z test_observation_failure_during_wait_restores_without_another_request (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_observation_failure_during_wait_restores_without_another_request) ... ok
+2026-12-04T05:10:09.4662597Z test_original_body_and_size_failures_are_never_retried (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_original_body_and_size_failures_are_never_retried) ... ok
+2026-12-04T05:10:09.4707415Z test_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_past_or_overbudget_reset_is_refused_but_exact_total_bound_is_finite) ... ok
+2026-12-04T05:10:09.4717574Z test_per_get_cap_preserves_all_three_actual_failures (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_per_get_cap_preserves_all_three_actual_failures) ... ok
+2026-12-04T05:10:09.4732427Z test_post_delete_and_real_stream_upload_are_never_retried (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_post_delete_and_real_stream_upload_are_never_retried) ... ok
+2026-12-04T05:10:09.4758210Z test_present_malformed_retry_after_is_a_refusal (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_present_malformed_retry_after_is_a_refusal) ... ok
+2026-12-04T05:10:09.4772073Z test_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_reports_omit_request_paths_bodies_tokens_and_unparsed_header_text) ... ok
+2026-12-04T05:10:09.4836676Z test_stalled_clock_hits_slice_bound_without_retry_or_real_sleep (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_stalled_clock_hits_slice_bound_without_retry_or_real_sleep) ... ok
+2026-12-04T05:10:09.4842260Z test_successful_original_200_and_genuine_hidden_404_remain_unchanged (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_successful_original_200_and_genuine_hidden_404_remain_unchanged) ... ok
+2026-12-04T05:10:09.4845325Z test_transport_failure_preserves_original_exception_and_cleanup (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_transport_failure_preserves_original_exception_and_cleanup) ... ok
+2026-12-04T05:10:09.4862405Z test_valid_retry_after_uses_later_boundary_without_changing_request (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_valid_retry_after_uses_later_boundary_without_changing_request) ... ok
+2026-12-04T05:10:09.4869077Z test_visible_200_after_wait_still_fails_original_privacy_verdict (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_visible_200_after_wait_still_fails_original_privacy_verdict) ... ok
+2026-12-04T05:10:09.4874514Z test_wall_clock_rollback_cannot_expand_the_total_wait_budget (_marian_rate_wait_contracts.PublisherServerWaitContracts.test_wall_clock_rollback_cannot_expand_the_total_wait_budget) ... ok
+2026-12-04T05:10:09.4875786Z 
+2026-12-04T05:10:09.4876065Z ----------------------------------------------------------------------
+2026-12-04T05:10:09.4877468Z Ran 24 tests in 0.054s
+2026-12-04T05:10:09.4877711Z 
+2026-12-04T05:10:09.4877831Z OK
+2026-12-04T05:10:09.7654035Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:09.7654384Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:09.7654663Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:10:09.7655072Z [36;1mpython -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \[0m
+2026-12-04T05:10:09.7655709Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:10:09.7656310Z [36;1m  --phase conversion --output "$MARIAN_ROOT/conversion-wheels" \[0m
+2026-12-04T05:10:09.7656819Z [36;1m  --receipt "$MARIAN_EVIDENCE/conversion-wheel-acquisition.json" 2>&1[0m
+2026-12-04T05:10:09.7657329Z [36;1mpython -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-wheels \[0m
+2026-12-04T05:10:09.7657944Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:10:09.7658528Z [36;1m  --phase conversion --wheels "$MARIAN_ROOT/conversion-wheels" \[0m
+2026-12-04T05:10:09.7659028Z [36;1m  --receipt "$MARIAN_EVIDENCE/conversion-wheel-audit.json" 2>&1[0m
+2026-12-04T05:10:09.7704161Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:09.7704502Z env:
+2026-12-04T05:10:09.7704704Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:09.7704960Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:09.7705306Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:09.7705838Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:09.7706335Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:09.7706763Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:09.7707179Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:09.7707555Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:09.7707943Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:09.7708342Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:09.7708779Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:10:09.7709271Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:10:09.7710051Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:10:09.7710843Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:09.7711720Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:10:09.7712073Z ##[endgroup]
+2026-12-04T05:10:19.7678160Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:19.7678660Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:19.7678931Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:10:19.7679320Z [36;1mpython -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \[0m
+2026-12-04T05:10:19.7679915Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:10:19.7680470Z [36;1m  --phase runtime --output "$MARIAN_ROOT/runtime-wheels" \[0m
+2026-12-04T05:10:19.7680922Z [36;1m  --receipt "$MARIAN_EVIDENCE/runtime-wheel-acquisition.json" 2>&1[0m
+2026-12-04T05:10:19.7681691Z [36;1mpython -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-wheels \[0m
+2026-12-04T05:10:19.7682270Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:10:19.7682813Z [36;1m  --phase runtime --wheels "$MARIAN_ROOT/runtime-wheels" \[0m
+2026-12-04T05:10:19.7683268Z [36;1m  --receipt "$MARIAN_EVIDENCE/runtime-wheel-audit.json" 2>&1[0m
+2026-12-04T05:10:19.7726156Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:19.7726484Z env:
+2026-12-04T05:10:19.7726688Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:19.7726943Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:19.7727289Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:19.7727817Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:19.7728313Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:19.7728728Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:19.7729259Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:19.7729782Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:19.7730358Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:19.7730865Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:19.7731695Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:10:19.7732375Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:10:19.7733254Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:10:19.7734175Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:19.7745527Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:10:19.7745913Z ##[endgroup]
+2026-12-04T05:10:23.3684508Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:23.3684884Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:23.3685201Z [36;1mpython -I -B -m venv --without-pip "$MARIAN_ROOT/venv"[0m
+2026-12-04T05:10:23.3685711Z [36;1mpython -I -B -m pip --python "$MARIAN_ROOT/venv/bin/python" --isolated install \[0m
+2026-12-04T05:10:23.3686264Z [36;1m  --no-index --no-deps --require-hashes --only-binary=:all: --no-compile \[0m
+2026-12-04T05:10:23.3686924Z [36;1m  --find-links "$MARIAN_ROOT/conversion-wheels" -r "$MARIAN_PREPARATION_ROOT/marian-conversion-wheels.lock"[0m
+2026-12-04T05:10:23.3687586Z [36;1mpython -I -B -m pip --python "$MARIAN_ROOT/venv/bin/python" --isolated check[0m
+2026-12-04T05:10:23.3729191Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:23.3729523Z env:
+2026-12-04T05:10:23.3729724Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:23.3729985Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:23.3730357Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:23.3730898Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:23.3731668Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:23.3732083Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:23.3732498Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:23.3733060Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:23.3733440Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:23.3733813Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:23.3734225Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:10:23.3734725Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:10:23.3735481Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:10:23.3736243Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:23.3736750Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:10:23.3737101Z ##[endgroup]
+2026-12-04T05:10:24.2587162Z Looking in links: /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels
+2026-12-04T05:10:24.2673237Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/certifi-2026.11.20-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 1))
+2026-12-04T05:10:24.2709285Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 2))
+2026-12-04T05:10:24.2759213Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/click-8.1.8-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 3))
+2026-12-04T05:10:24.2786406Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/ctranslate2-4.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 4))
+2026-12-04T05:10:24.3265699Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/filelock-4.3.2-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 5))
+2026-12-04T05:10:24.3305984Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/fsspec-2026.9.0-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 6))
+2026-12-04T05:10:24.3455662Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 7))
+2026-12-04T05:10:24.3559213Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/huggingface_hub-0.36.2-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 8))
+2026-12-04T05:10:24.3728278Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/idna-3.20-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 9))
+2026-12-04T05:10:24.3760342Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/jinja2-3.1.6-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 10))
+2026-12-04T05:10:24.3788140Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/joblib-1.5.2-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 11))
+2026-12-04T05:10:24.3824292Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 12))
+2026-12-04T05:10:24.3847695Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/mpmath-1.3.0-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 13))
+2026-12-04T05:10:24.3892357Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/networkx-3.7-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 14))
+2026-12-04T05:10:24.4022283Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 15))
+2026-12-04T05:10:24.4443757Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/packaging-26.4-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 16))
+2026-12-04T05:10:24.4472631Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 17))
+2026-12-04T05:10:24.4514780Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/regex-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 18))
+2026-12-04T05:10:24.4566318Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/requests-2.34.2-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 19))
+2026-12-04T05:10:24.4597181Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/sacremoses-0.1.1-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 20))
+2026-12-04T05:10:24.4640163Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 21))
+2026-12-04T05:10:24.4701588Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 22))
+2026-12-04T05:10:24.4781499Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/setuptools-84.2.1-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 23))
+2026-12-04T05:10:24.4875650Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/sympy-1.14.0-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 24))
+2026-12-04T05:10:24.5094309Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 25))
+2026-12-04T05:10:24.5199099Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/torch-2.9.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 26))
+2026-12-04T05:10:24.8717265Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/tqdm-4.70.1-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 27))
+2026-12-04T05:10:24.8778634Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/transformers-4.57.6-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 28))
+2026-12-04T05:10:24.9763441Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/typing_extensions-4.16.0-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 29))
+2026-12-04T05:10:24.9788564Z Processing /home/runner/work/_temp/resonance-marian-47271809344-1/conversion-wheels/urllib3-2.8.0-py3-none-any.whl (from -r /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair/marian-conversion-wheels.lock (line 30))
+2026-12-04T05:10:25.0368889Z Installing collected packages: mpmath, urllib3, typing-extensions, transformers, tqdm, torch, tokenizers, sympy, setuptools, sentencepiece, safetensors, sacremoses, requests, regex, pyyaml, packaging, numpy, networkx, markupsafe, joblib, jinja2, idna, huggingface-hub, hf-xet, fsspec, filelock, ctranslate2, click, charset-normalizer, certifi
+2026-12-04T05:10:30.7497834Z 
+2026-12-04T05:10:30.7529354Z Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 click-8.1.8 ctranslate2-4.9.1 filelock-4.3.2 fsspec-2026.9.0 hf-xet-1.8.0 huggingface-hub-0.36.2 idna-3.20 jinja2-3.1.6 joblib-1.5.2 markupsafe-3.0.4 mpmath-1.3.0 networkx-3.7 numpy-1.26.4 packaging-26.4 pyyaml-6.0.4 regex-2026.12.2 requests-2.34.2 sacremoses-0.1.1 safetensors-0.8.0 sentencepiece-0.2.3 setuptools-84.2.1 sympy-1.14.0 tokenizers-0.22.2 torch-2.9.1+cpu tqdm-4.70.1 transformers-4.57.6 typing-extensions-4.16.0 urllib3-2.8.0
+2026-12-04T05:10:31.1895419Z No broken requirements found.
+2026-12-04T05:10:31.2420032Z ##[group]Run set -euo pipefail
+2026-12-04T05:10:31.2420393Z [36;1mset -euo pipefail[0m
+2026-12-04T05:10:31.2420662Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:10:31.2420987Z [36;1mhost_netns="$(readlink /proc/self/ns/net)"[0m
+2026-12-04T05:10:31.2421837Z [36;1msudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \[0m
+2026-12-04T05:10:31.2422455Z [36;1m  "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \[0m
+2026-12-04T05:10:31.2423171Z [36;1m  preflight --python "$MARIAN_ROOT/venv/bin/python" \[0m
+2026-12-04T05:10:31.2423818Z [36;1m  --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \[0m
+2026-12-04T05:10:31.2424578Z [36;1m  --receipt "$MARIAN_EVIDENCE/abi-owner.json" --child-receipt "$MARIAN_EVIDENCE/abi.json" \[0m
+2026-12-04T05:10:31.2425212Z [36;1m  --log "$MARIAN_EVIDENCE/abi.log" --scratch "$MARIAN_ROOT/abi-scratch"[0m
+2026-12-04T05:10:31.2467992Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:10:31.2468334Z env:
+2026-12-04T05:10:31.2468535Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:10:31.2468791Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:10:31.2469143Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:10:31.2469673Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:10:31.2470183Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:31.2470606Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:10:31.2471024Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:31.2471776Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:31.2472149Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:10:31.2472521Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:10:31.2472951Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:10:31.2473443Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:10:31.2474217Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:10:31.2474981Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:10:31.2475495Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:10:31.2475849Z ##[endgroup]
+2026-12-04T05:11:04.3950114Z ##[group]Run set -euo pipefail
+2026-12-04T05:11:04.3950641Z [36;1mset -euo pipefail[0m
+2026-12-04T05:11:04.3952229Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:11:04.3952949Z [36;1mpython -I -B -X utf8 "$helper/prepare_marian_inputs.py" acquire \[0m
+2026-12-04T05:11:04.3954039Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:11:04.3955064Z [36;1m  --phase models --output "$MARIAN_ROOT/official-models" \[0m
+2026-12-04T05:11:04.3955870Z [36;1m  --receipt "$MARIAN_EVIDENCE/model-acquisition.json" 2>&1[0m
+2026-12-04T05:11:04.4010174Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:11:04.4010511Z env:
+2026-12-04T05:11:04.4010710Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:11:04.4010961Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:11:04.4011589Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:11:04.4012180Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:11:04.4012692Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:04.4013110Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:11:04.4013528Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:04.4013911Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:04.4014298Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:04.4014669Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:11:04.4015080Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:11:04.4015576Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:11:04.4016337Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:11:04.4017327Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:11:04.4017834Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:11:04.4018190Z ##[endgroup]
+2026-12-04T05:11:15.6351386Z ##[group]Run set -euo pipefail
+2026-12-04T05:11:15.6351750Z [36;1mset -euo pipefail[0m
+2026-12-04T05:11:15.6352022Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:11:15.6352342Z [36;1mhost_netns="$(readlink /proc/self/ns/net)"[0m
+2026-12-04T05:11:15.6352821Z [36;1msudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \[0m
+2026-12-04T05:11:15.6353413Z [36;1m  "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \[0m
+2026-12-04T05:11:15.6353891Z [36;1m  convert --python "$MARIAN_ROOT/venv/bin/python" \[0m
+2026-12-04T05:11:15.6354533Z [36;1m  --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \[0m
+2026-12-04T05:11:15.6355326Z [36;1m  --source "$MARIAN_ROOT/official-models/en-uk" --output "$MARIAN_ROOT/converted/en-uk" --direction en-uk \[0m
+2026-12-04T05:11:15.6356060Z [36;1m  --contract "$helper/marian-official-inputs.json" --license-file "$helper/APACHE-2.0.txt" \[0m
+2026-12-04T05:11:15.6356817Z [36;1m  --receipt "$MARIAN_EVIDENCE/conversion-en-uk-owner.json" --child-receipt "$MARIAN_EVIDENCE/conversion-en-uk.json" \[0m
+2026-12-04T05:11:15.6357559Z [36;1m  --log "$MARIAN_EVIDENCE/conversion-en-uk.log" --scratch "$MARIAN_ROOT/convert-en-uk-scratch"[0m
+2026-12-04T05:11:15.6399962Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:11:15.6400297Z env:
+2026-12-04T05:11:15.6400494Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:11:15.6400747Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:11:15.6401288Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:11:15.6401905Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:11:15.6402405Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:15.6402822Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:11:15.6403235Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:15.6403606Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:15.6403978Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:15.6404357Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:11:15.6404769Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:11:15.6405279Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:11:15.6406039Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:11:15.6406837Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:11:15.6407361Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:11:15.6407709Z ##[endgroup]
+2026-12-04T05:11:27.2543250Z ##[group]Run set -euo pipefail
+2026-12-04T05:11:27.2543583Z [36;1mset -euo pipefail[0m
+2026-12-04T05:11:27.2543859Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:11:27.2544185Z [36;1mhost_netns="$(readlink /proc/self/ns/net)"[0m
+2026-12-04T05:11:27.2544681Z [36;1msudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \[0m
+2026-12-04T05:11:27.2545295Z [36;1m  "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \[0m
+2026-12-04T05:11:27.2545798Z [36;1m  convert --python "$MARIAN_ROOT/venv/bin/python" \[0m
+2026-12-04T05:11:27.2546437Z [36;1m  --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \[0m
+2026-12-04T05:11:27.2547414Z [36;1m  --source "$MARIAN_ROOT/official-models/uk-en" --output "$MARIAN_ROOT/converted/uk-en" --direction uk-en \[0m
+2026-12-04T05:11:27.2548145Z [36;1m  --contract "$helper/marian-official-inputs.json" --license-file "$helper/APACHE-2.0.txt" \[0m
+2026-12-04T05:11:27.2548904Z [36;1m  --receipt "$MARIAN_EVIDENCE/conversion-uk-en-owner.json" --child-receipt "$MARIAN_EVIDENCE/conversion-uk-en.json" \[0m
+2026-12-04T05:11:27.2549652Z [36;1m  --log "$MARIAN_EVIDENCE/conversion-uk-en.log" --scratch "$MARIAN_ROOT/convert-uk-en-scratch"[0m
+2026-12-04T05:11:27.2592496Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:11:27.2592831Z env:
+2026-12-04T05:11:27.2593034Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:11:27.2593294Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:11:27.2593640Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:11:27.2594186Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:11:27.2594687Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:27.2595107Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:11:27.2595525Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:27.2595892Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:27.2596263Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:27.2596635Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:11:27.2597047Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:11:27.2597538Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:11:27.2598288Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:11:27.2599056Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:11:27.2599580Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:11:27.2599933Z ##[endgroup]
+2026-12-04T05:11:38.7749203Z ##[group]Run set -euo pipefail
+2026-12-04T05:11:38.7749542Z [36;1mset -euo pipefail[0m
+2026-12-04T05:11:38.7749804Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:11:38.7750124Z [36;1mhost_netns="$(readlink /proc/self/ns/net)"[0m
+2026-12-04T05:11:38.7750625Z [36;1msudo -- /usr/bin/unshare --net -- /usr/bin/python3 -I -B "$helper/namespace_marian.py" \[0m
+2026-12-04T05:11:38.7751451Z [36;1m  "$(id -u)" "$(id -g)" "$host_netns" "$MARIAN_BOOTSTRAP" "$helper/own_marian_conversion.py" \[0m
+2026-12-04T05:11:38.7751956Z [36;1m  long-sources --python "$MARIAN_ROOT/venv/bin/python" \[0m
+2026-12-04T05:11:38.7752606Z [36;1m  --metadata "$helper/marian-input-metadata.json" --wheels "$MARIAN_ROOT/conversion-wheels" --host-netns "$host_netns" \[0m
+2026-12-04T05:11:38.7753479Z [36;1m  --application "$MARIAN_APPLICATION" --pair "$MARIAN_ROOT/converted" --contract "$helper/marian-official-inputs.json" \[0m
+2026-12-04T05:11:38.7754316Z [36;1m  --receipt "$MARIAN_EVIDENCE/long-sources-owner.json" --child-receipt "$MARIAN_EVIDENCE/long-sources.json" \[0m
+2026-12-04T05:11:38.7755020Z [36;1m  --log "$MARIAN_EVIDENCE/long-sources.log" --scratch "$MARIAN_ROOT/long-sources-scratch"[0m
+2026-12-04T05:11:38.7797538Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:11:38.7797879Z env:
+2026-12-04T05:11:38.7798078Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:11:38.7798339Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:11:38.7798700Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:11:38.7799240Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:11:38.7799754Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:38.7800445Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:11:38.7800860Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:38.7801501Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:38.7801882Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:38.7802263Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:11:38.7802693Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:11:38.7803183Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:11:38.7803942Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:11:38.7804712Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:11:38.7805222Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:11:38.7805576Z ##[endgroup]
+2026-12-04T05:11:41.5839734Z ##[group]Run set -euo pipefail
+2026-12-04T05:11:41.5840322Z [36;1mset -euo pipefail[0m
+2026-12-04T05:11:41.5840810Z [36;1mhelper="$MARIAN_PREPARATION_ROOT"[0m
+2026-12-04T05:11:41.5841958Z [36;1m"$MARIAN_ROOT/venv/bin/python" -I -B -X utf8 "$helper/prepare_marian_inputs.py" audit-installed \[0m
+2026-12-04T05:11:41.5843225Z [36;1m  --metadata "$helper/marian-input-metadata.json" --metadata-sha256 "$MARIAN_METADATA_SHA" \[0m
+2026-12-04T05:11:41.5844300Z [36;1m  --phase conversion --wheels "$MARIAN_ROOT/conversion-wheels" \[0m
+2026-12-04T05:11:41.5845127Z [36;1m  --receipt "$MARIAN_EVIDENCE/installed-after.json"[0m
+2026-12-04T05:11:41.5845911Z [36;1mpython -I -B -X utf8 "$helper/retain_marian_conversion.py" \[0m
+2026-12-04T05:11:41.5846810Z [36;1m  --root "$MARIAN_ROOT" --application "$MARIAN_APPLICATION" --qualification "$GITHUB_WORKSPACE/qualification" \[0m
+2026-12-04T05:11:41.5847706Z [36;1m  --qualification-commit "$GITHUB_SHA" --output "$MARIAN_ROOT/private-inputs" \[0m
+2026-12-04T05:11:41.5848660Z [36;1m  --receipt "$MARIAN_EVIDENCE/private-input-binding.json"[0m
+2026-12-04T05:11:41.5849332Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T05:11:41.5891850Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:11:41.5892189Z env:
+2026-12-04T05:11:41.5892391Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:11:41.5892655Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:11:41.5893012Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:11:41.5893536Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:11:41.5894034Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:41.5894452Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:11:41.5894871Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:41.5895246Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:41.5895643Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:11:41.5896022Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:11:41.5896439Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:11:41.5896932Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:11:41.5897690Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:11:41.5898454Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:11:41.5898961Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:11:41.5899330Z ##[endgroup]
+2026-12-04T05:12:04.7033799Z ##[group]Run set -euo pipefail
+2026-12-04T05:12:04.7034118Z [36;1mset -euo pipefail[0m
+2026-12-04T05:12:04.7034478Z [36;1mpython -I -B -X utf8 carr-library/scripts/wait_owner_publisher.py \[0m
+2026-12-04T05:12:04.7035262Z [36;1m  --qualification-root "$GITHUB_WORKSPACE/qualification" --qualification-commit "$GITHUB_SHA" \[0m
+2026-12-04T05:12:04.7035889Z [36;1m  --observation "$MARIAN_EVIDENCE/publisher-request-observation.json" -- \[0m
+2026-12-04T05:12:04.7036502Z [36;1m  --repository "$GITHUB_REPOSITORY" --application-repository Oleksii-debug/AudioTacticalFPS \[0m
+2026-12-04T05:12:04.7037197Z [36;1m  --application-commit "$MARIAN_APPLICATION_COMMIT" --artifact-dir "$MARIAN_ROOT/private-inputs" \[0m
+2026-12-04T05:12:04.7037814Z [36;1m  --manifest "$MARIAN_ROOT/private-inputs/private-handoff-manifest.json" \[0m
+2026-12-04T05:12:04.7038308Z [36;1m  --receipt "$MARIAN_EVIDENCE/private-input-publication.json"[0m
+2026-12-04T05:12:04.7080328Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T05:12:04.7080668Z env:
+2026-12-04T05:12:04.7080873Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:12:04.7081436Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:12:04.7081851Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:12:04.7082386Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:12:04.7082893Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:04.7083329Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:12:04.7083748Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:04.7084119Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:04.7084497Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:04.7084877Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:12:04.7085296Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:12:04.7085782Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:12:04.7086551Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:12:04.7087335Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:12:04.7087842Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:12:04.7091033Z   GH_TOKEN: ***
+2026-12-04T05:12:04.7091558Z ##[endgroup]
+2026-12-04T05:12:28.9832674Z {"asset_count": 2, "owner_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-4bfd52fa7bd01de9c58c", "probe_only": false, "release_id": 468720228, "status": "PASS", "visibility_probe": "PASS_ANONYMOUS_404"}
+2026-12-04T05:12:28.9834190Z {"bounded_error_code": null, "requests": 45, "status": "PASS_ORIGINAL_PUBLISHER_WITH_SERVER_WAIT", "waited_seconds": 0.0, "waits": 0}
+2026-12-04T05:12:29.0009286Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T05:12:29.0009723Z with:
+2026-12-04T05:12:29.0010002Z   name: marian-pair-conversion-evidence-47271809344
+2026-12-04T05:12:29.0010706Z   path: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence/*.json
+/home/runner/work/_temp/resonance-marian-47271809344-1/evidence/*.log
+
+2026-12-04T05:12:29.0011650Z   if-no-files-found: warn
+2026-12-04T05:12:29.0011874Z   retention-days: 14
+2026-12-04T05:12:29.0012084Z   compression-level: 6
+2026-12-04T05:12:29.0012295Z   overwrite: false
+2026-12-04T05:12:29.0012514Z   include-hidden-files: false
+2026-12-04T05:12:29.0012739Z env:
+2026-12-04T05:12:29.0012930Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T05:12:29.0013188Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T05:12:29.0013535Z   MARIAN_APPLICATION_COMMIT: 9bb3a812678d4b58001db98bd7d06fcdfa0ae983
+2026-12-04T05:12:29.0014077Z   MARIAN_METADATA_SHA: 74d8c75ea818301a5260ef7ecb4a46ebcdf0144f58c7fb68e4e1f654d61fe166
+2026-12-04T05:12:29.0014586Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:29.0015013Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-04T05:12:29.0015693Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:29.0016062Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:29.0016436Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-04T05:12:29.0016816Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-04T05:12:29.0017228Z   MARIAN_ROOT: /home/runner/work/_temp/resonance-marian-47271809344-1
+2026-12-04T05:12:29.0017713Z   MARIAN_EVIDENCE: /home/runner/work/_temp/resonance-marian-47271809344-1/evidence
+2026-12-04T05:12:29.0018473Z   MARIAN_PREPARATION_ROOT: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification/carr-library/scripts/qualification/marian_pair
+2026-12-04T05:12:29.0019240Z   MARIAN_APPLICATION: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:12:29.0019740Z   MARIAN_BOOTSTRAP: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python
+2026-12-04T05:12:29.0020095Z ##[endgroup]
+2026-12-04T05:12:29.1771833Z (node:3104) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T05:12:29.1772553Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T05:12:29.1896893Z With the provided path, there will be 25 files uploaded
+2026-12-04T05:12:29.1902631Z Artifact name is valid!
+2026-12-04T05:12:29.1903229Z Root directory input is valid!
+2026-12-04T05:12:29.5570463Z Beginning upload of artifact content to blob storage
+2026-12-04T05:12:30.0674456Z (node:3104) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T05:12:30.7258713Z Uploaded bytes 6499601
+2026-12-04T05:12:30.7839094Z Finished uploading artifact content to blob storage!
+2026-12-04T05:12:30.7840411Z SHA256 digest of uploaded artifact zip is 5700ce923c0097a59342cc961ec2868af9550f3aee79fd895f39314bf7c9db93
+2026-12-04T05:12:30.7842155Z Finalizing artifact upload
+2026-12-04T05:12:31.1603799Z Artifact marian-pair-conversion-evidence-47271809344.zip successfully finalized. Artifact ID 15811467002
+2026-12-04T05:12:31.1605862Z Artifact marian-pair-conversion-evidence-47271809344 has been successfully uploaded! Final size is 6499601 bytes. Artifact ID is 15811467002
+2026-12-04T05:12:31.1612680Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47271809344/artifacts/15811467002
+2026-12-04T05:12:31.1833061Z Post job cleanup.
+2026-12-04T05:12:31.3198596Z Post job cleanup.
+2026-12-04T05:12:31.4262096Z [command]/usr/bin/git version
+2026-12-04T05:12:31.4329632Z git version 2.56.1
+2026-12-04T05:12:31.4378148Z Temporarily overriding HOME='/home/runner/work/_temp/1cbb0128-e608-4cbf-88e6-622ff38d6d22' before making global git config changes
+2026-12-04T05:12:31.4382249Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:12:31.4385373Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/application
+2026-12-04T05:12:31.4440104Z Removing SSH command configuration
+2026-12-04T05:12:31.4451859Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:12:31.4511923Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:12:31.4846307Z Removing HTTP extra header
+2026-12-04T05:12:31.4868380Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:12:31.4916135Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:12:31.5223637Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:12:31.5230735Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:12:31.5289656Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:12:31.5720852Z Post job cleanup.
+2026-12-04T05:12:31.6739215Z [command]/usr/bin/git version
+2026-12-04T05:12:31.6822641Z git version 2.56.1
+2026-12-04T05:12:31.6862181Z Temporarily overriding HOME='/home/runner/work/_temp/54de7aea-e04f-47f3-8644-743ac4de7e20' before making global git config changes
+2026-12-04T05:12:31.6863582Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T05:12:31.6868671Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/qualification
+2026-12-04T05:12:31.6920331Z Removing SSH command configuration
+2026-12-04T05:12:31.6923416Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T05:12:31.6966890Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T05:12:31.7264229Z Removing HTTP extra header
+2026-12-04T05:12:31.7272404Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T05:12:31.7319368Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T05:12:31.7617660Z Removing includeIf entries pointing to credentials config files
+2026-12-04T05:12:31.7627715Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T05:12:31.7677871Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T05:12:31.8093505Z Cleaning up orphan processes
+2026-12-04T05:12:31.8469475Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,111 @@
+{
+  "schema": "resonance-marian-private-two-measured-reader-binding/1",
+  "status": "READY_FOR_NATIVE_CALLER_PEER",
+  "producer": {
+    "qualification": "dd0cecd11f3e59a068ea75bc7de16089874be4da",
+    "run": 47271809344,
+    "job": 144835952275,
+    "original_publication_result": "PASS_REPORTED_BY_OWNER_AND_AUTHENTICATED_ASSET_METADATA_RECHECKED"
+  },
+  "input_and_consuming_application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
+  },
+  "reader": {
+    "path": "carr-library/scripts/materialize_marian_conversion_input.py",
+    "before": "7ec25bcaed8e166e6609fab0f21189645c231f3e",
+    "after": "456056fdfd29346c3779f0b727322e5b3d0b9045",
+    "bytes": 13079,
+    "sha256": "d9d0bb99d62aad1a128ea162814adc2097ac7fa746772debe6d7c31e12129306",
+    "transforms": [
+      {
+        "before": "\"<FINAL_PRIVATE_CONTRACT_SHA256_NOT_YET_AVAILABLE>\"",
+        "after": "\"7d5c6611773f072856c2df2db0ad553170444fcdec3124b62e8bb24c13848c7e\"",
+        "count": 1
+      },
+      {
+        "before": "\"archive\": (\"Resonance-Marian-EN-UK-Conversion-Inputs.zip\", None,\n            \"<FINAL_ARCHIVE_SHA256_NOT_YET_AVAILABLE>\")",
+        "after": "\"archive\": (\"Resonance-Marian-EN-UK-Conversion-Inputs.zip\", 204330876,\n            \"9a5e3476f19922f1ac249644d6ab3332c6141cfed6f07084065674c4e7996497\")",
+        "count": 1
+      },
+      {
+        "before": "\"conversion\": (\"Resonance-Marian-EN-UK-Conversion-Qualification.json\", None,\n            \"<FINAL_QUALIFICATION_SHA256_NOT_YET_AVAILABLE>\")",
+        "after": "\"conversion\": (\"Resonance-Marian-EN-UK-Conversion-Qualification.json\", 130049,\n            \"508f10024223edae0b63338155947b876133883a6417ae4ae182ba12a66fcdee\")",
+        "count": 1
+      }
+    ],
+    "three_unique_forward_inverse_exact": true
+  },
+  "contract": {
+    "path": "carr-library/packaging/owner-engine-inputs/marian-conversion.json",
+    "blob": "cbe8266e6af306b8dde00d7e512e152a233259e9",
+    "bytes": 846,
+    "sha256": "7d5c6611773f072856c2df2db0ad553170444fcdec3124b62e8bb24c13848c7e",
+    "value": {
+      "schema": 2,
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "application_commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+      "application_tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+      "release": {
+        "id": 468720228,
+        "tag": "resonance-owner-47271809344-1-7cf98585",
+        "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+        "asset_count": 2
+      },
+      "files": {
+        "archive": {
+          "id": 830583130,
+          "name": "Resonance-Marian-EN-UK-Conversion-Inputs.zip",
+          "bytes": 204330876,
+          "sha256": "9a5e3476f19922f1ac249644d6ab3332c6141cfed6f07084065674c4e7996497"
+        },
+        "conversion": {
+          "id": 830583858,
+          "name": "Resonance-Marian-EN-UK-Conversion-Qualification.json",
+          "bytes": 130049,
+          "sha256": "508f10024223edae0b63338155947b876133883a6417ae4ae182ba12a66fcdee"
+        }
+      }
+    }
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_marian_conversion_inputs.py",
+    "blob": "21602d545f85172d08c46a64ee67aed04dd688e3",
+    "methods": 13,
+    "all_bodies_byte_exact": true,
+    "prior_actual_source109_receipt": "aedff73e8e082a7f925e9e1e4d6fe0f4ec09d953"
+  },
+  "metadata": {
+    "authenticated_release_and_separate_asset_collection_match": true,
+    "release_id": 468720228,
+    "tag": "resonance-owner-47271809344-1-7cf98585",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "draft": true,
+    "prerelease": true,
+    "published_at": null,
+    "assets": [
+      {
+        "id": 830583130,
+        "name": "Resonance-Marian-EN-UK-Conversion-Inputs.zip",
+        "bytes": 204330876,
+        "digest": "sha256:9a5e3476f19922f1ac249644d6ab3332c6141cfed6f07084065674c4e7996497",
+        "state": "uploaded"
+      },
+      {
+        "id": 830583858,
+        "name": "Resonance-Marian-EN-UK-Conversion-Qualification.json",
+        "bytes": 130049,
+        "digest": "sha256:508f10024223edae0b63338155947b876133883a6417ae4ae182ba12a66fcdee",
+        "state": "uploaded"
+      }
+    ],
+    "sum_bytes": 204460925
+  },
+  "scope": {
+    "all_function_bodies_exact": true,
+    "guard_download_tools_credentials_redirects_paths_deadlines_unchanged": true,
+    "source_acquisition_or_payload_execution": "NOT_RUN_BY_BINDER",
+    "anonymous_visibility": "Original native reader will perform its unchanged genuine404 checks; authenticated metadata recheck here is not a replacement.",
+    "ref_mutation": "NONE"
+  }
+}

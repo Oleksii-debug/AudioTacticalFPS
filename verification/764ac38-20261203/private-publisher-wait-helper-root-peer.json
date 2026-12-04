@@ -1,0 +1,39 @@
+{
+  "schema": "resonance-owner-publisher-server-wait-root-source-peer/1",
+  "status": "COMPLETE_SOURCE_STRUCTURE_CLEAR_PENDING_CONTRACT_EXECUTION",
+  "source": {
+    "blob": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "bytes": 15402,
+    "sha256": "4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500",
+    "lines": 305
+  },
+  "unchanged_stock_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "unchanged_numeric_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+  "observed_problem": {
+    "actual": "80fc054ace52811a35a0e73f42854be32bc8ccf0",
+    "run": 47266899827,
+    "stage": "anonymous application_source_commit GET",
+    "status": 403,
+    "limit": 60,
+    "remaining": 0,
+    "reset_epoch": 1796359188,
+    "observed_epoch": 1796359086,
+    "seconds_to_reset": 102,
+    "earlier_run403_cause": "UNOBSERVED"
+  },
+  "official_semantics_source": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+  "review": [
+    "Complete305-line helper read alongside complete stock request/upload/publish/main and original observer composition.",
+    "Nested class chain delegates every actual request to stock GitHub.request with identical method/path/body/expected/authentication/accept/host. The stock verifier rejects every wrong genuine response before the wrapper considers waiting.",
+    "Eligibility is limited to closed anonymous api.github.com GETs, bodyNone, exact named public-commit or private-visibility stage/expected200or404, actual403or429 and valid numeric exhausted quota/reset. No credential, path, status, body or expected-status replacement.",
+    "Header presence/validity flags distinguish absent Retry-After from malformed present headers; malformed or absent mandatory reset/quota evidence refuses waiting.",
+    "All original connections close before plan admission. Original POST/DELETE and streaming upload calls are never retried; authentication, transport, redirect and generic403 errors still fail.",
+    "Server-directed reset and any valid Retry-After are combined, with1s after the later boundary. Wall and monotonic clocks both gate next GET; bounded sleep slices, totalwait3605s,2retries perGET and8waits bound the path.",
+    "Reports explicitly disclose retry_or_wait_added:true, full policy, each original request and each actual wait, with no response bodies, request URLs or credentials.",
+    "Scoped class/argv restoration and all three complete committed source hashes are rechecked after success/failure. A restoration failure cannot return a success status."
+  ],
+  "contract_tests": "PENDING_INDEPENDENT_TEST_SOURCE_AND_ACTUAL_EXECUTION",
+  "actual_wait": "NOT_RUN",
+  "actual_private_delivery": "NOT_RUN",
+  "caller_note": "An80-minute publication-only workflow envelope would be an explicit new total wall-time limit. It must not be described as independently enforcing the old18-minute nonwaiting work limit unless another mechanism actually enforces that separate limit."
+}

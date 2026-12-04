@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-final6556-owner-consumer-admission-source-review/1",
+  "status": "NO_HISTORICAL_APPLICATION_COMMIT_OR_WHEEL_GATE_FOUND_IN_REVIEWED_DELIVERED_INTERFACES",
+  "scope": "Read-only shipped producer/launcher and unchanged consumer source review; no new native execution or relabelled old receipt.",
+  "final_application": {
+    "commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+  },
+  "prior_complete_source_compatibility": "d5daa2eabe6cfe8ae633768ca289a2a1236ead76",
+  "rechecked_consumer_identities": [
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "before": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+      "final": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+      "same": true
+    },
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "before": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+      "final": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+      "same": true
+    },
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "before": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+      "final": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+      "same": true
+    },
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "before": "184fb64c0e66015455abab882973db95e133a53c",
+      "final": "184fb64c0e66015455abab882973db95e133a53c",
+      "same": true
+    },
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "before": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "final": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "same": true
+    },
+    {
+      "scope": "original52",
+      "path": "carr-library/src/carr_library/transcription_diarization.py",
+      "before": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+      "final": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "before": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+      "final": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "before": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+      "final": "8b4a3a7f9a3645a37730f9c6a285718e825045cd",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "before": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+      "final": "b77015a53183dbce074e0491b29609d5a24f5fb5",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "before": "184fb64c0e66015455abab882973db95e133a53c",
+      "final": "184fb64c0e66015455abab882973db95e133a53c",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "before": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "final": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "same": true
+    },
+    {
+      "scope": "originalF07",
+      "path": "carr-library/src/carr_library/transcription_diarization.py",
+      "before": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+      "final": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",
+      "same": true
+    }
+  ],
+  "components": {
+    "musicgen": {
+      "actual": "0e2c42b4a1ae95e4d5654d9fef9bb49b3f102589",
+      "qualification_commit": "2530428c8f3901ddc53ce20da713715f1abf63c3",
+      "producer_repository": "Oleksii-debug/ChatGPT-Autopilot-ExtensionChatGPT-Autopilot-Extension",
+      "setup_source": "46bba6835ee92ace87fc797742c5c66b0012e772",
+      "launcher": "680020c1623992b5b8bff22dc6b6b25e56ca4fc9",
+      "finding": "Delivered SetupMusicGen.cmd uses its own sealed runtime/python.exe3.11.9 and source helper; no CORE argument or historical application/wheel identity. Generated local-model schema1 binds MusicGen-small/model revision, exact files, AudioCraft896ec7c, own runtime/python.exe and personal noncommercial consent. Final unchanged model_manifest/music consumers admit those fields, select manifest-listed interpreter and exact model/runtime bytes; no CORE commit/wheel digest is consulted."
+    },
+    "nemotron": {
+      "actual": "fb60b2e7b6a417a6f54997c5a3cf0ad85cc4c2b9",
+      "qualification_commit": "21193dac26f34f678a12c35ac097cf612f64e1e7",
+      "pack_source": "ef0dc76ad7b1022ccb0537129bd923fa33df0f2c",
+      "manifest_producer": "51d5513449150122b776e821a1280ea28fcf7681",
+      "finding": "Owner receives a complete moved manifest-ready companion, not the source-only pack builder. Historical52d8 APP/tree pin controls its qualification producer. Delivered runtime-manifest schema1 binds Nemo engine/model/exact assets and versioned executable/model/platform protocol. Final unchanged inspect_runtime loads the explicit manifest, verifies all listed files and exact protocol/native paths; it has no historical application commit or CORE wheel admission."
+    },
+    "dordiai": {
+      "actual": "61ee51ccba529bc5128e7b6e5e02169998566677",
+      "qualification_commit": "1777b3e80a6620fc43665633341a529088dd91df",
+      "pack_source": "d516b4c7b53a0b4399cc3499026e9716778a777f",
+      "added_companion": "6f0a54b709dd84ccd72f0f8ece5eb5b64cfa7bf4",
+      "finding": "Generated local-model preserves the exact original settings/assets with the explicitly reviewed added DLL companion; historical f07/52d8 identities are provenance/qualification data. Final unchanged DordiaiVoicesEngine resolves manifest-relative interpreter/worker/catalogue and versioned JSONL protocol. Native-child admission uses exact manifest paths/hash and declared protocol, not application commit/wheel. The companion checks original bootstrap bytes and child DLL state, with no CORE identity gate. Private diagnostic bodies were not accessed or copied."
+    }
+  },
+  "limits": [
+    "Earlier actual native results remain attached to their real52d8/f07 consuming application revisions.",
+    "This review closes the specific stale-commit/wheel admission concern and establishes source/contract carryforward; it is not a new6556 execution, listening, hardware or quality result.",
+    "Piper/Whisper interface review is delegated separately."
+  ]
+}

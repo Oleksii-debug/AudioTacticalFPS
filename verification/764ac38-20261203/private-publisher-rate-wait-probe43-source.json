@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-owner-publisher-server-wait-source-probe/1",
+  "status": "SOURCE_READY_UNPUBLISHED",
+  "subject": "Actual43 source contracts and original harmless private probe through the opt-in bounded server-wait wrapper",
+  "application": {
+    "commit": "9bb3a812678d4b58001db98bd7d06fcdfa0ae983",
+    "tree": "6e1784170dfb0e4fb5fe466c847e44d818ec24fa",
+    "leaves": 3258
+  },
+  "candidate": {
+    "commit": "b716b8cc056c3b00680ee0b08a48f49750586b01",
+    "tree": "6a50cdc75724ce94b515002caa8c41d835f39155",
+    "parent": "0487042290ae0665bacae82059d9ea0432df093e",
+    "parent_tree": "7a7e823c4637f9d22dd442d10d652c9bdd0023fd",
+    "branch": "resonance/marian-publisher-diagnostic-20261204-764ac38"
+  },
+  "observed_cause": "20197f14cc24252aca3b956fe4ef62e98cc06284",
+  "original24": "760354e068f6c4af704ed91fb3f4503217ed1134",
+  "original_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+  "original_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+  "files": [
+    {
+      "path": "carr-library/scripts/wait_owner_publisher.py",
+      "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+      "root_source_peer": "e1d1d22cbfca3b1b9b34a8da26065389780a9361",
+      "new": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+      "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+      "methods": 24,
+      "author": "product_failures",
+      "independent_peer": "PENDING_RELEASE_STATE",
+      "new": true
+    },
+    {
+      "path": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+      "sha": "06610814149f7a2c06982f37f957bab60998851e",
+      "baseline": "af65704db77007a0fdf9140b9c309d726e4ed097"
+    }
+  ],
+  "workflow_transforms": [
+    {
+      "before": "name: Observe private publisher status without model payload",
+      "after": "name: Qualify bounded server waits with the original harmless private probe",
+      "count": 1
+    },
+    {
+      "before": "    timeout-minutes: 10",
+      "after": "    timeout-minutes: 86",
+      "count": 1
+    },
+    {
+      "before": "      - name: Admit exact source and all nineteen observer and unchanged publisher contracts",
+      "after": "      - name: Admit exact source and all43 unchanged publisher observer and server-wait contracts",
+      "count": 1
+    },
+    {
+      "before": "              \"carr-library/tests/packaging/test_owner_draft_delivery.py\":\"5200ea7f3539e827d108e8721896d9749a3ecf32\"}\n          added=set(list(expected)[:2])|{\".github/workflows/resonance-marian-publisher-diagnostic.yml\"}",
+      "after": "              \"carr-library/tests/packaging/test_owner_draft_delivery.py\":\"5200ea7f3539e827d108e8721896d9749a3ecf32\",\n              \"carr-library/scripts/wait_owner_publisher.py\":\"f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\":\"99c17c07dff4d869570e4b819f1df46e4ef725bd\"}\n          added=set(list(expected)[:2])|{\".github/workflows/resonance-marian-publisher-diagnostic.yml\",\n              \"carr-library/scripts/wait_owner_publisher.py\",\n              \"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\"}",
+      "count": 1
+    },
+    {
+      "before": "          assert set(git(\"diff\",\"--name-status\",baseline,\"HEAD\",\"--\").splitlines())=={\"A\\t\"+name for name in added}",
+      "after": "          parent=\"0487042290ae0665bacae82059d9ea0432df093e\"\n          assert git(\"rev-parse\",\"HEAD^\")==parent\n          assert git(\"rev-parse\",parent+\"^{tree}\")==\"7a7e823c4637f9d22dd442d10d652c9bdd0023fd\"\n          assert set(git(\"diff\",\"--name-status\",baseline,\"HEAD\",\"--\").splitlines())=={\"A\\t\"+name for name in added}\n          assert set(git(\"diff\",\"--name-status\",parent,\"HEAD\",\"--\").splitlines())=={\n              \"M\\t.github/workflows/resonance-marian-publisher-diagnostic.yml\",\n              \"A\\tcarr-library/scripts/wait_owner_publisher.py\",\n              \"A\\tcarr-library/tests/packaging/test_owner_publisher_rate_wait.py\"}",
+      "count": 1
+    },
+    {
+      "before": "              (\"carr-library/tests/packaging/test_owner_draft_delivery.py\",13))):",
+      "after": "              (\"carr-library/tests/packaging/test_owner_draft_delivery.py\",13),\n              (\"carr-library/tests/packaging/test_owner_publisher_rate_wait.py\",24))):",
+      "count": 1
+    },
+    {
+      "before": "json.dumps({\"status\":\"PASS\",\"tests\":19,\"modules\":reports,\"source\":before}",
+      "after": "json.dumps({\"status\":\"PASS\",\"tests\":43,\"modules\":reports,\"source\":before}",
+      "count": 1
+    },
+    {
+      "before": "      - name: Observe the exact original harmless draft probe and its strict privacy guards\n        timeout-minutes: 6",
+      "after": "      - name: Exercise the original harmless draft probe with explicit bounded server waits\n        timeout-minutes: 80",
+      "count": 1
+    },
+    {
+      "before": "          python3 -I -B carr-library/scripts/observe_owner_publisher.py \\\n",
+      "after": "          python3 -I -B carr-library/scripts/wait_owner_publisher.py \\\n",
+      "count": 1
+    }
+  ],
+  "all9_unique_forward_inverse": true,
+  "union": {
+    "before": 3261,
+    "after": 3263,
+    "added": [
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "mode": "100644"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "mode": "100644"
+      }
+    ],
+    "changed": [
+      {
+        "path": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+        "before": "af65704db77007a0fdf9140b9c309d726e4ed097",
+        "after": "06610814149f7a2c06982f37f957bab60998851e"
+      }
+    ],
+    "no_deletion": true,
+    "tree": "6a50cdc75724ce94b515002caa8c41d835f39155",
+    "original3258_unchanged": true
+  },
+  "source_gates": {
+    "stock_publisher": 13,
+    "unchanged_observer": 6,
+    "new_wait_wrapper": 24,
+    "total": 43,
+    "failed_allowed": 0,
+    "skipped_allowed": 0
+  },
+  "actual_probe": {
+    "mode": "original --probe-only",
+    "payload": "original harmless57-byte access probe only",
+    "application_identity": "9bb exact",
+    "new_model_inputs": false,
+    "inference": false,
+    "conversion": false,
+    "original_private_checks": "UNCHANGED",
+    "stock_cleanup_deletes_probe_asset_and_draft": true,
+    "request_report": "explicit outer wait policy, full numeric attempts, source before/after and class restoration"
+  },
+  "limits": {
+    "job_minutes": 86,
+    "source_minutes": 3,
+    "total_publication_envelope_minutes": 80,
+    "max_cumulative_wait_seconds": 3605,
+    "original_per_http_seconds": 180,
+    "separate18minute_nonwait_timer": false
+  },
+  "execution": "NOT_RUN",
+  "ref": "UNCHANGED"
+}

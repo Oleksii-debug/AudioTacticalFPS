@@ -1,0 +1,153 @@
+{
+  "schema": "resonance-audio6556-original-failure-recovery/1",
+  "status": "ORIGINAL_FAILURE_RECOVERED_CAUSE_UNDER_SOURCE_REVIEW",
+  "original": {
+    "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "run": 47258194138,
+    "job": 144790760895,
+    "attempt": 1,
+    "conclusion": "failure",
+    "regression_step": {
+      "completed_at": "2026-12-04T04:57:10Z",
+      "conclusion": "failure",
+      "name": "Run provider safety, source integrity and audio recovery regressions",
+      "number": 15,
+      "started_at": "2026-12-04T03:34:12Z"
+    },
+    "artifact": {
+      "id": 15811345272,
+      "bytes": 312853,
+      "sha256": "ab6e8f9ff4256fc47194a6f208b439be49749c72f77ab7cb0f5fdd4387bb6445",
+      "ordinary_files": 36
+    }
+  },
+  "reader": {
+    "commit": "6f21578dcc8be0081686076a63672c2299eba1de",
+    "run": 47271392896,
+    "job": 144834584365,
+    "conclusion": "success",
+    "publication": "4afb3627a0a91fd117eff81a799ec597065051ed",
+    "source_peer": "a60d7ca641b91cdc6aa1a12ef91bb3bc3eba7225",
+    "full_raw": "81438e21fc377858469891768f613a125a01792f",
+    "raw_sha256": "b4e0ae4bf955626f659574dbe33dac6eba7f99cbb14a849130eef07dd154ea44",
+    "full_report": "123543ba295bdab6c68a8fc68a85310157d7f9b9",
+    "report_sha256": "9496bca1904fedb0c443f0c06b72bdfde79e0906218368949b8eda02ba73cd12"
+  },
+  "observed_counts": {
+    "errors": 0,
+    "failures": 1,
+    "passed": 22550,
+    "skipped": 590,
+    "tests": 23141
+  },
+  "declared_counts": {
+    "errors": 0,
+    "failures": 1,
+    "skipped": 590,
+    "tests": 23175
+  },
+  "declared_minus_observed": 34,
+  "collection": {
+    "collected": 23141,
+    "limit_utf16_units": 32767,
+    "max_assignment_utf16_units_with_nul": 14159,
+    "max_value_utf16_units_with_nul": 14139,
+    "oversized_count": 0,
+    "oversized_labels": []
+  },
+  "collection_matches_junit": true,
+  "all_failure_rows": [
+    {
+      "attributes": {
+        "message": "PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-runneradmin\\\\pytest-0\\\\test_changed_executable_cannot8\\\\replacement.exe' -> 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-runneradmin\\\\pytest-0\\\\test_changed_executable_cannot8\\\\ffmpeg.exe'"
+      },
+      "case": {
+        "classname": "tests.audio.test_res05_ffmpeg_identity",
+        "name": "test_changed_executable_cannot_publish[receipt-replace]",
+        "time": "4.535"
+      },
+      "kind": "failure",
+      "text": "tests\\audio\\test_res05_ffmpeg_identity.py:81: in test_changed_executable_cannot_publish\n    music._render_music(target, **options)\nsrc\\carr_library\\audio\\music.py:1009: in _render_music\n    return _render_music_bound(target, binary=binary, binary_digest=binary_digest,\nsrc\\carr_library\\audio\\music.py:1339: in _render_music_bound\n    _atomic_json(metadata_tmp, provenance)\ntests\\audio\\test_res05_ffmpeg_identity.py:75: in write\n    mutate()\ntests\\audio\\test_res05_ffmpeg_identity.py:53: in mutate\n    replace_binary(binary, kind)\ntests\\audio\\test_res05_ffmpeg_identity.py:34: in replace_binary\n    os.replace(replacement, path)\nE   PermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-runneradmin\\\\pytest-0\\\\test_changed_executable_cannot8\\\\replacement.exe' -> 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-runneradmin\\\\pytest-0\\\\test_changed_executable_cannot8\\\\ffmpeg.exe'"
+    }
+  ],
+  "all_errors": [],
+  "first_fourteen_original_steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job",
+      "number": 1
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "number": 2
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "number": 3
+    },
+    {
+      "conclusion": "success",
+      "name": "Install pinned desktop and separately verified test audio runtime",
+      "number": 4
+    },
+    {
+      "conclusion": "success",
+      "name": "Require fixture imports under the unchanged audio collection mode",
+      "number": 5
+    },
+    {
+      "conclusion": "success",
+      "name": "Require native MP3 decoded boundaries before the full audio selection",
+      "number": 6
+    },
+    {
+      "conclusion": "success",
+      "name": "Verify real offline SAPI output, native controls and OS credential vault",
+      "number": 7
+    },
+    {
+      "conclusion": "success",
+      "name": "Check native player controls or record the unavailable audio device",
+      "number": 8
+    },
+    {
+      "conclusion": "success",
+      "name": "Exercise the installed native effect parameter dialogs",
+      "number": 9
+    },
+    {
+      "conclusion": "success",
+      "name": "Exercise installed native capture, clip and audiobook controls",
+      "number": 10
+    },
+    {
+      "conclusion": "success",
+      "name": "Require recording state and native-control contracts without skips",
+      "number": 11
+    },
+    {
+      "conclusion": "success",
+      "name": "Require exact installed backup receipt integrity without skips",
+      "number": 12
+    },
+    {
+      "conclusion": "success",
+      "name": "Exercise installed book, structured translation and schedule windows",
+      "number": 13
+    },
+    {
+      "conclusion": "success",
+      "name": "Require actual numeric-loopback translation transport",
+      "number": 14
+    }
+  ],
+  "interpretation": [
+    "Exactly one original failure is the fixture replacement os.replace(replacement.exe,ffmpeg.exe) raising Windows PermissionError5 at the receipt mutation boundary.",
+    "The original production executable-change rejection was not reached for this one injected mutation; no source conclusion about a leaked child or external lock is inferred from this exception alone.",
+    "All22550 other observed cases passed;590 original skips and34 declared-counter difference remain explicit. Original XML failure and skip texts plus full36-member identity inventory are retained in the full report.",
+    "This was a completed test failure, not the120-minute aggregate job timeout. No broad rerun or product relaxation occurred.",
+    "Final integrated6556 run47258194135/job144790762461 remains independent; last direct observation05:08Z was in_progress at step54."
+  ]
+}

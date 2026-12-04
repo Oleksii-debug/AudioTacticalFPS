@@ -1,0 +1,128 @@
+{
+  "schema": "resonance-independent-source-invocation-review/1",
+  "scope": "SOURCE_AND_FULL_TREE_ONLY",
+  "reviewer": "product_failures",
+  "verdict": "CLEAR_NO_CONCRETE_INVOCATION_BLOCKER",
+  "packet": "c58a0bfb1a4115a7f2afc3e32ce910882fef0a7e",
+  "workflow": {
+    "before": "af65704db77007a0fdf9140b9c309d726e4ed097",
+    "after": "06610814149f7a2c06982f37f957bab60998851e",
+    "bytes": 6569,
+    "sha256": "46779710c48355752898886b707107c314da8fb27177c2bc4e9b783f6dd32bcc",
+    "all9_forward_unique": true,
+    "all9_inverse_exact": true
+  },
+  "candidate": {
+    "commit": "b716b8cc056c3b00680ee0b08a48f49750586b01",
+    "tree": "6a50cdc75724ce94b515002caa8c41d835f39155",
+    "parent": "0487042290ae0665bacae82059d9ea0432df093e",
+    "parent_tree": "7a7e823c4637f9d22dd442d10d652c9bdd0023fd",
+    "sole_parent_verified": true
+  },
+  "union": {
+    "before": 3261,
+    "after": 3263,
+    "added": [
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "changed": [
+      {
+        "path": ".github/workflows/resonance-marian-publisher-diagnostic.yml",
+        "before": {
+          "sha": "af65704db77007a0fdf9140b9c309d726e4ed097",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "after": {
+          "sha": "06610814149f7a2c06982f37f957bab60998851e",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "deleted": [],
+    "commits_verified": true
+  },
+  "source": {
+    "original_leaves": 3258,
+    "all_originals_sha_mode_type_identical": true,
+    "source_pins": [
+      {
+        "path": "carr-library/scripts/observe_owner_publisher.py",
+        "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      {
+        "path": "carr-library/scripts/publish_owner_draft.py",
+        "sha": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "sha": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+      },
+      {
+        "path": "carr-library/scripts/wait_owner_publisher.py",
+        "sha": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "sha": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      }
+    ],
+    "tests": [
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "count": 6
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "count": 13
+      },
+      {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "count": 24
+      }
+    ],
+    "total": 43
+  },
+  "components": {
+    "publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "wait_helper": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "wait_helper_independent_peer": "e1d1d22cbfca3b1b9b34a8da26065389780a9361",
+    "contracts_authored_by_this_reviewer": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+    "contracts_independent_peer": "0fbd98473b6b00a4a1a7f01955d4c315be7a6ce8"
+  },
+  "findings": [
+    "Complete old/new workflow read and all nine unique literal transformations applied and reversed byte-exactly.",
+    "Complete untruncated candidate/parent trees and both commit objects were independently fetched; only two additions and one workflow replacement; all original3258 application leaves remain identical.",
+    "All six explicit source pins match the actual candidate tree; three complete module counts13+6+24 total43, exact testsRun/no skips before the probe.",
+    "Fresh RUNNER_TEMP evidence path, GITHUB_ENV lifetime, heredoc indentation and isolated -I -B source/helper invocations align.",
+    "Exact pinned helper admission requires the current qualification root/commit and unchanged publisher/observer; argparse separator forwards original --probe-only and exact application identity without a model or payload argument.",
+    "Secret is exposed only to the probe step; persist-credentials=false; observation/log framing remains the executed bounded implementation.",
+    "Source3min/job86min/probe80min accommodates the disclosed bounded server wait; this is an overall envelope, not an independent18min nonwait timer.",
+    "The original publisher decides genuine200/404 outcomes and deletes the harmless probe asset/draft on success; helper adds no POST/upload/DELETE/authenticated or transport retries."
+  ],
+  "boundaries": {
+    "source43_execution": "NOT_RUN_BY_REVIEWER",
+    "probe_execution": "NOT_RUN_BY_REVIEWER",
+    "real_model_inputs": "NONE",
+    "conversion": "NOT_RUN",
+    "native_translation": "NOT_RUN",
+    "private_marian_input_authority": "STILL_UNBOUND"
+  }
+}
