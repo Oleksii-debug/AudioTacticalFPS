@@ -22,8 +22,8 @@ TREE = "6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
 DONOR = APP
 DONOR_TREE = TREE
 ALIAS = "opus-marian-pair-en-uk-634fdc4-uk-en-1b9a2a0-v1"
-BUILDER = "83e68c681c7040f18ba9b3286fd47d540be40104"
-CONTROLLER = "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50"
+BUILDER = "8a3efcc02210dc5799715bd60c15f933afcc00bd"
+CONTROLLER = "f127e57c015c5e10583d23bc8965ba94ec62a236"
 
 def require(value, message):
     if not value:

@@ -98,10 +98,19 @@ class OwnerContracts(unittest.TestCase):
         self.installed = self.root / 'installed/app'
         (self.installed / '.venv/Scripts').mkdir(parents=True)
         (self.installed / '.venv/Scripts/python.exe').write_bytes(b'fixture only')
+        (self.installed / 'runtime').mkdir()
+        base_bytes = b'direct bundled CPython fixture; never executed'
+        (self.installed / 'runtime/python.exe').write_bytes(base_bytes)
+        (self.installed / 'bundle-manifest.json').write_bytes(json.dumps({
+            'schema': 1, 'target': 'Windows x64 / CPython 3.11', 'bundled_python': True,
+            'files': {'runtime/python.exe': sha(base_bytes)},
+        }).encode('utf-8'))
         self.ns.update(
             SUPPORT=self.support, KIT_ROOT=self.root / 'kit',
             sys=SimpleNamespace(prefix=str(self.installed / '.venv'),
                 executable=str(self.installed / '.venv/Scripts/python.exe'),
+                base_prefix=str(self.installed / 'runtime'),
+                _base_executable=str(self.installed / 'runtime/python.exe'),
                 platform='win32', version_info=(3, 11, 18)),
             local_path=lambda value, must_exist=True: Path(value).resolve(strict=must_exist),
         )

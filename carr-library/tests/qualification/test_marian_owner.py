@@ -53,7 +53,7 @@ class OwnerLifetimeContracts(unittest.TestCase):
                                                    "sha256": controller.digest(worker)}}}}
         setup.inputs = lambda: (lock, b"lock")
         setup._command = lambda directory, identity: [
-            str(executable.resolve(strict=True)), "-I", "-S", "-B",
+            str(base_executable.resolve(strict=True)), "-I", "-S", "-B",
             str(directory / "worker.py"), str(directory), identity]
         expected_health = {"nonce": "c" * 32, "pid": 123,
                            "manifest_sha256": manifest_sha, "model_pair": setup.MODEL_PAIR}

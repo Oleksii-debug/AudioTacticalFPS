@@ -41,7 +41,7 @@ QUALIFICATION_PINS = {
     FIREWALL: "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
     PROBE: "f4ccf855a7109eb781d7654669da629acc4c9cf6",
     ADMISSION: "504248217e601b2a4aea79e6515c1ef88adc44c4",
-    BUILDER: "83e68c681c7040f18ba9b3286fd47d540be40104",
+    BUILDER: "8a3efcc02210dc5799715bd60c15f933afcc00bd",
     "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
 }
 APPLICATION_PINS = {
@@ -426,7 +426,7 @@ def run_delivered_start(args, setup, probe, numeric, report, stopped, manifest):
         lock, _ = setup.inputs()
         executables = [native / name for name in lock["runtime"]["files"] if name.lower().endswith(".exe")]
         require(list(command) == setup._command(native, manifest_sha256)
-                and Path(command[0]) == Path(sys.executable).resolve(strict=True)
+                and Path(command[0]) == Path(sys._base_executable).resolve(strict=True)
                 and list(command[1:4]) == ["-I", "-S", "-B"],
                 "The stock isolated worker command differs.")
         require(digest(native / "manifest.json") == manifest_sha256,

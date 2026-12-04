@@ -424,8 +424,49 @@ def prepare(output, *, cancelled=lambda: False):
                 model_label=MODEL, registered=False)
 
 
+def _worker_interpreter():
+    """Admit the direct bundled CPython image, not its venv redirector."""
+    _windows()
+    values = [getattr(sys, name, None) for name in
+              ('prefix', 'base_prefix', 'executable', '_base_executable')]
+    if any(type(value) is not str or not Path(value).is_absolute()
+           or '..' in Path(value).parts for value in values):
+        raise ValueError('The installed interpreter paths are not explicit local identities.')
+    prefix, base, launcher, executable = map(Path, values)
+    checked_directory(prefix)
+    checked_directory(base)
+    plain(launcher)
+    plain(executable)
+    prefix, base, launcher, executable = (
+        path.resolve(strict=True) for path in (prefix, base, launcher, executable))
+    if (prefix.name.casefold() != '.venv' or base != prefix.parent / 'runtime'
+            or launcher != prefix / 'Scripts/python.exe'
+            or executable != base / 'python.exe' or executable == launcher):
+        raise ValueError('Use the direct interpreter from this installed application bundle.')
+    manifest_path = prefix.parent / 'bundle-manifest.json'
+    raw = _read(manifest_path)
+    manifest = _decode(raw)
+    files = manifest.get('files') if type(manifest) is dict else None
+    if (type(manifest) is not dict or type(manifest.get('schema')) is not int
+            or manifest['schema'] != 1 or manifest.get('target') != 'Windows x64 / CPython 3.11'
+            or manifest.get('bundled_python') is not True or type(files) is not dict
+            or not 1 <= len(files) <= 50000
+            or [name for name in files if name.casefold() == 'runtime/python.exe']
+                != ['runtime/python.exe']):
+        raise ValueError('The installed bundle does not admit one direct CPython interpreter.')
+    expected = files['runtime/python.exe']
+    if (type(expected) is not str or re.fullmatch('[0-9a-f]{64}', expected) is None
+            or hashlib.sha256(_read(executable)).hexdigest() != expected):
+        raise ValueError('The direct installed CPython interpreter bytes changed.')
+    if _read(manifest_path) != raw:
+        raise ValueError('The installed interpreter manifest changed during admission.')
+    return executable
+
+
 def _command(root, manifest_sha256):
-    return [str(Path(sys.executable).resolve(strict=True)), '-I', '-S', '-B',
+    # The venv redirector creates another PID. Launch the admitted base image so
+    # the unchanged owned-process PID must equal the worker's real readiness PID.
+    return [str(_worker_interpreter()), '-I', '-S', '-B',
             str(root / 'worker.py'), str(root), manifest_sha256]
 
 def _environment(native, temporary):

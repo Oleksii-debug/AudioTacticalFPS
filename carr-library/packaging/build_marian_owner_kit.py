@@ -38,7 +38,7 @@ RUNTIME_ARCHIVE = "marian-pair-runtime.zip"
 PREFIX = "scripts/qualification/marian_pair/"
 SUPPORT = "packaging/marian-pair-setup/"
 SOURCE_PINS = {
-    SUPPORT + "setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
+    SUPPORT + "setup_marian_translation.py.in": "204d2bd700e2306cc138411762dda7987fc8f0cd",
     SUPPORT + "MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
     "packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
     "packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",

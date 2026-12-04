@@ -56,7 +56,7 @@ jobs:
           if ((git -C $application rev-parse 'HEAD^{tree}').Trim() -cne '6e1784170dfb0e4fb5fe466c847e44d818ec24fa') { throw 'The consuming application tree differs.' }
           git -C $application diff --exit-code HEAD --
           if ($LASTEXITCODE -ne 0) { throw 'The consuming checkout is not immutable.' }
-      - name: Bind every source and run all109 isolated stdlib contracts
+      - name: Bind sources and run original109 plus separate30/45/17 contracts
         timeout-minutes: 20
         run: |
           $ErrorActionPreference = 'Stop'
@@ -72,8 +72,8 @@ jobs:
           base="9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
           tree="6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
           expected={
-              "carr-library/packaging/build_marian_owner_kit.py": "83e68c681c7040f18ba9b3286fd47d540be40104",
-              "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
+              "carr-library/packaging/build_marian_owner_kit.py": "8a3efcc02210dc5799715bd60c15f933afcc00bd",
+              "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "204d2bd700e2306cc138411762dda7987fc8f0cd",
               "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
               "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
               "carr-library/packaging/SetupMarianTranslation.cmd": "653c359a9dc623454bbeda00125a78fd176ec434",
@@ -82,14 +82,14 @@ jobs:
               "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
               "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
               "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
-              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
-              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "aea9b656b23e892c082d294cad07a6818dd15b76",
-              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "3aa35d0c3fca704eb5c765828f22026381f47c57",
+              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "f127e57c015c5e10583d23bc8965ba94ec62a236",
+              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "db594d955dc7c2d3ffe765c01dcbbdc01480b32d",
+              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "cc411ab06e24dc011072480770bdec50a56522f5",
               "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
-              "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
+              "carr-library/tests/qualification/test_marian_owner_setup.py": "c134d8f5963ef465deef4ec7fabdbdee8c21b281",
               "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
               "carr-library/tests/qualification/test_marian_installed_probe.py": "5ffce2f793165a0c294702392e47051ede795f96",
-              "carr-library/tests/qualification/test_marian_owner.py": "b2de7874d10526ea32eccaaf67f67a46274e7834",
+              "carr-library/tests/qualification/test_marian_owner.py": "ba3f9c9ef61d623714cf403d7793ffbb443265cc",
               "carr-library/tests/qualification/test_marian_exports.py": "ea9b6993bb7b3a40fe00b6a302d52da7c3e98d52",
               "carr-library/tests/qualification/test_marian_conversion_materializer.py": "8c0aae49e687adc6551d88c654f28419372379f2",
               "carr-library/tests/qualification/test_marian_owner_delivery.py": "2d205a4b9399b0580bc91e442de6c44ff62de190",
@@ -103,6 +103,8 @@ jobs:
               "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
               "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
               "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
+              "carr-library/tests/qualification/test_marian_direct_interpreter.py": "49f0968a38802509932a87c22bcf5ec6f34b1a11",
+              "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
               "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
               "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "4bf77526df8796b557d4099da1ed5656a57ea871",
               "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
@@ -117,7 +119,8 @@ jobs:
           def git(*args):
               return subprocess.check_output(["git","--no-replace-objects",*args],timeout=30).decode().strip()
           assert git("rev-parse",base+"^{tree}")==tree
-          existing={"carr-library/scripts/publish_owner_draft.py","carr-library/tests/packaging/test_owner_draft_delivery.py"}
+          existing={"carr-library/scripts/publish_owner_draft.py","carr-library/tests/packaging/test_owner_draft_delivery.py",
+                    "carr-library/src/carr_library/audio/windows_job.py"}
           additions=set(expected)-existing
           assert set(git("diff","--name-status",base,"HEAD","--").splitlines())=={"A\t"+p for p in (*additions,workflow)}
           def sources():
@@ -204,6 +207,21 @@ jobs:
               row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
               assert row=={"status":"PASS","tests":count,"skipped":0}
               startup_reports.append({"path":path,**row})
+          launcher_reports=[]
+          launcher_selected=(
+              ("carr-library/tests/qualification/test_marian_direct_interpreter.py",17),
+          )
+          for path,count in launcher_selected:
+              result=subprocess.run([sys.executable,"-I","-B","-X","utf8","-c",script,str(root/path),str(count)],
+                                    capture_output=True,timeout=150,check=False)
+              assert len(result.stdout)<=8*1024**2 and len(result.stderr)<=8*1024**2
+              (evidence/(pathlib.Path(path).stem+".stdout.log")).write_bytes(result.stdout)
+              (evidence/(pathlib.Path(path).stem+".stderr.log")).write_bytes(result.stderr)
+              print(result.stderr.decode("utf-8",errors="replace"),end="")
+              assert result.returncode==0, "Complete direct interpreter contract module failed: "+path
+              row=json.loads(result.stdout.decode("utf-8").splitlines()[-1])
+              assert row=={"status":"PASS","tests":count,"skipped":0}
+              launcher_reports.append({"path":path,**row})
           after=sources()
           assert before==after and not git("diff","--name-only","HEAD","--")
           publisher_report={"status":"PASS","scope":"SEPARATE_PUBLISHER_SOURCE_CONTRACTS_ONLY",
@@ -222,6 +240,17 @@ jobs:
           assert startup_report["tests"]==45
           (evidence/"worker-startup-contracts.json").write_text(json.dumps(startup_report,indent=2)+"\n",
                                                               encoding="utf-8",newline="\n")
+          launcher_report={"status":"PASS","scope":"SEPARATE_MARIAN_DIRECT_INTERPRETER_CONTRACTS_ONLY",
+                           "source_commit":git("rev-parse","HEAD"),
+                           "tests":sum(r["tests"] for r in launcher_reports),"modules":launcher_reports,
+                           "source_before":before,"source_after":after,
+                           "original_marian_source_tests":109,"separate_publisher_source_tests":30,
+                           "separate_worker_startup_source_tests":45,
+                           "pid_control":"ACTUAL_SOURCE_GATE_HOST_NOT_INSTALLED_CORE",
+                           "model_acquisition":"NOT_RUN","translation_inference":"NOT_RUN"}
+          assert launcher_report["tests"]==17
+          (evidence/"direct-interpreter-contracts.json").write_text(json.dumps(launcher_report,indent=2)+"\n",
+                                                                  encoding="utf-8",newline="\n")
           report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),
                   "application_commit":base,"application_tree":tree,"tests":sum(r["tests"] for r in reports),
                   "modules":reports,"source_before":before,"source_after":after,
