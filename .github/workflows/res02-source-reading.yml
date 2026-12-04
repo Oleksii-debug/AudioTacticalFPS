@@ -65,7 +65,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: pytest==9.0.2 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -100,6 +100,7 @@ jobs:
           versions = {name: metadata.version(name) for name, _ in pins}
           assert all(versions[name] == version for name, version in pins), versions
           assert metadata.version('pytest') == '9.0.2'
+          assert metadata.version('reportlab') == '4.4.9'
           modules = {}
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
                        'carr_library.audio.playback',
@@ -127,6 +128,7 @@ jobs:
                     'python': sys.version, 'platform': platform.platform(), 'modules': modules,
                     'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
                     'locked_versions': versions, 'pytest': metadata.version('pytest'),
+                    'reportlab': metadata.version('reportlab'),
                     'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
                     'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
                     'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
