@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "kind": "root-actual-original-acceptance",
+  "status": "SOURCE44_ACCEPTED_NATIVE_NOT_RUN",
+  "candidate": {
+    "commit": "32c34236f400adedc9383e8e7e20ef185b6d0752",
+    "tree": "fae36697e1d7026ddb2acb144639422901b2af6f",
+    "product": {
+      "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+      "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+      "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
+    }
+  },
+  "actual": {
+    "run_id": 47320767942,
+    "attempt": 1,
+    "event": "push",
+    "branch": "verification/res14-omnivoice-inference-stop-source-20261204",
+    "workflow": ".github/workflows/res14-omnivoice-inference-stop-source.yml",
+    "conclusion": "success",
+    "linux_job": 144999379478,
+    "windows_job": 144999379009
+  },
+  "proof": {
+    "commit": "22a0f75c89d72d710922e9cdbff7c27f7c2b62c2",
+    "tree": "7db3e2397635a6c4c19244e8e27924d637a743b0",
+    "sole_parent": "609d0b5831866960d7920e5e4bffd5f805a6fc9d",
+    "manifest": {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/manifest.json",
+      "bytes": 14606,
+      "sha256": "a23cbe7630c12ad7caba8cb85b635840c29b6a9f4d36db556f2a90448ac3f630",
+      "git_blob_sha1": "7d073a082c821cd907966cdb247e38e82a5a195d"
+    },
+    "candidate_leaves_preserved": 3632,
+    "root_preparation_leaf_preserved": true,
+    "proof_additions": 22
+  },
+  "independent_root_review": {
+    "actual_job_primaries_fetched_once_each": true,
+    "strict_framing_reconstructed_originals": 12,
+    "originals_git_bound_to_actual_proof_tree": true,
+    "source_results": {
+      "linux": {
+        "whole_module": "tests/packaging/test_omnivoice_product_qualifier.py",
+        "cases": 44,
+        "functions": 33,
+        "ordered_junit_and_console_ids_sha256": "0dde3b1429cf868ac74b9112b9d18f72638c818a2ba7f8c5e2814c14f0dd0500",
+        "zero_failures_errors_skips": true,
+        "originals": 6,
+        "original_bytes": 34395,
+        "actual_runtime": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "dependencies": {
+          "installed": 73,
+          "exact_pins": 72,
+          "bootstrap_extras": [
+            [
+              "pip",
+              "24.0"
+            ]
+          ]
+        },
+        "source_origins_root_bytes_verified": 25,
+        "qualification_sha256": "8569bf1b8a0c0ff0ecc36418917a22ca7186282eb3ac1e160f24d7cb432c48d7",
+        "junit_sha256": "59fbb5e981c44038f51ddc88b0d216db71b06aa39baaaebbbfaaf019e4c197de",
+        "original_log_sha256": "c78d412ccfa63cbd68e3d416e26fb4afc64a9aa9dbeaebf2a604c5499a4844fb",
+        "command": [
+          "/home/runner/work/_temp/omnivoice-inference-stop-source-runtime/environment/bin/python",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/carr-library/scripts/qualify_omnivoice_inference_stop_source.py",
+          "--project",
+          "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library",
+          "--evidence",
+          "/home/runner/work/_temp/omnivoice-inference-stop-source-evidence",
+          "--control-commit",
+          "32c34236f400adedc9383e8e7e20ef185b6d0752",
+          "--controller-only"
+        ]
+      },
+      "windows": {
+        "whole_module": "tests/packaging/test_omnivoice_product_qualifier.py",
+        "cases": 44,
+        "functions": 33,
+        "ordered_junit_and_console_ids_sha256": "0dde3b1429cf868ac74b9112b9d18f72638c818a2ba7f8c5e2814c14f0dd0500",
+        "zero_failures_errors_skips": true,
+        "originals": 6,
+        "original_bytes": 36096,
+        "actual_runtime": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+        "dependencies": {
+          "installed": 85,
+          "exact_pins": 84,
+          "bootstrap_extras": [
+            [
+              "pip",
+              "26.3"
+            ]
+          ]
+        },
+        "source_origins_root_bytes_verified": 25,
+        "qualification_sha256": "a89f72c4e6e3f8cca42659d680c156ed6a9931d22b5887f1847e1cea92514c8f",
+        "junit_sha256": "0a082ce819a97ad71230ebed69ffb86de4208b756b03f8d7efc605794fafd029",
+        "original_log_sha256": "07b0a4d60e26ed538e9f557ea025e7c65f7effffef7f85bb2dfc53ff3d5b58e9",
+        "command": [
+          "D:\\a\\_temp\\omnivoice-inference-stop-source-runtime\\environment\\Scripts\\python.exe",
+          "-I",
+          "-B",
+          "-X",
+          "utf8",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\qualify_omnivoice_inference_stop_source.py",
+          "--project",
+          "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library",
+          "--evidence",
+          "D:\\a\\_temp\\omnivoice-inference-stop-source-evidence",
+          "--control-commit",
+          "32c34236f400adedc9383e8e7e20ef185b6d0752",
+          "--controller-only"
+        ]
+      }
+    },
+    "loaded_product_origins_verified_from_original_blobs": 25,
+    "current_ci_policy": {
+      "whole_ci_sha256": "3036754d6eb49126d85bf61513a9d071ac2f8e5fecbcbaabb5e57fac9964f07b",
+      "policy_bytes": 16029,
+      "policy_sha256": "b6d1297957b18a37414d3515f93a41a41d15935e708c5160d527cd89730587f7"
+    },
+    "all_declared_dependency_pins_verified": true,
+    "original_28_cases_retained_plus_16_inference_stop_cases": true,
+    "windows_log_parser": "Only console path separators normalized for ordered node comparison; CRLF split for text parsing. All retained original bytes and hashes unchanged."
+  },
+  "actual_original_byte_bindings": [
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/primary.log",
+      "bytes": 180188,
+      "sha256": "633dbce3442932467d55676a06b981fc7c83e6014f9048390f76b081767c3366",
+      "git_blob_sha1": "a49f6a1ff46f3353d16cb40f9575ce3927bb6467"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/controller-junit.xml",
+      "bytes": 5369,
+      "sha256": "59fbb5e981c44038f51ddc88b0d216db71b06aa39baaaebbbfaaf019e4c197de",
+      "git_blob_sha1": "67de872e030a26c53211f051d6da2eb9718694fc"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/controller-source-origins.json",
+      "bytes": 5333,
+      "sha256": "077119120602f4182cf3dc757d4cea4c8bfe67ecd5133062f7aff865dff0c583",
+      "git_blob_sha1": "9d1afc339168382ad8557d7d43bcc0faf3019e34"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/dependencies.json",
+      "bytes": 3147,
+      "sha256": "aecadb6fbb077084e90432b5ab66a39266373e2ea4981f002b340fc745443abd",
+      "git_blob_sha1": "b7920bda99466660991b1d13d968630f2c754dd6"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/controller.json",
+      "bytes": 533,
+      "sha256": "7b19a2faa66ac2f55490247e9f8f88cc9ddf0c7c5d39a49c8bf0159a49ef58f3",
+      "git_blob_sha1": "7224ce4bfe5e3b83fd6f80bd89fa5ce7dc0794d4"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/controller-original.log",
+      "bytes": 13557,
+      "sha256": "c78d412ccfa63cbd68e3d416e26fb4afc64a9aa9dbeaebf2a604c5499a4844fb",
+      "git_blob_sha1": "e948f323aa5122b215e0062496b042b72a67d08e"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/linux/originals/inference-stop-source.json",
+      "bytes": 6456,
+      "sha256": "8569bf1b8a0c0ff0ecc36418917a22ca7186282eb3ac1e160f24d7cb432c48d7",
+      "git_blob_sha1": "cf31a40ebad4231acbb8d62af14a8a9c5618dadc"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/primary.log",
+      "bytes": 185139,
+      "sha256": "874d2760d2e6262af39f8ef21e9ffa3eb04d14e4844c8ab812325c20e0384045",
+      "git_blob_sha1": "30e51ba05b24fb61ff4af337605c2afadb228474"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/controller-junit.xml",
+      "bytes": 5368,
+      "sha256": "0a082ce819a97ad71230ebed69ffb86de4208b756b03f8d7efc605794fafd029",
+      "git_blob_sha1": "54ec58435470d98840aa9b687903e856bda30ddb"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/controller-source-origins.json",
+      "bytes": 5333,
+      "sha256": "077119120602f4182cf3dc757d4cea4c8bfe67ecd5133062f7aff865dff0c583",
+      "git_blob_sha1": "9d1afc339168382ad8557d7d43bcc0faf3019e34"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/dependencies.json",
+      "bytes": 3676,
+      "sha256": "35a64d7938f6a52340094bf30bb50c5fecd6ad25774193fbe2bd2e50e9afbc7b",
+      "git_blob_sha1": "b489ff2245ab3488f53470b0766384f762b96020"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/controller.json",
+      "bytes": 1684,
+      "sha256": "29c98e83cccdfe8fc06268761e93698e6eccf61a0dd1bf880a7b905ff90c3a12",
+      "git_blob_sha1": "0661ec336920b0b578199529259656005cad66d6"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/controller-original.log",
+      "bytes": 13587,
+      "sha256": "07b0a4d60e26ed538e9f557ea025e7c65f7effffef7f85bb2dfc53ff3d5b58e9",
+      "git_blob_sha1": "10a4d36129fbfb50875d97fe6048a706408c7b1a"
+    },
+    {
+      "path": "carr-library/docs/evidence/omnivoice-inference-stop-source-20261204/actual-32c342-47320767942/windows/originals/inference-stop-source.json",
+      "bytes": 6448,
+      "sha256": "a89f72c4e6e3f8cca42659d680c156ed6a9931d22b5887f1847e1cea92514c8f",
+      "git_blob_sha1": "a105aadf85e9fe6958d4bd92c82912ebaf45501d"
+    }
+  ],
+  "previous_full_source_authority": {
+    "control_commit": "b8e604298f47af384e2352a958a7f6557e36c13a",
+    "run_id": 47297077535,
+    "run_attempt": 1,
+    "original_proof_commit": "1d117a1f2ee06f5ec8960a9a82aa723a545a25c0",
+    "original_proof_tree": "8e43d5d4739e2373eb479821f39002d56f4897a1",
+    "root_acceptance_commit": "0d17c8ef436d11de5d47fef010c49fc5227abe9a",
+    "scope": "Previously root-accepted full320 exact75ff source; not executed by this controller-only gate."
+  },
+  "scope": {
+    "accepted": "Complete source44 controller module and its current75ff source/origin/dependency identities on both systems.",
+    "not_performed": [
+      "Native voice model execution",
+      "Native inference Stop",
+      "Application build or installation",
+      "Human listening or linguistic approval",
+      "Private final delivery"
+    ],
+    "next_permitted": "Prepare and root-review a separate native-only binding to this exact source run and original proof. Existing native bounds, acquisition and source/product code remain unchanged."
+  }
+}
