@@ -1,0 +1,28 @@
+RUN: required suite: tests/loopback/test_provider_absolute_deadline.py
+REQUIRED_TRACEBACK_DIAGNOSTIC {"pytest": "9.0.2", "native_timed_watchdog": "REPLACED", "requested_timeout_option": "faulthandler_timeout", "observer": "owned-python-thread-synchronous-gil-frame-walk", "fatal_signal_handler": "UNCHANGED", "limitation": "Snapshot may be delayed while native code holds the GIL; external suite deadline is unchanged."}
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\provider-deadline-runtime\environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives 
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives PASSED [ 25%]
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_malformed_chunk_framing_keeps_its_sanitized_transport_failure PASSED [ 50%]
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete 
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete PASSED [ 75%]
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline 
+tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-8oxe716v\junit.xml -
+============================= slowest 5 durations =============================
+9.01s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline
+6.02s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives
+0.05s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete
+0.01s call     tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_malformed_chunk_framing_keeps_its_sanitized_transport_failure
+0.00s setup    tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives
+==================== 4 passed, 8 subtests passed in 15.31s ====================
+EXIT: required suite: tests/loopback/test_provider_absolute_deadline.py; returncode=0
+PASS: tests/loopback/test_provider_absolute_deadline.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=16.11
+Required suites complete: 1; passed=1; failed=0

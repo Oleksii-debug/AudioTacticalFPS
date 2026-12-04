@@ -2,19 +2,19 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
-    "tree": "8d4b269947af3c62dc3a5014f4f1b0f0cdab32b3",
-    "source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "6b501eec6e4fcfbf6113af484135e428bf517878"
+    "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
   },
   "counts": {
-    "unique_offline": 312,
-    "strict_unique_offline": 308,
-    "common": 273,
-    "linux_offline": 280,
-    "windows_offline": 309,
-    "loopback": 5,
+    "unique_offline": 314,
+    "strict_unique_offline": 310,
+    "common": 275,
+    "linux_offline": 282,
+    "windows_offline": 311,
+    "loopback": 6,
     "mixed": 4
   },
   "groups": {
@@ -291,7 +291,9 @@
       "tests/audio/test_omnivoice_avx2_admission.py",
       "tests/audio/test_omnivoice_avx2_handoff.py",
       "tests/ui/test_omnivoice_toolkit_setup.py",
-      "tests/audio/test_res01_dialog_manifest_authority.py"
+      "tests/audio/test_res01_dialog_manifest_authority.py",
+      "tests/e2e/test_provider_transport_boundaries.py",
+      "tests/e2e/test_provider_transport_contract.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
@@ -339,7 +341,8 @@
       "tests/loopback/test_translation_qwen_adapter.py",
       "tests/security/test_update_https.py",
       "tests/loopback/test_translation_qwen3_adapter.py",
-      "tests/packaging/test_local_qwen3_setup.py"
+      "tests/packaging/test_local_qwen3_setup.py",
+      "tests/loopback/test_provider_absolute_deadline.py"
     ],
     "mixed": [
       "tests/storage/test_res12_restore_writer_close.py",
@@ -447,7 +450,12 @@
     "omnivoice_enrollment_successor": "c3ba3f6d32977779eec60db04a0dbcf4244c7d5c",
     "omnivoice_enrollment_source_control": "ee534166384f167f9b5f72aaef2be7f80a96530c",
     "source_diagnostic_owner": "b180b21d18e6a85a5c9dddd104163ec2143e429b",
-    "current_local_voice_composition": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d"
+    "current_local_voice_composition": "0c5c8fa6a22f7456a960084a8d4980a20575bb2d",
+    "prior_full317_source_control": "3cf08eec61e5512f6df20089e62a5780b5a79f8d",
+    "prior_full317_original_proof": "289755e3b62e0815d8b6a5938444969e8345f91c",
+    "provider_absolute_deadline_product": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "provider_absolute_deadline_source_control": "ce444a00b4dd8d884e56ef9a560993c65aceedf1",
+    "provider_absolute_deadline_source18_proof": "15a0e73f15dfa4b976bce7d03592e2c38708e9f5"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -459,11 +467,11 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 308,
-    "common": 273,
-    "linux_offline": 276,
-    "windows_offline": 305,
-    "loopback": 5
+    "unique_offline": 310,
+    "common": 275,
+    "linux_offline": 278,
+    "windows_offline": 307,
+    "loopback": 6
   },
   "mixed_platform": {
     "node_ids": [
@@ -597,5 +605,215 @@
       "status": "NOT_SCHEDULED",
       "reason": "Retained source differs only in comments from its previously separate native qualification; complete7cases require the actual discovered OCR executable and exact installed OcrModelStore fast eng/osd closure. The Linux distribution OSD fixture does not establish that separate installed model-store authority."
     }
-  ]
+  ],
+  "focused_source_evidence": {
+    "purpose": "Previously accepted focused source evidence is retained for provenance; the new complete 320-module replay remains NOT_RUN until its own actual results.",
+    "proof_commit": "15a0e73f15dfa4b976bce7d03592e2c38708e9f5",
+    "proof_tree": "cb34c4ef8cba965c7f619299166b29ec9dc65d27",
+    "control_commit": "ce444a00b4dd8d884e56ef9a560993c65aceedf1",
+    "product_commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "run_id": 47291396361,
+    "run_attempt": 1,
+    "root_reconstruction": {
+      "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/root-reconstruction.json",
+      "git_blob": "70edf8b92778a494cfbec9f6f3d86d49aa5f05d9",
+      "bytes": 10624,
+      "sha256": "cdf332dcfc583fc35b0a1e7a7ec733aaa9034d2136cd1f294d45a32f0bc9b54c"
+    },
+    "original_case_manifest": {
+      "path": "carr-library/tests/provider_deadline_source.json",
+      "git_blob": "d3790cce131a7badea59ae240510d0058406e079",
+      "bytes": 4932,
+      "sha256": "906644ca0464f6bfa265c0c7cd3b7e23598bbcaffa2379029a103973da4e0a11"
+    },
+    "actual_per_platform": {
+      "linux": {
+        "job_id": 144900408380,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      },
+      "windows": {
+        "job_id": 144900408960,
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "inputs": [
+      {
+        "path": "src/carr_library/providers.py",
+        "git_blob": "474272b64b600a3f8da91969ace35a5bd2836042",
+        "bytes": 84098,
+        "sha256": "25a3df370ccf59bbd9b2a38684689e87cb7a5ec280bfd8974335abc0b2ed0938"
+      },
+      {
+        "path": "scripts/ci_check.py",
+        "git_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61",
+        "bytes": 30738,
+        "sha256": "3036754d6eb49126d85bf61513a9d071ac2f8e5fecbcbaabb5e57fac9964f07b"
+      },
+      {
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "git_blob": "304347d62484e3a61f622202f2fd7293adaa1305",
+        "bytes": 9383,
+        "sha256": "a60a8b951f2d8bd03ee8939c630ef61d7094c41d2eabf2d3a14912f0ef5d486b"
+      },
+      {
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "git_blob": "a17e7b8f9a150584c858967d3bf0c9ab85121772",
+        "bytes": 4169,
+        "sha256": "33fec4372380cbe62bcaebc781cc8e202e586ba0a94d70a0b1e74534bf1d44c0"
+      },
+      {
+        "path": "tests/loopback/test_provider_absolute_deadline.py",
+        "git_blob": "72f6acbd9cc6dfd99c0339250f0cb76128bab506",
+        "bytes": 7746,
+        "sha256": "b62ac8a33e83515d31fccdc6a8ffa7814eeaf2f8569790f9604ae74c2836a440"
+      }
+    ],
+    "complete_modules": [
+      {
+        "path": "tests/e2e/test_provider_transport_boundaries.py",
+        "network": "offline",
+        "node_ids": [
+          "tests/e2e/test_provider_transport_boundaries.py::test_unknown_charge_blocks_different_operation_id_after_restart",
+          "tests/e2e/test_provider_transport_boundaries.py::test_budget_is_reserved_before_any_secret_is_opened",
+          "tests/e2e/test_provider_transport_boundaries.py::test_cancelled_during_vault_access_never_reaches_transport",
+          "tests/e2e/test_provider_transport_boundaries.py::test_failed_vault_access_releases_unsent_cost_but_retains_attempt",
+          "tests/e2e/test_provider_transport_boundaries.py::test_failed_profile_deletion_does_not_destroy_saved_key",
+          "tests/e2e/test_provider_transport_boundaries.py::test_unused_key_cleanup_failure_preserves_committed_profile_state",
+          "tests/e2e/test_provider_transport_boundaries.py::test_key_write_error_is_redacted_and_previous_profile_preserved",
+          "tests/e2e/test_provider_transport_boundaries.py::test_cancellation_during_connect_prevents_post_and_closes_connection",
+          "tests/e2e/test_provider_transport_boundaries.py::test_inherited_tls_key_logging_is_disabled_without_weakening_verification",
+          "tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[False-301.0]",
+          "tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[True-121.0]",
+          "tests/e2e/test_provider_transport_boundaries.py::test_connection_cleanup_exception_cannot_expose_headers"
+        ]
+      },
+      {
+        "path": "tests/e2e/test_provider_transport_contract.py",
+        "network": "offline",
+        "node_ids": [
+          "tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request",
+          "tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification"
+        ]
+      },
+      {
+        "path": "tests/loopback/test_provider_absolute_deadline.py",
+        "network": "numeric-loopback",
+        "node_ids": [
+          "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete",
+          "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline",
+          "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives",
+          "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_malformed_chunk_framing_keeps_its_sanitized_transport_failure"
+        ]
+      }
+    ],
+    "original_files": [
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/conclusion.json",
+        "git_blob": "6e1f0a318755c98a2b0974d27fa140ea52d794a7",
+        "bytes": 3687,
+        "sha256": "cad727c39520a0cf6e0d3d79b9e48166e432d3ffac0a33628f9c2ab9f64ff5da"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/controller.json",
+        "git_blob": "e7504cc257a3745d1276d2f0df253da69891572c",
+        "bytes": 533,
+        "sha256": "111ab7bfc1436d8dedc0c54ac99d3aaae36f37ab8e4e74fa1efcbc41a242090f"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/dependencies.json",
+        "git_blob": "bbba905515472099891e10735fd46a0ca6334ecf",
+        "bytes": 415,
+        "sha256": "f575e8b5b1fd8ba42b22c38640136ed3351d4fa3fcdf8283c48c56a81ef725c9"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/identity-after.json",
+        "git_blob": "08586e6dcfbb94ec08dd0faba37770f852de5622",
+        "bytes": 2190,
+        "sha256": "29cc2115f5d9669045034d8f51e5f19f16aa692e0d4148cf5a3d1e31c18ab70d"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/identity-before.json",
+        "git_blob": "08586e6dcfbb94ec08dd0faba37770f852de5622",
+        "bytes": 2190,
+        "sha256": "29cc2115f5d9669045034d8f51e5f19f16aa692e0d4148cf5a3d1e31c18ab70d"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/loopback.log",
+        "git_blob": "98bff2e4ee274ee84a5b9f1e501878e0c77e78a2",
+        "bytes": 3295,
+        "sha256": "c015e1da680e6933bfdbffc55adc5739741984dae4a87a9ba79ccd23cc6a035e"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/originals/offline.log",
+        "git_blob": "f827a59ab3b55f13ef5c7707cfe4df97e42d02d5",
+        "bytes": 5802,
+        "sha256": "5e62290497676803dfa00add0ced8fb1f8c40dd4b59a07d440e7336646d9cc43"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/linux/primary.log",
+        "git_blob": "e45819b05bd1fa5f6b98c7ab970318ee851a466d",
+        "bytes": 106824,
+        "sha256": "8a301a02a855b7f3b6c9c800d0a42f64708d0b764dbf03145847efebcf8a8e8c"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/root-reconstruction.json",
+        "git_blob": "70edf8b92778a494cfbec9f6f3d86d49aa5f05d9",
+        "bytes": 10624,
+        "sha256": "cdf332dcfc583fc35b0a1e7a7ec733aaa9034d2136cd1f294d45a32f0bc9b54c"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/conclusion.json",
+        "git_blob": "15825da68ffdd35945a8c07927b709e0262d591e",
+        "bytes": 3687,
+        "sha256": "68dcad65fa2a0184e186d43c6c4cf3cc8f45210fda1551e4095b4ff146fa0482"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/controller.json",
+        "git_blob": "60302416246e55f3f9be75c75f52eba8de131745",
+        "bytes": 1684,
+        "sha256": "f2ec4d7a850fd3d05b439427a02f828795a5ce712cc703c89b1f963af7a4c8b5"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/dependencies.json",
+        "git_blob": "48db8dbd7e3f3effe0404c6ce7dc7ae966621cc7",
+        "bytes": 416,
+        "sha256": "2011bbebbe3f548fa6123837da4e58dc474c9260f6de4b9ef0111be453a91ec2"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/identity-after.json",
+        "git_blob": "c98052ec8ffc2cbe04060b11bddbcd9674088c7a",
+        "bytes": 2224,
+        "sha256": "5188fb8e7ad953e4021f01d6dc3c77084fcd1010a556da5fc54ac9d4b71f8483"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/identity-before.json",
+        "git_blob": "c98052ec8ffc2cbe04060b11bddbcd9674088c7a",
+        "bytes": 2224,
+        "sha256": "5188fb8e7ad953e4021f01d6dc3c77084fcd1010a556da5fc54ac9d4b71f8483"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/loopback.log",
+        "git_blob": "a0a342961ed2e6464c809d64073f6d603a1bc791",
+        "bytes": 3309,
+        "sha256": "6fa93662413ead61079e53a6ea99db4269648397695f15d30f06c105d00293ba"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/originals/offline.log",
+        "git_blob": "eee51563c32d023b1e891584feeb66ff770a89b2",
+        "bytes": 5850,
+        "sha256": "4dca9b695f1c467bea50e4da82a48afe6822e8523abd913fc788c410e0fb841a"
+      },
+      {
+        "path": "carr-library/docs/evidence/provider-deadline-source-20261203/actual-ce444/windows/primary.log",
+        "git_blob": "f86f0e833248943332ff4a4d60dbb10ac2d62ebb",
+        "bytes": 108301,
+        "sha256": "9dedcb956f4c4bb3173fdf92c815432fca7797ac60a5a80766aedbfd5e3baefe"
+      }
+    ],
+    "scope": "The same three complete modules are newly scheduled in the 320-module replay; no focused PASS transfers to that replay or to build/install/native acceptance."
+  }
 }
