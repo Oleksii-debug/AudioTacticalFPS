@@ -1,0 +1,24 @@
+{
+  "schema": "res09-hymt3-evaluation-recipes/1",
+  "family": "hymt3-7b-q8_0-public-prospective",
+  "baseline_source_lock_sha256": "286a5de22bcf37ab47efccd59a637035f36d4bdb18e1b21b8b97f3458ce5f135",
+  "default_recipe": "hymt3-readme-hf-dual-eos-absent-eom-v1",
+  "quality_acceptance": "NOT_ACCEPTED",
+  "recipes": {
+    "hymt3-readme-hf-dual-eos-absent-eom-v1": {
+      "id": "hymt3-readme-hf-dual-eos-absent-eom-v1",
+      "label": "Hy3 README sampling + HF dual-EOS via absent-EOM mapping",
+      "sampling": {
+        "temperature": 0.7,
+        "seed": 42,
+        "top_k": 20,
+        "top_p": 0.6,
+        "min_p": 0,
+        "repeat_penalty": 1.05,
+        "presence_penalty": 0,
+        "frequency_penalty": 0,
+        "repeat_last_n": 2048
+      }
+    }
+  }
+}
