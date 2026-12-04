@@ -27,6 +27,9 @@ from urllib.parse import urljoin, urlsplit
 import zipfile
 
 GIB = 1024 ** 3
+COMMIT_ADMISSION_BYTES = 28 * GIB
+COMMIT_PROBE_MAX_SECONDS = 60
+COMMIT_PROBE_ALLOCATED = False
 AUDITOR_BLOB = "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245"
 AUDITOR_BYTES = 39005
 AUDITOR_SHA256 = "22a8e878c9f43423d812a4a69b0a3812c3632a3b75ae5d69e4a76bb7fbeccb62"
@@ -283,27 +286,149 @@ def process_memory():
             "peak_pagefile_bytes": state.PeakPagefileUsage}
 
 
-def capacity(parent, *, downloading):
-    parent = Path(parent).absolute()
-    plain(parent, directory=True)
-    state = memory()
-    weight = MODEL_FILES["model.bin"]["bytes"]
-    require(type(state["logical_processors"]) is int and state["logical_processors"] >= 2,
-            "two logical CPU processors required")
-    require(state["available_physical_bytes"] >= weight + 3 * GIB,
-            "insufficient measured available physical memory")
-    require(state["available_commit_bytes"] >= weight + 4 * GIB,
-            "insufficient measured available commit")
-    disk = shutil.disk_usage(parent).free
-    needed = (sum(row["bytes"] for row in MODEL_FILES.values())
-              + sum(row["bytes"] for row in WHEELS) + MAX_SITE + 2 * GIB
-              if downloading else 2 * GIB)
-    require(disk >= needed, "insufficient measured disk reserve")
-    return {**state, "free_disk_bytes": disk, "required_disk_bytes": needed,
+def _admit_commit(initial, record):
+    """One optional commit probe; the owned process bounds the native API call.
+
+    MEM_COMMIT charges system commit without touching the allocated pages.
+    The post-return 60-second check does not asynchronously interrupt Win32.
+    No allocation address or exception text is retained.
+    """
+    global COMMIT_PROBE_ALLOCATED
+    started = time.monotonic()
+    record.update({"status": "STARTED", "required_available_bytes": COMMIT_ADMISSION_BYTES,
+        "allocation_bytes": COMMIT_ADMISSION_BYTES,
+        "allocation_attempted": False, "allocation_succeeded": False,
+        "release_attempted": False, "release_succeeded": False,
+        "allocation_error_code": None, "release_error_code": None,
+        "pages_touched": False, "system_settings_changed": False,
+        "before": {"global": dict(initial)}, "held": None, "released": None})
+    try:
+        record["phase"] = "before_process_observation"
+        record["before"]["process"] = process_memory()
+        if initial["available_commit_bytes"] >= COMMIT_ADMISSION_BYTES:
+            record.update(status="NOT_NEEDED", phase="complete",
+                          elapsed_seconds=time.monotonic() - started)
+            return initial
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.VirtualAlloc.argtypes = [ctypes.c_void_p, ctypes.c_size_t,
+                                       wintypes.DWORD, wintypes.DWORD]
+        kernel.VirtualAlloc.restype = ctypes.c_void_p
+        kernel.VirtualFree.argtypes = [ctypes.c_void_p, ctypes.c_size_t, wintypes.DWORD]
+        kernel.VirtualFree.restype = wintypes.BOOL
+        address = None
+        primary = cleanup = None
+        after = {}
+        try:
+            record["phase"] = "allocation"
+            record["allocation_attempted"] = True
+            ctypes.set_last_error(0)
+            address = kernel.VirtualAlloc(None, COMMIT_ADMISSION_BYTES, 0x3000, 0x04)
+            record["allocation_succeeded"] = bool(address)
+            if not address:
+                record["allocation_error_code"] = int(ctypes.get_last_error())
+                raise ValueError("commit probe allocation refused")
+            COMMIT_PROBE_ALLOCATED = True
+            record["phase"] = "held_observation"
+            record["held"] = {"global": memory()}
+            record["held"]["process"] = process_memory()
+        except BaseException as error:
+            primary = error
+            record["primary_error_type"] = type(error).__name__
+            record["primary_failure_phase"] = record["phase"]
+        finally:
+            if address:
+                record["release_attempted"] = True
+                try:
+                    ctypes.set_last_error(0)
+                    record["release_succeeded"] = bool(kernel.VirtualFree(address, 0, 0x8000))
+                    if not record["release_succeeded"]:
+                        record["release_error_code"] = int(ctypes.get_last_error())
+                        raise ValueError("commit probe release refused")
+                except BaseException as error:
+                    cleanup = error
+                    record["release_error_type"] = type(error).__name__
+            record["phase"] = "released_observation"
+            record["after_attempt"] = after
+            try:
+                after["global"] = memory()
+                after["process"] = process_memory()
+                if record["release_succeeded"]:
+                    record["released"] = after
+            except BaseException as error:
+                record["after_observation_error_type"] = type(error).__name__
+                if cleanup is None:
+                    cleanup = error
+            record["elapsed_seconds"] = time.monotonic() - started
+        if primary is not None:
+            raise primary
+        if cleanup is not None:
+            raise cleanup
+        record["phase"] = "post_release_admission"
+        require(record["release_succeeded"], "commit probe was not released")
+        require(0 <= record["elapsed_seconds"] <= COMMIT_PROBE_MAX_SECONDS,
+                "commit probe exceeded its post-return time bound")
+        require(after["global"]["available_commit_bytes"] >= COMMIT_ADMISSION_BYTES,
+                "insufficient measured available commit after probe release")
+        record.update(status="PASS_RELEASED", phase="complete")
+        return after["global"]
+    except BaseException as error:
+        record["status"] = "FAIL"
+        record["error_type"] = type(error).__name__
+        raise
+
+
+def capacity(parent, *, downloading, evidence=None):
+    record = {"schema": "resonance-madlad7-capacity/2", "status": "STARTED",
+              "downloading": downloading, "commit_probe": {}}
+    try:
+        parent = Path(parent).absolute()
+        plain(parent, directory=True)
+        record["phase"] = "initial_memory"
+        state = memory()
+        record["initial"] = state
+        weight = MODEL_FILES["model.bin"]["bytes"]
+        record["phase"] = "physical_cpu_disk"
+        require(type(state["logical_processors"]) is int and state["logical_processors"] >= 2,
+                "two logical CPU processors required")
+        require(state["available_physical_bytes"] >= weight + 3 * GIB,
+                "insufficient measured available physical memory")
+        disk = shutil.disk_usage(parent).free
+        needed = (sum(row["bytes"] for row in MODEL_FILES.values())
+                  + sum(row["bytes"] for row in WHEELS) + MAX_SITE + 2 * GIB
+                  if downloading else 2 * GIB)
+        record.update(free_disk_bytes=disk, required_disk_bytes=needed)
+        require(disk >= needed, "insufficient measured disk reserve")
+        record["phase"] = "commit"
+        state = _admit_commit(state, record["commit_probe"])
+        record["phase"] = "fresh_physical_cpu_disk"
+        require(type(state["logical_processors"]) is int and state["logical_processors"] >= 2
+                and state["available_physical_bytes"] >= weight + 3 * GIB,
+                "physical memory or CPU admission changed during commit probe")
+        disk = shutil.disk_usage(parent).free
+        record["released_free_disk_bytes"] = disk
+        require(disk >= needed, "insufficient measured disk reserve after commit probe")
+        result = {**state, "free_disk_bytes": disk, "required_disk_bytes": needed,
             "physical_admission_bytes": weight + 3 * GIB,
-            "commit_admission_bytes": weight + 4 * GIB,
+            "commit_admission_bytes": COMMIT_ADMISSION_BYTES,
             "intra_threads": 2, "inter_threads": 1,
-            "memory_estimate_is_not_actual_peak": True}
+            "memory_estimate_is_not_actual_peak": True,
+            "commit_admission_is_not_a_peak_guarantee": True,
+            "historical_v1_peak_process_commit_bytes": 26313523200,
+            "historical_v1_peak_working_set_bytes": 14366752768,
+            "process_peak_includes_capacity_probe": COMMIT_PROBE_ALLOCATED,
+            "commit_probe": record["commit_probe"]}
+        record.update(status="PASS", phase="complete", admission=result)
+    except BaseException as error:
+        record.update(status="FAIL", error_type=type(error).__name__)
+        if evidence is not None:
+            try:
+                write_new(evidence, record, limit=64 * 1024)
+            except BaseException as evidence_error:
+                error.add_note("capacity evidence retention failed: " + type(evidence_error).__name__)
+        raise
+    if evidence is not None:
+        write_new(evidence, record, limit=64 * 1024)
+    return result
 
 
 def allowed(url, *, first=False):
@@ -551,7 +676,8 @@ def prepare(root, metadata, evidence):
             "preparation evidence must be outside runtime")
     require(not root.exists() and not root.is_symlink(), "diagnostic runtime must be new")
     PREPARATION_PHASE = "capacity"
-    capacity_before = capacity(root.parent, downloading=True)
+    capacity_before = capacity(root.parent, downloading=True,
+        evidence=evidence / "capacity-before.json")
     PREPARATION_PHASE = "inputs"
     root.mkdir(mode=0o700)
     (root / "wheels").mkdir()
@@ -566,7 +692,8 @@ def prepare(root, metadata, evidence):
         api, site, wheel_report = audited_wheels(root / "wheels", python_version)
         write_new(evidence / "wheel-audit.json", wheel_report)
         extract_site(root / "wheels", root / "site", site, api)
-        capacity_before_model = capacity(root.parent, downloading=True)
+        capacity_before_model = capacity(root.parent, downloading=True,
+            evidence=evidence / "capacity-before-model.json")
         for name, pinned in MODEL_FILES.items():
             active = "model/" + name
             row = dict(pinned, url="https://huggingface.co/" + REPOSITORY + "/resolve/" + REVISION + "/" + name)
@@ -809,7 +936,8 @@ def admitted_runtime(root, manifest_sha256, *, threads=2, evidence=None):
     identity = None
     try:
         value, expected = manifest(root, manifest_sha256)
-        before = capacity(root.parent, downloading=False)
+        before = capacity(root.parent, downloading=False,
+            evidence=evidence / "capacity-before.json")
         with ExitStack() as stack:
             held = {}
             for name, row in sorted(expected.items()):
@@ -881,6 +1009,7 @@ def admitted_runtime(root, manifest_sha256, *, threads=2, evidence=None):
                         "held_input_after_audit": True, "model_unloaded": translator is not None,
                         "native_pending_before_unload": pending, "imported": imported,
                         "native_modules_after": modules, "process_memory": process_memory(),
+                        "process_peak_includes_capacity_probe": COMMIT_PROBE_ALLOCATED,
                         "memory_after": memory(), "parent_job_settlement": "CALLER_REQUIRED"}
                     write_new(evidence / "runtime-after.json", after)
                 except BaseException as error:

@@ -1,6 +1,6 @@
 """Consequential runtime admission controls; no model weights or inference."""
 import copy
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.util
 import io
@@ -102,6 +102,57 @@ class Connection:
 
     def close(self):
         self.closed = True
+
+
+class CommitFunction:
+    def __init__(self, name, value, calls):
+        self.name, self.value, self.calls = name, value, calls
+
+    def __call__(self, *args):
+        self.calls.append((self.name, args))
+        if isinstance(self.value, BaseException):
+            raise self.value
+        return self.value
+
+
+def capacity_state(commit=None):
+    return {"available_physical_bytes": runtime.MODEL_FILES["model.bin"]["bytes"] + 3 * runtime.GIB,
+        "available_commit_bytes": runtime.COMMIT_ADMISSION_BYTES if commit is None else commit,
+        "total_physical_bytes": 16 * runtime.GIB, "total_commit_bytes": 64 * runtime.GIB,
+        "logical_processors": 2}
+
+
+@contextmanager
+def commit_controls(states, *, allocated=0x123400, released=True,
+                    elapsed=1.0, process_effect=None, disk_values=None, times=None):
+    calls = []
+    kernel = types.SimpleNamespace(
+        VirtualAlloc=CommitFunction("allocate", allocated, calls),
+        VirtualFree=CommitFunction("release", released, calls))
+    memories = iter(states)
+    processes = iter(process_effect) if process_effect is not None else None
+    disks = iter(disk_values) if disk_values is not None else None
+    default_process = {"private_commit_bytes": 123, "peak_pagefile_bytes": 456,
+        "working_set_bytes": 789, "peak_working_set_bytes": 987}
+    def observe(kind, values, default=None):
+        calls.append((kind, ()))
+        value = next(values) if values is not None else default
+        if isinstance(value, BaseException):
+            raise value
+        return copy.deepcopy(value)
+    with ExitStack() as stack:
+        stack.enter_context(patch.object(runtime, "memory", side_effect=lambda: observe("memory", memories)))
+        stack.enter_context(patch.object(runtime, "process_memory",
+            side_effect=lambda: observe("process", processes, default_process)))
+        dll = stack.enter_context(patch.object(runtime.ctypes, "WinDLL", return_value=kernel))
+        stack.enter_context(patch.object(runtime.ctypes, "set_last_error"))
+        stack.enter_context(patch.object(runtime.ctypes, "get_last_error", return_value=1455))
+        stack.enter_context(patch.object(runtime.time, "monotonic",
+            side_effect=times if times is not None else [100.0, 100.0 + elapsed]))
+        stack.enter_context(patch.object(runtime, "COMMIT_PROBE_ALLOCATED", False))
+        stack.enter_context(patch.object(runtime.shutil, "disk_usage", side_effect=lambda _:
+            types.SimpleNamespace(free=next(disks) if disks is not None else 100 * runtime.GIB)))
+        yield types.SimpleNamespace(calls=calls, kernel=kernel, dll=dll)
 
 
 class RuntimeTests(unittest.TestCase):
@@ -286,25 +337,25 @@ class RuntimeTests(unittest.TestCase):
             api.audit_target_tree(site, expected)
 
     def test_fresh_capacity_checks_physical_commit_cpu_and_disk(self):
-        weight = runtime.MODEL_FILES["model.bin"]["bytes"]
-        base = {"available_physical_bytes": weight + 3 * runtime.GIB,
-                "available_commit_bytes": weight + 4 * runtime.GIB,
-                "total_physical_bytes": 16 * runtime.GIB, "total_commit_bytes": 32 * runtime.GIB,
-                "logical_processors": 4}
-        with patch.object(runtime, "memory", return_value=base), \
-                patch.object(runtime.shutil, "disk_usage", return_value=types.SimpleNamespace(free=100 * runtime.GIB)):
+        base = capacity_state()
+        with commit_controls([base]) as control:
             measured = runtime.capacity(self.root, downloading=True)
+            control.dll.assert_not_called()
         self.assertTrue(measured["memory_estimate_is_not_actual_peak"])
-        for field in ("available_physical_bytes", "available_commit_bytes", "logical_processors"):
+        self.assertEqual(measured["commit_admission_bytes"], 28 * runtime.GIB)
+        # Below-threshold commit is covered by the allocation/refusal controls;
+        # these original physical/CPU/disk failures must stop before any probe.
+        for field in ("available_physical_bytes", "logical_processors"):
             changed = dict(base)
             changed[field] = 1
-            with self.subTest(field=field), patch.object(runtime, "memory", return_value=changed), \
-                    self.assertRaises(ValueError):
-                runtime.capacity(self.root, downloading=False)
-        with patch.object(runtime, "memory", return_value=base), \
-                patch.object(runtime.shutil, "disk_usage", return_value=types.SimpleNamespace(free=1)), \
-                self.assertRaises(ValueError):
-            runtime.capacity(self.root, downloading=True)
+            with self.subTest(field=field), commit_controls([changed]) as control:
+                with self.assertRaises(ValueError):
+                    runtime.capacity(self.root, downloading=False)
+                control.dll.assert_not_called()
+        with commit_controls([base], disk_values=[1]) as control:
+            with self.assertRaises(ValueError):
+                runtime.capacity(self.root, downloading=True)
+            control.dll.assert_not_called()
 
     def test_exact_https_redirect_whole_hash_and_closed_connections(self):
         first = Response(status=302, headers={"Location": "https://us.aws.cdn.hf.co/fixed?signature=private"})
@@ -608,6 +659,170 @@ class RuntimeTests(unittest.TestCase):
             runtime.closure(changed, "3.11.9")
         with self.assertRaises(ValueError):
             runtime.closure(audits, "3.9.9")
+
+    def test_commit_boundary_skips_allocation_and_retains_json_native_receipt(self):
+        for extra in (0, 1):
+            target = self.root / ("capacity-skip-" + str(extra) + ".json")
+            with commit_controls([capacity_state(runtime.COMMIT_ADMISSION_BYTES + extra)]) as control:
+                measured = runtime.capacity(self.root, downloading=False, evidence=target)
+                control.dll.assert_not_called()
+                self.assertFalse(any(name in ("allocate", "release") for name, _ in control.calls))
+            report = json.loads(target.read_bytes())
+            self.assertEqual(report["status"], "PASS")
+            self.assertEqual(report["admission"], measured)
+            self.assertEqual(report["commit_probe"]["status"], "NOT_NEEDED")
+            self.assertFalse(report["commit_probe"]["allocation_attempted"])
+            self.assertIsNone(report["commit_probe"]["released"])
+            self.assertFalse(measured["process_peak_includes_capacity_probe"])
+            self.assertEqual(measured["historical_v1_peak_process_commit_bytes"], 26313523200)
+            self.assertEqual(measured["historical_v1_peak_working_set_bytes"], 14366752768)
+            self.assertTrue(measured["commit_admission_is_not_a_peak_guarantee"])
+
+    def test_commit_probe_exact_win32_arguments_release_before_json_and_sticky_peak_scope(self):
+        low, held, released = capacity_state(1), capacity_state(0), capacity_state()
+        target = self.root / "capacity-probed.json"
+        actual_write = runtime.write_new
+        with commit_controls([low, held, released, released],
+                             times=[100.0, 101.0, 102.0, 103.0]) as control:
+            def write(path, value, **kwargs):
+                control.calls.append(("write", ()))
+                return actual_write(path, value, **kwargs)
+            with patch.object(runtime, "write_new", side_effect=write):
+                measured = runtime.capacity(self.root, downloading=False, evidence=target)
+            self.assertEqual([name for name, _ in control.calls],
+                ["memory", "process", "allocate", "memory", "process",
+                 "release", "memory", "process", "write"])
+            self.assertEqual([args for name, args in control.calls if name == "allocate"],
+                             [(None, 28 * runtime.GIB, 0x3000, 0x04)])
+            self.assertEqual([args for name, args in control.calls if name == "release"],
+                             [(0x123400, 0, 0x8000)])
+            self.assertEqual(control.kernel.VirtualAlloc.argtypes,
+                [runtime.ctypes.c_void_p, runtime.ctypes.c_size_t,
+                 runtime.wintypes.DWORD, runtime.wintypes.DWORD])
+            self.assertIs(control.kernel.VirtualAlloc.restype, runtime.ctypes.c_void_p)
+            self.assertEqual(control.kernel.VirtualFree.argtypes,
+                [runtime.ctypes.c_void_p, runtime.ctypes.c_size_t, runtime.wintypes.DWORD])
+            self.assertIs(control.kernel.VirtualFree.restype, runtime.wintypes.BOOL)
+            # A later skipped probe in this same process cannot erase the peak qualifier.
+            later = runtime.capacity(self.root, downloading=False)
+            self.assertEqual(later["commit_probe"]["status"], "NOT_NEEDED")
+            self.assertTrue(later["process_peak_includes_capacity_probe"])
+            self.assertEqual(sum(name == "allocate" for name, _ in control.calls), 1)
+        report = json.loads(target.read_bytes())
+        self.assertEqual(report["admission"], measured)
+        probe = report["commit_probe"]
+        self.assertEqual(probe["status"], "PASS_RELEASED")
+        self.assertTrue(probe["allocation_succeeded"] and probe["release_succeeded"])
+        self.assertEqual(probe["before"]["global"], low)
+        self.assertEqual(probe["held"]["global"], held)
+        self.assertEqual(probe["released"]["global"], released)
+        self.assertEqual(probe["released"], probe["after_attempt"])
+        self.assertEqual(probe["elapsed_seconds"], 1.0)
+        self.assertFalse(probe["pages_touched"] or probe["system_settings_changed"])
+        self.assertTrue(measured["process_peak_includes_capacity_probe"])
+        serialized = target.read_text("ascii")
+        self.assertNotIn(str(0x123400), serialized)
+        self.assertNotIn(str(self.root), serialized)
+
+    def test_commit_probe_failure_and_cancellation_preserve_primary_and_always_attempt_release(self):
+        process = {"private_commit_bytes": 1}
+        for label in ("allocation_null", "allocation_error", "held_error", "held_cancel",
+                      "release_false", "primary_and_release", "after_error"):
+            primary = (KeyboardInterrupt("private cancellation text") if label == "held_cancel"
+                else RuntimeError("private exception text"))
+            low, held, high = capacity_state(1), capacity_state(0), capacity_state()
+            allocated = 0 if label == "allocation_null" else (
+                primary if label == "allocation_error" else 0x123400)
+            release = label not in ("release_false", "primary_and_release")
+            states = ([low, high] if label in ("allocation_null", "allocation_error")
+                else [low, held, primary if label == "after_error" else high])
+            effects = ([process, primary, process]
+                if label in ("held_error", "held_cancel", "primary_and_release") else None)
+            target = self.root / ("capacity-" + label + ".json")
+            with self.subTest(label=label), commit_controls(states, allocated=allocated,
+                    released=release, process_effect=effects) as control:
+                with self.assertRaises(BaseException) as caught:
+                    runtime.capacity(self.root, downloading=False, evidence=target)
+                if label not in ("allocation_null", "release_false"):
+                    self.assertIs(caught.exception, primary)
+                else:
+                    self.assertIsInstance(caught.exception, ValueError)
+                expected_frees = 0 if label in ("allocation_null", "allocation_error") else 1
+                self.assertEqual(sum(name == "release" for name, _ in control.calls), expected_frees)
+            report = json.loads(target.read_bytes())
+            self.assertEqual(report["status"], "FAIL")
+            probe = report["commit_probe"]
+            self.assertEqual(probe["status"], "FAIL")
+            self.assertEqual(probe["release_attempted"], bool(expected_frees))
+            if label == "allocation_null":
+                self.assertEqual(probe["allocation_error_code"], 1455)
+            if not release:
+                self.assertEqual(probe["release_error_code"], 1455)
+                self.assertEqual(probe["release_error_type"], "ValueError")
+                self.assertIsNone(probe["released"])
+            if label == "primary_and_release":
+                self.assertEqual(probe["primary_error_type"], "RuntimeError")
+            self.assertNotIn("private exception text", target.read_text("ascii"))
+            self.assertNotIn("private cancellation text", target.read_text("ascii"))
+
+    def test_commit_probe_postrelease_deadline_capacity_and_fresh_disk_bounds(self):
+        for label in ("exact", "elapsed", "commit", "physical", "disk"):
+            final = capacity_state()
+            if label == "commit":
+                final["available_commit_bytes"] -= 1
+            if label == "physical":
+                final["available_physical_bytes"] -= 1
+            target = self.root / ("capacity-bound-" + label + ".json")
+            with self.subTest(label=label), commit_controls(
+                    [capacity_state(1), capacity_state(0), final],
+                    elapsed=60.001 if label == "elapsed" else 60.0,
+                    disk_values=[100 * runtime.GIB, 1] if label == "disk" else None) as control:
+                if label == "exact":
+                    measured = runtime.capacity(self.root, downloading=False, evidence=target)
+                    self.assertEqual(measured["available_commit_bytes"], 28 * runtime.GIB)
+                else:
+                    with self.assertRaises(ValueError):
+                        runtime.capacity(self.root, downloading=False, evidence=target)
+                self.assertEqual(sum(name == "release" for name, _ in control.calls), 1)
+            report = json.loads(target.read_bytes())
+            self.assertEqual(report["status"], "PASS" if label == "exact" else "FAIL")
+            self.assertTrue(report["commit_probe"]["release_succeeded"])
+            self.assertIsNotNone(report["commit_probe"]["released"])
+
+    def test_capacity_evidence_collision_never_replaces_file_or_masks_primary_cancellation(self):
+        target = self.root / "existing-capacity.json"
+        target.write_bytes(b"foreign evidence")
+        with commit_controls([capacity_state()]):
+            with self.assertRaises(FileExistsError):
+                runtime.capacity(self.root, downloading=False, evidence=target)
+        self.assertEqual(target.read_bytes(), b"foreign evidence")
+        cancel = KeyboardInterrupt("not for retained evidence")
+        with commit_controls([capacity_state(1), capacity_state(0), capacity_state()],
+                process_effect=[{}, cancel, {}]) as control:
+            with self.assertRaises(KeyboardInterrupt) as caught:
+                runtime.capacity(self.root, downloading=False, evidence=target)
+            self.assertIs(caught.exception, cancel)
+            self.assertEqual(sum(name == "release" for name, _ in control.calls), 1)
+        self.assertEqual(target.read_bytes(), b"foreign evidence")
+        self.assertEqual(cancel.__notes__, ["capacity evidence retention failed: FileExistsError"])
+
+    def test_real_windows_commit_release_abi_with_small_finite_allocation(self):
+        # Exercise the real ABI with64KiB only; this is not a28GiB/model-capacity claim.
+        initial = runtime.memory()
+        initial["available_commit_bytes"] = 0
+        record = {}
+        with patch.object(runtime, "COMMIT_ADMISSION_BYTES", 64 * 1024), \
+                patch.object(runtime, "COMMIT_PROBE_ALLOCATED", False):
+            after = runtime._admit_commit(initial, record)
+            self.assertTrue(runtime.COMMIT_PROBE_ALLOCATED)
+        self.assertEqual(record["allocation_bytes"], 64 * 1024)
+        self.assertEqual(record["status"], "PASS_RELEASED")
+        self.assertTrue(record["allocation_succeeded"] and record["release_succeeded"])
+        self.assertGreaterEqual(after["available_commit_bytes"], 64 * 1024)
+        self.assertGreater(record["held"]["process"]["private_commit_bytes"], 0)
+        self.assertGreater(record["released"]["process"]["private_commit_bytes"], 0)
+        self.assertFalse(record["pages_touched"] or record["system_settings_changed"])
+
 
 
 if __name__ == "__main__":
