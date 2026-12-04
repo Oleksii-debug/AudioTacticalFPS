@@ -1,5 +1,13 @@
 # Реєстр виконання «Резонансу»
 
+## 5 грудня 2026 — DONE: OpenVoice authority і незалежний старт точного CI
+
+**DONE_SOURCE_INTEGRATION — локальний code commit `1b9883c83fc13415c27c9db8ab6e0cd9d8262ec9`.** Прийнято canonical `4f08d75d` зі збереженням сильніших carrier guards. П’ять повних OpenVoice модулів дали **308 PASS**, контролер — **27 PASS**; первинні журнали збережені. Точна нова вибірка Windows bulk — **A6665+B118=6783**, 240 входжень/235 модулів і481 Python-файл; це обов’язковий склад, а не виконаний native результат.
+
+**DONE — новий фактичний wheel та встановлення.** SHA256 `8b4714a6f1f961edfc278fed5990c344997d5d47f8ebf9dd60659741a4c594dc`, 2815689байтів, 553 payload/481 Python; звірка з Git, встановлення, ізольовані імпорти й дев’ять self-test операцій PASS. [Точна квитанція](acceptance/canonical-convergence-20261204/canonical-4f-installed-package-review.json).
+
+**DONE — усунено блокування стартуCI паралельним рухом base.** До існуючого CARR push-тригера додано лише точну integration-гілку; решта workflow, PR-тригери, бюджети й перевірки збережені. **IN_PROGRESS — виконання нового Windows/native head та кінцевий реліз [PR#2162](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2162)**. [Зведений звіт](acceptance/canonical-convergence-20261204/README_UK.md). Історичні квитанції й обмеження нижче залишені незмінними.
+
 ## 5 грудня 2026 — DONE: зведений код та встановлений пакет, Windows-приймання триває
 
 **DONE_SOURCE_INTEGRATION.** Прийняті cloud-зміни до `d7fecbbf` і канонічні до `944c8a5e` зведено у локальний code commit `1d3f3d47247e40c1d716f09f2c38b537d4f8822b` (tree `671f4c3c6a60e84196cdc0355201938effeb79b3`). Збережені сильніші runtime/notice/cleanup guards, історія перекладів, durable COMMIT, доступні UI-назви, CPU-голос та SAPI. Прийняті нові media/BibTeX/Word/PCM16 перевірки; 44 дублікати локалізації після автоматичного merge усунені.
@@ -862,3 +870,14 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 ## 2026-12-04 — DONE: остаточне зведення SAPI 4 з c7
 
 Після приймання Stop, media verification і бібліографічних виправлень збережено всі 13 канонічних шляхів. Точне source-дерево `4ebeda669cc5bf128351adc0e2e34620ea6019ac` незалежно прийняте: 27 controller PASS, 0 FAIL/SKIP; усі сім owner-викликів допущені зі збереженими режимами й лімітами; усі 109 finite pins та шість bulk pins збігаються. Склад 550/478 незмінний; чотири додаткові бібліографічні випадки піднімають оголошену bulk-вимогу до **A6521 + B117 = 6638**. Ці 6638 не позначені виконаними. [Оригінальний журнал і точні межі зведення](acceptance/res-finish-sapi4-c7-20261204/README_UK.md). Windows цього складу ще NOT_RUN у момент запису; попередні snapshots залишені дослівно.
+
+
+## DONE — RES-FINISH: OpenVoice в поточному SAPI4/PCM складі, 2026-12-05
+
+Прийнятий PR #2190 зведено з canonical944c8a5e без втрати SAPI4, source/installed backup, Book, reader, translation чи нових PCM bounds. Source commit93adb0bcec0353a949f2f7ed65d03f3b0e6f0e76/treec84f400d248fb951507f10a35d16f1bae799f866 точно відповідає локально виконаномуbc1fd254. 41 donor path незмінний; лише три файли контролю зведені з актуальними перевірками.
+
+DONE: 21 повний модуль/1073 parentPASS окремо source та fresh isolated installed,0FAIL/SKIP; кожний із21 installed-модулів перевірив478 Python-файлів. Wheel550/478, SHA25637f447918edccba01f1cd61c82368651afecfcd08d14d9352a52b69348ae785f. Попередні20/1040, первинні build/preimport failures, точні команди, незалежні ACCEPT і маніфест збережені в docs/acceptance/res-finish-openvoice-20261205/. Повторені випадки не сумуються;41 subreport окремо.
+
+DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk selector occurrences та mandatory owner gates збережені. Нова11-case вибірка дає requiredA6532+B117=6649; повнийbulk тут NOT_RUN. Новий Windows package, real model/voice, фізичне прослуховування й ручне приймання лишаються окремими відкритими умовами. Наявний815 owner run47441798226 не перезапускався й не оголошувався PASS.
+
+Канонічний PR #2190 фактично merged peer якcc22fef9315ac8a9abf3b98f3e0dd0dcdbed0250. Незалежний повний diff з виконанимbc1fd254 містить лише14 peer evidence-файлів; усі product/test/workflow/packaging та інші байти однакові. Новий receipt додає лише докази1073/1073, зберігаючи обидва пакети й чинну канонічну реалізацію.

@@ -61,11 +61,14 @@ class SelectionAndResults(unittest.TestCase):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
         self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
-        self.assertEqual(len(original), 239)
-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
+        self.assertEqual(len(original), 240)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
-        self.assertEqual(original[-1], 'tests/audio/test_res03_book_error_receipts.py')
-        self.assertEqual(len(plans['A']), 233)
+        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
+                         '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8')
+        self.assertEqual(original[-2], 'tests/audio/test_res03_book_error_receipts.py')
+        self.assertEqual(original[-1], 'tests/audio/test_res01_named_openvoice_output_authority.py')
+        self.assertEqual(len(plans['A']), 234)
         self.assertEqual(len(plans['B']), 6)
         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
         repeated = {key: count for key, count in Counter(original).items() if count > 1}
@@ -79,12 +82,13 @@ class SelectionAndResults(unittest.TestCase):
         for args in variants:
             with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
                 M.partition(args)
-        # The new full receipt module is mandatory and cannot move an old
-        # occurrence or hide a missing old selector behind the same count.
+        # Both full receipt and named-output modules are mandatory and cannot
+        # move an old occurrence or hide a missing selector behind the same count.
         contents = M.CONTENTS_SUITES
         for selected in (contents[:-1], [*contents, contents[-1]],
                          [contents[-1], *contents[:-1]],
-                         [*contents[:-2], contents[-1], contents[-2]]):
+                         [*contents[:-2], contents[-1], contents[-2]],
+                         [*contents[:-2], 'tests/audio/test_not_book_receipts.py', contents[-1]]):
             with self.subTest(contents=selected[-3:]), mock.patch.object(M, 'CONTENTS_SUITES', selected):
                 with self.assertRaises(RuntimeError):
                     M.partition(original)

@@ -4,8 +4,8 @@
   "status": "DONE",
   "verdict": "PASS: required source/native/installed gates preserved; missing canonical PR admissions fixed; final selectors have no within-command duplicate or overlapping execution scopes.",
   "runtime_source_base": "941d9c94ed56c93c86e5e29b40fac47c9ddbce0f",
-  "observed_local_head": "1d3f3d47247e40c1d716f09f2c38b537d4f8822b",
-  "incoming_canonical": "944c8a5eba8c33f015d6dccff9feec823faa448e",
+  "observed_local_head": "1b9883c83fc13415c27c9db8ab6e0cd9d8262ec9",
+  "incoming_canonical": "4f08d75d1305667588c5649c6a5018d252933b3a",
   "strict_yaml_workflows": 87,
   "literal_or_resolved_ci_check_commands": 197,
   "literal_powershell_test_suite_arrays": 10,
@@ -106,17 +106,17 @@
   "existing_permission_timeout_and_failure_controls_preserved": true,
   "changed_workflow_sha256": {
     ".github/workflows/carr-audio.yml": "6b3e43ea25fa8e481c032a200c78bee311dcb9f1b63715222be4564f3d8727fb",
-    ".github/workflows/carr-windows.yml": "93d9f4622e6886954a91761ae389b51ab7979fedf26fb3b929425ce8f0e4eb6c",
+    ".github/workflows/carr-windows.yml": "1d0289346dfb6d055aa00287f76fe366b83849d5c556ff169e64c3fe2500678d",
     ".github/workflows/res02-source-reading.yml": "57eb88170f54ae4229166b762138f0fd2b093fc6cb2144cd5dd3f0fe7bd2d784",
     ".github/workflows/res03-source-audio.yml": "32f491c86a5a2360d2e6a785f67a6a2fbfef1288d299c214b56cc556d0f3f1ea",
     ".github/workflows/res09-wire-literals-receiver.yml": "712f2968090a18bdf82d4fde0ed1eb669004714c955ef70623e8ea60e7f08441",
     ".github/workflows/res11-convergence-source.yml": "8ae73ec84fa704613d794bc8e3bc45a16598e2f771812ca0da68647fe2be17bd",
     ".github/workflows/res12-recovery-source.yml": "c70e55b414ddca90a29db04affbb4a048d84e3bdee94dc2d07d6a0ce242cb63f",
     ".github/workflows/resonance-final-regressions.yml": "db6240efe2ecc4619422d2e6aa4d3a15cf86451295900985074eff90094ed9aa",
-    ".github/workflows/resonance-installed-bulk-controller-windows.yml": "17cb41ad92c86c48a55b620d5b933374b700f7b359a1a7fbc84a10701d14b5a7",
-    ".github/workflows/resonance-owner-install.yml": "80c68cc0363d327b5c4ce30fc75a5d1ddc00e211653df1a7eb7c621dd073fbdc"
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": "720f33f9647b2304edac12407abec03e58fc9cf02b637ba2e137dffb3cd72f50",
+    ".github/workflows/resonance-owner-install.yml": "f00115c64bc8439801579b5b5b561434cebf5add8e798c099dd9dfd97dbe81b2"
   },
-  "full_selector_scan_sha256": "3cfadfe3c3663f7b0894793e435e9c80eb0fafbb7bb608f42fadc03801d9a697",
+  "full_selector_scan_sha256": "2afcfbea1ffda8ebe61bb34ce348e2c1da320deb3065de325ddde2d82b93d9d2",
   "no_test_execution": true,
   "notes": [
     "Two RES02 modules occur in separate integrity and reader commands. Each command is disjoint; reported88-module union counts each once.",
@@ -125,7 +125,7 @@
     "Pinned diagnostic workflows keep their special branch/source identities; no trigger expansion outside the two authorized canonical source gates.",
     "Configured Windows/native/installed gates remain pending actual exact-head CI; this static audit does not claim their execution."
   ],
-  "previous_incoming_canonical": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "previous_incoming_canonical": "944c8a5eba8c33f015d6dccff9feec823faa448e",
   "final_gate_review": {
     "reviewed_utc": "2026-12-04T23:09:55.356042+00:00",
     "status": "DONE_STATIC_INDEPENDENT_REVIEW",
@@ -337,5 +337,159 @@
     },
     "no_test_execution_by_this_review": true,
     "native_exact_head_ci_not_claimed": true
+  },
+  "final_4f_composition": {
+    "reviewed_utc": "2026-12-04T23:29:40.077861+00:00",
+    "status": "DONE_INDEPENDENT_SOURCE_AND_EVIDENCE_REVIEW",
+    "local_base": "8c41cbfc7917214a6b37c7b123f54497cd39beb1",
+    "published_parent": "d92c6b64a59ae8bb95ce1ebac8c5161e50206547",
+    "incoming": "4f08d75d1305667588c5649c6a5018d252933b3a",
+    "named_openvoice": {
+      "runtime_sha256": "11c878f0356b5fed4bdf90fbee2803a649a6513dbc39b63495b6190f286a4462",
+      "original_functions": 11,
+      "only_changed_methods": [
+        "NamedOpenVoiceEngine.cache_identity",
+        "NamedOpenVoiceEngine.synthesize"
+      ],
+      "changed_methods_exact_incoming": true,
+      "is_base_carrier_and_other_original_functions_AST_unchanged": true,
+      "four_changed_test_files_exact_incoming": true,
+      "new_authority_cases": 11,
+      "mechanism": "Admitted raw and gained PCM readers remain held through final profile/carrier/runtime checks; gained geometry must match; no-replace publication checks the admitted stage and selected parent identities. Cache adapter advances to revision5."
+    },
+    "carr_push_admission": {
+      "only_added_literal_branch": "resonance/canonical-convergence-20261204",
+      "entire_workflow_reconstructs_base_after_removing_single_branch": true,
+      "pull_request_admission_paths_jobs_permissions_and_budgets_unchanged": true,
+      "job_minutes": {
+        "integrated-desktop": 165,
+        "keyboard-native": 12,
+        "portable-shared-contracts": 25
+      },
+      "all_three_checkout_refs": "${{ github.event.pull_request.head.sha || github.sha }}",
+      "exact_head_and_repository_concurrency_unchanged": true
+    },
+    "installed_bulk": {
+      "previous_occurrences": 239,
+      "current_occurrences": 240,
+      "previous_unique_modules": 234,
+      "current_unique_modules": 235,
+      "unique_selectors": 238,
+      "all_prior_occurrences_retained_in_order": true,
+      "all_prior_module_bytes_unchanged": true,
+      "new_selector": "tests/audio/test_res01_named_openvoice_output_authority.py",
+      "original_238_prefix_digest_valid": true,
+      "book_239_prefix_digest_valid": true,
+      "complete_240_digest_valid": true,
+      "worker_occurrences": {
+        "A": 234,
+        "B": 6
+      },
+      "prior_expected_cases": {
+        "A": 6654,
+        "B": 118
+      },
+      "current_expected_cases": {
+        "A": 6665,
+        "B": 118
+      },
+      "current_expected_total": 6783,
+      "declared_python_files": 481,
+      "script_AST_exact_incoming_except_docstring_and_current_inventory_constants": true,
+      "test_module_exact_incoming": true,
+      "all_six_current_workflow_pins_verified": true,
+      "workflow_only_two_pinned_blobs_changed": true,
+      "native_6783_execution_not_claimed": true
+    },
+    "finite_windows_plan": {
+      "actual_read_plan": "PASS",
+      "unchanged_sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff",
+      "module_pins": 109,
+      "populations": {
+        "source": 105,
+        "installed": 81,
+        "installed_media": 19
+      }
+    },
+    "independently_verified_evidence": {
+      "openvoice": {
+        "report": "canonical-4f-openvoice-qualification.json",
+        "sha256": "5acc1fa9ae1928388067fe9078828b822550e8e0c75eba3384a5c52943e9e659",
+        "whole_modules": 5,
+        "unique_passed_cases": 308,
+        "raw_archive_files_verified": 19,
+        "archive_sha256": "b74c78e37ac39a3fde13234e98ac90faffc0ebf9a90dd73ea2298c01910d5367"
+      },
+      "bulk_controller": {
+        "report": "canonical-4f-ci-qualification.json",
+        "sha256": "18b23aef0a6fd582e03217264cfa3cb41a1c8b3e4fc8c49c165a8199818ae5d4",
+        "whole_modules": 1,
+        "unique_passed_cases": 27,
+        "raw_archive_files_verified": 12,
+        "archive_sha256": "2b42ded0c082f4e7472f21bf46618ffed1ef9becf659c6b61950fd74ea02bb64"
+      },
+      "new_11_case_receipt_is_already_inside_308": true
+    },
+    "source_hashes": {
+      ".github/workflows/carr-windows.yml": {
+        "git_blob": "2f1c13a748d776dcfb8219a39b92aa30084fea07",
+        "sha256": "1d0289346dfb6d055aa00287f76fe366b83849d5c556ff169e64c3fe2500678d"
+      },
+      ".github/workflows/resonance-owner-install.yml": {
+        "git_blob": "196e5382a846dd22caf619bb7c0bfc8d9b2d9aad",
+        "sha256": "f00115c64bc8439801579b5b5b561434cebf5add8e798c099dd9dfd97dbe81b2"
+      },
+      ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+        "git_blob": "0028432def4a5e6f74c7b0b5e9e8a1bfde81db46",
+        "sha256": "720f33f9647b2304edac12407abec03e58fc9cf02b637ba2e137dffb3cd72f50"
+      },
+      "carr-library/scripts/installed_bulk_qualification.py": {
+        "git_blob": "eb63080dccc9425b38d2f18913626eadb1a1694f",
+        "sha256": "dda117617d4c78f44463dd1ecb1e319b234e00031ae3c72830546b473571531d"
+      },
+      "carr-library/tests/packaging/test_installed_bulk_qualification.py": {
+        "git_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+        "sha256": "27fd5ce764d8aa9bbd6b0039dd17c3275e77e4d45c6b05e2ae41e26a3ddd41c7"
+      },
+      "carr-library/src/carr_library/audio/kx47_named_voice.py": {
+        "git_blob": "b78b601c450c46d2dbf6f9152d8dc7b6aa3a664f",
+        "sha256": "11c878f0356b5fed4bdf90fbee2803a649a6513dbc39b63495b6190f286a4462"
+      },
+      "carr-library/tests/audio/test_openvoice_pcm_output.py": {
+        "git_blob": "a29fc6e241eaf4e7dd460aae6433d38cf27cbed4",
+        "sha256": "500c0957e9f6e9e3dcd1cabb0c9852b0b12da8c5ef18407dc2c389df1c7e5711"
+      },
+      "carr-library/tests/audio/test_openvoice_reference_signal.py": {
+        "git_blob": "7a5c83afde475b0e9b989e05e40b139df43cf76b",
+        "sha256": "a051bd61d99b72a624943f90de0749b07071132452dc0a4de74f36c53cd7d5cd"
+      },
+      "carr-library/tests/audio/test_res01_voice_final_admission.py": {
+        "git_blob": "8c12ccafb7309bd3995d4fe112d564199816f4d7",
+        "sha256": "ad22babb49ce70552aaed034bc5e4b52eec3348d40082d908ec4bcd1cdf43fdf"
+      },
+      "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py": {
+        "git_blob": "2b2f7798a879e9825fb9babbb83dbc9a6c5a632d",
+        "sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4"
+      }
+    },
+    "no_test_execution_by_this_review": true,
+    "native_exact_head_ci_not_claimed": true,
+    "owner_workflow": {
+      "only_two_named_output_selector_tokens_added": true,
+      "all_other_bytes_identical_to_prior8c41": true,
+      "source_and_installed_commands_both_retain_all_previous_gates": true
+    }
+  },
+  "current_gate_inventory": {
+    "applicable_incoming_commit": "4f08d75d1305667588c5649c6a5018d252933b3a",
+    "bulk_selector_occurrences": 240,
+    "bulk_unique_modules": 235,
+    "bulk_expected_cases": {
+      "A": 6665,
+      "B": 118
+    },
+    "bulk_expected_total": 6783,
+    "declared_python_files": 481,
+    "earlier_77_and_944_sections_document_their_earlier_source_snapshots": true
   }
 }

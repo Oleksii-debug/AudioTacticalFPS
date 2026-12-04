@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Narrow PR2190 reconciliation on canonical77; prior35 proof files remain unchanged.",
+  "base_commit": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "base_tree": "4918d85c259a0a429787c0b1186d1e38809b2722",
+  "candidate_commit": "f168dad60b36f9f098451e88911f7b258dee7e72",
+  "candidate_tree": "6aefdc08c9dab9b5610776b9f2c138fbf61e9b13",
+  "changed_paths": 9,
+  "source": {
+    "full_modules": 20,
+    "passing_parent_cases": 1040,
+    "failures_errors_skips": 0,
+    "subtests_not_added_to_parent_total": 41,
+    "seconds": 23.6,
+    "single_complete_run": true
+  },
+  "installed": {
+    "full_modules": 20,
+    "passing_parent_cases": 1040,
+    "failures_errors_skips": 0,
+    "subtests_not_added_to_parent_total": 41,
+    "Python_inventory_per_child": 478,
+    "identity_checks": 20,
+    "single_complete_invocation": true
+  },
+  "module_counts": {
+    "tests/audio/test_res01_direct_stage_authority.py": 43,
+    "tests/audio/test_openvoice_npz_dispatch.py": 316,
+    "tests/audio/test_openvoice_direct_semantics.py": 68,
+    "tests/audio/test_openvoice_reference_signal.py": 115,
+    "tests/audio/test_kx47_voice_profile.py": 37,
+    "tests/audio/test_res01_voice_final_admission.py": 42,
+    "tests/audio/test_openvoice_cancel.py": 10,
+    "tests/audio/test_openvoice_pcm_output.py": 73,
+    "tests/audio/test_kx47_input_cancellation.py": 16,
+    "tests/audio/test_res01_named_publication.py": 27,
+    "tests/audio/test_openvoice_admission_boundaries.py": 39,
+    "tests/audio/test_res01_named_manifest_authority.py": 64,
+    "tests/audio/test_res01_omnivoice_reference_abi.py": 6,
+    "tests/audio/test_res01_copy_enrollment.py": 17,
+    "tests/audio/test_voiceworkshop_complete_pcm.py": 50,
+    "tests/audio/test_voiceworkshop_contour_seal.py": 21,
+    "tests/audio/test_voice_profiles.py": 26,
+    "tests/audio/test_res01_named_openvoice_output_authority.py": 11,
+    "tests/audio/test_res01_ci_scope.py": 32,
+    "tests/packaging/test_installed_bulk_qualification.py": 27
+  },
+  "all20_test_module_bytes_equal_prior_accepted_c172": true,
+  "controller": {
+    "before_A": 6521,
+    "after_A": 6532,
+    "B": 117,
+    "before_total": 6638,
+    "after_total": 6649,
+    "inventory_unchanged": 478,
+    "original239_occurrences_preserved": true,
+    "original238_and_Book239_hash_guards_preserved": true,
+    "complete240_hash": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df",
+    "full6649_execution": "NOT_RUN"
+  },
+  "independently_precomputed_overlap_blobs": {
+    "controller": "e1e0093d375d39e26ef2bff47f443ee675582aa8",
+    "owner_workflow": "0b4b4fad96f9dcbd452f7107c365ae388d91537d",
+    "pinned_workflow": "6c9bb9b62321b41effa37be012c2ce87144a49bd"
+  },
+  "preserved": {
+    "all_new_SAPI4_runtime_and_selectors": true,
+    "all_audio_markers_and_final_plan_pins": true,
+    "owner_reverse_delta_exactly_two_selectors": true,
+    "pin_workflow_reverse_delta_exactly_two_pins": true,
+    "Book_flags_and16_integrity_gate": true,
+    "current_ci_check_duplicate_guard": true
+  },
+  "engine_compatibility": {
+    "prior_commit": "c1723adb352d91447394db353416bc504a554449",
+    "parent_commit": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+    "prior_engine_blob": "7f37f0adf2b268ca4154b7f7968e4adbee717df1",
+    "parent_engine_blob": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+    "named_imported_helpers_AST_unchanged": {
+      "EngineUnavailable": true,
+      "Voice": true,
+      "_apply_pcm16_gain": true,
+      "_cancelled": true,
+      "_invoke": true,
+      "_number": true,
+      "_output": true,
+      "_wave_info": true
+    }
+  },
+  "wheel": {
+    "source_commit": "f168dad60b36f9f098451e88911f7b258dee7e72",
+    "source_tree": "6aefdc08c9dab9b5610776b9f2c138fbf61e9b13",
+    "wheel_sha256": "e0cc0279ff4809c60a761752cc5c9ee10ac91028caa14359c1cfacb689e10e2f",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 550,
+    "required_runtime_files": 478
+  },
+  "root_review": "ACCEPT: root independently inspected exact nine-path scope and current controller/owner/test/pin deltas; no findings.",
+  "peer_review": {
+    "reviewer": "/root/translation_review",
+    "status": "CODE_ACCEPT; FINAL_RECEIPT_PENDING"
+  },
+  "interruption": "Execution service returned502 before the77 tests began. After service recovery, both complete runs above executed successfully; no earlier blocked attempt is counted as a run.",
+  "not_claimed": [
+    "Final Windows owner producer",
+    "Real OpenVoice inference or listening",
+    "Full6649 installed bulk",
+    "Later settlement-helper union"
+  ],
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-source.log",
+      "bytes": 1281,
+      "sha256": "a2820806050b736b7c3a97089f7e1fc08c41261d8e94e819df3d29bd7a0aa0f4"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-source.xml",
+      "bytes": 156802,
+      "sha256": "006aac49ce6842f7efcb4df9f0e84bf04d47d411e7f9d398f62bd848cfaed122"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-installed.log",
+      "bytes": 160547,
+      "sha256": "a26900db11da840bb6ce1646a3079184db62ba411dc2a6e8dd521747aeb4a2bf"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-source-command.json",
+      "bytes": 1620,
+      "sha256": "63550bbd21f99c16c5d19f0270527eec48029835dd5c60227c6491b98d604c62"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-installed-command.json",
+      "bytes": 1524,
+      "sha256": "5b2f2c9845636d224b540ef738ad051ca684d2611208eb2a296a659cb63c4f01"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-wheel-receipt.json",
+      "bytes": 353,
+      "sha256": "ed5624f42857bb584b9e4c0b84b8d20e09a371b47caa187fba0ee303fd0315ee"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-runtime.json",
+      "bytes": 445,
+      "sha256": "65e6cbf50d80d23eb4b81ac89ea4619d0de143e738a3bbfb60f4cae82a7693e2"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-engine-compatibility.json",
+      "bytes": 503,
+      "sha256": "42f7eddd961b02039b073b0b115a4e12acee2a137564c519e5eb8edd8a5f5a94"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-files.json",
+      "bytes": 3100,
+      "sha256": "260f9270d34a119ff08945e9f01bc0543d897099f774fe687573f749e7cbd213"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/openvoice77-receiving.patch",
+      "bytes": 34170,
+      "sha256": "64a93baa0ca56c00fd9201702931778e52de926dabd6d0fca359c38de77dba8f"
+    }
+  ]
+}

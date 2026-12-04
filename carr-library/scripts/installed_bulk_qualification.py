@@ -5,7 +5,7 @@ Every other occurrence, including duplicates, stays in A. This script creates
 no new execution budget: the calling step supplies its existing UTC deadline.
 The two bibliography modules include four additional export regression cases.
 The accepted union retains the full original selection with its reviewed
-6,772 case occurrences and 481 declared installed Python files.
+6,783 case occurrences and 481 declared installed Python files.
 """
 from __future__ import annotations
 
@@ -27,8 +27,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
 EXPECTED_PYTHON_FILES = 481
-EXPECTED_CASES = {'A': 6654, 'B': 118}
-EXPECTED_TOTAL = 6772
+EXPECTED_CASES = {'A': 6665, 'B': 118}
+EXPECTED_TOTAL = 6783
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -230,9 +230,11 @@ CONTENTS_SUITES = ['tests/reader/test_ebook_contents.py',
                   'tests/conversion/test_conversion_ui.py',
                   'tests/search/test_semantic_cache.py',
                   'tests/search/test_semantic_cache_boundary.py',
-                  'tests/audio/test_res03_book_error_receipts.py']
+                  'tests/audio/test_res03_book_error_receipts.py',
+                  'tests/audio/test_res01_named_openvoice_output_authority.py']
 ORIGINAL_SELECTION_SHA256 = 'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4'
-EXPANDED_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
+BOOK_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
+EXPANDED_SELECTION_SHA256 = '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df'
 
 
 def require(condition, message):
@@ -267,11 +269,13 @@ def partition(original_arguments):
     require(list(original_arguments) == [*ORIGINAL_OPTIONS, *BASE_SELECTORS],
             'The original installed pytest arguments changed.')
     selectors = [*BASE_SELECTORS, *CONTENTS_SUITES]
-    require(len(selectors) == 239 and len(set(selectors)) == 237 and
-            len({entry.split('::')[0] for entry in selectors}) == 234,
+    require(len(selectors) == 240 and len(set(selectors)) == 238 and
+            len({entry.split('::')[0] for entry in selectors}) == 235,
             'The complete original selector inventory changed.')
-    original_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
+    original_digest = hashlib.sha256(('\n'.join(selectors[:-2]) + '\n').encode()).hexdigest()
     require(original_digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
+    book_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
+    require(book_digest == BOOK_SELECTION_SHA256, 'The complete Book receipt selector prefix changed.')
     digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
     require(digest == EXPANDED_SELECTION_SHA256, 'The complete selector inventory changed.')
     plans = {name: [] for name in EXPECTED_CASES}
@@ -279,7 +283,7 @@ def partition(original_arguments):
         plans['B' if selector in WORKER_B else 'A'].append((index, selector))
     require([item[1] for item in plans['B']] == list(WORKER_B),
             'The six headless modules are missing, duplicated, or reordered.')
-    require(len(plans['A']) == 233 and len(plans['B']) == 6,
+    require(len(plans['A']) == 234 and len(plans['B']) == 6,
             'The worker selector occurrence counts changed.')
     require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
             'A selector was lost or duplicated while partitioning.')

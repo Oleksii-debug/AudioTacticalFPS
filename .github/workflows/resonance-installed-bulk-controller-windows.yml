@@ -60,8 +60,8 @@ jobs:
           $tree = (git rev-parse 'HEAD^{tree}').Trim()
           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
           $pins = [ordered]@{
-            'carr-library/scripts/installed_bulk_qualification.py' = '131fd18e1faf37e452178000242ed4081b359fdc'
-            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = 'e5f7f900e82857e5a37034f1eac771cd62a2ff40'
+            'carr-library/scripts/installed_bulk_qualification.py' = 'eb63080dccc9425b38d2f18913626eadb1a1694f'
+            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7'
             'carr-library/scripts/ci_check.py' = 'd5f434f5334b3fe73dfd45e8ac30dedb16c4527a'
             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
             'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
