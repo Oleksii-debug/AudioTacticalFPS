@@ -141,6 +141,25 @@ def _installed_origins(source_root):
     return origins
 
 
+def _click_modal_button(wx, dialog, identity):
+    """Dispatch only to a live button owned by the observed active modal."""
+    if (not isinstance(dialog, wx.Dialog) or not dialog or dialog.IsBeingDeleted()
+            or not dialog.IsShown() or not dialog.IsModal()):
+        raise AssertionError('The native backup target is not an active modal dialog.')
+    # FindWindowById is static and defaults to a whole-application search.
+    # A previously closed dialog can still own the same standard button ID.
+    button = dialog.FindWindow(identity)
+    if (not isinstance(button, wx.Button) or not button
+            or button.GetId() != identity or wx.GetTopLevelParent(button) is not dialog):
+        raise AssertionError('The native backup button does not belong to the observed modal.')
+    if button.IsBeingDeleted() or not button.IsShown() or not button.IsEnabled():
+        raise AssertionError('The observed native backup button is not available.')
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+    event.SetEventObject(button)
+    if not button.GetEventHandler().ProcessEvent(event):
+        raise AssertionError('The observed native backup button did not handle its command.')
+
+
 def _exercise_language(app, native_loop, language, result, *, extended):
     import wx
     from carr_library.application import LibraryApp
@@ -165,11 +184,8 @@ def _exercise_language(app, native_loop, language, result, *, extended):
             yield child
             yield from descendants(child)
 
-    def click(button):
-        assert button is not None and button.IsEnabled()
-        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-        event.SetEventObject(button)
-        assert button.GetEventHandler().ProcessEvent(event)
+    def click(dialog, identity):
+        _click_modal_button(wx, dialog, identity)
 
     def wait_for(predicate, message, seconds=60):
         deadline = monotonic() + seconds
@@ -255,11 +271,11 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                     seen_action.append(True)
                                     inspect_action(dialog)
                                     if cancel_action:
-                                        click(dialog.FindWindowById(wx.ID_CANCEL))
+                                        click(dialog, wx.ID_CANCEL)
                                         completed.append(True)
                                     else:
                                         dialog.SetSelection(action)
-                                        click(dialog.FindWindowById(wx.ID_OK))
+                                        click(dialog, wx.ID_OK)
                             elif isinstance(dialog, wx.TextEntryDialog):
                                 if dialog.GetId() not in seen_texts:
                                     seen_texts.append(dialog.GetId())
@@ -267,12 +283,12 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                     assert values, 'Unexpected native text prompt'
                                     value = values.pop(0)
                                     if value is None:
-                                        click(dialog.FindWindowById(wx.ID_CANCEL))
+                                        click(dialog, wx.ID_CANCEL)
                                         completed.append(True)
                                     else:
                                         dialog.SetValue(value)
                                         assert dialog.GetValue() == value
-                                        click(dialog.FindWindowById(wx.ID_OK))
+                                        click(dialog, wx.ID_OK)
                             elif dialog.GetTitle() == phrase('Incremental backup result', 'Результат інкрементного резервного копіювання'):
                                 remember_dialog(dialog)
                                 readers = [control for control in descendants(dialog)
@@ -281,7 +297,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                 assert len(readers) == 1 and not readers[0].IsEditable()
                                 assert wx.Window.FindFocus() is readers[0], 'Native result is not focused for reading'
                                 output.append(readers[0].GetValue())
-                                click(dialog.FindWindowById(wx.ID_CANCEL))
+                                click(dialog, wx.ID_CANCEL)
                                 completed.append(True)
                             else:
                                 raise AssertionError('Unexpected native backup dialog: ' + dialog.GetTitle())
@@ -381,18 +397,18 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                 if change == 'reentrant':
                                     dispatch()
                                     assert len(dialogs()) == 1
-                                    click(dialog.FindWindowById(wx.ID_CANCEL))
+                                    click(dialog, wx.ID_CANCEL)
                                     return
                                 if stage == 'action' and change != 'negative':
                                     invalidate()
-                                click(dialog.FindWindowById(wx.ID_OK))
+                                click(dialog, wx.ID_OK)
                             elif isinstance(dialog, wx.TextEntryDialog):
                                 assert stages == ['action'] and stage == 'checksum'
                                 stages.append('checksum')
                                 inspect_text(dialog)
                                 dialog.SetValue(second)
                                 invalidate()
-                                click(dialog.FindWindowById(wx.ID_OK))
+                                click(dialog, wx.ID_OK)
                             else:
                                 raise AssertionError('Unexpected native guard prompt')
                             if stage == 'checksum' and stages == ['action']:
@@ -452,10 +468,10 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                             assert 'large-source-v1' in controls[0].GetString(1)
                             seen.append(True)
                             if selection is None:
-                                click(dialog.FindWindowById(wx.ID_CANCEL))
+                                click(dialog, wx.ID_CANCEL)
                             else:
                                 dialog.SetSelection(selection)
-                                click(dialog.FindWindowById(wx.ID_OK))
+                                click(dialog, wx.ID_OK)
                         except BaseException as error:
                             errors.append(error)
                             close_modals()
