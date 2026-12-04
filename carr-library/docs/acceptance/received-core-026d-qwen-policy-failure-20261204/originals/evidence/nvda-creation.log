@@ -1,0 +1,89 @@
+INFO - __main__ (16:46:55.275) - MainThread (6696):
+Starting NVDA version 2026.3.2 AMD64
+INFO - core.main (16:46:55.371) - MainThread (6696):
+Config dir: C:\Users\RUNNER~1\AppData\Local\Temp\nsu492E.tmp\app\userConfig
+INFO - config.ConfigManager._loadConfig (16:46:55.376) - MainThread (6696):
+Loading config: C:\Users\RUNNER~1\AppData\Local\Temp\nsu492E.tmp\app\userConfig\nvda.ini
+WARNING - nvwave.WavePlayer.open (16:46:58.500) - MainThread (6696):
+Couldn't open specified or default audio device. There may be no audio devices.
+INFO - core.main (16:46:58.500) - MainThread (6696):
+Windows version: Windows 10 21H2 (10.0.20348.5870) server AMD64
+INFO - core.main (16:46:58.500) - MainThread (6696):
+Using Python version 3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]
+INFO - core.main (16:46:58.501) - MainThread (6696):
+Using comtypes version 1.4.16
+INFO - core.main (16:46:58.503) - MainThread (6696):
+Using configobj version 5.1.0 with validate version 1.0.1
+INFO - _asyncioEventLoop.initialize (16:46:58.543) - MainThread (6696):
+Initializing asyncio event loop
+WARNING - nvwave.WavePlayer.open (16:46:58.749) - MainThread (6696):
+Couldn't open specified or default audio device. There may be no audio devices.
+WARNING - tones.initialize (16:46:58.749) - MainThread (6696):
+Failed to initialize audio for tones
+Traceback (most recent call last):
+  File "tones.pyc", line 24, in initialize
+  File "nvwave.pyc", line 250, in __init__
+  File "nvwave.pyc", line 299, in open
+  File "_ctypes/callproc.c", line 1034, in GetResult
+OSError: [WinError -2147023728] Element not found
+ERROR - audio.soundSplit.initialize (16:46:58.756) - MainThread (6696):
+Could not initialize audio session manager
+Traceback (most recent call last):
+  File "audio\soundSplit.pyc", line 97, in initialize
+  File "pycaw\utils.pyc", line 242, in GetAudioSessionManager
+  File "pycaw\utils.pyc", line 222, in GetSpeakers
+_ctypes.COMError: (-2147023728, 'Element not found.', (None, None, None, 0, None))
+INFO - NVDAHelperLocal (16:46:58.764) - MainThread (6696):
+Thread 6696, build\x86_64\localWin10\oneCoreSpeech.cpp, ocSpeech_initialize, 215:
+ocSpeech_initialize
+
+INFO - NVDAHelperLocal (16:46:58.765) - MainThread (6696):
+Thread 6696, build\x86_64\localWin10\oneCoreSpeech.cpp, OcSpeechState::activate, 89:
+Activating
+
+INFO - NVDAHelperLocal (16:46:59.668) - MainThread (6696):
+Thread 6696, build\x86_64\localWin10\oneCoreSpeech.cpp, preventEndUtteranceSilence_, 447:
+AppendedSilence supported
+
+INFO - synthDriverHandler.setSynth (16:46:59.676) - MainThread (6696):
+Loaded synthDriver oneCore
+INFO - mathPres.MathCAT.MathCAT.MathCAT.__init__ (16:46:59.692) - MainThread (6696):
+MathCAT 0.7.2 installed. Using rules dir: C:\Users\RUNNER~1\AppData\Local\Temp\nsu492E.tmp\app\include\nvda-mathcat\assets\Rules
+INFO - core._setUpWxApp (16:46:59.698) - MainThread (6696):
+Using wx version 4.2.4 msw (phoenix) wxWidgets 3.2.8
+INFO - braille.input.initialize (16:46:59.701) - MainThread (6696):
+Braille input initialized
+INFO - braille.initialize (16:46:59.701) - MainThread (6696):
+Using liblouis version 3.39.0
+INFO - braille.initialize (16:46:59.701) - MainThread (6696):
+Using pySerial version 3.5
+INFO - braille.brailleHandler.BrailleHandler._setDisplay (16:46:59.705) - MainThread (6696):
+Loaded braille display driver 'noBraille', current display has 0 cells.
+INFO - core.main (16:46:59.897) - MainThread (6696):
+Java Access Bridge support initialized
+INFO - UIAHandler.UIAHandler.MTAThreadFunc (16:47:00.041) - UIAHandler.UIAHandler.MTAThread (6940):
+UIAutomation: IUIAutomation6
+INFO - core.main (16:47:00.368) - MainThread (6696):
+NVDA initialized
+INFO - core.main (16:47:01.569) - MainThread (6696):
+Exiting
+INFO - config.ConfigManager.save (16:47:01.570) - MainThread (6696):
+Not writing profile, either --secure or --launcher args present
+INFO - NVDAHelperLocal (16:47:01.646) - MainThread (6696):
+Thread 6696, build\x86_64\localWin10\oneCoreSpeech.cpp, ocSpeech_terminate, 236:
+ocSpeech_terminate, token: 0000023512E39DA0
+
+INFO - NVDAHelperLocal (16:47:01.646) - MainThread (6696):
+Thread 6696, build\x86_64\localWin10\oneCoreSpeech.cpp, OcSpeechState::terminate, 106:
+Terminating
+
+INFO - _asyncioEventLoop.terminate (16:47:01.647) - MainThread (6696):
+Terminating asyncio event loop
+INFO - NVDAHelperLocal (16:47:01.961) - Dummy-9 (1436):
+Thread 1436, build\x86_64\localWin10\oneCoreSpeech.cpp, protectedCallback_, 278:
+not calling CB, token: 0000023512E39DA0
+
+WARNING - nvwave.WavePlayer.open (16:47:02.036) - MainThread (6696):
+Couldn't open specified or default audio device. There may be no audio devices.
+INFO - __main__ (16:47:02.048) - MainThread (6696):
+NVDA exit
