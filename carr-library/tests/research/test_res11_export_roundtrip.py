@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
+from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor, format_citation
 from carr_library.research.anchored_export import SavedEvidence, export_saved
 
 FORMATS = ('text', 'markdown', 'csv', 'ris', 'bibtex')
@@ -102,3 +102,53 @@ def test_export_rejects_stale_revision_and_cross_scope(format):
     pages[anchor.identity, anchor.locator] += ' changed'
     with pytest.raises(ValueError, match='digest'):
         export_saved('a', 'topic', rows, load, format=format)
+
+
+# Explicit uncertainty is a display contract, not a change to stored metadata.
+_EDITION_CASES = [(None, 'unknown'), ('', 'unknown'), (' \t', 'unknown'),
+                  ('\u00a0', 'unknown'), ('2', '2'), (' 2 ', ' 2 ')]
+_LOCATION_CASES = [
+    (Locator('physical_page', 1, 'iv', True),
+     'p. iv (PDF page 1)', 'PDF page 1; printed page iv'),
+    (Locator('physical_page', 2, '99', False),
+     'PDF page 2 (printed page unverified)', 'PDF page 2; printed page unknown'),
+    (Locator('logical_segment', 1),
+     'Segment 1 (unpaginated)', 'Segment 1 (unpaginated)'),
+]
+
+
+@pytest.mark.parametrize('edition,expected', _EDITION_CASES)
+@pytest.mark.parametrize('locator,copy_location,export_location', _LOCATION_CASES)
+def test_copied_citation_states_unknown_edition(edition, expected, locator, copy_location, export_location):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    metadata = Metadata('Автор', 'Prameň', volume='1', edition=edition)
+    raw = 'Ґрунт та citácia'
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    assert format_citation(anchor) == f'Автор, Prameň, vol. 1, edition {expected}, {copy_location}'
+    assert anchor.metadata.edition == edition and anchor.quote == raw
+
+
+@pytest.mark.parametrize('edition,expected', _EDITION_CASES)
+@pytest.mark.parametrize('locator,copy_location,export_location', _LOCATION_CASES)
+def test_exported_citation_states_unknown_edition(edition, expected, locator, copy_location, export_location):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    metadata = Metadata('Автор', 'Prameň', volume='1', edition=edition)
+    raw = 'Ґрунт та citácia'
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    row = SavedEvidence('topic', 'evidence-1', anchor, 'separate note')
+
+    def load(source, location):
+        assert source == identity and location == locator
+        return source, location, raw, True
+
+    citation = f'Автор, Prameň, edition {expected}, volume 1, {export_location}'
+    result = export_saved('a', 'topic', [row], load, format='csv')
+    record, = csv.DictReader(io.StringIO(result))
+    assert json.loads(record['citation_json']) == citation
+    assert json.loads(record['quotation_json']) == raw
+    assert json.loads(record['edition_json']) == (edition or '')
+    assert json.loads(record['revision_id_json']) == 'revision-1'
+    for format in ('text', 'markdown'):
+        result = export_saved('a', 'topic', [row], load, format=format)
+        assert json.dumps(citation, ensure_ascii=False) in result
+    assert anchor.metadata.edition == edition
