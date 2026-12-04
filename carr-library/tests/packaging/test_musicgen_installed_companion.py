@@ -178,3 +178,92 @@ def test_phase_closure_requires_original_source_handles_and_settled_owned_family
                     {**value, "production_after": {"original.py": API.row(b"changed")}}):
         with pytest.raises(ValueError, match="source and owned process lifetimes"):
             API.closed_phase(changed, before)
+
+
+def test_actual_held_envelope_and_carrier_rows_refuse_replaced_original_receipt(tmp_path):
+    root = tmp_path.resolve()
+    original_paths = {name: original_file(root, name + ".json", b'{"original":1}\n')[0]
+                      for name in ("first", "resume")}
+    originals = {name: path.read_bytes() for name, path in original_paths.items()}
+    installed = {"check": API.encode({"phase": "check"}), "prepare": API.encode({"phase": "prepare"})}
+    for name in ("first", "resume"):
+        installed[name] = API.encode({"original_continuation_receipt": API.row(originals[name])})
+    phases = {phase: {"installed_phase": API.row(installed[name])}
+              for name, phase in (("check", "install"), ("prepare", "models"),
+                                  ("first", "first"), ("resume", "resume"))}
+    for name, raw in installed.items():
+        original_file(root, name + "-installed.json", raw)
+    held_installed = {name: (root / (name + "-installed.json")).read_bytes() for name in installed}
+    API.bind_installed_receipts(held_installed, originals, phases)
+    original_paths["first"].write_bytes(b'{"original":2}\n')
+    changed = {name: path.read_bytes() for name, path in original_paths.items()}
+    assert len(changed["first"]) == len(originals["first"])
+    with pytest.raises(ValueError, match="held original continuation"):
+        API.bind_installed_receipts(held_installed, changed, phases)
+    with pytest.raises(ValueError, match="carrier phase"):
+        API.bind_installed_receipts(held_installed, originals,
+            {**phases, "resume": {"installed_phase": API.row(b"another envelope")}})
+
+
+def test_actual_post_rename_mutation_refuses_without_removing_committed_output(tmp_path, monkeypatch):
+    root = tmp_path.resolve()
+    stage = root / "stage"
+    stage.mkdir()
+    code_zip, code_expected = archive(stage, {"MusicGen-CPU/code/a.dll": b"original code"})
+    code_zip.rename(stage / "code.zip")
+    source_zip, source_expected = archive(stage, {"Resonance-source/original.py": b"original source"})
+    source_zip.rename(stage / "source.zip")
+    (stage / "companion-manifest.json").write_bytes(b'{"fixture":"original"}\n')
+    (stage / "START_MUSICGEN_UK.txt").write_bytes(b"original guide")
+    code_inverse = API.verify_archive(stage / "code.zip", code_expected, PACKAGE, CARRIER)
+    source_inverse = API.verify_archive(stage / "source.zip", source_expected, PACKAGE, CARRIER)
+    delivery = {"status": "PASS", "complete_zip_inverse": code_inverse, "source_zip_inverse": source_inverse,
+        "files": {name: API.row((stage / name).read_bytes()) for name in (
+            "code.zip", "source.zip", "companion-manifest.json", "START_MUSICGEN_UK.txt")}}
+    delivery_raw = API.encode(delivery)
+    (stage / "delivery.json").write_bytes(delivery_raw)
+    output = root / "published"
+    original_publish = PACKAGE.publish_directory_no_replace
+
+    def mutate_after_commit(source, destination):
+        original_publish(source, destination)
+        (destination / "START_MUSICGEN_UK.txt").write_bytes(b"mutated_ guide")
+
+    monkeypatch.setattr(PACKAGE, "publish_directory_no_replace", mutate_after_commit)
+    with pytest.raises(ValueError, match="published transfer file changed"):
+        API.publish_delivery(stage, output, delivery, delivery_raw, "code.zip", code_expected,
+                             "source.zip", source_expected, PACKAGE, CARRIER)
+    assert output.is_dir() and not stage.exists()
+    assert (output / "START_MUSICGEN_UK.txt").read_bytes() == b"mutated_ guide"
+    assert (output / "delivery.json").read_bytes() == delivery_raw
+    assert not (root / "companion-delivery.json").exists()
+
+
+def test_complete_source_zip_binds_actual_git_blobs_and_refuses_changed_source(tmp_path):
+    root = tmp_path.resolve()
+    product = root / "source"
+    product.mkdir()
+    content = {"original.py": b"original source\n", "docs/readme.txt": "Джерело\n".encode("utf-8")}
+    for name, raw in content.items():
+        original_file(product, name, raw)
+    listing = {name: {"mode": "100644", "git_blob":
+        hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()}
+        for name, raw in content.items()}
+    observer, _ = CARRIER.load_observer(ROOT / "carr-library/scripts/qualify_musicgen_continuation.py")
+    target = root / "sources.zip"
+    record, expected = API.source_archive(target, product, listing, PACKAGE, CARRIER, observer)
+    assert record["source_files"] == 2 and record["source_bytes"] == sum(map(len, content.values()))
+    assert record["files"] == 3 and record["bytes"] == target.stat().st_size
+    with zipfile.ZipFile(target) as zipped:
+        original = __import__("json").loads(zipped.read("source-manifest.json"))
+        assert original["source_commit"] == API.PRODUCT and original["source_tree"] == API.PRODUCT_TREE
+        assert set(original["files"]) == set(content)
+        for name, raw in content.items():
+            assert zipped.read("Resonance-source/" + name) == raw
+            assert original["files"][name] == {**API.row(raw), **listing[name]}
+    (product / "original.py").write_bytes(b"modified source\n")
+    refused = root / "refused.zip"
+    with pytest.raises(ValueError, match="committed Git blob"):
+        API.source_archive(refused, product, listing, PACKAGE, CARRIER, observer)
+    assert not refused.exists()
+    assert API.verify_archive(target, expected, PACKAGE, CARRIER)["sha256"] == record["sha256"]

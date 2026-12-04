@@ -3,7 +3,7 @@
 This source-controller tool preserves the original public setup and acquisition
 route. It never executes an input runtime, downloads models, or reuses the older
 two-second qualification schema. The new archive contains code and corresponding
-source; weights, generated audio and the FFmpeg command-line runtime are absent.
+source; weights, current-run audio and the FFmpeg command-line runtime are absent.
 """
 from __future__ import annotations
 import argparse
@@ -31,7 +31,8 @@ DELIVERY_SCHEMA = "resonance.musicgen-installed-companion-delivery/1"
 MIB = 1024**2
 MAX_ARCHIVE = 2 * 1024**3 - 1
 MAX_EVIDENCE = 64 * MIB
-SOURCE_CASES = 39
+MAX_SOURCE_EXPANDED = 192 * MIB
+SOURCE_CASES = 42
 DIAGNOSTICS = frozenset((
     ".github/scripts/musicgen_continuation_carrier.py",
     ".github/scripts/invoke-musicgen-continuation-offline.ps1",
@@ -52,7 +53,7 @@ BOUNDARIES = {
     "native_acquisition": "ORIGINAL_THREE_WHEEL_MEMBER_SETS_AFTER_EXPLICIT_CONSENT",
     "models": "NOT_INCLUDED",
     "model_acquisition": "ORIGINAL_SIX_PUBLIC_ASSETS_AFTER_EXPLICIT_CONSENT",
-    "generated_audio": "NOT_INCLUDED",
+    "generated_audio": "CURRENT_QUALIFICATION_AUDIO_NOT_INCLUDED",
     "command_line_ffmpeg": "NOT_INCLUDED",
     "installed_continuation": "ORIGINAL_25_SECONDS_CANCEL_THEN_FRESH_5_SECONDS",
     "installed_gui": "NOT_ESTABLISHED_BY_THIS_QUALIFIER",
@@ -268,6 +269,65 @@ def verify_archive(path, expected, package, carrier):
             "files": len(expected), "expanded_bytes": sum(r["bytes"] for r in expected.values())}
 
 
+
+def bind_installed_receipts(installed, originals, phases):
+    """Bind the held envelopes, held raw originals and owning phase receipts."""
+    for name, phase in (("check", "install"), ("prepare", "models"),
+                        ("first", "first"), ("resume", "resume")):
+        require(phases[phase].get("installed_phase") == row(installed[name]),
+                "A carrier phase no longer binds the held installed envelope.")
+    for name in ("first", "resume"):
+        envelope = json.loads(installed[name])
+        require(envelope.get("original_continuation_receipt") == row(originals[name]),
+                "A held installed envelope does not bind the held original continuation.")
+
+
+def source_archive(path, product, listing, package, carrier, observer):
+    """Preserve every Git-bound file; current source exceeds the old TAR cap."""
+    require(1 <= len(listing) <= 10000, "The complete source listing is outside its bound.")
+    files, entries, total = {}, {}, 0
+    for name, identity in sorted(listing.items()):
+        require(identity.get("mode") == "100644", "Unexpected committed source mode.")
+        raw, observed = observer.snapshot(product / name, 8 * MIB)
+        require(observer.blob(raw) == identity["git_blob"],
+                "A source file differs from its exact committed Git blob.")
+        total += len(raw)
+        require(total <= MAX_SOURCE_EXPANDED, "Complete corresponding source exceeds its expanded bound.")
+        files[name] = {**observed, **identity}
+        entries["Resonance-source/" + name] = (product / name, observed)
+    source_manifest = encode({"schema": "resonance.musicgen-corresponding-source/1",
+        "source_commit": PRODUCT, "source_tree": PRODUCT_TREE, "files": files})
+    require(total + len(source_manifest) <= MAX_SOURCE_EXPANDED,
+            "Source metadata exceeds the complete expanded source bound.")
+    entries["source-manifest.json"] = (source_manifest, row(source_manifest))
+    write_archive(path, entries, package, carrier)
+    require(path.stat().st_size <= MAX_SOURCE_EXPANDED, "The corresponding-source ZIP is oversized.")
+    expected = {name: value[1] for name, value in entries.items()}
+    inverse = verify_archive(path, expected, package, carrier)
+    return {**inverse, "source_files": len(files), "source_bytes": total,
+            "source_manifest": row(source_manifest)}, expected
+
+
+def publish_delivery(stage, output, delivery, delivery_raw, archive_name,
+                     archive_expected, source_name, source_expected, package, carrier):
+    """Re-admit the committed destination; leave it in place if proof fails."""
+    package.publish_directory_no_replace(stage, output)
+    package.checked_directory(package.model_manifest.local_path(output))
+    require(package._inventory(output, lambda: False) == set(delivery["files"]) | {"delivery.json"},
+            "The published transfer has missing or unexpected files.")
+    require(package._read(output / "delivery.json") == delivery_raw,
+            "The published transfer receipt changed.")
+    for name, expected in delivery["files"].items():
+        checksum, size = package.model_manifest._digest_snapshot(output / name,
+            max_bytes=expected["bytes"], expected_root=output, require_unlinked=True)
+        require(expected == {"bytes": size, "sha256": checksum},
+                "A published transfer file changed.")
+    require(verify_archive(output / archive_name, archive_expected, package, carrier)
+            == delivery["complete_zip_inverse"], "Published code ZIP inverse changed.")
+    require(verify_archive(output / source_name, source_expected, package, carrier)
+            == delivery["source_zip_inverse"], "Published source ZIP inverse changed.")
+
+
 def guide(original):
     prefix = (
         "# Готовий MusicGen-CPU для перевіреного портативного Резонансу\n\n"
@@ -282,7 +342,7 @@ def guide(original):
         "Незмінений старий помічник та оригінальна інструкція нижче називають початкову команду "
         "Setup.cmd. Для цього відповідного портативного комплекту починайте саме з "
         "SetupOnThisPC.cmd; умови згоди, вибір нової папки й подальші кроки MusicGen залишаються тими самими.\n\n"
-        "Архів не містить ваг MusicGen/T5, створеного аудіо чи окремих команд FFmpeg. "
+        "Архів не містить ваг MusicGen/T5, аудіо цієї перевірки чи окремих команд FFmpeg. "
         "Після вашої явної згоди незмінений майстер завантажить шість точно визначених файлів моделей "
         "та три оригінальні набори нативних компонентів. Умови моделей, оригінальні ліцензії й картки "
         "містяться в tools/musicgen-setup. FFmpeg для Аудіостудії готується звичайним майстром програми.\n\n"
@@ -337,7 +397,7 @@ def assemble(args):
             and all(control_listing.get(name) == value for name, value in listing.items()),
             "The qualification checkout changes original product source.")
     code_root = observer.directory(work / "code-companion/code")
-    if shutil.disk_usage(temporary).free < MAX_ARCHIVE + package.MAX_SOURCE + MAX_EVIDENCE + 512 * MIB:
+    if shutil.disk_usage(temporary).free < MAX_ARCHIVE + MAX_SOURCE_EXPANDED + MAX_EVIDENCE + 512 * MIB:
         raise OSError("Insufficient free space for the bounded independent companion archive.")
     with tempfile.TemporaryDirectory(prefix=".musicgen-delivery-", dir=temporary) as scratch:
         stage = Path(scratch) / "delivery"
@@ -385,16 +445,20 @@ def assemble(args):
                     and reports["finalize"].get("bundle_manifest_sha256") == manifest_sha256
                     and reports["audit"].get("code_receipt") == row(code_raw),
                     "No same-core, pre-weight and final installed qualification exists.")
+            held_originals = {phase: retain("qualification/continuation-" + phase + ".json",
+                work / "evidence" / ("continuation-" + phase + ".json")) for phase in ("first", "resume")}
+            held_installed = {}
             for phase in ("check", "prepare", "first", "resume"):
                 raw = retain("qualification/continuation-" + phase + "-installed.json",
                     work / "evidence" / ("continuation-" + phase + "-installed.json"))
+                held_installed[phase] = raw
                 require(carrier.installed_receipt(observer, work, phase, bundle, manifest_sha256) == row(raw),
                         "An installed envelope changed during admission.")
+            bind_installed_receipts(held_installed, held_originals, reports)
             originals = {}
             model_raw = retain("qualification/qualified-local-model.json", work / "prepared-musicgen/local-model.json")
             for phase in ("first", "resume"):
-                raw = retain("qualification/continuation-" + phase + ".json",
-                    work / "evidence" / ("continuation-" + phase + ".json"))
+                raw = held_originals[phase]
                 value = observer.decode(raw)
                 require(value.get("execution_context") == "INSTALLED_FINAL_CORE"
                         and value.get("manifest") == row(model_raw) and value.get("code_receipt") == row(code_raw)
@@ -459,10 +523,10 @@ def assemble(args):
                 selected["source-build/qualification/" + name] = raw
             require(sum(len(value) for key, value in selected.items() if key.startswith("qualification/"))
                     <= MAX_EVIDENCE, "The complete generated evidence exceeds its bound.")
-            archive_name = "MusicGen-source-" + PRODUCT[:12] + ".tar"
+            archive_name = "MusicGen-source-" + PRODUCT[:12] + ".zip"
             source_path = stage / archive_name
-            source_archive = git.archive(PRODUCT, source_path, listing)
-            source_id = {key: source_archive[key] for key in ("bytes", "sha256")}
+            source_record, source_expected = source_archive(source_path, product, listing, package, carrier, observer)
+            source_id = {key: source_record[key] for key in ("bytes", "sha256")}
             delivered_code = {name: value for name, value in code["files"].items()
                               if name not in acquisition["deferred"]}
             payload = {"code/" + name: (code_root / name, value)
@@ -477,7 +541,7 @@ def assemble(args):
                 "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "core_plan_sha256": args.core_plan_sha256,
                 "bundle_manifest_sha256": manifest_sha256, "code_receipt": row(code_raw),
                 "native_finalize": row(selected["qualification/carrier-finalize.json"]),
-                "source_archive": {"path": "source-build/" + archive_name, **source_archive},
+                "source_archive": {"path": "source-build/" + archive_name, **source_record},
                 "native_acquisitions": acquisition["receipt"], "boundaries": dict(BOUNDARIES),
                 "files": {name: expected for name, (_source, expected) in payload.items()}}
             package._rows(manifest["files"])
@@ -489,7 +553,9 @@ def assemble(args):
             zip_path = stage / zip_name
             write_archive(zip_path, entries, package, carrier)
             inverse = verify_archive(zip_path, {name: value[1] for name, value in entries.items()}, package, carrier)
-            package.verify_source_archive(source_path, listing, PRODUCT)
+            source_inverse = {key: source_record[key] for key in ("bytes", "sha256", "files", "expanded_bytes")}
+            require(verify_archive(source_path, source_expected, package, carrier) == source_inverse,
+                    "The complete source ZIP changed after code assembly.")
             require(preparer.code_inventory(code_root, package.model_manifest) == code["files"],
                     "Qualified original code changed during assembly.")
             package._verify_deferred_originals(code_root, acquisition, lambda: False)
@@ -510,7 +576,8 @@ def assemble(args):
             "source_tree": PRODUCT_TREE, "workflow_commit": os.environ["GITHUB_SHA"],
             "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
             "held_inputs_exited": True, "source_and_core_unchanged": True,
-            "complete_zip_inverse": inverse, "manifest_sha256": row(manifest_raw)["sha256"],
+            "complete_zip_inverse": inverse, "source_zip_inverse": source_inverse,
+            "manifest_sha256": row(manifest_raw)["sha256"],
             "files": {zip_name: {key: inverse[key] for key in ("bytes", "sha256")},
                       archive_name: source_id, "companion-manifest.json": row(manifest_raw),
                       "START_MUSICGEN_UK.txt": row(guide_raw)}, "boundaries": dict(BOUNDARIES)}
@@ -525,7 +592,8 @@ def assemble(args):
                 max_bytes=expected["bytes"], expected_root=stage, require_unlinked=True)
             require(expected == {"bytes": size, "sha256": checksum}, "A final transfer file changed.")
         require(package._read(stage / "delivery.json") == encode(delivery), "The final delivery receipt changed.")
-        package.publish_directory_no_replace(stage, output)
+        publish_delivery(stage, output, delivery, delivery_raw, zip_name,
+            {name: value[1] for name, value in entries.items()}, archive_name, source_expected, package, carrier)
     observer.write_new(work / "evidence/companion-delivery.json", delivery)
     print(json.dumps({"status": "PASS", "delivery_directory": str(output), "manifest_sha256": delivery["manifest_sha256"],
                       "archive": delivery["files"][zip_name], "models_included": False}, sort_keys=True), flush=True)
