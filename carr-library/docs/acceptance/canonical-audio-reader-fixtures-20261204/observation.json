@@ -1,0 +1,108 @@
+{
+  "schema": "resonance-canonical-audio-reader-fixtures/1",
+  "status": "DONE",
+  "scope": "Two proven test-fixture compatibility corrections; product, test assertions, platform selection and deadlines unchanged",
+  "base_commit": "5afc083352119759caf2ea4269f45bf8340c4e01",
+  "baseline_source_base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "baseline_equivalence": "Production, bootstrap, runner and all three selected test modules are byte-identical between 87c8fe and 5afc08; canonical advance only integrated the independently qualified four-fixture PR2171",
+  "original_results": {
+    "snapshot_reader": {
+      "passed": 16,
+      "failed": 2,
+      "reason": "Spies return a generator context manager instead of an owned stream with fileno/close"
+    },
+    "omnivoice_final_admission": {
+      "passed": 18,
+      "failed": 13,
+      "reason": "Synthetic manifest omits current runtime field"
+    },
+    "reader_close_adjacency": {
+      "passed": 14,
+      "failed": 0
+    },
+    "evidence": "original-source.log"
+  },
+  "final_results": {
+    "source": {
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "log": "strict-source.log"
+    },
+    "isolated_installed": {
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "declared_python_files_exact": 474,
+      "log": "strict-installed.log"
+    },
+    "modules": [
+      {
+        "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+        "passed": 18
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_reader_close.py",
+        "passed": 14
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_omnivoice_final_admission.py",
+        "passed": 31
+      }
+    ],
+    "distinct_cases_per_mode": 63
+  },
+  "environment": {
+    "python": "CPython 3.11.18 Linux x86_64",
+    "pytest": "9.0.2",
+    "numpy": "2.3.5",
+    "interpreter": "Dedicated copied-interpreter environment with declared application dependencies"
+  },
+  "preserved": [
+    "all adversarial inputs and test assertions",
+    "all collected cases and platform guards",
+    "real byte caps and EOF probe assertions",
+    "production-owned reader close and primary exception preservation",
+    "wrong-output geometry, source mutation and two-language positive synthesis assertions"
+  ],
+  "qualification_limits": {
+    "actual_new_windows": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "neural_inference": "NOT_RUN",
+    "original_windows_audio_job": 145350893381,
+    "new_failures_observed_on_windows": "NOT_CLAIMED"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_res01_omnivoice_final_admission.py",
+      "base_git_blob": "647f8a6972fac4f414697d367fee1eaad3a3c50c",
+      "candidate_git_blob": "c3836fbbda7b32074abf171048f2c036e4de8135",
+      "sha256": "5ac00c7d38f16a72f0ebfdea952f0ecac27158e024e9034723906d6256625910",
+      "unchanged_assertion_count": 7
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_audio_snapshot_reads.py",
+      "base_git_blob": "12b0fc76cdd5158f96e20be33f62382b25081a3e",
+      "candidate_git_blob": "4263ca672e416dc3f3ab0ad811259e6ccd89bc1a",
+      "sha256": "3074ea53b97f75a75396caf93ac180506814a884009d272cd1668117b2f593c7",
+      "unchanged_assertion_count": 23
+    }
+  ],
+  "evidence": {
+    "original-source.log": {
+      "bytes": 67264,
+      "sha256": "085a7ce287708598a3fea319c1394a787147c75e8442ef8692c6afdec73a6b37"
+    },
+    "strict-source.log": {
+      "bytes": 10724,
+      "sha256": "f42c4be2366133dfe5411038c5f4f940a62c8249a87c8e41ab957dc1ffb8b959"
+    },
+    "strict-installed.log": {
+      "bytes": 11014,
+      "sha256": "bb1cfa0f10321e821bfd325af55b300d7cf810b74bf752ff32065c9b01fd4ac0"
+    }
+  },
+  "review": {
+    "root": "Independent review ACCEPT: two test fixture corrections, exact 4 insertions / 15 deletions; all assertions and ownership behavior retained"
+  }
+}

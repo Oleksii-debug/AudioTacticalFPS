@@ -1,0 +1,25 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_old_admission_cache_identity_is_not_reused ________________
+tests/audio/test_omnivoice_output_signal.py:112: in test_old_admission_cache_identity_is_not_reused
+    identity = engine.cache_identity(engine.voice_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/kx47_omnivoice.py:312: in cache_identity
+    runtime=cfg['runtime']) as (_, _, _, codes):
+            ^^^^^^^^^^^^^^
+E   KeyError: 'runtime'
+__________ test_enrollment_counts_distinct_reference_bytes[distinct] ___________
+tests/audio/test_res01_copy_enrollment.py:133: in test_enrollment_counts_distinct_reference_bytes
+    result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/kx47_voice_profile.py:371: in create_voice_profile
+    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
+src/carr_library/audio/kx47_voice_profile.py:326: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+tests/audio/test_res01_copy_enrollment.py:124: in fake_child
+    from test_openvoice_direct_semantics import profile
+E   ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+=========================== short test summary info ============================
+FAILED tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused
+FAILED tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+2 failed in 0.36s

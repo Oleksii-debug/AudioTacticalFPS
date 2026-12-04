@@ -1,0 +1,36 @@
+.................................F...................................... [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+_ test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-1148/test_save_all_writes_current_m0')
+
+    def test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits(tmp_path):
+        library = LibraryApp(tmp_path / 'library')
+        coordinator = SaveCoordinator()
+        reading = NarrationController(NarrationStore(library.root), new_project('Immutable original'))
+        reading.set_text('Explicit reading derivative')
+    
+        def save_reading(completed):
+            reading.save()
+            completed(SaveResult(True))
+    
+        coordinator.register('reading', 'Reading copy', dirty=lambda: reading.dirty, save=save_reading)
+        studio = StudioController(private_root=library.root)
+        studio.new('Immutable studio original', title='Managed audio draft')
+        studio.edit_script('Explicit audio derivative')
+        view = native_boundary(studio, coordinator)
+        assert view.dialog._save_coordinator is coordinator
+        summaries = []
+        coordinator.save_all(summaries.append)
+>       assert len(summaries) == 1 and summaries[0].complete
+E       assert (1 == 1 and False)
+E        +  where 1 = len([SaveSummary(saved=('Reading copy', 'Audio Studio — Managed audio draft'), remaining=(('Audio Studio — Managed audio draft', "'AudioStudioDialog' object has no attribute '_save_edit_generation'"),), cancelled=False)])
+E        +  and   False = SaveSummary(saved=('Reading copy', 'Audio Studio — Managed audio draft'), remaining=(('Audio Studio — Managed audio draft', "'AudioStudioDialog' object has no attribute '_save_edit_generation'"),), cancelled=False).complete
+
+tests/ui/test_save_all_current_drafts.py:49: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+1 failed, 264 passed in 5.54s

@@ -195,3 +195,22 @@ def test_old_settlement_does_not_close_a_new_operation_or_accept_a_late_result()
     # Main result is still the only successful current-scope acknowledgement.
     view.close()
     assert not view.alive and not view.busy
+
+
+@pytest.mark.parametrize('language, message', [('en', '1 confirmed part exports'),
+                                             ('uk', 'Підтверджених експортів частин: 1')])
+def test_failed_callback_displays_actual_export_count_and_destinations(language, message):
+    from carr_library.audio.book_audio import _retain_book_error_receipts
+    view = shell()
+    view.frame.ui_language = language
+    callbacks, completed = [], []
+    view.frame.run_job = lambda label, work, done, failed: (callbacks.append(failed), True)[1]
+    view.begin('Run book batch', lambda: None, completed.append, accept_after_stop=True)
+    error = OSError('Native lock cleanup failed')
+    _retain_book_error_receipts(error, ({'plan': 'selected-book', 'items': ({
+        'index': 1, 'status': 'complete', 'destination': '/exports/confirmed-part'},)},))
+    callbacks.pop()(error)
+    assert not completed and not view.busy
+    assert 'Native lock cleanup failed' in view.messages[-1]
+    assert message in view.messages[-1]
+    assert '/exports/confirmed-part' in view.messages[-1]

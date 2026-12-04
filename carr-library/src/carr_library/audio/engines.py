@@ -393,7 +393,7 @@ class SAPI5Engine:
             voices.append({'id': token.rsplit('\\', 1)[-1], 'native_token': token, 'name': item['name'],
                            'language': language, 'version': 'native-comtypes/1',
                            'default': token.casefold() == str(result.get('default_token', '')).casefold()})
-        if len(voices) == 1:
+        if len(voices) == 1 and not result.get('default_token'):
             voices[0]['default'] = True
         return voices
 
@@ -467,6 +467,9 @@ class SAPI5Engine:
                 'version': row['version'], 'binary_sha256': digest_file(sys.executable if native else self.binary,
                                                                          cancelled=cancelled)}
         if native:
+            # Keep persisted public voice IDs stable, but bind cached audio to
+            # the full COM token, not just its potentially reused leaf name.
+            result['native_token_sha256'] = hashlib.sha256(row['native_token'].encode('utf-8')).hexdigest()
             result['worker_sha256'] = digest_file(Path(__file__).with_name('sapi_native_worker.py'), cancelled=cancelled)
         return result
 

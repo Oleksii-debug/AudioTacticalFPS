@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'resonance/res02-source-*'
+      - 'resonance/canonical-reading-conversion-20261204'
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
@@ -65,7 +66,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: pytest==9.0.2 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -100,6 +101,7 @@ jobs:
           versions = {name: metadata.version(name) for name, _ in pins}
           assert all(versions[name] == version for name, version in pins), versions
           assert metadata.version('pytest') == '9.0.2'
+          assert metadata.version('reportlab') == '4.4.9'
           modules = {}
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
                        'carr_library.audio.playback',
@@ -108,7 +110,10 @@ jobs:
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
-                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance'):
+                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
+                       'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
+                       'carr_library.reader._capture_original', 'carr_library.reader.book_source',
+                       'carr_library.reader.reading_desk', 'carr_library.conversion.service'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
               expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
@@ -121,6 +126,7 @@ jobs:
                     'python': sys.version, 'platform': platform.platform(), 'modules': modules,
                     'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
                     'locked_versions': versions, 'pytest': metadata.version('pytest'),
+                    'reportlab': metadata.version('reportlab'),
                     'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
                     'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
                     'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
@@ -161,6 +167,32 @@ jobs:
             'flite=false' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
             'NOT_RUN: optional Flite speech E2E; pinned runtime has no flite filter. Actual SAPI has a separate required probe.' | Tee-Object res02-source-results/flite-e2e.txt
           }
+
+      - name: Require finite containers, bounded book capture and completed text publication
+        id: integrity_contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $suites = @(
+            'tests/audio/test_res08_declared_extent.py',
+            'tests/audio/test_res08_matroska_extent.py',
+            'tests/audio/test_res08_avi_extent.py',
+            'tests/audio/test_media_conversion.py',
+            'tests/audio/test_res08_mov_extent.py',
+            'tests/audio/test_res08_asf_extent.py',
+            'tests/reader/test_res02_capture_original.py',
+            'tests/citations/test_text_attestation.py',
+            'tests/citations/test_res10_attestation_cancellation.py',
+            'tests/reader/test_book_source.py',
+            'tests/reader/test_reading_desk.py',
+            'tests/reader/test_res02_desk_admission.py',
+            'tests/reader/test_res02_ordered_selection_snapshot.py',
+            'tests/conversion/test_publication_text_identity.py',
+            'tests/conversion/test_conversion.py',
+            'tests/conversion/test_reading_handoff.py'
+          )
+          python -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res02-source-results/integrity-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require reader transactions, exact navigation and cursor authority without skips
         id: reader_contracts
@@ -287,6 +319,7 @@ jobs:
         env:
           DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
           FFMPEG_OUTCOME: ${{ steps.runtime.outcome }}
+          INTEGRITY_OUTCOME: ${{ steps.integrity_contracts.outcome }}
           READER_OUTCOME: ${{ steps.reader_contracts.outcome }}
           PACED_OUTCOME: ${{ steps.paced_contracts.outcome }}
           PLAYBACK_OUTCOME: ${{ steps.playback_contracts.outcome }}
@@ -300,6 +333,7 @@ jobs:
             commit = $env:RES02_QUALIFIED_SHA
             dependencies = $env:DEPENDENCIES_OUTCOME
             pinned_ffmpeg = $env:FFMPEG_OUTCOME
+            source_container_reader_conversion_integrity = $env:INTEGRITY_OUTCOME
             source_reader_contracts = $env:READER_OUTCOME
             source_paced_contracts = $env:PACED_OUTCOME
             source_playback_contracts = $env:PLAYBACK_OUTCOME

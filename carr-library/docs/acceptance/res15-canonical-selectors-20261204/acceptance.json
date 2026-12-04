@@ -1,0 +1,56 @@
+{
+  "status": "DONE_LOCAL_SOURCE_ACCEPTANCE",
+  "base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+  "production_change_scope": "13-line selector preflight in main; all other controller AST unchanged",
+  "baseline": {
+    "false_green_scenarios": 7,
+    "duplicate_case_executions": 17,
+    "class_and_parameter_selectors_already_rejected": true
+  },
+  "fixed": {
+    "overlap_scenarios_rejected_before_child_launch": 7,
+    "disjoint_functions_pass": true,
+    "class_and_parameter_selectors_remain_rejected": true
+  },
+  "full_controller_tests": {
+    "passed_methods": 64,
+    "passed_subtest_reports": 82,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 15.88,
+    "python": "CPython3.11.18",
+    "pytest": "9.0.2",
+    "includes_existing_installed_source_and_watchdog_contracts": true
+  },
+  "files": {
+    "carr-library/scripts/ci_check.py": {
+      "blob": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+      "sha256": "d78cb16c128287ec576d6118a8b0624f367f29aea2adb0c6f0d507126013aca1"
+    },
+    "carr-library/tests/packaging/test_ci_check.py": {
+      "blob": "acf89cc23932950d66c71213c3458a6276a10297",
+      "sha256": "57c1ba16c3b16ab080448a13f93062388f483bcd07f19e441ff953000a10b9c6"
+    }
+  },
+  "native_windows": "NOT_RUN for this candidate; inherited workflow pending after draft PR",
+  "product_release": "NOT_CLAIMED",
+  "workflow_admission": {
+    "status": "DONE",
+    "workflow": ".github/workflows/carr-windows.yml",
+    "only_change": "Delete original lines1705 and1706, the two second occurrences in one Linux portable command",
+    "original_occurrences": 229,
+    "original_unique": 227,
+    "fixed_occurrences": 227,
+    "fixed_unique": 227,
+    "original_unique_order_preserved": true,
+    "actual_controller_preflight_exit": 0,
+    "actual_controller_runner_admissions": 227,
+    "literal_workflow_scan_commands": 145,
+    "literal_workflow_scan_overlaps": 0,
+    "scan_base": "87c8fe83350176873314cf56e4623154aa9ae60d",
+    "static_scan_limits": "Literal Python and PowerShell commands only, including continuation and nearest literal @suites array; no full shell or dynamic expansion claim",
+    "installed_bulk_unchanged_blob": "23d47b54b1d984092065b77c71f0333ee95e1ce7",
+    "proof": "workflow-admission.json",
+    "script": "workflow-admission.py"
+  }
+}
