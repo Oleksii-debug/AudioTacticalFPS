@@ -35,7 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(github.event_name == 'pull_request' && '["streaming","full-attention"]' || '["streaming"]') }}
+        # Extra development profiles run only on the explicit qualification branch.
+        # Ordinary PRs retain the existing two production comparison jobs.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && startsWith(github.head_ref, 'res07/segmentation-') && '[{"mode":"streaming","profile":"default"},{"mode":"full-attention","profile":"default"},{"mode":"full-attention","profile":"short-turns"},{"mode":"full-attention","profile":"lower-threshold"}]' || github.event_name == 'pull_request' && '[{"mode":"streaming","profile":"default"},{"mode":"full-attention","profile":"default"}]' || '[{"mode":"streaming","profile":"default"}]') }}
     defaults:
       run:
         shell: pwsh
@@ -43,6 +45,7 @@ jobs:
     env:
       RES07_SOURCE_SHA: ${{ github.sha }}
       RES07_INFERENCE_MODE: ${{ matrix.mode }}
+      RES07_SEGMENTATION_PROFILE: ${{ matrix.profile }}
       PYTHONUTF8: '1'
       DO_NOT_TRACK: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -63,17 +66,17 @@ jobs:
           python -B -m unittest discover -s scripts/qualification/res07 -p test_native_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install only pinned source-test dependencies (not the application)
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default'
         run: |
           python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the source-loaded product observer contracts
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default'
         run: |
           python -B -m unittest discover -s scripts/qualification/res07 -p test_product_diarization_probe.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the production diarization service and retained mode contracts
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default'
         run: |
           python -B -m pytest -q -rs tests/test_transcription_diarization.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -111,7 +114,8 @@ jobs:
             python -B scripts/qualification/res07/native_diarization_probe.py qualify `
               --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
               --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule `
-              --inference-mode $env:RES07_INFERENCE_MODE
+              --inference-mode $env:RES07_INFERENCE_MODE `
+              --segmentation-profile $env:RES07_SEGMENTATION_PROFILE
             $exitCode = $LASTEXITCODE
           } finally {
             if ($created) {
@@ -120,7 +124,7 @@ jobs:
           }
           exit $exitCode
       - name: Compare exact source-loaded product service with the standalone native result
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && matrix.profile == 'default'
         env:
           RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
         run: |
@@ -157,7 +161,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res07-native-diarization-${{ github.sha }}${{ matrix.mode == 'full-attention' && '-full-attention' || '' }}
+          name: res07-native-diarization-${{ github.sha }}${{ matrix.mode == 'full-attention' && '-full-attention' || '' }}${{ matrix.profile != 'default' && format('-{0}', matrix.profile) || '' }}
           path: ${{ runner.temp }}/res07-native-diar-evidence/
           if-no-files-found: warn
           retention-days: 14
