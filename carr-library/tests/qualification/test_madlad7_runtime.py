@@ -8,6 +8,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import types
 import unittest
@@ -119,6 +121,82 @@ class RuntimeTests(unittest.TestCase):
                 patch.object(runtime.shutil, "disk_usage", return_value=types.SimpleNamespace(free=100 * runtime.GIB)):
             result = runtime.fetch(selected, target, runtime.time.monotonic() + 10)
         return result, target
+
+    def test_real_minimal_environment_native_architecture_and_preflight_refusal_detail(self):
+        # Exact54f75 environment construction: no architecture hints or tokens.
+        system = Path(os.environ["SystemRoot"]).resolve(strict=True)
+        base = Path(sys.base_prefix).resolve(strict=True)
+        environment = {
+            "SystemRoot": str(system), "WINDIR": str(system),
+            "COMSPEC": str(system / "System32/cmd.exe"),
+            "PATH": os.pathsep.join(map(str, (base, base / "DLLs", system / "System32", system))),
+            "TEMP": str(self.root), "TMP": str(self.root),
+            "OMP_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2",
+        }
+        if "SystemDrive" in os.environ:
+            environment["SystemDrive"] = os.environ["SystemDrive"]
+        self.assertNotIn("PROCESSOR_ARCHITECTURE", environment)
+        self.assertNotIn("PROCESSOR_ARCHITEW6432", environment)
+        code = (
+            "import importlib.util,json,platform,sys\n"
+            "spec=importlib.util.spec_from_file_location('actual_architecture_child',sys.argv[1])\n"
+            "module=importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(module)\n"
+            "value={'legacy_machine':platform.machine(),'host':module.host()}\n"
+            "print(json.dumps(value,sort_keys=True))\n")
+        command = [sys.executable, "-I", "-S", "-B", "-X", "utf8"]
+        result = subprocess.run(command + ["-c", code, str(PATH)],
+            env=environment, cwd=self.root, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
+        self.assertLessEqual(len(result.stdout), 8192)
+        self.assertEqual(result.stderr, b"")
+        value = json.loads(result.stdout)
+        self.assertEqual(value["legacy_machine"], "")
+        self.assertEqual(value["host"]["machine"], "AMD64")
+        self.assertEqual(value["host"]["native_architecture"], {
+            "api": "IsWow64Process2", "process_machine": 0,
+            "native_machine": 0x8664, "machine": "AMD64"})
+        self.assertEqual(value["host"]["executable_sha256"],
+                         hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest())
+        # The real CLI must retain a fixed pretry phase/class without path text.
+        private = self.root / "private-qualification-input-must-not-be-printed.json"
+        result = subprocess.run(command + [str(PATH), "--root", str(self.root / "new-runtime"),
+            "--metadata", str(private), "--evidence", str(self.root)],
+            env=environment, cwd=self.root, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b"")
+        refusal = result.stderr.decode("utf-8").strip()
+        prefix = "MADLAD7 runtime preparation refused: "
+        self.assertTrue(refusal.startswith(prefix))
+        self.assertEqual(json.loads(refusal[len(prefix):]),
+                         {"phase": "metadata", "error_type": "FileNotFoundError"})
+        self.assertNotIn(str(private), refusal)
+        self.assertNotIn(private.name, refusal)
+        self.assertFalse((self.root / "new-runtime").exists())
+        # Consequential native failures cannot be rescued by environment hints.
+        class Function:
+            def __init__(self, call):
+                self.call = call
+            def __call__(self, *args):
+                return self.call(*args)
+        for success, process_machine, native_machine in (
+                (False, 0, 0), (True, 0x14c, 0x8664),
+                (True, 0, 0xaa64), (True, 0x8664, 0x8664)):
+            with self.subTest(success=success, process=process_machine, native=native_machine):
+                def observe(handle, process, native):
+                    self.assertEqual(handle, -1)
+                    process._obj.value, native._obj.value = process_machine, native_machine
+                    return success
+                kernel = types.SimpleNamespace(
+                    GetCurrentProcess=Function(lambda: -1),
+                    IsWow64Process2=Function(observe))
+                with patch.object(runtime.ctypes, "WinDLL", return_value=kernel), \
+                        patch.dict(os.environ, {"PROCESSOR_ARCHITECTURE": "AMD64",
+                                                "PROCESSOR_ARCHITEW6432": "AMD64"}):
+                    with self.assertRaises(ValueError):
+                        runtime.native_architecture()
 
     def test_exact_auditor_source_and_fixed_model_contract(self):
         auditor = runtime.auditor()

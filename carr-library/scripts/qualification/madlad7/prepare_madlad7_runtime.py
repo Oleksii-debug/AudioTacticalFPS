@@ -204,19 +204,38 @@ def auditor():
     return module
 
 
+def native_architecture():
+    """Observe this process and native Windows architecture without env hints."""
+    require(sys.platform == "win32", "native Windows architecture observation required")
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.IsWow64Process2.argtypes = [wintypes.HANDLE,
+        ctypes.POINTER(wintypes.WORD), ctypes.POINTER(wintypes.WORD)]
+    kernel.IsWow64Process2.restype = wintypes.BOOL
+    process_machine, native_machine = wintypes.WORD(), wintypes.WORD()
+    require(kernel.IsWow64Process2(kernel.GetCurrentProcess(),
+            ctypes.byref(process_machine), ctypes.byref(native_machine)),
+            "native architecture observation failed")
+    require(process_machine.value == 0 and native_machine.value == 0x8664,
+            "native AMD64 process and operating system required")
+    return {"api": "IsWow64Process2", "process_machine": process_machine.value,
+            "native_machine": native_machine.value, "machine": "AMD64"}
+
+
 def host():
     require(sys.platform == "win32" and sys.implementation.name == "cpython"
             and sys.version_info[:2] == (3, 11) and struct.calcsize("P") == 8
-            and platform.machine().casefold() in ("amd64", "x86_64")
             and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
             "use isolated no-site Windows x64 CPython3.11")
+    architecture = native_architecture()
     executable = Path(sys.executable).absolute()
     require(executable.resolve(strict=True) == executable, "linked host interpreter")
     return {"version": sys.version, "version_info": list(sys.version_info[:3]),
             "executable": str(executable), "executable_sha256": digest(executable),
-            "platform": sys.platform, "machine": platform.machine(),
+            "platform": sys.platform, "machine": architecture["machine"],
+            "native_architecture": architecture,
             "scope": "Standalone setup-python host; not installed CORE"}
-
 
 class MemoryStatus(ctypes.Structure):
     _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD)] + [
@@ -493,21 +512,30 @@ def inventory(root):
     return result
 
 
+PREPARATION_PHASE = "not_started"
+
+
 def prepare(root, metadata, evidence):
+    global PREPARATION_PHASE
+    PREPARATION_PHASE = "host"
     host_identity = host()
+    PREPARATION_PHASE = "metadata"
     report = decode(read_pinned(metadata, METADATA_BYTES, METADATA_SHA256))
     require(report["schema"] == "resonance-madlad7-metadata/1"
             and report["status"] == "IMMUTABLE_METADATA_ADMITTED_NO_MODEL_EXECUTION"
             and report["input_contract"]["files"] == MODEL_FILES
             and report["repository"] == REPOSITORY and report["revision"] == REVISION,
             "measured complete metadata required")
+    PREPARATION_PHASE = "paths"
     root, evidence = Path(root).absolute(), Path(evidence).absolute()
     plain(root.parent, directory=True)
     plain(evidence, directory=True)
     require(not evidence.is_relative_to(root) and not root.is_relative_to(evidence),
             "preparation evidence must be outside runtime")
     require(not root.exists() and not root.is_symlink(), "diagnostic runtime must be new")
+    PREPARATION_PHASE = "capacity"
     capacity_before = capacity(root.parent, downloading=True)
+    PREPARATION_PHASE = "inputs"
     root.mkdir(mode=0o700)
     (root / "wheels").mkdir()
     (root / "model").mkdir()
@@ -866,4 +894,6 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        raise SystemExit("MADLAD7 runtime preparation refused: " + type(error).__name__) from None
+        detail = {"phase": PREPARATION_PHASE, "error_type": type(error).__name__}
+        raise SystemExit("MADLAD7 runtime preparation refused: "
+                         + json.dumps(detail, sort_keys=True)) from None
