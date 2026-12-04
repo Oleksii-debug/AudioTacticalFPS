@@ -1,9 +1,7 @@
 """Synthetic contrast corpus for the existing RES-10 Tesseract adaptation pilot."""
-from collections import Counter
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import unicodedata
 
@@ -40,14 +38,20 @@ FONT_SIZE = (10, 14)
 
 
 def corpus(lang):
-    train = [f"{i:02d}{j:02d}{k}: {template.format(word)}"
-             for i, template in enumerate(CONTEXTS[lang])
-             for j, pair in enumerate(PAIRS[lang]) for k, word in enumerate(pair)]
+    train = [template.format(word) for template in CONTEXTS[lang]
+             for pair in PAIRS[lang] for word in pair]
     template = "Контрольний напис — {}." if lang == "ukr" else "Kontrolný nápis — {}."
     holdout = [template.format(word) for pair in HOLDOUT_PAIRS[lang] for word in pair]
     for group in (train, holdout):
         if len(set(group)) != len(group) or any(unicodedata.normalize("NFC", x) != x for x in group):
             raise ValueError("duplicate or non-NFC contrast line")
+    for group in (train, holdout):
+        for positive, negative in zip(group[::2], group[1::2]):
+            if (len(positive) != len(negative) or
+                    sum(a != b for a, b in zip(positive, negative)) != 1 or
+                    sum(positive.count(g) for g in TARGET[lang]) != 1 or
+                    any(g in negative for g in TARGET[lang])):
+                raise ValueError("contrast must differ only at the target glyph")
     if set(train) & set(holdout):
         raise ValueError("holdout contamination")
     return train, holdout
