@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "AUDIO_COLLECTION_REPAIR_PROVEN_FULL_EXECUTION_PENDING_INTEGRATED_RUNNING",
-  "observed_utc": "2026-12-04T05:24:00Z",
+  "status": "ORIGINAL_INTEGRATED_AND_AUDIO_FAILURES_PRESERVED_COMPOSITE_AUDIO_QA_RUNNING",
+  "observed_utc": "2026-12-04 06:10:54 UTC",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
   "applicable_jobs": 7,
@@ -73,13 +73,7 @@
       }
     }
   ],
-  "pending_jobs": [
-    {
-      "id": 144827119417,
-      "run_id": 47269137717,
-      "scope": "Integrated full build, installed tests, immutable seal, original and transferable-core installer lifecycle, owner-local setup and final delivery retention"
-    }
-  ],
+  "pending_jobs": [],
   "conditional_skip": {
     "id": 144827120960,
     "run_id": 47269137750,
@@ -101,7 +95,14 @@
       "mixed_assistant_cases": 751
     },
     "preceding_admitted_suites_failed": 0,
-    "preceding_admitted_suites_skipped": 0
+    "preceding_admitted_suites_skipped": 0,
+    "integrated": {
+      "strict_modules": 271,
+      "strict_cases": 7569,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
   },
   "native_scope": {
     "nvda": "Installed EN/UK queued OneCore speech, native keyboard, owned application identity and ordinary exit checks passed. Manual listening, auditory quality and physical braille NOT_RUN.",
@@ -109,12 +110,13 @@
     "commands": "Actual native controls and installed keyboard/reader/save/recovery/transcription UI; synthetic-provider tests do not attest model output."
   },
   "limits": [
-    "Whole-product acceptance remains pending.",
-    "No installer, Application ZIP or Sources ZIP was yet produced by this checkpoint.",
-    "Artifact identities are current GitHub metadata, not independent downloaded-byte verification.",
-    "Source and native outcomes from earlier divergent 4633 builds are not transferred."
+    "Original 5b integrated and audio jobs remain failed. Whole-product acceptance is not established.",
+    "No installer, Application ZIP or Sources ZIP was produced by the failed integrated job.",
+    "Failure artifact identities are exact current GitHub metadata, not an independent downloaded-byte verification.",
+    "Source and native outcomes from earlier divergent 4633 builds are not transferred.",
+    "The separate complete audio QA run was still executing at this evidence checkpoint."
   ],
-  "terminal_failed_jobs": 1,
+  "terminal_failed_jobs": 2,
   "failed_jobs": [
     {
       "job_id": 144827119339,
@@ -128,6 +130,19 @@
         "sha256": "3e492f4023e9e0d17018cd82214def696d363eae990373ffb5ce27ec5be2eb01"
       },
       "cause": "Two final bulk collection failures; complete details in audio-collection-failure.json"
+    },
+    {
+      "job_id": 144827119417,
+      "run_id": 47269137717,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47269137717/job/144827119417",
+      "log": {
+        "path": "jobs/144827119417.log",
+        "bytes": 5089006,
+        "sha256": "2f539ac133802b945b9a1f2a3c53a24a63a5b1551cb5e1d56c75b677a9b617c2"
+      },
+      "cause": "Installed launcher qualification passed a writable temporary file as owned-child stdin; existing read-only input guard refused before the first model decline child. See integrated-launcher-failure.json."
     }
   ],
   "corrected_audio_collection": {
@@ -201,5 +216,20 @@
     "unchanged_production_python_files": 476,
     "full_selection_execution": "NOT_RUN_BY_THIS_GATE",
     "delivery_qualification": "NOT_QUALIFIED_BY_THIS_GATE"
+  },
+  "complete_audio_execution": {
+    "workflow_commit": "6e562e0dea1e5ac7527257462005d9370094b1c4",
+    "product_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+    "qa_commit": "6f3bef26a158cdf288d592e7f5abba66f9dc96d6",
+    "run_id": 47274699150,
+    "job_id": 144845511500,
+    "status": "IN_PROGRESS_AT_OBSERVATION",
+    "scope": "Original complete 11-selector audio source selection against unchanged 5b production, with the two separately reviewed test-only repairs. Not a rerun or PASS of the original failed audio run."
+  },
+  "delivery": {
+    "status": "NOT_PRODUCED",
+    "reason": "Integrated step47 failed before original installer, transferable-core lifecycle, owner-local setup and final binary retention steps.",
+    "producer_qualification": "FAILURE",
+    "receiver_admission": "NOT_ELIGIBLE"
   }
 }

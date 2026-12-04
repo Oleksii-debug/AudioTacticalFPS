@@ -15,3 +15,11 @@ The running source and branch remain unchanged. This evidence branch adds only r
 `qa-collection/` retains the complete actual log and all nine independently rehashed raw records from run `47273255744`, job `144840740140`, source carrier `15d43a02bd2d7dcf940a83f9e0f4fa00367274c2`. The corrected QA source is `6f3bef26a158cdf288d592e7f5abba66f9dc96d6`; all 550 production files (476 Python files) are byte-identical to the original 5b product before and after execution. Only the two test files differ.
 
 The original per-module runner passed all 36 + 40 cases; the actual importlib-mode wrapper passed the same 76 without failures or skips. The complete unchanged 11-selector audio selection collected all 25,143 cases. No parameter exceeded the original 32,767 UTF-16-unit limit; the actual maximum was 25,548. The full selection was **collected only**, not executed by this gate. This does not relabel the original audio job or qualify the unfinished product/delivery. The integrated job continues unchanged; a separate complete-source execution remains required.
+
+## Integrated Windows first failure — preserved
+
+The original integrated run 47269137717 / job 144827119417 failed at step 47. Its complete raw job log is retained as `jobs/144827119417.log` (5,089,006 bytes, SHA256 `2f539ac133802b945b9a1f2a3c53a24a63a5b1551cb5e1d56c75b677a9b617c2`). All 271 strict source modules / 7,569 cases passed with zero failures or skips before the installed-bundle step.
+
+The original launcher qualifier passed a writable `TemporaryFile()` as owned-child standard input. The unchanged process guard refused it with `An owned child input stream must be read-only.` before the first model-decline child could start. The preceding installed OCR catalogue check passed. The original helper catches the exception into JSON, so no traceback is represented as having been retained.
+
+The original installer lifecycle, transferable-core lifecycle, owner-local setup and final binary retention were not reached. Artifact 15813408364 contains failure observations; it is not a user installer or a qualified core. No actual corrected launcher result is claimed here. The separate full original audio selection is still running against unchanged 5b production and the reviewed two-file test repair.

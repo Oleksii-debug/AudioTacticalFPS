@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "status": "ORIGINAL_FAILURE_PRESERVED",
+  "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "run_id": 47269137717,
+  "job_id": 144827119417,
+  "step": 47,
+  "step_name": "Build, install and exercise the complete bundle with runtime egress blocked",
+  "actual_error": {
+    "utc": "2026-12-04T05:58:48.6716792Z",
+    "json": {
+      "status": "FAIL",
+      "error": "An owned child input stream must be read-only.",
+      "nvda": "NOT_RUN"
+    },
+    "process_exit": 1,
+    "traceback": "NOT_EMITTED_BY_ORIGINAL_HELPER"
+  },
+  "preceding_actual": {
+    "strict_modules": 271,
+    "strict_cases": 7569,
+    "failed": 0,
+    "skipped": 0,
+    "ocr_catalogue": {
+      "status": "PASS",
+      "installed_package": true,
+      "platform": "win32",
+      "catalogue_models": {
+        "fast": 162,
+        "best": 162
+      },
+      "module_cli": "PASS",
+      "real_bundled_model_preparation": "PASS",
+      "nvda": "NOT_RUN"
+    }
+  },
+  "source_cause": {
+    "qualification_script": "carr-library/scripts/windows_installer_launchers_smoke.py",
+    "qualification_blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660",
+    "call": "_run_model_decline -> start_owned_process(stdin_file=source)",
+    "input": "TemporaryFile() defaults to w+b; source.write(...) and source.seek(0) retain a writable stream.",
+    "guard_file": "carr-library/src/carr_library/audio/windows_job.py",
+    "guard_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "guard": "_stream(..., input_stream=True) refuses not readable or writable streams before launch.",
+    "authority": "Source diagnosis of the exact original call and error; no changed helper execution is claimed."
+  },
+  "not_reached": [
+    "full-bundle installed desktop and subsequent native smoke probes",
+    "complete installed bulk source selection",
+    "final bundle immutability check",
+    "original Inno lifecycle",
+    "transferable-core lifecycle",
+    "ordinary owner-local download and audio setup",
+    "final user binary and source retention"
+  ],
+  "log": {
+    "path": "jobs/144827119417.log",
+    "bytes": 5089006,
+    "sha256": "2f539ac133802b945b9a1f2a3c53a24a63a5b1551cb5e1d56c75b677a9b617c2"
+  },
+  "failure_artifact": {
+    "id": 15813408364,
+    "name": "carr-windows-5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec-1",
+    "bytes": 853479,
+    "sha256": "751c22438a62c8e87407095ea4f4cbea6d6c2d807afda8b4e57d6ab2c22bf9f4",
+    "scope": "GitHub metadata observed; failure text/metadata, not a complete installable delivery."
+  },
+  "correction_execution": "NOT_RUN"
+}
