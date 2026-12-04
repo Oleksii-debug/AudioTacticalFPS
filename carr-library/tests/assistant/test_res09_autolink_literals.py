@@ -200,7 +200,7 @@ def test_inline_destination_and_markers_are_literal(url, label):
     'Before [label](https://a.invalid "title") after.',
     'Before [label](https://a.invalid/a(b) after.',
     'Before [label](ftp://a.invalid) after.',
-    'Before [label](relative/path) after.',
+    'Before [label](relative path) after.',
     'Before [label](https://a.invalid/\x7f) after.',
     'Before [label](https://a.invalid/\u00a0) after.',
     'Before [multi\nline](https://a.invalid) after.',
@@ -576,11 +576,11 @@ def test_image_destination_and_markers_are_literal(url, label):
 
 @pytest.mark.parametrize('value', [
     r'Before \![label](https://a.invalid) after.',
-    'Before ![label](relative/path) after.',
+    'Before ![label](relative path) after.',
     'Before ![label](https://a.invalid "title") after.',
     'Before ![label](https://a.invalid/a(b) after.',
     'Before ![label](https://) after.',
-    'Before [ ](relative/path) after.',
+    'Before [ ](relative path) after.',
     'Before [](https://a.invalid) after.',
     'Before [![label](https://a.invalid)](https://b.invalid) after.',
 ])
@@ -629,13 +629,13 @@ def test_image_mixed_lossless():
 @pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
 @pytest.mark.parametrize('heading', [False, True])
 @pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
-def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated):
+@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part'])
+def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated, url):
     import json
     from carr_library.assistant.translation_structure import (
         capture_text, export_structure, parts_and_mask, source_text)
     from carr_library.assistant.translation_state import text_hash
     prefix = '## ' if heading else ''
-    url = 'https://example.invalid/a(b).png?n=42'
     value = prefix + f'First ![{label}]({url}) last.' + ending + ending + 'Next paragraph.'
     document = capture_text(value, markdown=True)
     parts, mask = parts_and_mask(value, document)
@@ -664,3 +664,72 @@ def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, 
     receipts[literal]['translation_sha256'] = text_hash(receipts[literal]['text'])
     with pytest.raises(ValueError, match='must remain unchanged'):
         export_structure(document, receipts)
+
+
+
+@pytest.mark.parametrize('url', [
+    'relative/path', './photo.png', '../assets/ілюстрація(2).png',
+    '/docs/guide.md?x=42#part', '#розділ-2', '/', '#', './',
+    'assets/', 'каталог/файл.png', 'assets/a(b(c)).png',
+    '//example.invalid/a', '<../assets/a(b).png>', '<#part>',
+    '<assets/>',
+])
+@pytest.mark.parametrize('marker,label', [('', 'Read more'), ('!', 'Журавель'), ('!', '')])
+def test_local_destination_is_literal(url, marker, label):
+    value = f'Before {marker}[{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    expected = ((False, 'Before'), (True, f' {marker}['), (False, label),
+                (True, f']({url}) '), (False, 'after.')) if label else (
+                    (False, 'Before'), (True, f' {marker}[]({url}) '), (False, 'after.'))
+    assert parts == expected
+    assert ''.join(part if literal else 'X' for literal, part in parts) == (
+        f'X {marker}[{"X" if label else ""}]({url}) X')
+
+
+@pytest.mark.parametrize('value', [
+    'Before [label](relative path) after.', 'Before ![label](../a b) after.',
+    'Before [label](ftp://example.invalid/a) after.',
+    'Before [label](javascript:alert(1)) after.',
+    'Before [label](assets/a(b) after.', 'Before [label](<assets/a) after.',
+    'Before [label](assets/a "title") after.',
+    'Before [label](assets/a\x7f) after.',
+    r'Before \[label](assets/a) after.',
+    'Before [label](plain) after.', 'Before [label](plain.txt) after.',
+    'Before [label](' + 'a'*257 + '/b) after.',
+])
+def test_local_unsupported_syntax_does_not_expand_policy(value):
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_local_budget_and_code_precedence(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1)
+    tick = chr(96)
+    value = tick + '[code](../file)' + tick + ' [one](./one)'
+    assert ''.join(part for _, part in literals.inline_parts(value)) == value
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts(value + ' ![two](https://b.invalid)')
+
+
+@pytest.mark.parametrize('suffix', [')', '', ' )'])
+def test_local_long_destination_cancels(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('![label](../' + 'x'*65536 + suffix, cancelled=stop)
+    assert calls == 24
+
+
+def test_local_mixed_lossless():
+    rng = random.Random(9017)
+    tick = chr(96)
+    fragments = ['text', 'текст', '![label](assets/a(b))', '[name](#part)',
+                 '![](<../assets/>)', '![label](../broken', '[label](https://a.invalid)',
+                 '!', '[', ']', ' ', '\n', '\\', tick+'code'+tick]
+    for _ in range(1000):
+        value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
+        assert ''.join(part for _, part in literals.inline_parts(value)) == value
