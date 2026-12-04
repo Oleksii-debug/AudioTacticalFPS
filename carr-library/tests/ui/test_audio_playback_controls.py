@@ -220,3 +220,71 @@ def test_playlist_poll_failure_is_visible_once_without_escaping_timer():
     view.refresh_playback()
     assert 'queued recording changed' in view.playback_status.GetValue()
     view._message.assert_called_once_with('The queued recording changed')
+
+
+class SegmentChoice:
+    """Model the native choice's loss of selection when its items are rebuilt."""
+    def __init__(self):
+        self.items, self.selection, self.rebuilds = [], -1, 0
+
+    def SetItems(self, items):
+        self.items, self.selection = list(items), -1
+        self.rebuilds += 1
+
+    def GetItems(self):
+        return self.items[:]
+
+    def GetSelection(self):
+        return self.selection
+
+    def SetSelection(self, index):
+        assert 0 <= index < len(self.items)
+        self.selection = index
+
+
+@pytest.fixture
+def segment_view():
+    path = Path('source.wav')
+    player = SimpleNamespace(path=path, playlist=(path,), playlist_index=0,
+        segments=((0.0, 'Початок'), (1 / 48000, 'Мітка'), (2 / 48000, 'Мітка')))
+    view = SimpleNamespace(playback=player, playlist_choice=SegmentChoice(),
+                           segment_choice=SegmentChoice())
+    AudioStudioDialog._refresh_playback_choices(view)
+    return view
+
+
+@pytest.mark.parametrize('selected', [1, 2])
+def test_refresh_preserves_exact_segment_selection_without_rebuilding(segment_view, selected):
+    choice = segment_view.segment_choice
+    # Distinct PCM frame starts can share the same two-decimal display text.
+    assert choice.GetItems()[1] == choice.GetItems()[2]
+    choice.SetSelection(selected)
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetSelection() == selected
+    assert choice.rebuilds == 1
+
+
+@pytest.mark.parametrize('change', ['recording', 'segment_authority', 'empty'])
+def test_refresh_resets_selection_only_for_a_new_segment_binding(segment_view, change):
+    choice, player = segment_view.segment_choice, segment_view.playback
+    choice.SetSelection(2)
+    if change == 'recording':
+        player.path = Path('replacement.wav')
+    elif change == 'segment_authority':
+        player.segments = tuple(list(player.segments))
+    else:
+        player.segments = ()
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetSelection() == (-1 if change == 'empty' else 0)
+    assert choice.rebuilds == 2
+
+
+def test_refresh_rebuilds_changed_labels_without_losing_exact_selection(segment_view, monkeypatch):
+    choice = segment_view.segment_choice
+    choice.SetSelection(2)
+    monkeypatch.setattr('carr_library.ui.audio_studio._studio_text',
+                        lambda self, message, **values: 'Localized: ' + message.format(**values))
+    AudioStudioDialog._refresh_playback_choices(segment_view)
+    assert choice.GetSelection() == 2
+    assert choice.rebuilds == 2
+    assert all(label.startswith('Localized: ') for label in choice.GetItems())
