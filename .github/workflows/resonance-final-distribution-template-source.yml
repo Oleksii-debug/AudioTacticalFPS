@@ -1,0 +1,189 @@
+name: Validate the inert final distribution template
+
+on:
+  push:
+    branches: ['resonance/final-distribution-template-syntax-20261204']
+    paths:
+      - '.github/workflows/resonance-final-distribution-template-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-final-distribution-template-syntax
+  cancel-in-progress: false
+
+jobs:
+  syntax:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/final-distribution-template-syntax-20261204' }}
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve the exact source LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ github.sha }}
+          path: qa
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind the exact data template and syntax checker before imports
+        id: source
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, stat, subprocess, sys
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          root = pathlib.Path.cwd()
+          parent = '1771dde9c662e3d781824a70a829d32bdf430300'
+          parent_tree = 'a02951d7f2ce4305d91b8dd031ab5960e65d8fd7'
+          pins = {
+              '.github/inputs/final-product-distribution-template.yml': '7b96d209960075ba355c3e45aa0f594c94a18eb0',
+              '.github/scripts/validate_final_distribution_template.py': '1f178c7c7b4ab59a6541baf9d5a5a2b15dbb4206'}
+          workflow = '.github/workflows/resonance-final-distribution-template-source.yml'
+          def git(*args):
+              return subprocess.check_output(['git', '--no-replace-objects', *args])
+          def tree(ref):
+              rows = {}
+              for item in git('ls-tree', '--full-tree', '-r', '-z', ref).split(b'\0'):
+                  if item:
+                      header, name = item.split(b'\t', 1)
+                      mode, kind, oid = header.decode('ascii').split()
+                      assert mode == '100644' and kind == 'blob'
+                      name = name.decode('utf-8')
+                      assert name not in rows
+                      rows[name] = oid
+              return rows
+          assert git('rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA']
+          assert git('rev-parse', 'HEAD^').decode().strip() == parent
+          assert git('rev-parse', 'HEAD^^{tree}').decode().strip() == parent_tree
+          original, current = tree('HEAD^'), tree('HEAD')
+          assert len(original) == 4143 and len(current) == 4146
+          assert set(current) - set(original) == set(pins) | {workflow}
+          assert all(current[name] == oid for name, oid in original.items())
+          assert all(current[name] == oid for name, oid in pins.items())
+          records = {}
+          for name, oid in {**pins, workflow: current[workflow]}.items():
+              path = root / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not path.is_symlink()
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400 and info.st_size <= 128 * 1024
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == oid
+              records[name] = {'blob': oid, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+              if name.endswith('.py'):
+                  compile(raw, name, 'exec', dont_inherit=True)
+          assert not git('status', '--porcelain', '--untracked-files=no').strip()
+          output = pathlib.Path(os.environ['RUNNER_TEMP']) / ('distribution-template-syntax-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          output.mkdir()
+          receipt = {'schema': 'resonance.distribution-template-source/1', 'status': 'BOUND',
+                     'parent': parent, 'parent_tree': parent_tree, 'workflow_commit': os.environ['GITHUB_SHA'],
+                     'original_files': 4143, 'carrier_files': 4146, 'files': records,
+                     'template_role': 'INERT_DATA_ONLY', 'publisher_or_native_execution': 'NOT_RUN'}
+          (output / 'source-before.json').write_bytes((json.dumps(receipt, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              stream.write('SYNTAX_WORK=' + str(output) + '\n')
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+      - name: Install only the exact YAML parser on the control host
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps PyYAML==6.0.2 \
+            2>&1 | tee "$SYNTAX_WORK/parser-install.txt"
+          python -I -B -X utf8 -m pip check 2>&1 | tee "$SYNTAX_WORK/pip-check.txt"
+      - name: Parse aliases, compile Python and check Bash syntax without running template bodies
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 .github/scripts/validate_final_distribution_template.py \
+            --template .github/inputs/final-product-distribution-template.yml \
+            --report "$SYNTAX_WORK/syntax.json" 2>&1 | tee "$SYNTAX_WORK/syntax.txt"
+      - name: Recheck the exact three source files after the syntax attempt
+        if: always() && steps.source.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          output = pathlib.Path(os.environ['SYNTAX_WORK'])
+          before = json.loads((output / 'source-before.json').read_bytes())
+          assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD']).decode().strip() == before['workflow_commit']
+          for name, row in before['files'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert len(raw) == row['bytes'] and hashlib.sha256(raw).hexdigest() == row['sha256']
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == row['blob']
+          assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no']).strip()
+          (output / 'source-after.json').write_bytes((json.dumps({'status': 'UNCHANGED', 'files': before['files']}, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          PY
+      - name: Retain only the six bounded original source and syntax records
+        id: retain
+        if: always() && steps.source.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64, contextlib, hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ['SYNTAX_WORK'])
+          target = root / 'retained'
+          target.mkdir()
+          names = ('source-before.json','parser-install.txt','pip-check.txt','syntax.txt','syntax.json','source-after.json')
+          records, held, total = {}, [], 0
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_mode, info.st_nlink)
+          with contextlib.ExitStack() as stack:
+              for name in names:
+                  path = root / name
+                  if not path.exists():
+                      records[name] = {'status': 'ABSENT'}
+                      continue
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not path.is_symlink()
+                  assert not getattr(before, 'st_file_attributes', 0) & 0x400
+                  assert 0 <= before.st_size <= 256 * 1024
+                  stream = stack.enter_context(path.open('rb', buffering=0))
+                  assert stamp(os.fstat(stream.fileno())) == stamp(before)
+                  raw = stream.read(256 * 1024 + 1)
+                  assert len(raw) == before.st_size
+                  total += len(raw)
+                  assert total <= 2 * 1024**2
+                  row = {'status': 'ORIGINAL', 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+                  records[name] = row
+                  held.append((path, stream, before, raw))
+                  (target / name).write_bytes(raw)
+                  print('SYNTAX_ORIGINAL ' + json.dumps({'name': name, **row}, sort_keys=True))
+                  for index in range(0, len(raw), 12288):
+                      print('SYNTAX_BYTES ' + json.dumps({'name': name, 'offset': index, 'base64': base64.b64encode(raw[index:index + 12288]).decode('ascii')}, sort_keys=True))
+              for path, stream, before, raw in held:
+                  stream.seek(0)
+                  assert stream.read(256 * 1024 + 1) == raw
+                  assert stamp(os.fstat(stream.fileno())) == stamp(before) == stamp(path.lstat())
+                  assert (target / path.name).read_bytes() == raw
+          (target / 'inventory.json').write_bytes((json.dumps({'schema': 'resonance.distribution-template-records/1', 'records': records, 'total_bytes': total}, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          assert {path.name for path in target.iterdir()} == {'inventory.json'} | {name for name, row in records.items() if row['status'] == 'ORIGINAL'}
+          PY
+      - name: Keep only the admitted syntax records
+        if: always() && steps.retain.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Final-distribution-template-syntax-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.SYNTAX_WORK }}/retained
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9

@@ -1,0 +1,572 @@
+# SOURCE-ONLY TEMPLATE: the three UNBOUND declaration pins are intentional.
+# No carrier ref or workflow activation is authorized by this template.
+# Bind all five actual successful gates and the final accepted instructions first.
+name: Publish the exact accepted Resonance product
+
+on:
+  push:
+    branches: ['resonance/final-product-distribution-1771-20261204']
+    paths:
+      - '.github/workflows/resonance-final-product-distribution.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: resonance-final-product-distribution
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  PRODUCT_SHA: 1771dde9c662e3d781824a70a829d32bdf430300
+  PRODUCT_TREE: a02951d7f2ce4305d91b8dd031ab5960e65d8fd7
+  DISTRIBUTION_SOURCE_PINS: >-
+    {".github/scripts/invoke-canonical-receiver-offline.ps1":"70ba2c90649d8ea2fd14b67c98df297ae35d293f",".github/scripts/retain-canonical-receiver.py":"493bc24f522701c096a787ce5f4c88b79af89033","carr-library/scripts/prepare_canonical_voice_inputs.py":"c871f590c751c75d3fda44f13484a5913ba0bcde","carr-library/scripts/qualify_hymt3_workstation_public.py":"bbae67969f907e180d0a09368a9790a1106419a9","carr-library/scripts/qualify_omnivoice_avx2_product.py":"52a12f87da45373ea0bd57b8353b98c86a4f5ec2","carr-library/scripts/qualify_omnivoice_drafts_installed.py":"f9322ef41c3f112986be59745519f692d440d29a","carr-library/scripts/qualify_qwen_selected_fields_installed.py":"1f8c49e1e2a457f9d1efa12f02399492b910248a","carr-library/scripts/receive_canonical_core.py":"cf469597d4a1856c606dad78b6054d0b5bcf54a6","carr-library/scripts/res09_installed_hymt3_service.py":"dccdbc8e1fd2ad90d9ff47a254c0b88e2c65db7f","carr-library/tests/packaging/test_canonical_core_receiver.py":"ce8e6620bc118182fbb353c78e0afdb672825169","carr-library/tests/packaging/test_installed_omnivoice_drafts.py":"023b3233b92de57748081ad912ca6e8a84f6fe65","carr-library/tests/packaging/test_qwen_selected_fields_installed.py":"0965879e660f213cbd8fd9e24fa7f045227e8ba0",".github/scripts/publish_canonical_product.py":"5db10dd1d252fa17ec4176772b6343f1e91a89b4",".github/scripts/test_publish_canonical_product.py":"3c0a1e311d28cc363e824bc310b8a743c35e36bd",".github/inputs/final-product-distribution.json":"__UNBOUND_FINAL_PLAN_BLOB__",".github/inputs/final-product-start-uk.txt":"__UNBOUND_FINAL_UK_GUIDE_BLOB__",".github/inputs/final-product-release-body.md":"__UNBOUND_FINAL_RELEASE_BODY_BLOB__"}
+
+jobs:
+  stage:
+    name: Read and verify the exact accepted delivery
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/final-product-distribution-1771-20261204' }}
+    runs-on: windows-2022
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa
+    env:
+      DISTRIBUTION_PHASE: stage
+    outputs:
+      artifact_id: ${{ steps.assets.outputs['artifact-id'] }}
+      artifact_digest: ${{ steps.assets.outputs['artifact-digest'] }}
+    steps:
+      - &distribution_lf
+        name: Preserve exact original LF bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - &distribution_product_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 1771dde9c662e3d781824a70a829d32bdf430300
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+      - &distribution_carrier_checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+          fetch-depth: 2
+      - &distribution_python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - &distribution_paths
+        name: Reserve this job's isolated local paths
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import json, os, pathlib, re, sys
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert os.environ['GITHUB_ACTIONS'] == 'true'
+          assert os.environ['RUNNER_ENVIRONMENT'] == 'github-hosted'
+          phase = os.environ['DISTRIBUTION_PHASE']
+          assert phase in ('stage', 'publish')
+          run, attempt = os.environ['GITHUB_RUN_ID'], os.environ['GITHUB_RUN_ATTEMPT']
+          assert re.fullmatch('[0-9]+', run) and re.fullmatch('[0-9]+', attempt)
+          root = pathlib.Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          prefix = 'resonance-final-distribution-' + phase + '-' + run + '-' + attempt
+          paths = {'DISTRIBUTION_WORK': root / prefix,
+                   'DISTRIBUTION_DIAGNOSTICS': root / (prefix + '-diagnostics'),
+                   'DISTRIBUTION_RETAINED': root / (prefix + '-retained')}
+          assert all(not os.path.lexists(path) for path in paths.values())
+          paths['DISTRIBUTION_DIAGNOSTICS'].mkdir()
+          record = {'phase': phase, 'run_id': run, 'attempt': attempt, 'python': sys.version,
+                    'workflow_commit': os.environ['GITHUB_SHA'], 'paths': {name: str(path) for name, path in paths.items()}}
+          (paths['DISTRIBUTION_DIAGNOSTICS'] / 'environment.json').write_bytes(
+              (json.dumps(record, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              for name, path in paths.items():
+                  value = str(path)
+                  assert '\n' not in value and '\r' not in value
+                  stream.write(name + '=' + value + '\n')
+          print(json.dumps({'status': 'FRESH_JOB_PATHS_RESERVED', 'phase': phase}, sort_keys=True))
+          PY
+      - &distribution_source_guard
+        name: Require the complete original source and all seventeen added-file pins
+        id: source
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee "$DISTRIBUTION_DIAGNOSTICS/source-before.txt"
+          import hashlib, json, os, pathlib, re, stat, subprocess, sys
+          MAX_FILE = 32 * 1024**2
+          MAX_SOURCE = 256 * 1024**2
+          workspace = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          qa, product = workspace / 'qa', workspace / 'product'
+          diagnostics = pathlib.Path(os.environ['DISTRIBUTION_DIAGNOSTICS'])
+          phase = os.environ['DISTRIBUTION_PHASE']
+          def write_json(path, value):
+              raw = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8')
+              with path.open('xb') as stream:
+                  assert stream.write(raw) == len(raw)
+                  stream.flush()
+                  os.fsync(stream.fileno())
+              return raw
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', '-C', str(root), *args])
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                      info.st_ctime_ns, info.st_mode, info.st_nlink)
+          def ordinary_directory(path):
+              info = path.lstat()
+              assert stat.S_ISDIR(info.st_mode) and not path.is_symlink()
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400
+              return (info.st_dev, info.st_ino)
+          def read_original(root, relative, expected_blob):
+              parts = pathlib.PurePosixPath(relative)
+              assert not parts.is_absolute() and '..' not in parts.parts
+              path = root.joinpath(*parts.parts)
+              # Resolve the exact lexical ancestors below the already admitted checkout.
+              parents = [(root, ordinary_directory(root))]
+              selected = root
+              for part in parts.parts[:-1]:
+                  selected = selected / part
+                  parents.append((selected, ordinary_directory(selected)))
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not path.is_symlink()
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= MAX_FILE
+              with path.open('rb', buffering=0) as stream:
+                  opened = os.fstat(stream.fileno())
+                  expected = list(stamp(opened))
+                  if os.name == 'nt' and path.suffix.lower() in ('.exe', '.bat', '.cmd', '.com'):
+                      expected[5] |= 0o111
+                  assert stamp(before) == tuple(expected)
+                  raw = stream.read(MAX_FILE + 1)
+                  assert len(raw) == before.st_size and stamp(os.fstat(stream.fileno())) == stamp(opened)
+                  stream.seek(0)
+                  assert stream.read(MAX_FILE + 1) == raw
+                  assert stamp(os.fstat(stream.fileno())) == stamp(opened) and stamp(path.lstat()) == stamp(before)
+              assert all(ordinary_directory(path) == identity for path, identity in parents)
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected_blob, relative
+              return raw, {'blob': actual, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          def files(root, ref):
+              rows = {}
+              for item in git(root, 'ls-tree', '--full-tree', '-r', '-z', ref).split(b'\0'):
+                  if not item:
+                      continue
+                  header, name = item.split(b'\t', 1)
+                  mode, kind, oid = header.decode('ascii').split()
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and re.fullmatch('[0-9a-f]{40}', oid)
+                  assert name not in rows
+                  rows[name] = oid
+              return rows
+          
+          assert sys.platform == 'win32' and sys.version_info[:3] == (3, 11, 9)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert os.environ['GITHUB_REPOSITORY'] == 'Oleksii-debug/AudioTacticalFPS'
+          assert git(product, 'rev-parse', 'HEAD').decode().strip() == os.environ['PRODUCT_SHA']
+          assert git(product, 'rev-parse', 'HEAD^{tree}').decode().strip() == os.environ['PRODUCT_TREE']
+          assert git(qa, 'rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA']
+          assert git(qa, 'rev-parse', 'HEAD^').decode().strip() == os.environ['PRODUCT_SHA']
+          assert git(qa, 'rev-parse', 'HEAD^^{tree}').decode().strip() == os.environ['PRODUCT_TREE']
+          pins = json.loads(os.environ['DISTRIBUTION_SOURCE_PINS'])
+          assert len(pins) == 17 and all(re.fullmatch('[0-9a-f]{40}', value) for value in pins.values()), 'UNBOUND final declaration pins'
+          workflow = '.github/workflows/resonance-final-product-distribution.yml'
+          original, candidate = files(product, 'HEAD'), files(qa, 'HEAD')
+          assert len(original) == 4143 and len(candidate) == 4161
+          assert set(candidate) - set(original) == set(pins) | {workflow}
+          assert not set(original) - set(candidate) and all(candidate[name] == oid for name, oid in original.items())
+          assert all(candidate[name] == oid for name, oid in pins.items())
+          assert len({name for name in original if name.startswith(('carr-library/src/carr_library/', 'carr-library/bootstrap/'))}) == 556
+          records, total = {}, 0
+          for label, root, selected in (('product', product, original), ('qa', qa, candidate)):
+              records[label] = {}
+              for name, oid in sorted(selected.items()):
+                  raw, record = read_original(root, name, oid)
+                  records[label][name] = record
+                  total += len(raw)
+                  if label == 'qa' and name in pins and name.endswith('.py'):
+                      compile(raw, name, 'exec', dont_inherit=True)
+              assert sum(value['bytes'] for value in records[label].values()) <= MAX_SOURCE
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          assert sum(value['bytes'] for value in records['product'].values()) == 149259301
+          for name in ('.github/inputs/final-product-distribution.json',
+                       '.github/inputs/final-product-start-uk.txt',
+                       '.github/inputs/final-product-release-body.md'):
+              raw, _ = read_original(qa, name, pins[name])
+              assert b'__UNBOUND_' not in raw, 'UNBOUND final product declaration'
+          receipt = {'schema': 'resonance.final-product-distribution-source/1',
+              'status': 'COMPLETE_SOURCE_BOUND', 'phase': phase,
+              'source_commit': os.environ['PRODUCT_SHA'], 'source_tree': os.environ['PRODUCT_TREE'],
+              'workflow_commit': os.environ['GITHUB_SHA'],
+              'workflow_tree': git(qa, 'rev-parse', 'HEAD^{tree}').decode().strip(),
+              'source_files': 4143, 'carrier_files': 4161, 'added_paths': sorted(set(pins) | {workflow}),
+              'pins': pins, 'files': records, 'runtime_or_model_execution': 'NOT_RUN'}
+          raw = write_json(diagnostics / 'source-before.json', receipt)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              stream.write('DISTRIBUTION_SOURCE_RECEIPT_SHA256=' + hashlib.sha256(raw).hexdigest() + '\n')
+          print(json.dumps({'status': receipt['status'], 'phase': phase, 'source_files': 4143,
+                            'carrier_files': 4161, 'source_sha256': hashlib.sha256(raw).hexdigest()}, sort_keys=True))
+          PY
+      - name: Stage only nineteen exact accepted assets after all five successful gates
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          set +e
+          python -I -B -X utf8 .github/scripts/publish_canonical_product.py stage \
+            --product "$GITHUB_WORKSPACE/product" --work "$DISTRIBUTION_WORK" \
+            2>&1 | tee "$DISTRIBUTION_DIAGNOSTICS/stage-controller.txt"
+          statuses=("${PIPESTATUS[@]}")
+          helper_exit=${statuses[0]}
+          tee_exit=${statuses[1]}
+          printf '{"helper_exit":%s,"tee_exit":%s}\n' "$helper_exit" "$tee_exit" > "$DISTRIBUTION_DIAGNOSTICS/controller-exit.json"
+          receipt_exit=$?
+          set -e
+          if (( helper_exit != 0 )); then exit "$helper_exit"; fi
+          if (( tee_exit != 0 )); then exit "$tee_exit"; fi
+          if (( receipt_exit != 0 )); then exit "$receipt_exit"; fi
+      - &distribution_source_after
+        name: Recheck every source byte after the original helper attempt
+        id: source_after
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee "$DISTRIBUTION_DIAGNOSTICS/source-after.txt"
+          import hashlib, json, os, pathlib, re, stat, subprocess, sys
+          MAX_FILE = 32 * 1024**2
+          MAX_SOURCE = 256 * 1024**2
+          workspace = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve(strict=True)
+          qa, product = workspace / 'qa', workspace / 'product'
+          diagnostics = pathlib.Path(os.environ['DISTRIBUTION_DIAGNOSTICS'])
+          phase = os.environ['DISTRIBUTION_PHASE']
+          def write_json(path, value):
+              raw = (json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8')
+              with path.open('xb') as stream:
+                  assert stream.write(raw) == len(raw)
+                  stream.flush()
+                  os.fsync(stream.fileno())
+              return raw
+          def git(root, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', '-C', str(root), *args])
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                      info.st_ctime_ns, info.st_mode, info.st_nlink)
+          def ordinary_directory(path):
+              info = path.lstat()
+              assert stat.S_ISDIR(info.st_mode) and not path.is_symlink()
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400
+              return (info.st_dev, info.st_ino)
+          def read_original(root, relative, expected_blob):
+              parts = pathlib.PurePosixPath(relative)
+              assert not parts.is_absolute() and '..' not in parts.parts
+              path = root.joinpath(*parts.parts)
+              # Resolve the exact lexical ancestors below the already admitted checkout.
+              parents = [(root, ordinary_directory(root))]
+              selected = root
+              for part in parts.parts[:-1]:
+                  selected = selected / part
+                  parents.append((selected, ordinary_directory(selected)))
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and not path.is_symlink()
+              assert not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert 0 <= before.st_size <= MAX_FILE
+              with path.open('rb', buffering=0) as stream:
+                  opened = os.fstat(stream.fileno())
+                  expected = list(stamp(opened))
+                  if os.name == 'nt' and path.suffix.lower() in ('.exe', '.bat', '.cmd', '.com'):
+                      expected[5] |= 0o111
+                  assert stamp(before) == tuple(expected)
+                  raw = stream.read(MAX_FILE + 1)
+                  assert len(raw) == before.st_size and stamp(os.fstat(stream.fileno())) == stamp(opened)
+                  stream.seek(0)
+                  assert stream.read(MAX_FILE + 1) == raw
+                  assert stamp(os.fstat(stream.fileno())) == stamp(opened) and stamp(path.lstat()) == stamp(before)
+              assert all(ordinary_directory(path) == identity for path, identity in parents)
+              actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+              assert actual == expected_blob, relative
+              return raw, {'blob': actual, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+          def files(root, ref):
+              rows = {}
+              for item in git(root, 'ls-tree', '--full-tree', '-r', '-z', ref).split(b'\0'):
+                  if not item:
+                      continue
+                  header, name = item.split(b'\t', 1)
+                  mode, kind, oid = header.decode('ascii').split()
+                  name = name.decode('utf-8')
+                  assert mode == '100644' and kind == 'blob' and re.fullmatch('[0-9a-f]{40}', oid)
+                  assert name not in rows
+                  rows[name] = oid
+              return rows
+          
+          path = diagnostics / 'source-before.json'
+          if not path.is_file():
+              print(json.dumps({'status': 'NOT_RUN', 'reason': 'Complete pre-execution source admission was not reached.'}))
+              raise SystemExit(0)
+          raw = path.read_bytes()
+          assert len(raw) <= 8 * 1024**2
+          assert hashlib.sha256(raw).hexdigest() == os.environ['DISTRIBUTION_SOURCE_RECEIPT_SHA256']
+          before = json.loads(raw)
+          assert before['phase'] == phase and before['workflow_commit'] == os.environ['GITHUB_SHA']
+          assert before['source_commit'] == os.environ['PRODUCT_SHA'] and before['source_tree'] == os.environ['PRODUCT_TREE']
+          for label, root, commit, tree in (
+              ('product', product, before['source_commit'], before['source_tree']),
+              ('qa', qa, before['workflow_commit'], before['workflow_tree'])):
+              assert git(root, 'rev-parse', 'HEAD').decode().strip() == commit
+              assert git(root, 'rev-parse', 'HEAD^{tree}').decode().strip() == tree
+              expected = before['files'][label]
+              assert files(root, 'HEAD') == {name: row['blob'] for name, row in expected.items()}
+              for name, row in sorted(expected.items()):
+                  _, current = read_original(root, name, row['blob'])
+                  assert current == row, name
+              assert not git(root, 'status', '--porcelain', '--untracked-files=no').strip()
+          receipt = {'schema': 'resonance.final-product-distribution-source/1', 'status': 'UNCHANGED',
+              'phase': phase, 'source_commit': before['source_commit'], 'workflow_commit': before['workflow_commit'],
+              'source_files': 4143, 'carrier_files': 4161,
+              'source_before_sha256': hashlib.sha256(raw).hexdigest()}
+          write_json(diagnostics / 'source-after.json', receipt)
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+      - name: Admit exactly the nineteen staged files immediately before transfer
+        id: assets_verified
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, re, stat
+          work = pathlib.Path(os.environ['DISTRIBUTION_WORK'])
+          diagnostics = pathlib.Path(os.environ['DISTRIBUTION_DIAGNOSTICS'])
+          raw = (work / 'stage.json').read_bytes()
+          assert len(raw) <= 2 * 1024**2
+          record = json.loads(raw)
+          assert record['status'] == 'EXACT_ACCEPTED_BYTES_PREPARED'
+          rows = record['assets']
+          assert type(rows) is dict and len(rows) == 19
+          assert all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,154}', name) for name in rows)
+          assets = work / 'assets'
+          assert {path.name for path in assets.iterdir()} == set(rows)
+          total = 0
+          for name, expected in sorted(rows.items()):
+              path = assets / name
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+              assert not path.is_symlink() and not getattr(before, 'st_file_attributes', 0) & 0x400
+              assert type(expected['bytes']) is int and 0 < expected['bytes'] < 2 * 1024**3
+              assert re.fullmatch('[0-9a-f]{64}', expected['sha256'])
+              assert before.st_size == expected['bytes']
+              value, size = hashlib.sha256(), 0
+              with path.open('rb', buffering=0) as stream:
+                  opened = os.fstat(stream.fileno())
+                  while block := stream.read(1024**2):
+                      size += len(block)
+                      assert size <= expected['bytes']
+                      value.update(block)
+                  stamp = lambda row: (row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns)
+                  assert stamp(before) == stamp(opened) == stamp(os.fstat(stream.fileno())) == stamp(path.lstat())
+              assert {'bytes': size, 'sha256': value.hexdigest()} == expected
+              total += size
+          assert total <= 8 * 1024**3 and {path.name for path in assets.iterdir()} == set(rows)
+          receipt = {'status': 'EXACT_NINETEEN_FILES_FOR_TRANSFER', 'assets': rows,
+              'stage_sha256': hashlib.sha256(raw).hexdigest(), 'aggregate_bytes': total}
+          (diagnostics / 'stage-transfer.json').write_bytes(
+              (json.dumps(receipt, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          print(json.dumps({'status': receipt['status'], 'files': len(rows), 'bytes': total}, sort_keys=True))
+          PY
+      - name: Transfer only the nineteen admitted assets to the publication job
+        id: assets
+        if: ${{ success() && steps.stage.outcome == 'success' && steps.source_after.outcome == 'success' && steps.assets_verified.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Final-distribution-assets-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DISTRIBUTION_WORK }}/assets
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - &distribution_retain
+        name: Retain only bounded fixed original texts including publication state
+        id: retain
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import base64, hashlib, json, os, pathlib, stat
+          from contextlib import ExitStack
+          if not os.environ.get('DISTRIBUTION_DIAGNOSTICS'):
+              print('Final distribution retention NOT_RUN: no owned diagnostics directory.')
+              raise SystemExit(0)
+          phase = os.environ['DISTRIBUTION_PHASE']
+          diagnostics = pathlib.Path(os.environ['DISTRIBUTION_DIAGNOSTICS'])
+          work = pathlib.Path(os.environ['DISTRIBUTION_WORK'])
+          qa = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'qa'
+          output = pathlib.Path(os.environ['DISTRIBUTION_RETAINED'])
+          assert not os.path.lexists(output)
+          selected = {name: diagnostics / name for name in (
+              'environment.json', 'source-before.json', 'source-before.txt', 'source-after.json',
+              'source-after.txt', 'controller-exit.json', 'stage-transfer.json')}
+          selected[phase + '-controller.txt'] = diagnostics / (phase + '-controller.txt')
+          for name in ('stage.json', 'draft-creation-intent.json', 'created-draft.json',
+                       'publication-intent.json', 'publication-response.json',
+                       'published.json', 'publication-outcome.json'):
+              selected[name] = work / name
+          selected.update({
+              'declaration-plan.json': qa / '.github/inputs/final-product-distribution.json',
+              'declaration-start-uk.txt': qa / '.github/inputs/final-product-start-uk.txt',
+              'declaration-release-body.md': qa / '.github/inputs/final-product-release-body.md'})
+          assert len(selected) == 18
+          stamp = lambda row: (row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns)
+          records, held, absent, total = {}, [], [], 0
+          with ExitStack() as stack:
+              for name, path in sorted(selected.items()):
+                  if not os.path.lexists(path):
+                      absent.append(name)
+                      continue
+                  before = path.lstat()
+                  assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                  assert not path.is_symlink() and not getattr(before, 'st_file_attributes', 0) & 0x400
+                  assert 0 <= before.st_size <= 8 * 1024**2
+                  stream = stack.enter_context(path.open('rb', buffering=0))
+                  assert stamp(os.fstat(stream.fileno())) == stamp(before)
+                  raw = stream.read(8 * 1024**2 + 1)
+                  assert len(raw) == before.st_size
+                  stream.seek(0)
+                  assert stream.read(8 * 1024**2 + 1) == raw
+                  assert stamp(os.fstat(stream.fileno())) == stamp(before) == stamp(path.lstat())
+                  total += len(raw)
+                  assert total <= 64 * 1024**2
+                  records[name] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+                  held.append((name, path, stream, before, raw))
+              output.mkdir()
+              for name, path, stream, before, raw in held:
+                  with (output / name).open('xb') as destination:
+                      assert destination.write(raw) == len(raw)
+                      destination.flush()
+                      os.fsync(destination.fileno())
+                  assert (output / name).read_bytes() == raw
+              inline = total <= 8 * 1024**2
+              for name, path, stream, before, raw in held:
+                  print('FINAL_DISTRIBUTION_RECORD ' + json.dumps({'name': name, **records[name]}, sort_keys=True))
+                  if inline:
+                      blocks = [raw[index:index + 12288] for index in range(0, len(raw), 12288)] or [b'']
+                      for index, block in enumerate(blocks):
+                          print('FINAL_DISTRIBUTION_PART ' + json.dumps({'name': name, 'part': index,
+                              'parts': len(blocks), 'base64': base64.b64encode(block).decode('ascii')}, sort_keys=True))
+              for name, path, stream, before, raw in held:
+                  stream.seek(0)
+                  assert stream.read(8 * 1024**2 + 1) == raw
+                  assert stamp(os.fstat(stream.fileno())) == stamp(before) == stamp(path.lstat())
+                  assert (output / name).read_bytes() == raw
+              assert {path.name for path in output.iterdir()} == set(records)
+          index = {'schema': 'resonance.final-product-distribution-retention/1',
+              'status': 'FIXED_ORIGINAL_TEXTS_RETAINED', 'phase': phase,
+              'workflow_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'files': records, 'absent': absent,
+              'aggregate_bytes': total, 'inline': 'COMPLETE' if inline else 'OMITTED_ABOVE_EIGHT_MIB',
+              'held_contexts_exited': True, 'native_or_model_execution': 'NOT_RUN',
+              'publication_result': 'Read the original intent/response/published/outcome and helper exit; retention does not change it.'}
+          raw = (json.dumps(index, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8')
+          with (output / 'retention.json').open('xb') as stream:
+              assert stream.write(raw) == len(raw)
+              stream.flush()
+              os.fsync(stream.fileno())
+          assert {path.name for path in output.iterdir()} == set(records) | {'retention.json'}
+          print('FINAL_DISTRIBUTION_RETENTION ' + json.dumps(index, sort_keys=True))
+          PY
+      - &distribution_upload_records
+        name: Keep the admitted original distribution texts
+        if: ${{ always() && steps.retain.outcome == 'success' && env.DISTRIBUTION_RETAINED != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Final-distribution-${{ env.DISTRIBUTION_PHASE }}-records-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DISTRIBUTION_RETAINED }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 9
+
+  publish:
+    name: Publish one new exact release after independent readback
+    needs: stage
+    if: ${{ needs.stage.result == 'success' && github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/final-product-distribution-1771-20261204' }}
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: qa
+    env:
+      DISTRIBUTION_PHASE: publish
+    steps:
+      - *distribution_lf
+      - *distribution_product_checkout
+      - *distribution_carrier_checkout
+      - *distribution_python
+      - *distribution_paths
+      - *distribution_source_guard
+      - name: Bind the exact same-run stage artifact ID and fresh destination
+        env:
+          STAGED_ARTIFACT_ID: ${{ needs.stage.outputs.artifact_id }}
+          STAGED_ARTIFACT_DIGEST: ${{ needs.stage.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import json, os, pathlib, re
+          identifier, digest = os.environ['STAGED_ARTIFACT_ID'], os.environ['STAGED_ARTIFACT_DIGEST']
+          assert re.fullmatch('[1-9][0-9]*', identifier)
+          assert re.fullmatch('[0-9a-f]{64}', digest)
+          work = pathlib.Path(os.environ['DISTRIBUTION_WORK'])
+          assert not os.path.lexists(work)
+          work.mkdir()
+          (work / 'assets').mkdir()
+          receipt = {'status': 'SAME_RUN_STAGE_ARTIFACT_BOUND', 'artifact_id': int(identifier),
+              'artifact_sha256': digest, 'run_id': os.environ['GITHUB_RUN_ID'],
+              'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'workflow_commit': os.environ['GITHUB_SHA'],
+              'authority': 'Original publisher rechecks all nineteen file hashes and both complete core ZIP inverses.'}
+          (pathlib.Path(os.environ['DISTRIBUTION_DIAGNOSTICS']) / 'stage-transfer.json').write_bytes(
+              (json.dumps(receipt, ensure_ascii=True, sort_keys=True, indent=2) + '\n').encode('utf-8'))
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+      - name: Download only that stage artifact into the original publisher input path
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.stage.outputs.artifact_id }}
+          path: ${{ env.DISTRIBUTION_WORK }}/assets
+          merge-multiple: true
+      - name: Publish one fresh release only after independent original readback
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          set +e
+          python -I -B -X utf8 .github/scripts/publish_canonical_product.py publish \
+            --product "$GITHUB_WORKSPACE/product" --work "$DISTRIBUTION_WORK" \
+            2>&1 | tee "$DISTRIBUTION_DIAGNOSTICS/publish-controller.txt"
+          statuses=("${PIPESTATUS[@]}")
+          helper_exit=${statuses[0]}
+          tee_exit=${statuses[1]}
+          printf '{"helper_exit":%s,"tee_exit":%s}\n' "$helper_exit" "$tee_exit" > "$DISTRIBUTION_DIAGNOSTICS/controller-exit.json"
+          receipt_exit=$?
+          set -e
+          if (( helper_exit != 0 )); then exit "$helper_exit"; fi
+          if (( tee_exit != 0 )); then exit "$tee_exit"; fi
+          if (( receipt_exit != 0 )); then exit "$receipt_exit"; fi
+      - *distribution_source_after
+      - *distribution_retain
+      - *distribution_upload_records
