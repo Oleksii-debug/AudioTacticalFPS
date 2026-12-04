@@ -268,6 +268,8 @@ def _readiness(route, check):
             raw.extend(block)  # preserve actually received bytes even after a late read
             remaining()
             if not block:
+                if response.length is not None and response.length != 0:
+                    raise OSError('Owned readiness ended before its declared body was complete.')
                 complete = True
                 break
             if len(raw) == evidence.MAX_READINESS_BYTES + 1:
