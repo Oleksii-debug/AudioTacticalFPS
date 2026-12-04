@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: 4fdbfc77fc8be0438529f528ff0b6d444f27fcfc
+      TESTED_SHA: e08262ce71305cdd4d47188d77b0f01b922914ae
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -75,6 +75,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-kx47-modal-4fdbfc7
+          name: res13-kx47-modal-merged-e08262c
           path: carr-library/res13-kx47-registration-results/
           if-no-files-found: warn

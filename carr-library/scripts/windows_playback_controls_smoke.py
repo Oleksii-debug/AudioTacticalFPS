@@ -481,6 +481,100 @@ def main():
                              'segment_frames': [(0, 'Початок'), (1, 'Marker: Boundary')]})]
                   and not errors and not cancellations)
             selector.Destroy()
+
+        # Native pause/resume uses the production button factory, event handler,
+        # quiet-output request ownership, and session admission. Only the PCM
+        # device and progress scheduler are synthetic; no hardware is opened.
+        from threading import RLock
+
+        class PendingResume:
+            def __init__(self, action, alive, failed):
+                self.action, self.alive, self.failed = action, alive, failed
+                self.closed = False
+
+            def close(self):
+                self.closed = True
+
+        resume_cases = ('unchanged', 'queue', 'thread', 'stop-generation',
+                        'project', 'device', 'segments', 'state', 'playing', 'starting')
+        for language in ('en', 'uk'):
+            locale.ui_language = language
+            for change in resume_cases:
+                tag = f'{language}/{change}'
+                calls, errors, messages = [], [], []
+                owner = audio_studio.AudioStudioDialog.__new__(audio_studio.AudioStudioDialog)
+                owner.parent, owner.wx, owner.controls = locale, wx, []
+                owner.closed = owner.busy = False
+                owner.controller = SimpleNamespace(result=None)
+                owner._content_request = None
+                owner._error, owner._message = errors.append, messages.append
+                status = SimpleNamespace(state=change if change in ('playing', 'starting') else 'paused',
+                                         path=str(original), device_id=7)
+                model = SimpleNamespace(
+                    native=SimpleNamespace(_lock=RLock(), _thread=object(), _stop_generation=0),
+                    path=original, _queue=(original,), playlist_index=0,
+                    segments=((0.0, 'Початок'),), _device_id=7, process=None,
+                    status=lambda: status,
+                    resume=lambda: calls.append('resume') or True,
+                    pause=lambda: calls.append('pause') or True)
+                owner.playback = model
+                owner.operation_progress = SimpleNamespace(media_action=PendingResume)
+                layout = wx.BoxSizer(wx.VERTICAL)
+                button = owner._button(choice_owner, layout, 'Pause / resume playback', owner.pause_resume)
+                try:
+                    label = ('Призупинити або продовжити відтворення' if language == 'uk'
+                             else 'Pause / resume playback')
+                    check('native Studio pause button has the localized accessible name: ' + tag,
+                          isinstance(button, wx.Button) and button.GetName() == label
+                          and button.GetLabel() == label and owner.controls == [button])
+                    press(button)
+                    if change in ('playing', 'starting'):
+                        check('native Studio pauses immediately without scheduling a resume: ' + tag,
+                              calls == ['pause'] and owner._content_request is None and not errors)
+                        check('native Studio reports the requested pause: ' + tag,
+                              messages == [('Запитано паузу відтворення.' if language == 'uk'
+                                            else 'Playback pause requested.')])
+                        continue
+                    request = owner._content_request
+                    check('native Studio schedules a paused session without dispatching it: ' + tag,
+                          isinstance(request, PendingResume) and request.alive()
+                          and not calls and not errors)
+                    if change == 'queue':
+                        model._queue = tuple(list(model._queue))
+                    elif change == 'thread':
+                        model.native._thread = object()
+                    elif change == 'stop-generation':
+                        model.native._stop_generation += 1
+                    elif change == 'project':
+                        owner.controller.project_id = 'replacement'
+                    elif change == 'device':
+                        model._device_id = 8
+                    elif change == 'segments':
+                        model.segments = ((.25, 'Replacement'),)
+                    elif change == 'state':
+                        status.state = 'playing'
+                    # Exercise late and duplicate delivery at the real action
+                    # boundary, not a mock of the production resume method.
+                    request.action()
+                    request.action()
+                    if change == 'unchanged':
+                        check('native Studio resumes the unchanged session exactly once: ' + tag,
+                              calls == ['resume'] and not errors
+                              and messages == [('Запитано продовження відтворення.' if language == 'uk'
+                                                else 'Playback resume requested.')])
+                    elif change == 'state':
+                        check('native Studio never turns a delayed resume into a pause: ' + tag,
+                              not calls and not errors and not messages)
+                    else:
+                        check('native Studio refuses a replaced session exactly once: ' + tag,
+                              not calls and not messages and len(errors) == 1
+                              and 'Playback changed' in str(errors[0]))
+                    check('native Studio consumes the quiet-output ownership once: ' + tag,
+                          owner._content_request is None and owner._content_token is None
+                          and not request.alive())
+                finally:
+                    layout.Detach(button)
+                    button.Destroy()
     finally:
         choice_owner.Destroy()
     frame.Destroy()
