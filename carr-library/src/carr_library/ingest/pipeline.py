@@ -118,6 +118,24 @@ class Ingest:
             primary.add_note('Import journal retains a durable publication receipt; inspect journal before retry.')
             raise primary from None
 
+    def _reconcile_catalog_error(self, row, published, primary):
+        """Verify an uncertain catalog COMMIT before recording a failed import."""
+        try:
+            if (getattr(self.storage, '_revision_transaction_failed', False)
+                    or self.storage.db.in_transaction):
+                raise RuntimeError('catalog transaction must settle before publication recovery')
+            with self.transaction():
+                if not published():
+                    return
+                self._set(row['id'], 'complete' if self._active(
+                    row['workspace'], row['edition']) == row['id'] else 'superseded')
+        except Exception as cleanup:
+            primary.add_note('Import catalog publication could not be reconciled '
+                             f'({type(cleanup).__name__}); reopen and inspect both databases.')
+            raise primary from None
+        primary.add_note('Import journal records verified durable catalog publication; inspect before retry.')
+        raise primary from None
+
     def _active(self, workspace, edition):
         row = self.storage.db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',
                                       (workspace, edition)).fetchone()
@@ -219,7 +237,7 @@ class Ingest:
             raise IngestError('checkpoint count mismatch')
         return records
 
-    def _recover(self, row, records):
+    def _published_records(self, row, records):
         # Cross-database crash window: storage committed, journal not yet committed.
         rev = self.storage.db.execute('SELECT * FROM revision WHERE id=?', (row['id'],)).fetchone()
         if rev is None:
@@ -237,6 +255,11 @@ class Ingest:
                     i, p['physical_index'], None, 0, p['raw_text'], digest(p['raw_text'])):
                 raise IngestError('published page mismatch')
         self.storage.check()
+        return True
+
+    def _recover(self, row, records):
+        if not self._published_records(row, records):
+            return False
         self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
         return True
 
@@ -273,6 +296,7 @@ class Ingest:
                 raise IngestError('staging digest mismatch')
             for _ in range(max_steps):
                 completion_write = False
+                publication_attempted = False
                 try:
                     with self.transaction():
                         row = self._job(workspace, job)
@@ -301,6 +325,7 @@ class Ingest:
                             if self._active(workspace, row['edition']) != row['expected_active']:
                                 self._set(job, 'conflict', 'active_revision_changed')
                                 break
+                            publication_attempted = True
                             self.storage.publish_revision(workspace, row['edition'], job, asset.digest, settings,
                                                           [Page(p['raw_text'], p['physical_index']) for p in records])
                             self.storage.check()
@@ -321,6 +346,9 @@ class Ingest:
                             self._set(job, 'quarantined', 'extraction_review_required')
                             break
                 except Exception as primary:
+                    if publication_attempted and not completion_write:
+                        self._reconcile_catalog_error(row,
+                            lambda: self._published_records(row, self._validated(row)), primary)
                     # Do not publish an exception string containing source paths.
                     # If the journal is unusable, retain the original failure and
                     # its last durable checkpoint rather than masking it.

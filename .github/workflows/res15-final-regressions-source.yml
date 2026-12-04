@@ -147,6 +147,28 @@ jobs:
             tests/packaging/test_res15_nvda_console.py \
             tests/test_transcription_terminal_diagnostics.py \
             2>&1 | tee final-regression-results/source-contracts.txt
+      - name: Require actual catalog and journal COMMIT recovery
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/ingest/test_res12_catalog_commit.py \
+            tests/ingest/test_res12_terminal_receipt.py \
+            tests/ingest/test_pipeline.py \
+            tests/ingest/test_streamed_ingest.py \
+            tests/ingest/test_large_source_profiles.py \
+            tests/ingest/test_res12_ingest_journal_owners.py \
+            tests/ingest/test_res12_sqlite_commit_death.py \
+            tests/ingest/test_worker_publication_boundary.py \
+            tests/ingest/test_canonical_publication_binding.py \
+            tests/ingest/test_res10_txt_checkpoint_source.py \
+            tests/ingest/test_res10_checkpoint_canonical.py \
+            tests/ingest/test_terminal_replay_registration.py \
+            tests/ingest/test_txt_replay_registration.py \
+            tests/storage/test_res12_storage_transaction_owners.py \
+            tests/storage/test_revisions.py \
+            tests/storage/test_res12_revision_savepoint_owners.py \
+            2>&1 | tee final-regression-results/catalog-commit-recovery.txt
       - name: Preserve original text evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
