@@ -13,6 +13,20 @@ def page_coverage_status(baseline, candidate, budget):
     budget()
     if not baseline or len(candidate) < len(baseline):
         return 'page_candidate_incomplete_geometry'
+    # Even surplus candidate words are part of the displayed replacement.
+    # Duplicate coordinates make their geometry ambiguous, so retain the
+    # baseline and both raw outputs rather than promoting the alternative.
+    if len(candidate) > MAX_COVERAGE_COMPARISONS:
+        return 'page_candidate_geometry_budget'
+    candidate_boxes = set()
+    for index, word in enumerate(candidate, 1):
+        if index % 256 == 0:
+            budget()
+        box = tuple(word['bbox'])
+        if box in candidate_boxes:
+            return 'page_candidate_incomplete_geometry'
+        candidate_boxes.add(box)
+    candidate_boxes.clear()
     # Distinct TSV rows may report identical pixel coordinates. They cannot
     # provide independent geometric coverage for two baseline words.
     used_boxes = set()
