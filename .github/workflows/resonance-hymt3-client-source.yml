@@ -135,7 +135,7 @@ jobs:
           for name,paths in expected.items():
               raw=(root/name).read_bytes()
               assert 0<len(raw)<=4*1024**2
-              matches=re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$',raw.decode('utf-8-sig'),re.M)
+              matches=re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$','\n'.join(raw.decode('utf-8-sig').splitlines()),re.M)
               matches=[(path,count) for path,count in matches]
               assert len(matches)==len(paths) and {row[0] for row in matches}==set(paths),(name,matches)
               for path,count in matches:
