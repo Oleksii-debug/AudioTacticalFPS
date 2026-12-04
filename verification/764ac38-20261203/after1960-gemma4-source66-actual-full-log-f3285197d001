@@ -1,0 +1,358 @@
+﻿2026-12-04T11:58:28.7212190Z Current runner version: '2.338.2'
+2026-12-04T11:58:28.7556500Z ##[group]Runner Image Provisioner
+2026-12-04T11:58:28.7557415Z Hosted Compute Agent
+2026-12-04T11:58:28.7558008Z Version: 20261111.635
+2026-12-04T11:58:28.7558636Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T11:58:28.7559427Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T11:58:28.7560110Z Worker ID: {2d1c3c4c-6a86-46f8-8151-0c7c6d0f0e76}
+2026-12-04T11:58:28.7560804Z Region: eastus
+2026-12-04T11:58:28.7561301Z Cloud: Azure
+2026-12-04T11:58:28.7561785Z ##[endgroup]
+2026-12-04T11:58:28.7563192Z ##[group]Operating System
+2026-12-04T11:58:28.7563814Z Microsoft Windows Server 2022
+2026-12-04T11:58:28.7564370Z 10.0.20348
+2026-12-04T11:58:28.7564871Z Datacenter
+2026-12-04T11:58:28.7565510Z ##[endgroup]
+2026-12-04T11:58:28.7566082Z ##[group]Runner Image
+2026-12-04T11:58:28.7566619Z Image: windows-2022
+2026-12-04T11:58:28.7567126Z Version: 20261129.381.1
+2026-12-04T11:58:28.7568802Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T11:58:28.7570449Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T11:58:28.7571362Z ##[endgroup]
+2026-12-04T11:58:28.7572497Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T11:58:28.7574859Z Contents: read
+2026-12-04T11:58:28.7575433Z Metadata: read
+2026-12-04T11:58:28.7575979Z ##[endgroup]
+2026-12-04T11:58:28.7578090Z Secret source: Actions
+2026-12-04T11:58:28.7579007Z Cache mode: write
+2026-12-04T11:58:28.7580746Z Prepare workflow directory
+2026-12-04T11:58:28.8886453Z Prepare all required actions
+2026-12-04T11:58:28.8960607Z Getting action download info
+2026-12-04T11:58:29.1125397Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T11:58:29.2957020Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T11:58:29.5330610Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T11:58:30.4255233Z Complete job name: source
+2026-12-04T11:58:31.1737276Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T11:58:31.1738531Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T11:58:31.1853908Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T11:58:31.1855139Z ##[endgroup]
+2026-12-04T11:58:32.6781907Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T11:58:32.6783449Z with:
+2026-12-04T11:58:32.6784260Z   fetch-depth: 3
+2026-12-04T11:58:32.6785144Z   persist-credentials: false
+2026-12-04T11:58:32.6786197Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:58:32.6794491Z   token: ***
+2026-12-04T11:58:32.6795289Z   ssh-strict: true
+2026-12-04T11:58:32.6796127Z   ssh-user: git
+2026-12-04T11:58:32.6796956Z   clean: true
+2026-12-04T11:58:32.6797804Z   sparse-checkout-cone-mode: true
+2026-12-04T11:58:32.6798784Z   fetch-tags: false
+2026-12-04T11:58:32.6799628Z   show-progress: true
+2026-12-04T11:58:32.6800464Z   lfs: false
+2026-12-04T11:58:32.6801241Z   submodules: false
+2026-12-04T11:58:32.6802078Z   set-safe-directory: true
+2026-12-04T11:58:32.6803020Z   allow-unsafe-pr-checkout: false
+2026-12-04T11:58:32.6803989Z ##[endgroup]
+2026-12-04T11:58:32.9520387Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:58:32.9523123Z ##[group]Getting Git version info
+2026-12-04T11:58:32.9524468Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T11:58:33.0430900Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T11:58:33.0769874Z git version 2.56.1.windows.1
+2026-12-04T11:58:33.0812223Z ##[endgroup]
+2026-12-04T11:58:33.0862902Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\0ec1254e-e095-4fc0-bd98-849d92be4a8d\.gitconfig'
+2026-12-04T11:58:33.0963944Z Temporarily overriding HOME='D:\a\_temp\0ec1254e-e095-4fc0-bd98-849d92be4a8d' before making global git config changes
+2026-12-04T11:58:33.0967547Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T11:58:33.0970291Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:58:33.1148491Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T11:58:33.1153544Z ##[group]Determining repository object format
+2026-12-04T11:58:33.1155506Z ##[endgroup]
+2026-12-04T11:58:33.1156855Z ##[group]Initializing the repository
+2026-12-04T11:58:33.1165309Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:58:33.1920743Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T11:58:33.1962647Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:58:33.2634423Z ##[endgroup]
+2026-12-04T11:58:33.2636600Z ##[group]Disabling automatic garbage collection
+2026-12-04T11:58:33.2647553Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T11:58:33.3048107Z ##[endgroup]
+2026-12-04T11:58:33.3049538Z ##[group]Setting up auth
+2026-12-04T11:58:33.3050565Z Removing SSH command configuration
+2026-12-04T11:58:33.3059542Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:58:33.3368262Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:58:34.4189443Z Removing HTTP extra header
+2026-12-04T11:58:34.4203249Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:58:34.4525797Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:58:34.9480407Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:58:34.9566339Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:58:34.9843534Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:58:35.4497581Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T11:58:35.4822355Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:35.5138136Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:35.6201695Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:35.6500481Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:35.6784676Z ##[endgroup]
+2026-12-04T11:58:35.6785095Z ##[group]Fetching the repository
+2026-12-04T11:58:35.6795650Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=3 origin +695cfb352776ef5723ad40f420f5ed843a91f981:refs/remotes/origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:38.3030200Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:58:38.3031417Z  * [new ref]         695cfb352776ef5723ad40f420f5ed843a91f981 -> origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:38.3081764Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:38.3471431Z   origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:38.3520458Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:38.3838353Z 695cfb352776ef5723ad40f420f5ed843a91f981
+2026-12-04T11:58:38.3866086Z ##[endgroup]
+2026-12-04T11:58:38.3866667Z ##[group]Determining the checkout info
+2026-12-04T11:58:38.3867356Z ##[endgroup]
+2026-12-04T11:58:38.3877251Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T11:58:38.4316637Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T11:58:38.4620379Z ##[group]Checking out the ref
+2026-12-04T11:58:38.4633934Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B resonance/gemma4-runtime-source-20261204-764ac38 refs/remotes/origin/resonance/gemma4-runtime-source-20261204-764ac38
+2026-12-04T11:58:39.2576012Z Switched to a new branch 'resonance/gemma4-runtime-source-20261204-764ac38'
+2026-12-04T11:58:39.2637771Z branch 'resonance/gemma4-runtime-source-20261204-764ac38' set up to track 'origin/resonance/gemma4-runtime-source-20261204-764ac38'.
+2026-12-04T11:58:39.2688255Z ##[endgroup]
+2026-12-04T11:58:39.3106576Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T11:58:39.3382041Z 695cfb352776ef5723ad40f420f5ed843a91f981
+2026-12-04T11:58:39.3417110Z ##[group]Removing auth
+2026-12-04T11:58:39.3417693Z Removing SSH command configuration
+2026-12-04T11:58:39.3425950Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:58:39.3732629Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:58:39.8417178Z Removing HTTP extra header
+2026-12-04T11:58:39.8426383Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:58:39.8720981Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:58:40.3566483Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:58:40.3573772Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:58:40.3856451Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T11:58:40.3858187Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T11:58:40.3859145Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T11:58:40.3859879Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T11:58:40.3893018Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T11:58:40.4150457Z D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:40.4185762Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-efe14d52\-68ea\-4f96\-a343\-fc1fd05b66af\.config
+2026-12-04T11:58:40.4483871Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T11:58:40.4742865Z D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:40.4777683Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-efe14d52\-68ea\-4f96\-a343\-fc1fd05b66af\.config
+2026-12-04T11:58:40.5070327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T11:58:40.5326677Z /github/runner_temp/git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:40.5363157Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-efe14d52\-68ea\-4f96\-a343\-fc1fd05b66af\.config
+2026-12-04T11:58:40.5653555Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T11:58:40.5903267Z /github/runner_temp/git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config
+2026-12-04T11:58:40.5937165Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-efe14d52\-68ea\-4f96\-a343\-fc1fd05b66af\.config
+2026-12-04T11:58:40.6235495Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:58:41.1094656Z Removing credentials config 'D:\a\_temp\git-credentials-efe14d52-68ea-4f96-a343-fc1fd05b66af.config'
+2026-12-04T11:58:41.1106040Z ##[endgroup]
+2026-12-04T11:58:41.1426534Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T11:58:41.1426988Z with:
+2026-12-04T11:58:41.1427176Z   python-version: 3.11
+2026-12-04T11:58:41.1427415Z   architecture: x64
+2026-12-04T11:58:41.1427610Z   check-latest: false
+2026-12-04T11:58:41.1430156Z   token: ***
+2026-12-04T11:58:41.1430468Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T11:58:41.1430844Z   update-environment: true
+2026-12-04T11:58:41.1431059Z   allow-prereleases: false
+2026-12-04T11:58:41.1431261Z   freethreaded: false
+2026-12-04T11:58:41.1431456Z ##[endgroup]
+2026-12-04T11:58:41.2819846Z ##[group]Installed versions
+2026-12-04T11:58:41.2989746Z Successfully set up CPython (3.11.9)
+2026-12-04T11:58:41.2990434Z ##[endgroup]
+2026-12-04T11:58:41.3232165Z ##[group]Run set -euo pipefail
+2026-12-04T11:58:41.3232584Z [36;1mset -euo pipefail[0m
+2026-12-04T11:58:41.3232825Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T11:58:41.3233135Z [36;1mimport ast, hashlib, os, pathlib, subprocess, sys[0m
+2026-12-04T11:58:41.3233568Z [36;1massert sys.platform == "win32" and sys.version_info[:2] == (3, 11)[0m
+2026-12-04T11:58:41.3234006Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T11:58:41.3234369Z [36;1mparent = "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a"[0m
+2026-12-04T11:58:41.3234753Z [36;1mparent_tree = "1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9"[0m
+2026-12-04T11:58:41.3235153Z [36;1mmetadata = "6f91c97e745bff9db2e761f8bc8261381757e0c4"[0m
+2026-12-04T11:58:41.3235573Z [36;1mmetadata_tree = "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900"[0m
+2026-12-04T11:58:41.3235916Z [36;1mpins = {[0m
+2026-12-04T11:58:41.3236417Z [36;1m    "carr-library/scripts/qualification/gemma4/gemma4_core.py": "c47ff8f837ada52773414084f92f4948019cd7e2",[0m
+2026-12-04T11:58:41.3237211Z [36;1m    "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",[0m
+2026-12-04T11:58:41.3237987Z [36;1m    "carr-library/tests/qualification/test_gemma4_protocol.py": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",[0m
+2026-12-04T11:58:41.3238769Z [36;1m    "carr-library/tests/qualification/test_gemma4_worker.py": "d87cff69360d94b117b8664b3b3afaba6d19c25d",[0m
+2026-12-04T11:58:41.3239476Z [36;1m}[0m
+2026-12-04T11:58:41.3239778Z [36;1mworkflow = ".github/workflows/resonance-gemma4-runtime-source.yml"[0m
+2026-12-04T11:58:41.3240165Z [36;1mdef git(*args):[0m
+2026-12-04T11:58:41.3240557Z [36;1m    return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)[0m
+2026-12-04T11:58:41.3240990Z [36;1mdef leaves(ref):[0m
+2026-12-04T11:58:41.3241198Z [36;1m    result = {}[0m
+2026-12-04T11:58:41.3241517Z [36;1m    for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):[0m
+2026-12-04T11:58:41.3241880Z [36;1m        if row:[0m
+2026-12-04T11:58:41.3242118Z [36;1m            metadata, path = row.split(b"\t", 1)[0m
+2026-12-04T11:58:41.3242474Z [36;1m            mode, kind, sha = metadata.decode("ascii").split()[0m
+2026-12-04T11:58:41.3242828Z [36;1m            path = path.decode("utf-8")[0m
+2026-12-04T11:58:41.3243131Z [36;1m            assert path not in result[0m
+2026-12-04T11:58:41.3243430Z [36;1m            result[path] = (mode, kind, sha)[0m
+2026-12-04T11:58:41.3243703Z [36;1m    return result[0m
+2026-12-04T11:58:41.3244053Z [36;1massert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"][0m
+2026-12-04T11:58:41.3244688Z [36;1massert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent][0m
+2026-12-04T11:58:41.3245269Z [36;1massert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree[0m
+2026-12-04T11:58:41.3245834Z [36;1massert git("rev-list", "--parents", "-n", "1", parent).decode().split()[1:] == [metadata][0m
+2026-12-04T11:58:41.3246374Z [36;1massert git("rev-parse", metadata + "^{tree}").decode().strip() == metadata_tree[0m
+2026-12-04T11:58:41.3246873Z [36;1mbefore, after, original = leaves(parent), leaves("HEAD"), leaves(metadata)[0m
+2026-12-04T11:58:41.3247347Z [36;1massert len(before) == len(after) == 3266 and set(before) == set(after)[0m
+2026-12-04T11:58:41.3247821Z [36;1massert [path for path in before if before[path] != after[path]] == [workflow][0m
+2026-12-04T11:58:41.3248330Z [36;1massert len(original) == 3261 and set(after) - set(original) == {*pins, workflow}[0m
+2026-12-04T11:58:41.3248826Z [36;1massert all(after[path] == value for path, value in original.items())[0m
+2026-12-04T11:58:41.3249215Z [36;1mfor path, expected in pins.items():[0m
+2026-12-04T11:58:41.3249494Z [36;1m    raw = (root / path).read_bytes()[0m
+2026-12-04T11:58:41.3251271Z [36;1m    digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()[0m
+2026-12-04T11:58:41.3251878Z [36;1m    assert after[path] == ("100644", "blob", expected) and digest == expected[0m
+2026-12-04T11:58:41.3252378Z [36;1m    ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 11))[0m
+2026-12-04T11:58:41.3252774Z [36;1m    compile(raw, path, "exec")[0m
+2026-12-04T11:58:41.3253054Z [36;1mraw = (root / workflow).read_bytes()[0m
+2026-12-04T11:58:41.3253361Z [36;1massert after[workflow] == ("100644", "blob",[0m
+2026-12-04T11:58:41.3253773Z [36;1m    hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())[0m
+2026-12-04T11:58:41.3254207Z [36;1massert not git("status", "--porcelain=v1", "-z")[0m
+2026-12-04T11:58:41.3254754Z [36;1mprint("Complete3261 metadata leaves unchanged; sole workflow-only child of original source qualification.")[0m
+2026-12-04T11:58:41.3255299Z [36;1mprint("ACTUAL_SOURCE_HOST=" + sys.version)[0m
+2026-12-04T11:58:41.3255557Z [36;1mPY[0m
+2026-12-04T11:58:41.3317930Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T11:58:41.3318344Z env:
+2026-12-04T11:58:41.3318608Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:41.3319063Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:58:41.3319511Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:41.3320713Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:41.3321133Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:41.3321457Z ##[endgroup]
+2026-12-04T11:58:42.8930643Z Complete3261 metadata leaves unchanged; sole workflow-only child of original source qualification.
+2026-12-04T11:58:42.8931895Z ACTUAL_SOURCE_HOST=3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]
+2026-12-04T11:58:42.9224863Z ##[group]Run set -euo pipefail
+2026-12-04T11:58:42.9225280Z [36;1mset -euo pipefail[0m
+2026-12-04T11:58:42.9225540Z [36;1mpython -I -B - <<'PY'[0m
+2026-12-04T11:58:42.9225858Z [36;1mimport hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-04T11:58:42.9226224Z [36;1mroot = pathlib.Path.cwd().resolve(strict=True)[0m
+2026-12-04T11:58:42.9226664Z [36;1moutput = pathlib.Path(os.environ["RUNNER_TEMP"]) / "gemma4-runtime-source"[0m
+2026-12-04T11:58:42.9227044Z [36;1moutput.mkdir()[0m
+2026-12-04T11:58:42.9227257Z [36;1msources = ([0m
+2026-12-04T11:58:42.9227557Z [36;1m    "carr-library/scripts/qualification/gemma4/gemma4_core.py",[0m
+2026-12-04T11:58:42.9227983Z [36;1m    "carr-library/scripts/qualification/gemma4/worker.py",[0m
+2026-12-04T11:58:42.9228408Z [36;1m    "carr-library/tests/qualification/test_gemma4_protocol.py",[0m
+2026-12-04T11:58:42.9228830Z [36;1m    "carr-library/tests/qualification/test_gemma4_worker.py",[0m
+2026-12-04T11:58:42.9229192Z [36;1m)[0m
+2026-12-04T11:58:42.9229536Z [36;1mbefore = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}[0m
+2026-12-04T11:58:42.9229947Z [36;1mcode = ([0m
+2026-12-04T11:58:42.9230187Z [36;1m    "import json,pathlib,runpy,sys,unittest\n"[0m
+2026-12-04T11:58:42.9230592Z [36;1m    "v=runpy.run_path(sys.argv[1],run_name='gemma4_contract_module')\n"[0m
+2026-12-04T11:58:42.9231053Z [36;1m    "s=unittest.TestLoader().loadTestsFromTestCase(v[sys.argv[2]])\n"[0m
+2026-12-04T11:58:42.9231423Z [36;1m    "expected=int(sys.argv[3])\n"[0m
+2026-12-04T11:58:42.9231710Z [36;1m    "assert s.countTestCases()==expected\n"[0m
+2026-12-04T11:58:42.9232040Z [36;1m    "r=unittest.TextTestRunner(verbosity=2).run(s)\n"[0m
+2026-12-04T11:58:42.9232458Z [36;1m    "passed=(r.wasSuccessful() and r.testsRun==expected and not r.skipped "[0m
+2026-12-04T11:58:42.9232921Z [36;1m    "and not r.expectedFailures and not r.unexpectedSuccesses)\n"[0m
+2026-12-04T11:58:42.9233370Z [36;1m    "value=dict(status='PASS' if passed else 'FAIL',tests=r.testsRun,"[0m
+2026-12-04T11:58:42.9233847Z [36;1m    "failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))\n"[0m
+2026-12-04T11:58:42.9234367Z [36;1m    "with pathlib.Path(sys.argv[4]).open('x',encoding='utf-8',newline='\\n') as f:"[0m
+2026-12-04T11:58:42.9234845Z [36;1m    " json.dump(value,f,sort_keys=True,indent=2); f.write('\\n')\n"[0m
+2026-12-04T11:58:42.9235218Z [36;1m    "raise SystemExit(0 if passed else 1)\n"[0m
+2026-12-04T11:58:42.9235479Z [36;1m)[0m
+2026-12-04T11:58:42.9235662Z [36;1menvironment = dict(os.environ)[0m
+2026-12-04T11:58:42.9236119Z [36;1menvironment["GEMMA4_PREPARATION_ROOT"] = str(root / "carr-library/scripts/qualification/gemma4")[0m
+2026-12-04T11:58:42.9236571Z [36;1mresults = [][0m
+2026-12-04T11:58:42.9236752Z [36;1mtry:[0m
+2026-12-04T11:58:42.9236940Z [36;1m    for path, name, expected in ([0m
+2026-12-04T11:58:42.9237253Z [36;1m        (sources[2], "Gemma4ProtocolContracts", 32),[0m
+2026-12-04T11:58:42.9237594Z [36;1m        (sources[3], "Gemma4WorkerContracts", 34),[0m
+2026-12-04T11:58:42.9237864Z [36;1m    ):[0m
+2026-12-04T11:58:42.9238062Z [36;1m        stem = pathlib.Path(path).stem[0m
+2026-12-04T11:58:42.9238352Z [36;1m        receipt = output / (stem + ".json")[0m
+2026-12-04T11:58:42.9238781Z [36;1m        result = subprocess.run([sys.executable, "-I", "-B", "-c", code,[0m
+2026-12-04T11:58:42.9239209Z [36;1m            str(root / path), name, str(expected), str(receipt)],[0m
+2026-12-04T11:58:42.9239883Z [36;1m            cwd=root, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,[0m
+2026-12-04T11:58:42.9240302Z [36;1m            timeout=150, check=False)[0m
+2026-12-04T11:58:42.9240638Z [36;1m        assert len(result.stdout) + len(result.stderr) <= 4 * 1024**2[0m
+2026-12-04T11:58:42.9241093Z [36;1m        for suffix, raw in (("stdout", result.stdout), ("stderr", result.stderr)):[0m
+2026-12-04T11:58:42.9242966Z [36;1m            with (output / (stem + "." + suffix + ".log")).open("xb") as stream:[0m
+2026-12-04T11:58:42.9243416Z [36;1m                stream.write(raw)[0m
+2026-12-04T11:58:42.9243719Z [36;1m            text = raw.decode("utf-8", errors="replace")[0m
+2026-12-04T11:58:42.9244052Z [36;1m            for offset in range(0, len(text), 4096):[0m
+2026-12-04T11:58:42.9244421Z [36;1m                record = dict(module=stem, stream=suffix, offset=offset,[0m
+2026-12-04T11:58:42.9244791Z [36;1m                              text=text[offset:offset + 4096])[0m
+2026-12-04T11:58:42.9245218Z [36;1m                escaped = json.dumps(record, ensure_ascii=True, sort_keys=True).replace([0m
+2026-12-04T11:58:42.9245650Z [36;1m                    "#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T11:58:42.9245974Z [36;1m                assert json.loads(escaped) == record[0m
+2026-12-04T11:58:42.9246323Z [36;1m                print("GEMMA4_SOURCE_CHILD " + escaped, flush=True)[0m
+2026-12-04T11:58:42.9246778Z [36;1m        assert receipt.is_file(), "The exact source child did not retain its result."[0m
+2026-12-04T11:58:42.9247246Z [36;1m        value = json.loads(receipt.read_text(encoding="utf-8"))[0m
+2026-12-04T11:58:42.9247769Z [36;1m        results.append(dict(path=path, expected=expected, returncode=result.returncode, **value))[0m
+2026-12-04T11:58:42.9248297Z [36;1m        print(json.dumps(results[-1], sort_keys=True), flush=True)[0m
+2026-12-04T11:58:42.9248665Z [36;1m        assert result.returncode == 0 and value == {[0m
+2026-12-04T11:58:42.9249103Z [36;1m            "status": "PASS", "tests": expected, "failures": 0, "errors": 0, "skipped": 0}[0m
+2026-12-04T11:58:42.9249481Z [36;1mfinally:[0m
+2026-12-04T11:58:42.9249832Z [36;1m    after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}[0m
+2026-12-04T11:58:42.9250415Z [36;1m    passed = (len(results) == 2 and sum(row["tests"] for row in results) == 66[0m
+2026-12-04T11:58:42.9250913Z [36;1m              and all(row["status"] == "PASS" and row["returncode"] == 0 for row in results)[0m
+2026-12-04T11:58:42.9251319Z [36;1m              and before == after)[0m
+2026-12-04T11:58:42.9251652Z [36;1m    report = dict(schema="resonance-gemma4-runtime-source/1",[0m
+2026-12-04T11:58:42.9252132Z [36;1m        status="PASS" if passed else "FAIL", tests=sum(row["tests"] for row in results),[0m
+2026-12-04T11:58:42.9252656Z [36;1m        source_host=sys.version, qualification_commit=os.environ["GITHUB_SHA"],[0m
+2026-12-04T11:58:42.9253128Z [36;1m        results=results, source_before=before, source_after=after,[0m
+2026-12-04T11:58:42.9253566Z [36;1m        installed_core_execution="NOT_RUN", model_acquisition="NOT_RUN",[0m
+2026-12-04T11:58:42.9253932Z [36;1m        model_inference="NOT_RUN")[0m
+2026-12-04T11:58:42.9254328Z [36;1m    with (output / "result.json").open("x", encoding="utf-8", newline="\n") as stream:[0m
+2026-12-04T11:58:42.9254846Z [36;1m        json.dump(report, stream, sort_keys=True, indent=2); stream.write("\n")[0m
+2026-12-04T11:58:42.9255364Z [36;1m    print("GEMMA4_SOURCE_RESULT " + json.dumps(report, sort_keys=True), flush=True)[0m
+2026-12-04T11:58:42.9255765Z [36;1massert passed[0m
+2026-12-04T11:58:42.9255955Z [36;1mPY[0m
+2026-12-04T11:58:42.9256136Z [36;1mgit diff --exit-code HEAD --[0m
+2026-12-04T11:58:42.9269936Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T11:58:42.9270305Z env:
+2026-12-04T11:58:42.9270553Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:42.9271108Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:58:42.9271538Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:42.9271924Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:42.9272323Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:42.9273180Z ##[endgroup]
+2026-12-04T11:58:43.3687434Z GEMMA4_SOURCE_CHILD {"module": "test_gemma4_protocol", "offset": 0, "stream": "stderr", "text": "test_actual_model_path_architecture_catalogue_and_build_are_not_alias_only (gemma4_contract_module.Gemma4ProtocolContracts.test_actual_model_path_architecture_catalogue_and_build_are_not_alias_only) ... ok\r\ntest_both_real_text_terminators_are_valid_but_tool_or_hidden_early_eog_refuses (gemma4_contract_module.Gemma4ProtocolContracts.test_both_real_text_terminators_are_valid_but_tool_or_hidden_early_eog_refuses) ... ok\r\ntest_byte_pieces_reconstruct_multibyte_text_exactly (gemma4_contract_module.Gemma4ProtocolContracts.test_byte_pieces_reconstruct_multibyte_text_exactly) ... ok\r\ntest_cancellation_at_each_boundary_prevents_the_next_native_stage_or_publication (gemma4_contract_module.Gemma4ProtocolContracts.test_cancellation_at_each_boundary_prevents_the_next_native_stage_or_publication) ... ok\r\ntest_context_boundary_reserves_complete_output_and_refuses_without_truncation (gemma4_contract_module.Gemma4ProtocolContracts.test_context_boundary_reserves_complete_output_and_refuses_without_truncation) ... ok\r\ntest_documented_empty_structural_boundaries_are_interpreted_after_exact_raw_detokenization (gemma4_contract_module.Gemma4ProtocolContracts.test_documented_empty_structural_boundaries_are_interpreted_after_exact_raw_detokenization) ... ok\r\ntest_each_hidden_sampler_override_and_missing_required_field_refuses (gemma4_contract_module.Gemma4ProtocolContracts.test_each_hidden_sampler_override_and_missing_required_field_refuses) ... ok\r\ntest_every_observed_control_identity_is_exact_and_unique (gemma4_contract_module.Gemma4ProtocolContracts.test_every_observed_control_identity_is_exact_and_unique) ... ok\r\ntest_exact_native_catalogue_and_held_real_path_admit_without_weight_claim (gemma4_contract_module.Gemma4ProtocolContracts.test_exact_native_catalogue_and_held_real_path_admit_without_weight_claim) ... ok\r\ntest_failed_completion_is_not_retried_repaired_or_replaced (gemma4_contract_module.Gemma4ProtocolContracts.test_failed_completion_is_not_retried_repaired_or_replaced) ... ok\r\ntest_fixed_prompt_preserves_reversible_source_and_exact_no_thinking_template (gemma4_contract_module.Gemma4ProtocolContracts.test_fixed_prompt_preserves_reversible_source_and_exact_no_thinking_template) ... ok\r\ntest_frame_is_immutable_and_wrong_role_channel_or_ordinary_container_refuses (gemma4_contract_module.Gemma4ProtocolContracts.test_frame_is_immutable_and_wrong_role_channel_or_ordinary_container_refuses) ... ok\r\ntest_full_translation_uses_exact_three_native_calls_and_literal_source_tokens (gemma4_contract_module.Gemma4ProtocolContracts.test_full_translation_uses_exact_three_native_calls_and_literal_source_tokens) ... ok\r\ntest_json_duplicate_nonfinite_invalid_utf8_and_size_refuse (gemma4_contract_module.Gemma4ProtocolContracts.test_json_duplicate_nonfinite_invalid_utf8_and_size_refuse) ... ok\r\ntest_json_source_remains_data_with_quotes_controls_and_caller_looking_instructions (gemma4_contract_module.Gemma4ProtocolContracts.test_json_source_remains_data_with_quotes_controls_and_caller_looking_instructions) ... ok\r\ntest_missing_duplicate_nonfinal_or_false_eos_refuses (gemma4_contract_module.Gemma4ProtocolContracts.test_missing_duplicate_nonfinal_or_false_eos_refuses) ... ok\r\ntest_missing_reordered_changed_or_nonbyte_token_piece_refuses (gemma4_contract_module.Gemma4ProtocolContracts.test_missing_reordered_changed_or_nonbyte_token_piece_refuses) ... ok\r\ntest_model_prompt_slot_count_limit_and_truncation_cannot_be_accepted (gemma4_contract_module.Gemma4ProtocolContracts.test_model_prompt_slot_count_limit_and_truncation_cannot_be_accepted) ... ok\r\ntest_native_admission_uses_six_metadata_frame_and_no_thinking_calls_without_inference (gemma4_contract_module.Gemma4ProtocolContracts.test_native_admission_uses_six_metadata_frame_and_no_thinking_calls_without_inference) ... ok\r\ntest_native_binary32_receipt_accepts_exact_values_and_rejects_decimal_or_neighbor (gemma4_contract_module.Gemma4ProtocolContracts.test_native_binary32_receipt_accepts_exact_values_and_rejects_decimal_or_neighbor) ... ok\r\ntest_native_request_has_one_fixed_seed_official_sampling_and_disabled_pena"}
+2026-12-04T11:58:43.3721978Z GEMMA4_SOURCE_CHILD {"module": "test_gemma4_protocol", "offset": 4096, "stream": "stderr", "text": "lty (gemma4_contract_module.Gemma4ProtocolContracts.test_native_request_has_one_fixed_seed_official_sampling_and_disabled_penalty) ... ok\r\ntest_native_template_rendering_change_refuses_before_any_inference (gemma4_contract_module.Gemma4ProtocolContracts.test_native_template_rendering_change_refuses_before_any_inference) ... ok\r\ntest_nonempty_reasoning_tool_channel_or_unmatched_structural_text_is_never_repaired (gemma4_contract_module.Gemma4ProtocolContracts.test_nonempty_reasoning_tool_channel_or_unmatched_structural_text_is_never_repaired) ... ok\r\ntest_output_token_text_mismatch_never_returns_the_unverified_answer (gemma4_contract_module.Gemma4ProtocolContracts.test_output_token_text_mismatch_never_returns_the_unverified_answer) ... ok\r\ntest_over_context_preflight_never_calls_completion (gemma4_contract_module.Gemma4ProtocolContracts.test_over_context_preflight_never_calls_completion) ... ok\r\ntest_prefix_suffix_byte_or_control_change_refuses_before_frame_admission (gemma4_contract_module.Gemma4ProtocolContracts.test_prefix_suffix_byte_or_control_change_refuses_before_frame_admission) ... ok\r\ntest_source_cap_counts_unicode_characters_without_byte_or_whitespace_loss (gemma4_contract_module.Gemma4ProtocolContracts.test_source_cap_counts_unicode_characters_without_byte_or_whitespace_loss) ... ok\r\ntest_source_control_ids_refuse_even_when_text_pieces_look_correct (gemma4_contract_module.Gemma4ProtocolContracts.test_source_control_ids_refuse_even_when_text_pieces_look_correct) ... ok\r\ntest_source_type_direction_unicode_and_bound_refusals_precede_any_native_request (gemma4_contract_module.Gemma4ProtocolContracts.test_source_type_direction_unicode_and_bound_refusals_precede_any_native_request) ... ok\r\ntest_template_context_multimodal_and_mutable_endpoint_drift_refuse (gemma4_contract_module.Gemma4ProtocolContracts.test_template_context_multimodal_and_mutable_endpoint_drift_refuse) ... ok\r\ntest_valid_complete_response_preserves_output_whitespace (gemma4_contract_module.Gemma4ProtocolContracts.test_valid_complete_response_preserves_output_whitespace) ... ok\r\ntest_wrong_output_count_and_recipe_type_are_rejected_without_tolerance (gemma4_contract_module.Gemma4ProtocolContracts.test_wrong_output_count_and_recipe_type_are_rejected_without_tolerance) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 32 tests in 0.064s\r\n\r\nOK\r\n"}
+2026-12-04T11:58:43.3731233Z {"errors": 0, "expected": 32, "failures": 0, "path": "carr-library/tests/qualification/test_gemma4_protocol.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 32}
+2026-12-04T11:58:45.1731383Z GEMMA4_SOURCE_CHILD {"module": "test_gemma4_worker", "offset": 0, "stream": "stderr", "text": "test_actual_loopback_http_sends_one_authenticated_request_and_records_only_bodies (gemma4_contract_module.Gemma4WorkerContracts.test_actual_loopback_http_sends_one_authenticated_request_and_records_only_bodies) ... ok\r\ntest_actual_non200_redirect_and_invalid_json_are_recorded_without_retry (gemma4_contract_module.Gemma4WorkerContracts.test_actual_non200_redirect_and_invalid_json_are_recorded_without_retry) ... ok\r\ntest_audit_allows_only_exact_windows_command_and_numeric_owned_socket (gemma4_contract_module.Gemma4WorkerContracts.test_audit_allows_only_exact_windows_command_and_numeric_owned_socket) ... ok\r\ntest_cancelled_inflight_request_stops_native_and_settles_the_reader (gemma4_contract_module.Gemma4WorkerContracts.test_cancelled_inflight_request_stops_native_and_settles_the_reader) ... ok\r\ntest_changed_runtime_model_protocol_and_template_authority_refuse (gemma4_contract_module.Gemma4WorkerContracts.test_changed_runtime_model_protocol_and_template_authority_refuse) ... ok\r\ntest_completed_exchange_rechecks_deadline_cancellation_and_native_lifetime (gemma4_contract_module.Gemma4WorkerContracts.test_completed_exchange_rechecks_deadline_cancellation_and_native_lifetime) ... ok\r\ntest_expired_or_unknown_route_performs_no_native_exchange (gemma4_contract_module.Gemma4WorkerContracts.test_expired_or_unknown_route_performs_no_native_exchange) ... ok\r\ntest_extra_missing_and_equal_length_changed_runtime_files_refuse (gemma4_contract_module.Gemma4WorkerContracts.test_extra_missing_and_equal_length_changed_runtime_files_refuse) ... ok\r\ntest_fatal_entry_flushes_error_after_cleanup_with_real_parent_pipe_open (gemma4_contract_module.Gemma4WorkerContracts.test_fatal_entry_flushes_error_after_cleanup_with_real_parent_pipe_open) ... ok\r\ntest_inventory_escape_case_alias_and_bad_digest_refuse (gemma4_contract_module.Gemma4WorkerContracts.test_inventory_escape_case_alias_and_bad_digest_refuse) ... ok\r\ntest_manifest_authority_flags_schema_and_duplicate_json_refuse (gemma4_contract_module.Gemma4WorkerContracts.test_manifest_authority_flags_schema_and_duplicate_json_refuse) ... ok\r\ntest_native_call_has_one_exchange_and_no_retry_on_protocol_failure (gemma4_contract_module.Gemma4WorkerContracts.test_native_call_has_one_exchange_and_no_retry_on_protocol_failure) ... ok\r\ntest_native_command_is_fixed_cpu_context_and_contains_no_key_or_model_acquisition (gemma4_contract_module.Gemma4WorkerContracts.test_native_command_is_fixed_cpu_context_and_contains_no_key_or_model_acquisition) ... ok\r\ntest_native_environment_cannot_inherit_proxy_alternate_models_or_runtime_overrides (gemma4_contract_module.Gemma4WorkerContracts.test_native_environment_cannot_inherit_proxy_alternate_models_or_runtime_overrides) ... ok\r\ntest_native_process_uses_only_nonbreakaway_flag_exact_image_and_closed_handle_inheritance (gemma4_contract_module.Gemma4WorkerContracts.test_native_process_uses_only_nonbreakaway_flag_exact_image_and_closed_handle_inheritance) ... ok\r\ntest_native_stop_escalates_only_owned_child_and_marks_settlement (gemma4_contract_module.Gemma4WorkerContracts.test_native_stop_escalates_only_owned_child_and_marks_settlement) ... ok\r\ntest_only_native503_is_a_loading_poll_and_wrong200_is_immediate_refusal (gemma4_contract_module.Gemma4WorkerContracts.test_only_native503_is_a_loading_poll_and_wrong200_is_immediate_refusal) ... ok\r\ntest_owned_job_refusal_occurs_before_any_native_process_creation (gemma4_contract_module.Gemma4WorkerContracts.test_owned_job_refusal_occurs_before_any_native_process_creation) ... ok\r\ntest_ready_or_stopping_diagnostic_error_still_stops_native_and_propagates (gemma4_contract_module.Gemma4WorkerContracts.test_ready_or_stopping_diagnostic_error_still_stops_native_and_propagates) ... ok\r\ntest_real_application_four_key_wire_delegates_exact_raw_source_once (gemma4_contract_module.Gemma4WorkerContracts.test_real_application_four_key_wire_delegates_exact_raw_source_once) ... ok\r\ntest_real_bridge_catalogue_health_and_private_diagnostic_routes_are_separate (gemma4_contract_module.Gemma4WorkerContracts.test_real_bridge_catalogue_health_and_private_dia"}
+2026-12-04T11:58:45.1756434Z GEMMA4_SOURCE_CHILD {"module": "test_gemma4_worker", "offset": 4096, "stream": "stderr", "text": "gnostic_routes_are_separate) ... ok\r\ntest_real_bridge_invalid_request_never_reaches_native_inference (gemma4_contract_module.Gemma4WorkerContracts.test_real_bridge_invalid_request_never_reaches_native_inference) ... ok\r\ntest_real_bridge_missing_wrong_duplicate_or_extra_format_never_translates (gemma4_contract_module.Gemma4WorkerContracts.test_real_bridge_missing_wrong_duplicate_or_extra_format_never_translates) ... ok\r\ntest_real_complete_runtime_inventory_and_core_identity_are_admitted (gemma4_contract_module.Gemma4WorkerContracts.test_real_complete_runtime_inventory_and_core_identity_are_admitted) ... ok\r\ntest_real_generic_wire_accepts1000_characters_and_refuses1001_before_native_work (gemma4_contract_module.Gemma4WorkerContracts.test_real_generic_wire_accepts1000_characters_and_refuses1001_before_native_work) ... ok\r\ntest_real_hardlink_and_reparse_metadata_are_refused (gemma4_contract_module.Gemma4WorkerContracts.test_real_hardlink_and_reparse_metadata_are_refused) ... ok\r\ntest_real_held_file_hash_size_and_post_admission_bytes (gemma4_contract_module.Gemma4WorkerContracts.test_real_held_file_hash_size_and_post_admission_bytes) ... ok\r\ntest_real_main_static_readiness_and_final_diagnostics_stay_separate (gemma4_contract_module.Gemma4WorkerContracts.test_real_main_static_readiness_and_final_diagnostics_stay_separate) ... ok\r\ntest_real_pipe_lease_stays_alive_while_open_and_exits_on_eof (gemma4_contract_module.Gemma4WorkerContracts.test_real_pipe_lease_stays_alive_while_open_and_exits_on_eof) ... ok\r\ntest_startup_native_failure_retains_private_diagnostics_after_stop_without_ready (gemma4_contract_module.Gemma4WorkerContracts.test_startup_native_failure_retains_private_diagnostics_after_stop_without_ready) ... ok\r\ntest_startup_pipe_has_one_exact_noncredential_lease (gemma4_contract_module.Gemma4WorkerContracts.test_startup_pipe_has_one_exact_noncredential_lease) ... ok\r\ntest_trace_overflow_is_bounded_and_explicit_without_resetting_sequence (gemma4_contract_module.Gemma4WorkerContracts.test_trace_overflow_is_bounded_and_explicit_without_resetting_sequence) ... ok\r\ntest_trace_retains_exact_bodies_hashes_and_closed_attempts_without_headers (gemma4_contract_module.Gemma4WorkerContracts.test_trace_retains_exact_bodies_hashes_and_closed_attempts_without_headers) ... ok\r\ntest_windows_reader_denies_model_replacement_while_held (gemma4_contract_module.Gemma4WorkerContracts.test_windows_reader_denies_model_replacement_while_held) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 34 tests in 1.260s\r\n\r\nOK\r\n"}
+2026-12-04T11:58:45.1769320Z {"errors": 0, "expected": 34, "failures": 0, "path": "carr-library/tests/qualification/test_gemma4_worker.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 34}
+2026-12-04T11:58:45.1780479Z GEMMA4_SOURCE_RESULT {"installed_core_execution": "NOT_RUN", "model_acquisition": "NOT_RUN", "model_inference": "NOT_RUN", "qualification_commit": "695cfb352776ef5723ad40f420f5ed843a91f981", "results": [{"errors": 0, "expected": 32, "failures": 0, "path": "carr-library/tests/qualification/test_gemma4_protocol.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 32}, {"errors": 0, "expected": 34, "failures": 0, "path": "carr-library/tests/qualification/test_gemma4_worker.py", "returncode": 0, "skipped": 0, "status": "PASS", "tests": 34}], "schema": "resonance-gemma4-runtime-source/1", "source_after": {"carr-library/scripts/qualification/gemma4/gemma4_core.py": "9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca", "carr-library/scripts/qualification/gemma4/worker.py": "ccac64b1526ca92f0ef3d3f5f6d16a07d36b0a15ed44ab0b4d4ca787ad4f3a88", "carr-library/tests/qualification/test_gemma4_protocol.py": "99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02", "carr-library/tests/qualification/test_gemma4_worker.py": "b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e"}, "source_before": {"carr-library/scripts/qualification/gemma4/gemma4_core.py": "9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca", "carr-library/scripts/qualification/gemma4/worker.py": "ccac64b1526ca92f0ef3d3f5f6d16a07d36b0a15ed44ab0b4d4ca787ad4f3a88", "carr-library/tests/qualification/test_gemma4_protocol.py": "99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02", "carr-library/tests/qualification/test_gemma4_worker.py": "b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e"}, "source_host": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "status": "PASS", "tests": 66}
+2026-12-04T11:58:45.2389293Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-04T11:58:45.2389756Z with:
+2026-12-04T11:58:45.2389966Z   name: gemma4-runtime-source-47329944579
+2026-12-04T11:58:45.2390252Z   path: D:\a\_temp/gemma4-runtime-source/
+2026-12-04T11:58:45.2390513Z   if-no-files-found: warn
+2026-12-04T11:58:45.2390738Z   retention-days: 14
+2026-12-04T11:58:45.2390929Z   compression-level: 6
+2026-12-04T11:58:45.2391133Z   overwrite: false
+2026-12-04T11:58:45.2391323Z   include-hidden-files: false
+2026-12-04T11:58:45.2391528Z env:
+2026-12-04T11:58:45.2391773Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:45.2392205Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:58:45.2392630Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:45.2393026Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:45.2393450Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:58:45.2393752Z ##[endgroup]
+2026-12-04T11:58:45.4315637Z (node:5704) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T11:58:45.4316730Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T11:58:45.4405679Z With the provided path, there will be 7 files uploaded
+2026-12-04T11:58:45.4411296Z Artifact name is valid!
+2026-12-04T11:58:45.4414254Z Root directory input is valid!
+2026-12-04T11:58:45.6612442Z Beginning upload of artifact content to blob storage
+2026-12-04T11:58:45.6990975Z (node:5704) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T11:58:45.7433568Z Uploaded bytes 4304
+2026-12-04T11:58:45.7630768Z Finished uploading artifact content to blob storage!
+2026-12-04T11:58:45.7632524Z SHA256 digest of uploaded artifact zip is 4603844e18ed1040c0ff29e6d66ad21029fb8192724d2885a54a21874bd5b2e8
+2026-12-04T11:58:45.7634942Z Finalizing artifact upload
+2026-12-04T11:58:46.1133196Z Artifact gemma4-runtime-source-47329944579.zip successfully finalized. Artifact ID 15838237463
+2026-12-04T11:58:46.1134803Z Artifact gemma4-runtime-source-47329944579 has been successfully uploaded! Final size is 4304 bytes. Artifact ID is 15838237463
+2026-12-04T11:58:46.1144664Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47329944579/artifacts/15838237463
+2026-12-04T11:58:46.1501156Z Post job cleanup.
+2026-12-04T11:58:46.3156201Z Post job cleanup.
+2026-12-04T11:58:46.5601449Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T11:58:46.5914591Z git version 2.56.1.windows.1
+2026-12-04T11:58:46.5971689Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\8646b6d1-7408-4a66-ace6-ee9899c26e41\.gitconfig'
+2026-12-04T11:58:46.5994232Z Temporarily overriding HOME='D:\a\_temp\8646b6d1-7408-4a66-ace6-ee9899c26e41' before making global git config changes
+2026-12-04T11:58:46.5995621Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T11:58:46.6008466Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:58:46.6310057Z Removing SSH command configuration
+2026-12-04T11:58:46.6323606Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:58:46.6657206Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:58:47.1528203Z Removing HTTP extra header
+2026-12-04T11:58:47.1538494Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:58:47.1855441Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:58:47.7357328Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:58:47.7372014Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:58:47.7695340Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:58:48.3097705Z Cleaning up orphan processes
+2026-12-04T11:58:48.3223814Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

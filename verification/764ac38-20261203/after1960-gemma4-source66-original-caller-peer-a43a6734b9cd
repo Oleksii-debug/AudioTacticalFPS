@@ -1,0 +1,68 @@
+{
+  "schema": "resonance-gemma4-source66-independent-caller-peer/1",
+  "status": "CLEAR_SOURCE_CALLER_TREE",
+  "reviewer": "product_failures",
+  "packet": "6357bc893ab08f940dab1e5850d2e9880f2b0961",
+  "candidate": "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a",
+  "tree": "1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9",
+  "parent": "6f91c97e745bff9db2e761f8bc8261381757e0c4",
+  "workflow": {
+    "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+    "blob": "d953abb684c191f4cd5aaf307fa2d5e92f44c969",
+    "bytes": 9159,
+    "sha256": "c6997c8dce6eb36ccee77af5c2632f9464b455a9f0437b4793fcf3fdff07f1a4"
+  },
+  "proof": {
+    "complete_untruncated_trees": true,
+    "parent_leaves": 3261,
+    "candidate_leaves": 3266,
+    "all_original_modes_types_blobs_unchanged": true,
+    "exact_five_additions": [
+      {
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+        "blob": "c47ff8f837ada52773414084f92f4948019cd7e2"
+      },
+      {
+        "path": "carr-library/scripts/qualification/gemma4/worker.py",
+        "blob": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "blob": "c9f2e6e6101bba466821d90f8e297d3cf4317c10"
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "blob": "d87cff69360d94b117b8664b3b3afaba6d19c25d"
+      },
+      {
+        "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+        "blob": "d953abb684c191f4cd5aaf307fa2d5e92f44c969"
+      }
+    ],
+    "all_four_literal_source_pins_match": true,
+    "full_workflow_read": true,
+    "fresh_stdlib_children": [
+      {
+        "class": "Gemma4ProtocolContracts",
+        "cases": 32
+      },
+      {
+        "class": "Gemma4WorkerContracts",
+        "cases": 34
+      }
+    ],
+    "timeout_each_seconds": 150,
+    "strict_zero_skip_failure_error": true,
+    "before_after_hashes": true,
+    "complete_original_stdout_stderr_retained": true,
+    "log_chunk_characters": 4096,
+    "source_component_peers": {
+      "core32": "39dcecc7c61590c5cbaa0a864094b2570002c8d6",
+      "worker34": "010604ebbc6fa86298b18178ccc1b100f9422c5d"
+    }
+  },
+  "limitations": [
+    "No source execution claimed.",
+    "No installed CORE, model acquisition, native inference, or translation quality claim."
+  ]
+}

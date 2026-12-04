@@ -1,0 +1,545 @@
+{
+  "schema": "resonance-gemma4-lossless-application-source-result/1",
+  "status": "PASS_BOTH_OS_COMPLETE_906",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "qualification_commit": "3bd59323ed699d46401a79b63d2bc5321fefe079",
+  "qualification_tree": "1d44eafbb66d5dadf87dabf051021cce62c42210",
+  "run": 47328060532,
+  "workflow": "0a09a3cb549797dd8765329722828eba0182b0b8",
+  "ancestry_peer": "c23dfc533305a925cf9b74527f5b2a0a9cb110eb",
+  "application_vs_qualifier": "Exactly one qualification workflow replacement; every application source, packaging and test leaf remains byte/mode/type identical.",
+  "jobs": [
+    {
+      "os": "Windows",
+      "id": 145024251493,
+      "status": "completed",
+      "conclusion": "success",
+      "modules": 32,
+      "passed": 906,
+      "failed": 0,
+      "skipped": 0,
+      "full_original_log": {
+        "blob": "c90cdd5b4844016ea51e77f56f1739fbaa3a8f63",
+        "bytes": 1060356,
+        "sha256": "e35189c8a9d538cca27bf72a738b629c468e2ffd2d0b1a091205b57acce6290e"
+      },
+      "results": [
+        {
+          "path": "tests/assistant/test_translation_plan_cache.py",
+          "passed": 89,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_budget_transitions.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_res14_llm_response_admission.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_local_llm.py",
+          "passed": 81,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_local_wire.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_markdown_boundaries.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_retained_page_fences.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res12_translation_preflight.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/storage/test_translation_structure_backup.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/test_translation_cli.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_api_connections_locale.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_structure.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_setup.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_res15_translation_lifecycle.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_structure.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res09_local_header_budget.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_res06_local_llm_wait.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/packaging/test_ci_check.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_managed_translation.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "os": "Linux",
+      "id": 145024252174,
+      "status": "completed",
+      "conclusion": "success",
+      "modules": 32,
+      "passed": 906,
+      "failed": 0,
+      "skipped": 0,
+      "full_original_log": {
+        "blob": "20ceda56ed733dab12a43352f8dd7ea3dc0007a5",
+        "bytes": 1056659,
+        "sha256": "f1e63d9f96ea83c93eca782bb5f4fba0f3cf2ac7f23fd14fa3c5797c18f43756"
+      },
+      "results": [
+        {
+          "path": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_plan_cache.py",
+          "passed": 89,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_budget_transitions.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_ledger_lifetime.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_res14_llm_response_admission.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_local_llm.py",
+          "passed": 81,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_local_wire.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_advanced.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_markdown_boundaries.py",
+          "passed": 49,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_retained_page_fences.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res12_translation_preflight.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/storage/test_translation_structure_backup.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_translation_structure.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/test_translation_cli.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_api_connections_locale.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_locale.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_advanced.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_setup.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_res15_translation_lifecycle.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/ui/test_translation_structure.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/assistant/test_res09_local_header_budget.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/e2e/test_res06_local_llm_wait.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/packaging/test_ci_check.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen3_adapter.py",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/loopback/test_managed_translation.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15838910473,
+      "name": "gemma4-translation-source-ubuntu-24.04-47328060532",
+      "size_in_bytes": 2716246,
+      "digest": "sha256:32bc389a33cbc545828459e5ffd422561e406c0b140e985fe9d30f39098db6ed",
+      "expired": false,
+      "head": "3bd59323ed699d46401a79b63d2bc5321fefe079"
+    },
+    {
+      "id": 15837579407,
+      "name": "gemma4-translation-source-windows-latest-47328060532",
+      "size_in_bytes": 29988,
+      "digest": "sha256:12a9a3aa28769f842f5dc603053dd9ffc8befbfd0bf6d9c18bc27a6b33e5d36f",
+      "expired": false,
+      "head": "3bd59323ed699d46401a79b63d2bc5321fefe079"
+    }
+  ],
+  "linux_source_wheel": {
+    "original_proof_blob": "b4f9f24f16bf9bedf4dee47e371b72c329cdfaa5",
+    "application_installation": "NOT_RUN",
+    "payload_files": 547,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "python_members": 475,
+    "required_runtime_files": 475,
+    "retained_wheel_file": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "source_commit": "3bd59323ed699d46401a79b63d2bc5321fefe079",
+    "source_tree": "1d44eafbb66d5dadf87dabf051021cce62c42210",
+    "sql_members": 0,
+    "wheel_bytes": 2737165,
+    "wheel_members": 564,
+    "wheel_sha256": "ad76f63d34b3f3721828fc1e163484899cc7c133adb280d41ab7f2c4edb53fb4",
+    "scope": "Linux source build and source-wheel identity only. Not the future installed Windows CORE-consumed wheel."
+  },
+  "prior_failures_preserved": [
+    {
+      "receipt": "a53f3bd2912d9c981a8b523dc42803e07b5fb59a",
+      "scope": "Original bare prose URL fixture, 905 PASS and 1 FAIL each OS."
+    },
+    {
+      "receipt": "4672d6915d909de1dce71c427d28d1a3893c11e2",
+      "scope": "Exact caller ancestry assertion before tests; no production change."
+    }
+  ],
+  "installed_core": "NOT_RUN",
+  "model_acquisition": "NOT_RUN",
+  "native_translation": "NOT_RUN",
+  "semantic_acceptance": "PENDING"
+}

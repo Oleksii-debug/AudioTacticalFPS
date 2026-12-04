@@ -1,0 +1,61 @@
+{
+  "schema": "resonance-successor-source12-fixture-fix/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/application-successor-source-20261204-764ac38",
+  "base_commit": "9213abb9f6f3ef4cb2ad19a4994f33b18f61373b",
+  "base_tree": "44abb32757233cb368abaf8868539227b9d3b802",
+  "candidate_commit": "cf94418ed294185e2b3e5aa366c95985b8087d10",
+  "candidate_tree": "67fa86b4f3676ed6232e09dff06c7c1c647bb052",
+  "original_actual_failure": "fd82808c2839e80cbba578eeb4c49e9bb7ef2d38",
+  "original_raw_log": "d1fea19e39f7ab4d28481883906b4b7834f057f5",
+  "test": {
+    "base_blob": "c14a445c43ee54f20639e659e694607089c03074",
+    "new_blob": "38c53191b2631bd2010ef4555e5bf13f18e8e511",
+    "transforms": [
+      {
+        "before": "                    changed[\"assets\"][0] = dict(row)",
+        "after": "                    duplicate_index = next(index for index, item in enumerate(changed[\"assets\"])\n                                           if item[\"id\"] != row[\"id\"])\n                    changed[\"assets\"][duplicate_index] = dict(row)\n                    self.assertEqual(sum(item[\"id\"] == row[\"id\"] for item in changed[\"assets\"]), 2)"
+      },
+      {
+        "before": "                hidden.clear()\n                api.get = lambda path, changed=changed: copy.deepcopy(changed)",
+        "after": "                self.assertNotEqual(changed, release)\n                hidden.clear()\n                api.get = lambda path, changed=changed: copy.deepcopy(changed)"
+      }
+    ],
+    "exact_inverse": true,
+    "methods": 4
+  },
+  "workflow": {
+    "base_blob": "26d6c38578488cdbb837163381211f32c92d740b",
+    "new_blob": "c9e33f589536317710334bb9510251aa4bf42606",
+    "transforms": [
+      {
+        "before": "c14a445c43ee54f20639e659e694607089c03074",
+        "after": "38c53191b2631bd2010ef4555e5bf13f18e8e511"
+      }
+    ],
+    "exact_inverse": true
+  },
+  "replacements": [
+    {
+      "path": ".github/workflows/resonance-application-successor-source.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9e33f589536317710334bb9510251aa4bf42606"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38c53191b2631bd2010ef4555e5bf13f18e8e511"
+    }
+  ],
+  "unchanged": {
+    "orchestrator": "eaf208be01540bc4557b9fa898148dd7fbadb699",
+    "wheel_reader": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "streaming_reader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "source_application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "contracts": 12
+  },
+  "scope": "Fix only the demonstrated sorted-JSON fixture no-op; select the non-receipt asset explicitly, require two duplicate IDs and an actual changed fixture. No production helper or assertion is weakened; repeat the existing twelve-contract gate."
+}

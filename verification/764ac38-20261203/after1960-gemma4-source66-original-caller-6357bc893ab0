@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-gemma4-source66-caller-review/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate_commit": "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a",
+  "branch": "resonance/gemma4-runtime-source-20261204-764ac38",
+  "tree": {
+    "parent_commit": "6f91c97e745bff9db2e761f8bc8261381757e0c4",
+    "parent_tree": "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900",
+    "candidate_tree": "1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9",
+    "parent_leaves": 3261,
+    "candidate_leaves": 3266,
+    "all_parent_mode_type_blob_preserved": true,
+    "additions": [
+      {
+        "path": "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+        "blob": "c47ff8f837ada52773414084f92f4948019cd7e2",
+        "bytes": 41319,
+        "sha256": "9d9769b00a17dfff0b5ed3363a7ad2abb6ad6137f314e65df0dcc6b7b2d971ca",
+        "base_blob": "9ceeba44dd03dd69e2ba36230752e347b2f22bbc",
+        "transforms": 19
+      },
+      {
+        "path": "carr-library/scripts/qualification/gemma4/worker.py",
+        "blob": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+        "bytes": 36777,
+        "sha256": "ccac64b1526ca92f0ef3d3f5f6d16a07d36b0a15ed44ab0b4d4ca787ad4f3a88",
+        "base_blob": "2892b5e2ee6f43914248b7735ea9c34ea8638b1e",
+        "transforms": 17
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+        "blob": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+        "bytes": 30305,
+        "sha256": "99b77544a6895e9a957a99c4019dcb7d4240b8616aec900f0405586543b4fb02",
+        "base_blob": "473fe805629c80610aab386b58878e2700e6f4ab",
+        "transforms": 20
+      },
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+        "blob": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+        "bytes": 46605,
+        "sha256": "b853e2b0667b573e235e7b71da513e7be94222e8f837234ce4a46fef7e8f060e",
+        "base_blob": "bdcc327b883b1c1e93478a665385b6a0c3c8b47e",
+        "transforms": 18
+      },
+      {
+        "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+        "blob": "d953abb684c191f4cd5aaf307fa2d5e92f44c969",
+        "bytes": 9159,
+        "sha256": "c6997c8dce6eb36ccee77af5c2632f9464b455a9f0437b4793fcf3fdff07f1a4"
+      }
+    ],
+    "removed": [],
+    "modified": []
+  },
+  "component_packet": "60a892d8fa53f72f6ac5210635e6250f333d703e",
+  "component_peers": {
+    "core32": "39dcecc7c61590c5cbaa0a864094b2570002c8d6",
+    "worker34": "010604ebbc6fa86298b18178ccc1b100f9422c5d"
+  },
+  "workflow": {
+    "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+    "blob": "d953abb684c191f4cd5aaf307fa2d5e92f44c969",
+    "bytes": 9159,
+    "sha256": "c6997c8dce6eb36ccee77af5c2632f9464b455a9f0437b4793fcf3fdff07f1a4"
+  },
+  "caller": {
+    "windows": "windows-2022",
+    "source_python_family": "3.11",
+    "actual_host_version_recorded": true,
+    "installed_core_execution": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "exact_protocol_tests": 32,
+    "exact_worker_tests": 34,
+    "total": 66,
+    "strict_zero_failure_error_skip": true,
+    "separate_fresh_stdlib_children": true,
+    "child_timeout_seconds": 150,
+    "step_minutes": 6,
+    "job_minutes": 10,
+    "all_source_hashes_before_after": true,
+    "complete_child_stdout_stderr_retained": true,
+    "safe_log_chunks_characters": 4096,
+    "per_child_log_bytes_max": 4194304,
+    "branch_ref_status": "NOT_CREATED",
+    "metadata_parent_unchanged": true
+  },
+  "scope": "Five additions over the already executed metadata qualification: four exact independently reviewed runtime/test modules and one source-only workflow. Complete original parent tree preserved. This gate does not load a model, call a native inference binary, or qualify installed CORE behavior.",
+  "publication_requires": "Independent caller/tree peer, genuine new branch absence, exact candidate commit/tree readback, then single publication under standing root authorization."
+}

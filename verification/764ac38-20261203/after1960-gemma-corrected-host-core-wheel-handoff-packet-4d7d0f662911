@@ -1,0 +1,67 @@
+{
+  "schema": "resonance-gemma4-windows-consumed-wheel-handoff-source/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "files": [
+    {
+      "key": "host",
+      "path": "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py",
+      "blob": "5071525d12844a4473499f6691f313e37b0355b1",
+      "bytes": 2232,
+      "sha256": "b93e625fc5d30b70560f55562f7a848dbfb8eddafef4743ce744c7085e948a8f"
+    },
+    {
+      "key": "core",
+      "path": "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py",
+      "blob": "6805500203409e6aafb120ac62703a3c7e101d45",
+      "bytes": 6082,
+      "sha256": "ece511264728cb3bb4aaa24db6112d96c2c8491b7053da45637915f4dfedfb0c"
+    }
+  ],
+  "core_correction": {
+    "before": "5d203f8b58127392d71924c27f7ffcaeb16f5f52",
+    "after": "6805500203409e6aafb120ac62703a3c7e101d45",
+    "transforms": [
+      {
+        "before": "import hashlib, importlib.util, json, os, pathlib, runpy, shutil, sys",
+        "after": "import hashlib, importlib.util, json, os, pathlib, shutil, sys",
+        "count": 1
+      },
+      {
+        "before": "verify = runpy.run_path(str(source_verifier), run_name=\"_gemma4_wheel_source_identity\")[\"verify_application_wheel\"]\nsource_proof = verify(wheel, application, APP)",
+        "after": "fresh_path = (evidence / \"core/windows-application-wheel-source-proof.json\").resolve(strict=True)\nfresh_raw = fresh_path.read_bytes()\nassert 0 < len(fresh_raw) <= 8 * 1024**2\nassert hashlib.sha256(fresh_raw).hexdigest() == os.environ[\"GEMMA_WHEEL_SOURCE_SHA256\"]\nsource_proof = json.loads(fresh_raw)\nassert set(source_proof) == {\"source_commit\", \"source_tree\", \"wheel_sha256\", \"project_name\",\n                             \"project_version\", \"payload_files\", \"required_runtime_files\"}\nassert all(augmented[name] == value for name, value in source_proof.items())",
+        "count": 1
+      },
+      {
+        "before": "assert verify(target, application, APP) == source_proof\nassert admission.installed_identity(args) == before and helper_path.read_bytes() == helper_raw",
+        "after": "assert admission.installed_identity(args) == before and helper_path.read_bytes() == helper_raw",
+        "count": 1
+      },
+      {
+        "before": "assert source_verifier.read_bytes() == source_raw\nrecord = {",
+        "after": "assert source_verifier.read_bytes() == source_raw and fresh_path.read_bytes() == fresh_raw\nrecord = {",
+        "count": 1
+      },
+      {
+        "before": "\"source_proof\": source_proof, \"installed_identity\": before,",
+        "after": "\"source_proof\": source_proof, \"source_proof_file_sha256\": hashlib.sha256(fresh_raw).hexdigest(),\n    \"installed_identity\": before,",
+        "count": 1
+      }
+    ]
+  },
+  "source_verifier": "8e74ae23a7f299824dcee67c326580738be98651",
+  "installed_identity_helper": "196445d357f173b0f79ae520c8619ee46ec20643",
+  "scope": "Host only imports packaging-dependent original source-wheel verifier and writes its entire pure result plus SHA. CORE consumes the SHA-bound original proof, never imports packaging or runpy(source_wheel), invokes full installed_identity before/after and copies exact ordinary held wheel bytes into a new private two-asset handoff. Whole copied SHA equals the source-proof SHA. Model/native/semantic acceptance remain pending.",
+  "workflow_order": [
+    "Original unchanged-toolchain CORE Prepare",
+    "Fresh host source proof and digest",
+    "Installed CORE exact handoff",
+    "Unchanged guarded two-asset private publisher",
+    "Actual model owner Setup/Start/full93/64/longs"
+  ],
+  "assets": [
+    "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "Resonance-WindowsApplicationWheel-48f08eea2b57.json"
+  ]
+}

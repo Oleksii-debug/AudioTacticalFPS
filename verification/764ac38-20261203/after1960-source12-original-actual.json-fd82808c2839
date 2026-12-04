@@ -1,0 +1,297 @@
+{
+  "schema": "resonance-application-successor-source-actual/1",
+  "status": "FAIL_DUPLICATE_FIXTURE_WAS_NOOP",
+  "run_id": 47332953954,
+  "job_id": 145041000186,
+  "conclusion": "failure",
+  "qualification_commit": "9213abb9f6f3ef4cb2ad19a4994f33b18f61373b",
+  "qualification_tree": "44abb32757233cb368abaf8868539227b9d3b802",
+  "raw_log_blob": "d1fea19e39f7ab4d28481883906b4b7834f057f5",
+  "raw_log_sha256": "34ddcd465290998722b62d3dfc98d63e43bc58f43a8671eec315b053f665ea13",
+  "raw_log_bytes": 92450,
+  "extraction": "Full result JSON from timestamped job log; removed one explicitly retained four-line stderr traceback interleaved inside stdout. Both complete embedded contract outputs rehashed to their original recorded SHA256.",
+  "interleaved_stderr": [
+    "Traceback (most recent call last):",
+    "  File \"<stdin>\", line 117, in <module>",
+    "  File \"<stdin>\", line 96, in <module>",
+    "AssertionError"
+  ],
+  "report": {
+    "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "contracts": [
+      {
+        "complete_output": "test_complete_boundary_accepts_only_explicit_new_lifecycle_and_preserves_inputs (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_complete_boundary_accepts_only_explicit_new_lifecycle_and_preserves_inputs) ... ok\r\ntest_current_and_original_source_lineage_cannot_be_substituted (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_current_and_original_source_lineage_cannot_be_substituted) ... ok\r\ntest_every_native_lifecycle_flag_and_executable_payload_binding_is_required (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_every_native_lifecycle_flag_and_executable_payload_binding_is_required) ... ok\r\ntest_exact_three_file_delta_and_complete_original_payload_inventory_are_required (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_exact_three_file_delta_and_complete_original_payload_inventory_are_required) ... ok\r\ntest_qualified_receipt_semantics_and_both_actual_file_hashes_refuse_tampering (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_qualified_receipt_semantics_and_both_actual_file_hashes_refuse_tampering) ... ok\r\ntest_real_wheel_and_exact_qualified_receipt_bytes_are_admitted_without_rewriting (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_real_wheel_and_exact_qualified_receipt_bytes_are_admitted_without_rewriting) ... ok\r\ntest_signing_nvda_and_historical_acceptance_cannot_be_relabelled (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_signing_nvda_and_historical_acceptance_cannot_be_relabelled) ... ok\r\ntest_wrong_helper_blob_is_refused_before_any_module_execution (_successor_contract_subject.ApplicationSuccessorSetupContracts.test_wrong_helper_blob_is_refused_before_any_module_execution) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 8 tests in 0.446s\r\n\r\nOK\r\nSUCCESSOR_CONTRACT_RESULT {\"errors\": 0, \"expected_failures\": 0, \"failed\": 0, \"run\": 8, \"skipped\": 0, \"unexpected_successes\": 0}\r\n",
+        "errors": 0,
+        "expected_failures": 0,
+        "failed": 0,
+        "log_sha256": "65b028da35485e91f0e31513e4062139769aa5c595bc88a74d905ef712db49c6",
+        "module": "carr-library/tests/packaging/test_application_successor_setup.py",
+        "returncode": 0,
+        "run": 8,
+        "skipped": 0,
+        "unexpected_successes": 0
+      },
+      {
+        "complete_output": "test_exact_successor_two_asset_contract_and_original_authority_remain_distinct (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_exact_successor_two_asset_contract_and_original_authority_remain_distinct) ... ok\r\ntest_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper) ... \r\n  test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper) (field='duplicate') ... FAIL\r\ntest_second_asset_tamper_and_exhausted_active_budget_refuse_without_partial (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_second_asset_tamper_and_exhausted_active_budget_refuse_without_partial) ... ok\r\ntest_two_real_downloads_share_one_measured_wait_budget_and_exact_bytes (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_two_real_downloads_share_one_measured_wait_budget_and_exact_bytes) ... ok\r\n\r\n======================================================================\r\nFAIL: test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper (_successor_contract_subject.QualifiedApplicationWheelInputContracts.test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper) (field='duplicate')\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\qualification\\carr-library\\tests\\packaging\\test_qualified_application_wheel_inputs.py\", line 107, in test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper\r\n    with self.assertRaises((ValueError, stock.DeliveryError)):\r\nAssertionError: (<class 'ValueError'>, <class '_setup_rebuild_original_publisher.DeliveryError'>) not raised\r\n\r\n----------------------------------------------------------------------\r\nRan 4 tests in 0.635s\r\n\r\nFAILED (failures=1)\r\nSUCCESSOR_CONTRACT_RESULT {\"errors\": 0, \"expected_failures\": 0, \"failed\": 1, \"run\": 4, \"skipped\": 0, \"unexpected_successes\": 0}\r\n",
+        "errors": 0,
+        "expected_failures": 0,
+        "failed": 1,
+        "log_sha256": "c288f67f1930df991e22774d1674b4e3bd3f8d8ed875898e5ee73899cf46c74d",
+        "module": "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py",
+        "returncode": 1,
+        "run": 4,
+        "skipped": 0,
+        "unexpected_successes": 0
+      }
+    ],
+    "error_type": "AssertionError",
+    "native_installation": "NOT_RUN",
+    "payload_acquisition": "NOT_RUN",
+    "prior_reseal10": "ACTUAL_BOTH_OS_PASS",
+    "prior_source906": "ACTUAL_BOTH_OS_PASS",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "qualification_commit": "9213abb9f6f3ef4cb2ad19a4994f33b18f61373b",
+    "qualification_tree": "44abb32757233cb368abaf8868539227b9d3b802",
+    "schema": "resonance-application-successor-build-contracts/1",
+    "source_after": {
+      ".github/workflows/resonance-application-successor-source.yml": {
+        "bytes": 12406,
+        "sha256": "1b55304b8206ef6d424dcc27a20a248131c4e9feda08896d38d1ed834dff3ff5"
+      },
+      "carr-library/packaging/install_windows.py": {
+        "bytes": 28090,
+        "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+      },
+      "carr-library/packaging/setup-nvda-owner-inputs.json": {
+        "bytes": 827,
+        "sha256": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee"
+      },
+      "carr-library/packaging/source_wheel.py": {
+        "bytes": 14980,
+        "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+      },
+      "carr-library/packaging/windows_installer/build_setup.py": {
+        "bytes": 8942,
+        "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d"
+      },
+      "carr-library/packaging/windows_installer/maintenance.py": {
+        "bytes": 39844,
+        "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85"
+      },
+      "carr-library/packaging/windows_installer/prepare_inno.ps1": {
+        "bytes": 1905,
+        "sha256": "06b5b37e667ca3dec40d470404c7cc3067c28a20571e45979095ec40ac794dc7"
+      },
+      "carr-library/packaging/windows_installer/toolchain.lock.json": {
+        "bytes": 478,
+        "sha256": "5e23b0faa37b56c39cd14598c929f18ff9e7d969a5c38d5517fb4a19feae0bb5"
+      },
+      "carr-library/scripts/observe_owner_publisher.py": {
+        "bytes": 10634,
+        "sha256": "245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f"
+      },
+      "carr-library/scripts/prepare_setup_nvda_core.ps1": {
+        "bytes": 10352,
+        "sha256": "3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700"
+      },
+      "carr-library/scripts/publish_owner_draft.py": {
+        "bytes": 17101,
+        "sha256": "313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef"
+      },
+      "carr-library/scripts/qualification/reseal_application_payload.py": {
+        "bytes": 13276,
+        "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389"
+      },
+      "carr-library/scripts/qualification/reseal_timestamp_source_actual.json": {
+        "bytes": 17179,
+        "sha256": "33552eaa2a45b38405314d0a6e7bd9bde88f26d6d8b6679d24cc51c1f8d58791"
+      },
+      "carr-library/scripts/qualification/successor_application_source_906.json": {
+        "bytes": 14785,
+        "sha256": "63d7f08dd038454ba0ff196c5636e4f4f17ca70cc8d206b478fbea030e7e2703"
+      },
+      "carr-library/scripts/qualify_setup_nvda_installed_identity.py": {
+        "bytes": 25426,
+        "sha256": "fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20"
+      },
+      "carr-library/scripts/read_qualified_application_wheel.py": {
+        "bytes": 15666,
+        "sha256": "90eef415ff510003cf9c6e55642dcf00f0c4729ce962d01a15f0f10e4de0d9b6"
+      },
+      "carr-library/scripts/read_setup_asset_bytes.py": {
+        "bytes": 11688,
+        "sha256": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e"
+      },
+      "carr-library/scripts/read_standard_setup_owner_assets.py": {
+        "bytes": 8370,
+        "sha256": "b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583"
+      },
+      "carr-library/scripts/read_standard_setup_rebuild_inputs.py": {
+        "bytes": 13938,
+        "sha256": "907e67db86fe49228e9841964733edb291bafeaa238e100bfce294701f8a3539"
+      },
+      "carr-library/scripts/rebuild_application_successor_setup.py": {
+        "bytes": 34863,
+        "sha256": "134980ab838d59bfd0821cfbbf81eeff8124067315fd416590fe31fa7e9f9e68"
+      },
+      "carr-library/scripts/rebuild_standard_setup_progress.py": {
+        "bytes": 34135,
+        "sha256": "5b8d221fdb340724fa7f9e3296120eb481e36f9409ab1d635bbcfd2147113284"
+      },
+      "carr-library/scripts/retain_standard_setup.py": {
+        "bytes": 22640,
+        "sha256": "d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21"
+      },
+      "carr-library/scripts/wait_owner_publisher.py": {
+        "bytes": 15402,
+        "sha256": "4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500"
+      },
+      "carr-library/scripts/windows_setup_nvda_smoke.py": {
+        "bytes": 50993,
+        "sha256": "5b10f80adf6d797cc58dbb21c7860ae6f9115628e49e4050453aea52e71c06b1"
+      },
+      "carr-library/scripts/windows_standard_installer_smoke.py": {
+        "bytes": 20747,
+        "sha256": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713"
+      },
+      "carr-library/src/carr_library/file_publication.py": {
+        "bytes": 2514,
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "carr-library/tests/packaging/test_application_payload_reseal.py": {
+        "bytes": 14785,
+        "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4"
+      },
+      "carr-library/tests/packaging/test_application_successor_setup.py": {
+        "bytes": 16700,
+        "sha256": "ce89fc643e6d277fc52f04f4a421c521df0d6a664af841641e7b4e59ed7bdf58"
+      },
+      "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py": {
+        "bytes": 14068,
+        "sha256": "3772ec48cad92e33d3532dd6b10d7a0640c71bea4ab890b1be7e211cfaa4940c"
+      }
+    },
+    "source_before": {
+      ".github/workflows/resonance-application-successor-source.yml": {
+        "bytes": 12406,
+        "sha256": "1b55304b8206ef6d424dcc27a20a248131c4e9feda08896d38d1ed834dff3ff5"
+      },
+      "carr-library/packaging/install_windows.py": {
+        "bytes": 28090,
+        "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+      },
+      "carr-library/packaging/setup-nvda-owner-inputs.json": {
+        "bytes": 827,
+        "sha256": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee"
+      },
+      "carr-library/packaging/source_wheel.py": {
+        "bytes": 14980,
+        "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+      },
+      "carr-library/packaging/windows_installer/build_setup.py": {
+        "bytes": 8942,
+        "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d"
+      },
+      "carr-library/packaging/windows_installer/maintenance.py": {
+        "bytes": 39844,
+        "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85"
+      },
+      "carr-library/packaging/windows_installer/prepare_inno.ps1": {
+        "bytes": 1905,
+        "sha256": "06b5b37e667ca3dec40d470404c7cc3067c28a20571e45979095ec40ac794dc7"
+      },
+      "carr-library/packaging/windows_installer/toolchain.lock.json": {
+        "bytes": 478,
+        "sha256": "5e23b0faa37b56c39cd14598c929f18ff9e7d969a5c38d5517fb4a19feae0bb5"
+      },
+      "carr-library/scripts/observe_owner_publisher.py": {
+        "bytes": 10634,
+        "sha256": "245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f"
+      },
+      "carr-library/scripts/prepare_setup_nvda_core.ps1": {
+        "bytes": 10352,
+        "sha256": "3c274408a8135d8ffb0e965f292ab03218e7a426d37a998ba340a19ccc862700"
+      },
+      "carr-library/scripts/publish_owner_draft.py": {
+        "bytes": 17101,
+        "sha256": "313ef8b5f83f3d2e3f1e61de9f423a929e0f2771a201a02a1e46c660a34a67ef"
+      },
+      "carr-library/scripts/qualification/reseal_application_payload.py": {
+        "bytes": 13276,
+        "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389"
+      },
+      "carr-library/scripts/qualification/reseal_timestamp_source_actual.json": {
+        "bytes": 17179,
+        "sha256": "33552eaa2a45b38405314d0a6e7bd9bde88f26d6d8b6679d24cc51c1f8d58791"
+      },
+      "carr-library/scripts/qualification/successor_application_source_906.json": {
+        "bytes": 14785,
+        "sha256": "63d7f08dd038454ba0ff196c5636e4f4f17ca70cc8d206b478fbea030e7e2703"
+      },
+      "carr-library/scripts/qualify_setup_nvda_installed_identity.py": {
+        "bytes": 25426,
+        "sha256": "fb3c32284b67c739235b445363e99f1bb880712003599d9942c9d1a59d3baa20"
+      },
+      "carr-library/scripts/read_qualified_application_wheel.py": {
+        "bytes": 15666,
+        "sha256": "90eef415ff510003cf9c6e55642dcf00f0c4729ce962d01a15f0f10e4de0d9b6"
+      },
+      "carr-library/scripts/read_setup_asset_bytes.py": {
+        "bytes": 11688,
+        "sha256": "c86d22f32e4415b49f294ba9fd7504ab6abf494172a73a0e2e76474ae40b7e4e"
+      },
+      "carr-library/scripts/read_standard_setup_owner_assets.py": {
+        "bytes": 8370,
+        "sha256": "b82c0abbd0a1b3cb34815c8cd5b79e27f28554c667051afc2944de6e80dcf583"
+      },
+      "carr-library/scripts/read_standard_setup_rebuild_inputs.py": {
+        "bytes": 13938,
+        "sha256": "907e67db86fe49228e9841964733edb291bafeaa238e100bfce294701f8a3539"
+      },
+      "carr-library/scripts/rebuild_application_successor_setup.py": {
+        "bytes": 34863,
+        "sha256": "134980ab838d59bfd0821cfbbf81eeff8124067315fd416590fe31fa7e9f9e68"
+      },
+      "carr-library/scripts/rebuild_standard_setup_progress.py": {
+        "bytes": 34135,
+        "sha256": "5b8d221fdb340724fa7f9e3296120eb481e36f9409ab1d635bbcfd2147113284"
+      },
+      "carr-library/scripts/retain_standard_setup.py": {
+        "bytes": 22640,
+        "sha256": "d19a577477948e547b9e9474b4617b0cd779d878345b7f1c6827b1779addfd21"
+      },
+      "carr-library/scripts/wait_owner_publisher.py": {
+        "bytes": 15402,
+        "sha256": "4c555428aceed051c94a3a66c2fbeb25045fec08647ea186c6d35d37e2da8500"
+      },
+      "carr-library/scripts/windows_setup_nvda_smoke.py": {
+        "bytes": 50993,
+        "sha256": "5b10f80adf6d797cc58dbb21c7860ae6f9115628e49e4050453aea52e71c06b1"
+      },
+      "carr-library/scripts/windows_standard_installer_smoke.py": {
+        "bytes": 20747,
+        "sha256": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713"
+      },
+      "carr-library/src/carr_library/file_publication.py": {
+        "bytes": 2514,
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "carr-library/tests/packaging/test_application_payload_reseal.py": {
+        "bytes": 14785,
+        "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4"
+      },
+      "carr-library/tests/packaging/test_application_successor_setup.py": {
+        "bytes": 16700,
+        "sha256": "ce89fc643e6d277fc52f04f4a421c521df0d6a664af841641e7b4e59ed7bdf58"
+      },
+      "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py": {
+        "bytes": 14068,
+        "sha256": "3772ec48cad92e33d3532dd6b10d7a0640c71bea4ab890b1be7e211cfaa4940c"
+      }
+    },
+    "source_unchanged": true,
+    "status": "FAIL"
+  },
+  "cause": "The duplicate fixture parsed sorted JSON, placing receipt first. Replacing assets[0] with that receipt preserved the unchanged valid release. Stock guard correctly accepted the unchanged fixture. All8 orchestrator contracts and other3 reader contracts passed; production readers are not changed."
+}

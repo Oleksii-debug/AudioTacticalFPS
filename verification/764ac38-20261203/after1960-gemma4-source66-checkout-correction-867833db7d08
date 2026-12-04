@@ -1,0 +1,58 @@
+{
+  "schema": "resonance-gemma4-source-checkout-fix/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "original_failure": "3bfcd09ae31b1757645b58be795cfe759bf7100a",
+  "base_workflow": {
+    "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+    "blob": "d953abb684c191f4cd5aaf307fa2d5e92f44c969",
+    "bytes": 9159,
+    "sha256": "c6997c8dce6eb36ccee77af5c2632f9464b455a9f0437b4793fcf3fdff07f1a4"
+  },
+  "candidate_workflow": {
+    "path": ".github/workflows/resonance-gemma4-runtime-source.yml",
+    "blob": "987f736543dc2a7bdad9de3cb388653e039bf861",
+    "bytes": 9827,
+    "sha256": "911f6f62a344c82f174aae0644d43d86c9980976169d024d196f0e88169334ae"
+  },
+  "transforms": [
+    {
+      "before": "    steps:\n      - uses: actions/checkout@",
+      "after": "    steps:\n      - name: Preserve committed byte line endings in this ephemeral checkout\n        shell: bash\n        run: git config --global core.autocrlf false\n      - uses: actions/checkout@"
+    },
+    {
+      "before": "          fetch-depth: 2",
+      "after": "          fetch-depth: 3"
+    },
+    {
+      "before": "          parent = \"6f91c97e745bff9db2e761f8bc8261381757e0c4\"\n          parent_tree = \"a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900\"",
+      "after": "          parent = \"44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a\"\n          parent_tree = \"1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9\"\n          metadata = \"6f91c97e745bff9db2e761f8bc8261381757e0c4\"\n          metadata_tree = \"a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900\""
+    },
+    {
+      "before": "          before, after = leaves(parent), leaves(\"HEAD\")\n          assert len(before) == 3261 and len(after) == 3266\n          assert set(after) - set(before) == {*pins, workflow}\n          assert all(after[path] == value for path, value in before.items())",
+      "after": "          assert git(\"rev-list\", \"--parents\", \"-n\", \"1\", parent).decode().split()[1:] == [metadata]\n          assert git(\"rev-parse\", metadata + \"^{tree}\").decode().strip() == metadata_tree\n          before, after, original = leaves(parent), leaves(\"HEAD\"), leaves(metadata)\n          assert len(before) == len(after) == 3266 and set(before) == set(after)\n          assert [path for path in before if before[path] != after[path]] == [workflow]\n          assert len(original) == 3261 and set(after) - set(original) == {*pins, workflow}\n          assert all(after[path] == value for path, value in original.items())"
+    },
+    {
+      "before": "          print(\"Complete3261 parent leaves unchanged; exact five source-only additions.\")",
+      "after": "          print(\"Complete3261 metadata leaves unchanged; sole workflow-only child of original source qualification.\")"
+    }
+  ],
+  "all_unique_forward_inverse_readback": true,
+  "parent_commit": "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a",
+  "parent_tree": "1f5a15f3c9f1233241f9bf0d5b0b719b5c6cfff9",
+  "candidate_commit": "695cfb352776ef5723ad40f420f5ed843a91f981",
+  "candidate_tree": "9f9f2a1ada07569eb45aacf688dfeb93f1b3f041",
+  "full_tree": {
+    "parent": 3266,
+    "candidate": 3266,
+    "modified": [
+      ".github/workflows/resonance-gemma4-runtime-source.yml"
+    ],
+    "added": [],
+    "removed": [],
+    "all_other_mode_type_sha_equal": true
+  },
+  "scope": "Disable ephemeral Windows autocrlf before checkout; retain worktree hash assertions and all original66 module bodies/counts/timers; bind exact workflow-only child and original metadata ancestry.",
+  "component_sources_unchanged": true,
+  "original_source_cases_executed": 0,
+  "no_model_acquisition": true
+}

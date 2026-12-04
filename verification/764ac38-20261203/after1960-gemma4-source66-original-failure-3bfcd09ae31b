@@ -1,0 +1,25 @@
+{
+  "schema": "resonance-gemma4-source66-original-failure/1",
+  "status": "PRE_TEST_FAILURE",
+  "run": 47329209355,
+  "job": 145028185439,
+  "commit": "44491d9dd9e600c5e7de3682e8c71d7dd4ad5e4a",
+  "raw_log": {
+    "blob": "47cfdc7d986fa949c765b0a19621d1cc2d50578d",
+    "bytes": 23729,
+    "sha256": "d5395f12d73ee18a92f49d0da383f96abae2365a4c245203d52928008e7ffc71"
+  },
+  "host_python": "3.11.9",
+  "failed_stage": "Exact source/tree preflight",
+  "observed_failure": "AssertionError at <stdin> line39: worktree workflow bytes versus committed workflow Git blob.",
+  "preceding_checks": "HEAD/sole parent/full3261→3266 union and all four Python source bytes/AST/compile passed before line39.",
+  "source_cases_executed": 0,
+  "model_acquisition": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "diagnosis": {
+    "confirmed": "The working-tree YAML bytes differ from the admitted committed blob.",
+    "supported_inference": "Windows checkout line-ending conversion is the likely cause: there is no repository-root .gitattributes; all four Python files under carr-library passed exact byte comparison.",
+    "unobserved": "The actual differing worktree byte sequence was not printed; no specific byte diff claimed."
+  },
+  "proposed_fix": "Set core.autocrlf=false in the ephemeral runner before checkout, retain exact worktree hash guard and all unchanged66 cases; bind workflow-only child ancestry."
+}

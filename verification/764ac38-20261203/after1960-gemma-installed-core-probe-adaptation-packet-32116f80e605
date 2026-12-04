@@ -1,0 +1,130 @@
+{
+  "schema": "resonance-gemma4-installed-core-probe-review/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "application_source_result": "bb4e72c47dca20ce7bc5a9d7bd1dd7ead5205409",
+  "files": [
+    {
+      "key": "core-prepare",
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "before": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+      "after": "c8c9845088f496737dc923e7a3c5864494ff2849",
+      "bytes": 10352,
+      "sha256": "ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb",
+      "transforms": [
+        {
+          "before": "6556e370c7b179161148c03ee74c375ccdf99be5",
+          "after": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "count": 1
+        },
+        {
+          "before": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+          "after": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "core-verifier",
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "before": "09f5183b17831999103db472617bca8ebb149a7d",
+      "after": "196445d357f173b0f79ae520c8619ee46ec20643",
+      "bytes": 25426,
+      "sha256": "43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d",
+      "transforms": [
+        {
+          "before": "6556e370c7b179161148c03ee74c375ccdf99be5",
+          "after": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "count": 1
+        },
+        {
+          "before": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+          "after": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "probe",
+      "path": "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py",
+      "before": "b8cc0c14454096c3759ddefce1d35a02382fa629",
+      "after": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+      "bytes": 34144,
+      "sha256": "736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9",
+      "transforms": [
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 3
+        },
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 2
+        },
+        {
+          "before": "6556e370c7b179161148c03ee74c375ccdf99be5",
+          "after": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+          "count": 1
+        },
+        {
+          "before": "hy-mt3-7b-q8_0-f116ef73-b12774-v1",
+          "after": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+          "count": 1
+        },
+        {
+          "before": "gemma4-7b-translation/1",
+          "after": "gemma4-12b-translation/1",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.assistant.translation_state import job_parts",
+          "after": "from carr_library.assistant.translation_state import job_parts, profile_splitter",
+          "count": 1
+        },
+        {
+          "before": "        transport = CountedTransport(DirectTransport(), profile, output / 'wire')",
+          "after": "        selected_splitter = profile_splitter(profile.provider, profile.model)\n        transport = CountedTransport(DirectTransport(), profile, output / 'wire')",
+          "count": 1
+        },
+        {
+          "before": "            verify_export_details(folder, job, parts, section_parts)",
+          "after": "            verify_export_details(folder, job, parts,\n                lambda section: section_parts(section, splitter=selected_splitter))",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "probe-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+      "before": "a8c330fd537315a86f05a68bc3aa3ad7986d079d",
+      "after": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+      "bytes": 9801,
+      "sha256": "f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1",
+      "transforms": [
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 1
+        },
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "core_scope": "Only exact application commit/tree literals changed; original toolchain, Windows CORE build/install, all full source-wheel and installed-member checks remain exact.",
+  "probe_scope": "Only distinct Gemma identities/current APP and profile-specific export reconstruction changed. The installed profile splitter now recomputes exported structured section fragments with the same actual alias-dependent lossless splitter as production. All original corpus, long inputs, approval/pause/reopen/raw request/export checks remain unchanged.",
+  "contracts": {
+    "observation_methods": 8,
+    "all_bodies_identity_only": true
+  },
+  "pending": [
+    "Actual new installed Windows wheel and original source_wheel proof retention.",
+    "Source and full original corpus/native execution.",
+    "Native and semantic acceptance."
+  ]
+}

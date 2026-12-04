@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-gemma4-final-notice-protocol-bindings/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "files": [
+    {
+      "key": "builder",
+      "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+      "before": "7a5bca03e395ea8af007078537c69936f2e71d95",
+      "after": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+      "bytes": 40780,
+      "sha256": "6a39a1b22498694493585cf19cff65adb746588c9b725afed4d21196b965966d",
+      "transforms": [
+        {
+          "before": "UNBOUND_OFFICIAL_GEMMA_MODEL_LICENSE",
+          "after": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
+          "count": 1
+        },
+        {
+          "before": "UNBOUND_OFFICIAL_GEMMA_MODEL_CARD",
+          "after": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "controller",
+      "path": "carr-library/scripts/qualification/gemma4/qualify_gemma4_owner.py",
+      "before": "864144b9e263424be11f1a7db7621111c0abd2b4",
+      "after": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+      "bytes": 47188,
+      "sha256": "cbe1a7dbccf6d3ec116dbb2b42934ac1e77b5396d26b15bd4fbfbf78d741936e",
+      "transforms": [
+        {
+          "before": "7a5bca03e395ea8af007078537c69936f2e71d95",
+          "after": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "binder",
+      "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+      "before": "a4ebfc1ed686f74d60e4be11678c58e261f1f5f8",
+      "after": "26fe9b87a94e0692b56821fccfd3de5ab8235115",
+      "bytes": 24158,
+      "sha256": "8e0dc10a82e25508add4066bc79f88166e03c86cef8979e09452425215ff9633",
+      "transforms": [
+        {
+          "before": "7a5bca03e395ea8af007078537c69936f2e71d95",
+          "after": "9188eb9d13b1a34771f8d5251406897f39ab90fa",
+          "count": 1
+        },
+        {
+          "before": "864144b9e263424be11f1a7db7621111c0abd2b4",
+          "after": "5ef161f607de30a1e65751581d4aaedb1622a3d3",
+          "count": 1
+        },
+        {
+          "before": "gemma4-7b-translation/1",
+          "after": "gemma4-12b-translation/1",
+          "count": 1
+        },
+        {
+          "before": "source-derived complete82POST/64",
+          "after": "source-derived complete93POST/64",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "notices": {
+    "actual_result": "aef2f78ca2fab5146fe3fd285ca60952c6266601",
+    "card": {
+      "blob": "86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1",
+      "bytes": 29260,
+      "sha256": "eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce"
+    },
+    "license": {
+      "blob": "bda551fa0d94f13745f72ee8336e5ff6d84c47e7",
+      "bytes": 9757,
+      "sha256": "82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1"
+    }
+  },
+  "changes": "Two measured notice pins; one builder dependency in controller; both final dependencies in binder plus exact gemma4-12b protocol and truthful 93POST error text. No predicate weakening, source-module/count change, or native execution.",
+  "base_packets": [
+    "4322b3241226d58e1cf798cee33b6618492bb4f8",
+    "fa780c4d8c70a73251bbeb07389b42c6ed462f84"
+  ]
+}

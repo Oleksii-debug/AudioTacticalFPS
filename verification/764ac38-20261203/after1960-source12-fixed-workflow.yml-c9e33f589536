@@ -1,0 +1,202 @@
+name: Complete successor Setup and exact wheel input source contracts
+run-name: Successor source12 / 48f08eea2b57d42e83d45493fda24c9df9db3898 / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/application-successor-source-20261204-764ac38"]
+    paths:
+      - .github/workflows/resonance-application-successor-source.yml
+      - carr-library/scripts/rebuild_application_successor_setup.py
+      - carr-library/scripts/read_qualified_application_wheel.py
+      - carr-library/packaging/qualified-windows-application-wheel-inputs.json
+      - carr-library/tests/packaging/test_application_successor_setup.py
+      - carr-library/tests/packaging/test_qualified_application_wheel_inputs.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-application-successor-source-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile-and-qualify:
+    permissions:
+      contents: read
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          fetch-depth: 1
+          path: application
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 48f08eea2b57d42e83d45493fda24c9df9db3898
+          fetch-depth: 3
+          path: successor
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Reserve new separate acquisition and evidence directories
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP ('resonance-successor-setup-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $root) { throw 'The qualification directory must be new.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $evidence = Join-Path $root 'evidence'
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_RUN_ROOT=$root"
+          Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8 "SETUP_EVIDENCE=$evidence"
+      - name: Require exact source admission and all twelve new build and input contracts
+        timeout-minutes: 8
+        working-directory: qualification
+        run: |
+          python -I -B -m pip install --only-binary=:all: --no-deps packaging==26.4
+          if ($LASTEXITCODE -ne 0) { throw 'The existing build-host source-wheel dependency failed.' }
+          @'
+          import ast, hashlib, json, os, runpy, subprocess, sys
+          from pathlib import Path
+          from types import SimpleNamespace
+          root = Path.cwd()
+          pins = {
+              "carr-library/scripts/rebuild_application_successor_setup.py": "eaf208be01540bc4557b9fa898148dd7fbadb699",
+              "carr-library/tests/packaging/test_application_successor_setup.py": "dacb0a9ac02ffef2716c920735d2d870e55260f3",
+              "carr-library/scripts/read_qualified_application_wheel.py": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+              "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py": "38c53191b2631bd2010ef4555e5bf13f18e8e511",
+              "carr-library/scripts/qualification/reseal_application_payload.py": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+              "carr-library/tests/packaging/test_application_payload_reseal.py": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
+              "carr-library/scripts/read_standard_setup_rebuild_inputs.py": "6fbefb91171437ee6feda632804b4bbda76ef271",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/packaging/setup-nvda-owner-inputs.json": "f8d79f159d69d7bd659e5c52dc1488a2cc238064",
+              "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+              "carr-library/scripts/qualification/successor_application_source_906.json": "bb4e72c47dca20ce7bc5a9d7bd1dd7ead5205409",
+              "carr-library/scripts/qualification/reseal_timestamp_source_actual.json": "9642880d803af0c311fef118606c43e9ae699066"
+          }
+          helper_path = "carr-library/scripts/rebuild_application_successor_setup.py"
+          helper = runpy.run_path(str(root / helper_path), run_name="_successor_contract_admission")
+          legacy = helper["module"]("_successor_contract_legacy", root / helper["LEGACY"],
+                                    helper["PINS"][helper["LEGACY"]])
+          args = SimpleNamespace(source_root=root.parent / "application/carr-library",
+              successor_root=root.parent / "successor", qualification_root=root,
+              qualification_commit=os.environ["GITHUB_SHA"])
+          source = helper["source_identity"](args, legacy)
+          pins = {**helper["PINS"], **pins}
+          workflow = ".github/workflows/resonance-application-successor-source.yml"
+          pins[workflow] = source["qualification_files"][workflow][2]
+          expected = set(source["application_files"]) | set(pins)
+          assert set(source["qualification_files"]) == expected
+          def snapshot():
+              result = {}
+              for name, identity in pins.items():
+                  raw = legacy.checked_source(root, name, identity)
+                  assert source["qualification_files"][name] == ("100644", "blob", identity)
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  result[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+              return result
+          before = snapshot()
+          source906 = json.loads((root / "carr-library/scripts/qualification/successor_application_source_906.json").read_bytes())
+          assert source906["status"] == "PASS_BOTH_OS_COMPLETE_906"
+          assert source906["application_commit"] == helper["APP"] and source906["application_tree"] == helper["APP_TREE"]
+          assert source906["run"] == 47328060532 and len(source906["jobs"]) == 2
+          assert {row["os"] for row in source906["jobs"]} == {"Windows", "Linux"}
+          assert all(row["modules"] == 32 and row["passed"] == 906 and row["failed"] == row["skipped"] == 0
+                     and row["conclusion"] == "success" for row in source906["jobs"])
+          reseal10 = json.loads((root / "carr-library/scripts/qualification/reseal_timestamp_source_actual.json").read_bytes())
+          assert reseal10["status"] == "PASS" and reseal10["run_id"] == 47329127244
+          assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+          out = root / "successor-source-evidence"; out.mkdir()
+          modules = [
+              ("carr-library/tests/packaging/test_application_successor_setup.py", 8),
+              ("carr-library/tests/packaging/test_qualified_application_wheel_inputs.py", 4),
+          ]
+          report = {"schema": "resonance-application-successor-build-contracts/1", "status": "FAIL",
+              "application_commit": helper["APP"], "application_tree": helper["APP_TREE"],
+              "qualification_commit": args.qualification_commit, "qualification_tree": source["qualification_tree"],
+              "source_before": before, "python": sys.version, "contracts": [],
+              "prior_source906": "ACTUAL_BOTH_OS_PASS", "prior_reseal10": "ACTUAL_BOTH_OS_PASS",
+              "payload_acquisition": "NOT_RUN", "native_installation": "NOT_RUN"}
+          child = r'''
+          import json, runpy, sys, types, unittest
+          namespace = runpy.run_path(sys.argv[1], run_name="_successor_contract_subject")
+          suite = unittest.defaultTestLoader.loadTestsFromModule(types.SimpleNamespace(**namespace))
+          count = int(sys.argv[2]); assert suite.countTestCases() == count
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          value = {"run": result.testsRun, "failed": len(result.failures), "errors": len(result.errors),
+                   "skipped": len(result.skipped), "expected_failures": len(result.expectedFailures),
+                   "unexpected_successes": len(result.unexpectedSuccesses)}
+          print("SUCCESSOR_CONTRACT_RESULT " + json.dumps(value, sort_keys=True), flush=True)
+          raise SystemExit(0 if result.wasSuccessful() and result.testsRun == count
+              and not result.skipped and not result.expectedFailures else 1)
+          '''
+          error = None
+          try:
+              for relative, count in modules:
+                  log = out / (Path(relative).stem + ".log")
+                  with log.open("xb") as stream:
+                      completed = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8",
+                          "-c", child, str(root / relative), str(count)], cwd=root,
+                          stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+                  raw = log.read_bytes(); assert len(raw) <= 1024 * 1024
+                  prefix = "SUCCESSOR_CONTRACT_RESULT "
+                  selected = [json.loads(line[len(prefix):]) for line in raw.decode("utf-8").splitlines()
+                              if line.startswith(prefix)]
+                  assert len(selected) == 1
+                  actual = selected[0]
+                  report["contracts"].append({"module": relative, **actual,
+                      "returncode": completed.returncode, "log_sha256": hashlib.sha256(raw).hexdigest(),
+                      "complete_output": raw.decode("utf-8")})
+                  assert completed.returncode == 0 and actual == {"run": count, "failed": 0,
+                      "errors": 0, "skipped": 0, "expected_failures": 0, "unexpected_successes": 0}
+              report["status"] = "PASS"
+          except BaseException as problem:
+              error = problem
+              report["error_type"] = type(problem).__name__
+          finally:
+              try:
+                  source_after = helper["source_identity"](args, legacy)
+                  assert source_after["qualification_tree"] == source["qualification_tree"]
+                  report["source_after"] = snapshot()
+                  assert report["source_after"] == before
+                  report["source_unchanged"] = True
+              except BaseException as problem:
+                  report["status"] = "FAIL"; report["source_unchanged"] = False
+                  if error is None: error = problem
+              text = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True)
+              (out / "result.json").write_text(text + "\n", encoding="utf-8")
+              safe = text.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              assert json.loads(safe) == report
+              print(safe, flush=True)
+          if error is not None: raise error
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Successor source admission or complete twelve contracts failed.' }
+      - name: Retain complete source-only contract output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: successor-build-source12-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qualification/successor-source-evidence/
+          if-no-files-found: error
+          retention-days: 14

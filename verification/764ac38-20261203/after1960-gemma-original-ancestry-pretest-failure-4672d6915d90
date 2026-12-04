@@ -1,0 +1,24 @@
+{
+  "schema": "resonance-gemma4-source-ancestry-failure/1",
+  "status": "FAIL_BEFORE_SOURCE_EXECUTION",
+  "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "run": 47326699808,
+  "jobs": [
+    145019567637,
+    145019567985
+  ],
+  "raw_logs": [
+    {
+      "blob": "f90f31591b7adf2ad7703fb19880dc740706f7e9",
+      "bytes": 676469,
+      "sha256": "259fbec18fc1f75ddebe06a0881e32ae81d57a27ec23c3a5c59fb565b1997a7d"
+    },
+    {
+      "blob": "6569462efc35d190f84325e0f08d3b182467505d",
+      "bytes": 680725,
+      "sha256": "259d18d457431fa33b8b8bad27e16e1ce2e7dcc7f0788ec3dbcf08f2d6fbbe78"
+    }
+  ],
+  "failure": "Both jobs fail at Python stdin line62, sole parent assertion still expects6556. Actual48f parentf166 is exact reviewed fixture correction. No source module, wheel, model or native run in this attempt.",
+  "correction": "Exact explicit head→48f→f166→6556 ancestry checks, with all original base tree/diff/source pin predicates unchanged."
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-input-reader-duplicate-fixture-source-cause/1",
+  "status": "CONCRETE_FIXTURE_NOOP_CONFIRMED_FROM_COMPLETE_SOURCE",
+  "observer": "runtime_completion",
+  "affected_tests": [
+    {
+      "git_blob": "c14a445c43ee54f20639e659e694607089c03074",
+      "path": "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py",
+      "selected": "receipt",
+      "ordered_ids": [
+        22,
+        21
+      ],
+      "actual_failure_parent_reported": {
+        "run_id": 47332953954,
+        "job_id": 145041000186
+      },
+      "prior_source_peer": "0c9424f71573289bce2bf140b6768b7673a50bbc"
+    },
+    {
+      "git_blob": "8b607a3d0ce7b849dca07c7e33a4b7cee57f78ce",
+      "path": "carr-library/tests/packaging/test_successor_setup_inputs.py",
+      "selected": "qualification",
+      "ordered_ids": [
+        22,
+        21,
+        40,
+        41,
+        42
+      ],
+      "execution": "NOT_RUN",
+      "prior_source_peer": "ce3c63f4ea207576470fc5585d9cf62af83d89ce"
+    }
+  ],
+  "exact_sources": {
+    "wheel_reader": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+    "target_materializer": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+    "unchanged_guard_downloader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "unchanged_asset_verifier": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "causal_chain": [
+    "original_authority serializes files with json.dumps(sort_keys=True).",
+    "Receipt sorts before wheel; qualification sorts before setup.",
+    "Both contract parsers preserve parsed object-pair order and return the original value.",
+    "The assets list follows admitted files.values(), so the selected metadata row already occupies index0.",
+    "The duplicate branch replaces assets[0] with dict(selected_row), leaving the exact existing list unchanged.",
+    "The original guard counts candidates by exact selected ID and correctly sees one candidate; no mutation or visible metadata mismatch exists to refuse."
+  ],
+  "exact_guard": "candidates = [item for item in value[\"assets\"] if item.get(\"id\") == row[\"id\"]]; require(len(candidates) == 1, \"release_asset_membership\")",
+  "narrow_correction": "Replace an explicitly selected other-ID asset, preserve the release list length, and assert the selected ID now appears exactly twice before calling the unchanged guard.",
+  "production_or_native_changes": "NONE_REQUESTED",
+  "source_edits": "NONE_PERFORMED_BY_THIS_DIAGNOSIS",
+  "execution": "No Python fixture or network guard execution performed by this source analysis; root owns original actual failure and correction.",
+  "prior_peer_qualification": "The prior source-only clear verdicts missed this ordering-sensitive fixture no-op. Their duplicate-fixture-clear portion is superseded pending the exact fixture-only correction and actual test result."
+}

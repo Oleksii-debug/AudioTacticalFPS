@@ -1,0 +1,158 @@
+name: Gemma4 exact runtime source contracts
+on:
+  push:
+    branches: [resonance/gemma4-runtime-source-20261204-764ac38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Admit exact four sources and unchanged metadata qualification parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import ast, hashlib, os, pathlib, subprocess, sys
+          assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
+          root = pathlib.Path.cwd().resolve(strict=True)
+          parent = "6f91c97e745bff9db2e761f8bc8261381757e0c4"
+          parent_tree = "a395b4e3cdd51f7a21d4ed2eefad4c1af0a85900"
+          pins = {
+              "carr-library/scripts/qualification/gemma4/gemma4_core.py": "c47ff8f837ada52773414084f92f4948019cd7e2",
+              "carr-library/scripts/qualification/gemma4/worker.py": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+              "carr-library/tests/qualification/test_gemma4_protocol.py": "c9f2e6e6101bba466821d90f8e297d3cf4317c10",
+              "carr-library/tests/qualification/test_gemma4_worker.py": "d87cff69360d94b117b8664b3b3afaba6d19c25d",
+          }
+          workflow = ".github/workflows/resonance-gemma4-runtime-source.yml"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, path = row.split(b"\t", 1)
+                      mode, kind, sha = metadata.decode("ascii").split()
+                      path = path.decode("utf-8")
+                      assert path not in result
+                      result[path] = (mode, kind, sha)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
+          before, after = leaves(parent), leaves("HEAD")
+          assert len(before) == 3261 and len(after) == 3266
+          assert set(after) - set(before) == {*pins, workflow}
+          assert all(after[path] == value for path, value in before.items())
+          for path, expected in pins.items():
+              raw = (root / path).read_bytes()
+              digest = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              assert after[path] == ("100644", "blob", expected) and digest == expected
+              ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 11))
+              compile(raw, path, "exec")
+          raw = (root / workflow).read_bytes()
+          assert after[workflow] == ("100644", "blob",
+              hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          print("Complete3261 parent leaves unchanged; exact five source-only additions.")
+          print("ACTUAL_SOURCE_HOST=" + sys.version)
+          PY
+      - name: Execute exact32 protocol and34 worker controls in fresh stdlib processes
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          output = pathlib.Path(os.environ["RUNNER_TEMP"]) / "gemma4-runtime-source"
+          output.mkdir()
+          sources = (
+              "carr-library/scripts/qualification/gemma4/gemma4_core.py",
+              "carr-library/scripts/qualification/gemma4/worker.py",
+              "carr-library/tests/qualification/test_gemma4_protocol.py",
+              "carr-library/tests/qualification/test_gemma4_worker.py",
+          )
+          before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}
+          code = (
+              "import json,pathlib,runpy,sys,unittest\n"
+              "v=runpy.run_path(sys.argv[1],run_name='gemma4_contract_module')\n"
+              "s=unittest.TestLoader().loadTestsFromTestCase(v[sys.argv[2]])\n"
+              "expected=int(sys.argv[3])\n"
+              "assert s.countTestCases()==expected\n"
+              "r=unittest.TextTestRunner(verbosity=2).run(s)\n"
+              "passed=(r.wasSuccessful() and r.testsRun==expected and not r.skipped "
+              "and not r.expectedFailures and not r.unexpectedSuccesses)\n"
+              "value=dict(status='PASS' if passed else 'FAIL',tests=r.testsRun,"
+              "failures=len(r.failures),errors=len(r.errors),skipped=len(r.skipped))\n"
+              "with pathlib.Path(sys.argv[4]).open('x',encoding='utf-8',newline='\\n') as f:"
+              " json.dump(value,f,sort_keys=True,indent=2); f.write('\\n')\n"
+              "raise SystemExit(0 if passed else 1)\n"
+          )
+          environment = dict(os.environ)
+          environment["GEMMA4_PREPARATION_ROOT"] = str(root / "carr-library/scripts/qualification/gemma4")
+          results = []
+          try:
+              for path, name, expected in (
+                  (sources[2], "Gemma4ProtocolContracts", 32),
+                  (sources[3], "Gemma4WorkerContracts", 34),
+              ):
+                  stem = pathlib.Path(path).stem
+                  receipt = output / (stem + ".json")
+                  result = subprocess.run([sys.executable, "-I", "-B", "-c", code,
+                      str(root / path), name, str(expected), str(receipt)],
+                      cwd=root, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                      timeout=150, check=False)
+                  assert len(result.stdout) + len(result.stderr) <= 4 * 1024**2
+                  for suffix, raw in (("stdout", result.stdout), ("stderr", result.stderr)):
+                      with (output / (stem + "." + suffix + ".log")).open("xb") as stream:
+                          stream.write(raw)
+                      text = raw.decode("utf-8", errors="replace")
+                      for offset in range(0, len(text), 4096):
+                          record = dict(module=stem, stream=suffix, offset=offset,
+                                        text=text[offset:offset + 4096])
+                          escaped = json.dumps(record, ensure_ascii=True, sort_keys=True).replace(
+                              "#", "\\u0023").replace("::", "\\u003a\\u003a")
+                          assert json.loads(escaped) == record
+                          print("GEMMA4_SOURCE_CHILD " + escaped, flush=True)
+                  assert receipt.is_file(), "The exact source child did not retain its result."
+                  value = json.loads(receipt.read_text(encoding="utf-8"))
+                  results.append(dict(path=path, expected=expected, returncode=result.returncode, **value))
+                  print(json.dumps(results[-1], sort_keys=True), flush=True)
+                  assert result.returncode == 0 and value == {
+                      "status": "PASS", "tests": expected, "failures": 0, "errors": 0, "skipped": 0}
+          finally:
+              after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}
+              passed = (len(results) == 2 and sum(row["tests"] for row in results) == 66
+                        and all(row["status"] == "PASS" and row["returncode"] == 0 for row in results)
+                        and before == after)
+              report = dict(schema="resonance-gemma4-runtime-source/1",
+                  status="PASS" if passed else "FAIL", tests=sum(row["tests"] for row in results),
+                  source_host=sys.version, qualification_commit=os.environ["GITHUB_SHA"],
+                  results=results, source_before=before, source_after=after,
+                  installed_core_execution="NOT_RUN", model_acquisition="NOT_RUN",
+                  model_inference="NOT_RUN")
+              with (output / "result.json").open("x", encoding="utf-8", newline="\n") as stream:
+                  json.dump(report, stream, sort_keys=True, indent=2); stream.write("\n")
+              print("GEMMA4_SOURCE_RESULT " + json.dumps(report, sort_keys=True), flush=True)
+          assert passed
+          PY
+          git diff --exit-code HEAD --
+      - name: Retain all original source results and child logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemma4-runtime-source-${{ github.run_id }}
+          path: ${{ runner.temp }}/gemma4-runtime-source/
+          if-no-files-found: warn
+          retention-days: 14

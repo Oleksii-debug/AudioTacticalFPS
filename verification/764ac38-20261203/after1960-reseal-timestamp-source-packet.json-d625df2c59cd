@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-reseal-runtime-timestamp-preservation/1",
+  "status": "SOURCE_ONLY_ACTUAL10_PENDING",
+  "original_source_packet": "8339861856f6a9e4631a930a39ff787b478a9610",
+  "original_both_os10_pass": "02ab0611274d49b1532a5ac41d16b2c829f66ef8",
+  "reason": "Original unchanged builder7546 deliberately uses copy2 to preserve source timestamps used by sealed Python bytecode; carry the same fidelity through the preceding reseal copy.",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+      "blob": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+      "base_blob": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+      "bytes": 13276,
+      "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389",
+      "transforms": [
+        {
+          "before": "                shutil.copyfile(payload / name, target)\n",
+          "after": "                # Retain timestamps used by the unchanged runtime's sealed bytecode.\n                shutil.copy2(payload / name, target)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+      "blob": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
+      "base_blob": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+      "bytes": 14785,
+      "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4",
+      "transforms": [
+        {
+          "before": "        with fixture() as f:\n            before = original_maintenance.inventory(f.payload)[0]\n            result = reseal(f)\n",
+          "after": "        with fixture() as f:\n            unchanged = f.payload / \"unchanged-runtime.bin\"\n            os.utime(unchanged, ns=(1600000000000000000, 1600000000000000000))\n            original_mtime = unchanged.stat().st_mtime_ns\n            before = original_maintenance.inventory(f.payload)[0]\n            result = reseal(f)\n"
+        },
+        {
+          "before": "            self.assertEqual((f.output / \"unchanged-runtime.bin\").read_bytes(),\n                             (f.payload / \"unchanged-runtime.bin\").read_bytes())\n",
+          "after": "            self.assertEqual((f.output / \"unchanged-runtime.bin\").read_bytes(),\n                             (f.payload / \"unchanged-runtime.bin\").read_bytes())\n            self.assertEqual((f.output / \"unchanged-runtime.bin\").stat().st_mtime_ns, original_mtime)\n            self.assertEqual(unchanged.stat().st_mtime_ns, original_mtime)\n"
+        }
+      ]
+    }
+  ],
+  "controls": "All original ten methods and byte/hash/inventory/source/refusal checks remain. Positive real-file case now sets an old mtime and requires exact unchanged source/destination mtime; mutation-after-copy negative still patches real copyfile called by copy2.",
+  "scope": "No new payload file, native component change, model operation or acceptance relabeling."
+}

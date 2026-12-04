@@ -1,0 +1,240 @@
+{
+  "schema": "resonance-successor-setup-reader-source-review/1",
+  "status": "SOURCE_STRUCTURE_ONLY_UNBOUND_CONTRACT",
+  "target": {
+    "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+  },
+  "historical_driver": {
+    "application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "prior_materializer": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+    "prior_contract": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/read_successor_setup_owner_assets.py",
+      "before": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+      "bytes": 8380,
+      "sha256": "314b1582b2ffedebf2230c886a5f05107631c9498ba7a662f380fc8d8ae60c4f",
+      "blob": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+      "transforms": [
+        {
+          "before": "\"\"\"Materialize the exact retained private Setup and its original qualification.\"\"\"",
+          "after": "\"\"\"Materialize the exact successor Setup and its separate target qualification.\"\"\""
+        },
+        {
+          "before": "APPLICATION = \"6556e370c7b179161148c03ee74c375ccdf99be5\"",
+          "after": "APPLICATION = \"48f08eea2b57d42e83d45493fda24c9df9db3898\""
+        },
+        {
+          "before": "TREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+          "after": "TREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\""
+        },
+        {
+          "before": "CONTRACT = \"carr-library/packaging/setup-nvda-owner-inputs.json\"",
+          "after": "CONTRACT = \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\""
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/read_successor_setup_with_wait.py",
+      "before": "bff707966c3667c5b241ae5df9343ec2e2bf2b36",
+      "bytes": 12816,
+      "sha256": "edeb2ea99e579c8d1aa16dced8891b442fddb6da90d05ae312ec530d668ed930",
+      "unbound": "@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@",
+      "blob": "07c7536063d9ff9c53c0072b9d9f3ee69e0ec30c",
+      "transforms": [
+        {
+          "before": "\"\"\"Read the exact retained Setup with observed, bounded anonymous quota waits.\n\nOriginal materializer, draft/asset guards and streaming downloader stay intact.\nA shared 900-second active deadline excludes only completed measured server waits.\n\"\"\"",
+          "after": "\"\"\"Read the exact successor Setup with observed, bounded anonymous quota waits.\n\nThe separate materializer changes only the exact target application/contract identity.\nDraft/asset guards, streaming downloader and one shared active deadline stay intact.\n\"\"\""
+        },
+        {
+          "before": "APPLICATION = \"6556e370c7b179161148c03ee74c375ccdf99be5\"",
+          "after": "APPLICATION = \"48f08eea2b57d42e83d45493fda24c9df9db3898\""
+        },
+        {
+          "before": "TREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"",
+          "after": "TREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\""
+        },
+        {
+          "before": "    \"carr-library/scripts/read_standard_setup_owner_assets.py\": \"5fda85837b2eeaf49dec049ee4e5760f78c2b1f3\",",
+          "after": "    \"carr-library/scripts/read_successor_setup_owner_assets.py\": \"0d5ab3e1ff1d2fb16c3f1d534c000133168a2255\","
+        },
+        {
+          "before": "    \"carr-library/packaging/setup-nvda-owner-inputs.json\": \"8e5521582aa2eb87b1cdee2048d4f5d1a343d160\",",
+          "after": "    \"carr-library/packaging/successor-setup-nvda-owner-inputs.json\": \"@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@\","
+        },
+        {
+          "before": "    original = loaded(root, \"carr-library/scripts/read_standard_setup_owner_assets.py\",\n                      \"_setup_original_materializer\")",
+          "after": "    original = loaded(root, \"carr-library/scripts/read_successor_setup_owner_assets.py\",\n                      \"_setup_successor_materializer\")"
+        },
+        {
+          "before": "            \"original_setup_materializer_scope\")",
+          "after": "            \"successor_setup_materializer_scope\")"
+        },
+        {
+          "before": "        \"original_materializer_changed\": False, \"original_downloader_changed\": False,",
+          "after": "        \"target_materializer_source_changed\": False, \"original_downloader_changed\": False,"
+        },
+        {
+          "before": "        \"first_attempt_cause\": \"UNOBSERVED\"}",
+          "after": "        \"input_scope\": \"DISTINCT_SUCCESSOR_TARGET_ASSETS; original CORE driver authority is separate\"}"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_successor_setup_inputs.py",
+      "before": "c14a445c43ee54f20639e659e694607089c03074",
+      "bytes": 14724,
+      "sha256": "5b360a564a7184d97ff7a830df00176df6e7acacd8fd329e36f5c090b5a3a9dc",
+      "methods": 4,
+      "blob": "8b607a3d0ce7b849dca07c7e33a4b7cee57f78ce",
+      "transforms": [
+        {
+          "before": "\"\"\"Four real two-asset input, shared-deadline and refusal contracts.\"\"\"",
+          "after": "\"\"\"Four real successor Setup input, shared-deadline and refusal contracts.\"\"\"",
+          "count": 1
+        },
+        {
+          "before": "q = loaded(\"_setup_rebuild_inputs_contracts\", \"scripts/read_qualified_application_wheel.py\")",
+          "after": "q = loaded(\"_successor_setup_wait_contracts\", \"scripts/read_successor_setup_with_wait.py\")\ntarget = loaded(\"_successor_setup_target_contracts\", \"scripts/read_successor_setup_owner_assets.py\")",
+          "count": 1
+        },
+        {
+          "before": "class QualifiedApplicationWheelInputContracts(unittest.TestCase):",
+          "after": "class SuccessorSetupInputContracts(unittest.TestCase):",
+          "count": 1
+        },
+        {
+          "before": "\"asset_count\": 2",
+          "after": "\"asset_count\": 5",
+          "count": 2
+        },
+        {
+          "before": "q.EXPECTED_NAMES[key]",
+          "after": "{\"setup\": \"ResonanceSetup-\" + target.APPLICATION[:12] + \".exe\",\n                         \"qualification\": \"ResonanceSetup-Qualification-\" + target.APPLICATION[:12] + \".zip\"}[key]",
+          "count": 1
+        },
+        {
+          "before": "\"a\" if key == \"wheel\" else \"b\"",
+          "after": "\"a\" if key == \"setup\" else \"b\"",
+          "count": 1
+        },
+        {
+          "before": "((\"wheel\", 21), (\"receipt\", 22))",
+          "after": "((\"setup\", 21), (\"qualification\", 22))",
+          "count": 1
+        },
+        {
+          "before": "q.wheel_contract",
+          "after": "target.contract",
+          "count": 5
+        },
+        {
+          "before": "{\"wheel\", \"receipt\"}",
+          "after": "{\"setup\", \"qualification\"}",
+          "count": 3
+        },
+        {
+          "before": "q.ORIGINAL_APPLICATION",
+          "after": "original.APPLICATION",
+          "count": 2
+        },
+        {
+          "before": "q.ORIGINAL_TREE",
+          "after": "original.TREE",
+          "count": 1
+        },
+        {
+          "before": "lambda x: x[\"release\"].update(asset_count=3)",
+          "after": "lambda x: x[\"release\"].update(asset_count=2)",
+          "count": 1
+        },
+        {
+          "before": "[\"files\"][\"wheel\"]",
+          "after": "[\"files\"][\"setup\"]",
+          "count": 3
+        },
+        {
+          "before": "[\"files\"][\"receipt\"]",
+          "after": "[\"files\"][\"qualification\"]",
+          "count": 5
+        },
+        {
+          "before": "bytes=64 * 1024**2 + 1",
+          "after": "bytes=1900 * 1024**2 + 1",
+          "count": 1
+        },
+        {
+          "before": "bytes=8 * 1024**2 + 1",
+          "after": "bytes=130 * 1024**2 + 1",
+          "count": 1
+        },
+        {
+          "before": "test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper",
+          "after": "test_real_guard_checks_target_members_and_refuses_qualification_metadata_tamper",
+          "count": 1
+        },
+        {
+          "before": "        checked, hidden = [], []",
+          "after": "        assets.extend({\"id\": 40 + i, \"name\": \"unselected-\" + str(i), \"size\": 1,\n                       \"state\": \"uploaded\", \"digest\": \"sha256:\" + \"c\" * 64} for i in range(3))\n        checked, hidden = [], []",
+          "count": 1
+        },
+        {
+          "before": "synthetic exact Windows consumed application wheel",
+          "after": "synthetic exact successor Setup binary",
+          "count": 1
+        },
+        {
+          "before": "synthetic exact installed source receipt",
+          "after": "synthetic exact successor qualification",
+          "count": 1
+        },
+        {
+          "before": "((\"wheel\", 21, \"application.whl\"),\n                                         (\"receipt\", 22, \"qualification.json\"))",
+          "after": "((\"setup\", 21, \"successor.exe\"),\n                                         (\"qualification\", 22, \"qualification.zip\"))",
+          "count": 1
+        },
+        {
+          "before": "                   \"assets\": list(metadata.values())}",
+          "after": "                   \"assets\": [*metadata.values(), *[{\"id\": 40 + i, \"name\": \"unselected-\" + str(i),\n                       \"size\": 1, \"state\": \"uploaded\", \"digest\": \"sha256:\" + \"c\" * 64}\n                       for i in range(3)]]}",
+          "count": 1
+        },
+        {
+          "before": "[\"PRIVATE_RELEASE\", \"WHEEL\", \"RECEIPT\"]",
+          "after": "[\"PRIVATE_RELEASE\", \"SETUP\", \"QUALIFICATION\"]",
+          "count": 2
+        },
+        {
+          "before": "                self.assertTrue((root / \"application.whl\").is_file())",
+          "after": "                self.assertTrue((root / \"successor.exe\").is_file())",
+          "count": 1
+        },
+        {
+          "before": "                self.assertFalse((root / \"qualification.json\").exists())",
+          "after": "                self.assertFalse((root / \"qualification.zip\").exists())",
+          "count": 1
+        },
+        {
+          "before": "dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee",
+          "after": "4c452f34c15b9e5312079261bb4b6f789d9a4c106e4993202c76326fe1dda08b",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "all_forward_inverse_and_complete_hashes_exact": true,
+    "unchanged_downloader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "unchanged_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "unchanged_wait": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "original_eight_wait_contracts_unchanged": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+    "deadline": "one shared900s active window; only completed measured wait credit<=3605s; first guard wait excluded",
+    "real_new_contracts": 4
+  },
+  "unbound": [
+    "@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@"
+  ],
+  "scope": "New target-only materializer and wait caller. Actual private5 release/two asset contract deliberately absent until observed. No acquisition, execution or native Setup claim; old source/contract untouched."
+}

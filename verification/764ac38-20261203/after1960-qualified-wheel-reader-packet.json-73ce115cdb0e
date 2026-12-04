@@ -1,0 +1,339 @@
+{
+  "schema": "resonance-qualified-windows-wheel-input-source/1",
+  "status": "SOURCE_ONLY_ACTUAL_FOUR_PENDING",
+  "files": [
+    {
+      "path": "carr-library/scripts/read_qualified_application_wheel.py",
+      "blob": "e14cadbd8cbf13acc483fee72389c23374c2ac50",
+      "base_blob": "6fbefb91171437ee6feda632804b4bbda76ef271",
+      "bytes": 15666,
+      "sha256": "90eef415ff510003cf9c6e55642dcf00f0c4729ce962d01a15f0f10e4de0d9b6",
+      "transforms": [
+        {
+          "before": "\"\"\"Read the exact retained Setup, qualification and original Sources for a wrapper rebuild.\n",
+          "after": "\"\"\"Read the exact Windows-consumed application wheel and its separate source receipt.\n",
+          "count": 1
+        },
+        {
+          "before": "APPLICATION = \"6556e370c7b179161148c03ee74c375ccdf99be5\"\nTREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n",
+          "after": "APPLICATION = \"48f08eea2b57d42e83d45493fda24c9df9db3898\"\nTREE = \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\"\nORIGINAL_APPLICATION = \"6556e370c7b179161148c03ee74c375ccdf99be5\"\nORIGINAL_TREE = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\nCONTRACT = \"carr-library/packaging/qualified-windows-application-wheel-inputs.json\"\n",
+          "count": 1
+        },
+        {
+          "before": "SOURCES_ASSET = {\n    \"id\": 830706798,\n    \"name\": \"Universal-Research-Library-Sources-6556e370c7b1.zip\",\n    \"bytes\": 311594934,\n    \"sha256\": \"65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243\",\n}",
+          "after": "EXPECTED_NAMES = {\n    \"wheel\": \"universal_research_library-0.2.0.dev3-py3-none-any.whl\",\n    \"receipt\": \"Resonance-WindowsApplicationWheel-48f08eea2b57.json\",\n}\n",
+          "count": 1
+        },
+        {
+          "before": "    for relative in [own.relative_to(root).as_posix(), *PINS]:\n",
+          "after": "    for relative in [own.relative_to(root).as_posix(), CONTRACT, *PINS]:\n",
+          "count": 1
+        },
+        {
+          "before": "def rebuild_contract(original, raw):\n    admitted, contract_sha = original.contract(raw)\n    files = {key: dict(row) for key, row in admitted[\"files\"].items()}\n    require(SOURCES_ASSET[\"id\"] not in {row[\"id\"] for row in files.values()}\n            and SOURCES_ASSET[\"name\"] not in {row[\"name\"] for row in files.values()},\n            \"rebuild_sources_identity_collision\")\n    files[\"sources\"] = dict(SOURCES_ASSET)\n    return {**admitted, \"release\": dict(admitted[\"release\"]), \"files\": files}, contract_sha\n\n",
+          "after": "def wheel_contract(raw):\n    require(type(raw) is bytes and 0 < len(raw) <= 16384, \"wheel_contract_size\")\n    def unique(pairs):\n        result = {}\n        for key, value in pairs:\n            require(key not in result, \"wheel_contract_duplicate\")\n            result[key] = value\n        return result\n    value = json.loads(raw.decode(\"utf-8\"), object_pairs_hook=unique,\n        parse_constant=lambda text: (_ for _ in ()).throw(ValueError(\"wheel_contract_nonfinite\")))\n    require(type(value) is dict and set(value) ==\n        {\"schema\", \"repository\", \"application_commit\", \"application_tree\", \"release\", \"files\"}\n        and value[\"schema\"] == 1 and type(value[\"schema\"]) is int\n        and value[\"repository\"] == REPOSITORY and value[\"application_commit\"] == APPLICATION\n        and value[\"application_tree\"] == TREE, \"wheel_contract_identity\")\n    release = value[\"release\"]\n    require(type(release) is dict and set(release) == {\"id\", \"tag\", \"container_commit\", \"asset_count\"}\n        and type(release[\"id\"]) is int and release[\"id\"] > 0\n        and type(release[\"tag\"]) is str\n        and re.fullmatch(r\"resonance-owner-[1-9][0-9]*-[1-9][0-9]*-[0-9a-f]{8}\", release[\"tag\"])\n        and type(release[\"container_commit\"]) is str\n        and re.fullmatch(r\"[0-9a-f]{40}\", release[\"container_commit\"])\n        and type(release[\"asset_count\"]) is int and release[\"asset_count\"] == 2,\n        \"wheel_contract_release\")\n    files = value[\"files\"]\n    require(type(files) is dict and set(files) == set(EXPECTED_NAMES), \"wheel_contract_files\")\n    ids = set()\n    for key, expected_name in EXPECTED_NAMES.items():\n        row = files[key]\n        maximum = (64 if key == \"wheel\" else 8) * 1024**2\n        require(type(row) is dict and set(row) == {\"id\", \"name\", \"bytes\", \"sha256\"}\n            and type(row[\"id\"]) is int and row[\"id\"] > 0 and row[\"id\"] not in ids\n            and row[\"name\"] == expected_name and type(row[\"bytes\"]) is int\n            and 0 < row[\"bytes\"] <= maximum\n            and type(row[\"sha256\"]) is str and re.fullmatch(\"[0-9a-f]{64}\", row[\"sha256\"]),\n            \"wheel_contract_asset\")\n        ids.add(row[\"id\"])\n    return value, hashlib.sha256(raw).hexdigest()\n\n",
+          "count": 1
+        },
+        {
+          "before": "        for key in (\"setup\", \"qualification\", \"sources\"):\n",
+          "after": "        for key in (\"wheel\", \"receipt\"):\n",
+          "count": 1
+        },
+        {
+          "before": "    require(original.APPLICATION == APPLICATION and original.TREE == TREE\n",
+          "after": "    require(original.APPLICATION == ORIGINAL_APPLICATION and original.TREE == ORIGINAL_TREE\n",
+          "count": 1
+        },
+        {
+          "before": "    admitted, contract_sha = rebuild_contract(original, (root / original.CONTRACT).read_bytes())\n",
+          "after": "    admitted, contract_sha = wheel_contract((root / CONTRACT).read_bytes())\n",
+          "count": 1
+        },
+        {
+          "before": "            current, current_sha = rebuild_contract(original, (root / original.CONTRACT).read_bytes())\n",
+          "after": "            current, current_sha = wheel_contract((root / CONTRACT).read_bytes())\n",
+          "count": 1
+        },
+        {
+          "before": "\"schema\": \"resonance-standard-setup-rebuild-input-observation/1\"",
+          "after": "\"schema\": \"resonance-qualified-application-wheel-input-observation/1\"",
+          "count": 1
+        },
+        {
+          "before": "        \"selected_asset_count\": 3, \"original_contract_asset_count\": 2,\n        \"source_pinned_sources\": dict(SOURCES_ASSET),\n",
+          "after": "        \"selected_asset_count\": 2, \"source_pinned_names\": dict(EXPECTED_NAMES),\n",
+          "count": 1
+        },
+        {
+          "before": "                \"purpose\": \"standard-setup-wrapper-rebuild\", \"selected_asset_count\": 3,\n                \"original_contract_asset_count\": 2, \"source_pinned_sources\": dict(SOURCES_ASSET),\n                \"anonymous_draft_asset_denial\": \"PASS\", \"setup_execution\": \"NOT_RUN\"}\n",
+          "after": "                \"purpose\": \"qualified-application-wheel-for-successor-setup\", \"selected_asset_count\": 2,\n                \"source_pinned_names\": dict(EXPECTED_NAMES),\n                \"anonymous_draft_asset_denial\": \"PASS\", \"payload_execution\": \"NOT_RUN\"}\n",
+          "count": 1
+        },
+        {
+          "before": "PASS_EXACT_PRIVATE_SETUP_REBUILD_INPUTS_WITH_SERVER_WAIT",
+          "after": "PASS_EXACT_PRIVATE_APPLICATION_WHEEL_WITH_SERVER_WAIT",
+          "count": 1
+        },
+        {
+          "before": "FAIL_EXACT_PRIVATE_SETUP_REBUILD_INPUTS_WITH_SERVER_WAIT",
+          "after": "FAIL_EXACT_PRIVATE_APPLICATION_WHEEL_WITH_SERVER_WAIT",
+          "count": 2
+        },
+        {
+          "before": "    print('{\"status\":\"EXACT_PRIVATE_SETUP_REBUILD_INPUTS_MATERIALIZED\",\"assets\":3,\"setup_execution\":\"NOT_RUN\"}')\n",
+          "after": "    print('{\"status\":\"EXACT_PRIVATE_APPLICATION_WHEEL_MATERIALIZED\",\"assets\":2,\"payload_execution\":\"NOT_RUN\"}')\n",
+          "count": 1
+        },
+        {
+          "before": "EXACT_PRIVATE_SETUP_REBUILD_INPUTS_MATERIALIZATION_FAILED",
+          "after": "EXACT_PRIVATE_APPLICATION_WHEEL_MATERIALIZATION_FAILED",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_qualified_application_wheel_inputs.py",
+      "blob": "c14a445c43ee54f20639e659e694607089c03074",
+      "base_blob": "3f097f3669935816a878c32ed55baca5dc04a9fd",
+      "bytes": 14068,
+      "sha256": "3772ec48cad92e33d3532dd6b10d7a0640c71bea4ab890b1be7e211cfaa4940c",
+      "transforms": [
+        {
+          "before": "\"\"\"Four bounded original-authority, three-download and refusal contracts.\"\"\"",
+          "after": "\"\"\"Four real two-asset input, shared-deadline and refusal contracts.\"\"\"",
+          "count": 1,
+          "positions": [
+            0
+          ]
+        },
+        {
+          "before": "\"scripts/read_standard_setup_rebuild_inputs.py\"",
+          "after": "\"scripts/read_qualified_application_wheel.py\"",
+          "count": 1,
+          "positions": [
+            591
+          ]
+        },
+        {
+          "before": "class SetupRebuildInputsContracts(unittest.TestCase):",
+          "after": "class QualifiedApplicationWheelInputContracts(unittest.TestCase):",
+          "count": 1,
+          "positions": [
+            922
+          ]
+        },
+        {
+          "before": "    def original_authority(self):\n        raw = (ROOT.parent / original.CONTRACT).read_bytes()\n        admitted, contract_sha = q.rebuild_contract(original, raw)\n        return raw, admitted, contract_sha\n",
+          "after": "    def original_authority(self):\n        value = {\"schema\": 1, \"repository\": q.REPOSITORY,\n            \"application_commit\": q.APPLICATION, \"application_tree\": q.TREE,\n            \"release\": {\"id\": 31, \"tag\": \"resonance-owner-123-1-abcdef12\",\n                \"container_commit\": \"a\" * 40, \"asset_count\": 2},\n            \"files\": {key: {\"id\": asset, \"name\": q.EXPECTED_NAMES[key],\n                \"bytes\": 80, \"sha256\": (\"a\" if key == \"wheel\" else \"b\") * 64}\n                for key, asset in ((\"wheel\", 21), (\"receipt\", 22))}}\n        raw = json.dumps(value, sort_keys=True).encode(\"utf-8\")\n        admitted, checksum = q.wheel_contract(raw)\n        return raw, admitted, checksum\n",
+          "count": 1,
+          "positions": [
+            988
+          ]
+        },
+        {
+          "before": "    def test_original_two_asset_authority_is_unchanged_and_three_asset_copy_is_fresh(self):\n        raw, admitted, contract_sha = self.original_authority()\n        prior, prior_sha = original.contract(raw)\n        self.assertEqual(contract_sha, prior_sha)\n        self.assertEqual(contract_sha, \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\")\n        self.assertEqual(set(prior[\"files\"]), {\"setup\", \"qualification\"})\n        self.assertEqual(set(admitted[\"files\"]), {\"setup\", \"qualification\", \"sources\"})\n        self.assertEqual(admitted[\"release\"], prior[\"release\"])\n        self.assertIsNot(admitted[\"release\"], prior[\"release\"])\n        self.assertEqual(admitted[\"files\"][\"sources\"], {\n            \"id\": 830706798,\n            \"name\": \"Universal-Research-Library-Sources-6556e370c7b1.zip\",\n            \"bytes\": 311594934,\n            \"sha256\": \"65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243\",\n        })\n        expected = copy.deepcopy(admitted)\n        admitted[\"release\"][\"tag\"] = \"changed\"\n        admitted[\"files\"][\"setup\"][\"sha256\"] = \"0\" * 64\n        admitted[\"files\"][\"sources\"][\"bytes\"] = 0\n        again, again_sha = q.rebuild_contract(original, raw)\n        self.assertEqual(again, expected)\n        self.assertEqual(again_sha, contract_sha)\n        self.assertEqual(original.contract(raw), (prior, prior_sha))\n        self.assertEqual(q.SOURCES_ASSET, expected[\"files\"][\"sources\"])\n",
+          "after": "    def test_exact_successor_two_asset_contract_and_original_authority_remain_distinct(self):\n        raw, admitted, checksum = self.original_authority()\n        self.assertEqual(checksum, hashlib.sha256(raw).hexdigest())\n        self.assertEqual(set(admitted[\"files\"]), {\"wheel\", \"receipt\"})\n        self.assertEqual(admitted[\"application_commit\"], \"48f08eea2b57d42e83d45493fda24c9df9db3898\")\n        self.assertEqual(admitted[\"application_tree\"], \"9cc9e4fdd5bf4fc45bc0c988042891531b76edeb\")\n        prior_raw = (ROOT.parent / original.CONTRACT).read_bytes()\n        prior, prior_sha = original.contract(prior_raw)\n        self.assertEqual(prior_sha, \"dcf455a7702ef41ccfc949467fedf0a6f74ac41caf6d6ea16dee27ee6ed9c4ee\")\n        self.assertEqual(prior[\"application_commit\"], q.ORIGINAL_APPLICATION)\n        with self.assertRaises(ValueError):\n            q.wheel_contract(prior_raw)\n        mutations = [\n            lambda x: x.update(application_commit=q.ORIGINAL_APPLICATION),\n            lambda x: x.update(application_tree=q.ORIGINAL_TREE),\n            lambda x: x.update(schema=True),\n            lambda x: x[\"release\"].update(asset_count=3),\n            lambda x: x[\"files\"][\"wheel\"].update(name=\"../changed.whl\"),\n            lambda x: x[\"files\"][\"receipt\"].update(id=x[\"files\"][\"wheel\"][\"id\"]),\n            lambda x: x[\"files\"][\"wheel\"].update(bytes=64 * 1024**2 + 1),\n            lambda x: x[\"files\"][\"receipt\"].update(bytes=8 * 1024**2 + 1),\n            lambda x: x[\"files\"][\"receipt\"].update(sha256=\"0\" * 63),\n            lambda x: x[\"files\"].update(extra={}),\n        ]\n        for mutate in mutations:\n            changed = copy.deepcopy(admitted); mutate(changed)\n            with self.subTest(value=repr(changed)[:100]), self.assertRaises(ValueError):\n                q.wheel_contract(json.dumps(changed).encode())\n        for bad in (b'{\"schema\":1,\"schema\":1}', b'{\"schema\":NaN}', b\"\\xff\", b\"\", b\"x\" * 16385):\n            with self.subTest(raw=bad[:40]), self.assertRaises((ValueError, UnicodeError)):\n                q.wheel_contract(bad)\n        admitted[\"release\"][\"tag\"] = \"changed\"\n        self.assertEqual(q.wheel_contract(raw)[1], checksum)\n        self.assertEqual(original.contract(prior_raw), (prior, prior_sha))\n",
+          "count": 1,
+          "positions": [
+            1671
+          ]
+        },
+        {
+          "before": "test_real_guard_checks_all_three_members_and_refuses_sources_metadata_tamper",
+          "after": "test_real_guard_checks_both_members_and_refuses_receipt_metadata_tamper",
+          "count": 1,
+          "positions": [
+            3919
+          ]
+        },
+        {
+          "before": "        assets += [{\"id\": 991, \"name\": \"synthetic-guide-one\", \"state\": \"uploaded\"},\n                   {\"id\": 992, \"name\": \"synthetic-guide-two\", \"state\": \"uploaded\"}]\n",
+          "after": "",
+          "count": 1,
+          "positions": [
+            4262
+          ]
+        },
+        {
+          "before": "q.SOURCES_ASSET[\"id\"]",
+          "after": "admitted[\"files\"][\"receipt\"][\"id\"]",
+          "count": 2,
+          "positions": [
+            5171,
+            5551
+          ]
+        },
+        {
+          "before": "changed[\"assets\"][-1] = dict(row)",
+          "after": "changed[\"assets\"][0] = dict(row)",
+          "count": 1,
+          "positions": [
+            5661
+          ]
+        },
+        {
+          "before": "tamper_sources",
+          "after": "tamper_receipt",
+          "count": 3,
+          "positions": [
+            6089,
+            9261,
+            13524
+          ]
+        },
+        {
+          "before": "        payloads = {21: b\"synthetic exact retained Setup\",\n                    22: b\"synthetic exact original qualification\",\n                    23: b\"synthetic exact original Sources capsule\"}\n",
+          "after": "        payloads = {21: b\"synthetic exact Windows consumed application wheel\",\n                    22: b\"synthetic exact installed source receipt\"}\n",
+          "count": 1,
+          "positions": [
+            6245
+          ]
+        },
+        {
+          "before": "                for key, asset, name in ((\"setup\", 21, \"retained.exe\"),\n                                         (\"qualification\", 22, \"qualification.zip\"),\n                                         (\"sources\", 23, \"sources.zip\"))}\n",
+          "after": "                for key, asset, name in ((\"wheel\", 21, \"application.whl\"),\n                                         (\"receipt\", 22, \"qualification.json\"))}\n",
+          "count": 1,
+          "positions": [
+            6550
+          ]
+        },
+        {
+          "before": "\"container_commit\": \"a\" * 40, \"asset_count\": 5",
+          "after": "\"container_commit\": \"a\" * 40, \"asset_count\": 2",
+          "count": 1,
+          "positions": [
+            7018
+          ]
+        },
+        {
+          "before": "\"assets\": [*metadata.values(), {\"id\": 24}, {\"id\": 25}]}",
+          "after": "\"assets\": list(metadata.values())}",
+          "count": 1,
+          "positions": [
+            7306
+          ]
+        },
+        {
+          "before": "if tamper_receipt and asset == 23:",
+          "after": "if tamper_receipt and asset == 22:",
+          "count": 1,
+          "positions": [
+            9115
+          ]
+        },
+        {
+          "before": "{\"setup\", \"qualification\", \"sources\"}",
+          "after": "{\"wheel\", \"receipt\"}",
+          "count": 2,
+          "positions": [
+            10442,
+            11588
+          ]
+        },
+        {
+          "before": "test_three_real_downloads_share_one_measured_wait_budget_and_exact_bytes",
+          "after": "test_two_real_downloads_share_one_measured_wait_budget_and_exact_bytes",
+          "count": 1,
+          "positions": [
+            11298
+          ]
+        },
+        {
+          "before": "[\"PRIVATE_RELEASE\", \"SETUP\", \"QUALIFICATION\", \"SOURCES\"]",
+          "after": "[\"PRIVATE_RELEASE\", \"WHEEL\", \"RECEIPT\"]",
+          "count": 2,
+          "positions": [
+            11634,
+            13464
+          ]
+        },
+        {
+          "before": "self.assertEqual(len(state.guards), 7)",
+          "after": "self.assertEqual(len(state.guards), 5)",
+          "count": 1,
+          "positions": [
+            11687
+          ]
+        },
+        {
+          "before": "self.assertEqual(len(state.deadlines), 3)",
+          "after": "self.assertEqual(len(state.deadlines), 2)",
+          "count": 1,
+          "positions": [
+            11738
+          ]
+        },
+        {
+          "before": "self.assertEqual(state.report[\"cumulative_wait_seconds\"], 255)",
+          "after": "self.assertEqual(state.report[\"cumulative_wait_seconds\"], 204)",
+          "count": 1,
+          "positions": [
+            11950
+          ]
+        },
+        {
+          "before": "self.assertEqual(state.deadlines[0] - state.clock.monotonic(), 540)",
+          "after": "self.assertEqual(state.deadlines[0] - state.clock.monotonic(), 660)",
+          "count": 1,
+          "positions": [
+            12025
+          ]
+        },
+        {
+          "before": "self.assertEqual(len(state.connections), 3)",
+          "after": "self.assertEqual(len(state.connections), 2)",
+          "count": 1,
+          "positions": [
+            12174
+          ]
+        },
+        {
+          "before": "test_third_asset_tamper_and_exhausted_active_budget_refuse_without_partial",
+          "after": "test_second_asset_tamper_and_exhausted_active_budget_refuse_without_partial",
+          "count": 1,
+          "positions": [
+            12827
+          ]
+        },
+        {
+          "before": "((True, 100, \"input_identity\", 3),\n                                                    (False, 430, \"input_deadline\", 2))",
+          "after": "((True, 100, \"input_identity\", 2),\n                                                    (False, 450, \"input_deadline\", 2))",
+          "count": 1,
+          "positions": [
+            12962
+          ]
+        },
+        {
+          "before": "                self.assertTrue((root / \"retained.exe\").is_file())\n                self.assertTrue((root / \"qualification.zip\").is_file())\n                self.assertFalse((root / \"sources.zip\").exists())\n",
+          "after": "                self.assertTrue((root / \"application.whl\").is_file())\n                self.assertFalse((root / \"qualification.json\").exists())\n",
+          "count": 1,
+          "positions": [
+            13489
+          ]
+        }
+      ]
+    }
+  ],
+  "reuse": {
+    "stream_downloader": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "private_draft_guard": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+    "private_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0",
+    "numeric_observer": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+    "rate_wait": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+    "measured_deadline": "Exact unchanged ServerWaitDeadline from originalthree6fb."
+  },
+  "contract": {
+    "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "selected_assets": 2,
+    "names": [
+      "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "Resonance-WindowsApplicationWheel-48f08eea2b57.json"
+    ],
+    "actual_ids_hashes": "PENDING_WINDOWS_CORE_HANDOFF_NOT_GUESSED"
+  },
+  "controls": "Same real private-draft guard and streaming downloader, repeatedassetmembership/digest/anonymous404, credentials only API host and stripped on CDN redirects,900active seconds excludes only measuredcapped3605serverwait. Four adaptedrealfile/transfer/refusal tests include alteredbytes, exactshareddeadline, no partialleft, invalidcontractand preservedoriginal6556authority.",
+  "inverse": "Full16 source and26 test transforms replayed forward and backward exactly; tests include explicit original offsets for inverse replacement where a new literal also occurs in new contract fixtures.",
+  "native": "NOT_RUN",
+  "scope": "Only exacttwo qualifiedwheelinput materialization; no application/model execution or publication."
+}

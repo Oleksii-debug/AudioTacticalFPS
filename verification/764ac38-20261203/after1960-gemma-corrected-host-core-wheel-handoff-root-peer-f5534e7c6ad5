@@ -1,0 +1,57 @@
+{
+  "schema": "resonance-windows-application-wheel-handoff-independent-peer/1",
+  "status": "CLEAR_FOR_EXACT_HOST_THEN_SEALED_CORE_HANDOFF",
+  "packet": "4d7d0f662911548d9dd4135f118c78bf2f372e1b",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/gemma4/measure_windows_application_wheel.py",
+      "blob": "5071525d12844a4473499f6691f313e37b0355b1",
+      "bytes": 2232,
+      "sha256": "b93e625fc5d30b70560f55562f7a848dbfb8eddafef4743ce744c7085e948a8f"
+    },
+    {
+      "path": "carr-library/scripts/qualification/gemma4/retain_windows_application_wheel.py",
+      "blob": "6805500203409e6aafb120ac62703a3c7e101d45",
+      "bytes": 6082,
+      "sha256": "ece511264728cb3bb4aaa24db6112d96c2c8491b7053da45637915f4dfedfb0c"
+    }
+  ],
+  "original_blocker": {
+    "source": "5d203f8b58127392d71924c27f7ffcaeb16f5f52",
+    "status": "SOURCE_REJECTED_NOT_EXECUTED",
+    "reason": "Original handoff imported source_wheel8e74 inside sealed CORE18, but exact SBOM9999ae excludes packaging. Source verifier imports packaging.utils/version.",
+    "sbom": "9999ae35146cc13ffc070e9407829e795eb4df5f"
+  },
+  "checked": {
+    "full5_forward_inverse": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "full_source_host_and_core_read": true,
+    "source_verifier_only_build_host": true,
+    "actual_core18_unchanged": true,
+    "pure_original_proof_retained": true,
+    "proof_file_sha256_carried_via_workflow_environment": true,
+    "original_augmented_proof_values_match": true,
+    "source_and_copied_whole_wheel_hash_match": true,
+    "installed_core_full_before_after_audit": true,
+    "admission_196445_exact09f_except_APP_tree": true,
+    "plain_returns_stat_and_checks_ancestors": true,
+    "verified_reader_holds_stream_and_checks_identity": true,
+    "original_source_wheel_proof_keys_exact7": true,
+    "new_private_exact2_assets_separate_from_runtime": true,
+    "model_acceptance_pending_explicitly": true
+  },
+  "apis": {
+    "source_verifier": "8e74ae23a7f299824dcee67c326580738be98651",
+    "installed_identity": "196445d357f173b0f79ae520c8619ee46ec20643",
+    "plain": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+    "verified_reader": "caf17087c45921044c027f4c232c02c8b8845299"
+  },
+  "actual": "NOT_RUN",
+  "caller": "MUST_BIND_EXACT_SOURCES_AND_HOST_THEN_CORE_ORDER_BEFORE_PRIVATE2_PUBLICATION",
+  "blockers": []
+}

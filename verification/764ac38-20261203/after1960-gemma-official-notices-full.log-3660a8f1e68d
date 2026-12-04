@@ -1,0 +1,429 @@
+﻿2026-12-04T12:03:48.4262214Z Current runner version: '2.338.2'
+2026-12-04T12:03:48.4280895Z ##[group]Runner Image Provisioner
+2026-12-04T12:03:48.4281596Z Hosted Compute Agent
+2026-12-04T12:03:48.4281999Z Version: 20261111.635
+2026-12-04T12:03:48.4282413Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T12:03:48.4283171Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T12:03:48.4283649Z Worker ID: {deec80c6-7ef2-407a-98fa-f628485ac9b5}
+2026-12-04T12:03:48.4284350Z Region: us-west-2
+2026-12-04T12:03:48.4284806Z Cloud: AWS
+2026-12-04T12:03:48.4285214Z ##[endgroup]
+2026-12-04T12:03:48.4286225Z ##[group]Operating System
+2026-12-04T12:03:48.4286693Z Ubuntu
+2026-12-04T12:03:48.4287068Z 24.04.5
+2026-12-04T12:03:48.4287445Z LTS
+2026-12-04T12:03:48.4287836Z ##[endgroup]
+2026-12-04T12:03:48.4288463Z ##[group]Runner Image
+2026-12-04T12:03:48.4288905Z Image: ubuntu-24.04
+2026-12-04T12:03:48.4289297Z Version: 20261129.29.1
+2026-12-04T12:03:48.4290265Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-04T12:03:48.4291405Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-04T12:03:48.4292094Z ##[endgroup]
+2026-12-04T12:03:48.4292916Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T12:03:48.4294662Z Contents: read
+2026-12-04T12:03:48.4295133Z Metadata: read
+2026-12-04T12:03:48.4295562Z ##[endgroup]
+2026-12-04T12:03:48.4297089Z Secret source: Actions
+2026-12-04T12:03:48.4297735Z Cache mode: write
+2026-12-04T12:03:48.4298587Z Prepare workflow directory
+2026-12-04T12:03:48.4529403Z Prepare all required actions
+2026-12-04T12:03:48.4580715Z Getting action download info
+2026-12-04T12:03:48.8216005Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T12:03:50.3034243Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T12:03:50.6071668Z Complete job name: notices
+2026-12-04T12:03:50.6692810Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T12:03:50.6693625Z with:
+2026-12-04T12:03:50.6694161Z   ref: 795f810ba3ecdb29af5aaf564448fbb31b7d353a
+2026-12-04T12:03:50.6694710Z   fetch-depth: 2
+2026-12-04T12:03:50.6695154Z   persist-credentials: false
+2026-12-04T12:03:50.6695683Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:03:50.6699472Z   token: ***
+2026-12-04T12:03:50.6699948Z   ssh-strict: true
+2026-12-04T12:03:50.6700374Z   ssh-user: git
+2026-12-04T12:03:50.6700782Z   clean: true
+2026-12-04T12:03:50.6701222Z   sparse-checkout-cone-mode: true
+2026-12-04T12:03:50.6701713Z   fetch-tags: false
+2026-12-04T12:03:50.6702178Z   show-progress: true
+2026-12-04T12:03:50.6702619Z   lfs: false
+2026-12-04T12:03:50.6703054Z   submodules: false
+2026-12-04T12:03:50.6703531Z   set-safe-directory: true
+2026-12-04T12:03:50.6704008Z   allow-unsafe-pr-checkout: false
+2026-12-04T12:03:50.6704697Z ##[endgroup]
+2026-12-04T12:03:54.3989795Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:03:54.3991135Z ##[group]Getting Git version info
+2026-12-04T12:03:54.3991603Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T12:03:54.3992371Z [command]/usr/bin/git version
+2026-12-04T12:03:54.7131228Z git version 2.56.1
+2026-12-04T12:03:54.7152359Z ##[endgroup]
+2026-12-04T12:03:54.7160914Z Temporarily overriding HOME='/home/runner/work/_temp/d02abb83-e059-4308-b9a4-a1026630ec0e' before making global git config changes
+2026-12-04T12:03:54.7161913Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:03:54.7167267Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T12:03:54.7551719Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-04T12:03:54.7554259Z ##[group]Determining repository object format
+2026-12-04T12:03:54.7555388Z ##[endgroup]
+2026-12-04T12:03:54.7556551Z ##[group]Initializing the repository
+2026-12-04T12:03:54.7560118Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T12:03:54.8084751Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T12:03:54.8085486Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T12:03:54.8086264Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T12:03:54.8086648Z hint: call:
+2026-12-04T12:03:54.8086879Z hint:
+2026-12-04T12:03:54.8087261Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T12:03:54.8087581Z hint:
+2026-12-04T12:03:54.8087908Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T12:03:54.8088542Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T12:03:54.8088918Z hint:
+2026-12-04T12:03:54.8089205Z hint: 	git branch -m <name>
+2026-12-04T12:03:54.8089473Z hint:
+2026-12-04T12:03:54.8089941Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T12:03:54.8104867Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T12:03:54.8112986Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:03:54.8168059Z ##[endgroup]
+2026-12-04T12:03:54.8168807Z ##[group]Disabling automatic garbage collection
+2026-12-04T12:03:54.8170619Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T12:03:54.8194772Z ##[endgroup]
+2026-12-04T12:03:54.8195322Z ##[group]Setting up auth
+2026-12-04T12:03:54.8196020Z Removing SSH command configuration
+2026-12-04T12:03:54.8200261Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:03:54.8230500Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T12:03:55.1361585Z Removing HTTP extra header
+2026-12-04T12:03:55.1367430Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:03:55.1392215Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T12:03:55.1539324Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:03:55.1550288Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:03:55.1574824Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T12:03:55.1725238Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T12:03:55.1753292Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:55.1775348Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:55.1797905Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:55.1820383Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:55.1841686Z ##[endgroup]
+2026-12-04T12:03:55.1842241Z ##[group]Fetching the repository
+2026-12-04T12:03:55.1846634Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 795f810ba3ecdb29af5aaf564448fbb31b7d353a
+2026-12-04T12:03:56.9573342Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:03:56.9573908Z  * branch            795f810ba3ecdb29af5aaf564448fbb31b7d353a -> FETCH_HEAD
+2026-12-04T12:03:56.9582738Z [command]/usr/bin/git rev-parse --verify --quiet 795f810ba3ecdb29af5aaf564448fbb31b7d353a^{object}
+2026-12-04T12:03:56.9606014Z 795f810ba3ecdb29af5aaf564448fbb31b7d353a
+2026-12-04T12:03:56.9609344Z ##[endgroup]
+2026-12-04T12:03:56.9610060Z ##[group]Determining the checkout info
+2026-12-04T12:03:56.9610803Z ##[endgroup]
+2026-12-04T12:03:56.9612510Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T12:03:56.9679838Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T12:03:56.9702200Z ##[group]Checking out the ref
+2026-12-04T12:03:56.9705206Z [command]/usr/bin/git checkout --progress --force 795f810ba3ecdb29af5aaf564448fbb31b7d353a
+2026-12-04T12:03:57.1584393Z Note: switching to '795f810ba3ecdb29af5aaf564448fbb31b7d353a'.
+2026-12-04T12:03:57.1584701Z 
+2026-12-04T12:03:57.1584931Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T12:03:57.1585332Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T12:03:57.1586528Z state without impacting any branches by switching back to a branch.
+2026-12-04T12:03:57.1586887Z 
+2026-12-04T12:03:57.1587042Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T12:03:57.1587489Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T12:03:57.1587726Z 
+2026-12-04T12:03:57.1587830Z   git switch -c <new-branch-name>
+2026-12-04T12:03:57.1588007Z 
+2026-12-04T12:03:57.1588264Z Or undo this operation with:
+2026-12-04T12:03:57.1588455Z 
+2026-12-04T12:03:57.1588579Z   git switch -
+2026-12-04T12:03:57.1588693Z 
+2026-12-04T12:03:57.1588895Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T12:03:57.1589470Z 
+2026-12-04T12:03:57.1589749Z HEAD is now at 795f810 Retain only the exact official Gemma4 model card and linked license
+2026-12-04T12:03:57.1600776Z ##[endgroup]
+2026-12-04T12:03:57.1647825Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T12:03:57.1671248Z 795f810ba3ecdb29af5aaf564448fbb31b7d353a
+2026-12-04T12:03:57.1676671Z ##[group]Removing auth
+2026-12-04T12:03:57.1677056Z Removing SSH command configuration
+2026-12-04T12:03:57.1680438Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:03:57.1707534Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T12:03:57.1855650Z Removing HTTP extra header
+2026-12-04T12:03:57.1858521Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:03:57.1882160Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T12:03:57.2040375Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:03:57.2042997Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:03:57.2065519Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T12:03:57.2066194Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T12:03:57.2066832Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T12:03:57.2067229Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T12:03:57.2082874Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T12:03:57.2101728Z /home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:57.2109177Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a11685d3\-d1b1\-4ea1\-b422\-5cb2252d75b1\.config
+2026-12-04T12:03:57.2144501Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T12:03:57.2161823Z /home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:57.2167460Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a11685d3\-d1b1\-4ea1\-b422\-5cb2252d75b1\.config
+2026-12-04T12:03:57.2191042Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T12:03:57.2208897Z /github/runner_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:57.2214138Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a11685d3\-d1b1\-4ea1\-b422\-5cb2252d75b1\.config
+2026-12-04T12:03:57.2238751Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T12:03:57.2255665Z /github/runner_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config
+2026-12-04T12:03:57.2260691Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a11685d3\-d1b1\-4ea1\-b422\-5cb2252d75b1\.config
+2026-12-04T12:03:57.2283807Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T12:03:57.2430043Z Removing credentials config '/home/runner/work/_temp/git-credentials-a11685d3-d1b1-4ea1-b422-5cb2252d75b1.config'
+2026-12-04T12:03:57.2435323Z ##[endgroup]
+2026-12-04T12:03:57.2589241Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-04T12:03:57.2590219Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-04T12:03:57.2590508Z [36;1mimport hashlib[0m
+2026-12-04T12:03:57.2590748Z [36;1mimport http.client[0m
+2026-12-04T12:03:57.2590973Z [36;1mimport json[0m
+2026-12-04T12:03:57.2591204Z [36;1mimport os[0m
+2026-12-04T12:03:57.2591488Z [36;1mfrom pathlib import Path[0m
+2026-12-04T12:03:57.2591746Z [36;1mimport re[0m
+2026-12-04T12:03:57.2591963Z [36;1mimport ssl[0m
+2026-12-04T12:03:57.2592167Z [36;1mimport subprocess[0m
+2026-12-04T12:03:57.2592435Z [36;1mimport time[0m
+2026-12-04T12:03:57.2592918Z [36;1mfrom urllib.parse import urljoin, urlsplit[0m
+2026-12-04T12:03:57.2593197Z [36;1m[0m
+2026-12-04T12:03:57.2593453Z [36;1mAPP = "6556e370c7b179161148c03ee74c375ccdf99be5"[0m
+2026-12-04T12:03:57.2593783Z [36;1mTREE = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"[0m
+2026-12-04T12:03:57.2594299Z [36;1mWORKFLOW = ".github/workflows/resonance-gemma4-official-notices.yml"[0m
+2026-12-04T12:03:57.2594650Z [36;1mROWS = ([0m
+2026-12-04T12:03:57.2595207Z [36;1m    ("MODEL_CARD.md", "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md", "huggingface.co"),[0m
+2026-12-04T12:03:57.2595857Z [36;1m    ("MODEL-LICENSE.txt", "https://gemma.ai/resources/apache-2.md.txt", "gemma.ai"),[0m
+2026-12-04T12:03:57.2596215Z [36;1m)[0m
+2026-12-04T12:03:57.2596449Z [36;1mLIMIT = 128 * 1024[0m
+2026-12-04T12:03:57.2596694Z [36;1mSTART = time.monotonic()[0m
+2026-12-04T12:03:57.2596961Z [36;1mDEADLINE = START + 120[0m
+2026-12-04T12:03:57.2597198Z [36;1mroot = Path.cwd()[0m
+2026-12-04T12:03:57.2597484Z [36;1mout = root / "gemma4-notices-evidence"[0m
+2026-12-04T12:03:57.2597778Z [36;1mout.mkdir()[0m
+2026-12-04T12:03:57.2598099Z [36;1mreport = {"schema": "resonance-gemma4-official-notices/1", "status": "FAIL",[0m
+2026-12-04T12:03:57.2598731Z [36;1m          "application": APP, "application_tree": TREE,[0m
+2026-12-04T12:03:57.2599273Z [36;1m          "model_revision": "29d097773436b69ff9feafd636ab4cf873786537",[0m
+2026-12-04T12:03:57.2599676Z [36;1m          "files": {}, "model_acquisition": "NOT_RUN", "native_acquisition": "NOT_RUN",[0m
+2026-12-04T12:03:57.2600091Z [36;1m          "model_execution": "NOT_RUN"}[0m
+2026-12-04T12:03:57.2600371Z [36;1m[0m
+2026-12-04T12:03:57.2600591Z [36;1mdef require(value, message):[0m
+2026-12-04T12:03:57.2600841Z [36;1m    if not value:[0m
+2026-12-04T12:03:57.2601087Z [36;1m        raise ValueError(message)[0m
+2026-12-04T12:03:57.2601356Z [36;1m[0m
+2026-12-04T12:03:57.2601551Z [36;1mdef git(*args):[0m
+2026-12-04T12:03:57.2601799Z [36;1m    return subprocess.check_output([0m
+2026-12-04T12:03:57.2602145Z [36;1m        ["git", "--no-replace-objects", "-C", str(root), *args], timeout=20)[0m
+2026-12-04T12:03:57.2602484Z [36;1m[0m
+2026-12-04T12:03:57.2602710Z [36;1mdef inventory(commit):[0m
+2026-12-04T12:03:57.2602940Z [36;1m    rows = {}[0m
+2026-12-04T12:03:57.2603237Z [36;1m    for row in git("ls-tree", "-rz", "--full-tree", commit).split(b"\0"):[0m
+2026-12-04T12:03:57.2603568Z [36;1m        if row:[0m
+2026-12-04T12:03:57.2603943Z [36;1m            header, path = row.split(b"\t", 1)[0m
+2026-12-04T12:03:57.2604304Z [36;1m            mode, kind, identity = header.decode("ascii").split()[0m
+2026-12-04T12:03:57.2604635Z [36;1m            path = path.decode("utf-8")[0m
+2026-12-04T12:03:57.2604985Z [36;1m            require(path not in rows, "Repeated tracked path.")[0m
+2026-12-04T12:03:57.2605339Z [36;1m            rows[path] = (mode, kind, identity)[0m
+2026-12-04T12:03:57.2605631Z [36;1m    return rows[0m
+2026-12-04T12:03:57.2605868Z [36;1m[0m
+2026-12-04T12:03:57.2606357Z [36;1mdef remaining():[0m
+2026-12-04T12:03:57.2606614Z [36;1m    value = DEADLINE - time.monotonic()[0m
+2026-12-04T12:03:57.2606965Z [36;1m    require(value > 0, "Shared notice deadline exhausted.")[0m
+2026-12-04T12:03:57.2607292Z [36;1m    return min(20.0, value)[0m
+2026-12-04T12:03:57.2607669Z [36;1m[0m
+2026-12-04T12:03:57.2607869Z [36;1mdef admitted(url, host):[0m
+2026-12-04T12:03:57.2608277Z [36;1m    value = urlsplit(url)[0m
+2026-12-04T12:03:57.2608628Z [36;1m    require(value.scheme == "https" and value.hostname == host[0m
+2026-12-04T12:03:57.2609026Z [36;1m            and value.port in (None, 443) and value.username is None[0m
+2026-12-04T12:03:57.2609389Z [36;1m            and value.password is None and not value.fragment[0m
+2026-12-04T12:03:57.2609816Z [36;1m            and value.netloc == host and len(url) <= 4096[0m
+2026-12-04T12:03:57.2610129Z [36;1m            and not any(ord(c) < 32 for c in url),[0m
+2026-12-04T12:03:57.2610474Z [36;1m            "Notice URL is outside its fixed HTTPS host.")[0m
+2026-12-04T12:03:57.2610779Z [36;1m    return value[0m
+2026-12-04T12:03:57.2611002Z [36;1m[0m
+2026-12-04T12:03:57.2611221Z [36;1mdef single(headers, name):[0m
+2026-12-04T12:03:57.2611490Z [36;1m    values = headers.get_all(name, [])[0m
+2026-12-04T12:03:57.2611875Z [36;1m    require(len(values) <= 1, "Ambiguous HTTP framing.")[0m
+2026-12-04T12:03:57.2612191Z [36;1m    return values[0] if values else None[0m
+2026-12-04T12:03:57.2612459Z [36;1m[0m
+2026-12-04T12:03:57.2612675Z [36;1mdef acquire(url, host):[0m
+2026-12-04T12:03:57.2612955Z [36;1m    current, seen, redirects = url, set(), [][0m
+2026-12-04T12:03:57.2613246Z [36;1m    for hop in range(4):[0m
+2026-12-04T12:03:57.2613523Z [36;1m        value = admitted(current, host)[0m
+2026-12-04T12:03:57.2613840Z [36;1m        require(current not in seen, "Repeated notice redirect.")[0m
+2026-12-04T12:03:57.2614207Z [36;1m        seen.add(current)[0m
+2026-12-04T12:03:57.2614468Z [36;1m        path = value.path or "/"[0m
+2026-12-04T12:03:57.2614755Z [36;1m        if value.query:[0m
+2026-12-04T12:03:57.2615005Z [36;1m            path += "?" + value.query[0m
+2026-12-04T12:03:57.2615525Z [36;1m        connection = http.client.HTTPSConnection([0m
+2026-12-04T12:03:57.2615922Z [36;1m            host, timeout=remaining(), context=ssl.create_default_context())[0m
+2026-12-04T12:03:57.2616318Z [36;1m        response = None[0m
+2026-12-04T12:03:57.2616575Z [36;1m        try:[0m
+2026-12-04T12:03:57.2616873Z [36;1m            connection.request("GET", path, headers={[0m
+2026-12-04T12:03:57.2617195Z [36;1m                "Accept": "text/plain, text/markdown;q=0.9",[0m
+2026-12-04T12:03:57.2617535Z [36;1m                "Accept-Encoding": "identity",[0m
+2026-12-04T12:03:57.2617860Z [36;1m                "User-Agent": "Resonance-fixed-notice-reader/1",[0m
+2026-12-04T12:03:57.2618378Z [36;1m                "Connection": "close",[0m
+2026-12-04T12:03:57.2618645Z [36;1m            })[0m
+2026-12-04T12:03:57.2618898Z [36;1m            response = connection.getresponse()[0m
+2026-12-04T12:03:57.2619252Z [36;1m            if response.status in (301, 302, 303, 307, 308):[0m
+2026-12-04T12:03:57.2619587Z [36;1m                location = single(response.headers, "Location")[0m
+2026-12-04T12:03:57.2620030Z [36;1m                require(type(location) is str and location and hop < 3,[0m
+2026-12-04T12:03:57.2620418Z [36;1m                        "Notice redirect is absent or exceeds its fixed bound.")[0m
+2026-12-04T12:03:57.2620772Z [36;1m                target = urljoin(current, location)[0m
+2026-12-04T12:03:57.2621090Z [36;1m                target_parts = admitted(target, host)[0m
+2026-12-04T12:03:57.2621481Z [36;1m                redirects.append({"status": response.status, "host": target_parts.hostname,[0m
+2026-12-04T12:03:57.2621993Z [36;1m                                  "path": target_parts.path, "query_present": bool(target_parts.query)})[0m
+2026-12-04T12:03:57.2622368Z [36;1m                current = target[0m
+2026-12-04T12:03:57.2622624Z [36;1m                continue[0m
+2026-12-04T12:03:57.2622970Z [36;1m            require(response.status == 200, "Official notice did not return HTTP200.")[0m
+2026-12-04T12:03:57.2623459Z [36;1m            encoding = single(response.headers, "Content-Encoding")[0m
+2026-12-04T12:03:57.2623860Z [36;1m            require(encoding in (None, "", "identity"), "Encoded notice is not admitted.")[0m
+2026-12-04T12:03:57.2624294Z [36;1m            media = single(response.headers, "Content-Type")[0m
+2026-12-04T12:03:57.2624669Z [36;1m            require(type(media) is str and media.split(";", 1)[0].strip().lower()[0m
+2026-12-04T12:03:57.2625109Z [36;1m                    in ("text/plain", "text/markdown"), "Official notice is not plain text.")[0m
+2026-12-04T12:03:57.2625559Z [36;1m            length, transfer = single(response.headers, "Content-Length"), single([0m
+2026-12-04T12:03:57.2625929Z [36;1m                response.headers, "Transfer-Encoding")[0m
+2026-12-04T12:03:57.2626303Z [36;1m            require(not (length is not None and transfer is not None),[0m
+2026-12-04T12:03:57.2626673Z [36;1m                    "Conflicting HTTP framing.")[0m
+2026-12-04T12:03:57.2626961Z [36;1m            expected = None[0m
+2026-12-04T12:03:57.2627237Z [36;1m            if length is not None:[0m
+2026-12-04T12:03:57.2627558Z [36;1m                require(re.fullmatch(r"[1-9][0-9]{0,6}", length) is not None,[0m
+2026-12-04T12:03:57.2627931Z [36;1m                        "Invalid declared notice length.")[0m
+2026-12-04T12:03:57.2628394Z [36;1m                expected = int(length)[0m
+2026-12-04T12:03:57.2628753Z [36;1m                require(expected <= LIMIT, "Official notice exceeds its byte bound.")[0m
+2026-12-04T12:03:57.2629144Z [36;1m            else:[0m
+2026-12-04T12:03:57.2629445Z [36;1m                require(type(transfer) is str and transfer.lower() == "chunked",[0m
+2026-12-04T12:03:57.2629877Z [36;1m                        "A complete declared-length or chunked response is required.")[0m
+2026-12-04T12:03:57.2630231Z [36;1m            blocks, count = [], 0[0m
+2026-12-04T12:03:57.2630545Z [36;1m            while True:[0m
+2026-12-04T12:03:57.2630845Z [36;1m                timeout = remaining()[0m
+2026-12-04T12:03:57.2631227Z [36;1m                if connection.sock is not None:[0m
+2026-12-04T12:03:57.2631597Z [36;1m                    connection.sock.settimeout(timeout)[0m
+2026-12-04T12:03:57.2631957Z [36;1m                block = response.read(min(4096, LIMIT - count + 1))[0m
+2026-12-04T12:03:57.2632279Z [36;1m                if not block:[0m
+2026-12-04T12:03:57.2632572Z [36;1m                    break[0m
+2026-12-04T12:03:57.2632845Z [36;1m                count += len(block)[0m
+2026-12-04T12:03:57.2633211Z [36;1m                require(count <= LIMIT, "Official notice exceeds its byte bound.")[0m
+2026-12-04T12:03:57.2633913Z [36;1m                blocks.append(block)[0m
+2026-12-04T12:03:57.2634187Z [36;1m            remaining()[0m
+2026-12-04T12:03:57.2634526Z [36;1m            raw = b"".join(blocks)[0m
+2026-12-04T12:03:57.2634869Z [36;1m            require(raw and (expected is None or len(raw) == expected),[0m
+2026-12-04T12:03:57.2635232Z [36;1m                    "Incomplete official notice body.")[0m
+2026-12-04T12:03:57.2635564Z [36;1m            text = raw.decode("utf-8", "strict")[0m
+2026-12-04T12:03:57.2635913Z [36;1m            require(text.encode("utf-8") == raw and "\0" not in text,[0m
+2026-12-04T12:03:57.2636340Z [36;1m                    "Official notice is not exact ordinary UTF8 text.")[0m
+2026-12-04T12:03:57.2636694Z [36;1m            return raw, text, {"initial_url": url,[0m
+2026-12-04T12:03:57.2637087Z [36;1m                "final_host": value.hostname, "final_path": value.path,[0m
+2026-12-04T12:03:57.2637500Z [36;1m                "final_query_present": bool(value.query), "redirects": redirects,[0m
+2026-12-04T12:03:57.2637896Z [36;1m                "status": response.status, "content_type": media,[0m
+2026-12-04T12:03:57.2638463Z [36;1m                "declared_bytes": expected, "transfer_encoding": transfer}[0m
+2026-12-04T12:03:57.2638798Z [36;1m        finally:[0m
+2026-12-04T12:03:57.2639057Z [36;1m            if response is not None:[0m
+2026-12-04T12:03:57.2639431Z [36;1m                response.close()[0m
+2026-12-04T12:03:57.2639708Z [36;1m            connection.close()[0m
+2026-12-04T12:03:57.2640061Z [36;1m    raise ValueError("Official notice redirect limit exceeded.")[0m
+2026-12-04T12:03:57.2640392Z [36;1m[0m
+2026-12-04T12:03:57.2640618Z [36;1mfailure = None[0m
+2026-12-04T12:03:57.2640878Z [36;1mtry:[0m
+2026-12-04T12:03:57.2641258Z [36;1m    require(not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN"),[0m
+2026-12-04T12:03:57.2641675Z [36;1m            "Authenticated data access is not permitted.")[0m
+2026-12-04T12:03:57.2642045Z [36;1m    head = git("rev-parse", "HEAD").decode().strip()[0m
+2026-12-04T12:03:57.2642430Z [36;1m    require(head == os.environ["GITHUB_SHA"], "Unexpected source head.")[0m
+2026-12-04T12:03:57.2642865Z [36;1m    require(git("show", "-s", "--format=%P", head).decode().strip() == APP,[0m
+2026-12-04T12:03:57.2643231Z [36;1m            "Unexpected source parent.")[0m
+2026-12-04T12:03:57.2643578Z [36;1m    require(git("rev-parse", APP + "^{tree}").decode().strip() == TREE,[0m
+2026-12-04T12:03:57.2644059Z [36;1m            "Unexpected source base tree.")[0m
+2026-12-04T12:03:57.2644355Z [36;1m    old, new = inventory(APP), inventory(head)[0m
+2026-12-04T12:03:57.2644727Z [36;1m    require(len(old) == 3258 and len(new) == 3259[0m
+2026-12-04T12:03:57.2645091Z [36;1m            and set(new) == set(old) | {WORKFLOW} and WORKFLOW not in old[0m
+2026-12-04T12:03:57.2645485Z [36;1m            and all(new[name] == value for name, value in old.items())[0m
+2026-12-04T12:03:57.2645894Z [36;1m            and new[WORKFLOW][:2] == ("100644", "blob"), "Unexpected tracked source union.")[0m
+2026-12-04T12:03:57.2646256Z [36;1m    source = (root / WORKFLOW).read_bytes()[0m
+2026-12-04T12:03:57.2646649Z [36;1m    require(source == git("show", "HEAD:" + WORKFLOW), "Workflow checkout bytes changed.")[0m
+2026-12-04T12:03:57.2647083Z [36;1m    report.update(qualification_commit=head,[0m
+2026-12-04T12:03:57.2647464Z [36;1m        qualification_tree=git("rev-parse", "HEAD^{tree}").decode().strip(),[0m
+2026-12-04T12:03:57.2647892Z [36;1m        workflow_git_blob=new[WORKFLOW][2],[0m
+2026-12-04T12:03:57.2648417Z [36;1m        workflow_bytes=len(source), workflow_sha256=hashlib.sha256(source).hexdigest())[0m
+2026-12-04T12:03:57.2648840Z [36;1m    for name, url, host in ROWS:[0m
+2026-12-04T12:03:57.2649129Z [36;1m        raw, text, framing = acquire(url, host)[0m
+2026-12-04T12:03:57.2649423Z [36;1m        if name == "MODEL_CARD.md":[0m
+2026-12-04T12:03:57.2649804Z [36;1m            require(text.startswith("---") and "license: apache-2.0" in text[0m
+2026-12-04T12:03:57.2650180Z [36;1m                    and "gemma_4_license" in text and "Gemma 4" in text,[0m
+2026-12-04T12:03:57.2650624Z [36;1m                    "The fixed model card does not contain its declared license identity.")[0m
+2026-12-04T12:03:57.2650975Z [36;1m        else:[0m
+2026-12-04T12:03:57.2651304Z [36;1m            require("Apache License" in text and "Version 2.0, January 2004" in text[0m
+2026-12-04T12:03:57.2651754Z [36;1m                    and "END OF TERMS AND CONDITIONS" in text,[0m
+2026-12-04T12:03:57.2652094Z [36;1m                    "The linked original license is incomplete.")[0m
+2026-12-04T12:03:57.2652469Z [36;1m        with (out / name).open("xb") as stream:[0m
+2026-12-04T12:03:57.2652746Z [36;1m            stream.write(raw)[0m
+2026-12-04T12:03:57.2653034Z [36;1m        report["files"][name] = {"bytes": len(raw),[0m
+2026-12-04T12:03:57.2653404Z [36;1m            "sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T12:03:57.2653752Z [36;1m            "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode("ascii")[0m
+2026-12-04T12:03:57.2654147Z [36;1m                                     + b"\0" + raw).hexdigest(),[0m
+2026-12-04T12:03:57.2654448Z [36;1m            "utf8": text, "http": framing}[0m
+2026-12-04T12:03:57.2654816Z [36;1m    require(set(report["files"]) == {row[0] for row in ROWS}, "Incomplete notice set.")[0m
+2026-12-04T12:03:57.2655336Z [36;1m    require((root / WORKFLOW).read_bytes() == source, "Workflow changed during observation.")[0m
+2026-12-04T12:03:57.2655810Z [36;1m    subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"],[0m
+2026-12-04T12:03:57.2656211Z [36;1m                   check=True, timeout=20)[0m
+2026-12-04T12:03:57.2656530Z [36;1m    report.update(status="PASS", source_unchanged=True)[0m
+2026-12-04T12:03:57.2656840Z [36;1mexcept BaseException as error:[0m
+2026-12-04T12:03:57.2657115Z [36;1m    failure = type(error).__name__[0m
+2026-12-04T12:03:57.2657391Z [36;1m    report["error_type"] = failure[0m
+2026-12-04T12:03:57.2657667Z [36;1mfinally:[0m
+2026-12-04T12:03:57.2657931Z [36;1m    report["elapsed_seconds"] = time.monotonic() - START[0m
+2026-12-04T12:03:57.2658550Z [36;1m    encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, separators=(",", ":"))[0m
+2026-12-04T12:03:57.2659049Z [36;1m    require(len(encoded.encode("ascii")) <= 2 * 1024 * 1024, "Notice report exceeds its bound.")[0m
+2026-12-04T12:03:57.2659510Z [36;1m    safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T12:03:57.2659942Z [36;1m    require(json.loads(safe) == report, "Escaped notice report does not roundtrip.")[0m
+2026-12-04T12:03:57.2660396Z [36;1m    (out / "notice-evidence.json").write_text(encoded + "\n", encoding="ascii")[0m
+2026-12-04T12:03:57.2660819Z [36;1m    pieces = [safe[index:index + 4096] for index in range(0, len(safe), 4096)][0m
+2026-12-04T12:03:57.2661262Z [36;1m    require(len(pieces) <= 512, "Notice report has too many chunks.")[0m
+2026-12-04T12:03:57.2661633Z [36;1m    print("GEMMA_NOTICE_REPORT_BEGIN", flush=True)[0m
+2026-12-04T12:03:57.2662011Z [36;1m    for index, piece in enumerate(pieces):[0m
+2026-12-04T12:03:57.2662412Z [36;1m        row = json.dumps({"index": index, "total": len(pieces), "data": piece}, ensure_ascii=True)[0m
+2026-12-04T12:03:57.2662846Z [36;1m        row = row.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T12:03:57.2663295Z [36;1m        print("GEMMA_NOTICE_CHUNK " + row, flush=True)[0m
+2026-12-04T12:03:57.2663690Z [36;1m    print("GEMMA_NOTICE_REPORT_END", flush=True)[0m
+2026-12-04T12:03:57.2664010Z [36;1mif failure is not None:[0m
+2026-12-04T12:03:57.2664353Z [36;1m    raise SystemExit("Official notice acquisition failed: " + failure)[0m
+2026-12-04T12:03:57.2664684Z [36;1mPY[0m
+2026-12-04T12:03:57.6724468Z shell: /usr/bin/bash -e {0}
+2026-12-04T12:03:57.6724903Z ##[endgroup]
+2026-12-04T12:03:58.1610263Z GEMMA_NOTICE_REPORT_BEGIN
+2026-12-04T12:03:58.1625523Z GEMMA_NOTICE_CHUNK {"index": 0, "total": 11, "data": "{\"application\":\"6556e370c7b179161148c03ee74c375ccdf99be5\",\"application_tree\":\"9e9e9ff2c419461e5584fe6059311dcd2d69f464\",\"elapsed_seconds\":0.44727709699998286,\"files\":{\"MODEL-LICENSE.txt\":{\"bytes\":9757,\"git_blob\":\"bda551fa0d94f13745f72ee8336e5ff6d84c47e7\",\"http\":{\"content_type\":\"text/plain; charset=utf-8\",\"declared_bytes\":9757,\"final_host\":\"gemma.ai\",\"final_path\":\"/resources/apache-2.md.txt\",\"final_query_present\":false,\"initial_url\":\"https://gemma.ai/resources/apache-2.md.txt\",\"redirects\":[],\"status\":200,\"transfer_encoding\":null},\"sha256\":\"82daf1cce6680f2c835b32c3b9dcf496a7559268a97379d202f54d4c2177e9a1\",\"utf8\":\"\\u0023 Apache License 2.0\\n\\n```text\\n                              Apache License\\n                        Version 2.0, January 2004\\n                     http://www.apache.org/licenses/\\n\\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\\n\\n1. Definitions.\\n\\n   \\\"License\\\" shall mean the terms and conditions for use, reproduction,\\n   and distribution as defined by Sections 1 through 9 of this document.\\n\\n   \\\"Licensor\\\" shall mean the copyright owner or entity authorized by\\n   the copyright owner that is granting the License.\\n\\n   \\\"Legal Entity\\\" shall mean the union of the acting entity and all\\n   other entities that control, are controlled by, or are under common\\n   control with that entity. For the purposes of this definition,\\n   \\\"control\\\" means (i) the power, direct or indirect, to cause the\\n   direction or management of such entity, whether by contract or\\n   otherwise, or (ii) ownership of fifty percent (50%) or more of the\\n   outstanding shares, or (iii) beneficial ownership of such entity.\\n\\n   \\\"You\\\" (or \\\"Your\\\") shall mean an individual or Legal Entity\\n   exercising permissions granted by this License.\\n\\n   \\\"Source\\\" form shall mean the preferred form for making modifications,\\n   including but not limited to software source code, documentation\\n   source, and configuration files.\\n\\n   \\\"Object\\\" form shall mean any form resulting from mechanical\\n   transformation or translation of a Source form, including but\\n   not limited to compiled object code, generated documentation,\\n   and conversions to other media types.\\n\\n   \\\"Work\\\" shall mean the work of authorship, whether in Source or\\n   Object form, made available under the License, as indicated by a\\n   copyright notice that is included in or attached to the work\\n   (an example is provided in the Appendix below).\\n\\n   \\\"Derivative Works\\\" shall mean any work, whether in Source or Object\\n   form, that is based on (or derived from) the Work and for which the\\n   editorial revisions, annotations, elaborations, or other modifications\\n   represent, as a whole, an original work of authorship. For the purposes\\n   of this License, Derivative Works shall not include works that remain\\n   separable from, or merely link (or bind by name) to the interfaces of,\\n   the Work and Derivative Works thereof.\\n\\n   \\\"Contribution\\\" shall mean any work of authorship, including\\n   the original version of the Work and any modifications or additions\\n   to that Work or Derivative Works thereof, that is intentionally\\n   submitted to Licensor for inclusion in the Work by the copyright owner\\n   or by an individual or Legal Entity authorized to submit on behalf of\\n   the copyright owner. For the purposes of this definition, \\\"submitted\\\"\\n   means any form of electronic, verbal, or written communication sent\\n   to the Licensor or its representatives, including but not limited to\\n   communication on electronic mailing lists, source code control systems,\\n   and issue tracking systems that are managed by, or on behalf of, the\\n   Licensor for the purpose of discussing and improving the Work, but\\n   excluding communication that is conspicuously marked or otherwise\\n   designated in writing by the copyright owner as \\\"Not a Contribution.\\\"\\n\\n   \\\"Contributor\\\" shall mean Licensor and any individual or Legal Entity\\n   on behalf of whom a Contribution has been received by Licensor and\\n   subsequently incorporated within the Work.\\n\\n"}
+2026-12-04T12:03:58.1658036Z GEMMA_NOTICE_CHUNK {"index": 1, "total": 11, "data": "2. Grant of Copyright License. Subject to the terms and conditions of\\n   this License, each Contributor hereby grants to You a perpetual,\\n   worldwide, non-exclusive, no-charge, royalty-free, irrevocable\\n   copyright license to reproduce, prepare Derivative Works of,\\n   publicly display, publicly perform, sublicense, and distribute the\\n   Work and such Derivative Works in Source or Object form.\\n\\n3. Grant of Patent License. Subject to the terms and conditions of\\n   this License, each Contributor hereby grants to You a perpetual,\\n   worldwide, non-exclusive, no-charge, royalty-free, irrevocable\\n   (except as stated in this section) patent license to make, have made,\\n   use, offer to sell, sell, import, and otherwise transfer the Work,\\n   where such license applies only to those patent claims licensable\\n   by such Contributor that are necessarily infringed by their\\n   Contribution(s) alone or by combination of their Contribution(s)\\n   with the Work to which such Contribution(s) was submitted. If You\\n   institute patent litigation against any entity (including a\\n   cross-claim or counterclaim in a lawsuit) alleging that the Work\\n   or a Contribution incorporated within the Work constitutes direct\\n   or contributory patent infringement, then any patent licenses\\n   granted to You under this License for that Work shall terminate\\n   as of the date such litigation is filed.\\n\\n4. Redistribution. You may reproduce and distribute copies of the\\n   Work or Derivative Works thereof in any medium, with or without\\n   modifications, and in Source or Object form, provided that You\\n   meet the following conditions:\\n\\n   (a) You must give any other recipients of the Work or\\n       Derivative Works a copy of this License; and\\n\\n   (b) You must cause any modified files to carry prominent notices\\n       stating that You changed the files; and\\n\\n   (c) You must retain, in the Source form of any Derivative Works\\n       that You distribute, all copyright, patent, trademark, and\\n       attribution notices from the Source form of the Work,\\n       excluding those notices that do not pertain to any part of\\n       the Derivative Works; and\\n\\n   (d) If the Work includes a \\\"NOTICE\\\" text file as part of its\\n       distribution, then any Derivative Works that You distribute must\\n       include a readable copy of the attribution notices contained\\n       within such NOTICE file, excluding those notices that do not\\n       pertain to any part of the Derivative Works, in at least one\\n       of the following places: within a NOTICE text file distributed\\n       as part of the Derivative Works; within the Source form or\\n       documentation, if provided along with the Derivative Works; or,\\n       within a display generated by the Derivative Works, if and\\n       wherever such third-party notices normally appear. The contents\\n       of the NOTICE file are for informational purposes only and\\n       do not modify the License. You may add Your own attribution\\n       notices within Derivative Works that You distribute, alongside\\n       or as an addendum to the NOTICE text from the Work, provided\\n       that such additional attribution notices cannot be construed\\n       as modifying the License.\\n\\n   You may add Your own copyright statement to Your modifications and\\n   may provide additional or different license terms and conditions\\n   for use, reproduction, or distribution of Your modifications, or\\n   for any such Derivative Works as a whole, provided Your use,\\n   reproduction, and distribution of the Work otherwise complies with\\n   the conditions stated in this License.\\n\\n5. Submission of Contributions. Unless You explicitly state otherwise,\\n   any Contribution intentionally submitted for inclusion in the Work\\n   by You to the Licensor shall be under the terms and conditions of\\n   this License, without any additional terms or conditions.\\n   Notwithstanding the above, nothing herein shall supersede or modify\\n   the terms of any separate license agreement you may have executed\\n   with Licensor regarding suc"}
+2026-12-04T12:03:58.1688941Z GEMMA_NOTICE_CHUNK {"index": 2, "total": 11, "data": "h Contributions.\\n\\n6. Trademarks. This License does not grant permission to use the trade\\n   names, trademarks, service marks, or product names of the Licensor,\\n   except as required for reasonable and customary use in describing the\\n   origin of the Work and reproducing the content of the NOTICE file.\\n\\n7. Disclaimer of Warranty. Unless required by applicable law or\\n   agreed to in writing, Licensor provides the Work (and each\\n   Contributor provides its Contributions) on an \\\"AS IS\\\" BASIS,\\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\\n   implied, including, without limitation, any warranties or conditions\\n   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\\n   PARTICULAR PURPOSE. You are solely responsible for determining the\\n   appropriateness of using or redistributing the Work and assume any\\n   risks associated with Your exercise of permissions under this License.\\n\\n8. Limitation of Liability. In no event and under no legal theory,\\n   whether in tort (including negligence), contract, or otherwise,\\n   unless required by applicable law (such as deliberate and grossly\\n   negligent acts) or agreed to in writing, shall any Contributor be\\n   liable to You for damages, including any direct, indirect, special,\\n   incidental, or consequential damages of any character arising as a\\n   result of this License or out of the use or inability to use the\\n   Work (including but not limited to damages for loss of goodwill,\\n   work stoppage, computer failure or malfunction, or any and all\\n   other commercial damages or losses), even if such Contributor\\n   has been advised of the possibility of such damages.\\n\\n9. Accepting Warranty or Additional Liability. While redistributing\\n   the Work or Derivative Works thereof, You may choose to offer,\\n   and charge a fee for, acceptance of support, warranty, indemnity,\\n   or other liability obligations and/or rights consistent with this\\n   License. However, in accepting such obligations, You may act only\\n   on Your own behalf and on Your sole responsibility, not on behalf\\n   of any other Contributor, and only if You agree to indemnify,\\n   defend, and hold each Contributor harmless for any liability\\n   incurred by, or claims asserted against, such Contributor by reason\\n   of your accepting any such warranty or additional liability.\\n\\nEND OF TERMS AND CONDITIONS\\n```\\n\"},\"MODEL_CARD.md\":{\"bytes\":29260,\"git_blob\":\"86fecef2c5b4e165ab4276c8f8e4be9d994d4ce1\",\"http\":{\"content_type\":\"text/plain; charset=utf-8\",\"declared_bytes\":29260,\"final_host\":\"huggingface.co\",\"final_path\":\"/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md\",\"final_query_present\":false,\"initial_url\":\"https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md\",\"redirects\":[],\"status\":200,\"transfer_encoding\":null},\"sha256\":\"eb6a50bb1c78dcbf501b039a9b0793f732909bc7a093d9812ff03f5be2da84ce\",\"utf8\":\"---\\nlibrary_name: transformers\\nlicense: apache-2.0\\nlicense_link: https://ai.google.dev/gemma/docs/gemma_4_license\\npipeline_tag: any-to-any\\nbase_model:\\n- google/gemma-4-12B-it-qat-q4_0-unquantized\\n---\\n\\n<div align=\\\"center\\\">\\n  <img src=https://ai.google.dev/gemma/images/gemma4_banner.png>\\n</div>\\n\\n\\n<p align=\\\"center\\\">\\n    <a href=\\\"https://huggingface.co/collections/google/gemma-4-qat-q4-0\\\" target=\\\"_blank\\\">Hugging Face</a> |\\n    <a href=\\\"https://github.com/google-gemma\\\" target=\\\"_blank\\\">GitHub</a> |\\n    <a href=\\\"https://blog.google/innovation-and-ai/technology/developers-tools/quantization-aware-training-gemma-4/\\\" target=\\\"_blank\\\">Launch Blog</a> |\\n    <a href=\\\"https://ai.google.dev/gemma/docs/core\\\" target=\\\"_blank\\\">Documentation</a> |\\n    <a href=\\\"https://arxiv.org/abs/2607.02770\\\" target=\\\"_blank\\\">Technical Report</a>\\n    <br>\\n    <b>License</b>: <a href=\\\"https://ai.google.dev/gemma/docs/gemma_4_license\\\" target=\\\"_blank\\\">Apache 2.0</a> | <b>Authors</b>: <a href=\\\"https://deepmind.google/models/gemma/\\\" target=\\\"_blank\\\">Google DeepMind</a>\\n</p>"}
+2026-12-04T12:03:58.1710754Z GEMMA_NOTICE_CHUNK {"index": 3, "total": 11, "data": "\\n\\n> [!Note]\\n> This model card is for the new versions of the Gemma 4 family optimized with Quantization-Aware Training (QAT), which allows preserving similar quality to bfloat16 while dramatically reducing the memory requirements to load the model.\\n> Four versions of the QAT checkpoints are available:\\n> * **Unquantized QAT checkpoints** (Q4_0): Half-precision weights extracted from the QAT pipeline, ideal for custom downstream compilation and research. Available for Gemma 4 E2B, E4B, 12B, 26B A4B, and 31B, and their drafter models.\\n> * **GGUF** (Q4_0): Ready-to-deploy formats for broad ecosystem compatibility. Available for Gemma 4 E2B, E4B, 12B, 26B A4B, and 31B.\\n> * **Mobile-optimized** (wNa8o8): A custom schema engineered explicitly for mobile hardware efficiency. It features targeted 2-bit decoding layers, optimized KV caches, and static activations to maximize VRAM savings. Available for Gemma 4 E2B and E4B.\\n> * **Compressed Tensors** (w4a16): QAT checkpoints serialized in the compressed-tensors format for native, optimized inference with vLLM. Available for Gemma 4 E2B, E4B, 12B, and 31B. \\n> * **Assistant Compatibility**: When using multi-token prediction (speculative decoding) with an assistant model alongside a QAT target model, the assistant model must also be a QAT checkpoint with the same precision to ensure compatibility.\\n\\nGemma is a family of open models built by Google DeepMind. Gemma 4 models are multimodal, handling text and image input (with audio supported on E2B, E4B, and 12B) and generating text output. This release includes open-weights models in both pre-trained and instruction-tuned variants. Gemma 4 features a context window of up to 256K tokens and maintains multilingual support in over 140 languages. \\n\\nFeaturing both Dense and Mixture-of-Experts (MoE) architectures, Gemma 4 is well-suited for tasks like text generation, coding, and reasoning. The models are available in five distinct sizes: **E2B**, **E4B**, **12B**, **26B A4B**, and **31B**. Their diverse sizes make them deployable in environments ranging from high-end phones to laptops and servers, democratizing access to state-of-the-art AI.\\n\\nGemma 4 introduces key **capability and architectural advancements**:\\n\\n* **Reasoning** \\u2013 All models in the family are designed as highly capable reasoners, with configurable thinking modes.\\n\\n* **Extended Multimodalities** \\u2013 Processes Text, Image with variable aspect ratio and resolution support (all models), Video, and Audio (featured natively on the E2B, E4B, and 12B models).\\n\\n* **Diverse & Efficient Architectures** \\u2013 Offers Dense and Mixture-of-Experts (MoE) variants of different sizes for scalable deployment.\\n\\n* **Optimized for On-Device** \\u2013 Smaller models are specifically designed for efficient local execution on laptops and mobile devices.\\n\\n* **Increased Context Window** \\u2013 The small models feature a 128K context window, while the medium models support 256K.\\n\\n* **Enhanced Coding & Agentic Capabilities** \\u2013 Achieves notable improvements in coding benchmarks alongside native function-calling support, powering highly capable autonomous agents.\\n\\n* **Native System Prompt Support** \\u2013 Gemma 4 introduces native support for the `system` role, enabling more structured and controllable conversations.\\n\\n\\u0023\\u0023 **Models Overview**\\n\\nGemma 4 models are designed to deliver frontier-level performance at each size, targeting deployment scenarios from mobile and edge devices (E2B, E4B) to consumer GPUs and workstations (12B, 26B A4B, 31B). They are well-suited for reasoning, agentic workflows, coding, and multimodal understanding.\\n\\nThe models employ a hybrid attention mechanism that interleaves local sliding window attention with full global attention, ensuring the final layer is always global. This hybrid design delivers the processing speed and low memory footprint of a lightweight model without sacrificing the deep awareness required for complex, long-context tasks. To optimize memory for long contexts, global layers feature unified Keys and V"}
+2026-12-04T12:03:58.1728059Z GEMMA_NOTICE_CHUNK {"index": 4, "total": 11, "data": "alues, and apply Proportional RoPE (p-RoPE). \\n\\n\\u0023\\u0023\\u0023 Dense Models\\n\\n| Property | E2B | E4B | 12B Unified | 31B Dense |\\n| :---- | :---- | :---- | :---- | :---- |\\n| **Total Parameters** | 2.3B effective <br> (5.1B with embeddings) | 4.5B effective <br> (8B with embeddings) | 11.95B | 30.7B |\\n| **Layers** | 35 | 42 | 48 | 60 |\\n| **Sliding Window** | 512 tokens | 512 tokens | 1024 tokens | 1024 tokens |\\n| **Context Length** | 128K tokens | 128K tokens | 256K tokens  | 256K tokens  |\\n| **Vocabulary Size** | 262K | 262K | 262K | 262K |\\n| **Supported Modalities** | Text, Image, Audio | Text, Image, Audio | Text, Image, Audio | Text, Image |\\n| **Vision Encoder Parameters** | *~150M* | *~150M* | - | *~550M* |\\n| **Audio Encoder Parameters** | *~300M* | *~300M* | - | No Audio |\\n\\nThe \\\"E\\\" in E2B and E4B stands for \\\"effective\\\" parameters. The smaller models incorporate Per-Layer Embeddings (PLE) to maximize parameter efficiency in on-device deployments. Rather than adding more layers or parameters to the model, PLE gives each decoder layer its own small embedding for every token. These embedding tables are large but are only used for quick lookups, which is why the effective parameter count is much smaller than the total.\\n\\nThe \\\"Unified\\\" in Gemma 4 12B Unified refers to its encoder-free architecture. Other Gemma 4 models use dedicated encoders to process multimodal data before passing it to the LLM. Gemma 4 12B eliminates these encoders entirely, projecting raw image patches and audio waveforms directly into the LLM's embedding space through lightweight linear layers. This unified approach means all modalities flow straight into a single decoder-only transformer, reducing multimodal latency and allowing the entire model to be fine-tuned in one pass.\\n\\n\\u0023\\u0023\\u0023 Mixture-of-Experts (MoE) Model\\n\\n| Property | 26B A4B MoE |\\n| :---- | :---- |\\n| **Total Parameters** | 25.2B |\\n| **Active Parameters** | 3.8B |\\n| **Layers** | 30 |\\n| **Sliding Window** | 1024 tokens |\\n| **Context Length** | 256K tokens |\\n| **Vocabulary Size** | 262K |\\n| **Expert Count** | 8 active / 128 total and 1 shared |\\n| **Supported Modalities** | Text, Image |\\n| **Vision Encoder Parameters** | *~550M* |\\n\\nThe \\\"A\\\" in 26B A4B stands for \\\"active parameters\\\" in contrast to the total number of parameters the model contains. By only activating a 4B subset of parameters during inference, the Mixture-of-Experts model runs much faster than its 26B total might suggest. This makes it an excellent choice for fast inference compared to the dense 31B model since it runs almost as fast as a 4B-parameter model.\\n\\n\\u0023\\u0023 **Benchmark Results** \\n\\nThese models were evaluated against a large collection of different datasets and metrics to cover different aspects of text generation. Evaluation results marked in the table are for instruction-tuned models.\\n\\n|  | Gemma 4  31B | Gemma 4  26B A4B | Gemma 4 12B Unified | Gemma 4  E4B | Gemma 4  E2B | Gemma 3  27B (no think) |\\n| :---- | :---- | :---- | :---- | :---- | :---- | :---- |\\n| MMLU Pro | 85.2% | 82.6% | 77.2% | 69.4% | 60.0% | 67.6% |\\n| AIME 2026 no tools | 89.2% | 88.3% | 77.5% | 42.5% | 37.5% | 20.8% |\\n| LiveCodeBench v6 | 80.0% | 77.1% | 72.0% | 52.0% | 44.0% | 29.1% |\\n| Codeforces ELO | 2150 | 1718 | 1659 | 940 | 633 | 110 |\\n| GPQA Diamond | 84.3% | 82.3% | 78.8% | 58.6% | 43.4% | 42.4% |\\n| Tau2 (average over 3) | 76.9% | 68.2% | 69.0% | 42.2% | 24.5% | 16.2% |\\n| HLE no tools | 19.5% | 8.7% | 5.2% | - | - | - |\\n| HLE with search | 26.5% | 17.2% | - | - | - | - |\\n| BigBench Extra Hard | 74.4% | 64.8% | 53.0% | 33.1% | 21.9% | 19.3% |\\n| MMMLU | 88.4% | 86.3% | 83.4% | 76.6% | 67.4% | 70.7% |\\n| **Vision** |  |  |  |  |  |  |\\n| MMMU Pro | 76.9% | 73.8% | 69.1% | 52.6% | 44.2% | 49.7% |\\n| OmniDocBench 1.5 (average edit distance, lower is better) | 0.131 | 0.149 | 0.164 | 0.181 | 0.290 | 0.365 |\\n| MATH-Vision | 85.6% | 82.4% | 79.7% | 59.5% | 52.4% | 46.0% |\\n| MedXPertQA MM | 61.3% | 58.1% | 48.7% | 28.7% | 23.5% | - |\\n| **Audio** |  |  |  |  |  |  |\\n| CoV"}
+2026-12-04T12:03:58.1745568Z GEMMA_NOTICE_CHUNK {"index": 5, "total": 11, "data": "oST | - | - | 38.5<sup>*</sup> | 35.54 | 33.47 | - |\\n| FLEURS (lower is better) | - | - | 0.069<sup>*</sup> | 0.08 | 0.09 | - |\\n| **Long Context** |  |  |  |  |  |  |\\n| MRCR v2 8 needle 128k (average) | 66.4% | 44.1%  | 43.4% | 25.4% | 19.1% | 13.5% |\\n\\n<sup>*</sup>Excluding Chinese language.\\n\\n\\u0023\\u0023 **Core Capabilities**\\n\\nGemma 4 models handle a broad range of tasks across text, vision, and audio. Key capabilities include:\\n\\n* **Thinking** \\u2013 Built-in reasoning mode that lets the model think step-by-step before answering.\\n* **Long Context** \\u2013 Context windows of up to 128K tokens (E2B/E4B) and 256K tokens (12B, 26B A4B/31B).\\n* **Image Understanding** \\u2013 Object detection, Document/PDF parsing, screen and UI understanding, chart comprehension, OCR (including multilingual), handwriting recognition, and pointing. Images can be processed at variable aspect ratios and resolutions.\\n* **Video Understanding** \\u2013 Analyze video by processing sequences of frames.\\n* **Interleaved Multimodal Input** \\u2013 Freely mix text and images in any order within a single prompt.\\n* **Function Calling** \\u2013 Native support for structured tool use, enabling agentic workflows.\\n* **Coding** \\u2013 Code generation, completion, and correction.\\n* **Multilingual** \\u2013 Out-of-the-box support for 35+ languages, pre-trained on 140+ languages.\\n* **Audio** (E2B, E4B, and 12B only) \\u2013 Automatic speech recognition (ASR) and speech-to-translated-text translation across multiple languages.\\n\\n\\n\\u0023\\u0023 Getting Started\\n\\nYou can use all Gemma 4 models with the latest version of Transformers. To get started, install the necessary dependencies in your environment:\\n\\n`pip install -U transformers torch accelerate`\\n\\nOnce you have everything installed, you can proceed to load the model with the code below:\\n\\n```python\\nfrom transformers import AutoProcessor, AutoModelForMultimodalLM\\n\\nMODEL_ID = \\\"google/gemma-4-12B-it\\\"\\n\\n\\u0023 Load model\\nprocessor = AutoProcessor.from_pretrained(MODEL_ID)\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\n    MODEL_ID,\\n    dtype=\\\"auto\\\",\\n    device_map=\\\"auto\\\"\\n)\\n```\\n\\nOnce the model is loaded, you can start generating output:\\n\\n```python\\n\\u0023 Prompt\\nmessages = [\\n    {\\\"role\\\": \\\"system\\\", \\\"content\\\": \\\"You are a helpful assistant.\\\"},\\n    {\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"Write a short joke about saving RAM.\\\"},\\n]\\n\\n\\u0023 Process input\\ninputs = processor.apply_chat_template(\\n    messages,\\n    tokenize=True,\\n    return_dict=True,\\n    return_tensors=\\\"pt\\\",\\n    add_generation_prompt=True,\\n    enable_thinking=False\\n).to(model.device)\\ninput_len = inputs[\\\"input_ids\\\"].shape[-1]\\n\\n\\u0023 Generate output\\noutputs = model.generate(**inputs, max_new_tokens=1024)\\nresponse = processor.decode(outputs[0][input_len:], skip_special_tokens=False)\\n\\n\\u0023 Parse output\\nprocessor.parse_response(response)\\n```\\n\\nTo enable reasoning, set `enable_thinking=True` and the `parse_response` function will take care of parsing the thinking output.\\n\\nBelow, you will also find snippets for processing audio (E2B, E4B, 12B only), images, and video alongside text:\\n\\n<details>\\n<summary>Code for processing Audio</summary>\\n\\nMake sure to install the following packages:\\n\\n`pip install -U transformers torch torchvision librosa accelerate`\\n\\nYou can then load the model with the code below:\\n\\n```python\\nfrom transformers import AutoProcessor, AutoModelForMultimodalLM\\n\\nMODEL_ID = \\\"google/gemma-4-12B-it\\\"\\n\\n\\u0023 Load model\\nprocessor = AutoProcessor.from_pretrained(MODEL_ID)\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\n    MODEL_ID, \\n    dtype=\\\"auto\\\", \\n    device_map=\\\"auto\\\"\\n)\\n```\\n\\nOnce the model is loaded, you can start generating output by directly referencing the audio URL in the prompt:\\n\\n\\n```python\\n\\u0023 Prompt - add audio after text\\nmessages = [\\n    {\\n        \\\"role\\\": \\\"user\\\",\\n        \\\"content\\\": [\\n            {\\\"type\\\": \\\"text\\\", \\\"text\\\": \\\"Transcribe the following speech segment in its original language. Follow these specific in"}
+2026-12-04T12:03:58.1763704Z GEMMA_NOTICE_CHUNK {"index": 6, "total": 11, "data": "structions for formatting the answer:\\\\n* Only output the transcription, with no newlines.\\\\n* When transcribing numbers, write the digits, i.e. write 1.7 and not one point seven, and write 3 instead of three.\\\"},\\n            {\\\"type\\\": \\\"audio\\\", \\\"audio\\\": \\\"https://raw.githubusercontent.com/google-gemma/cookbook/refs/heads/main/apps/sample-data/journal1.wav\\\"},\\n        ]\\n    }\\n]\\n\\n\\u0023 Process input\\ninputs = processor.apply_chat_template(\\n    messages,\\n    tokenize=True,\\n    return_dict=True,\\n    return_tensors=\\\"pt\\\",\\n    add_generation_prompt=True,\\n).to(model.device)\\ninput_len = inputs[\\\"input_ids\\\"].shape[-1]\\n\\n\\u0023 Generate output\\noutputs = model.generate(**inputs, max_new_tokens=512)\\nresponse = processor.decode(outputs[0][input_len:], skip_special_tokens=False)\\n\\n\\u0023 Parse output\\nprocessor.parse_response(response)\\n```\\n\\n</details>\\n\\n<details>\\n<summary>Code for processing Images</summary>\\n\\nMake sure to install the following packages:\\n\\n\\n`pip install -U transformers torch torchvision accelerate`\\n\\nYou can then load the model with the code below:\\n\\n```python\\nfrom transformers import AutoProcessor, AutoModelForMultimodalLM\\n\\nMODEL_ID = \\\"google/gemma-4-12B-it\\\"\\n\\n\\u0023 Load model\\nprocessor = AutoProcessor.from_pretrained(MODEL_ID)\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\n    MODEL_ID, \\n    dtype=\\\"auto\\\", \\n    device_map=\\\"auto\\\"\\n)\\n```\\n\\nOnce the model is loaded, you can start generating output by directly referencing the image URL in the prompt:\\n\\n\\n```python\\n\\u0023 Prompt - add image before text\\nmessages = [\\n    {\\n        \\\"role\\\": \\\"user\\\", \\\"content\\\": [\\n            {\\\"type\\\": \\\"image\\\", \\\"url\\\": \\\"https://raw.githubusercontent.com/google-gemma/cookbook/refs/heads/main/apps/sample-data/GoldenGate.png\\\"},\\n            {\\\"type\\\": \\\"text\\\", \\\"text\\\": \\\"What is shown in this image?\\\"}\\n        ]\\n    }\\n]\\n\\n\\u0023 Process input\\ninputs = processor.apply_chat_template(\\n    messages,\\n    tokenize=True,\\n    return_dict=True,\\n    return_tensors=\\\"pt\\\",\\n    add_generation_prompt=True,\\n).to(model.device)\\ninput_len = inputs[\\\"input_ids\\\"].shape[-1]\\n\\n\\u0023 Generate output\\noutputs = model.generate(**inputs, max_new_tokens=512)\\nresponse = processor.decode(outputs[0][input_len:], skip_special_tokens=False)\\n\\n\\u0023 Parse output\\nprocessor.parse_response(response)\\n```\\n\\n</details>\\n\\n\\n<details>\\n<summary>Code for processing Videos</summary>\\n\\nMake sure to install the following packages:\\n\\n`pip install -U transformers torch torchvision librosa accelerate`\\n\\nYou can then load the model with the code below:\\n\\n```python\\nfrom transformers import AutoProcessor, AutoModelForMultimodalLM\\n\\nMODEL_ID = \\\"google/gemma-4-12B-it\\\"\\n\\n\\u0023 Load model\\nprocessor = AutoProcessor.from_pretrained(MODEL_ID)\\nmodel = AutoModelForMultimodalLM.from_pretrained(\\n    MODEL_ID, \\n    dtype=\\\"auto\\\", \\n    device_map=\\\"auto\\\"\\n)\\n```\\n\\nOnce the model is loaded, you can start generating output by directly referencing the video URL in the prompt:\\n\\n\\n```python\\n\\u0023 Prompt - add video before text\\nmessages = [\\n    {\\n        'role': 'user',\\n        'content': [\\n            {\\\"type\\\": \\\"video\\\", \\\"video\\\": \\\"https://github.com/bebechien/gemma/raw/refs/heads/main/videos/ForBiggerBlazes.mp4\\\"},\\n            {'type': 'text', 'text': 'Describe this video.'}\\n        ]\\n    }\\n]\\n\\n\\u0023 Process input\\ninputs = processor.apply_chat_template(\\n    messages,\\n    tokenize=True,\\n    return_dict=True,\\n    return_tensors=\\\"pt\\\",\\n    add_generation_prompt=True,\\n).to(model.device)\\ninput_len = inputs[\\\"input_ids\\\"].shape[-1]\\n\\n\\u0023 Generate output\\noutputs = model.generate(**inputs, max_new_tokens=512)\\nresponse = processor.decode(outputs[0][input_len:], skip_special_tokens=False)\\n\\n\\u0023 Parse output\\nprocessor.parse_response(response)\\n```\\n\\n</details>\\n\\n\\n\\n\\u0023\\u0023 **Best Practices**\\n\\nFor the best performance, use these configurations and best practices:\\n\\n\\u0023\\u0023\\u0023 1. Sampling Parameters\\n\\nUse the following standardized sampling configuration "}
+2026-12-04T12:03:58.1782498Z GEMMA_NOTICE_CHUNK {"index": 7, "total": 11, "data": "across all use cases:\\n\\n* `temperature=1.0`  \\n* `top_p=0.95`  \\n* `top_k=64`\\n\\n\\u0023\\u0023\\u0023 2. Thinking Mode Configuration\\n\\nCompared to Gemma 3, the models use standard `system`, `assistant`, and `user` roles. To properly manage the thinking process, use the following control tokens:\\n\\n* **Trigger Thinking:** Thinking is enabled by including the `<|think|>` token at the start of the system prompt. To disable thinking, remove the token.   \\n* **Standard Generation:** When thinking is enabled, the model will output its internal reasoning followed by the final answer using this structure:  \\n  `<|channel>thought\\\\n`**[Internal reasoning]**`<channel|>`  \\n* **Disabled Thinking Behavior:** For all models except for the E2B and E4B variants, if thinking is disabled, the model will still generate the tags but with an empty thought block:  \\n  `<|channel>thought\\\\n<channel|>`**[Final answer]**\\n\\n> [!Note]\\n> Note that many libraries like Transformers and llama.cpp handle the complexities of the chat template for you.\\n\\n\\u0023\\u0023\\u0023 3. Multi-Turn Conversations\\n\\n* **No Thinking Content in History**: In multi-turn conversations, the historical model output should only include the final response. Thoughts from previous model turns must *not be added* before the next user turn begins, with the exception of tool call turns where thinking content should be preserved.\\n\\n\\u0023\\u0023\\u0023 4. Modality order\\n\\nFor optimal performance with multimodal inputs, place:\\n\\n* Image content **before** the text in your prompt.\\n* Audio content **after** the text in your prompt.\\n\\n\\u0023\\u0023\\u0023 5. Variable Image Resolution\\n\\nAside from variable aspect ratios, Gemma 4 supports variable image resolution through a configurable visual token budget, which controls how many tokens are used to represent an image. A higher token budget preserves more visual detail at the cost of additional compute, while a lower budget enables faster inference for tasks that don't require fine-grained understanding.\\n\\n* The supported token budgets are: **70**, **140**, **280**, **560**, and **1120**.  \\n  * Use *lower budgets* for classification, captioning, or video understanding, where faster inference and processing many frames outweigh fine-grained detail.   \\n  * Use *higher budgets* for tasks like OCR, document parsing, or reading small text.\\n\\n\\u0023\\u0023\\u0023 6. Audio\\n\\nUse the following prompt structures for audio processing:\\n\\n* **Audio Speech Recognition (ASR)**\\n\\n```text\\nTranscribe the following speech segment in {LANGUAGE} into {LANGUAGE} text.\\n\\nFollow these specific instructions for formatting the answer:\\n* Only output the transcription, with no newlines.\\n* When transcribing numbers, write the digits, i.e. write 1.7 and not one point seven, and write 3 instead of three.\\n```\\n\\n* **Automatic Speech Translation (AST)**\\n\\n```text\\nTranscribe the following speech segment in {SOURCE_LANGUAGE}, then translate it into {TARGET_LANGUAGE}.\\nWhen formatting the answer, first output the transcription in {SOURCE_LANGUAGE}, then one newline, then output the string '{TARGET_LANGUAGE}: ', then the translation in {TARGET_LANGUAGE}.\\n```\\n\\n\\u0023\\u0023\\u0023 7. Audio and Video Length\\n\\nAll models support image inputs and can process videos as frames whereas the E2B, E4B, and 12B models also support audio inputs. Audio supports a maximum length of 30 seconds. Video supports a maximum of 60 seconds assuming the images are processed at one frame per second.\\n\\n\\u0023\\u0023 **Model Data**\\n\\nData used for model training and how the data was processed.\\n\\n\\u0023\\u0023\\u0023 **Training Dataset**\\n\\nOur pre-training dataset is a large-scale, diverse collection of data encompassing a wide range of domains and modalities, which includes web documents, code, images, audio, with a cutoff date of January 2025. Here are the key components:\\n\\n* **Web Documents**: A diverse collection of web text ensures the model is exposed to a broad range of linguistic styles, topics, and vocabulary. The training dataset includes content in over 140 language"}
+2026-12-04T12:03:58.1800824Z GEMMA_NOTICE_CHUNK {"index": 8, "total": 11, "data": "s.  \\n* **Code**: Exposing the model to code helps it to learn the syntax and patterns of programming languages, which improves its ability to generate code and understand code-related questions.  \\n* **Mathematics**: Training on mathematical text helps the model learn logical reasoning, symbolic representation, and to address mathematical queries.  \\n* **Images**: A wide range of images enables the model to perform image analysis and visual data extraction tasks.\\n\\nThe combination of these diverse data sources is crucial for training a powerful multimodal model that can handle a wide variety of different tasks and data formats.\\n\\n\\u0023\\u0023\\u0023 **Data Preprocessing**\\n\\nHere are the key data cleaning and filtering methods applied to the training data:\\n\\n* **CSAM Filtering**: Rigorous CSAM (Child Sexual Abuse Material) filtering was applied at multiple stages in the data preparation process to ensure the exclusion of harmful and illegal content.  \\n* **Sensitive Data Filtering**: As part of making Gemma pre-trained models safe and reliable, automated techniques were used to filter out certain personal information and other sensitive data from training sets.  \\n* **Additional methods**: Filtering based on content quality and safety in line with [our policies](https://ai.google/static/documents/ai-responsibility-update-published-february-2025.pdf).\\n\\n\\u0023\\u0023 **Ethics and Safety**\\n\\nAs open models become central to enterprise infrastructure, provenance and security are paramount. Developed by Google DeepMind, Gemma 4 undergoes the same rigorous safety evaluations as our proprietary Gemini models. \\n\\n\\u0023\\u0023\\u0023 **Evaluation Approach**\\n\\nGemma 4 models were developed in partnership with internal safety and responsible AI teams. A range of automated as well as human evaluations were conducted to help improve model safety. These evaluations align with [Google\\u2019s AI principles](https://ai.google/principles/), as well as safety policies, which aim to prevent our generative AI models from generating harmful content, including:\\n\\n* Content related to child sexual abuse material and exploitation   \\n* Dangerous content (e.g., promoting suicide, or instructing in activities that could cause real-world harm)   \\n* Sexually explicit content  \\n* Hate speech (e.g., dehumanizing members of protected groups)   \\n* Harassment (e.g., encouraging violence against people)\\n\\n\\u0023\\u0023\\u0023 **Evaluation Results**\\n\\nFor all areas of safety testing, we saw major improvements in all categories of content safety relative to previous Gemma models. Overall, Gemma 4 models significantly outperform Gemma 3 and 3n models in improving safety, while keeping unjustified refusals low. All testing was conducted without safety filters to evaluate the model capabilities and behaviors. For both text-to-text and image-to-text, and across all model sizes, the model produced minimal policy violations, and showed significant improvements over previous Gemma models' performance. \\n\\n\\u0023\\u0023 **Usage and Limitations**\\n\\nThese models have certain limitations that users should be aware of.\\n\\n\\u0023\\u0023\\u0023 **Intended Usage**\\n\\nMultimodal models (capable of processing vision, language, and/or audio) have a wide range of applications across various industries and domains. The following list of potential uses is not comprehensive. The purpose of this list is to provide contextual information about the possible use-cases that the model creators considered as part of model training and development.\\n\\n* **Content Creation and Communication**  \\n  * **Text Generation**: These models can be used to generate creative text formats such as poems, scripts, code, marketing copy, and email drafts.  \\n  * **Chatbots and Conversational AI**: Power conversational interfaces for customer service, virtual assistants, or interactive applications.  \\n  * **Text Summarization**: Generate concise summaries of a text corpus, research papers, or reports.  \\n  * **Image Data Extraction**: These models can be used to extract, interpret, and summariz"}
+2026-12-04T12:03:58.1819570Z GEMMA_NOTICE_CHUNK {"index": 9, "total": 11, "data": "e visual data for text communications.  \\n  * **Audio Processing and Interaction**: The E2B, E4B, and 12B models can analyze and interpret audio inputs, enabling voice-driven interactions and transcriptions.  \\n* **Research and Education**  \\n  * **Natural Language Processing (NLP) and VLM Research**: These models can serve as a foundation for researchers to experiment with VLM and NLP techniques, develop algorithms, and contribute to the advancement of the field.  \\n  * **Language Learning Tools**: Support interactive language learning experiences, aiding in grammar correction or providing writing practice.  \\n  * **Knowledge Exploration**: Assist researchers in exploring large bodies of text by generating summaries or answering questions about specific topics.\\n\\n\\u0023\\u0023\\u0023 **Limitations**\\n\\n* **Training Data**  \\n  * The quality and diversity of the training data significantly influence the model's capabilities. Biases or gaps in the training data can lead to limitations in the model's responses.  \\n  * The scope of the training dataset determines the subject areas the model can handle effectively.  \\n* **Context and Task Complexity**  \\n  * Models perform well on tasks that can be framed with clear prompts and instructions. Open-ended or highly complex tasks might be challenging.  \\n  * A model's performance can be influenced by the amount of context provided (longer context generally leads to better outputs, up to a certain point).  \\n* **Language Ambiguity and Nuance**  \\n  * Natural language is inherently complex. Models might struggle to grasp subtle nuances, sarcasm, or figurative language.  \\n* **Factual Accuracy**  \\n  * Models generate responses based on information they learned from their training datasets, but they are not knowledge bases. They may generate incorrect or outdated factual statements.  \\n* **Common Sense**  \\n  * Models rely on statistical patterns in language. They might lack the ability to apply common sense reasoning in certain situations.\\n\\n\\u0023\\u0023\\u0023 **Ethical Considerations and Risks**\\n\\nThe development of vision-language models (VLMs) raises several ethical concerns. In creating an open model, we have carefully considered the following:\\n\\n* **Bias and Fairness**  \\n  * VLMs trained on large-scale, real-world text and image data can reflect socio-cultural biases embedded in the training material. Gemma 4 models underwent careful scrutiny, input data pre-processing, and post-training evaluations as reported in this card to help mitigate the risk of these biases.  \\n* **Misinformation and Misuse**  \\n  * VLMs can be misused to generate text that is false, misleading, or harmful.  \\n  * Guidelines are provided for responsible use with the model, see the [Responsible Generative AI Toolkit](https://ai.google.dev/responsible).  \\n* **Transparency and Accountability**  \\n  * This model card summarizes details on the models' architecture, capabilities, limitations, and evaluation processes.  \\n  * A responsibly developed open model offers the opportunity to share innovation by making VLM technology accessible to developers and researchers across the AI ecosystem.\\n\\n**Risks identified and mitigations**:\\n\\n* **Generation of harmful content**: Mechanisms and guidelines for content safety are essential. Developers are encouraged to exercise caution and implement appropriate content safety safeguards based on their specific product policies and application use cases.  \\n* **Misuse for malicious purposes**: Technical limitations and developer and end-user education can help mitigate against malicious applications of VLMs. Educational resources and reporting mechanisms for users to flag misuse are provided.   \\n* **Privacy violations**: Models were trained on data filtered for removal of certain personal information and other sensitive data. Developers are encouraged to adhere to privacy regulations with privacy-preserving techniques.  \\n* **Perpetuation of biases**: It's encouraged to perform continuous monitoring (using evaluation metrics, human review) and the exploration of de"}
+2026-12-04T12:03:58.1831704Z GEMMA_NOTICE_CHUNK {"index": 10, "total": 11, "data": "-biasing techniques during model training, fine-tuning, and other use cases.\\n\\n\\u0023\\u0023\\u0023 **Benefits**\\n\\nAt the time of release, this family of models provides high-performance open vision-language model implementations designed from the ground up for responsible AI development compared to similarly sized models.\\n\\n\\u0023\\u0023 **Citation**\\n\\nIf you find our work helpful, please consider citing it:\\n\\n```bibtex\\n@misc{gemmateam2026gemma4,\\n      title={Gemma 4 Technical Report}, \\n      author={Gemma Team},\\n      year={2026},\\n      eprint={2607.02770},\\n      archivePrefix={arXiv},\\n      primaryClass={cs.CL},\\n      url={https://arxiv.org/abs/2607.02770}, \\n}\\n```\"}},\"model_acquisition\":\"NOT_RUN\",\"model_execution\":\"NOT_RUN\",\"model_revision\":\"29d097773436b69ff9feafd636ab4cf873786537\",\"native_acquisition\":\"NOT_RUN\",\"qualification_commit\":\"795f810ba3ecdb29af5aaf564448fbb31b7d353a\",\"qualification_tree\":\"8d1a8b4476dfa7cbb8856d3d4ba3c35ade705fda\",\"schema\":\"resonance-gemma4-official-notices/1\",\"source_unchanged\":true,\"status\":\"PASS\",\"workflow_bytes\":13428,\"workflow_git_blob\":\"0d94a76fe42776498abbcd3c207d29861f85b4a5\",\"workflow_sha256\":\"8f9f1fb22e644bd22cde97f5dbe67e7896e98de786cdb82100cc7d97db5ce371\"}"}
+2026-12-04T12:03:58.1834848Z GEMMA_NOTICE_REPORT_END
+2026-12-04T12:03:58.1912204Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T12:03:58.1912566Z with:
+2026-12-04T12:03:58.1912814Z   name: gemma4-official-notices-47330755103-1
+2026-12-04T12:03:58.1913119Z   path: gemma4-notices-evidence/
+2026-12-04T12:03:58.1913371Z   if-no-files-found: error
+2026-12-04T12:03:58.1913631Z   retention-days: 14
+2026-12-04T12:03:58.1913861Z   compression-level: 6
+2026-12-04T12:03:58.1914100Z   overwrite: false
+2026-12-04T12:03:58.1914328Z   include-hidden-files: false
+2026-12-04T12:03:58.1914564Z   archive: true
+2026-12-04T12:03:58.1914764Z ##[endgroup]
+2026-12-04T12:03:58.3091042Z With the provided path, there will be 3 files uploaded
+2026-12-04T12:03:58.3092141Z Artifact name is valid!
+2026-12-04T12:03:58.3092642Z Root directory input is valid!
+2026-12-04T12:03:58.9104188Z Uploading artifact: gemma4-official-notices-47330755103-1.zip
+2026-12-04T12:03:58.9130758Z Beginning upload of artifact content to blob storage
+2026-12-04T12:03:59.4307704Z Uploaded bytes 28845
+2026-12-04T12:03:59.5219431Z Finished uploading artifact content to blob storage!
+2026-12-04T12:03:59.5220312Z SHA256 digest of uploaded artifact is 4f105ab79746f5a394e41403f2a71714808ef8cda764f0d4b5b345fad3209254
+2026-12-04T12:03:59.5220919Z Finalizing artifact upload
+2026-12-04T12:04:00.1110272Z Artifact gemma4-official-notices-47330755103-1 successfully finalized. Artifact ID 15839852151
+2026-12-04T12:04:00.1110951Z Artifact gemma4-official-notices-47330755103-1 has been successfully uploaded! Final size is 28845 bytes. Artifact ID is 15839852151
+2026-12-04T12:04:00.1113281Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47330755103/artifacts/15839852151
+2026-12-04T12:04:00.1272817Z Post job cleanup.
+2026-12-04T12:04:00.1968432Z [command]/usr/bin/git version
+2026-12-04T12:04:00.1981775Z git version 2.56.1
+2026-12-04T12:04:00.2007024Z Temporarily overriding HOME='/home/runner/work/_temp/7acbaab6-0371-4125-b8ae-f517f629d8b7' before making global git config changes
+2026-12-04T12:04:00.2008361Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:04:00.2009387Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-04T12:04:00.2037716Z Removing SSH command configuration
+2026-12-04T12:04:00.2042120Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:04:00.2066278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T12:04:00.2224309Z Removing HTTP extra header
+2026-12-04T12:04:00.2229161Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:04:00.2256005Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T12:04:00.2428389Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:04:00.2432393Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:04:00.2454281Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T12:04:00.2745047Z Cleaning up orphan processes

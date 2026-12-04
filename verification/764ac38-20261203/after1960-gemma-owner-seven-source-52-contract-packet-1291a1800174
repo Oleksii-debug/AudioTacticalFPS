@@ -1,0 +1,361 @@
+{
+  "schema": "resonance-gemma4-owner-source-candidate/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "model": {
+    "repository": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+    "file": "gemma-4-12b-it-qat-q4_0.gguf",
+    "bytes": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+  },
+  "protocol": "gemma4-12b-translation/1",
+  "model_label": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+  "actual_metadata": "054775319d6b90e21b245c9f6003f3cddfd76a06",
+  "native": "Unchanged pinned b12774 Windows CPU archive and full reviewed CORE CRT closure",
+  "recipe": {
+    "temperature": 1,
+    "top_p": 0.95,
+    "top_k": 64,
+    "repetition_penalty": 1,
+    "max_output_tokens": 4096,
+    "context_tokens": 8192,
+    "seed": 42
+  },
+  "files": [
+    {
+      "key": "template",
+      "path": "carr-library/packaging/gemma4-setup/setup_gemma4_translation.py.in",
+      "before": "8daa0f8c7973ca6fd30de9606265f3bcc262d21e",
+      "after": "db340b0e794dda186709b1bfbf0d3dc2a78ec7e1",
+      "bytes": 40122,
+      "sha256": "31e9d4f113a47753457b56721aee7d5ee6ebb63ab508e8b1369e180ec4c947a0",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 23
+        },
+        {
+          "before": "HYMT3",
+          "after": "GEMMA4",
+          "count": 1
+        },
+        {
+          "before": "HyMT3",
+          "after": "Gemma4",
+          "count": 2
+        },
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 9
+        },
+        {
+          "before": "hymt-native-diagnostics.json",
+          "after": "gemma4-native-diagnostics.json",
+          "count": 1
+        },
+        {
+          "before": "official Gemma 4-7B Q8_0",
+          "after": "official Gemma 4-12B QAT Q4_0",
+          "count": 1
+        },
+        {
+          "before": "'hy-mt3-7b-q8_0-f116ef73-b12774-v1'",
+          "after": "'gemma4-12b-qat-q4_0-29d0977-translation-v1'",
+          "count": 1
+        },
+        {
+          "before": "'gemma4-7b-translation/1'",
+          "after": "'gemma4-12b-translation/1'",
+          "count": 1
+        },
+        {
+          "before": "'Resonance/runtimes/gemma4-7b-q8-v1'",
+          "after": "'Resonance/runtimes/gemma4-12b-qat-q4-v1'",
+          "count": 1
+        },
+        {
+          "before": "    'repository': 'tencent/Gemma 4-7B-GGUF',\n    'revision': '4447cb3fa166b0a9b7219fe942a7fa979ac46423',\n    'file': 'Gemma 4-7B-Q8_0.gguf', 'bytes': 8725748608,\n    'sha256': 'f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849',",
+          "after": "    'repository': 'google/gemma-4-12B-it-qat-q4_0-gguf',\n    'revision': '29d097773436b69ff9feafd636ab4cf873786537',\n    'file': 'gemma-4-12b-it-qat-q4_0.gguf', 'bytes': 6975879296,\n    'sha256': '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b',",
+          "count": 1
+        },
+        {
+          "before": "RECIPE = {'temperature': 0.7, 'top_p': 0.6, 'top_k': 20,\n          'repetition_penalty': 1.05, 'max_output_tokens': 4096,",
+          "after": "RECIPE = {'temperature': 1.0, 'top_p': 0.95, 'top_k': 64,\n          'repetition_penalty': 1.0, 'max_output_tokens': 4096,",
+          "count": 1
+        },
+        {
+          "before": "original Tencent license and model card retained",
+          "after": "original Google license and model card retained",
+          "count": 1
+        },
+        {
+          "before": "Tencent Gemma 4-7B Q8_0",
+          "after": "Google Gemma 4-12B QAT Q4_0",
+          "count": 1
+        },
+        {
+          "before": "The held 8.7 GB original",
+          "after": "The held 6.98 GB original",
+          "count": 1
+        },
+        {
+          "before": "or lock['gguf_header'].get('status') != 'PASS'",
+          "after": "or lock['gguf_header'].get('status') != 'PASS_METADATA_STRUCTURE_ONLY'",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.providers import LOCAL_TRANSLATION_PROVIDER\n",
+          "after": "from carr_library.providers import LOCAL_TRANSLATION_PROVIDER\nfrom carr_library.assistant import translation_state as _translation_state\n",
+          "count": 1
+        },
+        {
+          "before": "def inputs():\n    raw = _read(SUPPORT / 'source-lock.json')",
+          "after": "def _application_profile():\n    \"\"\"Require the installed application's exact lossless Gemma4 v1 dispatch.\"\"\"\n    splitter = getattr(_translation_state, 'split_gemma4_v1_text', None)\n    dispatch = getattr(_translation_state, 'profile_splitter', None)\n    limit = getattr(_translation_state, '_GEMMA4_SOURCE_LIMIT', None)\n    if (getattr(_translation_state, 'GEMMA4_TRANSLATION_MODEL', None) != MODEL\n            or type(limit) is not int or limit != 1000\n            or not callable(splitter) or not callable(dispatch)\n            or dispatch(LOCAL_TRANSLATION_PROVIDER, MODEL) is not splitter):\n        raise ValueError('This translator needs a Resonance version with the exact Gemma4 v1 '\n                         '1000-character source profile. Install the supplied current application.')\n\n\ndef inputs():\n    _application_profile()\n    raw = _read(SUPPORT / 'source-lock.json')",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "tests",
+      "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+      "before": "04ad88534e0ae95f35d71429ebcd993356d79d31",
+      "after": "764731b58dd28f817a372d9a857b9416a81dfd19",
+      "bytes": 33038,
+      "sha256": "dab9b4a943ef7b43a29dcb9ebf52162e99252cd48a3a64b71261693eaa9f0a59",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 15
+        },
+        {
+          "before": "HYMT3",
+          "after": "GEMMA4",
+          "count": 1
+        },
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 2
+        },
+        {
+          "before": "hymt-native-diagnostics.json",
+          "after": "gemma4-native-diagnostics.json",
+          "count": 2
+        },
+        {
+          "before": "status='PASS',\n                           full_tensor_payload_verified=False, fixture=True)",
+          "after": "status='PASS_METADATA_STRUCTURE_ONLY',\n                           full_tensor_payload_verified=False, fixture=True)",
+          "count": 1
+        },
+        {
+          "before": "                  LOCAL_TRANSLATION_PROVIDER='libretranslate-local')\n    return values, source",
+          "after": "                  LOCAL_TRANSLATION_PROVIDER='libretranslate-local')\n    splitter = lambda value: (value,)\n    values['_translation_state'] = SimpleNamespace(\n        GEMMA4_TRANSLATION_MODEL=values['MODEL'], _GEMMA4_SOURCE_LIMIT=1000,\n        split_gemma4_v1_text=splitter,\n        profile_splitter=lambda provider, model: splitter\n            if provider == 'libretranslate-local' and model == values['MODEL'] else None)\n    return values, source",
+          "count": 1
+        },
+        {
+          "before": "\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "after": "\n\n    def test_installed_recipe_capability_is_required_before_support_or_model_access(self):\n        self.assertIsNone(self.ns['_application_profile']())\n        original = self.ns['_translation_state']\n        variants = [SimpleNamespace()]\n        for field in vars(original):\n            changed = dict(vars(original))\n            del changed[field]\n            variants.append(SimpleNamespace(**changed))\n        for field, value in (\n                ('GEMMA4_TRANSLATION_MODEL', 'old-model'),\n                ('_GEMMA4_SOURCE_LIMIT', 4500), ('_GEMMA4_SOURCE_LIMIT', True),\n                ('split_gemma4_v1_text', None), ('profile_splitter', None),\n                ('profile_splitter', lambda provider, model: lambda source: (source,))):\n            changed = dict(vars(original), **{field: value})\n            variants.append(SimpleNamespace(**changed))\n        for index, module in enumerate(variants):\n            with self.subTest(index=index), patch.dict(self.ns, {\n                    '_translation_state': module,\n                    '_read': lambda *_a, **_k: self.fail('support read before application admission')}):\n                with self.assertRaisesRegex(ValueError, '1000-character source profile'):\n                    self.ns['inputs']()\n        self.assertIs(self.ns['_translation_state'], original)\n        self.assertIsNone(self.ns['_application_profile']())\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "launcher-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+      "before": "efd17f0d54388df65e3179fa2e02d825d0de357c",
+      "after": "c01ee7b4737378c3af527ef2543203cde83931b8",
+      "bytes": 14877,
+      "sha256": "7924caacd92c87ffacee614eb18c7bf10d85a830d31c71d82ea4cadd190149af",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 3
+        },
+        {
+          "before": "34 TestCase methods",
+          "after": "35 TestCase methods",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "launcher",
+      "path": "carr-library/packaging/gemma4-setup/gemma4-owner.ps1",
+      "before": "69fcb6a48e8b6483714c5370ee631c3ab488b0c6",
+      "after": "4c475e785f1cbae993a1436ed5362139f9a50c43",
+      "bytes": 2083,
+      "sha256": "dcf8750ffc221fd471085d563aa1a2f246d5a74835e10524971a50a1aba22b25",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 2
+        },
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "key": "setup-cmd",
+      "path": "carr-library/packaging/gemma4-setup/SetupGemma4Translation.cmd",
+      "before": "d3cfa4b9d5410a02d2715fabb8941ef4e7d30bb9",
+      "after": "ff6d6c6897ecb7d30fc8b9bde018d5a559a9d00e",
+      "bytes": 207,
+      "sha256": "d464828a15669d60febedaf9a143393b16bd917fac8aa1d19642f53d449a80f0",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "start-cmd",
+      "path": "carr-library/packaging/gemma4-setup/StartGemma4Translation.cmd",
+      "before": "bb0cd26fd4967a0e5424c3989c3bcba6a9cbd393",
+      "after": "540016b285106d70720a43011f6148beebc41cc7",
+      "bytes": 205,
+      "sha256": "a322abac504247857ab90daefbf1989be4d5467208b435f6577aa3f6f3369fd0",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "key": "guide",
+      "path": "carr-library/packaging/gemma4-setup/START_UK_EN.txt",
+      "before": "7fffcbd9c56bbb507958ce0e40290823332f4d60",
+      "after": "e9c748fa7d4ecd6aa302a51fa6b82a2282236bb4",
+      "bytes": 13453,
+      "sha256": "26956cc50b8617a77ab370ded3bf139440bcf27a86096357bb7b80f06f92ca82",
+      "transforms": [
+        {
+          "before": "hymt3",
+          "after": "gemma4",
+          "count": 10
+        },
+        {
+          "before": "HyMT3",
+          "after": "Gemma4",
+          "count": 6
+        },
+        {
+          "before": "HY-MT3",
+          "after": "GEMMA 4",
+          "count": 1
+        },
+        {
+          "before": "Hy-MT3",
+          "after": "Gemma 4",
+          "count": 4
+        },
+        {
+          "before": "hy-mt3-7b-q8_0-f116ef73-b12774-v1",
+          "after": "gemma4-12b-qat-q4_0-29d0977-translation-v1",
+          "count": 2
+        },
+        {
+          "before": "Tencent Gemma 4-7B Q8_0",
+          "after": "Google Gemma 4-12B QAT Q4_0",
+          "count": 2
+        },
+        {
+          "before": "сховища Tencent",
+          "after": "сховища Google",
+          "count": 1
+        },
+        {
+          "before": "official Tencent model file",
+          "after": "official Google model file",
+          "count": 1
+        },
+        {
+          "before": "8 725 748 608",
+          "after": "6 975 879 296",
+          "count": 1
+        },
+        {
+          "before": "8,725,748,608",
+          "after": "6,975,879,296",
+          "count": 1
+        },
+        {
+          "before": "8,73 ГБ",
+          "after": "6,98 ГБ",
+          "count": 2
+        },
+        {
+          "before": "8.73 GB",
+          "after": "6.98 GB",
+          "count": 2
+        },
+        {
+          "before": "близько 12 ГБ",
+          "after": "близько 10,2 ГБ",
+          "count": 1
+        },
+        {
+          "before": "about 12 GB",
+          "after": "about 10.2 GB",
+          "count": 1
+        },
+        {
+          "before": "gemma4-7b-q8-v1",
+          "after": "gemma4-12b-qat-q4-v1",
+          "count": 2
+        },
+        {
+          "before": "Потрібні Windows x64 і завершене встановлення Resonance. Setup один раз",
+          "after": "Потрібні Windows x64 і завершене встановлення поточної Resonance, яка\nпідтримує профіль Gemma4 v1. Setup перевіряє цю сумісність до завантаження;\nстарій версії запропонує встановити поточний застосунок. Setup один раз",
+          "count": 1
+        },
+        {
+          "before": "Windows x64 and a completed Resonance installation are required.\nSetup downloads one",
+          "after": "Windows x64 and a completed current Resonance installation supporting the\nGemma4 v1 profile are required. Setup checks this compatibility before any\ndownload and asks users of older versions to install the current application.\nSetup downloads one",
+          "count": 1
+        },
+        {
+          "before": "Перевірте імена, числа, заперечення, терміни й двозначні слова.\n",
+          "after": "Цей профіль автоматично ділить довгу прозу на запити до 1000 символів,\nвіддаючи перевагу межам речень і абзаців, а потім межам слів. Пробіли,\nпереноси й позначені кодові фрагменти залишаються в структурі оригіналу.\nНерозривний фрагмент прози понад 1000 символів відхиляється до передавання.\n\nПеревірте імена, числа, заперечення, терміни й двозначні слова.\n",
+          "count": 1
+        },
+        {
+          "before": "Review names, numbers, negation, terminology and ambiguous words.\n",
+          "after": "This profile automatically divides long prose into requests of at most 1000\ncharacters, preferring sentence and paragraph boundaries, then whole-word\nboundaries. Whitespace, line breaks and marked code remain in the original\nstructure. An unbroken prose fragment over 1000 characters is refused before\ntransfer.\n\nReview names, numbers, negation, terminology and ambiguous words.\n",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "test_counts": {
+    "owner": 35,
+    "launcher": 17
+  },
+  "new_behavior": "Before support access or any download, require installed exact model alias, integer1000 limit and actual profile_splitter dispatch identity to split_gemma4_v1_text. Refuse old application with useful message; no fixed whole-APP commit/wheel gate.",
+  "preserved": [
+    "All34 earlier owner methods retained with model/path/status identity adaptation; one additional capability refusal method.",
+    "All17 direct-interpreter controls retained; fixture module remains imported as a module.",
+    "Single exact GGUF download, full held hash/header/no temporary model copy.",
+    "Creation-time Job, direct admitted CORE base interpreter, strict PID/health, original300s/two threads.",
+    "Owner post-stop audits and optional partial failure sink remain exact.",
+    "No provider registration, installation dependency mutation, existing model overwrite or model inference."
+  ],
+  "pending": [
+    "Exact original model notices acquisition",
+    "Measured generated source-lock/runtime ZIP and final core/worker pins",
+    "Actual source52 gate",
+    "Actual installed Setup/move/Start/full64+long/14exports/Job/native recipe audit",
+    "Independent semantic acceptance"
+  ]
+}

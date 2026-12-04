@@ -1,0 +1,101 @@
+{
+  "schema": "resonance-gemma4-installed-probe-independent-peer/1",
+  "status": "CLEAR_SOURCE_API",
+  "packet": "32116f80e60596146e6d0c7e4b70f7e39e593838",
+  "application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+  "files": [
+    {
+      "key": "core-prepare",
+      "path": "carr-library/scripts/prepare_owner_engine_core.ps1",
+      "before": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+      "after": "c8c9845088f496737dc923e7a3c5864494ff2849",
+      "bytes": 10352,
+      "sha256": "ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb"
+    },
+    {
+      "key": "core-verifier",
+      "path": "carr-library/scripts/qualify_musicgen_owner_kit.py",
+      "before": "09f5183b17831999103db472617bca8ebb149a7d",
+      "after": "196445d357f173b0f79ae520c8619ee46ec20643",
+      "bytes": 25426,
+      "sha256": "43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d"
+    },
+    {
+      "key": "probe",
+      "path": "carr-library/scripts/qualification/gemma4/probe_installed_gemma4.py",
+      "before": "b8cc0c14454096c3759ddefce1d35a02382fa629",
+      "after": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+      "bytes": 34144,
+      "sha256": "736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9"
+    },
+    {
+      "key": "probe-tests",
+      "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+      "before": "a8c330fd537315a86f05a68bc3aa3ad7986d079d",
+      "after": "6ce4d38938fffda6ef1c2b41d285e215d0711859",
+      "bytes": 9801,
+      "sha256": "f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1"
+    }
+  ],
+  "full_forward_inverse": [
+    {
+      "key": "core-prepare",
+      "count": [
+        1,
+        1
+      ],
+      "bytes": 10352,
+      "sha256": "ad00aad56a77e3dbda68cde3e74c14df5b2545fb455ae04bd2d09a5593e30aeb",
+      "inverse": true
+    },
+    {
+      "key": "core-verifier",
+      "count": [
+        1,
+        1
+      ],
+      "bytes": 25426,
+      "sha256": "43ab63bbddb56f344cc9daaea2901952569e2e4382ff41308ea10bdd2109a20d",
+      "inverse": true
+    },
+    {
+      "key": "probe",
+      "count": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "bytes": 34144,
+      "sha256": "736da1b3aa8910c84730957c2df6e0326d1ba8b6255855eba0146328072913e9",
+      "inverse": true
+    },
+    {
+      "key": "probe-tests",
+      "count": [
+        1,
+        3
+      ],
+      "bytes": 9801,
+      "sha256": "f4b4a05af3c3a2129b2cf2be072ba0ab6439a0fd534b15c968029921d41473c1",
+      "inverse": true
+    }
+  ],
+  "review": {
+    "exact_core_commit_tree_only": true,
+    "installed_module_byte_admission_retained": true,
+    "all_original_eight_observer_methods_and_assertions_retained": true,
+    "profile_splitter_provider_and_model_match_actual_production_export": true,
+    "section_parts_keyword_API_checked_at_blob": "14180814455addc6e47f9dbb0bf74fa62a291078",
+    "all_original_corpus_and_long_inputs_unchanged": true,
+    "approval_pause_reopen_no_replay_raw_wire_and_export_assertions_unchanged": true,
+    "new_protocol_alias_and_source_identity_distinct": true
+  },
+  "findings": [],
+  "scope": "Source/API and exact full inverse review only; no new source execution, installed CORE wheel, native model or semantic acceptance claim."
+}

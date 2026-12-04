@@ -1,0 +1,532 @@
+﻿2026-12-04T11:52:45.7298164Z Current runner version: '2.338.2'
+2026-12-04T11:52:45.7321336Z ##[group]Runner Image Provisioner
+2026-12-04T11:52:45.7322119Z Hosted Compute Agent
+2026-12-04T11:52:45.7322675Z Version: 20261111.635
+2026-12-04T11:52:45.7323217Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T11:52:45.7323961Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T11:52:45.7324722Z Worker ID: {075f6864-660f-46fb-a6ad-00ccc22ac40a}
+2026-12-04T11:52:45.7325247Z Region: eastus2
+2026-12-04T11:52:45.7325668Z Cloud: Azure
+2026-12-04T11:52:45.7326088Z ##[endgroup]
+2026-12-04T11:52:45.7327361Z ##[group]Operating System
+2026-12-04T11:52:45.7328059Z Microsoft Windows Server 2025
+2026-12-04T11:52:45.7328676Z 10.0.26100
+2026-12-04T11:52:45.7329090Z Datacenter
+2026-12-04T11:52:45.7329477Z ##[endgroup]
+2026-12-04T11:52:45.7330010Z ##[group]Runner Image
+2026-12-04T11:52:45.7330582Z Image: windows-2025-vs2026
+2026-12-04T11:52:45.7331077Z Version: 20261123.321.1
+2026-12-04T11:52:45.7332503Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-12-04T11:52:45.7333907Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-12-04T11:52:45.7334674Z ##[endgroup]
+2026-12-04T11:52:45.7335780Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T11:52:45.7337500Z Contents: read
+2026-12-04T11:52:45.7337969Z Metadata: read
+2026-12-04T11:52:45.7338394Z ##[endgroup]
+2026-12-04T11:52:45.7340082Z Secret source: Actions
+2026-12-04T11:52:45.7340815Z Cache mode: write
+2026-12-04T11:52:45.7341351Z Prepare workflow directory
+2026-12-04T11:52:45.7704111Z Prepare all required actions
+2026-12-04T11:52:45.7764785Z Getting action download info
+2026-12-04T11:52:45.9654066Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T11:52:46.0747024Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T11:52:46.1967051Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T11:52:46.3852420Z Complete job name: windows-latest / complete ten reseal source contracts
+2026-12-04T11:52:46.5059305Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T11:52:46.5060032Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T11:52:46.5060681Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }[0m
+2026-12-04T11:52:46.5666470Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T11:52:46.5667259Z env:
+2026-12-04T11:52:46.5667577Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:52:46.5667947Z   PYTHONUTF8: 1
+2026-12-04T11:52:46.5668258Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:52:46.5668605Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:52:46.5668976Z ##[endgroup]
+2026-12-04T11:52:47.4699867Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T11:52:47.4700641Z with:
+2026-12-04T11:52:47.4701021Z   ref: 0881e8de24e6725a8f4ee9e0a24d43cde65b121f
+2026-12-04T11:52:47.4701497Z   fetch-depth: 3
+2026-12-04T11:52:47.4701850Z   persist-credentials: false
+2026-12-04T11:52:47.4702284Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:52:47.4705722Z   token: ***
+2026-12-04T11:52:47.4706066Z   ssh-strict: true
+2026-12-04T11:52:47.4706403Z   ssh-user: git
+2026-12-04T11:52:47.4706730Z   clean: true
+2026-12-04T11:52:47.4707079Z   sparse-checkout-cone-mode: true
+2026-12-04T11:52:47.4707490Z   fetch-tags: false
+2026-12-04T11:52:47.4707842Z   show-progress: true
+2026-12-04T11:52:47.4708185Z   lfs: false
+2026-12-04T11:52:47.4708503Z   submodules: false
+2026-12-04T11:52:47.4708869Z   set-safe-directory: true
+2026-12-04T11:52:47.4709269Z   allow-unsafe-pr-checkout: false
+2026-12-04T11:52:47.4709674Z env:
+2026-12-04T11:52:47.4710042Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:52:47.4711818Z   PYTHONUTF8: 1
+2026-12-04T11:52:47.4712156Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:52:47.4712527Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:52:47.4712941Z ##[endgroup]
+2026-12-04T11:52:47.6024421Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:52:47.6026386Z ##[group]Getting Git version info
+2026-12-04T11:52:47.6027019Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T11:52:47.6536206Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T11:52:47.6831537Z git version 2.56.1.windows.1
+2026-12-04T11:52:47.6872807Z ##[endgroup]
+2026-12-04T11:52:47.6881489Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\3b4dae1d-d268-4606-ba83-e869dcc8c036\.gitconfig'
+2026-12-04T11:52:47.6899123Z Temporarily overriding HOME='D:\a\_temp\3b4dae1d-d268-4606-ba83-e869dcc8c036' before making global git config changes
+2026-12-04T11:52:47.6900550Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T11:52:47.6907391Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:52:47.7222660Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T11:52:47.7226948Z ##[group]Determining repository object format
+2026-12-04T11:52:47.7228593Z ##[endgroup]
+2026-12-04T11:52:47.7229190Z ##[group]Initializing the repository
+2026-12-04T11:52:47.7236294Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:52:47.7986312Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T11:52:47.8033424Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:52:47.8705495Z ##[endgroup]
+2026-12-04T11:52:47.8706201Z ##[group]Disabling automatic garbage collection
+2026-12-04T11:52:47.8713518Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T11:52:47.9029422Z ##[endgroup]
+2026-12-04T11:52:47.9030089Z ##[group]Setting up auth
+2026-12-04T11:52:47.9030607Z Removing SSH command configuration
+2026-12-04T11:52:47.9038352Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:52:47.9370544Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:52:49.3791034Z Removing HTTP extra header
+2026-12-04T11:52:49.3798295Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:52:49.4121123Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:52:49.8940903Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:52:49.8950482Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:52:49.9258370Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:52:50.3857725Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T11:52:50.4195394Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:50.4513317Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:50.4891349Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:50.5215245Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:50.5530728Z ##[endgroup]
+2026-12-04T11:52:50.5531210Z ##[group]Fetching the repository
+2026-12-04T11:52:50.5541225Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=3 origin 0881e8de24e6725a8f4ee9e0a24d43cde65b121f
+2026-12-04T11:52:52.8194177Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T11:52:52.8194766Z  * branch            0881e8de24e6725a8f4ee9e0a24d43cde65b121f -> FETCH_HEAD
+2026-12-04T11:52:52.8257224Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0881e8de24e6725a8f4ee9e0a24d43cde65b121f^{object}
+2026-12-04T11:52:52.8598957Z 0881e8de24e6725a8f4ee9e0a24d43cde65b121f
+2026-12-04T11:52:52.8635823Z ##[endgroup]
+2026-12-04T11:52:52.8636317Z ##[group]Determining the checkout info
+2026-12-04T11:52:52.8637358Z ##[endgroup]
+2026-12-04T11:52:52.8644631Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T11:52:52.9185328Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T11:52:52.9508714Z ##[group]Checking out the ref
+2026-12-04T11:52:52.9516166Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0881e8de24e6725a8f4ee9e0a24d43cde65b121f
+2026-12-04T11:52:53.7434211Z Note: switching to '0881e8de24e6725a8f4ee9e0a24d43cde65b121f'.
+2026-12-04T11:52:53.7434862Z 
+2026-12-04T11:52:53.7435271Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T11:52:53.7435811Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T11:52:53.7436364Z state without impacting any branches by switching back to a branch.
+2026-12-04T11:52:53.7436729Z 
+2026-12-04T11:52:53.7436955Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T11:52:53.7437558Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T11:52:53.7437879Z 
+2026-12-04T11:52:53.7438094Z   git switch -c <new-branch-name>
+2026-12-04T11:52:53.7438304Z 
+2026-12-04T11:52:53.7438427Z Or undo this operation with:
+2026-12-04T11:52:53.7438613Z 
+2026-12-04T11:52:53.7438729Z   git switch -
+2026-12-04T11:52:53.7438873Z 
+2026-12-04T11:52:53.7439155Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T11:52:53.7439542Z 
+2026-12-04T11:52:53.7439879Z HEAD is now at 0881e8d Preserve sealed runtime timestamps during reviewed application reseal
+2026-12-04T11:52:53.7507016Z ##[endgroup]
+2026-12-04T11:52:53.7925941Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T11:52:53.8210111Z 0881e8de24e6725a8f4ee9e0a24d43cde65b121f
+2026-12-04T11:52:53.8248772Z ##[group]Removing auth
+2026-12-04T11:52:53.8249136Z Removing SSH command configuration
+2026-12-04T11:52:53.8257039Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:52:53.8567807Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:52:54.3697681Z Removing HTTP extra header
+2026-12-04T11:52:54.3734568Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:52:54.4251906Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:52:54.9418104Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:52:54.9425635Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:52:54.9713756Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T11:52:54.9714420Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T11:52:54.9714902Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T11:52:54.9715294Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T11:52:54.9757208Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T11:52:55.0044356Z D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:55.0090465Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b88d2977\-010d\-4cda\-a796\-8d535e3c8f33\.config
+2026-12-04T11:52:55.0426331Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T11:52:55.0719374Z D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:55.0765794Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b88d2977\-010d\-4cda\-a796\-8d535e3c8f33\.config
+2026-12-04T11:52:55.1101352Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T11:52:55.1388408Z /github/runner_temp/git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:55.1440007Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b88d2977\-010d\-4cda\-a796\-8d535e3c8f33\.config
+2026-12-04T11:52:55.1788303Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T11:52:55.2084728Z /github/runner_temp/git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config
+2026-12-04T11:52:55.2127238Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b88d2977\-010d\-4cda\-a796\-8d535e3c8f33\.config
+2026-12-04T11:52:55.2470200Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:52:55.7482621Z Removing credentials config 'D:\a\_temp\git-credentials-b88d2977-010d-4cda-a796-8d535e3c8f33.config'
+2026-12-04T11:52:55.7494430Z ##[endgroup]
+2026-12-04T11:52:55.7809458Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T11:52:55.7809816Z with:
+2026-12-04T11:52:55.7809975Z   python-version: 3.11
+2026-12-04T11:52:55.7810143Z   check-latest: false
+2026-12-04T11:52:55.7812093Z   token: ***
+2026-12-04T11:52:55.7812345Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T11:52:55.7812632Z   update-environment: true
+2026-12-04T11:52:55.7812806Z   allow-prereleases: false
+2026-12-04T11:52:55.7812969Z   freethreaded: false
+2026-12-04T11:52:55.7813126Z env:
+2026-12-04T11:52:55.7813280Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:52:55.7813453Z   PYTHONUTF8: 1
+2026-12-04T11:52:55.7813600Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:52:55.7813762Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:52:55.7813946Z ##[endgroup]
+2026-12-04T11:52:55.9044880Z ##[group]Installed versions
+2026-12-04T11:52:55.9202862Z Successfully set up CPython (3.11.9)
+2026-12-04T11:52:55.9203764Z ##[endgroup]
+2026-12-04T11:52:55.9451646Z ##[group]Run python -I -B -m pip install --only-binary=:all: --no-deps packaging==26.4
+2026-12-04T11:52:55.9452182Z [36;1mpython -I -B -m pip install --only-binary=:all: --no-deps packaging==26.4[0m
+2026-12-04T11:52:55.9452597Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The fixed build-host dependency failed.' }[0m
+2026-12-04T11:52:55.9554622Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T11:52:55.9554913Z env:
+2026-12-04T11:52:55.9555087Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:52:55.9555263Z   PYTHONUTF8: 1
+2026-12-04T11:52:55.9555409Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:52:55.9555587Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:52:55.9555833Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:52:55.9556216Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:52:55.9556546Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:52:55.9556910Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:52:55.9557210Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:52:55.9557461Z ##[endgroup]
+2026-12-04T11:53:00.6465855Z Collecting packaging==26.4
+2026-12-04T11:53:00.8417715Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T11:53:00.8758299Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T11:53:01.1498956Z Installing collected packages: packaging
+2026-12-04T11:53:01.2667967Z Successfully installed packaging-26.4
+2026-12-04T11:53:01.4241462Z ##[group]Run @'
+2026-12-04T11:53:01.4242136Z [36;1m@'[0m
+2026-12-04T11:53:01.4242287Z [36;1mimport ast[0m
+2026-12-04T11:53:01.4242449Z [36;1mimport hashlib[0m
+2026-12-04T11:53:01.4242625Z [36;1mimport importlib.metadata[0m
+2026-12-04T11:53:01.4242820Z [36;1mimport json[0m
+2026-12-04T11:53:01.4242971Z [36;1mimport os[0m
+2026-12-04T11:53:01.4243150Z [36;1mfrom pathlib import Path[0m
+2026-12-04T11:53:01.4243337Z [36;1mimport platform[0m
+2026-12-04T11:53:01.4243504Z [36;1mimport subprocess[0m
+2026-12-04T11:53:01.4243667Z [36;1mimport sys[0m
+2026-12-04T11:53:01.4243811Z [36;1m[0m
+2026-12-04T11:53:01.4243951Z [36;1mroot = Path.cwd()[0m
+2026-12-04T11:53:01.4244201Z [36;1mbase = "6556e370c7b179161148c03ee74c375ccdf99be5"[0m
+2026-12-04T11:53:01.4244490Z [36;1mbase_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"[0m
+2026-12-04T11:53:01.4244796Z [36;1mparent = "f134f5cfba95b0d17ead6b19b44386e5798ac24b"[0m
+2026-12-04T11:53:01.4245151Z [36;1mparent_tree = "ed2d77151a9fe5844d7cd67c5975cf21043a53ae"[0m
+2026-12-04T11:53:01.4245513Z [36;1mworkflow = ".github/workflows/resonance-application-reseal-source.yml"[0m
+2026-12-04T11:53:01.4245806Z [36;1mchanged = {[0m
+2026-12-04T11:53:01.4246196Z [36;1m    "carr-library/scripts/qualification/reseal_application_payload.py": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",[0m
+2026-12-04T11:53:01.4246797Z [36;1m    "carr-library/tests/packaging/test_application_payload_reseal.py": "73ee241d84c2216e17a98155a6f53c5b1b61f462",[0m
+2026-12-04T11:53:01.4247166Z [36;1m}[0m
+2026-12-04T11:53:01.4247307Z [36;1mfrozen = {[0m
+2026-12-04T11:53:01.4247937Z [36;1m    "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651",[0m
+2026-12-04T11:53:01.4248445Z [36;1m    "carr-library/packaging/windows_installer/maintenance.py": "3bd7ea6138102ef68d6bfb03779b1c7b2ed9cd90",[0m
+2026-12-04T11:53:01.4248949Z [36;1m    "carr-library/packaging/install_windows.py": "d1d9314fd78cec4ece69398949018e8b79977ca9",[0m
+2026-12-04T11:53:01.4249446Z [36;1m    "carr-library/src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",[0m
+2026-12-04T11:53:01.4249964Z [36;1m    "carr-library/src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",[0m
+2026-12-04T11:53:01.4250477Z [36;1m    "carr-library/src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",[0m
+2026-12-04T11:53:01.4251456Z [36;1m}[0m
+2026-12-04T11:53:01.4251593Z [36;1mdef git(*args):[0m
+2026-12-04T11:53:01.4251774Z [36;1m    return subprocess.check_output([0m
+2026-12-04T11:53:01.4252060Z [36;1m        ["git", "--no-replace-objects", "-C", str(root), *args], timeout=30)[0m
+2026-12-04T11:53:01.4252329Z [36;1mdef tree(commit):[0m
+2026-12-04T11:53:01.4252491Z [36;1m    rows = {}[0m
+2026-12-04T11:53:01.4252730Z [36;1m    for row in git("ls-tree", "-rz", "--full-tree", commit).split(b"\0"):[0m
+2026-12-04T11:53:01.4252999Z [36;1m        if row:[0m
+2026-12-04T11:53:01.4253181Z [36;1m            header, path = row.split(b"\t", 1)[0m
+2026-12-04T11:53:01.4253445Z [36;1m            mode, kind, identity = header.decode("ascii").split()[0m
+2026-12-04T11:53:01.4253707Z [36;1m            name = path.decode("utf-8")[0m
+2026-12-04T11:53:01.4253917Z [36;1m            assert name not in rows[0m
+2026-12-04T11:53:01.4254124Z [36;1m            rows[name] = (mode, kind, identity)[0m
+2026-12-04T11:53:01.4254327Z [36;1m    return rows[0m
+2026-12-04T11:53:01.4254485Z [36;1mdef snapshot(pins):[0m
+2026-12-04T11:53:01.4254657Z [36;1m    result = {}[0m
+2026-12-04T11:53:01.4254840Z [36;1m    for name, identity in pins.items():[0m
+2026-12-04T11:53:01.4255058Z [36;1m        raw = (root / name).read_bytes()[0m
+2026-12-04T11:53:01.4255393Z [36;1m        assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == identity[0m
+2026-12-04T11:53:01.4256911Z [36;1m        assert git("rev-parse", "HEAD:" + name).decode().strip() == identity[0m
+2026-12-04T11:53:01.4257250Z [36;1m        if name.endswith(".py"):[0m
+2026-12-04T11:53:01.4257548Z [36;1m            ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))[0m
+2026-12-04T11:53:01.4257927Z [36;1m        result[name] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}[0m
+2026-12-04T11:53:01.4258227Z [36;1m    return result[0m
+2026-12-04T11:53:01.4258462Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-04T11:53:01.4258800Z [36;1massert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")[0m
+2026-12-04T11:53:01.4259151Z [36;1massert importlib.metadata.version("packaging") == "26.4"[0m
+2026-12-04T11:53:01.4259452Z [36;1mhead = git("rev-parse", "HEAD").decode().strip()[0m
+2026-12-04T11:53:01.4259706Z [36;1massert head == os.environ["GITHUB_SHA"][0m
+2026-12-04T11:53:01.4260039Z [36;1massert git("show", "-s", "--format=%P", head).decode().strip() == parent[0m
+2026-12-04T11:53:01.4260384Z [36;1massert git("show", "-s", "--format=%P", parent).decode().strip() == base[0m
+2026-12-04T11:53:01.4260730Z [36;1massert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree[0m
+2026-12-04T11:53:01.4261074Z [36;1massert git("rev-parse", base + "^{tree}").decode().strip() == base_tree[0m
+2026-12-04T11:53:01.4261356Z [36;1mold, new = tree(base), tree(head)[0m
+2026-12-04T11:53:01.4261555Z [36;1madded = set(changed) | {workflow}[0m
+2026-12-04T11:53:01.4261831Z [36;1massert len(old) == 3258 and len(new) == 3261 and set(new) == set(old) | added[0m
+2026-12-04T11:53:01.4262249Z [36;1massert not set(old) & added and all(new[name] == value for name, value in old.items())[0m
+2026-12-04T11:53:01.4262615Z [36;1mfor name, identity in changed.items():[0m
+2026-12-04T11:53:01.4262865Z [36;1m    assert new[name] == ("100644", "blob", identity)[0m
+2026-12-04T11:53:01.4263118Z [36;1massert new[workflow][:2] == ("100644", "blob")[0m
+2026-12-04T11:53:01.4263349Z [36;1mprior = tree(parent)[0m
+2026-12-04T11:53:01.4263522Z [36;1mprior_pins = {[0m
+2026-12-04T11:53:01.4263904Z [36;1m    "carr-library/scripts/qualification/reseal_application_payload.py": "12f707221dab39ecf7af5d10e02c3d39164afbd1",[0m
+2026-12-04T11:53:01.4264498Z [36;1m    "carr-library/tests/packaging/test_application_payload_reseal.py": "181968a49b74e7ca555f36dc8c7dc282e005d85c",[0m
+2026-12-04T11:53:01.4265079Z [36;1m    workflow: "314096d763ff9875d88c3115ff76ee7cbfd7e763",[0m
+2026-12-04T11:53:01.4265313Z [36;1m}[0m
+2026-12-04T11:53:01.4265499Z [36;1massert set(prior) == set(new) and len(prior) == 3261[0m
+2026-12-04T11:53:01.4265819Z [36;1massert {name for name in new if new[name] != prior[name]} == added[0m
+2026-12-04T11:53:01.4266130Z [36;1massert all(prior[name] == ("100644", "blob", identity)[0m
+2026-12-04T11:53:01.4266398Z [36;1m           for name, identity in prior_pins.items())[0m
+2026-12-04T11:53:01.4266690Z [36;1massert all(prior[name] == value for name, value in old.items())[0m
+2026-12-04T11:53:01.4266981Z [36;1mfor name, identity in frozen.items():[0m
+2026-12-04T11:53:01.4267246Z [36;1m    assert old[name] == new[name] == ("100644", "blob", identity)[0m
+2026-12-04T11:53:01.4267545Z [36;1mpins = {**changed, **frozen, workflow: new[workflow][2]}[0m
+2026-12-04T11:53:01.4268184Z [36;1mbefore = snapshot(pins)[0m
+2026-12-04T11:53:01.4268514Z [36;1msubprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)[0m
+2026-12-04T11:53:01.4268866Z [36;1mout = root / "reseal-source-evidence"[0m
+2026-12-04T11:53:01.4269071Z [36;1mout.mkdir()[0m
+2026-12-04T11:53:01.4269326Z [36;1mreport = {"schema": "resonance-application-reseal-source-contracts/1",[0m
+2026-12-04T11:53:01.4269706Z [36;1m          "status": "FAIL", "application_base": base, "application_tree": base_tree,[0m
+2026-12-04T11:53:01.4270160Z [36;1m          "qualification_commit": head, "qualification_tree": git("rev-parse", "HEAD^{tree}").decode().strip(),[0m
+2026-12-04T11:53:01.4271042Z [36;1m          "qualification_parent": parent, "qualification_parent_tree": parent_tree,[0m
+2026-12-04T11:53:01.4271469Z [36;1m          "platform": sys.platform, "python": sys.version, "machine": platform.machine(),[0m
+2026-12-04T11:53:01.4271886Z [36;1m          "source_before": before, "packaging": importlib.metadata.version("packaging"),[0m
+2026-12-04T11:53:01.4272296Z [36;1m          "actual_successor_wheel": "NOT_ACQUIRED", "native_installation": "NOT_RUN",[0m
+2026-12-04T11:53:01.4272678Z [36;1m          "model_acquisition": "NOT_RUN", "private_payload_acquisition": "NOT_RUN",[0m
+2026-12-04T11:53:01.4273164Z [36;1m          "scope": "Complete ten finite source contracts only; real temporary Git/wheel/files, no real application payload."}[0m
+2026-12-04T11:53:01.4273551Z [36;1mchild = r'''[0m
+2026-12-04T11:53:01.4273732Z [36;1mimport json, runpy, sys, unittest[0m
+2026-12-04T11:53:01.4273987Z [36;1massert sys.flags.isolated and sys.dont_write_bytecode[0m
+2026-12-04T11:53:01.4274336Z [36;1mnamespace = runpy.run_path(sys.argv[1], run_name="_reseal_source_contracts")[0m
+2026-12-04T11:53:01.4274848Z [36;1msuite = unittest.defaultTestLoader.loadTestsFromTestCase(namespace["ApplicationPayloadResealContracts"])[0m
+2026-12-04T11:53:01.4275269Z [36;1massert suite.countTestCases() == 10[0m
+2026-12-04T11:53:01.4275534Z [36;1mresult = unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-04T11:53:01.4275920Z [36;1mvalue = {"run": result.testsRun, "failed": len(result.failures), "errors": len(result.errors),[0m
+2026-12-04T11:53:01.4276388Z [36;1m         "skipped": len(result.skipped), "unexpected_successes": len(result.unexpectedSuccesses),[0m
+2026-12-04T11:53:01.4276768Z [36;1m         "expected_failures": len(result.expectedFailures)}[0m
+2026-12-04T11:53:01.4277124Z [36;1mprint("RESEAL_CONTRACT_RESULT " + json.dumps(value, sort_keys=True), flush=True)[0m
+2026-12-04T11:53:01.4277518Z [36;1mraise SystemExit(0 if result.wasSuccessful() and result.testsRun == 10[0m
+2026-12-04T11:53:01.4277880Z [36;1m                 and not result.skipped and not result.expectedFailures else 1)[0m
+2026-12-04T11:53:01.4278148Z [36;1m'''[0m
+2026-12-04T11:53:01.4278287Z [36;1merror = None[0m
+2026-12-04T11:53:01.4278437Z [36;1mtry:[0m
+2026-12-04T11:53:01.4278625Z [36;1m    with (out / "contracts.log").open("xb") as log:[0m
+2026-12-04T11:53:01.4278967Z [36;1m        completed = subprocess.run([0m
+2026-12-04T11:53:01.4279216Z [36;1m            [sys.executable, "-I", "-B", "-X", "utf8", "-c", child,[0m
+2026-12-04T11:53:01.4279586Z [36;1m             str(root / "carr-library/tests/packaging/test_application_payload_reseal.py")],[0m
+2026-12-04T11:53:01.4279967Z [36;1m            cwd=root, stdout=log, stderr=subprocess.STDOUT, timeout=300)[0m
+2026-12-04T11:53:01.4280251Z [36;1m    raw = (out / "contracts.log").read_bytes()[0m
+2026-12-04T11:53:01.4280474Z [36;1m    assert len(raw) <= 1024 * 1024[0m
+2026-12-04T11:53:01.4280696Z [36;1m    prefix = "RESEAL_CONTRACT_RESULT "[0m
+2026-12-04T11:53:01.4281025Z [36;1m    summaries = [json.loads(line[len(prefix):]) for line in raw.decode("utf-8").splitlines()[0m
+2026-12-04T11:53:01.4281360Z [36;1m                 if line.startswith(prefix)][0m
+2026-12-04T11:53:01.4281575Z [36;1m    assert len(summaries) == 1[0m
+2026-12-04T11:53:01.4281780Z [36;1m    report["contracts"] = summaries[0][0m
+2026-12-04T11:53:01.4282034Z [36;1m    assert completed.returncode == 0 and summaries[0] == {[0m
+2026-12-04T11:53:01.4282307Z [36;1m        "run": 10, "failed": 0, "errors": 0, "skipped": 0,[0m
+2026-12-04T11:53:01.4282571Z [36;1m        "unexpected_successes": 0, "expected_failures": 0}[0m
+2026-12-04T11:53:01.4282814Z [36;1m    report["status"] = "PASS"[0m
+2026-12-04T11:53:01.4283012Z [36;1mexcept BaseException as problem:[0m
+2026-12-04T11:53:01.4283208Z [36;1m    error = problem[0m
+2026-12-04T11:53:01.4283413Z [36;1m    report["error_type"] = type(problem).__name__[0m
+2026-12-04T11:53:01.4283715Z [36;1mfinally:[0m
+2026-12-04T11:53:01.4283855Z [36;1m    try:[0m
+2026-12-04T11:53:01.4284027Z [36;1m        report["source_after"] = snapshot(pins)[0m
+2026-12-04T11:53:01.4284261Z [36;1m        assert report["source_after"] == before[0m
+2026-12-04T11:53:01.4284611Z [36;1m        subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True, timeout=30)[0m
+2026-12-04T11:53:01.4284963Z [36;1m        report["source_unchanged"] = True[0m
+2026-12-04T11:53:01.4285187Z [36;1m    except BaseException as problem:[0m
+2026-12-04T11:53:01.4285765Z [36;1m        report["status"] = "FAIL"[0m
+2026-12-04T11:53:01.4285992Z [36;1m        report["source_unchanged"] = False[0m
+2026-12-04T11:53:01.4286194Z [36;1m        if error is None:[0m
+2026-12-04T11:53:01.4286376Z [36;1m            error = problem[0m
+2026-12-04T11:53:01.4286570Z [36;1m    if (out / "contracts.log").exists():[0m
+2026-12-04T11:53:01.4286805Z [36;1m        raw = (out / "contracts.log").read_bytes()[0m
+2026-12-04T11:53:01.4287036Z [36;1m        assert len(raw) <= 1024 * 1024[0m
+2026-12-04T11:53:01.4287355Z [36;1m        report["contracts_log"] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}[0m
+2026-12-04T11:53:01.4287747Z [36;1m        report["complete_contract_output"] = raw.decode("utf-8", "replace")[0m
+2026-12-04T11:53:01.4288117Z [36;1m    encoded = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True)[0m
+2026-12-04T11:53:01.4288471Z [36;1m    (out / "result.json").write_text(encoded + "\n", encoding="utf-8")[0m
+2026-12-04T11:53:01.4288804Z [36;1m    safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-04T11:53:01.4289170Z [36;1m    assert len(safe.encode("ascii")) <= 2 * 1024 * 1024 and json.loads(safe) == report[0m
+2026-12-04T11:53:01.4289470Z [36;1m    print(safe, flush=True)[0m
+2026-12-04T11:53:01.4289654Z [36;1mif error is not None:[0m
+2026-12-04T11:53:01.4289825Z [36;1m    raise error[0m
+2026-12-04T11:53:01.4290001Z [36;1m'@ | python -I -B -X utf8 -[0m
+2026-12-04T11:53:01.4290289Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Complete ten reseal source contracts failed.' }[0m
+2026-12-04T11:53:01.4349606Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T11:53:01.4349874Z env:
+2026-12-04T11:53:01.4350031Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:53:01.4350331Z   PYTHONUTF8: 1
+2026-12-04T11:53:01.4350478Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:53:01.4350641Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:53:01.4351115Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:01.4351450Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:53:01.4351782Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:01.4352090Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:01.4352381Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:01.4352618Z ##[endgroup]
+2026-12-04T11:53:25.1793678Z {
+2026-12-04T11:53:25.1794110Z   "actual_successor_wheel": "NOT_ACQUIRED",
+2026-12-04T11:53:25.1794602Z   "application_base": "6556e370c7b179161148c03ee74c375ccdf99be5",
+2026-12-04T11:53:25.1795136Z   "application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+2026-12-04T11:53:25.1805456Z   "complete_contract_output": "test_actual_git_wheels_and_all_original_bytes_bind_only_reviewed_successor (_reseal_source_contracts.ApplicationPayloadResealContracts.test_actual_git_wheels_and_all_original_bytes_bind_only_reviewed_successor) ... ok\r\ntest_another_real_committed_package_change_is_refused_before_publication (_reseal_source_contracts.ApplicationPayloadResealContracts.test_another_real_committed_package_change_is_refused_before_publication) ... ok\r\ntest_copy_time_original_mutation_is_not_published (_reseal_source_contracts.ApplicationPayloadResealContracts.test_copy_time_original_mutation_is_not_published) ... ok\r\ntest_existing_destination_and_original_nested_destination_remain_untouched (_reseal_source_contracts.ApplicationPayloadResealContracts.test_existing_destination_and_original_nested_destination_remain_untouched) ... ok\r\ntest_only_one_exact_original_application_lock_line_is_replaced (_reseal_source_contracts.ApplicationPayloadResealContracts.test_only_one_exact_original_application_lock_line_is_replaced) ... ok\r\ntest_original_changed_or_undeclared_payload_cannot_be_inherited (_reseal_source_contracts.ApplicationPayloadResealContracts.test_original_changed_or_undeclared_payload_cannot_be_inherited) ... ok\r\ntest_same_version_stale_wheel_cannot_be_relabelled_as_successor (_reseal_source_contracts.ApplicationPayloadResealContracts.test_same_version_stale_wheel_cannot_be_relabelled_as_successor) ... ok\r\ntest_unrelated_valid_wheel_metadata_change_is_refused (_reseal_source_contracts.ApplicationPayloadResealContracts.test_unrelated_valid_wheel_metadata_change_is_refused) ... ok\r\ntest_wheel_change_after_source_verification_is_refused (_reseal_source_contracts.ApplicationPayloadResealContracts.test_wheel_change_after_source_verification_is_refused) ... ok\r\ntest_wrong_qualified_hash_or_source_tree_cannot_bless_a_new_payload (_reseal_source_contracts.ApplicationPayloadResealContracts.test_wrong_qualified_hash_or_source_tree_cannot_bless_a_new_payload) ... ok\r\n\r\n----------------------------------------------------------------------\r\nRan 10 tests in 21.586s\r\n\r\nOK\r\nRESEAL_CONTRACT_RESULT {\"errors\": 0, \"expected_failures\": 0, \"failed\": 0, \"run\": 10, \"skipped\": 0, \"unexpected_successes\": 0}\r\n",
+2026-12-04T11:53:25.1815397Z   "contracts": {
+2026-12-04T11:53:25.1815605Z     "errors": 0,
+2026-12-04T11:53:25.1815809Z     "expected_failures": 0,
+2026-12-04T11:53:25.1816038Z     "failed": 0,
+2026-12-04T11:53:25.1816227Z     "run": 10,
+2026-12-04T11:53:25.1816407Z     "skipped": 0,
+2026-12-04T11:53:25.1816626Z     "unexpected_successes": 0
+2026-12-04T11:53:25.1816852Z   },
+2026-12-04T11:53:25.1817042Z   "contracts_log": {
+2026-12-04T11:53:25.1817251Z     "bytes": 2204,
+2026-12-04T11:53:25.1817615Z     "sha256": "dd90f3c778af22f88d482b0d1eb0fb0fe1293ef5507e60a9e6221433b14437b5"
+2026-12-04T11:53:25.1818018Z   },
+2026-12-04T11:53:25.1818188Z   "machine": "AMD64",
+2026-12-04T11:53:25.1818415Z   "model_acquisition": "NOT_RUN",
+2026-12-04T11:53:25.1818691Z   "native_installation": "NOT_RUN",
+2026-12-04T11:53:25.1819852Z   "packaging": "26.4",
+2026-12-04T11:53:25.1820065Z   "platform": "win32",
+2026-12-04T11:53:25.1820295Z   "private_payload_acquisition": "NOT_RUN",
+2026-12-04T11:53:25.1820734Z   "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+2026-12-04T11:53:25.1821248Z   "qualification_commit": "0881e8de24e6725a8f4ee9e0a24d43cde65b121f",
+2026-12-04T11:53:25.1821710Z   "qualification_parent": "f134f5cfba95b0d17ead6b19b44386e5798ac24b",
+2026-12-04T11:53:25.1822185Z   "qualification_parent_tree": "ed2d77151a9fe5844d7cd67c5975cf21043a53ae",
+2026-12-04T11:53:25.1822689Z   "qualification_tree": "a96eb8837c7ebbdeba4ba0f86b8db40064576433",
+2026-12-04T11:53:25.1823178Z   "schema": "resonance-application-reseal-source-contracts/1",
+2026-12-04T11:53:25.1823825Z   "scope": "Complete ten finite source contracts only; real temporary Git/wheel/files, no real application payload.",
+2026-12-04T11:53:25.1824368Z   "source_after": {
+2026-12-04T11:53:25.1824696Z     ".github/workflows/resonance-application-reseal-source.yml": {
+2026-12-04T11:53:25.1825087Z       "bytes": 11774,
+2026-12-04T11:53:25.1825453Z       "sha256": "233bbd0bd6294903b406ae2bfe6c9e847cf3f2b3f7e0f698e4f20428b27d3ac6"
+2026-12-04T11:53:25.1825866Z     },
+2026-12-04T11:53:25.1826091Z     "carr-library/packaging/install_windows.py": {
+2026-12-04T11:53:25.1826438Z       "bytes": 28090,
+2026-12-04T11:53:25.1826784Z       "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+2026-12-04T11:53:25.1827198Z     },
+2026-12-04T11:53:25.1828062Z     "carr-library/packaging/source_wheel.py": {
+2026-12-04T11:53:25.1828371Z       "bytes": 14980,
+2026-12-04T11:53:25.1828721Z       "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+2026-12-04T11:53:25.1829135Z     },
+2026-12-04T11:53:25.1829415Z     "carr-library/packaging/windows_installer/maintenance.py": {
+2026-12-04T11:53:25.1829771Z       "bytes": 39844,
+2026-12-04T11:53:25.1830122Z       "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85"
+2026-12-04T11:53:25.1830769Z     },
+2026-12-04T11:53:25.1831065Z     "carr-library/scripts/qualification/reseal_application_payload.py": {
+2026-12-04T11:53:25.1831443Z       "bytes": 13276,
+2026-12-04T11:53:25.1831765Z       "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389"
+2026-12-04T11:53:25.1832136Z     },
+2026-12-04T11:53:25.1832374Z     "carr-library/src/carr_library/file_publication.py": {
+2026-12-04T11:53:25.1832716Z       "bytes": 2514,
+2026-12-04T11:53:25.1833081Z       "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+2026-12-04T11:53:25.1833523Z     },
+2026-12-04T11:53:25.1833784Z     "carr-library/src/carr_library/installation_lease.py": {
+2026-12-04T11:53:25.1834138Z       "bytes": 12562,
+2026-12-04T11:53:25.1834508Z       "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+2026-12-04T11:53:25.1834944Z     },
+2026-12-04T11:53:25.1835216Z     "carr-library/src/carr_library/managed_installation.py": {
+2026-12-04T11:53:25.1835564Z       "bytes": 4177,
+2026-12-04T11:53:25.1835908Z       "sha256": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93"
+2026-12-04T11:53:25.1836323Z     },
+2026-12-04T11:53:25.1836625Z     "carr-library/tests/packaging/test_application_payload_reseal.py": {
+2026-12-04T11:53:25.1837019Z       "bytes": 14785,
+2026-12-04T11:53:25.1837363Z       "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4"
+2026-12-04T11:53:25.1837765Z     }
+2026-12-04T11:53:25.1837934Z   },
+2026-12-04T11:53:25.1838122Z   "source_before": {
+2026-12-04T11:53:25.1838461Z     ".github/workflows/resonance-application-reseal-source.yml": {
+2026-12-04T11:53:25.1838845Z       "bytes": 11774,
+2026-12-04T11:53:25.1839223Z       "sha256": "233bbd0bd6294903b406ae2bfe6c9e847cf3f2b3f7e0f698e4f20428b27d3ac6"
+2026-12-04T11:53:25.1839641Z     },
+2026-12-04T11:53:25.1839869Z     "carr-library/packaging/install_windows.py": {
+2026-12-04T11:53:25.1840402Z       "bytes": 28090,
+2026-12-04T11:53:25.1840754Z       "sha256": "367eb5d816f83db6f3270dac10574b790a7afc3aea1d32e5917292f391fcb868"
+2026-12-04T11:53:25.1841159Z     },
+2026-12-04T11:53:25.1841381Z     "carr-library/packaging/source_wheel.py": {
+2026-12-04T11:53:25.1841674Z       "bytes": 14980,
+2026-12-04T11:53:25.1842039Z       "sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+2026-12-04T11:53:25.1842449Z     },
+2026-12-04T11:53:25.1842726Z     "carr-library/packaging/windows_installer/maintenance.py": {
+2026-12-04T11:53:25.1843104Z       "bytes": 39844,
+2026-12-04T11:53:25.1843480Z       "sha256": "705b462b26331dead99a99763264d13df7ab7e8a164765e745c7f92a0dba3c85"
+2026-12-04T11:53:25.1843905Z     },
+2026-12-04T11:53:25.1844226Z     "carr-library/scripts/qualification/reseal_application_payload.py": {
+2026-12-04T11:53:25.1844631Z       "bytes": 13276,
+2026-12-04T11:53:25.1844993Z       "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389"
+2026-12-04T11:53:25.1845439Z     },
+2026-12-04T11:53:25.1845716Z     "carr-library/src/carr_library/file_publication.py": {
+2026-12-04T11:53:25.1846077Z       "bytes": 2514,
+2026-12-04T11:53:25.1846456Z       "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+2026-12-04T11:53:25.1846875Z     },
+2026-12-04T11:53:25.1847123Z     "carr-library/src/carr_library/installation_lease.py": {
+2026-12-04T11:53:25.1847464Z       "bytes": 12562,
+2026-12-04T11:53:25.1847837Z       "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+2026-12-04T11:53:25.1848433Z     },
+2026-12-04T11:53:25.1848710Z     "carr-library/src/carr_library/managed_installation.py": {
+2026-12-04T11:53:25.1849059Z       "bytes": 4177,
+2026-12-04T11:53:25.1849416Z       "sha256": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93"
+2026-12-04T11:53:25.1849827Z     },
+2026-12-04T11:53:25.1850146Z     "carr-library/tests/packaging/test_application_payload_reseal.py": {
+2026-12-04T11:53:25.1850767Z       "bytes": 14785,
+2026-12-04T11:53:25.1851149Z       "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4"
+2026-12-04T11:53:25.1851588Z     }
+2026-12-04T11:53:25.1851790Z   },
+2026-12-04T11:53:25.1852009Z   "source_unchanged": true,
+2026-12-04T11:53:25.1852283Z   "status": "PASS"
+2026-12-04T11:53:25.1852540Z }
+2026-12-04T11:53:25.2504105Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T11:53:25.2504484Z with:
+2026-12-04T11:53:25.2504994Z   name: application-reseal-source-windows-latest-47329127244-1
+2026-12-04T11:53:25.2505282Z   path: reseal-source-evidence/
+2026-12-04T11:53:25.2505479Z   if-no-files-found: error
+2026-12-04T11:53:25.2505650Z   retention-days: 14
+2026-12-04T11:53:25.2505810Z   compression-level: 6
+2026-12-04T11:53:25.2505970Z   overwrite: false
+2026-12-04T11:53:25.2506126Z   include-hidden-files: false
+2026-12-04T11:53:25.2506308Z   archive: true
+2026-12-04T11:53:25.2506468Z env:
+2026-12-04T11:53:25.2506610Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T11:53:25.2506784Z   PYTHONUTF8: 1
+2026-12-04T11:53:25.2506925Z   PYTHONUNBUFFERED: 1
+2026-12-04T11:53:25.2507120Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T11:53:25.2507368Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:25.2507747Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T11:53:25.2508074Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:25.2508364Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:25.2508654Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T11:53:25.2508889Z ##[endgroup]
+2026-12-04T11:53:25.3961921Z With the provided path, there will be 2 files uploaded
+2026-12-04T11:53:25.3967450Z Artifact name is valid!
+2026-12-04T11:53:25.3968930Z Root directory input is valid!
+2026-12-04T11:53:25.6139950Z Uploading artifact: application-reseal-source-windows-latest-47329127244-1.zip
+2026-12-04T11:53:25.6169615Z Beginning upload of artifact content to blob storage
+2026-12-04T11:53:25.6647434Z Uploaded bytes 2556
+2026-12-04T11:53:25.6758767Z Finished uploading artifact content to blob storage!
+2026-12-04T11:53:25.6759484Z SHA256 digest of uploaded artifact is e250bef1cfd791ee310fe68f1026bbff024211ff58e8817ae31b779a04b74eea
+2026-12-04T11:53:25.6760329Z Finalizing artifact upload
+2026-12-04T11:53:26.0974461Z Artifact application-reseal-source-windows-latest-47329127244-1 successfully finalized. Artifact ID 15839356133
+2026-12-04T11:53:26.0975353Z Artifact application-reseal-source-windows-latest-47329127244-1 has been successfully uploaded! Final size is 2556 bytes. Artifact ID is 15839356133
+2026-12-04T11:53:26.0983160Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47329127244/artifacts/15839356133
+2026-12-04T11:53:26.1370943Z Post job cleanup.
+2026-12-04T11:53:26.2792321Z Post job cleanup.
+2026-12-04T11:53:26.4408468Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T11:53:26.4700172Z git version 2.56.1.windows.1
+2026-12-04T11:53:26.4755959Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\151cd6e8-43c8-460c-8e5d-df0c54e3935d\.gitconfig'
+2026-12-04T11:53:26.4773798Z Temporarily overriding HOME='D:\a\_temp\151cd6e8-43c8-460c-8e5d-df0c54e3935d' before making global git config changes
+2026-12-04T11:53:26.4774640Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T11:53:26.4782988Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T11:53:26.5105264Z Removing SSH command configuration
+2026-12-04T11:53:26.5118806Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T11:53:26.5493550Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T11:53:27.0296206Z Removing HTTP extra header
+2026-12-04T11:53:27.0304890Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T11:53:27.0680801Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T11:53:27.5378530Z Removing includeIf entries pointing to credentials config files
+2026-12-04T11:53:27.5388605Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T11:53:27.5712982Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T11:53:28.0454900Z Cleaning up orphan processes

@@ -1,0 +1,241 @@
+name: Retain exact official Gemma4 source notices
+on:
+  push:
+    branches: [resonance/gemma4-official-notices-20261204-764ac38]
+    paths: [.github/workflows/resonance-gemma4-official-notices.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read only the two exact official text notices
+        timeout-minutes: 3
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import http.client
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import ssl
+          import subprocess
+          import time
+          from urllib.parse import urljoin, urlsplit
+          
+          APP = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          TREE = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          WORKFLOW = ".github/workflows/resonance-gemma4-official-notices.yml"
+          ROWS = (
+              ("MODEL_CARD.md", "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/raw/29d097773436b69ff9feafd636ab4cf873786537/README.md", "huggingface.co"),
+              ("MODEL-LICENSE.txt", "https://gemma.ai/resources/apache-2.md.txt", "gemma.ai"),
+          )
+          LIMIT = 128 * 1024
+          START = time.monotonic()
+          DEADLINE = START + 120
+          root = Path.cwd()
+          out = root / "gemma4-notices-evidence"
+          out.mkdir()
+          report = {"schema": "resonance-gemma4-official-notices/1", "status": "FAIL",
+                    "application": APP, "application_tree": TREE,
+                    "model_revision": "29d097773436b69ff9feafd636ab4cf873786537",
+                    "files": {}, "model_acquisition": "NOT_RUN", "native_acquisition": "NOT_RUN",
+                    "model_execution": "NOT_RUN"}
+          
+          def require(value, message):
+              if not value:
+                  raise ValueError(message)
+          
+          def git(*args):
+              return subprocess.check_output(
+                  ["git", "--no-replace-objects", "-C", str(root), *args], timeout=20)
+          
+          def inventory(commit):
+              rows = {}
+              for row in git("ls-tree", "-rz", "--full-tree", commit).split(b"\0"):
+                  if row:
+                      header, path = row.split(b"\t", 1)
+                      mode, kind, identity = header.decode("ascii").split()
+                      path = path.decode("utf-8")
+                      require(path not in rows, "Repeated tracked path.")
+                      rows[path] = (mode, kind, identity)
+              return rows
+          
+          def remaining():
+              value = DEADLINE - time.monotonic()
+              require(value > 0, "Shared notice deadline exhausted.")
+              return min(20.0, value)
+          
+          def admitted(url, host):
+              value = urlsplit(url)
+              require(value.scheme == "https" and value.hostname == host
+                      and value.port in (None, 443) and value.username is None
+                      and value.password is None and not value.fragment
+                      and value.netloc == host and len(url) <= 4096
+                      and not any(ord(c) < 32 for c in url),
+                      "Notice URL is outside its fixed HTTPS host.")
+              return value
+          
+          def single(headers, name):
+              values = headers.get_all(name, [])
+              require(len(values) <= 1, "Ambiguous HTTP framing.")
+              return values[0] if values else None
+          
+          def acquire(url, host):
+              current, seen, redirects = url, set(), []
+              for hop in range(4):
+                  value = admitted(current, host)
+                  require(current not in seen, "Repeated notice redirect.")
+                  seen.add(current)
+                  path = value.path or "/"
+                  if value.query:
+                      path += "?" + value.query
+                  connection = http.client.HTTPSConnection(
+                      host, timeout=remaining(), context=ssl.create_default_context())
+                  response = None
+                  try:
+                      connection.request("GET", path, headers={
+                          "Accept": "text/plain, text/markdown;q=0.9",
+                          "Accept-Encoding": "identity",
+                          "User-Agent": "Resonance-fixed-notice-reader/1",
+                          "Connection": "close",
+                      })
+                      response = connection.getresponse()
+                      if response.status in (301, 302, 303, 307, 308):
+                          location = single(response.headers, "Location")
+                          require(type(location) is str and location and hop < 3,
+                                  "Notice redirect is absent or exceeds its fixed bound.")
+                          target = urljoin(current, location)
+                          target_parts = admitted(target, host)
+                          redirects.append({"status": response.status, "host": target_parts.hostname,
+                                            "path": target_parts.path, "query_present": bool(target_parts.query)})
+                          current = target
+                          continue
+                      require(response.status == 200, "Official notice did not return HTTP200.")
+                      encoding = single(response.headers, "Content-Encoding")
+                      require(encoding in (None, "", "identity"), "Encoded notice is not admitted.")
+                      media = single(response.headers, "Content-Type")
+                      require(type(media) is str and media.split(";", 1)[0].strip().lower()
+                              in ("text/plain", "text/markdown"), "Official notice is not plain text.")
+                      length, transfer = single(response.headers, "Content-Length"), single(
+                          response.headers, "Transfer-Encoding")
+                      require(not (length is not None and transfer is not None),
+                              "Conflicting HTTP framing.")
+                      expected = None
+                      if length is not None:
+                          require(re.fullmatch(r"[1-9][0-9]{0,6}", length) is not None,
+                                  "Invalid declared notice length.")
+                          expected = int(length)
+                          require(expected <= LIMIT, "Official notice exceeds its byte bound.")
+                      else:
+                          require(type(transfer) is str and transfer.lower() == "chunked",
+                                  "A complete declared-length or chunked response is required.")
+                      blocks, count = [], 0
+                      while True:
+                          timeout = remaining()
+                          if connection.sock is not None:
+                              connection.sock.settimeout(timeout)
+                          block = response.read(min(4096, LIMIT - count + 1))
+                          if not block:
+                              break
+                          count += len(block)
+                          require(count <= LIMIT, "Official notice exceeds its byte bound.")
+                          blocks.append(block)
+                      remaining()
+                      raw = b"".join(blocks)
+                      require(raw and (expected is None or len(raw) == expected),
+                              "Incomplete official notice body.")
+                      text = raw.decode("utf-8", "strict")
+                      require(text.encode("utf-8") == raw and "\0" not in text,
+                              "Official notice is not exact ordinary UTF8 text.")
+                      return raw, text, {"initial_url": url,
+                          "final_host": value.hostname, "final_path": value.path,
+                          "final_query_present": bool(value.query), "redirects": redirects,
+                          "status": response.status, "content_type": media,
+                          "declared_bytes": expected, "transfer_encoding": transfer}
+                  finally:
+                      if response is not None:
+                          response.close()
+                      connection.close()
+              raise ValueError("Official notice redirect limit exceeded.")
+          
+          failure = None
+          try:
+              require(not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN"),
+                      "Authenticated data access is not permitted.")
+              head = git("rev-parse", "HEAD").decode().strip()
+              require(head == os.environ["GITHUB_SHA"], "Unexpected source head.")
+              require(git("show", "-s", "--format=%P", head).decode().strip() == APP,
+                      "Unexpected source parent.")
+              require(git("rev-parse", APP + "^{tree}").decode().strip() == TREE,
+                      "Unexpected source base tree.")
+              old, new = inventory(APP), inventory(head)
+              require(len(old) == 3258 and len(new) == 3259
+                      and set(new) == set(old) | {WORKFLOW} and WORKFLOW not in old
+                      and all(new[name] == value for name, value in old.items())
+                      and new[WORKFLOW][:2] == ("100644", "blob"), "Unexpected tracked source union.")
+              source = (root / WORKFLOW).read_bytes()
+              require(source == git("show", "HEAD:" + WORKFLOW), "Workflow checkout bytes changed.")
+              report.update(qualification_commit=head,
+                  qualification_tree=git("rev-parse", "HEAD^{tree}").decode().strip(),
+                  workflow_git_blob=new[WORKFLOW][2],
+                  workflow_bytes=len(source), workflow_sha256=hashlib.sha256(source).hexdigest())
+              for name, url, host in ROWS:
+                  raw, text, framing = acquire(url, host)
+                  if name == "MODEL_CARD.md":
+                      require(text.startswith("---") and "license: apache-2.0" in text
+                              and "gemma_4_license" in text and "Gemma 4" in text,
+                              "The fixed model card does not contain its declared license identity.")
+                  else:
+                      require("Apache License" in text and "Version 2.0, January 2004" in text
+                              and "END OF TERMS AND CONDITIONS" in text,
+                              "The linked original license is incomplete.")
+                  with (out / name).open("xb") as stream:
+                      stream.write(raw)
+                  report["files"][name] = {"bytes": len(raw),
+                      "sha256": hashlib.sha256(raw).hexdigest(),
+                      "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode("ascii")
+                                               + b"\0" + raw).hexdigest(),
+                      "utf8": text, "http": framing}
+              require(set(report["files"]) == {row[0] for row in ROWS}, "Incomplete notice set.")
+              require((root / WORKFLOW).read_bytes() == source, "Workflow changed during observation.")
+              subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"],
+                             check=True, timeout=20)
+              report.update(status="PASS", source_unchanged=True)
+          except BaseException as error:
+              failure = type(error).__name__
+              report["error_type"] = failure
+          finally:
+              report["elapsed_seconds"] = time.monotonic() - START
+              encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+              require(len(encoded.encode("ascii")) <= 2 * 1024 * 1024, "Notice report exceeds its bound.")
+              safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              require(json.loads(safe) == report, "Escaped notice report does not roundtrip.")
+              (out / "notice-evidence.json").write_text(encoded + "\n", encoding="ascii")
+              pieces = [safe[index:index + 4096] for index in range(0, len(safe), 4096)]
+              require(len(pieces) <= 512, "Notice report has too many chunks.")
+              print("GEMMA_NOTICE_REPORT_BEGIN", flush=True)
+              for index, piece in enumerate(pieces):
+                  row = json.dumps({"index": index, "total": len(pieces), "data": piece}, ensure_ascii=True)
+                  row = row.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+                  print("GEMMA_NOTICE_CHUNK " + row, flush=True)
+              print("GEMMA_NOTICE_REPORT_END", flush=True)
+          if failure is not None:
+              raise SystemExit("Official notice acquisition failed: " + failure)
+          PY
+      - name: Retain exact original notices and complete evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gemma4-official-notices-${{ github.run_id }}-${{ github.run_attempt }}
+          path: gemma4-notices-evidence/
+          if-no-files-found: error
+          retention-days: 14

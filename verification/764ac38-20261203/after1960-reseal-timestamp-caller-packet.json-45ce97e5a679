@@ -1,0 +1,130 @@
+{
+  "schema": "resonance-reseal-timestamp-source-gate-candidate/1",
+  "status": "SOURCE_REVIEWED_PUBLICATION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/application-payload-reseal-source-20261204-764ac38",
+  "parent": "f134f5cfba95b0d17ead6b19b44386e5798ac24b",
+  "parent_tree": "ed2d77151a9fe5844d7cd67c5975cf21043a53ae",
+  "commit": "0881e8de24e6725a8f4ee9e0a24d43cde65b121f",
+  "tree": "a96eb8837c7ebbdeba4ba0f86b8db40064576433",
+  "original_application": "6556e370c7b179161148c03ee74c375ccdf99be5",
+  "original_application_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+  "source_packet": "d625df2c59cda46eeac2d50cbea76dfa88bdaac9",
+  "source_peer": "3a0005075c702bbc8a99660cdea3cecbc35a5cec",
+  "previous_actual": "02ab0611274d49b1532a5ac41d16b2c829f66ef8",
+  "workflow": {
+    "path": ".github/workflows/resonance-application-reseal-source.yml",
+    "base": "314096d763ff9875d88c3115ff76ee7cbfd7e763",
+    "blob": "b01ab03f1a613c716595ef6f33ad5c1ab19db2b4",
+    "bytes": 11774,
+    "sha256": "233bbd0bd6294903b406ae2bfe6c9e847cf3f2b3f7e0f698e4f20428b27d3ac6",
+    "transforms": [
+      {
+        "before": "          fetch-depth: 2\n",
+        "after": "          fetch-depth: 3\n"
+      },
+      {
+        "before": "          base_tree = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n",
+        "after": "          base_tree = \"9e9e9ff2c419461e5584fe6059311dcd2d69f464\"\n          parent = \"f134f5cfba95b0d17ead6b19b44386e5798ac24b\"\n          parent_tree = \"ed2d77151a9fe5844d7cd67c5975cf21043a53ae\"\n"
+      },
+      {
+        "before": "\"carr-library/scripts/qualification/reseal_application_payload.py\": \"12f707221dab39ecf7af5d10e02c3d39164afbd1\",",
+        "after": "\"carr-library/scripts/qualification/reseal_application_payload.py\": \"7458e54e101a45017adcc6d3a57291e5bf4c3e56\","
+      },
+      {
+        "before": "\"carr-library/tests/packaging/test_application_payload_reseal.py\": \"181968a49b74e7ca555f36dc8c7dc282e005d85c\",",
+        "after": "\"carr-library/tests/packaging/test_application_payload_reseal.py\": \"73ee241d84c2216e17a98155a6f53c5b1b61f462\","
+      },
+      {
+        "before": "          assert git(\"show\", \"-s\", \"--format=%P\", head).decode().strip() == base\n",
+        "after": "          assert git(\"show\", \"-s\", \"--format=%P\", head).decode().strip() == parent\n          assert git(\"show\", \"-s\", \"--format=%P\", parent).decode().strip() == base\n          assert git(\"rev-parse\", parent + \"^{tree}\").decode().strip() == parent_tree\n"
+      },
+      {
+        "before": "          assert new[workflow][:2] == (\"100644\", \"blob\")\n",
+        "after": "          assert new[workflow][:2] == (\"100644\", \"blob\")\n          prior = tree(parent)\n          prior_pins = {\n              \"carr-library/scripts/qualification/reseal_application_payload.py\": \"12f707221dab39ecf7af5d10e02c3d39164afbd1\",\n              \"carr-library/tests/packaging/test_application_payload_reseal.py\": \"181968a49b74e7ca555f36dc8c7dc282e005d85c\",\n              workflow: \"314096d763ff9875d88c3115ff76ee7cbfd7e763\",\n          }\n          assert set(prior) == set(new) and len(prior) == 3261\n          assert {name for name in new if new[name] != prior[name]} == added\n          assert all(prior[name] == (\"100644\", \"blob\", identity)\n                     for name, identity in prior_pins.items())\n          assert all(prior[name] == value for name, value in old.items())\n"
+      },
+      {
+        "before": "                    \"qualification_commit\": head, \"qualification_tree\": git(\"rev-parse\", \"HEAD^{tree}\").decode().strip(),\n",
+        "after": "                    \"qualification_commit\": head, \"qualification_tree\": git(\"rev-parse\", \"HEAD^{tree}\").decode().strip(),\n                    \"qualification_parent\": parent, \"qualification_parent_tree\": parent_tree,\n"
+      }
+    ],
+    "whole_forward_inverse_exact": true
+  },
+  "source_inverses": [
+    {
+      "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+      "base": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+      "current": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+      "bytes": 13276,
+      "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389",
+      "transforms": 1,
+      "forward": true,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+      "base": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+      "current": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
+      "bytes": 14785,
+      "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4",
+      "transforms": 2,
+      "forward": true,
+      "inverse": true
+    }
+  ],
+  "full_union": {
+    "before_leaves": 3261,
+    "after_leaves": 3261,
+    "changed": [
+      {
+        "path": ".github/workflows/resonance-application-reseal-source.yml",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "314096d763ff9875d88c3115ff76ee7cbfd7e763"
+        },
+        "after": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b01ab03f1a613c716595ef6f33ad5c1ab19db2b4"
+        }
+      },
+      {
+        "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "12f707221dab39ecf7af5d10e02c3d39164afbd1"
+        },
+        "after": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "7458e54e101a45017adcc6d3a57291e5bf4c3e56"
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+        "before": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "181968a49b74e7ca555f36dc8c7dc282e005d85c"
+        },
+        "after": {
+          "mode": "100644",
+          "type": "blob",
+          "sha": "73ee241d84c2216e17a98155a6f53c5b1b61f462"
+        }
+      }
+    ],
+    "unchanged_leaves": 3258,
+    "all_original_application_leaves_exact": true
+  },
+  "preserved": [
+    "Same complete ten real Git/wheel/file cases on both original operating systems.",
+    "Original3.11 host selector, packaging26.4, pinned actions, all deadlines, no-skip counts and full source evidence unchanged.",
+    "Full current-head→original-gate→APP lineage and all3258 application mode/type/SHA checked before execution.",
+    "Only exact helper/test pins and truthful parent/source-report fields changed; no payload/model/native acquisition."
+  ],
+  "authorization": "Root explicitly delegated review, staging and publication of this exact source-only child after the narrow timestamp peer.",
+  "actual_execution": "PENDING"
+}

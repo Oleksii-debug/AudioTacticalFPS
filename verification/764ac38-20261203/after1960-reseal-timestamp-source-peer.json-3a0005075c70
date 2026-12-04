@@ -1,0 +1,38 @@
+{
+  "schema": "resonance-reseal-timestamp-preservation-source-peer/1",
+  "status": "CLEAR_SOURCE_AND_EXISTING_TEN_CONTRACTS",
+  "reviewer": "release_state",
+  "packet": "d625df2c59cda46eeac2d50cbea76dfa88bdaac9",
+  "original_actual": "02ab0611274d49b1532a5ac41d16b2c829f66ef8",
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/reseal_application_payload.py",
+      "base": "12f707221dab39ecf7af5d10e02c3d39164afbd1",
+      "current": "7458e54e101a45017adcc6d3a57291e5bf4c3e56",
+      "bytes": 13276,
+      "sha256": "9a37ad967a2f037ee3ec31debde897306c8c58324141f26780dd8105740e9389",
+      "transforms": 1,
+      "forward": true,
+      "inverse": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_application_payload_reseal.py",
+      "base": "181968a49b74e7ca555f36dc8c7dc282e005d85c",
+      "current": "73ee241d84c2216e17a98155a6f53c5b1b61f462",
+      "bytes": 14785,
+      "sha256": "3e0cd2609ce3529c4e4020d98b0ed9715a22fbb91345e23d617b43f3fda65ed4",
+      "transforms": 2,
+      "forward": true,
+      "inverse": true
+    }
+  ],
+  "verified": [
+    "Read both complete revised sources and exact original sources.",
+    "One helper transform and two test transforms are independently unique, whole forward/inverse exact, full bytes/SHA match.",
+    "Only unchanged payload copies use shutil.copy2; replacement bytes/source wheel/lock/manifest handling and every before/after byte/inventory/source/hash check stay exact.",
+    "Positive existing real-file case first sets an old mtime and asserts exact source and destination st_mtime_ns without replacing any prior assertion.",
+    "All ten method names/order unchanged. Original postcopy mutation refusal still intercepts real copyfile used by Python3.11 copy2; actual both-OS execution will verify this path.",
+    "No original acceptance or actual02ab verdict relabeled; current timestamp refinement is source-only pending the same complete ten cases."
+  ],
+  "blockers": []
+}

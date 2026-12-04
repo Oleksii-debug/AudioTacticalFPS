@@ -1,0 +1,225 @@
+{
+  "schema": "resonance-gemma4-session-source-review/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "component_sources": {
+    "core": "c47ff8f837ada52773414084f92f4948019cd7e2",
+    "worker": "0a5c5b866aac7bd2c892e8179a0f70fdde24d0c1",
+    "source66_actual": "bfdcf6bef3f55c84f4d1af66705bf442a56cdf8e"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/gemma4/gemma4_session_evidence.py",
+      "blob": "ff6625c8be5caf7285fcc3d9c0a0eb869c93290b",
+      "bytes": 20352,
+      "sha256": "0e42c0f17b6806bdf717ad06a8033140b8e19bda1939e98fe1852c8d93b2dfb9",
+      "base_blob": "b0ee2c67e56316929627b0955266bca278d6ca50",
+      "transforms": [
+        {
+          "before": "GEOMETRY_BLOB = \"414fd6e8b38ce5725e1c9701ccd7603185d1a880\"\nGEOMETRY_SHA256 = \"aeea121d1564ade78eb9f29217d11a3e8f5e893e4f16cce125834ca855cbcf9f\"",
+          "after": "GEOMETRY_BLOB = \"87c51b0af5e7844f04bd6a0d5db1714125b2b763\"\nGEOMETRY_SHA256 = \"5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56\""
+        },
+        {
+          "before": "    require(value[\"status\"] == \"SOURCE_DERIVED_THEN_ORIGINAL_BYTES_MATCHED\"\n            and value[\"source_cause\"][\"all_directions\"] ==\n                {\"translatable_sections\": 80, \"required_posts\": 82,\n                 \"one_discovery_get\": 1, \"required_wire_records\": 83}\n            and len(value[\"all82_expected_ordered_requests\"]) == 82,\n            \"The complete original source geometry is missing.\")\n    for index, row in enumerate(value[\"all82_expected_ordered_requests\"], 2):",
+          "after": "    require(value[\"status\"] == \"SOURCE_DERIVED_FROM_PINNED_APPLICATION_ONLY\"\n            and value[\"model\"] == \"gemma4-12b-qat-q4_0-29d0977-translation-v1\"\n            and value[\"source_cause\"][\"all_directions\"] ==\n                {\"translatable_sections\": 80, \"required_posts\": 93,\n                 \"one_discovery_get\": 1, \"required_wire_records\": 94}\n            and value[\"source_cause\"][\"native\"] ==\n                {\"startup_calls\": 6, \"calls_per_translation\": 3, \"total_calls\": 285}\n            and len(value[\"all_expected_ordered_requests\"]) == 93,\n            \"The complete original source geometry is missing.\")\n    for index, row in enumerate(value[\"all_expected_ordered_requests\"], 2):"
+        },
+        {
+          "before": "        require(row[\"index\"] == index and row[\"characters\"] == len(row[\"q\"])\n                and row[\"source_sha256\"] == sha(row[\"q\"].encode(\"utf-8\")),",
+          "after": "        require(row[\"index\"] == index and row[\"characters\"] == len(row[\"q\"])\n                and 0 < row[\"characters\"] <= 1000 and row[\"q\"].strip()\n                and row[\"source_sha256\"] == sha(row[\"q\"].encode(\"utf-8\")),"
+        },
+        {
+          "before": "\"expected_posts\": 82, \"expected_wire_records\": 83",
+          "after": "\"expected_posts\": 93, \"expected_wire_records\": 94"
+        },
+        {
+          "before": "    require(value[\"schema\"] == \"resonance-hymt3-native-diagnostics/1\"",
+          "after": "    require(value[\"schema\"] == \"resonance-gemma4-native-diagnostics/1\""
+        },
+        {
+          "before": "            and value[\"startup_admission\"] == \"PASS\"\n            and value[\"assistant_token_id\"] == 127962\n            and value[\"native_alive\"] is True",
+          "after": "            and value[\"startup_admission\"] == \"PASS\"\n            and value[\"native_alive\"] is True"
+        },
+        {
+          "before": "    tape = value[\"native_wire\"]\n    expected = 250 if completed else 4",
+          "after": "    frame = value[\"frame_token_ids\"]\n    require(type(frame) is dict and set(frame) == set(core.Frame._fields)\n            and all(type(frame[name]) is list for name in core.Frame._fields),\n            \"The live native identity lacks its admitted immutable frame.\")\n    try:\n        core.checked_frame(core.Frame(*(tuple(frame[name]) for name in core.Frame._fields)))\n    except core.ProtocolError:\n        raise AssertionError(\"The live native identity has an invalid role/channel frame.\") from None\n    tape = value[\"native_wire\"]\n    expected = 285 if completed else 6"
+        },
+        {
+          "before": "    \"\"\"Data-only replay of all fixed native identities and all82 original requests.\"\"\"",
+          "after": "    \"\"\"Data-only replay of all fixed native identities and all93 source requests.\"\"\""
+        },
+        {
+          "before": "    answer_id, identity = core.admit(call, model_path)\n    require(answer_id == 127962 and live[\"native_admission\"] == identity,\n            \"The original native startup admission changed.\")",
+          "after": "    frame, identity = core.admit(call, model_path)\n    require(live[\"frame_token_ids\"] ==\n                {name: list(part) for name, part in frame._asdict().items()}\n            and live[\"native_admission\"] == identity,\n            \"The original native startup admission changed.\")"
+        },
+        {
+          "before": "    require(len(wire) == 83 and wire[0][\"method\"] == \"GET\" and wire[0][\"route\"] == \"/languages\"\n            and [row[\"index\"] for row in wire] == list(range(1, 84))",
+          "after": "    require(len(wire) == 94 and wire[0][\"method\"] == \"GET\" and wire[0][\"route\"] == \"/languages\"\n            and [row[\"index\"] for row in wire] == list(range(1, 95))"
+        },
+        {
+          "before": "    for row, expected in zip(wire[1:], original[\"all82_expected_ordered_requests\"], strict=True):",
+          "after": "    for row, expected in zip(wire[1:], original[\"all_expected_ordered_requests\"], strict=True):"
+        },
+        {
+          "before": "                                    answer_id=answer_id)",
+          "after": "                                    frame=frame)"
+        },
+        {
+          "before": "        require(actual[\"direction\"] == expected[\"direction\"] and actual[\"posts\"] == expected[\"posts\"] == 41",
+          "after": "        require(actual[\"direction\"] == expected[\"direction\"]\n                and actual[\"posts\"] == expected[\"posts\"] == {\"en-uk\": 47, \"uk-en\": 46}[expected[\"direction\"]]"
+        },
+        {
+          "before": "    require(cursor == len(rows) == 250, \"The complete native transcript has an unexplained call.\")\n    return {\"schema\": \"resonance-hymt3-native-wire-binding/1\", \"status\": \"PASS\",\n            \"source_geometry_blob\": GEOMETRY_BLOB, \"source_geometry_sha256\": GEOMETRY_SHA256,\n            \"generic_wire_records\": 83, \"translation_posts\": 82, \"native_calls\": 250,\n            \"native_completions\": 82, \"native_admission_calls\": 4,\n            \"sampling_recipe\": core.RECIPE, \"raw_output_rewriting\": False,\n            \"extra_inference_or_retry\": False, \"all_bindings\": native_bindings}",
+          "after": "    require(cursor == len(rows) == 285, \"The complete native transcript has an unexplained call.\")\n    return {\"schema\": \"resonance-gemma4-native-wire-binding/1\", \"status\": \"PASS\",\n            \"source_geometry_blob\": GEOMETRY_BLOB, \"source_geometry_sha256\": GEOMETRY_SHA256,\n            \"generic_wire_records\": 94, \"translation_posts\": 93, \"native_calls\": 285,\n            \"native_completions\": 93, \"native_admission_calls\": 6,\n            \"sampling_recipe\": core.RECIPE, \"raw_output_rewriting\": False,\n            \"raw_native_bodies_preserved\": True, \"documented_empty_framing_only\": True,\n            \"translation_wording_rewriting\": False,\n            \"model_suppressed_token_ids\": list(core.MODEL_SUPPRESSED_TOKEN_IDS),\n            \"extra_inference_or_retry\": False, \"all_bindings\": native_bindings}"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "blob": "333e3f19b94e6fae81ddf183dff6e2614cfb4ce2",
+      "bytes": 39541,
+      "sha256": "3656221b24038f2ad7cbf7a8653a9ac40f3d7dfa8c65765d9ad62bd84bf1af48",
+      "base_blob": "0fcc25dfe42dd0e08a088b44847760c55ffc223c",
+      "transforms": [
+        {
+          "before": "No model, DLL, process or network is acquired or executed. The full frozen82",
+          "after": "No model, DLL, process or network is acquired or executed. The full source93"
+        },
+        {
+          "before": "import os\nfrom pathlib import Path\nimport struct",
+          "after": "import os\nfrom pathlib import Path\nimport re\nimport struct\nimport sys"
+        },
+        {
+          "before": "from types import SimpleNamespace",
+          "after": "from types import ModuleType, SimpleNamespace"
+        },
+        {
+          "before": "ROOT = Path(os.environ.get(\"HYMT_PREPARATION_ROOT\",\n    str(APPLICATION / \"scripts/qualification/hymt3\"))).resolve(strict=True)",
+          "after": "ROOT = Path(os.environ.get(\"GEMMA4_PREPARATION_ROOT\",\n    str(APPLICATION / \"scripts/qualification/gemma4\"))).resolve(strict=True)"
+        },
+        {
+          "before": "session = load_source(\"_hymt_session_contracts\", ROOT / \"hymt3_session_evidence.py\",\n                      \"b0ee2c67e56316929627b0955266bca278d6ca50\")\ncore = load_source(\"_hymt_session_real_core\", ROOT / \"hymt3_core.py\",\n                   \"9ceeba44dd03dd69e2ba36230752e347b2f22bbc\")\nGEOMETRY_PATH = ROOT / \"frozen-request-geometry.json\"\nANSWER_ID = 127962",
+          "after": "session = load_source(\"_gemma4_session_contracts\", ROOT / \"gemma4_session_evidence.py\",\n                      \"ff6625c8be5caf7285fcc3d9c0a0eb869c93290b\")\ncore = load_source(\"_gemma4_session_real_core\", ROOT / \"gemma4_core.py\",\n                   \"c47ff8f837ada52773414084f92f4948019cd7e2\")\nGEOMETRY_PATH = ROOT / \"frozen-request-geometry.json\"\n\n\ndef special_pieces(text):\n    rows, index = [], 0\n    ordered = sorted(core.CONTROL_IDS, key=len, reverse=True)\n    while index < len(text):\n        token = next((item for item in ordered if text.startswith(item, index)), None)\n        if token is not None:\n            rows.append({\"id\": core.CONTROL_IDS[token], \"piece\": token})\n            index += len(token)\n        else:\n            rows.extend({\"id\": 1024 + byte, \"piece\": [byte]}\n                        for byte in text[index].encode(\"utf-8\"))\n            index += 1\n    return {\"tokens\": rows}\n\n\nFRAME = core.admitted_frame(special_pieces(core.PREFIX), special_pieces(core.SUFFIX))\n\n\ndef source_geometry_modules():\n    \"\"\"Execute only exact original pure source functions; no application startup.\"\"\"\n    prefix = \"_gemma4_geometry_contracts\"\n    package = ModuleType(prefix); package.__path__ = []\n    modules = {prefix: package}\n    def selected(relative, blob, names, namespace):\n        raw = (APPLICATION / relative).read_bytes()\n        actual = hashlib.sha1(b\"blob \" + str(len(raw)).encode(\"ascii\") + b\"\\0\" + raw).hexdigest()\n        if actual != blob:\n            raise AssertionError(\"The exact source geometry module changed.\")\n        nodes, found = [], set()\n        for node in ast.parse(raw).body:\n            ids = ({node.name} if isinstance(node, ast.FunctionDef) else\n                   {item.id for item in node.targets if isinstance(item, ast.Name)}\n                   if isinstance(node, ast.Assign) else set())\n            if ids & names:\n                if not ids <= names or found & ids:\n                    raise AssertionError(\"Ambiguous selected source nodes.\")\n                nodes.append(node); found.update(ids)\n        if found != names:\n            raise AssertionError(\"Missing selected source nodes.\")\n        exec(compile(ast.Module(body=nodes, type_ignores=[]), relative, \"exec\"), namespace)\n    common = {\"re\": re}\n    selected(\"src/carr_library/assistant/models.py\",\n        \"a7ca04dd22ed13df3776f7c5283443a36b36285d\", {\"text\"}, common)\n    state = ModuleType(prefix + \".translation_state\")\n    state.__dict__.update(common, __package__=prefix)\n    selected(\"src/carr_library/assistant/translation_state.py\",\n        \"29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef\",\n        {\"MAX_SOURCE_CHARACTERS\", \"GEMMA4_TRANSLATION_MODEL\", \"_GEMMA4_SOURCE_LIMIT\",\n         \"_GEMMA4_GAP\", \"_GEMMA4_ABBREVIATIONS\", \"_gemma4_sentence_end\",\n         \"split_text\", \"split_gemma4_v1_text\"}, state.__dict__)\n    literal = load_source(prefix + \".translation_literals\",\n        APPLICATION / \"src/carr_library/assistant/translation_literals.py\",\n        \"ae794ffb16428082e23805d9ff4a5fa0a2ebddd3\")\n    structure = ModuleType(prefix + \".translation_structure\")\n    structure.__dict__.update(common, __package__=prefix)\n    selected(\"src/carr_library/assistant/translation_structure.py\",\n        \"14180814455addc6e47f9dbb0bf74fa62a291078\",\n        {\"MAX_SECTIONS\", \"MAX_CHARACTERS\", \"_blocks\", \"section_parts\"}, structure.__dict__)\n    modules.update({state.__name__: state, literal.__name__: literal, structure.__name__: structure})\n    return modules, state, structure"
+        },
+        {
+          "before": "\"bos_token\": core.START, \"eos_token\": core.END, \"model_alias\": core.REVISION",
+          "after": "\"bos_token\": \"<bos>\", \"eos_token\": \"<eos>\", \"model_alias\": core.REVISION"
+        },
+        {
+          "before": "\"meta\": {\"n_ctx\": 8192, \"n_vocab\": 128167, \"n_embd\": 4096}}]})",
+          "after": "\"meta\": {\"n_ctx\": 8192, \"n_vocab\": 262144, \"n_embd\": 3840}}]})"
+        },
+        {
+          "before": "class HyMTSessionEvidenceContracts(unittest.TestCase):",
+          "after": "class Gemma4SessionEvidenceContracts(unittest.TestCase):"
+        },
+        {
+          "before": "prefix=\"hymt-session-contract-\"",
+          "after": "prefix=\"gemma4-session-contract-\""
+        },
+        {
+          "before": "    def transcript(self):\n        original = self.original()\n        model = self.root / \"held-public-synthetic.gguf\"\n        model.write_bytes(b\"finite fixture, no real model or inference\")\n        matrix = self.root / \"matrix\"\n        wire_dir = matrix / \"wire\"\n        wire_dir.mkdir(parents=True)\n        info = {\"nonce\": \"a\" * 32, \"manifest_sha256\": \"b\" * 64,\n                \"pid\": 101, \"endpoint\": \"http://127.0.0.1:18091\"}\n        records = []\n\n        def record(method, route, request, response):\n            row = {\"sequence\": len(records) + 1, \"method\": method, \"route\": route,\n                \"status\": 200, \"response_complete\": True, \"connection_closed\": True,\n                \"response_utf8_complete\": True, \"error_type\": None}\n            seal_body(row, \"request\", b\"\" if request is None else core.encoded(request))\n            seal_body(row, \"response\", core.encoded(response))\n            records.append(row)\n\n        props, models = native_catalogue(model)\n        record(\"GET\", \"/props\", None, props)\n        record(\"GET\", \"/v1/models\", None, models)\n        record(\"POST\", \"/tokenize\", {\n            \"content\": core.START + core.ANSWER + core.END, \"add_special\": False,\n            \"parse_special\": True, \"with_pieces\": True}, {\"tokens\": [\n                {\"id\": core.BOS, \"piece\": core.START},\n                {\"id\": ANSWER_ID, \"piece\": core.ANSWER},\n                {\"id\": core.EOS, \"piece\": core.END}]})\n        fixed = \"Hy-MT3 template admission.\"\n        record(\"POST\", \"/apply-template\", {\"messages\": [{\"role\": \"user\", \"content\": fixed}]},\n               {\"prompt\": core.START + fixed + core.ANSWER})\n        discovery = core.encoded(core.CATALOG)\n        (wire_dir / \"response-1.json\").write_bytes(discovery)\n        wire = [{\"index\": 1, \"method\": \"GET\", \"route\": \"/languages\",\n                 \"response_sha256\": session.sha(discovery)}]\n        for expected in original[\"all82_expected_ordered_requests\"]:\n            index, text = expected[\"index\"], expected[\"q\"]\n            source, target = expected[\"source\"], expected[\"target\"]\n            prompt = core.user_prompt(text, source, target)\n            # One synthetic ordinary token represents the complete prompt bytes.\n            # It is deliberately unrelated to any real model tokenization.\n            record(\"POST\", \"/tokenize\", {\"content\": prompt, \"add_special\": False,\n                \"parse_special\": False, \"with_pieces\": True},\n                {\"tokens\": [{\"id\": 42, \"piece\": prompt}]})\n            tokens = [core.BOS, 42, ANSWER_ID]\n            output = \"  Unmodified synthetic output \" + str(index) + \".\\r\\nУкраїна\\t  \"\n            completion = {\"index\": 0, \"id_slot\": 0, \"content\": output,\n                \"tokens\": [81, 82, core.EOS], \"tokens_predicted\": 3, \"tokens_evaluated\": 3,\n                \"stop\": True, \"truncated\": False, \"stop_type\": \"eos\", \"stopping_word\": \"\",\n                \"model\": core.REVISION, \"prompt\": core.START + prompt + core.ANSWER,\n                \"generation_settings\": native_settings()}\n            record(\"POST\", \"/completion\", core.completion_request(tokens), completion)\n            record(\"POST\", \"/detokenize\", {\"tokens\": [81, 82]}, {\"content\": output})\n            request = core.encoded({\"q\": text, \"source\": source, \"target\": target, \"format\": \"text\"})\n            response = core.encoded({\"translatedText\": output})\n            (wire_dir / (\"request-\" + str(index) + \".json\")).write_bytes(request)\n            (wire_dir / (\"response-\" + str(index) + \".json\")).write_bytes(response)\n            wire.append({\"index\": index, \"method\": \"POST\", \"route\": \"/translate\",\n                         \"request_sha256\": session.sha(request), \"response_sha256\": session.sha(response),\n                         \"source_sha256\": expected[\"source_sha256\"], \"source\": source, \"target\": target})\n        live = {\"schema\": \"resonance-hymt3-native-diagnostics/1\", \"protocol\": core.PROTOCOL,\n            \"revision\": core.REVISION, \"manifest_sha256\": info[\"manifest_sha256\"],\n            \"model\": copy.deepcopy(core.MODEL), \"native\": copy.deepcopy(core.NATIVE),\n            \"startup_admission\": \"PASS\", \"assistant_token_id\": ANSWER_ID,\n            \"native_alive\": True, \"native_cleanup_complete\": False, \"native_reader_failed\": False,\n            \"native_pid\": 202, \"native_admission\": core.native_admission(props, models, model),\n            \"native_wire\": {\"records\": records, \"total_records\": 250, \"retained_records\": 250,\n                \"dropped_records\": 0, \"retained_bytes\": sum(len(core.encoded(row)) for row in records),\n                \"readiness_poll_bodies_retained\": False}}\n        result = {\"raw_wire\": wire, \"directions\": [\n            {key: row[key] for key in (\"direction\", \"posts\", \"source_sha256\", \"source_characters\")}\n            for row in original[\"directions\"]]}\n        return live, info, original, result, matrix, model\n",
+          "after": "    def transcript(self):\n        original = self.original()\n        model = self.root / \"held-public-synthetic.gguf\"\n        model.write_bytes(b\"finite fixture, no real model or inference\")\n        matrix = self.root / \"matrix\"\n        wire_dir = matrix / \"wire\"\n        wire_dir.mkdir(parents=True)\n        info = {\"nonce\": \"a\" * 32, \"manifest_sha256\": \"b\" * 64,\n                \"pid\": 101, \"endpoint\": \"http://127.0.0.1:18091\"}\n        records = []\n\n        def record(method, route, request, response):\n            row = {\"sequence\": len(records) + 1, \"method\": method, \"route\": route,\n                \"status\": 200, \"response_complete\": True, \"connection_closed\": True,\n                \"response_utf8_complete\": True, \"error_type\": None}\n            seal_body(row, \"request\", b\"\" if request is None else core.encoded(request))\n            seal_body(row, \"response\", core.encoded(response))\n            records.append(row)\n\n        props, models = native_catalogue(model)\n        fixed = 'Gemma4 template admission.\\n\" exact source \\\\n bytes \"'\n        startup = [\n            (\"GET\", \"/props\", None, props),\n            (\"GET\", \"/v1/models\", None, models),\n            (\"POST\", \"/tokenize\", {\"content\": core.CONTROL_TEXT, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.CONTROL_TEXT)),\n            (\"POST\", \"/tokenize\", {\"content\": core.PREFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.PREFIX)),\n            (\"POST\", \"/tokenize\", {\"content\": core.SUFFIX, \"add_special\": False,\n                \"parse_special\": True, \"with_pieces\": True}, special_pieces(core.SUFFIX)),\n            (\"POST\", \"/apply-template\", {\"messages\": [{\"role\": \"user\", \"content\": fixed}],\n                \"chat_template_kwargs\": {\"enable_thinking\": False},\n                \"add_generation_prompt\": True}, {\"prompt\": core.PREFIX + fixed + core.SUFFIX})]\n        def startup_call(method, route, body):\n            expected_method, expected_route, expected_body, response = startup.pop(0)\n            self.assertEqual((method, route, body), (expected_method, expected_route, expected_body))\n            record(method, route, body, response)\n            return response\n        frame, identity = core.admit(startup_call, model)\n        self.assertEqual(startup, [])\n        self.assertEqual(frame, FRAME)\n        discovery = core.encoded(core.CATALOG)\n        (wire_dir / \"response-1.json\").write_bytes(discovery)\n        wire = [{\"index\": 1, \"method\": \"GET\", \"route\": \"/languages\",\n                 \"response_sha256\": session.sha(discovery)}]\n        for expected in original[\"all_expected_ordered_requests\"]:\n            index, text = expected[\"index\"], expected[\"q\"]\n            source, target = expected[\"source\"], expected[\"target\"]\n            prompt = core.user_prompt(text, source, target)\n            # One synthetic ordinary token represents the complete prompt bytes.\n            # It is deliberately unrelated to any real model tokenization.\n            record(\"POST\", \"/tokenize\", {\"content\": prompt, \"add_special\": False,\n                \"parse_special\": False, \"with_pieces\": True},\n                {\"tokens\": [{\"id\": 42, \"piece\": prompt}]})\n            tokens = [*FRAME.prefix, 42, *FRAME.suffix]\n            output = \"  Unmodified synthetic output \" + str(index) + \".\\r\\nУкраїна\\t  \"\n            completion = {\"index\": 0, \"id_slot\": 0, \"content\": output,\n                \"tokens\": [81, 82, core.EOT], \"tokens_predicted\": 3, \"tokens_evaluated\": len(tokens),\n                \"stop\": True, \"truncated\": False, \"stop_type\": \"eos\", \"stopping_word\": \"\",\n                \"model\": core.REVISION, \"prompt\": core.rendered_prompt(text, source, target),\n                \"generation_settings\": native_settings()}\n            record(\"POST\", \"/completion\", core.completion_request(tokens), completion)\n            record(\"POST\", \"/detokenize\", {\"tokens\": [81, 82]}, {\"content\": output})\n            request = core.encoded({\"q\": text, \"source\": source, \"target\": target, \"format\": \"text\"})\n            response = core.encoded({\"translatedText\": output})\n            (wire_dir / (\"request-\" + str(index) + \".json\")).write_bytes(request)\n            (wire_dir / (\"response-\" + str(index) + \".json\")).write_bytes(response)\n            wire.append({\"index\": index, \"method\": \"POST\", \"route\": \"/translate\",\n                         \"request_sha256\": session.sha(request), \"response_sha256\": session.sha(response),\n                         \"source_sha256\": expected[\"source_sha256\"], \"source\": source, \"target\": target})\n        live = {\"schema\": \"resonance-gemma4-native-diagnostics/1\", \"protocol\": core.PROTOCOL,\n            \"revision\": core.REVISION, \"manifest_sha256\": info[\"manifest_sha256\"],\n            \"model\": copy.deepcopy(core.MODEL), \"native\": copy.deepcopy(core.NATIVE),\n            \"startup_admission\": \"PASS\",\n            \"frame_token_ids\": {name: list(part) for name, part in FRAME._asdict().items()},\n            \"native_alive\": True, \"native_cleanup_complete\": False, \"native_reader_failed\": False,\n            \"native_pid\": 202, \"native_admission\": identity,\n            \"native_wire\": {\"records\": records, \"total_records\": 285, \"retained_records\": 285,\n                \"dropped_records\": 0, \"retained_bytes\": sum(len(core.encoded(row)) for row in records),\n                \"readiness_poll_bodies_retained\": False}}\n        result = {\"raw_wire\": wire, \"directions\": [\n            {key: row[key] for key in (\"direction\", \"posts\", \"source_sha256\", \"source_characters\")}\n            for row in original[\"directions\"]]}\n        return live, info, original, result, matrix, model\n"
+        },
+        {
+          "before": "    def test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged(self):\n        original = self.original()\n        raw = (ROOT / \"probe_installed_hymt3.py\").read_bytes()\n        self.assertEqual(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest(),\n                         \"b8cc0c14454096c3759ddefce1d35a02382fa629\")\n        nodes = [node for node in ast.parse(raw).body if isinstance(node, ast.Assign)\n                 and any(isinstance(target, ast.Name) and target.id == \"FIXTURES\" for target in node.targets)]\n        self.assertEqual(len(nodes), 1)\n        values = {\"__builtins__\": {}}\n        exec(compile(ast.Module(body=nodes, type_ignores=[]), \"<frozen-fixtures>\", \"exec\"), values)\n        quality = load_source(\"_hymt_session_frozen_corpus\", APPLICATION / \"scripts/res09_quality_cases.py\",\n                              \"38e65befbed5872258cb8a0da12fa882f98d9a25\")\n        probe = SimpleNamespace(FIXTURES=values[\"FIXTURES\"], quality=quality)\n        result = session.fixture_identity(probe, original)\n        self.assertEqual((result[\"quality_cases\"], result[\"long_sources\"],\n                          result[\"expected_posts\"], result[\"expected_wire_records\"]), (64, 2, 82, 83))\n        self.assertEqual([row[\"index\"] for row in original[\"all82_expected_ordered_requests\"]], list(range(2, 84)))\n        bad = copy.deepcopy(values[\"FIXTURES\"])\n        bad[\"en\"] = (bad[\"en\"][0], bad[\"en\"][1] + \" \")\n        with self.assertRaisesRegex(AssertionError, \"original corpus\"):\n            session.fixture_identity(SimpleNamespace(FIXTURES=bad, quality=quality), original)\n",
+          "after": "    def test_real_frozen_geometry_and_real_authored_fixture_bytes_are_unchanged(self):\n        original = self.original()\n        raw = (ROOT / \"probe_installed_gemma4.py\").read_bytes()\n        self.assertEqual(hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest(),\n                         \"ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3\")\n        nodes = [node for node in ast.parse(raw).body if isinstance(node, ast.Assign)\n                 and any(isinstance(target, ast.Name) and target.id == \"FIXTURES\" for target in node.targets)]\n        self.assertEqual(len(nodes), 1)\n        values = {\"__builtins__\": {}}\n        exec(compile(ast.Module(body=nodes, type_ignores=[]), \"<frozen-fixtures>\", \"exec\"), values)\n        quality = load_source(\"_gemma4_session_frozen_corpus\", APPLICATION / \"scripts/res09_quality_cases.py\",\n                              \"38e65befbed5872258cb8a0da12fa882f98d9a25\")\n        probe = SimpleNamespace(FIXTURES=values[\"FIXTURES\"], quality=quality)\n        result = session.fixture_identity(probe, original)\n        self.assertEqual((result[\"quality_cases\"], result[\"long_sources\"],\n                          result[\"expected_posts\"], result[\"expected_wire_records\"]), (64, 2, 93, 94))\n        self.assertEqual([row[\"index\"] for row in original[\"all_expected_ordered_requests\"]], list(range(2, 95)))\n        modules, state, structure = source_geometry_modules()\n        self.assertEqual(state.GEMMA4_TRANSLATION_MODEL, core.REVISION)\n        self.assertEqual(state._GEMMA4_SOURCE_LIMIT, 1000)\n        parts, requests, index = [], [], 2\n        with patch.dict(sys.modules, modules):\n            for language in (\"en\", \"uk\"):\n                target = \"uk\" if language == \"en\" else \"en\"\n                texts = (probe.FIXTURES[language][0] + \"\\n\" + quality.render_cases(language),\n                         probe.FIXTURES[language][1])\n                for document, text in enumerate(texts):\n                    if document:\n                        parts.append(dict(source=language, target=target, document=document,\n                                          section=None, remote=False, q=\"\\n\\n\"))\n                    sections, fence = structure._blocks(text, markdown=True)\n                    self.assertIsNone(fence)\n                    self.assertEqual(\"\".join(row[\"text\"] for row in sections), text)\n                    for section, row in enumerate(sections):\n                        chunks = structure.section_parts(row, splitter=state.split_gemma4_v1_text)\n                        self.assertEqual(\"\".join(chunks), row[\"text\"])\n                        for part, q in enumerate(chunks):\n                            remote = row[\"kind\"] != \"literal\" and bool(q.strip())\n                            item = dict(source=language, target=target, document=document,\n                                section=section, part=part, kind=row[\"kind\"], remote=remote, q=q,\n                                characters=len(q), source_sha256=session.sha(q.encode(\"utf-8\")))\n                            parts.append(item)\n                            if remote:\n                                self.assertLessEqual(len(q), 1000)\n                                requests.append(dict(index=index, **{key: value for key, value in item.items()\n                                                                    if key != \"remote\"}))\n                                index += 1\n        self.assertEqual(parts, original[\"all_source_parts\"])\n        self.assertEqual(requests, original[\"all_expected_ordered_requests\"])\n        self.assertEqual([sum(row[\"source\"] == language for row in requests) for language in (\"en\", \"uk\")],\n                         [47, 46])\n        bad = copy.deepcopy(values[\"FIXTURES\"])\n        bad[\"en\"] = (bad[\"en\"][0], bad[\"en\"][1] + \" \")\n        with self.assertRaisesRegex(AssertionError, \"original corpus\"):\n            session.fixture_identity(SimpleNamespace(FIXTURES=bad, quality=quality), original)\n"
+        },
+        {
+          "before": "raw.replace(b'\"required_posts\": 82', b'\"required_posts\": 80', 1)",
+          "after": "raw.replace(b'\"required_posts\": 93', b'\"required_posts\": 82', 1)"
+        },
+        {
+          "before": "    def test_full250_native_bodies_bind_exact82_frozen_sources_and_verbatim_outputs(self):\n        fixture = self.transcript()\n        before = {path.name: path.read_bytes() for path in (fixture[4] / \"wire\").iterdir()}\n        with patch.object(session.http.client, \"HTTPConnection\", side_effect=AssertionError(\"No network in replay.\")):\n            proof = self.verify(fixture)\n        self.assertEqual((proof[\"generic_wire_records\"], proof[\"translation_posts\"],\n                          proof[\"native_calls\"], proof[\"native_completions\"]), (83, 82, 250, 82))\n        self.assertEqual(len(proof[\"all_bindings\"]), 82)\n        self.assertEqual(proof[\"all_bindings\"][0][\"native_sequences\"], [5, 6, 7])\n        self.assertEqual(proof[\"all_bindings\"][-1][\"native_sequences\"], [248, 249, 250])\n        self.assertFalse(proof[\"raw_output_rewriting\"])\n        self.assertFalse(proof[\"extra_inference_or_retry\"])\n        self.assertEqual(before, {path.name: path.read_bytes() for path in (fixture[4] / \"wire\").iterdir()})\n        self.assertIn(b\"Unmodified synthetic output 2.\", before[\"response-2.json\"])\n        self.assertIn(b\"\\\\r\\\\n\", before[\"response-2.json\"])\n",
+          "after": "    def test_full285_native_bodies_bind_exact93_frozen_sources_and_verbatim_outputs(self):\n        fixture = self.transcript()\n        before = {path.name: path.read_bytes() for path in (fixture[4] / \"wire\").iterdir()}\n        with patch.object(session.http.client, \"HTTPConnection\", side_effect=AssertionError(\"No network in replay.\")):\n            proof = self.verify(fixture)\n        self.assertEqual((proof[\"generic_wire_records\"], proof[\"translation_posts\"],\n                          proof[\"native_calls\"], proof[\"native_completions\"]), (94, 93, 285, 93))\n        self.assertEqual(len(proof[\"all_bindings\"]), 93)\n        self.assertEqual(proof[\"all_bindings\"][0][\"native_sequences\"], [7, 8, 9])\n        self.assertEqual(proof[\"all_bindings\"][-1][\"native_sequences\"], [283, 284, 285])\n        self.assertFalse(proof[\"raw_output_rewriting\"])\n        self.assertFalse(proof[\"extra_inference_or_retry\"])\n        self.assertTrue(proof[\"raw_native_bodies_preserved\"])\n        self.assertTrue(proof[\"documented_empty_framing_only\"])\n        self.assertFalse(proof[\"translation_wording_rewriting\"])\n        self.assertEqual(proof[\"model_suppressed_token_ids\"], [258883, 258882])\n        self.assertEqual(before, {path.name: path.read_bytes() for path in (fixture[4] / \"wire\").iterdir()})\n        self.assertIn(b\"Unmodified synthetic output 2.\", before[\"response-2.json\"])\n        self.assertIn(b\"\\\\r\\\\n\", before[\"response-2.json\"])\n"
+        },
+        {
+          "before": "for key, value in ((\"protocol\", \"other\"), (\"assistant_token_id\", 127959),",
+          "after": "for key, value in ((\"protocol\", \"other\"), (\"frame_token_ids\", {\"prefix\": [2]}),"
+        },
+        {
+          "before": "(\"dropped_records\", 1), (\"total_records\", 251), (\"retained_bytes\", 0)",
+          "after": "(\"dropped_records\", 1), (\"total_records\", 286), (\"retained_bytes\", 0)"
+        },
+        {
+          "before": "        startup[\"native_wire\"][\"records\"] = startup[\"native_wire\"][\"records\"][:4]\n        startup[\"native_wire\"].update(total_records=4, retained_records=4)\n        self.assertEqual(len(session.check_live(startup, info, core, completed=False)), 4)",
+          "after": "        startup[\"native_wire\"][\"records\"] = startup[\"native_wire\"][\"records\"][:6]\n        startup[\"native_wire\"].update(total_records=6, retained_records=6)\n        self.assertEqual(len(session.check_live(startup, info, core, completed=False)), 6)"
+        },
+        {
+          "before": "self.assertEqual(self.verify(fixture)[\"translation_posts\"], 82)",
+          "after": "self.assertEqual(self.verify(fixture)[\"translation_posts\"], 93)"
+        },
+        {
+          "before": "for key, value in ((\"posts\", 40), (\"source_characters\", 1), (\"source_sha256\", \"0\" * 64))",
+          "after": "for key, value in ((\"posts\", 41), (\"source_characters\", 1), (\"source_sha256\", \"0\" * 64))"
+        },
+        {
+          "before": "record = live[\"native_wire\"][\"records\"][5]\n            response",
+          "after": "record = live[\"native_wire\"][\"records\"][7]\n            response"
+        },
+        {
+          "before": "record = live[\"native_wire\"][\"records\"][6]\n        seal_body",
+          "after": "record = live[\"native_wire\"][\"records\"][8]\n        seal_body"
+        },
+        {
+          "before": "record = live[\"native_wire\"][\"records\"][4]\n        request",
+          "after": "record = live[\"native_wire\"][\"records\"][6]\n        request"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/gemma4/frozen-request-geometry.json",
+      "blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+      "bytes": 226434,
+      "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+    }
+  ],
+  "all_unique_forward_inverse_and_readbacks": true,
+  "geometry": {
+    "application_commit": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "application_tree": "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb",
+    "source_state": "29c1fdbca9fde300d9b2f850a4dc3a4cd0e63cef",
+    "frozen_original_probe": "b8cc0c14454096c3759ddefce1d35a02382fa629",
+    "delivered_probe": "ee10dda8e9309cf3a4bd04126ecd94304fb7f8d3",
+    "fixed_corpus": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "directions": [
+      {
+        "direction": "en-uk",
+        "posts": 47,
+        "short": 39,
+        "long": 8
+      },
+      {
+        "direction": "uk-en",
+        "posts": 46,
+        "short": 39,
+        "long": 7
+      }
+    ],
+    "post_count": 93,
+    "generic_wire": 94,
+    "native_startup": 6,
+    "native_total": 285,
+    "all78_original_short_request_bytes_equal": true,
+    "all_note_long_source_hashes_equal": true,
+    "complete464_source_parts_preserved": true,
+    "new_actual_wire": "NOT_RUN",
+    "crosscheck": "The first existing source contract now executes only AST-selected byte-pinned real models.text, state splitters and structure block/section functions with the real literal module. It derives every original section/part and all93 expected q values independently of the JavaScript inventory."
+  },
+  "source_scope": {
+    "session_inverse_transforms": 14,
+    "contract_inverse_transforms": 21,
+    "contract_methods": 18,
+    "complete_Win32_Job_witness_tail_byte_exact": true,
+    "original_final7_lifetime_contract_bodies_byte_exact": true,
+    "all_original18_purposes_retained": true,
+    "real_native_inference": "NOT_RUN",
+    "semantic_quality": "NOT_RUN",
+    "live_trace_before_force_stop_mandatory": true,
+    "optional_sink_does_not_establish_parent_cleanup": true,
+    "native_data_replay": "Exact six-call Frame admission plus one completion and full raw detokenization for each93 retained generic body. Only the core's declared empty structural framing is interpreted; translation wording is never rewritten.",
+    "model_suppression_ids": [
+      258883,
+      258882
+    ]
+  },
+  "pending": "Independent full session/18 API and geometry peer, then actual complete source gate in product caller before any model acquisition."
+}
