@@ -1933,7 +1933,7 @@ class AudioStudioDialog:
             self._error(exc)
 
     def kx47_voice(self, event=None):
-        if self.busy or self.closed:
+        if self.busy or self.closed or getattr(self, 'close_pending', False):
             return
         from ..audio.kx47_voice_profile import create_voice_profile, transfer_voice_profile
         from ..operations import ResourceRequest
@@ -1941,12 +1941,26 @@ class AudioStudioDialog:
         from .speech_preparation import choose_kx47_installation
         from uuid import uuid4
 
-        wx = self.wx
+        wx, window = self.wx, self.dialog
+        controller = getattr(self, 'controller', None)
+        job_token = getattr(self, '_job_token', None)
+        # A new explicit command may follow a previously cancelled job.
+        # Clear its old signal only here, never between the modal steps.
+        self.cancelled.clear()
+
+        def abandoned():
+            return (self.cancelled.is_set() or self.closed or self.busy
+                    or getattr(self, 'close_pending', False)
+                    or self.dialog is not window
+                    or getattr(self, 'controller', None) is not controller
+                    or getattr(self, '_job_token', None) is not job_token)
 
         def choose_file(title, wildcard, style, default_file=''):
-            picker = wx.FileDialog(self.dialog, _studio_text(self, title), wildcard=wildcard, style=style, defaultFile=default_file)
+            if abandoned():
+                return ()
+            picker = wx.FileDialog(window, _studio_text(self, title), wildcard=wildcard, style=style, defaultFile=default_file)
             try:
-                if picker.ShowModal() != wx.ID_OK:
+                if picker.ShowModal() != wx.ID_OK or abandoned():
                     return ()
                 if style & wx.FD_MULTIPLE:
                     return tuple(map(Path, picker.GetPaths()))
@@ -1955,53 +1969,53 @@ class AudioStudioDialog:
                 picker.Destroy()
 
         try:
-            mode = wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a local voice operation.'), _studio_text(self, 'KX-47 voices'),
+            mode = wx.SingleChoiceDialog(window, _studio_text(self, 'Choose a local voice operation.'), _studio_text(self, 'KX-47 voices'),
                 [_studio_text(self, 'Create a profile from same-speaker PCM WAV references'), _studio_text(self, 'Transfer a profile to recorded speech'),
                  _studio_text(self, 'Register an OpenVoice profile as a local speaking voice'),
                  _studio_text(self, 'Create and register a local speaking voice from WAV recordings'),
                  _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript')])
             try:
-                if mode.ShowModal() != wx.ID_OK:
+                if mode.ShowModal() != wx.ID_OK or abandoned():
                     return
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if selected not in (0, 1, 2, 3, 4):
+            if abandoned() or type(selected) is not int or selected not in (0, 1, 2, 3, 4):
                 return
             enroll = selected == 0
-            root = choose_kx47_installation(self.dialog, wx)
-            if root is None:
+            root = choose_kx47_installation(window, wx)
+            if root is None or abandoned():
                 return
             wav, npz = 'PCM WAV (*.wav)|*.wav', 'OpenVoice profile (*.npz)|*.npz'
             load = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
             if selected == 4:
                 recording = choose_file('Select the authorized mono 24 kHz PCM16 voice WAV', wav, load)
-                if recording:
+                if recording and not abandoned():
                     from .kx47_omnivoice_dialog import show_omnivoice
                     show_omnivoice(self, root, recording[0])
                 return
             if selected == 2:
                 profile = choose_file('Select the authorized local OpenVoice profile', npz, load)
-                if profile:
+                if profile and not abandoned():
                     from .kx47_named_voice_dialog import show_named_voice
                     show_named_voice(self, root, profile[0])
                 return
             if selected == 3:
                 recordings = choose_file('Select WAV references of one authorized speaker', wav, load | wx.FD_MULTIPLE)
-                if recordings:
+                if recordings and not abandoned():
                     from .kx47_named_voice_dialog import show_named_voice
                     show_named_voice(self, root, recordings=recordings)
                 return
             reference = choose_file('Select WAV references of one authorized speaker' if enroll else 'Select a PCM speech WAV',
                                     wav, load | wx.FD_MULTIPLE if enroll else load)
-            if not reference:
+            if not reference or abandoned():
                 return
             profile = () if enroll else choose_file('Select the local OpenVoice profile', npz, load)
-            if not enroll and not profile:
+            if abandoned() or (not enroll and not profile):
                 return
             destination = choose_file('Save a new voice profile' if enroll else 'Save a new transferred WAV',
                                       npz if enroll else wav, wx.FD_SAVE, 'voice.npz' if enroll else 'take.wav')
-            if not destination:
+            if not destination or abandoned():
                 return
 
             def work():
