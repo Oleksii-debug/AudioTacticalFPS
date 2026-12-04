@@ -1,0 +1,83 @@
+name: Observe exact policy representations in both Windows shells
+on:
+  push:
+    branches: ['resonance/qwen-policy-representation-026d-20261204']
+    paths: ['.github/workflows/resonance-qwen-policy-representation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qwen-policy-representation-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  original-representation:
+    name: Windows / original policy / read-only representation observation
+    runs-on: windows-2022
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact LF declarations
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind the exact original source and read-only observation
+        id: bind
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = & git --no-replace-objects rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'The workflow checkout differs.' }
+          $parent = & git --no-replace-objects rev-parse 'HEAD^'
+          if ($LASTEXITCODE -ne 0 -or $parent -cne '14003785610c18b625a24cdd12f6ce65115f8159') { throw 'The original product parent differs.' }
+          $actual = @(& git --no-replace-objects diff-tree --no-commit-id --name-only -r HEAD)
+          if ($LASTEXITCODE -ne 0) { throw 'The source delta could not be read.' }
+          $expected = @('.github/scripts/invoke-canonical-receiver-offline.ps1','.github/scripts/observe-policy-representation.ps1','.github/workflows/resonance-qwen-policy-representation.yml','carr-library/docs/acceptance/policy-representation-026d/original-before.json')
+          if ($actual.Count -ne 4 -or @(Compare-Object -CaseSensitive ($actual | Sort-Object) ($expected | Sort-Object)).Count -ne 0) { throw 'Only four diagnostic additions are allowed.' }
+          $pins = @(
+            @{path='.github/scripts/invoke-canonical-receiver-offline.ps1';bytes=50320;sha256='6ebf3addc5c102adf0f5f6dd2eb7eb599eccd8da8757002d2868361f05ad0734'},
+            @{path='carr-library/docs/acceptance/policy-representation-026d/original-before.json';bytes=6325;sha256='5a6a789ecb27102564545daed5dac9c033772e63e880a5311e6520ca18a99d23'},
+            @{path='.github/scripts/observe-policy-representation.ps1';bytes=9295;sha256='8e46c6ab09c80a2d7a6bf3286af8c2a0780177b0859b34e4c227b4c4609203b8'}
+          )
+          foreach ($pin in $pins) {
+            $item = Get-Item -LiteralPath $pin.path
+            if ($item.PSIsContainer -or $item.Length -ne $pin.bytes -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $pin.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'A fixed diagnostic input differs.' }
+          }
+          $output = Join-Path $env:RUNNER_TEMP ('policy-representation-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $output) { throw 'A fresh observation directory is required.' }
+          $null = [IO.Directory]::CreateDirectory($output)
+          Write-Output 'SOURCE_BOUND: original normalizer and original failed phase; only read-only CIM observations.'
+      - name: Observe original and controlled representations in PowerShell 7
+        if: ${{ steps.bind.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .github/scripts/observe-policy-representation.ps1 -Label pwsh
+      - name: Observe original and controlled representations in Windows PowerShell 5
+        if: ${{ always() && steps.bind.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $host5 = Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
+          & $host5 -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File .github/scripts/observe-policy-representation.ps1 -Label winps
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve original observation records
+        if: ${{ always() && steps.bind.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: qwen-policy-representation-${{ github.sha }}
+          path: ${{ runner.temp }}/policy-representation-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Require diagnostic sources unchanged
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & git diff --cached --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $untracked = @(& git ls-files --others --exclude-standard)
+          if ($LASTEXITCODE -ne 0 -or $untracked.Count -ne 0) { throw 'Unexpected source output.' }
