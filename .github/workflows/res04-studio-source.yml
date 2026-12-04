@@ -109,7 +109,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/audio/test_res04_voice_distance_native.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require controlled recording pause, cancel and retained take contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -127,7 +127,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_mix_admission.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_res04_mix_admission.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained output integrity, book provenance and render budget polling
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
