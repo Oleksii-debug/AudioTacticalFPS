@@ -250,7 +250,10 @@ def test_inline_mixed_lossless():
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
 
 
-@pytest.mark.parametrize('url', ['https://example.invalid/path?n=42', 'mailto:editor@example.invalid'])
+@pytest.mark.parametrize('url', [
+    'https://example.invalid/path?n=42', 'mailto:editor@example.invalid',
+    '<https://example.invalid/a(b)?n=42>', '<mailto:editor@example.invalid>',
+])
 def test_inline_structure_preserves_destinations_and_old_receipt_numbering(url):
     from carr_library.assistant.translation_structure import (
         capture_text, parts_and_mask, section_results, source_text)
