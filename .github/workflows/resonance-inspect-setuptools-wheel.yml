@@ -1,0 +1,127 @@
+name: Inspect exact original setuptools wheel metadata
+on:
+  push:
+    branches:
+      - resonance/inspect-setuptools-wheel-20261204-764ac38
+    paths:
+      - .github/workflows/resonance-inspect-setuptools-wheel.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read every pinned public wheel byte and owning metadata path
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath
+          import ssl
+          import time
+          import urllib.request
+          import zipfile
+          
+          URL = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl"
+          EXPECTED_BYTES = 876263
+          EXPECTED_SHA = "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+          DEADLINE = time.monotonic() + 180
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          opener = urllib.request.build_opener(
+              urllib.request.ProxyHandler({}), NoRedirect(),
+              urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+          request = urllib.request.Request(URL, headers={"User-Agent": "Resonance-fixed-wheel-metadata-inspection"})
+          chunks, count, checksum = [], 0, hashlib.sha256()
+          with opener.open(request, timeout=30) as response:
+              require(response.status == 200 and response.geturl() == URL, "Fixed original wheel response changed.")
+              length = response.headers.get("Content-Length")
+              require(length is None or (length.isdigit() and int(length) == EXPECTED_BYTES), "Fixed wheel size header changed.")
+              while True:
+                  require(time.monotonic() < DEADLINE, "Fixed wheel read deadline.")
+                  block = response.read(min(65536, EXPECTED_BYTES - count + 1))
+                  if not block:
+                      break
+                  count += len(block)
+                  require(count <= EXPECTED_BYTES, "Fixed wheel grew.")
+                  chunks.append(block)
+                  checksum.update(block)
+          raw = b"".join(chunks)
+          require(count == EXPECTED_BYTES and checksum.hexdigest() == EXPECTED_SHA, "Fixed original wheel bytes differ.")
+          files, metadata, seen = [], [], set()
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              require(0 < len(entries) <= 10000, "Wheel member count exceeds inspection allowance.")
+              require(sum(item.file_size for item in entries) <= 64 * 1024**2, "Wheel expanded allowance exceeded.")
+              for item in entries:
+                  require(time.monotonic() < DEADLINE, "Full wheel CRC/hash deadline.")
+                  parts = PurePosixPath(item.filename).parts
+                  require(parts and not item.filename.startswith("/") and "\\" not in item.filename
+                          and all(part not in ("", ".", "..") for part in parts)
+                          and not any(ord(c) < 32 for c in item.filename)
+                          and item.filename not in seen, "Unsafe or duplicate original wheel member.")
+                  seen.add(item.filename)
+                  require(not item.flag_bits & 1 and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                          and 0 <= item.file_size <= 16 * 1024**2, "Unsupported original wheel member.")
+                  value, total = hashlib.sha256(), 0
+                  with archive.open(item) as stream:
+                      while True:
+                          require(time.monotonic() < DEADLINE, "Full wheel member read deadline.")
+                          block = stream.read(65536)
+                          if not block:
+                              break
+                          total += len(block)
+                          require(total <= item.file_size, "Original member grew.")
+                          value.update(block)
+                  require(total == item.file_size, "Original member size changed.")
+                  row = {"path": item.filename, "bytes": total, "sha256": value.hexdigest(),
+                         "crc32": format(item.CRC, "08x"), "compressed_bytes": item.compress_size,
+                         "directory": item.is_dir()}
+                  files.append(row)
+                  if len(parts) >= 2 and parts[-2].endswith(".dist-info") and parts[-1] in ("METADATA", "WHEEL", "RECORD"):
+                      metadata.append({**row, "kind": parts[-1], "distribution_directory": "/".join(parts[:-1]),
+                                       "top_level_owner": len(parts) == 2})
+          owners = [row for row in metadata if row["top_level_owner"]]
+          nested = [row for row in metadata if not row["top_level_owner"]]
+          require({row["distribution_directory"] for row in owners} == {"setuptools-84.2.1.dist-info"}
+                  and len(owners) == 3 and {row["kind"] for row in owners} == {"METADATA", "WHEEL", "RECORD"},
+                  "The actual top-level owning distribution differs.")
+          value = {
+              "schema": "resonance-setuptools-original-wheel-data-inspection/1",
+              "status": "PASS_COMPLETE_ORIGINAL_WHEEL_DATA_READ",
+              "inspection_commit": os.environ["GITHUB_SHA"],
+              "inspection_run": os.environ["GITHUB_RUN_ID"], "inspection_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "source_metadata_blob": "6e642b8e1e379442f018ab28a9182f338eec9521",
+              "original_failing_audit_raw_blob": "10d375b0ac6ee05183f38860940324cba0a9d3e3",
+              "wheel": {"name": "setuptools-84.2.1-py3-none-any.whl", "url": URL,
+                        "bytes": count, "sha256": checksum.hexdigest()},
+              "archive_members": len(files), "archive_expanded_bytes": sum(row["bytes"] for row in files),
+              "full_crc_and_sha256_read": True, "files": files,
+              "top_level_owning_metadata": owners, "nested_metadata": nested,
+              "metadata_counts": {kind: {"top_level": sum(row["kind"] == kind for row in owners),
+                                        "nested": sum(row["kind"] == kind for row in nested)}
+                                  for kind in ("METADATA", "WHEEL", "RECORD")},
+              "payload_import": "NOT_RUN", "installation": "NOT_RUN", "extraction": "NOT_RUN",
+              "runtime_or_model_execution": "NOT_RUN",
+          }
+          # The complete report is data; escaping also prevents log-command interpretation.
+          encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False)
+          safe = encoded.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          require(json.loads(safe) == value and len(safe.encode("ascii")) <= 4 * 1024**2,
+                  "Complete safe wheel report exceeded its allowance.")
+          print("SETUPTOOLS_ORIGINAL_WHEEL_JSON_BEGIN", flush=True)
+          print(safe, flush=True)
+          print("SETUPTOOLS_ORIGINAL_WHEEL_JSON_END", flush=True)
+          PY
