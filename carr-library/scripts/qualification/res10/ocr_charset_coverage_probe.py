@@ -84,8 +84,11 @@ def configure(lang):
 
 def fresh(lang, base, candidate, receipt, out):
     r=json.loads(receipt.read_text(encoding='utf-8'))
+    fixture=r.get('fixture_only') is True
     if r['lang']!=lang or r['execution']!='PASS' or r['base_sha256']!=line.sha(base) or r['candidate_sha256']!=line.sha(candidate):
         raise ValueError('fresh candidate receipt mismatch')
+    if not fixture and (r.get('training')!='PASS' or not r.get('parent_candidate_sha256') or r['candidate_sha256']==r['base_sha256']):
+        raise ValueError('fresh qualification requires a derived trained model')
     prior_text=set(map(page.norm,r['training_lines']+r['holdout_lines']))
     prior_fonts=set(r['training_fonts'].values())|set(r['holdout_fonts'].values())
     fresh_fonts={line.sha(line.font_path(f)) for f in (*FRESH_LINE_FONTS,*FRESH_PAGE_FONTS)}
@@ -95,10 +98,22 @@ def fresh(lang, base, candidate, receipt, out):
     line.EVAL_FONTS=FRESH_LINE_FONTS
     out.mkdir(parents=True,exist_ok=False)
     line_dir=out/'lines'; line_dir.mkdir()
+    models={'baseline':line.sha(base),'candidate':line.sha(candidate)}
+    receipt_sha=line.sha(receipt)
+    (out/'training-receipt.json').write_bytes(receipt.read_bytes())
+    if line.sha(out/'training-receipt.json')!=receipt_sha:
+        raise ValueError('fresh training receipt copy changed')
+    fonts={f:line.sha(line.font_path(f)) for f in FRESH_LINE_FONTS}
     rows,summary,passed=line.evaluate(lang,base,candidate,line_dir)
-    (line_dir/'report.json').write_text(json.dumps({'summary':summary,'rows':rows,'quality':'PASS_SYNTHETIC_ONLY' if passed else 'FAIL'},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    line_quality='PASS_SYNTHETIC_ONLY' if passed else 'FAIL'
+    (line_dir/'report.json').write_text(json.dumps({'lang':lang,'execution':'PASS','fixture_only':fixture,'models':models,'fonts':fonts,'training_report_sha256':receipt_sha,'summary':summary,'rows':rows,'quality':line_quality},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     page.FONTS=FRESH_PAGE_FONTS; page.PAGES[lang]=FRESH_PAGES[lang]
     page.evaluate(lang,base,candidate,receipt,out/'pages')
+    p=json.loads((out/'pages'/'page-report.json').read_text(encoding='utf-8'))
+    if p['models']!=models or models!={'baseline':line.sha(base),'candidate':line.sha(candidate)} or line.sha(receipt)!=receipt_sha:
+        raise ValueError('fresh evidence identity changed')
+    quality='NOT_APPLICABLE_FIXTURE' if fixture else 'PASS_SYNTHETIC_ONLY' if passed and p['quality']=='PASS_SYNTHETIC_ONLY' else 'FAIL'
+    (out/'fresh-report.json').write_text(json.dumps({'lang':lang,'execution':'PASS','fixture_only':fixture,'models':models,'training_report_sha256':receipt_sha,'line_quality':line_quality,'page_quality':p['quality'],'quality':quality},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 
 
 def main():
