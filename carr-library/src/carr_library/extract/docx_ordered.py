@@ -6,13 +6,17 @@ from importlib.metadata import version
 from carr_library.catalog.office_archive import validate_office
 
 
-def _require_visible_text_paths(body, qn):
+def _require_visible_text_paths(root, qn):
     """Reject literal body text omitted by python-docx's ordered iterators."""
+    bodies = root.iter(qn('w:body'))
+    body = next(bodies, None)
+    if body is None or body.getparent() is not root or next(bodies, None) is not None:
+        raise ValueError('unsupported body structure requires review')
     run, paragraph, hyperlink = (qn(name) for name in ('w:r', 'w:p', 'w:hyperlink'))
     cell, row, table = (qn(name) for name in ('w:tc', 'w:tr', 'w:tbl'))
     text_tag = qn('w:t')
     unsupported = {qn(name) for name in ('w:instrText', 'w:delInstrText', 'w:delText')}
-    for element in body.iter():
+    for element in root.iter():
         if element.tag in unsupported:
             raise ValueError('unsupported body structure requires review')
         if element.tag != text_tag:
@@ -92,7 +96,7 @@ def extract_docx(data: bytes):
             raise ValueError('external styles require review')
         if any(element.tag in hidden for element in parse_xml(rel.target_part.blob).iter()):
             raise ValueError('unsupported hidden text style requires review')
-    _require_visible_text_paths(doc.element.body, qn)
+    _require_visible_text_paths(doc.element, qn)
     records = []
     total = 0
 
