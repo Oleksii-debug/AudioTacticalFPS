@@ -318,6 +318,8 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     before_transmission()
     current_profile()
     before_transmission()
+    # The cancellation probe may change the saved authority without stopping.
+    current_profile()
     output = gateway.perform(profile, request, approval=approval,
         operation_id=operation_id, estimated_micros=0, cancelled=cancelled)
     before_review()
@@ -331,4 +333,7 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     before_review()
     current_profile()
     before_review()
+    # Do not return a reviewed proposal after a non-stopping probe changed
+    # the selected profile or its ledger. This is not an atomic filesystem lock.
+    current_profile()
     return plan
