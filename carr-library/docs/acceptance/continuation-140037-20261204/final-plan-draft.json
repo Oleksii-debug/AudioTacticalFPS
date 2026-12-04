@@ -1,0 +1,215 @@
+{
+  "schema": "resonance.final-product-distribution/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "source_tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+  "source_files": 4143,
+  "tag": "resonance-windows-14003785610c",
+  "title": "Резонанс — Windows 14003785610c",
+  "prerelease": false,
+  "receiver_blob": "a630beaca662425033a67902b4347205682a30ba",
+  "core": null,
+  "gates": {
+    "producer": {
+      "run_id": 47356574839,
+      "attempt": 1,
+      "commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+      "branch": "resonance/canonical-focused-product-audio-bytecode-20261204",
+      "workflow": ".github/workflows/resonance-canonical-focused-product.yml",
+      "jobs": {
+        "145122587200": "Windows / exact current source / full installed and transferable core"
+      }
+    },
+    "full-audio": {
+      "run_id": 47356649677,
+      "attempt": 1,
+      "commit": "9c40258293bc57f2224eaee5bbea2252f81f1233",
+      "branch": "resonance/canonical-full-audio-bytecode-20261204",
+      "workflow": ".github/workflows/resonance-canonical-audio-shards.yml",
+      "jobs": {
+        "145122850328": "Windows / complete current audio collection authority",
+        "145124411422": "Windows / original audio part 3 of eight",
+        "145124411436": "Windows / original audio part 5 of eight",
+        "145124411447": "Windows / original audio part 4 of eight",
+        "145124411472": "Windows / original audio part 6 of eight",
+        "145124411473": "Windows / original audio part 2 of eight",
+        "145124411477": "Windows / original audio part 1 of eight",
+        "145124411479": "Windows / original audio part 0 of eight",
+        "145124411592": "Windows / original audio part 7 of eight",
+        "145133850382": "Require every collected test exactly once across all eight original parts"
+      }
+    },
+    "core-qwen-voice": null,
+    "hymt": null,
+    "musicgen": null
+  },
+  "companions": {
+    "omnivoice-original": {
+      "artifact": {
+        "id": 15782596861,
+        "name": "res02-omnivoice-avx2-observations-f72400e646a550d70cf5d77b1170c7ea9c559337",
+        "bytes": 5165163,
+        "sha256": "6dc44998b6558f9e56b4848313ec303ee967fdd58cc428513e9ac537315ff691"
+      },
+      "run_id": 47221659574,
+      "commit": "f72400e646a550d70cf5d77b1170c7ea9c559337",
+      "asset_name": "Resonance-OmniVoice-AVX2-Original-15782596861.zip"
+    },
+    "musicgen-code": null
+  },
+  "accepted_scope": {
+    "status": "UNBOUND_UNTIL_ALL_CURRENT_ACTUAL_GATES_AND_FINAL_ORIGINAL_RECORDS_CLOSE",
+    "audio": {
+      "status": "ACTUAL_COMPLETE_PASS_DURABLE_EVIDENCE_COMMIT_PENDING",
+      "current_product": "14003785610c18b625a24cdd12f6ce65115f8159",
+      "actual_source": "9c40258293bc57f2224eaee5bbea2252f81f1233",
+      "actual_product": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
+      "cases": 25348,
+      "authority_sha256": "3addb0e789316faaac79c8e6eb067313c91af2941391ad4c7ccee145c864ee8d",
+      "source_composition": {
+        "reference_commit": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
+        "reference_tree": "4737f05950b0703642d1d7bc19ca6a664f08b83b",
+        "files": 4141,
+        "bytes": 463745,
+        "sha256": "bc20ed4697cec8438563867cda90ab3b6444d3f3c47f2448e616008d9234a951",
+        "excluded": [
+          ".github/scripts/run_canonical_focused_cohort.py",
+          ".github/workflows/resonance-canonical-focused-product.yml"
+        ]
+      },
+      "evidence": null,
+      "prior_execution_not_substituted": true,
+      "passed": 24753,
+      "explicit_original_skips": 595,
+      "failures": 0,
+      "errors": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "union_job": 145133850382,
+      "original_inline_records_verified": 32
+    },
+    "audio_fixture_correction": {
+      "commit": "ddca9cdd23c53dd902613ac4b0188dc4d40f20e0",
+      "tree": "ee7aa258d10951c349ca180c5962b00ee5775c70",
+      "helper": "f4886b705db9a02b7c83fbeb21b82fee4d034a2d",
+      "workflow": "3ca9c944ecefa5c7100602e2f585cfbc74e24a8d",
+      "run": 47358365042,
+      "job": 145128878429,
+      "attempt": 1,
+      "status": "SUCCESS_ORIGINAL_RECORD_ARCHIVE_CLOSING",
+      "originalSource": "5e599f41a8ce7bd9b8ca997284d551260103497c",
+      "treatmentSource": "17c3b5ccaf85fe89aee45d829d9103d0c2a39046",
+      "casesEach": 93,
+      "failuresEach": 0,
+      "errorsEach": 0,
+      "skipsEach": 0,
+      "originalFamiliesEach": 30,
+      "originalRuntimeFiles": 4019,
+      "originalChangedPyc": 47,
+      "originalAddedFiles": 0,
+      "originalRemovedFiles": 0,
+      "treatmentChangedFiles": 0,
+      "originalRawBytes": 5576831,
+      "originalRawSha256": "2f623ea9bab54d312925d2fa47509e61474ec2c309c3a4fae8cca3fcfd082817",
+      "historicalWriter": "NOT_ESTABLISHED",
+      "evidence": null
+    },
+    "native_source_rebinding": {
+      "status": "SOURCE_ONLY_NO_NATIVE_EXECUTION_INFERRED",
+      "product": "14003785610c18b625a24cdd12f6ce65115f8159",
+      "carriers": {
+        "root": {
+          "commit": "2f515e14662ec2d05d2686501b977d43125488e7",
+          "tree": "78d3bcd80f793541bda97a67bd12d4bbfdb6b4e6",
+          "workflow": "fbf473691a160755961e24444e37a156f35b15e7",
+          "workflowPath": ".github/workflows/resonance-canonical-received-core.yml",
+          "branch": "resonance/canonical-received-core-final-20261204",
+          "files": 4158,
+          "pins": 14,
+          "sourceContracts": 97,
+          "managedContracts": 10,
+          "provider": "NULL"
+        },
+        "hymt": {
+          "commit": "7312f59c905b71bead5407d4e58662d56a15f61d",
+          "tree": "5151c55c8921e36d318ce0a0b74d6f236f44433f",
+          "workflow": "67aa5b42247c12aac8dc87ae4edee4ce1ee8ba54",
+          "workflowPath": ".github/workflows/resonance-canonical-hymt-received.yml",
+          "branch": "resonance/canonical-hymt-received-native-140037-20261204",
+          "files": 4167,
+          "pins": 23,
+          "sourceContracts": 91,
+          "controller": "336db46decb3cefe317d8e2c13688bdcf612636c",
+          "policy": "38bb0ce093345b51288c885a1c690d35af407f90",
+          "policyTests": "b9d3a03ddda72df56de3e01c2775a2029dd53299",
+          "policySha256": "460c970d120585488357a234eaeb7f5bf09bc1a369659e58226a4df4f018d2ac",
+          "provider": "NULL"
+        },
+        "music": {
+          "payload": "69ce95a61d5009271ba92bb393e2a1c6535cdaf4",
+          "payloadTree": "aec05e8e4485329826cc2e22c225a84606667d8d",
+          "commit": "fe11439afcc3dfebd2d48dd5db60ae8b6dd696b7",
+          "tree": "e4cb46c03494ea87687d4cef6d2e324d918932be",
+          "workflow": "0644d87c4ce92fcf2da87b083698e22af89369c7",
+          "workflowPath": ".github/workflows/resonance-canonical-musicgen-received-native.yml",
+          "files": 4159,
+          "pins": 37,
+          "sourceContracts": 48,
+          "qualifier": "f1536cccbe0a5aba87ef6bd64cca673f82f88009",
+          "policy": "081a45599a08597ead607a7d35460a65fc2a6329",
+          "carrier": "c40d501139af1fd9c33bc15f74d9603e13d05ce0",
+          "assembler": "d63c4fef58025962075fcbd28cd45c99e1f94491",
+          "provider": "NULL"
+        }
+      }
+    },
+    "prior_failed_producer": {
+      "commit": "5e599f41a8ce7bd9b8ca997284d551260103497c",
+      "run": 47335721571,
+      "job": 145050436214,
+      "evidence": "75b15d23f6b8a4b2ba7afb132259d2c7702b92d7",
+      "source56": {
+        "cases": 2584,
+        "passed": 2578,
+        "skips": 6
+      },
+      "installed_bulk": {
+        "passed": 6622,
+        "warnings": 2,
+        "seconds": 3906.16,
+        "post_bulk_seal": "PASS"
+      },
+      "installed56": {
+        "cases": 2584,
+        "passed": 2578,
+        "skips": 6,
+        "source_case_outcomes_match": true,
+        "post_execution_seal": "FAIL_RUNTIME_PYC_MISMATCH"
+      }
+    },
+    "historical_source_contracts": {
+      "publisher": {
+        "cases_each_os": 26,
+        "run": 47316794564,
+        "evidence": "07b9c9b68a72fbe33d01e1f32ceba2bc48f9fab0"
+      },
+      "managed_update": {
+        "cases_each_os": 10,
+        "run": 47331711339,
+        "evidence": "3df825d665cbb1f6045ac18d5e9303fba6c64ac1"
+      },
+      "publication_syntax": {
+        "run": 47322933746,
+        "evidence": "13ad40b34906081b65e037ce6d17d993e4905952",
+        "executed_publication": false
+      }
+    },
+    "scope_labels": {
+      "original_core_receipts": "PRESERVE_BYTE_FOR_BYTE",
+      "authenticode": "NOT_CLAIMED",
+      "human_listening_or_physical_braille": "NOT_INFERRED",
+      "personal_voice": "NOT_INFERRED_FROM_SYNTHETIC_REFERENCE",
+      "model_weights_in_companions": false
+    }
+  }
+}
