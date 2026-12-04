@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15815799341
-          EXPECTED_SIZE = 2464492
-          EXPECTED_SHA = "c0b980ac421db9e477f7e14d2ba165558eccd06127a97f600c2438939a557fe2"
-          SOURCE = "ec4ca44af3d3d79c59fb92f7205bf9d6e9010326"
+          ARTIFACT_ID = 15819847363
+          EXPECTED_SIZE = 2642722
+          EXPECTED_SHA = "5e647eddfa4d503f8c8c3eabc55c2f24ee6983dc21edef4c5fe013ac524d7098"
+          SOURCE = "238deef21ecc19b9afc773c6509acf01c4a21bb8"
           
           def require(value, message):
               if not value:
@@ -161,7 +161,7 @@ jobs:
               require(sum(len(value.encode("utf-8")) for value in retained.values())
                       + len(json.dumps(selected, ensure_ascii=True).encode("ascii")) <= 4 * 1024**2,
                       "Selected original native evidence exceeds its output bound.")
-              require(len(files) == 60, "The exact original failed native inventory differs.")
+              require(len(files) == 246, "The exact original failed native inventory differs.")
               required = ("source/source-contracts.json", "source/worker-startup-contracts.json", "core/source-wheel-before.json",
                           "conversion-inputs.json", "windows-capacity-before-inputs.json",
                           "kit-build.json", "native/qualification.json", "control/installed-owner.log")
@@ -178,7 +178,7 @@ jobs:
               print("MARIAN_NATIVE_EVIDENCE_JSON_BEGIN", flush=True)
               output = json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47282782854,
+                  "original_qualification_commit": SOURCE, "original_run": 47288523673,
                   "original_status": "FAILURE", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained,
                   "quality_and_diagnostic_file_presence": evidence_presence,
