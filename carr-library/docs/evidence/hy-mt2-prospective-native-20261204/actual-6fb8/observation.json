@@ -1,0 +1,170 @@
+{
+  "schema": "res09-hymt2-native-outer-failure-observation/1",
+  "run_id": 47293349714,
+  "run_attempt": 1,
+  "control_commit": "6fb8af710ecdabc6e604a0e719066c3c822d70cc",
+  "control_tree": "0c5962487166bf69192a8a5aa90c929dfc23e519",
+  "product_commit": "aa5d285e56c910d31f5a6d95098b0b769b3f4901",
+  "product_tree": "b81627d78d6cb4d10e917706eb80e1370af5ec5b",
+  "application_source_tree": "1464dcdd4e47c9a48332ddd58ce7ce174c28fe7c",
+  "actual_run_conclusion": "failure",
+  "actual_windows_job_conclusion": "failure",
+  "actual_linux_job_conclusion": "success",
+  "actual_source": {
+    "windows": {
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "original_error": {
+    "type": "RuntimeError",
+    "message": "Owned process log exceeded its byte allowance.",
+    "notes": [
+      "Owned command stdout evidence: ValueError: Qualification output is not a bounded independent plain file.",
+      "Original native owner output: AssertionError: Source evidence must be one bounded plain file."
+    ]
+  },
+  "traceback_source": {
+    "controller": {
+      "path": "carr-library/scripts/qualify_res09_hymt2_receiver.py",
+      "blob": "7cdb574c16092549cf6cc68b1ef1f8490d5d80fe",
+      "line": 604
+    },
+    "owner": {
+      "path": "carr-library/scripts/qualify_res09_hymt2_source.py",
+      "blob": "f5687d103855d0eb4ece0f367bbd2a44587a0e9c",
+      "run_command_line": 296,
+      "limits_line": 279
+    }
+  },
+  "source_attribution": {
+    "status": "SOURCE_PATH_INFERENCE",
+    "statement": "The original traceback reaches run_command's log-limit check only after process.poll() returned zero. The outer assignment did not complete and its native_contract admission was not reached. This is not an observed native-quality receipt.",
+    "ordinary_child_log_cap_bytes": 4194304,
+    "inner_original_evidence_aggregate_cap_bytes": 67108864,
+    "confirmed_mismatch": "The original child can emit more evidence than the parent's ordinary stdout allowance; the reported failing boundary is that parent allowance.",
+    "max_log_changed": false
+  },
+  "raw_native_report_state": {
+    "model_download": "ATTEMPTED",
+    "model_inference": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "quality_acceptance": "NOT_ACCEPTED",
+    "interpretation": "These are outer-controller state fields. In particular NOT_RUN is not evidence that the inner qualification never performed model inference."
+  },
+  "available_originals": {
+    "windows": {
+      "frames": 155,
+      "chunks": 103,
+      "files": 26,
+      "bytes": 535014
+    },
+    "linux": {
+      "frames": 146,
+      "chunks": 96,
+      "files": 25,
+      "bytes": 496851
+    },
+    "native_original_frames_in_windows_primary": 0,
+    "original_pair_frames_in_windows_primary": 0
+  },
+  "artifact_recovery": {
+    "status": "PENDING_READ_ONLY_RECOVERY",
+    "artifact": {
+      "id": 15822592001,
+      "name": "res09-hymt2-windows-6fb8af710ecdabc6e604a0e719066c3c822d70cc-1",
+      "size_in_bytes": 3395120,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15822592001",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15822592001/zip",
+      "expired": false,
+      "created_at": "2026-12-04T08:23:36Z",
+      "expires_at": "2026-12-18T08:23:34Z",
+      "updated_at": "2026-12-04T08:23:36Z",
+      "digest": "sha256:ae347d10ced08286e963d953d9510a959e625c8ecb498f045778ee9094051798",
+      "workflow_run": {
+        "id": 47293349714,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-hymt2-eos-native-20261204",
+        "head_sha": "6fb8af710ecdabc6e604a0e719066c3c822d70cc"
+      }
+    },
+    "upload_step_reported_file_count": 1029,
+    "inventory_verified": false,
+    "archive_crc_verified": false,
+    "native_original_receipts_verified": false
+  },
+  "runner_resources": [
+    {
+      "schema": "res09-hymt2-runner-resources/1",
+      "phase": "before-native-acquisition",
+      "observed_at_utc": "2026-12-04T07:59:13.1247464Z",
+      "runner_os": "Windows",
+      "runner_arch": "X64",
+      "runner_image": "win22",
+      "runner_image_version": "20261129.381.1",
+      "logical_processors": 4,
+      "total_physical_bytes": 17174360064,
+      "visible_physical_bytes": 17174360064,
+      "available_physical_bytes": 14459994112,
+      "visible_virtual_bytes": 20261367808,
+      "available_virtual_bytes": 17665953792,
+      "disk_root": "D:\\",
+      "disk_total_bytes": 161059172352,
+      "disk_available_bytes": 157512462336,
+      "native_threads": 2,
+      "native_batch_threads": 2,
+      "model_bytes": 7981928896,
+      "fixed_inputs_expansion_reserve_bytes": 8572044929,
+      "observation_scope": "Actual host snapshot; not peak model RSS or a memory-fit assertion"
+    },
+    {
+      "schema": "res09-hymt2-runner-resources/1",
+      "phase": "after-native-owner",
+      "observed_at_utc": "2026-12-04T08:23:33.0516780Z",
+      "runner_os": "Windows",
+      "runner_arch": "X64",
+      "runner_image": "win22",
+      "runner_image_version": "20261129.381.1",
+      "logical_processors": 4,
+      "total_physical_bytes": 17174360064,
+      "visible_physical_bytes": 17174360064,
+      "available_physical_bytes": 14821691392,
+      "visible_virtual_bytes": 20261367808,
+      "available_virtual_bytes": 17754505216,
+      "disk_root": "D:\\",
+      "disk_total_bytes": 161059172352,
+      "disk_available_bytes": 149459148800,
+      "native_threads": 2,
+      "native_batch_threads": 2,
+      "model_bytes": 7981928896,
+      "fixed_inputs_expansion_reserve_bytes": 8572044929,
+      "observation_scope": "Actual host snapshot; not peak model RSS or a memory-fit assertion"
+    }
+  ],
+  "runner_resources_scope": "These are parsed original printed host observations, bound to the complete primary log. They are not recreated original disk files, peak RSS, per-token timing, or a memory-fit assertion.",
+  "fixed_limits": {
+    "request_seconds": 180,
+    "readiness_seconds": 600,
+    "probe_seconds": 10800,
+    "total_seconds": 14400,
+    "native_threads": 2,
+    "native_batch_threads": 2,
+    "context_tokens": 2048,
+    "output_tokens": 768
+  },
+  "quality_acceptance": "NOT_ACCEPTED",
+  "product_registration": "NOT_DONE",
+  "native_retry": "NOT_RUN",
+  "artifact_recovery_execution": "NOT_RUN"
+}
