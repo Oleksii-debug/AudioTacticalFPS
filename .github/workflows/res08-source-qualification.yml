@@ -165,6 +165,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $receipt = Get-Content -Raw -LiteralPath res08-source-results/native-converter-video.json | ConvertFrom-Json
           if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.input_kind -ne 'two-audio-track-video' -or $receipt.selected_stream_index -ne 2 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 40) { throw 'Invalid video soundtrack qualification receipt.' }
+      - name: Require exact stereo channel order and samples after native lossless export
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          foreach ($format in @('flac', 'wav')) {
+            $stem = "native-converter-stereo-$format"
+            $json = "res08-source-results/$stem.json"
+            python -B scripts/windows_media_conversion_smoke.py --native --source . --format $format --stereo --output $json 2>&1 | Tee-Object "res08-source-results/$stem.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
+            if ($receipt.status -ne 'PASS' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.output_format -ne $format -or $receipt.input_kind -ne 'stereo-wav' -or $receipt.selected_stream_index -ne 0 -or $receipt.exact_selected_signal -ne 'PASS' -or $receipt.exact_lossless_frames -ne 'PASS' -or $receipt.output.channels -ne 2 -or $receipt.output.sample_rate -ne 24000 -or $receipt.output.pcm_bits -ne 24 -or $receipt.output.decoded_frames -ne 6000 -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.checks.Count -lt 38) { throw "Invalid stereo lossless source receipt: $format" }
+          }
       - name: Preserve source-only qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
