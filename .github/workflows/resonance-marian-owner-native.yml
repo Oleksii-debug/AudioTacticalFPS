@@ -72,7 +72,7 @@ jobs:
           base="9bb3a812678d4b58001db98bd7d06fcdfa0ae983"
           tree="6e1784170dfb0e4fb5fe466c847e44d818ec24fa"
           expected={
-              "carr-library/packaging/build_marian_owner_kit.py": "4d8eb263d65ddf1c6f32e61c0146459b3f02ffab",
+              "carr-library/packaging/build_marian_owner_kit.py": "83e68c681c7040f18ba9b3286fd47d540be40104",
               "carr-library/packaging/marian-pair-setup/setup_marian_translation.py.in": "ce3099a60cfb5b18df5d944d590bf15100562965",
               "carr-library/packaging/marian-pair-setup/MARIAN_OWNER_SETUP.txt": "48eb8337b8b74d290826ecc2ed9bfb36054eaf71",
               "carr-library/packaging/marian-owner.ps1": "9b540143242b24def90c456ccc7c6b7a2ebc757d",
@@ -82,9 +82,9 @@ jobs:
               "carr-library/scripts/qualify_musicgen_owner_kit.py": "504248217e601b2a4aea79e6515c1ef88adc44c4",
               "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
               "carr-library/scripts/qualification/marian_pair/probe_installed_marian_pair.py": "f4ccf855a7109eb781d7654669da629acc4c9cf6",
-              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "4e0b5d0ae606237bca6b29fdfca6afcab5089986",
-              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "2d93ea6c7c04aa1b2645bf22a6cd2e305f992ad5",
-              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "1f9f886d7512fb0af36caebd2e19349049ce4836",
+              "carr-library/scripts/qualification/marian_pair/qualify_marian_owner.py": "bf78a3e62d86dd3bec5687befd9aba2f96cc5e50",
+              "carr-library/scripts/qualification/marian_pair/extract_marian_conversion.py": "aea9b656b23e892c082d294cad07a6818dd15b76",
+              "carr-library/scripts/qualification/marian_pair/retain_marian_owner_delivery.py": "3aa35d0c3fca704eb5c765828f22026381f47c57",
               "carr-library/scripts/materialize_marian_conversion_input.py": "456056fdfd29346c3779f0b727322e5b3d0b9045",
               "carr-library/tests/qualification/test_marian_owner_setup.py": "6be3e7cc7bb64046032a3f5b52fee2123045ca95",
               "carr-library/tests/qualification/test_marian_owner_builder.py": "fc91294fbbf32937af55eed3350f38e0408538c3",
@@ -102,9 +102,9 @@ jobs:
               "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32",
               "carr-library/scripts/qualification/marian_pair/convert_marian_pair_safely.py": "4874a8a9788e634cccbe24accd4dba5ed1912a83",
               "carr-library/tests/qualification/test_marian_pair_contracts.py": "b86227bd9e83bab25352a2ae979790e1f663b821",
-              "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "469f2129f500a9eb5c413063cadd50af45b1ec6e",
+              "carr-library/tests/qualification/test_marian_startup_diagnostics.py": "4cb27f8afc072adbbe1dca75d69afb897559fad8",
               "carr-library/scripts/qualification/marian_pair/marian_pair_core.py": "3d10587b9feaa13724e6adb8b817332221fd36f2",
-              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "78bc72869f9c43661c5f1e53eb5148a710568146",
+              "carr-library/scripts/qualification/marian_pair/marian_pair_worker.py": "4bf77526df8796b557d4099da1ed5656a57ea871",
               "carr-library/scripts/qualification/marian_pair/prepare_marian_inputs.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
               "carr-library/scripts/qualification/marian_pair/marian-input-metadata.json": "6e642b8e1e379442f018ab28a9182f338eec9521",
               "carr-library/scripts/qualification/marian_pair/marian-official-inputs.json": "cca48cf4f96c8715887cdfcde8b6ce4884db4a6c",
@@ -189,7 +189,7 @@ jobs:
           startup_reports=[]
           startup_selected=(
               ("carr-library/tests/qualification/test_marian_pair_contracts.py",26),
-              ("carr-library/tests/qualification/test_marian_startup_diagnostics.py",13),
+              ("carr-library/tests/qualification/test_marian_startup_diagnostics.py",19),
           )
           startup_env={**os.environ,
                        "MARIAN_PREPARATION_ROOT":str(root/"carr-library/scripts/qualification/marian_pair")}
@@ -219,7 +219,7 @@ jobs:
                           "source_before":before,"source_after":after,
                           "original_marian_source_tests":109,"separate_publisher_source_tests":30,
                           "native":"NOT_RUN","model_acquisition":"NOT_RUN","quality":"NOT_REVIEWED"}
-          assert startup_report["tests"]==39
+          assert startup_report["tests"]==45
           (evidence/"worker-startup-contracts.json").write_text(json.dumps(startup_report,indent=2)+"\n",
                                                               encoding="utf-8",newline="\n")
           report={"status":"PASS","scope":"SOURCE_CONTRACTS_ONLY","source_commit":git("rev-parse","HEAD"),

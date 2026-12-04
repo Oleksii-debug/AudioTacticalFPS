@@ -262,8 +262,6 @@ def main():
             or type(startup['threads']) is not int or not 1 <= startup['threads'] <= 4):
         raise ValueError('invalid startup lease')
     _startup_phase('lease_received')
-    threading.Thread(target=_parent_lifetime, daemon=True).start()
-    _startup_phase('parent_lease_started')
     root = Path(sys.argv[1]).absolute()
     _startup_phase('runtime_verify')
     manifest = verify(root, sys.argv[2])
@@ -331,6 +329,11 @@ def serve(root, manifest, startup, port):
         if core.PROTOCOL != manifest['protocol'] or core.BEAMS != {('en', 'uk'): 4, ('uk', 'en'): 6}:
             raise ValueError('Marian inference recipe changed')
         _startup_phase('runtime_versions_verified')
+        # A pending synchronous stdin read can block NumPy's Windows DLL import.
+        # The parent's creation-time kill-on-close Job already owns this startup;
+        # start the unchanged pipe lease after verified imports, before models.
+        threading.Thread(target=_parent_lifetime, daemon=True).start()
+        _startup_phase('parent_lease_started')
         tokenizers, translators = {}, {}
         for direction in ('en-uk', 'uk-en'):
             pair = tuple(direction.split('-'))
