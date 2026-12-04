@@ -650,3 +650,56 @@ def test_first_wire_failure_survives_later_job_adoption_failure_without_discard(
     assert {p.name for p in owner.folder.iterdir()} == {
         'server.stdout.log', 'server.stderr.log', 'wire-pending.json'}
     assert len(scene.transport.calls) == 1
+
+
+@pytest.mark.parametrize('moment', ['intent-save', 'checkpoint'])
+def test_consumed_unsent_intent_is_not_restored_after_next_chunk_pre_gateway_failure(scene, monkeypatch, moment):
+    scene.submit('First A-17.\n\nSecond B-21.')
+    with monkeypatch.context() as patch:
+        first, _ = wire_failure(scene, patch, 'intent')
+        with pytest.raises(OSError) as caught:
+            scene.run()
+        assert caught.value is first
+    parts, mask = state.job_parts(scene.saved())
+    second_index = [index for index, remote in enumerate(mask) if remote][1]
+    old_pending = deepcopy(scene.saved()['pending'])
+    assert old_pending['index'] == 0
+    first = OSError('second chunk has not entered its gateway')
+    hits = []
+    save, checkpoint = scene.service.jobs.save, InertOwner.checkpoint
+    def writing(value, **options):
+        pending = value['pending']
+        if (moment == 'intent-save' and not hits and pending is not None
+                and pending['index'] == second_index):
+            hits.append(True)
+            raise first
+        return save(value, **options)
+    def checking(owner):
+        checkpoint(owner)
+        if moment == 'checkpoint' and not hits:
+            value = scene.saved()
+            pending = value['pending']
+            if pending is not None and pending['index'] == second_index:
+                hits.append(True)
+                raise first
+    with monkeypatch.context() as patch:
+        patch.setattr(scene.service.jobs, 'save', writing)
+        patch.setattr(InertOwner, 'checkpoint', checking)
+        with pytest.raises(OSError) as caught:
+            scene.run()
+        assert caught.value is first and hits == [True]
+    paused = scene.saved()
+    assert paused['status'] == 'attention'
+    assert paused['pending'] is None
+    assert len(paused['receipts']) == second_index
+    assert paused['receipts'][0]['operation_id'] == old_pending['operation_id']
+    assert len(scene.transport.calls) == 2
+    before = canonical(paused['receipts'])
+    rows = scene.ledger.report(scene.current_id)
+    assert len(rows) == 1 and rows[0]['state'] == 'complete'
+    assert scene.run()['status'] == 'complete'
+    completed = scene.saved()
+    assert canonical(completed['receipts'][:second_index]) == before
+    assert len(scene.transport.calls) == 4
+    assert len(scene.ledger.report(scene.current_id)) == 2
+    assert all(owner.adopted for owner in scene.owners)

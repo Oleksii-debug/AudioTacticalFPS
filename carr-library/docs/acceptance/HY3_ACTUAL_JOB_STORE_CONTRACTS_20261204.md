@@ -19,11 +19,15 @@ lose its still-existing ledger row if an explicit later Resume is stopped or
 fails before a new gateway entry. The caller restores only that positively
 known unsent intent; sent and uncertain operations still refuse replay. The
 early Stop path remains attention because the existing settled-intent validator
-requires that state. No ledger row is deleted or reconciled automatically.
+requires that state. No ledger row is deleted or reconciled automatically. Once the resumed unsent
+operation's replacement receipt has been saved and read back, its old pending
+copy is consumed. A later chunk's pre-gateway failure must not restore the already
+receipted operation; two additional real-store cases cover intent-save and
+checkpoint failure followed by explicit remainder-only Resume.
 
 ## Complete ordinary source contracts
 
-The new whole module has 16 test functions and 26 declared parametrized cases.
+The new whole module has 17 test functions and 28 declared parametrized cases.
 It uses real TranslationService, TranslationStore, typed manifest/profile
 registries, local language cache, SQLite BudgetLedger, typed gateway, canonical
 64 MiB file/snapshot accounting, task-owned original files, bounded wire fallback
@@ -43,5 +47,5 @@ entry; stale registration/manifest/displayed job; inert historical restore;
 corrupted original/state rejection; and real ledger mismatch/untracked refusal.
 
 No quality, model, process-performance, actual UI or source-execution acceptance
-is asserted. All 26 cases remain NOT_RUN until the complete assembled product
+is asserted. All 28 cases remain NOT_RUN until the complete assembled product
 and its source-only gate have been independently reviewed and executed.

@@ -183,6 +183,8 @@ def resume_owned(service, job, *, cancelled=lambda: False, progress=lambda *args
                 job['receipts'].append(row)
                 job['pending'] = None
                 save_exact(service, job)  # exact wire receipt before progress or Stop
+                if previous_unsent is not None and index == previous_unsent['index']:
+                    previous_unsent = None  # its replacement receipt is now durably adopted
                 try:
                     progress(index + 1, len(parts), 'Saved machine-draft chunks; human review is still required')
                 except Exception:
