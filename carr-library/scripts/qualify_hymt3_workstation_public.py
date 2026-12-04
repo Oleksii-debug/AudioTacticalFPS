@@ -940,9 +940,157 @@ def execute(project, work, expected_sha):
     return {key: report[key] for key in ("status", "scope", "application_commit", "installed_python_files")}
 
 
+def retain(project, work):
+    """Select original public diagnostic text, never library databases or payloads."""
+    import base64
+    work_admission(work, existing=True)
+    source = plain_directory(work / "evidence")
+    target = work / "retained-text"
+    require(not os.path.lexists(target), "Never replace an earlier retained-text directory.")
+    target.mkdir(mode=0o700)
+    selected = []
+    def add(path, relative):
+        if not os.path.lexists(path):
+            return
+        require(not Path(relative).is_absolute() and ".." not in Path(relative).parts
+                and "\\" not in relative, "Retained text escaped its relative output namespace.")
+        plain_directory(path.parent)
+        selected.append((path, relative))
+    for name in ("preparation.json", "source-before.json", "source-after-build.json",
+                 "capacity-before-originals.json", "prerequisite-attempt.json", "prerequisite.json",
+                 "source-after-prerequisite.json", "acceptance.json", "source-after.json",
+                 "firewall-owned-request.json", "firewall-before.json", "firewall-final.json",
+                 "firewall-cleanup.json", "firewall-always-cleanup.json", "workstation-controller.txt"):
+        add(source / name, name)
+    add(work / "plan.json", "plan.json")
+    for directory, labels in (("build", ("locked-windows-wheels", "first-party-wheel", "source-bound-bundle")),
+            ("execution", ("actual-offline-install", "actual-shipped-prepare", "bootstrap-external-socket",
+                            "installed-external-socket", "actual-installed-workstation"))):
+        add(source / directory / "commands.json", directory + "/commands.json")
+        for label in labels:
+            for suffix in (".stdout.txt", ".stderr.txt"):
+                add(source / directory / (label + suffix), directory + "/" + label + suffix)
+    add(source / "prepare/acceptance.json", "prepare/acceptance.json")
+    add(source / "workstation/qualification.json", "workstation/qualification.json")
+    for locale in ("en", "uk"):
+        root = source / "workstation" / locale
+        for number in range(24):
+            name = "providers-%02d.json" % number
+            add(root / name, "workstation/" + locale + "/" + name)
+        observer = root / "native-observer"
+        if observer.exists():
+            plain_directory(observer)
+            for path in sorted(observer.iterdir()):
+                name = path.name
+                fixed = name in ("index.json", "events.log", "native-stdout.json",
+                                 "native-stderr.json", "partial-application.json")
+                match = re.fullmatch(r"(application|native)-([0-9]{3})\.(request\.json|response\.json|error\.txt)", name)
+                require(fixed or (match is not None and 1 <= int(match[2]) <= (50 if match[1] == "application" else 152)),
+                        "An unexpected observation file cannot be retained.")
+                add(path, "workstation/" + locale + "/native-observer/" + name)
+        exports = root / "exports"
+        if exports.exists():
+            plain_directory(exports)
+            add(exports / "owned-parent.txt", "workstation/" + locale + "/exports/owned-parent.txt")
+            children = [p for p in exports.iterdir() if p.name != "owned-parent.txt"]
+            require(len(children) <= 1, "The tiny native export has more than one output folder.")
+            for folder in children:
+                plain_directory(folder)
+                allowed = {"bilingual.txt", "original.txt", "structured-bilingual.html",
+                           "structured-translation.json", "translated.txt", "translation.narration.json",
+                           "translation-provenance.json"}
+                for path in folder.iterdir():
+                    require(path.name in allowed, "An unexpected derivative cannot be retained.")
+                    add(path, "workstation/" + locale + "/exports/" + folder.name + "/" + path.name)
+    source_records = CONTROL.parent / "canonical-hymt-source"
+    for name in ("source-before.json", "dependencies.json", "source-contracts.txt",
+                 "source-after.json", "qualification.json"):
+        add(source_records / name, "source-contracts/" + name)
+    require(0 < len(selected) <= 480 and len({name.casefold() for _, name in selected}) == len(selected),
+            "The retained text inventory is empty, ambiguous or oversized.")
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink)
+    rows, held_rows, total, output_total, display_total = {}, [], 0, 0, 0
+    inline = {"acceptance.json", "preparation.json", "prerequisite.json",
+              "firewall-final.json", "firewall-cleanup.json", "firewall-always-cleanup.json",
+              "workstation/qualification.json", "source-contracts/source-contracts.txt",
+              "source-contracts/qualification.json", "execution/actual-installed-workstation.stdout.txt",
+              "execution/actual-installed-workstation.stderr.txt"}
+    with ExitStack() as held:
+        for path, relative in selected:
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                    and not getattr(info, "st_file_attributes", 0) & 0x400
+                    and 0 <= info.st_size <= 16 * 1024**2, "Expected original bounded ordinary diagnostic text.")
+            stream = held.enter_context(path.open("rb", buffering=0))
+            require(identity(os.fstat(stream.fileno())) == identity(info), "Original text changed before holding.")
+            raw = stream.read(info.st_size + 1)
+            require(len(raw) == info.st_size and identity(os.fstat(stream.fileno())) == identity(info)
+                    and identity(path.lstat()) == identity(info), "Original text changed during read.")
+            total += len(raw)
+            require(total <= 64 * 1024**2, "Original diagnostic text exceeds its fixed complete bound.")
+            checksum = hashlib.sha256(raw).hexdigest()
+            held_rows.append((path, stream, info, checksum))
+            try:
+                text = raw.decode("utf-8", errors="strict")
+                encoded, suffix, representation = raw, "", "EXACT_UTF8_ORIGINAL"
+            except UnicodeError:
+                encoded = (json.dumps({"original_file": relative, "bytes": len(raw), "sha256": checksum,
+                    "encoding": "EXACT_RAW_BASE64", "base64": base64.b64encode(raw).decode("ascii")},
+                    ensure_ascii=True, sort_keys=True) + "\n").encode("utf-8")
+                text, suffix, representation = None, ".raw.json", "EXACT_RAW_BASE64"
+            output = target.joinpath(*PurePosixPath(relative + suffix).parts)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("xb") as retained:
+                retained.write(encoded)
+            output_total += len(encoded)
+            require(output_total <= 64 * 1024**2, "Encoded retained text exceeds its fixed archive bound.")
+            rows[relative] = {"original_bytes": len(raw), "original_sha256": checksum,
+                "file": output.relative_to(target).as_posix(), "bytes": len(encoded),
+                "sha256": hashlib.sha256(encoded).hexdigest(), "representation": representation}
+            if relative in inline:
+                shown = raw if len(raw) <= 256 * 1024 else raw[-32768:]
+                display_total += len(shown)
+                require(display_total <= 2 * 1024**2, "Bounded inline diagnostics exceeded their fixed total.")
+                try:
+                    display, encoding = shown.decode("utf-8"), "UTF8"
+                except UnicodeError:
+                    display, encoding = base64.b64encode(shown).decode("ascii"), "EXACT_RAW_BASE64"
+                chunks = [display[i:i + 8192] for i in range(0, len(display), 8192)] or [""]
+                print(json.dumps({"workstation_original_record": relative, "bytes": len(raw), "sha256": checksum,
+                    "selected_bytes": len(shown), "complete": len(shown) == len(raw),
+                    "representation": encoding, "parts": len(chunks)}, ensure_ascii=True), flush=True)
+                for number, chunk in enumerate(chunks):
+                    print(json.dumps({"workstation_original_record": relative, "part": number,
+                                      "data": chunk}, ensure_ascii=True), flush=True)
+        # Fresh reads from the same unbuffered held descriptors precede any artifact eligibility.
+        for path, stream, before, expected in held_rows:
+            stream.seek(0)
+            actual, size = hashlib.sha256(), 0
+            while block := stream.read(1024**2):
+                size += len(block)
+                require(size <= before.st_size, "A held original diagnostic grew.")
+                actual.update(block)
+            require(size == before.st_size and actual.hexdigest() == expected
+                    and identity(os.fstat(stream.fileno())) == identity(before)
+                    and identity(path.lstat()) == identity(before), "A held original diagnostic changed after copying.")
+        for row in rows.values():
+            raw = ordinary_bytes(target / row["file"], 32 * 1024**2)
+            require(len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"],
+                    "The retained diagnostic copy changed.")
+    receipt = {"schema": "resonance.public-canonical-hymt-workstation-text/1",
+        "status": "RETAINED_TEXT_ONLY", "source_commit": CONFIG["source_commit"],
+        "source_tree": CONFIG["source_tree"], "workflow_commit": os.environ.get("GITHUB_SHA"),
+        "files": rows, "original_bytes": total, "retained_bytes": output_total,
+        "model_native_payloads": "NOT_SELECTED", "library_databases": "NOT_SELECTED",
+        "qualification_inferred_from_retention": False}
+    write_json(target / "text-retention.json", receipt)
+    return {"status": "RETAINED_TEXT_ONLY", "path": str(target), "files": len(rows), "bytes": output_total}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("choose-work", "prepare", "prerequisite", "execute"))
+    parser.add_argument("mode", choices=("choose-work", "prepare", "prerequisite", "execute", "retain"))
     parser.add_argument("--product", type=Path, required=True)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--plan-sha256")
@@ -957,6 +1105,8 @@ def main():
     work = args.work.absolute()
     if args.mode == "prepare":
         result = prepare(product, work)
+    elif args.mode == "retain":
+        result = retain(product, work)
     else:
         require(re.fullmatch(r"[0-9a-f]{64}", args.plan_sha256 or ""), "An exact prepared plan hash is required.")
         result = (prerequisite if args.mode == "prerequisite" else execute)(product, work, args.plan_sha256)

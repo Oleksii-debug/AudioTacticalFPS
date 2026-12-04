@@ -16,19 +16,45 @@ $head = & git --no-replace-objects -C $Product rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $head -cne $SourceCommit) { throw 'The exact canonical product commit differs.' }
 $tree = & git --no-replace-objects -C $Product rev-parse 'HEAD^{tree}'
 if ($LASTEXITCODE -ne 0 -or $tree -cne $SourceTree) { throw 'The exact canonical product tree differs.' }
-function Read-BoundedJson([string]$Path, [long]$Maximum = 2097152) {
+function Read-BoundedJson([string]$Path, [long]$Maximum = 2097152, [string]$ExpectedSha256 = '') {
     $file = Get-Item -LiteralPath $Path -ErrorAction Stop
-    if ($file.PSIsContainer -or $file.Length -gt $Maximum -or
+    if ($file.PSIsContainer -or $file.Length -gt $Maximum -or $file.Length -lt 0 -or
         ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'Expected an ordinary bounded same-run JSON record.'
     }
-    return (Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable)
+    $length = $file.Length
+    $created = $file.CreationTimeUtc.Ticks
+    $modified = $file.LastWriteTimeUtc.Ticks
+    $stream = [IO.FileStream]::new($file.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        if ($stream.Length -ne $length) { throw 'The original JSON length changed before holding.' }
+        $raw = [byte[]]::new([int]$length)
+        $offset = 0
+        while ($offset -lt $raw.Length) {
+            $count = $stream.Read($raw, $offset, $raw.Length - $offset)
+            if ($count -le 0) { throw 'The held JSON record ended prematurely.' }
+            $offset += $count
+        }
+        if ($stream.ReadByte() -ne -1 -or $stream.Length -ne $length) { throw 'The held JSON length changed.' }
+        if ($ExpectedSha256 -cne '') {
+            if ($ExpectedSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'The independent JSON digest is invalid.' }
+            $hasher = [Security.Cryptography.SHA256]::Create()
+            try { $digest = [BitConverter]::ToString($hasher.ComputeHash($raw)).Replace('-', '').ToLowerInvariant() }
+            finally { $hasher.Dispose() }
+            if ($digest -cne $ExpectedSha256) { throw 'The same bytes used for JSON differ from the admitted plan digest.' }
+        }
+        $value = [Text.UTF8Encoding]::new($false, $true).GetString($raw) | ConvertFrom-Json -AsHashtable
+        $after = Get-Item -LiteralPath $Path -ErrorAction Stop
+        if ($after.PSIsContainer -or $after.Length -ne $length -or
+            $after.CreationTimeUtc.Ticks -ne $created -or $after.LastWriteTimeUtc.Ticks -ne $modified -or
+            ($after.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'The ordinary JSON path changed while its source handle was held.'
+        }
+        return $value
+    } finally { $stream.Dispose() }
 }
 $planPath = Join-Path $Work 'plan.json'
-if ((Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $PlanSha256) {
-    throw 'The independently retained preparation-plan digest differs.'
-}
-$plan = Read-BoundedJson $planPath
+$plan = Read-BoundedJson $planPath 2097152 $PlanSha256
 if ($plan.schema -cne 'resonance.public-installed-hymt3-plan/1' -or
     $plan.application_commit -cne $SourceCommit -or $plan.application_tree -cne $SourceTree -or
     $plan.work -cne $Work -or $plan.product -cne $Product -or
