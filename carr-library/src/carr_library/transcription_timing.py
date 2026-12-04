@@ -121,13 +121,16 @@ def _mapping(reference_labels, hypothesis_labels, overlap, cancelled):
     return score, {label: reference_labels[i] for label, i in zip(hypothesis_labels, assignment) if i >= 0}
 
 
-def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambda: False):
+def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambda: False,
+                          include_diagnostics=False):
     """Compute overlap-inclusive DER with no collar over the full recording.
 
     Labels are anonymous. A global one-to-one mapping maximizes correctly
     attributed speaker-time. Concurrent speakers each contribute their own
     time; duplicate/overlapping intervals of the same speaker count once.
     DER is undefined (None) without reference speech. It can exceed 100%.
+    Optional diagnostics use the same global label assignment for every stratum;
+    they do not remap speakers in overlapping or short intervals.
     """
     duration = _duration(duration_ms)
     _check(cancelled)
@@ -140,6 +143,15 @@ def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambd
     re, he = _events(ref, cancelled), _events(hyp, cancelled)
     active_r, active_h, overlap = {}, {}, defaultdict(int)
     reference_time = hypothesis_time = missed = false_alarm = overlap_time = potential = 0
+    # Optional bounded aggregates reuse the event sweep and global assignment.
+    # No per-millisecond allocation, second engine or per-stratum remapping.
+    if include_diagnostics:
+        strata = {name: dict(wall_ms=0, reference_speaker_ms=0,
+                            hypothesis_speaker_ms=0, missed_speaker_ms=0,
+                            false_alarm_speaker_ms=0, potential=0)
+                  for name in ('silence', 'single', 'overlap')}
+        stratum_overlap = defaultdict(int)
+        speaker_time = defaultdict(int)
     previous = 0
     for end in sorted(set(re) | set(he) | {duration}):
         _check(cancelled)
@@ -153,9 +165,22 @@ def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambd
         if nr > 1:
             overlap_time += elapsed
         if elapsed:
+            if include_diagnostics:
+                name = 'silence' if not nr else 'single' if nr == 1 else 'overlap'
+                row = strata[name]
+                row['wall_ms'] += elapsed
+                row['reference_speaker_ms'] += nr * elapsed
+                row['hypothesis_speaker_ms'] += nh * elapsed
+                row['missed_speaker_ms'] += max(nr - nh, 0) * elapsed
+                row['false_alarm_speaker_ms'] += max(nh - nr, 0) * elapsed
+                row['potential'] += min(nr, nh) * elapsed
             for r in active_r:
+                if include_diagnostics:
+                    speaker_time[r] += elapsed
                 for h in active_h:
                     overlap[r, h] += elapsed
+                    if include_diagnostics:
+                        stratum_overlap[name, r, h] += elapsed
         _update(active_r, re.get(end, ()), cancelled)
         _update(active_h, he.get(end, ()), cancelled)
         previous = end
@@ -163,10 +188,31 @@ def review_speaker_timing(reference, hypothesis, *, duration_ms, cancelled=lambd
     confusion = potential - correct
     total = missed + false_alarm + confusion
     _check(cancelled)
-    return dict(duration_ms=duration, reference_speaker_ms=reference_time,
+    result = dict(duration_ms=duration, reference_speaker_ms=reference_time,
                 hypothesis_speaker_ms=hypothesis_time, reference_overlap_ms=overlap_time,
                 missed_speaker_ms=missed, false_alarm_speaker_ms=false_alarm,
                 confusion_speaker_ms=confusion, correct_speaker_ms=correct,
                 error_speaker_ms=total, der=total / reference_time if reference_time else None,
                 hypothesis_to_reference=mapping, reference_speakers=len(labels_r),
                 hypothesis_speakers=len(labels_h), collar_ms=0, overlap_scored=True)
+    if include_diagnostics:
+        for name, row in strata.items():
+            _check(cancelled)
+            matched = sum(stratum_overlap[name, r, h] for h, r in mapping.items())
+            row['correct_speaker_ms'] = matched
+            row['confusion_speaker_ms'] = row.pop('potential') - matched
+            row['error_speaker_ms'] = sum(row[key] for key in (
+                'missed_speaker_ms', 'false_alarm_speaker_ms', 'confusion_speaker_ms'))
+            row['der'] = (row['error_speaker_ms'] / row['reference_speaker_ms']
+                          if row['reference_speaker_ms'] else None)
+        assigned = {r: h for h, r in mapping.items()}
+        per_speaker = {}
+        for r in labels_r:
+            _check(cancelled)
+            h = assigned.get(r)
+            matched = overlap[r, h] if h is not None else 0
+            per_speaker[r] = dict(reference_ms=speaker_time[r], correct_ms=matched,
+                                  recall=matched / speaker_time[r], hypothesis_label=h)
+        result['diagnostics'] = dict(reference_strata=strata, per_reference_speaker=per_speaker)
+    _check(cancelled)
+    return result

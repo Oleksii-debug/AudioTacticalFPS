@@ -26,6 +26,7 @@ PREPARED_SHA256 = '992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 OUTPUT_FIELDS = ('output_mode', 'include_headers', *('output_' + name for name in FORMATS))
 MAX_RESULT_BYTES = 16 * 1024**2
+MAX_JSON_DEPTH = 32
 _CHECKPOINT_LOCK = RLock()
 
 
@@ -290,8 +291,36 @@ def attach_local_boundary(job, stage):
     sys.addaudithook(audit)
 
 
-def strict_worker_json(data):
-    """Admit only unambiguous UTF-8 JSON objects from the supplied worker."""
+def strict_worker_json(data, *, check_active=None):
+    """Admit bounded, unambiguous UTF-8 JSON objects from the supplied worker."""
+    if check_active is not None:
+        check_active()
+    if len(data) > MAX_RESULT_BYTES:
+        raise ValueError('A supplied transcription record exceeds its byte allowance.')
+    # Match the saved subtitle JSON depth contract. This standalone bridge
+    # cannot import the product package in its reviewed private runtime.
+    depth, quoted, escaped = 0, False, False
+    for index, byte in enumerate(data):
+        if check_active is not None and index % 65536 == 0:
+            check_active()
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (91, 123):
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError('The supplied transcription JSON is nested too deeply.')
+        elif byte in (93, 125):
+            depth -= 1
+    if check_active is not None:
+        check_active()
+
     def unique_pairs(pairs):
         result = {}
         for key, value in pairs:
@@ -300,11 +329,16 @@ def strict_worker_json(data):
             result[key] = value
         return result
 
-    value = json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs)
-    if not isinstance(value, dict):
-        raise ValueError('Expected a supplied transcription object.')
-    # Reject non-finite numbers and lone surrogates, including unused fields.
-    canonical(value)
+    try:
+        value = json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs)
+        if not isinstance(value, dict):
+            raise ValueError('Expected a supplied transcription object.')
+        # Reject non-finite numbers and lone surrogates, including unused fields.
+        canonical(value)
+    except RecursionError:
+        raise ValueError('The supplied transcription JSON is nested too deeply.') from None
+    if check_active is not None:
+        check_active()
     return value
 
 
@@ -411,7 +445,8 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
     for index, item in enumerate(items):
         ensure_active(job)
         path = worker.meta_path(item)
-        meta = strict_worker_json(bounded_bytes(path, MAX_RESULT_BYTES))
+        meta = strict_worker_json(bounded_bytes(path, MAX_RESULT_BYTES),
+                                  check_active=lambda: ensure_active(job))
         if (meta.get('source') != item['path'] or meta.get('relative') != item['relative']
                 or meta.get('group') != item['group'] or canonical(meta.get('settings')) != canonical(settings)
                 or meta.get('selected_language') != settings['language']
@@ -441,7 +476,8 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                 else:
                     expected = supplied['segments_to_' + format](segments)
                 data = bounded_bytes(target, MAX_RESULT_BYTES)
-                if format == 'json' and canonical(strict_worker_json(data)) != canonical(meta):
+                if format == 'json' and canonical(strict_worker_json(
+                        data, check_active=lambda: ensure_active(job))) != canonical(meta):
                     raise ValueError('A supplied JSON export differs from its checked transcript.')
                 if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')
@@ -513,7 +549,7 @@ class _GroupedTextExpectation:
 def run(job):
     config_path = job / 'job_config.json'
     raw = bounded_bytes(config_path, MAX_RESULT_BYTES)
-    config = strict_worker_json(raw)
+    config = strict_worker_json(raw, check_active=lambda: ensure_active(job))
     run_id = config['run_id']
     if not re.fullmatch('[0-9a-f]{32}', run_id):
         raise ValueError('The transcription run ID is invalid.')
@@ -530,7 +566,7 @@ def run(job):
     manifest_bytes = bounded_bytes(Path(config['runtime_manifest']), 16 * 1024**2)
     if sha256(manifest_bytes).hexdigest() != config['runtime_manifest_sha256']:
         raise ValueError('The reviewed transcription runtime changed.')
-    manifest = strict_worker_json(manifest_bytes)
+    manifest = strict_worker_json(manifest_bytes, check_active=lambda: ensure_active(job))
     prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
     model_files = {name[len(prefix):]: value for name, value in manifest['files'].items() if name.startswith(prefix)}
     model_digest = sha256(canonical(model_files)).hexdigest()
@@ -563,7 +599,8 @@ def run(job):
         worker.status = status
         worker.run()
         ensure_active(job)
-        final = strict_worker_json(bounded_bytes(worker.status_file, 1024**2))
+        final = strict_worker_json(bounded_bytes(worker.status_file, 1024**2),
+                                   check_active=lambda: ensure_active(job))
         counts = {'done': len(items), 'total': len(items), 'failed': 0, 'active_count': 0}
         if (final.get('state') != 'завершено'
                 or any(type(final.get(name)) is not int or final[name] != value
