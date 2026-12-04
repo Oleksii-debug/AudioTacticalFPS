@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from .models import canonical
 from . import translation_hymt3 as hy
-from ..audio.jobs import checked_directory, regular_file, verified_reader
+from ..audio.jobs import checked_directory, regular_file, verified_reader, file_identity
 from ..audio.model_manifest import LocalModelManifest
 from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceRequest, ResourceUnavailable, ResourceCancelled
@@ -327,3 +327,37 @@ def reservation(library_root, *, cancelled=lambda: False, disk_bytes=0, disk_pat
                 primary = retain(primary, exc, 'Cooperative reservation close')
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
+
+
+def write_original(path, raw, *, maximum=MAX_SMALL):
+    """Create one bounded owned original; a failed partial file is retained."""
+    if type(raw) is not bytes or not 0 < len(raw) <= maximum:
+        raise ValueError('The owned original exceeds its declared byte allowance.')
+    path = Path(path)
+    parent, identity = directory_identity(path.parent)
+    stream, primary, written_identity = None, None, None
+    try:
+        stream = path.open('xb')
+        require_directory(parent, identity)
+        if stream.write(raw) != len(raw):
+            raise OSError('The owned original was only partially written.')
+        stream.flush()
+        os.fsync(stream.fileno())
+        written_identity = file_identity(os.fstat(stream.fileno()))
+    except BaseException as exc:
+        primary = exc
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as exc:
+                primary = retain(primary, exc, 'Owned original writer close')
+        try:
+            require_directory(parent, identity)
+            if written_identity is not None and file_identity(plain_file(path, len(raw))) != written_identity:
+                raise ValueError('The owned original path changed before publication finished.')
+        except BaseException as exc:
+            primary = retain(primary, exc, 'Owned original parent identity')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest(), 'file_identity': written_identity}

@@ -9,6 +9,7 @@ from hashlib import sha256
 import base64
 import json
 import re
+from pathlib import PurePosixPath, PureWindowsPath
 
 from .models import canonical
 from . import translation_hymt3 as hy
@@ -19,12 +20,14 @@ MAX_OBSERVED_LOG_BYTES = MAX_LOG_BYTES + 1
 MAX_METADATA_BYTES = 512 * 1024
 MAX_READINESS_BYTES = 128 * 1024
 MAX_RUNTIME_BYTES = 24 * 1024**2
+RESERVATION_OVERHEAD = len(canonical({'originals': None, 'padding': ''}).encode('utf-8')) - 4
+MAX_RECORD_BYTES = MAX_RUNTIME_BYTES - RESERVATION_OVERHEAD
 KINDS = ('stdout', 'stderr')
 
 
 def encoded(value):
     raw = canonical(value).encode('utf-8', errors='strict')
-    if len(raw) > MAX_RUNTIME_BYTES:
+    if len(raw) > MAX_RECORD_BYTES:
         raise ValueError('The original runtime evidence exceeds its reserved job allowance.')
     return raw
 
@@ -61,10 +64,11 @@ def bytes_from(value):
     return raw
 
 
-def initial(identity, binding):
+def initial(identity, binding, evidence_directory):
     if type(identity) is not str or not re.fullmatch('[0-9a-f]{32}', identity):
         raise ValueError('Invalid owned-runtime attempt identity.')
     return {'schema': SCHEMA, 'id': identity, 'binding': hy.runtime_binding(binding),
+            'evidence_directory': evidence_directory,
             'protocol': hy.wire.PROTOCOL, 'recipe': hy.wire.BASELINE_RECIPE,
             'status': 'PENDING', 'metadata': {}, 'streams': dict.fromkeys(KINDS),
             'before': dict.fromkeys(KINDS), 'readiness': {'health': None, 'models': None}, 'failure': None}
@@ -139,7 +143,7 @@ def snapshot(record, kind):
 
 
 def validate(record):
-    keys = {'schema', 'id', 'binding', 'protocol', 'recipe', 'status',
+    keys = {'schema', 'id', 'binding', 'evidence_directory', 'protocol', 'recipe', 'status',
             'metadata', 'streams', 'before', 'readiness', 'failure'}
     if (type(record) is not dict or set(record) != keys or record['schema'] != SCHEMA
             or type(record['id']) is not str or not re.fullmatch('[0-9a-f]{32}', record['id'])
@@ -149,6 +153,13 @@ def validate(record):
             or len(canonical(record['metadata']).encode('utf-8')) > MAX_METADATA_BYTES):
         raise ValueError('Invalid portable owned-runtime evidence.')
     hy.runtime_binding(record['binding'])
+    directory = record['evidence_directory']
+    if (type(directory) is not str or not 0 < len(directory) <= 8192
+            or '\x00' in directory or '://' in directory or directory.startswith(('\\\\', '//'))
+            or not (PureWindowsPath(directory).is_absolute() or PurePosixPath(directory).is_absolute())
+            or '..' in PureWindowsPath(directory).parts or '..' in PurePosixPath(directory).parts):
+        raise ValueError('The owned runtime evidence directory is not an explicit local path.')
+    directory.encode('utf-8', errors='strict')
     for name in ('before', 'streams'):
         if type(record[name]) is not dict or set(record[name]) != set(KINDS):
             raise ValueError('The runtime original-stream inventory changed.')
@@ -212,7 +223,7 @@ def padded(record):
     """An exact serialized reservation, independent of current log byte count."""
     validate(record)
     return {'originals': json.loads(canonical(record)),
-            'padding': '0' * (MAX_RUNTIME_BYTES - len(encoded(record)))}
+            'padding': '0' * (MAX_RECORD_BYTES - len(encoded(record)))}
 
 
 def validate_padding(value):
@@ -220,7 +231,7 @@ def validate_padding(value):
         raise ValueError('Invalid runtime evidence reservation.')
     validate(value['originals'])
     if (value['originals']['status'] != 'PENDING' or type(value['padding']) is not str
-            or len(value['padding']) != MAX_RUNTIME_BYTES - len(encoded(value['originals']))
+            or len(value['padding']) != MAX_RECORD_BYTES - len(encoded(value['originals']))
             or value['padding'].strip('0')):
         raise ValueError('The runtime evidence reservation was reduced or changed.')
     return value

@@ -262,11 +262,11 @@ def _readiness(route, check):
             if not response.isclosed():
                 transport.settimeout(left)
             block = response.read1(min(16384, evidence.MAX_READINESS_BYTES + 1 - len(raw)))
+            raw.extend(block)  # preserve actually received bytes even after a late read
             remaining()
             if not block:
                 complete = True
                 break
-            raw.extend(block)
             if len(raw) == evidence.MAX_READINESS_BYTES + 1:
                 raise ValueError('Owned readiness response exceeded its unchanged byte cap.')
     except BaseException as exc:
@@ -278,6 +278,10 @@ def _readiness(route, check):
                     resource.close()
                 except BaseException as exc:
                     primary = assets.retain(primary, exc, 'Readiness transport close')
+        try:
+            remaining()
+        except BaseException as exc:
+            primary = assets.retain(primary, exc, 'Final readiness deadline')
     return evidence.original(bytes(raw), complete=complete), primary
 
 
@@ -287,7 +291,8 @@ class RuntimeSession:
         self.root, self.root_identity = assets.directory_identity(library_root)
         self.binding = hy.runtime_binding(binding)
         self.identity = identity or uuid4().hex
-        self.originals = evidence.initial(self.identity, self.binding)
+        self.planned_folder = self.root / 'runtime' / 'hymt3' / self.identity
+        self.originals = evidence.initial(self.identity, self.binding, str(self.planned_folder))
         self.cancelled, self.progress = cancelled, progress
         self.process, self.context, self.folder = None, None, None
         self.folder_identity = None
@@ -295,6 +300,7 @@ class RuntimeSession:
         self.adopted = False
         self._scope = None
         self._output_identities = {}
+        self._wire_fallback_identity = None
         self._check_lease = None
         self._started = None
         self._inference_started = None
@@ -379,6 +385,8 @@ class RuntimeSession:
                     raw = evidence.bytes_from(self._before['stderr']) + b'\n' + evidence.bytes_from(self._before['stdout'])
                     self._metadata['loaded_before'] = model.loaded_tokens(raw, token_plan)
                     self.checkpoint()
+                    if monotonic() - started >= START_SECONDS:
+                        raise TimeoutError('The owned translator exceeded its 600-second readiness allowance.')
                     return
             sleep(.1)
 
@@ -420,6 +428,8 @@ class RuntimeSession:
             if len(tuple(transient.iterdir())) >= 64:
                 raise OSError('Retained translation work needs review before another native attempt.')
             self.folder = transient / self.identity
+            if self.folder != self.planned_folder:
+                raise ValueError('The owned evidence location differs from its pre-launch intent.')
             self.folder.mkdir(mode=0o700)
             self.folder, self.folder_identity = assets.directory_identity(self.folder)
             # Refuse an occupied fixed endpoint; never adopt or terminate its owner.
@@ -558,15 +568,57 @@ class RuntimeSession:
     def __exit__(self, *error):
         return self._scope.__exit__(*error)
 
-    def adopt(self):
-        """Called only after atomic job adoption of this exact original record."""
+    def retain_wire(self, journal, publish):
+        """A failed job save leaves this bounded original in the owned folder."""
+        if self.folder is None or self.settled or not callable(publish):
+            raise ValueError('Only the live owned runtime can retain a new wire original.')
+        # Retention cannot be cancelled after bytes were received; the next send
+        # still requires the ordinary live-owner checkpoint.
+        assets.require_directory(self.folder, self.folder_identity)
+        raw = hy.encoded_journal(journal)
+        path = self.folder / 'wire-pending.json'
+        written = assets.write_original(path, raw, maximum=hy.MAX_JOURNAL_BYTES)
+        self._wire_fallback_identity = written['file_identity']
+        persisted = publish()
+        if type(persisted) is not dict or hy.encoded_journal(persisted) != raw:
+            raise ValueError('The persisted job did not read back the exact new wire original.')
+        # Do not remove the fallback if atomic publication or its readback failed.
+        assets.require_directory(self.folder, self.folder_identity)
+        if (assets.file_identity(assets.plain_file(path)) != self._wire_fallback_identity
+                or assets.read_small(path, maximum=hy.MAX_JOURNAL_BYTES) != raw
+                or assets.file_identity(assets.plain_file(path)) != self._wire_fallback_identity):
+            raise ValueError('The newly adopted wire fallback changed.')
+        path.unlink()
+        self._wire_fallback_identity = None
+
+    def adopt(self, *, adopted_originals, wire_originals=None):
+        """Require the exact record read back from the atomically adopted job."""
         if not self.settled or self.originals['status'] == 'PENDING':
             raise ValueError('Do not release runtime originals before positive settlement and adoption.')
+        if evidence.encoded(evidence.validate(adopted_originals)) != evidence.encoded(self.originals):
+            raise ValueError('The atomically adopted runtime originals do not match this owner.')
         if self.folder is not None:
             assets.require_directory(self.folder, self.folder_identity)
             actual = {item.name for item in self.folder.iterdir()}
-            if not actual <= {'server.stdout.log', 'server.stderr.log'}:
+            if not actual <= {'server.stdout.log', 'server.stderr.log', 'wire-pending.json'}:
                 raise ValueError('The owned temporary evidence inventory changed.')
+            if 'wire-pending.json' in actual:
+                if type(wire_originals) is not dict:
+                    raise ValueError('The retained wire fallback has no atomically adopted originals.')
+                fallback = self.folder / 'wire-pending.json'
+                if self._wire_fallback_identity is None or assets.file_identity(assets.plain_file(fallback)) != self._wire_fallback_identity:
+                    raise ValueError('The retained wire fallback lost its original file identity.')
+                raw = assets.read_small(fallback, maximum=hy.MAX_JOURNAL_BYTES)
+                saved = assets.decode(raw)
+                if hy.encoded_journal(saved) != raw:
+                    raise ValueError('The temporary original wire journal changed its encoding.')
+                # Internal phase/failure may advance during failure retention;
+                # all exact request/response bodies and bindings must be identical.
+                fields = hy.JOURNAL_FIELDS - {'phase', 'failure'}
+                if (set(saved) != hy.JOURNAL_FIELDS or set(wire_originals) != hy.JOURNAL_FIELDS
+                        or hy.canonical({k: saved[k] for k in fields})
+                        != hy.canonical({k: wire_originals[k] for k in fields})):
+                    raise ValueError('The retained fallback contains original wire bytes absent from the adopted job.')
             for kind in evidence.KINDS:
                 path = self.folder / ('server.' + kind + '.log')
                 if path.name not in actual:
@@ -580,7 +632,10 @@ class RuntimeSession:
                 if current != self.originals['streams'][kind] or current is None:
                     raise ValueError('The temporary runtime originals changed before removal.')
             for name in sorted(actual):
-                (self.folder / name).unlink()
+                path = self.folder / name
+                if name == 'wire-pending.json' and assets.file_identity(assets.plain_file(path)) != self._wire_fallback_identity:
+                    raise ValueError('The retained wire fallback changed before removal.')
+                path.unlink()
             self.folder.rmdir()
         self.adopted = True
 
