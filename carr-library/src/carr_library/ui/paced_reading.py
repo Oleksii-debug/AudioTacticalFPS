@@ -49,6 +49,13 @@ _PACED_LABELS = {
     "The selected source range contains no visible words.": "Вибраний діапазон не містить видимих слів.",
     "A finite monotonic presentation time is required.": "Потрібен скінченний монотонний час відображення.",
     "Choose the previous or next source group.": "Виберіть попередню або наступну групу джерела.",
+    "The source reader is closing.": "Читалка джерела закривається.",
+    "The visible source changed. Reopen paced reading.": "Відображене джерело змінилося. Відкрийте темпове читання заново.",
+    "The source changed. Reopen paced reading.": "Джерело змінилося. Відкрийте темпове читання заново.",
+    "The source changed. The current selection was kept.": "Джерело змінилося. Поточне виділення збережено.",
+    "The reading editor is closed.": "Редактор читання закрито.",
+    "The visible reading copy changed. Reopen paced reading.": "Відображена копія для читання змінилася. Відкрийте темпове читання заново.",
+    "The source text changed. The current selection was kept.": "Текст джерела змінився. Поточне виділення збережено.",
 }
 
 
@@ -59,16 +66,16 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
     wx = wx_module
     translate = dialog_translator(parent, _PACED_LABELS)
     if type(text) is not str or not 0 < len(text) <= MAX_TEXT_CHARACTERS or '\0' in text:
-        raise ValueError('Choose a current text section of at most 200,000 characters.')
+        raise ValueError(translate('Choose a current text section of at most 200,000 characters.'))
     try:
         text.encode('utf-8')
     except UnicodeError as exc:
-        raise ValueError('Paced reading requires valid Unicode source text.') from exc
+        raise ValueError(translate('Paced reading requires valid Unicode source text.')) from exc
     if (type(selection) not in (tuple, list) or len(selection) != 2
             or any(type(value) is not int for value in selection)
             or not 0 <= selection[0] <= selection[1] <= len(text)
             or any(not callable(value) for value in (current_text, highlight, restore_selection, guard))):
-        raise ValueError('Paced reading requires the current exact reader selection.')
+        raise ValueError(translate('Paced reading requires the current exact reader selection.'))
 
     class PacedDialog(wx.Dialog):
         def __init__(self):
