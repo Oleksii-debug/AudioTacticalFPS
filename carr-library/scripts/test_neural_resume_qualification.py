@@ -60,6 +60,11 @@ def test_invalid_plan(engine,mode,chunk,budget):
     ('ace-step','short','nonfinite_state'), ('ace-step','short','linked_chunk'),
     ('ace-step','short','linked_output'), ('ace-step','short','linked_state'),
     ('ace-step','short','linked_receipt'),
+    ('ace-step','short','silent_pcm'), ('ace-step','short','clipped_pcm'),
+    ('ace-step','short','misreported_peak'), ('ace-step','short','float_geometry'),
+    ('ace-step','short','numeric_clipped'), ('ace-step','short','negative_lra'),
+    ('ace-step','resume','cancel_midi'), ('ace-step','resume','cancel_sfx'),
+    ('musicgen','short','final_midi'), ('ace-step','short','final_sfx'),
 
 ])
 def test_probe(tmp_path,engine,mode,defect):
@@ -81,6 +86,7 @@ def test_probe(tmp_path,engine,mode,defect):
                              verify=verify, cache_identity=lambda:dict(model_id))
     def render(target, *, cancelled=lambda:False, on_status=lambda _:None, **settings):
         render_calls.append(settings)
+        pcm_value = 0 if defect == 'silent_pcm' else 32767 if defect == 'clipped_pcm' else 2000
         duration, frames = plan(engine, manifest.settings, mode,30)
         assert settings['duration']==duration and settings['sample_rate']==RATE
         work.mkdir(exist_ok=True)
@@ -105,13 +111,15 @@ def test_probe(tmp_path,engine,mode,defect):
             state['chunks']['0']['sha256']=digest(work/'part-00000000.wav')
         for n,count in enumerate(frames):
             if str(n) in state['chunks']: continue
-            path=work/f'part-{n:08d}.wav'; write_pcm(path,count)
+            path=work/f'part-{n:08d}.wav'; write_pcm(path,count,value=pcm_value)
             parent=state['chunks'][str(n-1)]['sha256'] if n and engine=='musicgen' and defect!='parent' else None
             state['chunks'][str(n)]={'frames':count,'sha256':digest(path),'parent_sha256':parent}
             state_path.write_text(json.dumps(state) if defect!='duplicate_state_key' else '{"chunks":{},'+json.dumps(state)[1:])
             on_status('verified')
             if cancelled() and defect!='no_cancel':
                 if defect=='publish_on_cancel': write_pcm(output, sum(frames))
+                if defect=='cancel_midi': output.with_suffix('.mid').touch()
+                if defect=='cancel_sfx': output.with_suffix('.sfx.json').touch()
                 raise InterruptedError()
         if defect == 'missing_parent':
             del state['chunks']['0']['parent_sha256']
@@ -121,7 +129,9 @@ def test_probe(tmp_path,engine,mode,defect):
             state['unexpected'] = float('nan')
         if defect in ('missing_parent', 'bad_chunk_record', 'nonfinite_state'):
             state_path.write_text(json.dumps(state))
-        write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else 2000)
+        write_pcm(output,sum(frames),value=3000 if defect=='wrong_assembly' else pcm_value)
+        if defect=='final_midi': output.with_suffix('.mid').touch()
+        if defect=='final_sfx': output.with_suffix('.sfx.json').touch()
         provenance=dict(schema_version=1,engine=engine,frames=sum(frames),sample_rate=RATE,channels=1,chunks=len(frames),
                         reused_chunks=reused,sha256=digest(output),model=manifest.cache_identity(),
                         mood=settings['mood'],tempo=float(settings['tempo']),seed=settings['seed'],
@@ -145,7 +155,9 @@ def test_probe(tmp_path,engine,mode,defect):
         return dict(path=output,manifest=receipt,midi=None,provenance=provenance)
     def peak(_):
         return dict(frames=plan(engine,manifest.settings,mode,30)[0]*RATE,sample_rate=RATE,
-                    channels=1,peak=0 if defect=='bad_peak' else .1,clipped=0)
+                    channels=1.0 if defect=='float_geometry' else 1,
+                    peak=0 if defect=='bad_peak' else .1 if defect=='misreported_peak' else 2000/32768,
+                    clipped=0 if defect=='numeric_clipped' else False)
     def loudness(path,**_):
         if defect=='changed_measurement': path.write_bytes(b'changed')
         if defect=='changed_receipt': receipt.write_text('{}')
@@ -154,7 +166,7 @@ def test_probe(tmp_path,engine,mode,defect):
         if defect=='changed_state':
             state_path=work/'state.json'; state=json.loads(state_path.read_text()); state['unexpected']=True
             state_path.write_text(json.dumps(state))
-        return dict(integrated_lufs=-20,true_peak_dbfs=1 if defect=='bad_loudness' else -10,loudness_range_lu=0)
+        return dict(integrated_lufs=-20,true_peak_dbfs=1 if defect=='bad_loudness' else -10,loudness_range_lu=-1 if defect=='negative_lra' else 0)
     def run():
         return run_probe(engine=engine,manifest=manifest,mode=mode,max_chunk_seconds=30,
                          output=output,ffmpeg='synthetic',render=render,digest=digest,
