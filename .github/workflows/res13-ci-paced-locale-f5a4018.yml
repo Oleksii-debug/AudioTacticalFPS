@@ -1,0 +1,63 @@
+name: RES-13 paced reader qualification f5a4018
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-ci-paced-locale-f5a4018.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    if: github.head_ref == 'res13/ci-paced-locale-f5a4018'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: f5a4018d5e075ae90f8abc97cf0db42fe9b44cd3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f5a4018d5e075ae90f8abc97cf0db42fe9b44cd3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        id: source_identity
+        run: |
+          New-Item -ItemType Directory -Force res13-convergence-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-convergence-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Strict paced reader source and locale
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_paced_reading.py tests/ui/test_paced_reader_hooks.py tests/ui/test_res02_paced_authority.py tests/ui/test_reader_appearance.py tests/ui/test_reader_keymap_context.py tests/reader/test_pacing.py tests/reader/test_res02_pacing_matrix.py tests/ui/test_res13_reader_key_locale_lifetime.py 2>&1 | Tee-Object res13-convergence-results/paced-source.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/paced-source-exit.txt
+          if ($rc -ne 0) { throw "Paced reader source qualification failed: $rc" }
+      - name: Native Reader keymap and focus
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_reader_keymap_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/reader-keymap.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/reader-keymap-exit.txt
+          if ($rc -ne 0) { throw "Reader keymap failed: $rc" }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-paced-locale-f5a4018
+          path: carr-library/res13-convergence-results/
+          if-no-files-found: warn
