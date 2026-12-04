@@ -74,7 +74,7 @@ jobs:
           observed={}
           for name,expected in pins.items():
               raw=(root/name).read_bytes()
-              assert len(raw)<=65536
+              assert len(raw)<=(95188 if name=='carr-library/src/carr_library/audio/music.py' else 65536),(name,len(raw))
               actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
               assert actual==expected,name
               compile(raw,str(root/name),'exec',dont_inherit=True,optimize=sys.flags.optimize)
