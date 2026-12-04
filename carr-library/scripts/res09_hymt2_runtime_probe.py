@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import argparse
 from hashlib import sha256
+import http.client
+import io
 import json
 from pathlib import Path
 import re
+import socket
 from time import monotonic
-import urllib.error
 import urllib.parse
-import urllib.request
 
 import res09_quality_cases as quality
 import res09_hymt2_protocol as wire
@@ -85,20 +86,51 @@ def inventory(scripts):
     return rows
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise ValueError('The owned native endpoint redirected a public request.')
+def remaining(deadline):
+    seconds = deadline - monotonic()
+    if seconds <= 0:
+        raise TimeoutError('The native request exceeded its fixed deadline.')
+    return seconds
+
+
+class DeadlineInput(io.RawIOBase):
+    """Each actual recv, including header reads, consumes the same deadline.
+
+    HTTPResponse in the pinned CPython 3.11.18 uses makefile("rb") only.
+    This reader borrows the socket; Exchange retains and closes that socket
+    after the response/file wrappers. No descriptor is duplicated or handed off.
+    """
+    def __init__(self, connection, deadline):
+        super().__init__()
+        self.connection, self.deadline = connection, deadline
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        self.connection.settimeout(remaining(self.deadline))
+        return self.connection.recv_into(buffer)
+
+
+class ResponseSocket:
+    def __init__(self, reader):
+        self.reader = reader
+
+    def makefile(self, mode):
+        if mode != 'rb':
+            raise ValueError('The fixed native response needs a binary reader.')
+        return self.reader
 
 
 class Exchange:
-    """No credentials or proxies; raw bytes survive any receipt/parsing refusal."""
+    """One numeric socket; no credentials, proxies, redirects or deadline reset."""
     def __init__(self, origin, folder):
         if not re.fullmatch(r'http://127\.0\.0\.1:[1-9][0-9]{0,4}', origin):
             raise ValueError('Only a literal numeric local endpoint is allowed.')
-        if not 1 <= urllib.parse.urlsplit(origin).port <= 65535:
+        port = urllib.parse.urlsplit(origin).port
+        if not 1 <= port <= 65535:
             raise ValueError('Invalid local port.')
-        self.origin, self.folder = origin, Path(folder)
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+        self.origin, self.folder, self.port = origin, Path(folder), port
 
     def call(self, label, route, body):
         if route not in ('/tokenize', '/completion') or not re.fullmatch(r'[a-z][a-z0-9_-]{0,40}', label):
@@ -107,46 +139,67 @@ class Exchange:
         if len(raw) > 64 * 1024:
             raise ValueError('The native request exceeds its bound.')
         write_raw(self.folder / (label + '.request.json'), raw)
-        started, response, primary, received = monotonic(), None, None, b''
-        chunks = []
+        started, response, primary = monotonic(), None, None
+        deadline = started + REQUEST_SECONDS
+        connection, reader, chunks, received = None, None, [], b''
         record = {'route': route, 'request_sha256': wire.digest(raw),
                   'request_bytes': len(raw), 'status': 'FAIL', 'response_complete': False}
         try:
-            request = urllib.request.Request(self.origin + route, data=raw,
-                headers={'Content-Type': 'application/json', 'Accept-Encoding': 'identity',
-                         'User-Agent': 'Resonance-prospective-Hy-MT2/1'}, method='POST')
-            try:
-                response = self.opener.open(request, timeout=REQUEST_SECONDS)
-            except urllib.error.HTTPError as exc:
-                response = exc
+            # Both routes and the numeric host/port are admitted above. A single
+            # bounded request is sent directly; no proxy or redirect machinery.
+            header = ('POST ' + route + ' HTTP/1.1\r\n'
+                'Host: 127.0.0.1:' + str(self.port) + '\r\n'
+                'Content-Type: application/json\r\nAccept-Encoding: identity\r\n'
+                'User-Agent: Resonance-prospective-Hy-MT2/1\r\nConnection: close\r\n'
+                'Content-Length: ' + str(len(raw)) + '\r\n\r\n').encode('ascii')
+            connection = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            connection.settimeout(remaining(deadline))
+            connection.connect(('127.0.0.1', self.port))
+            connection.settimeout(remaining(deadline))
+            connection.sendall(header + raw)
+            remaining(deadline)
+            reader = io.BufferedReader(DeadlineInput(connection, deadline))
+            response = http.client.HTTPResponse(ResponseSocket(reader), method='POST')
+            response.begin()
+            remaining(deadline)
+            record['http_status'] = response.status
+            if 300 <= response.status < 400:
+                raise ValueError('The owned native endpoint redirected a public request.')
             count = 0
             while True:
-                if monotonic() - started > REQUEST_SECONDS:
-                    raise TimeoutError('The native request exceeded its fixed deadline.')
+                remaining(deadline)
                 block = response.read1(min(64 * 1024, wire.MAX_RESPONSE - count + 1))
+                if block:
+                    # Retain actual bytes before refusing a late completion.
+                    count += len(block)
+                    chunks.append(block)
+                remaining(deadline)
                 if not block:
+                    if response.length not in (None, 0):
+                        raise ValueError('The native response ended before its declared length.')
                     record['response_complete'] = True
                     break
-                count += len(block)
-                chunks.append(block)
                 if count > wire.MAX_RESPONSE:
                     raise ValueError('The native HTTP response exceeded its byte allowance.')
-            received = b''.join(chunks)
-            record.update(http_status=response.status, response_bytes=len(received),
-                          response_sha256=wire.digest(received))
-            if response.status != 200 or response.geturl() != self.origin + route:
+            if response.status != 200:
                 raise ValueError('The owned endpoint did not return a complete successful response.')
+            remaining(deadline)
             record['status'] = 'HTTP_PASS'
         except BaseException as exc:
             primary = exc
         finally:
-            received = b''.join(chunks)
-            record.update(response_bytes=len(received), response_sha256=wire.digest(received))
-            if response is not None:
-                try:
-                    response.close()
-                except BaseException as exc:
-                    primary = assets.retain(primary, exc, 'Native HTTP cleanup')
+            for resource, label_text in ((response, 'Native HTTP response cleanup'),
+                    (reader, 'Native HTTP reader cleanup'), (connection, 'Native HTTP socket cleanup')):
+                if resource is not None:
+                    try:
+                        resource.close()
+                    except BaseException as exc:
+                        primary = assets.retain(primary, exc, label_text)
+            try:
+                received = b''.join(chunks)
+                record.update(response_bytes=len(received), response_sha256=wire.digest(received))
+            except BaseException as exc:
+                primary = assets.retain(primary, exc, 'Original HTTP byte accounting')
             try:
                 write_raw(self.folder / (label + '.response.json'), received)
             except BaseException as exc:

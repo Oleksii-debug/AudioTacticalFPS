@@ -285,11 +285,12 @@ def loaded_tokens(raw, expected):
     if type(raw) is not bytes or len(raw) > 2 * 4 * 1024**2 + 1:
         raise ValueError('The retained native token log exceeds its fixed allowance.')
     roles, eog = {}, []
-    for line in raw.decode('utf-8', errors='strict').splitlines():
-        match = re.search(r"\bprint_info: (BOS|EOS|EOT|EOM|EOG) token\s+=\s+([0-9]+) '([^'\r\n]+)'$", line)
+    for line in raw.splitlines():
+        match = re.search(br"\bprint_info: (BOS|EOS|EOT|EOM|EOG) token\s+=\s+([0-9]+) '([^'\r\n]+)'$", line)
         if not match:
             continue
-        role, token, piece = match.group(1).lower(), int(match.group(2)), match.group(3)
+        role, token, piece = (match.group(1).decode('ascii').lower(), int(match.group(2)),
+                              match.group(3).decode('utf-8', errors='strict'))
         row = {'id': token, 'piece': piece}
         if role == 'eog':
             if row in eog or any(item['id'] == token for item in eog):
