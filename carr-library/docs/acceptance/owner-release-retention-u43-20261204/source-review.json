@@ -1,0 +1,214 @@
+{
+  "schema": "resonance.owner-release-retention-U-source-review/1",
+  "status": "SOURCE_ONLY_REVIEW_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "43f0305b5c38ac38a56a29ef33a8d68e886538eb",
+  "base_tree": "670ad581867e27b8476e3a69df6734c7dd5b8bad",
+  "actual_required_full": {
+    "source": "43f0305b5c38ac38a56a29ef33a8d68e886538eb",
+    "tree": "670ad581867e27b8476e3a69df6734c7dd5b8bad",
+    "run": 47386082267,
+    "attempt": 1,
+    "workflow_id": 431790676,
+    "workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+    "jobs": {
+      "integrated": 145226659858,
+      "keyboard": 145226660285,
+      "linux": 145226660507
+    },
+    "snapshot_status": "IN_PROGRESS",
+    "actual_terminal": null,
+    "api_originals": [
+      {
+        "path": "carr-library/docs/acceptance/owner-release-retention-u43-20261204/full-U-initial-run-api.json",
+        "sha": "19734312f441c73f9e828e5729f9767d272ceffa",
+        "bytes": 13555,
+        "sha256": "ed51e21ffdaffa20b55d93abbe51a2243d734ca9ce1dff4e6a9b026813081f9f"
+      },
+      {
+        "path": "carr-library/docs/acceptance/owner-release-retention-u43-20261204/full-U-initial-jobs-api.json",
+        "sha": "45ea974179ec8eb45687f6b349eafe9718dd6548",
+        "bytes": 17823,
+        "sha256": "bd4d0597ba15aac0b72ebdc968b7fbad39a6890d88e45390bb5e79a0313407cc"
+      }
+    ]
+  },
+  "actual_historical_failure": {
+    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "run": 47365789504,
+    "job": 145155079924,
+    "result": "FAILURE",
+    "retained_manifest": "b0506dc4153fef63124ba81ffcba8d1a8f3e93be",
+    "original_failure": "1dde0c9ae6a9ee5b0e75b0f12a75c95c9d9f6ab6",
+    "diagnosis": "Equal timestamps reversed descriptive receipt order; exact cardinality and full receipt set membership corrected in the one fixture assertion.",
+    "fixture": "ee8539b6723452d26de56898fc4a8bf932925c91",
+    "peer": "bb186b988dd80c0a3b1bee32bba579547eecd0f9"
+  },
+  "edits": [
+    {
+      "key": "source",
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "before": "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+      "after": "6a3bc5d92584aa570b5b7145bfb89cff64755885",
+      "bytes": 28797,
+      "sha256": "fa8618d2f51a00cf7b4fb1fd5da7248806ec5c9e6cf543660700f76d4c5aff98",
+      "hunks": 2,
+      "added": 8,
+      "removed": 8,
+      "replacements": [
+        [
+          "47365789504",
+          "47386082267",
+          2
+        ],
+        [
+          "a23d033720d1917d99fd27113c48e69ce02df9c2",
+          "43f0305b5c38ac38a56a29ef33a8d68e886538eb",
+          2
+        ],
+        [
+          "c1c00ea9b05b61abdea5681e036160314d05a996",
+          "670ad581867e27b8476e3a69df6734c7dd5b8bad",
+          1
+        ],
+        [
+          "145155079924",
+          "145226659858",
+          1
+        ],
+        [
+          "145155080661",
+          "145226660285",
+          1
+        ],
+        [
+          "145155080743",
+          "145226660507",
+          1
+        ]
+      ]
+    },
+    {
+      "key": "reader",
+      "path": "carr-library/scripts/read_installed_bulk_original.py",
+      "before": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+      "after": "3022086c14b00746ae80133ae386fc8391495f9d",
+      "bytes": 12923,
+      "sha256": "5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325",
+      "hunks": 1,
+      "added": 2,
+      "removed": 2,
+      "replacements": [
+        [
+          "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+          "6a3bc5d92584aa570b5b7145bfb89cff64755885"
+        ],
+        [
+          "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1",
+          "fa8618d2f51a00cf7b4fb1fd5da7248806ec5c9e6cf543660700f76d4c5aff98"
+        ]
+      ]
+    },
+    {
+      "key": "diagnostic",
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "before": "16dd2016a13c0691267c008c7225970b3e37031a",
+      "after": "6c7a412772d5f0468211b27fd2af97c9518be4b9",
+      "bytes": 7017,
+      "sha256": "0e6be88c20c426a3360753ce427629bc637b22a63a2dbef5f95d174d1aea0c7d",
+      "hunks": 2,
+      "added": 3,
+      "removed": 3,
+      "replacements": [
+        [
+          "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+          "6a3bc5d92584aa570b5b7145bfb89cff64755885"
+        ],
+        [
+          "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+          "3022086c14b00746ae80133ae386fc8391495f9d"
+        ],
+        [
+          "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+          "5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325"
+        ]
+      ]
+    },
+    {
+      "key": "windows27",
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "before": "25e56930626afde9e5813bb340b48526a648b303",
+      "after": "a3203b0e342f9bc94cb05fb6189dec6bcab80300",
+      "bytes": 12615,
+      "sha256": "9e256f71d48b8f17c648135da0b04be35b753694639532d1996a3f1185a66ac4",
+      "hunks": 1,
+      "added": 2,
+      "removed": 2,
+      "replacements": [
+        [
+          "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+          "3022086c14b00746ae80133ae386fc8391495f9d"
+        ],
+        [
+          "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+          "5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325"
+        ]
+      ]
+    }
+  ],
+  "patch": {
+    "blob": "f4d1ddf3fc6f3bf31d5322488137122dd1414e25",
+    "bytes": 6272,
+    "sha256": "a0512b6cdd5828f962df3d8cddc978a5084508b73e072dcde79d5b1a778420d4",
+    "files": 4,
+    "hunks": 6
+  },
+  "checks": {
+    "complete_four_remote_readbacks": "EXACT",
+    "each_patch_forward_and_inverse": "EXACT",
+    "publisher_literal_occurrences": 8,
+    "reader_transport_pin_occurrences": 2,
+    "dedicated_workflow_pin_occurrences": 3,
+    "inactive27_workflow_pin_occurrences": 2,
+    "all_other_bytes": "EXACT",
+    "OWNER_and_FILES": "BYTE_EXACT",
+    "all_functions_from_JSON_LIMIT": "BYTE_EXACT",
+    "product684": "UNCHANGED",
+    "publisher_workflow": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29",
+    "full_workflow": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+    "all_six_controller_inputs": "UNCHANGED"
+  },
+  "read_only_reader": {
+    "target_source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "target_run": 47365789504,
+    "target_result": "FAILURE",
+    "original_E_readback": {
+      "source": "257bc0df67f06b97b7238d16a85f9fe37cd34093",
+      "run": 47384043693,
+      "job": 145219507835,
+      "result": "SUCCESS",
+      "manifest": "09e5e7bc2e6467dc62ce9b084ae8f7549cc27420"
+    },
+    "this_candidate_execution": "NOT_RUN",
+    "limits_and_payload_policy": "UNCHANGED",
+    "controller27_repeated": false
+  },
+  "owner_originals": {
+    "source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+    "run": 47261873316,
+    "job": 144803025494,
+    "files": 3,
+    "zip_bytes": 676686901,
+    "zip_sha256": "943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94",
+    "rebuild": false
+  },
+  "activation": {
+    "inert_preparation_only": true,
+    "preflight": "NOT_RUN_WAIT_ACTUAL_U_TERMINAL_SUCCESS",
+    "publish": "NOT_RUN_WAIT_ACTUAL_SAME_CONTROL_PREFLIGHT",
+    "ordinary_draft_creation_only": true,
+    "broad_credentials_or_tag_workarounds": false,
+    "no_controller_application_model_or_Hy_rerun": true
+  },
+  "retained_utc": "2026-12-04 17:28:07 UTC"
+}

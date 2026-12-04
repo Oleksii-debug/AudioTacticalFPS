@@ -222,3 +222,11 @@ Publisher Q, прив'язаний до невдалого M, залишаєть
 **FAILURE збережено:** T run `47365789504` / integrated `145155079924`: 47 FAIL, 48 SKIPPED; повні 6610/фінальний seal/271 не прийняті. B98 у власних межах PASS, обидві сім'ї процесів quiescent; A/JUnit та A/execution фактично ABSENT, merged JUnit NOT_CREATED. Keyboard/Linux і попередні завершені scopes залишаються DONE.
 
 Наступна дія — звичайний повний прогін саме виправленого source цього commit: усі 238 selectors, 6512+98, шість seals, 271, standard installer та початкові ліміти незмінні. Q2 preflight/publish не активувати: він прив'язаний до невдалого T. Після нових actual run/job IDs підготувати правильний publisher і private source bindings; приймати лише actual outcomes. Версія `0.2.0.dev3` незмінна. 79/20/27, довгий Hy і 96-case corpus окремо не повторювати. PRIVATE diagnostics не переносити у PUBLIC.
+
+## 2026-12-04 UTC — новий повний U та прив'язка publisher
+
+**IN_PROGRESS — full U:** source `43f0305b5c38ac38a56a29ef33a8d68e886538eb`, tree `670ad581867e27b8476e3a69df6734c7dd5b8bad`, run `47386082267`, attempt 1, workflow `431790676` / blob `88854f3a8d3d7580416c57b9a09dd2c32156723e`. Actual jobs: integrated `145226659858`, keyboard `145226660285`, Linux `145226660507`. Цей запис підтверджує запуск саме виправленого source; повний terminal SUCCESS ще очікується. Первинний T FAILURE, точний A/failure та успішний read-only E збережені в цьому дереві.
+
+**DONE — source preparation нового publisher.** `retain_owner_release.py` `6a3bc5d92584aa570b5b7145bfb89cff64755885` прив'язаний до наведеного U/run/jobs рівно вісьмома literal occurrences. OWNER, три оригінальні файли e56, вся виконавча логіка, права й ліміти незмінні. Залежні pins reader і двох workflows узгоджені; reader і далі описує оригінальний невдалий T, його повторний запуск не потрібен. [Перевірка підготовки](acceptance/owner-release-retention-u43-20261204/source-review.json).
+
+Фактичні preflight/publish **NOT_RUN**. Допуск: actual full U terminal SUCCESS → read-only preflight цього самого reviewed control commit → одна звичайна спроба draft publish того самого control. Canonical integration і приватне сукупне приймання ще не завершені. `0.2.0.dev3`, product684, добірки/6610/seals/271 та завершені Hy/96-case scopes незмінні; окремих нових gates немає.
