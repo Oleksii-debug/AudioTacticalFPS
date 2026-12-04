@@ -1,0 +1,209 @@
+{
+  "schema": "resonance-hymt3-client-source-acceptance/1",
+  "status": "SOURCE_AND_SYNTHETIC_PROTOCOL_PASS",
+  "product_source": "be568a5c8325dd9262eaa99886b21a2a5e83282a",
+  "product_tree": "58a050ae4fa1fb5e66f2f5dd618c463de6b65da8",
+  "gate": "154373e8fe93cc86116feb5348b8f16668c77504",
+  "actual": [
+    {
+      "os": "linux",
+      "run_id": 47249699024,
+      "job_id": 144761969303,
+      "cases": 568,
+      "modules": 24,
+      "new_hymt_cases": 61,
+      "source": "be568a5c8325dd9262eaa99886b21a2a5e83282a",
+      "installed_client": {
+        "files": [
+          {
+            "path": "providers.py",
+            "sha256": "a0c54d80cb3c3bbf486ac38a845f479baf32200e72ec1aa5755667b1f9e5bfde"
+          },
+          {
+            "path": "assistant/translation_state.py",
+            "sha256": "6fa93ece1ac2189d68b9e402aa15d2222259ce39116d87f7decebbce18fc878f"
+          },
+          {
+            "path": "assistant/translation.py",
+            "sha256": "6b1fb0d447adb850abec783b5b9b03b42ac6f63a490545231d74ee9f8d622d1e"
+          },
+          {
+            "path": "ui/translation_dialog.py",
+            "sha256": "9bc61232feff74175818d46d626693f4eedb657a4aa4ee0fc3e518b2c35968d9"
+          },
+          {
+            "path": "ui/api_connections.py",
+            "sha256": "4796915cc85ec8588da78e832d826520c5e0c416c8be449528124333e837698b"
+          },
+          {
+            "path": "ui/api_connection_labels.py",
+            "sha256": "c98b26f614d843ccdc98d7eaaa6f806e45a8db333538ac4225517bc6cf49429a"
+          },
+          {
+            "path": "assistant/translation_hymt.py",
+            "sha256": "beefcdafc63cd40b338cbe4a3193024451dcf60aa7c3158c2850ce9be949b77e"
+          }
+        ],
+        "model_acquisition": "NONE",
+        "native_inference": "NOT_RUN",
+        "origin": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library",
+        "schema": 1,
+        "source": "be568a5c8325dd9262eaa99886b21a2a5e83282a",
+        "status": "EXACT_INSTALLED_CLIENT",
+        "wheel": {
+          "bytes": 2730503,
+          "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+          "sha256": "64e48fd75a8bebddd3ee69571c35ed634f4ed20b545001e1f2556c3a3acd4133"
+        }
+      }
+    },
+    {
+      "os": "windows",
+      "run_id": 47249699024,
+      "job_id": 144761969824,
+      "cases": 568,
+      "modules": 24,
+      "new_hymt_cases": 61,
+      "source": "be568a5c8325dd9262eaa99886b21a2a5e83282a",
+      "installed_client": {
+        "files": [
+          {
+            "path": "providers.py",
+            "sha256": "a0c54d80cb3c3bbf486ac38a845f479baf32200e72ec1aa5755667b1f9e5bfde"
+          },
+          {
+            "path": "assistant/translation_state.py",
+            "sha256": "6fa93ece1ac2189d68b9e402aa15d2222259ce39116d87f7decebbce18fc878f"
+          },
+          {
+            "path": "assistant/translation.py",
+            "sha256": "6b1fb0d447adb850abec783b5b9b03b42ac6f63a490545231d74ee9f8d622d1e"
+          },
+          {
+            "path": "ui/translation_dialog.py",
+            "sha256": "9bc61232feff74175818d46d626693f4eedb657a4aa4ee0fc3e518b2c35968d9"
+          },
+          {
+            "path": "ui/api_connections.py",
+            "sha256": "4796915cc85ec8588da78e832d826520c5e0c416c8be449528124333e837698b"
+          },
+          {
+            "path": "ui/api_connection_labels.py",
+            "sha256": "c98b26f614d843ccdc98d7eaaa6f806e45a8db333538ac4225517bc6cf49429a"
+          },
+          {
+            "path": "assistant/translation_hymt.py",
+            "sha256": "beefcdafc63cd40b338cbe4a3193024451dcf60aa7c3158c2850ce9be949b77e"
+          }
+        ],
+        "model_acquisition": "NONE",
+        "native_inference": "NOT_RUN",
+        "origin": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library",
+        "schema": 1,
+        "source": "be568a5c8325dd9262eaa99886b21a2a5e83282a",
+        "status": "EXACT_INSTALLED_CLIENT",
+        "wheel": {
+          "bytes": 2730674,
+          "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+          "sha256": "d3ba57eaafe34295b926b6861781eecec8866ddfb9b568867f863f56fac9c284"
+        }
+      }
+    }
+  ],
+  "original_failure": {
+    "run_id": 47248914899,
+    "gate": "8e82ec8a242630d975feaf6f1dd927d0bcb23134",
+    "jobs": [
+      144759246475,
+      144759246921
+    ],
+    "observed": "20 of21 offline modules passed; isolated CLI origin test failed because the gate had not installed the application. Loopback step did not run.",
+    "correction": "Workflow only: build and install exact first-party wheel, verify all seven changed installed source files, then rerun the unchanged full inventory."
+  },
+  "model_acquisition": "NONE",
+  "model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_ATTESTED",
+  "product_admission": false,
+  "records": [
+    {
+      "path": "linux/job.log",
+      "bytes": 605074,
+      "sha256": "13a2b246b097a6a9382760a175b9865edf44d7e05c1d85bae4b26b9fac8536ea"
+    },
+    {
+      "path": "linux/source.json",
+      "bytes": 2439,
+      "sha256": "b7eb520990bcb9073b2446444143a73844f70058de66609f93c69d2b55725641"
+    },
+    {
+      "path": "linux/dependencies.txt",
+      "bytes": 13606,
+      "sha256": "e7eec0cf85e6aece9b5e6b57c6d212bcc98b176c936b39b9f9850dafbb7135b6"
+    },
+    {
+      "path": "linux/installed.json",
+      "bytes": 1254,
+      "sha256": "f24a5e79fab87bfc7c4a09d54beed4c8a636d186a4e6f15588cacc35a0c5d6d0"
+    },
+    {
+      "path": "linux/source-contracts.txt",
+      "bytes": 88608,
+      "sha256": "3d0974617dbc4e18372984369a8de04e071acb4ee6e53d16f24004666bd5d6c2"
+    },
+    {
+      "path": "linux/loopback-contracts.txt",
+      "bytes": 140870,
+      "sha256": "fe73efb945be0e665beb35a4bc5086fd0111ecba645983d3d852e83d5e4a37ea"
+    },
+    {
+      "path": "linux/contracts.json",
+      "bytes": 2504,
+      "sha256": "a06fd3a693c70e4b531662820a7bc52fca1dc189fc054d4ca73062b6f8bec74b"
+    },
+    {
+      "path": "windows/job.log",
+      "bytes": 617161,
+      "sha256": "05499a287eec64b4524a2cc9817236b89b4567d4d37048982756e9aef40b1428"
+    },
+    {
+      "path": "windows/source.json",
+      "bytes": 2470,
+      "sha256": "f256c3ffafbe22ede3abb79561d98013647b18cdb7774bdb3a7e64ab03fdb0bc"
+    },
+    {
+      "path": "windows/dependencies.txt",
+      "bytes": 11641,
+      "sha256": "93764a64bf5c8331f59e40f140aec43f35d9f1a455d9212e6e599aa4ea73e0f8"
+    },
+    {
+      "path": "windows/installed.json",
+      "bytes": 1257,
+      "sha256": "3eeb49377e3b39ccfce9a8369fc0db7d88c4d78265aca08445371b4b154545b4"
+    },
+    {
+      "path": "windows/source-contracts.txt",
+      "bytes": 89523,
+      "sha256": "12477d35bfcfa28d758b18f817885d35f78392894fad6cca3aaa04e1eb359a8e"
+    },
+    {
+      "path": "windows/loopback-contracts.txt",
+      "bytes": 146699,
+      "sha256": "91cd26ca3a39c4d957dec367b67bc644f08c6e0529be9b4b796f3ab18a5e5f1d"
+    },
+    {
+      "path": "windows/contracts.json",
+      "bytes": 2505,
+      "sha256": "1196f14e63ad9658e31aa468e98315ac611d914ad5fa7831aab381069e91b223"
+    },
+    {
+      "path": "initial-failure/windows-job.log",
+      "bytes": 283083,
+      "sha256": "30a23090a88029128bfb6f3f1d0d6a92718dfb3dd8b3c6fabad059e4931726cf"
+    },
+    {
+      "path": "initial-failure/linux-job.log",
+      "bytes": 285928,
+      "sha256": "9a86b38f664551e3d014c20d7302361429d1f9739c84711a3c0eef8196e1de30"
+    }
+  ]
+}
