@@ -370,13 +370,31 @@ class BookAudioService:
             maximum_ms=maximum_ms, name_template=name_template, review_sha256=review_sha256,
             source_guard=current, cancelled=stopping, progress=progress, approval=destination_approval)
 
-    def duration_publications(self, plan_id, index):
+    def duration_publications(self, plan_id, index, *, cancelled=lambda: False):
         """Recorded metadata only; explicit verify rehashes the selected archive."""
         from .publishing import PublicationService
+        def stopped():
+            return self._stopping(cancelled)
+        def check():
+            if stopped():
+                raise InterruptedError('Book publication discovery cancelled.')
+        check()
         plan = self.load(plan_id)
-        _, _, audio = self.managed.paths(plan.job_id(index))
-        return tuple(row for row in PublicationService(audio, private_root=self.library.root).publications()
-                     if row['format'] == 'pcm-parts')
+        check()
+        job = plan.job_id(index)
+        check()
+        _, _, audio = self.managed.paths(job)
+        check()
+        service = PublicationService(audio, private_root=self.library.root)
+        check()
+        rows = []
+        for row in service.publications(cancelled=stopped):
+            check()
+            if row['format'] == 'pcm-parts':
+                rows.append(row)
+            check()
+        check()
+        return tuple(rows)
 
     def verify_duration(self, plan_id, index, publication_id, *, output=None, cancelled=lambda: False):
         from .publishing import PublicationService

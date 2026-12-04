@@ -1097,21 +1097,31 @@ class PublicationService:
             raise ValueError('Expected publication plan identity is invalid.')
         self.expected_plan_sha256 = expected_plan_sha256
 
-    def publications(self):
+    def publications(self, *, cancelled=lambda: False):
         """Bounded saved metadata; current output bytes need explicit verify."""
+        def check():
+            if cancelled():
+                raise PublicationCancelled('Publication discovery cancelled.')
+        check()
         rows, count = [], 0
         with os.scandir(self.root) as entries:
             for item in entries:
+                check()
                 count += 1
                 if count > 100000:
                     raise ValueError('The audio project exceeds its publication discovery budget.')
                 match = re.fullmatch(r'publication-([0-9a-f]{32})\.json', item.name)
                 if match is not None:
                     value = read_json(self.root / item.name, limit=MAX_JSON_BYTES)
+                    check()
                     rows.append(_publication_receipt(value, match[1]))
+                    check()
                     if len(rows) > 1000:
                         raise ValueError('The project exceeds its publication receipt budget.')
-        return tuple(sorted(rows, key=lambda row: (row['created'], row['id'])))
+        check()
+        result = tuple(sorted(rows, key=lambda row: (row['created'], row['id'])))
+        check()
+        return result
 
     def _source(self, run_key, check, progress):
         if not isinstance(run_key, str) or not _HASH.fullmatch(run_key):
