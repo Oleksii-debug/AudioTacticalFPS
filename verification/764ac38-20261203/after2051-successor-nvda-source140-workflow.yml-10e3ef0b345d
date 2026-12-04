@@ -1,0 +1,237 @@
+name: Successor Setup NVDA complete source contracts
+run-name: Successor NVDA source140 / 48f08eea2b57d42e83d45493fda24c9df9db3898 / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/successor-setup-nvda-source-20261204-764ac38"]
+    paths:
+      - .github/workflows/resonance-successor-setup-nvda-source.yml
+      - carr-library/scripts/windows_setup_nvda_smoke.py
+      - carr-library/scripts/read_successor_setup_owner_assets.py
+      - carr-library/scripts/read_successor_setup_with_wait.py
+      - carr-library/tests/packaging/test_standard_setup_nvda.py
+      - carr-library/tests/packaging/test_successor_setup_inputs.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-successor-setup-nvda-source-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  complete-source:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Preserve exact source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: qualification
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          fetch-depth: 1
+          path: application
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 48f08eea2b57d42e83d45493fda24c9df9db3898
+          fetch-depth: 1
+          path: successor
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Require exact separate source identities and complete140 contracts
+        timeout-minutes: 15
+        working-directory: qualification
+        run: |
+          New-Item -ItemType Directory 'successor-nvda-source-evidence' | Out-Null
+          @'
+          import ast, hashlib, json, os, runpy, subprocess, sys
+          from pathlib import Path
+          from types import SimpleNamespace
+          root = Path.cwd()
+          out = root / "successor-nvda-source-evidence"
+          app = "48f08eea2b57d42e83d45493fda24c9df9db3898"
+          tree = "9cc9e4fdd5bf4fc45bc0c988042891531b76edeb"
+          driver = "6556e370c7b179161148c03ee74c375ccdf99be5"
+          driver_tree = "9e9e9ff2c419461e5584fe6059311dcd2d69f464"
+          expected = {
+              "carr-library/scripts/prepare_setup_nvda_core.ps1": "d58fb1fd0c67a35640a3b1c416903f08dbbe426f",
+              "carr-library/scripts/qualify_setup_nvda_installed_identity.py": "09f5183b17831999103db472617bca8ebb149a7d",
+              "carr-library/scripts/windows_setup_nvda_smoke.py": "5af5a443447ea51243f0727ef79b13853c20b46f",
+              "carr-library/tests/packaging/test_standard_setup_nvda.py": "cb798068b215fbcb8400c7395ec08d8bbf9dfba9",
+              "carr-library/scripts/qualification/setup_nvda_window_capture.py": "20733328fb80a8e8b2cff86b55e74c390aeaaedf",
+              "carr-library/scripts/qualification/setup_nvda_speech_spy.py": "994865f480671d1037ff8e2526063e5df74592a3",
+              "carr-library/scripts/qualification/COPYING": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+              "carr-library/scripts/read_standard_setup_owner_assets.py": "5fda85837b2eeaf49dec049ee4e5760f78c2b1f3",
+              "carr-library/scripts/read_setup_asset_bytes.py": "267df4222b79fc6e9e975a62bb308dc1348e3445",
+              "carr-library/tests/packaging/test_standard_setup_private_assets.py": "3530a6c7538c2e9a56b4b0af49c7ba689041b9d1",
+              "carr-library/scripts/read_standard_setup_with_server_wait.py": "bff707966c3667c5b241ae5df9343ec2e2bf2b36",
+              "carr-library/tests/packaging/test_standard_setup_waited_assets.py": "780111756c27d52647f3fd845aba7c7470fb6d8d",
+              "carr-library/scripts/observe_owner_publisher.py": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+              "carr-library/tests/packaging/test_owner_publisher_observation.py": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+              "carr-library/scripts/wait_owner_publisher.py": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf",
+              "carr-library/tests/packaging/test_owner_publisher_rate_wait.py": "99c17c07dff4d869570e4b819f1df46e4ef725bd",
+              "carr-library/packaging/setup-nvda-owner-inputs.json": "8e5521582aa2eb87b1cdee2048d4f5d1a343d160",
+              "carr-library/scripts/rebuild_application_successor_setup.py": "eaf208be01540bc4557b9fa898148dd7fbadb699",
+              "carr-library/scripts/read_successor_setup_owner_assets.py": "0d5ab3e1ff1d2fb16c3f1d534c000133168a2255",
+              "carr-library/scripts/read_successor_setup_with_wait.py": "07c7536063d9ff9c53c0072b9d9f3ee69e0ec30c",
+              "carr-library/tests/packaging/test_successor_setup_inputs.py": "d854c0931b9588993ac7253d84d81684a5c7f713",
+          }
+          frozen = {
+              "carr-library/scripts/windows_installed_nvda_smoke.py": "b522f8f3aead468577110d6cba392d27e1a5fc67",
+              "carr-library/scripts/windows_standard_installer_smoke.py": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+              "carr-library/scripts/retain_standard_setup.py": "6b47aa300106252ddb693b04cd9560151d440c9e",
+              "carr-library/tests/ui/test_windows_installed_nvda_smoke.py": "9e5e76b296f4221f057519fb0f29909c33321e5d",
+              "carr-library/tests/packaging/test_setup_owner_retention.py": "abd0f24e19d72d4f50bcf176e5b02e65d6f54846",
+          }
+          workflow = ".github/workflows/resonance-successor-setup-nvda-source.yml"
+          def git(repository, *args):
+              value = subprocess.check_output(["git", "--no-replace-objects", "-C",
+                  str(repository), *args], timeout=30)
+              assert len(value) <= 4 * 1024**2
+              return value.decode("utf-8").strip()
+          head = git(root, "rev-parse", "HEAD")
+          assert head == os.environ["GITHUB_SHA"]
+          assert git(root, "rev-parse", "HEAD^") == app
+          assert git(root, "rev-parse", "HEAD^^{tree}") == tree
+          assert not git(root, "diff", "--name-only", "HEAD", "--")
+          changed = git(root, "diff", "--name-status", app, head, "--").splitlines()
+          assert set(changed) == {"A\t" + name for name in [*expected, workflow]}, changed
+          all_pins = {**expected, **frozen, workflow: git(root, "rev-parse", head + ":" + workflow)}
+          def snapshot():
+              records = {}
+              for name, identity in all_pins.items():
+                  raw = (root / name).read_bytes()
+                  assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == identity
+                  assert git(root, "rev-parse", head + ":" + name) == identity
+                  if name.endswith(".py"):
+                      ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                      compile(raw.decode("utf-8"), name, "exec")
+                  records[name] = {"git_blob": identity, "bytes": len(raw),
+                                   "sha256": hashlib.sha256(raw).hexdigest()}
+              return records
+          before = snapshot()
+          assert len(all_pins) == 27
+          args = SimpleNamespace(source_root=root.parent / "application/carr-library",
+              successor_root=root.parent / "successor", qualification_root=root,
+              qualification_commit=head)
+          assert git(args.source_root.parent, "rev-parse", "HEAD") == driver
+          assert git(args.source_root.parent, "rev-parse", "HEAD^{tree}") == driver_tree
+          assert not git(args.source_root.parent, "diff", "--name-only", "HEAD", "--")
+          helper = runpy.run_path(str(root / "carr-library/scripts/windows_setup_nvda_smoke.py"),
+                                  run_name="_successor_nvda_source_admission")
+          shared = runpy.run_path(str(root / helper["ADMISSION"]),
+                                  run_name="_successor_nvda_original_driver_admission")
+          shared["source_identity"](args)
+          _, checked_sources = helper["successor_tools"](args, shared)
+          assert len(checked_sources["target_sources"]) == 651
+          assert helper["SUCCESSOR_BUILD"]["commit"] == "@@SUCCESSOR_SETUP_BUILD_COMMIT@@"
+          assert helper["SUCCESSOR_BUILD"]["tree"] == "@@SUCCESSOR_SETUP_BUILD_TREE@@"
+          waiting = runpy.run_path(str(root / "carr-library/scripts/read_successor_setup_with_wait.py"),
+                                   run_name="_successor_nvda_wait_source_admission")
+          assert waiting["PINS"]["carr-library/packaging/successor-setup-nvda-owner-inputs.json"] == \
+              "@@SUCCESSOR_SETUP_INPUT_CONTRACT_BLOB@@"
+          assert not (root / "carr-library/packaging/successor-setup-nvda-owner-inputs.json").exists()
+          assert not os.environ.get("GH_TOKEN") and not os.environ.get("GITHUB_TOKEN")
+          modules = [
+              ("carr-library/tests/packaging/test_standard_setup_nvda.py", 61),
+              ("carr-library/tests/ui/test_windows_installed_nvda_smoke.py", 14),
+              ("carr-library/tests/packaging/test_setup_owner_retention.py", 12),
+              ("carr-library/tests/packaging/test_standard_setup_private_assets.py", 11),
+              ("carr-library/tests/packaging/test_owner_publisher_observation.py", 6),
+              ("carr-library/tests/packaging/test_owner_publisher_rate_wait.py", 24),
+              ("carr-library/tests/packaging/test_standard_setup_waited_assets.py", 8),
+              ("carr-library/tests/packaging/test_successor_setup_inputs.py", 4),
+          ]
+          report = {"schema": "resonance-successor-setup-nvda-source140/1", "status": "FAIL",
+              "application_commit": app, "application_tree": tree,
+              "driver_commit": driver, "driver_tree": driver_tree,
+              "qualification_commit": head, "qualification_tree": git(root, "rev-parse", "HEAD^{tree}"),
+              "python": sys.version, "source_before": before, "checked_target_sources": checked_sources,
+              "contracts": [], "actual_build_authority": "UNBOUND",
+              "private_assets": "UNBOUND_NOT_ACQUIRED", "native_execution": "NOT_RUN",
+              "model_acquisition": "NOT_RUN", "human_acceptance": "NOT_RUN"}
+          child = r'''
+          import json, runpy, sys, types, unittest
+          namespace = runpy.run_path(sys.argv[1], run_name="_successor_nvda_contract_module")
+          suite = unittest.defaultTestLoader.loadTestsFromModule(types.SimpleNamespace(**namespace))
+          expected = int(sys.argv[2])
+          assert suite.countTestCases() == expected
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          value = {"run": result.testsRun, "failed": len(result.failures), "errors": len(result.errors),
+                   "skipped": len(result.skipped), "expected_failures": len(result.expectedFailures),
+                   "unexpected_successes": len(result.unexpectedSuccesses)}
+          print("SUCCESSOR_NVDA_CONTRACT_RESULT " + json.dumps(value, sort_keys=True), flush=True)
+          raise SystemExit(0 if result.wasSuccessful() and result.testsRun == expected
+              and not result.skipped and not result.expectedFailures else 1)
+          '''
+          error = None
+          try:
+              for relative, count in modules:
+                  path = out / (Path(relative).stem + ".log")
+                  with path.open("xb") as stream:
+                      result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c",
+                          child, str(root / relative), str(count)], cwd=root,
+                          stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+                  raw = path.read_bytes()
+                  assert len(raw) <= 2 * 1024**2
+                  prefix = "SUCCESSOR_NVDA_CONTRACT_RESULT "
+                  values = [json.loads(line[len(prefix):]) for line in raw.decode("utf-8").splitlines()
+                            if line.startswith(prefix)]
+                  assert len(values) == 1
+                  row = values[0]
+                  report["contracts"].append({"module": relative, **row, "returncode": result.returncode,
+                      "log_sha256": hashlib.sha256(raw).hexdigest(), "complete_output": raw.decode("utf-8")})
+                  assert result.returncode == 0 and row == {"run": count, "failed": 0, "errors": 0,
+                      "skipped": 0, "expected_failures": 0, "unexpected_successes": 0}
+              assert sum(row["run"] for row in report["contracts"]) == 140
+              report["status"] = "PASS"
+          except BaseException as problem:
+              error = problem
+              report["error_type"] = type(problem).__name__
+          finally:
+              try:
+                  after = snapshot()
+                  _, sources_after = helper["successor_tools"](args, shared)
+                  assert after == before and sources_after == checked_sources
+                  shared["source_identity"](args)
+                  assert not git(root, "diff", "--name-only", "HEAD", "--")
+                  report["source_after"] = after
+                  report["source_unchanged"] = True
+              except BaseException as problem:
+                  report["status"] = "FAIL"
+                  report["source_unchanged"] = False
+                  if error is None: error = problem
+              text = json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True, allow_nan=False)
+              (out / "result.json").write_text(text + "\n", encoding="utf-8")
+              safe = text.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+              assert json.loads(safe) == report and len(safe.encode("ascii")) <= 8 * 1024**2
+              print(safe, flush=True)
+          if error is not None: raise error
+          '@ | Set-Content -Encoding utf8 'successor-nvda-source-evidence/verify.py'
+          python -I -B -X utf8 'successor-nvda-source-evidence/verify.py' 2>&1 | Tee-Object 'successor-nvda-source-evidence/contracts.log'
+          if ($LASTEXITCODE -ne 0) { throw 'Exact successor source admission or complete140 contracts failed.' }
+      - name: Retain complete bounded source-only output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: successor-setup-nvda-source140-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qualification/successor-nvda-source-evidence/
+          if-no-files-found: error
+          retention-days: 14

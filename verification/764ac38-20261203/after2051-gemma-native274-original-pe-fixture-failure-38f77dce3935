@@ -1,0 +1,116 @@
+{
+  "schema": "resonance-gemma4-original-native-source-failure/1",
+  "status": "FAIL_BEFORE_CORE_OR_MODEL",
+  "run": 47334185311,
+  "job": 145045210393,
+  "head": "bc3a8a6714f6499947d72553040d1026389cf139",
+  "raw": {
+    "blob": "45ea9247d75fb3dc967c4b655c89396bd1a4302e",
+    "bytes": 762110,
+    "sha256": "18a879dc65ac95a0e5076b5b8f44325dd97d934c75d4b72959c7497b9491cbac"
+  },
+  "completed_modules": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_inputs.py",
+      "tests": 22,
+      "seconds": 9.837,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_setup.py",
+      "tests": 35,
+      "seconds": 1.937,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_launcher.py",
+      "tests": 17,
+      "seconds": 0.564,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_protocol.py",
+      "tests": 32,
+      "seconds": 0.036,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_worker.py",
+      "tests": 34,
+      "seconds": 1.016,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_builder.py",
+      "tests": 21,
+      "seconds": 2.396,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_installed_probe.py",
+      "tests": 8,
+      "seconds": 0.186,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_controller.py",
+      "tests": 8,
+      "seconds": 0.445,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_exports.py",
+      "tests": 14,
+      "seconds": 1.23,
+      "status": "PASS"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_session.py",
+      "tests": 18,
+      "seconds": 2.017,
+      "status": "PASS"
+    }
+  ],
+  "completed_cases": 209,
+  "failing_module": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+  "failing_module_tests_run": 0,
+  "error_type": "FileNotFoundError",
+  "failed_path": "carr-library/scripts/qualification/hymt3/inspect_native_pe.py",
+  "intended_path": "carr-library/scripts/qualification/gemma4/inspect_native_pe.py",
+  "complete_gate_total": 274,
+  "remaining_modules_not_executed": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+      "tests": 18
+    },
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+      "tests": 4
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+      "tests": 13
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "tests": 6
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+      "tests": 24
+    }
+  ],
+  "artifact": [
+    {
+      "id": 15840553785,
+      "bytes": 12803,
+      "sha256": "ee808f2aee623879ec5dbbda978fa3670afa28133fb5c7e12a47840790a76a34",
+      "files": 22
+    }
+  ],
+  "core_or_wheel": "NOT_RUN",
+  "model_or_native_acquisition": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "fixed_application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+  "no_native_quality_conclusion": true
+}

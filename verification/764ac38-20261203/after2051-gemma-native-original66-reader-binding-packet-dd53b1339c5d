@@ -1,0 +1,103 @@
+{
+  "schema": "resonance-gemma4-original66-reader-binding/1",
+  "scope": "Read and retain the original failed native archive; no archive execution, retry or quality inference.",
+  "baseline": {
+    "blob": "4dfc65d24638fe03035912c2f324eb2d904d3d10",
+    "peer": "f54f4a773b3b3a2a2ca666bfa69d0e7085d96eff"
+  },
+  "source": {
+    "path": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+    "blob": "b489aaa546627d2c92da97f1932f1dd831a262ee",
+    "bytes": 14517,
+    "sha256": "0416cf4f99435e55597cb4cbd21cd9154756d6aaa0d1a7b7515c1a8b8c6b48a7"
+  },
+  "transforms": [
+    {
+      "before": "ARTIFACT_ID = 0",
+      "after": "ARTIFACT_ID = 15841918218",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SIZE = 0",
+      "after": "EXPECTED_SIZE = 850722",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_SHA = \"ACTUAL_ARTIFACT_SHA256_NOT_BOUND\"",
+      "after": "EXPECTED_SHA = \"b3bd9e44ffef0e7f8f44140921963a831ffc02eecfee5a5426a4f7a81c2e9f1b\"",
+      "count": 1
+    },
+    {
+      "before": "EXPECTED_FILES = 0",
+      "after": "EXPECTED_FILES = 66",
+      "count": 1
+    },
+    {
+      "before": "SOURCE = \"ACTUAL_QUALIFICATION_COMMIT_NOT_BOUND\"",
+      "after": "SOURCE = \"d8f30e356734c04daab4db57c9c3b209b4656241\"",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_RUN = 0",
+      "after": "ORIGINAL_RUN = 47336006655",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL_STATUS = \"UNBOUND\"",
+      "after": "ORIGINAL_STATUS = \"FAILURE\"",
+      "count": 1
+    },
+    {
+      "before": "REQUIRED_SUFFIXES = ()",
+      "after": "REQUIRED_SUFFIXES = (\n              \"source/source-contracts.json\",\n              \"core/source-wheel-before.json\",\n              \"native-dependency-inspection.json\",\n              \"official-native-input.json\",\n              \"kit-build.json\",\n              \"native/qualification.json\",\n              \"control/installed-owner.log\",\n              \"core/windows-application-wheel-source-proof.json\",\n              \"windows-application-wheel-handoff.json\",\n              \"private-windows-application-wheel-rate-wait.json\",\n              \"private-windows-application-wheel-publication.json\",\n          )",
+      "count": 1
+    }
+  ],
+  "proof": {
+    "all_eight_unique": true,
+    "full_forward_inverse": true,
+    "all_other_source_bytes_unchanged": true
+  },
+  "actual": {
+    "run": 47336006655,
+    "job": 145051416721,
+    "head": "d8f30e356734c04daab4db57c9c3b209b4656241",
+    "status": "FAILURE",
+    "artifact_id": 15841918218,
+    "archive_bytes": 850722,
+    "sha256": "b3bd9e44ffef0e7f8f44140921963a831ffc02eecfee5a5426a4f7a81c2e9f1b",
+    "files": 66,
+    "first_failure_receipt": "895d87b49d6f35d5488da19b68fd6376ff30c01b",
+    "raw_log": "b355ad7ef11e07a2fba4cd385c2ccdf655c3ff79",
+    "complete_matrix_presence": "NOT_ASSUMED",
+    "early_wheel_receipt": "b2b12d0fd99daae141c0ac346e8e2016370b5d4e"
+  },
+  "candidate": {
+    "commit": "e92f95bc5ea07dbe2f87951e084f39ebf2a7d2dd",
+    "branch": "resonance/inspect-gemma4-owner-native-20261204-764ac38",
+    "base_commit": "6556e370c7b179161148c03ee74c375ccdf99be5",
+    "base_tree": "9e9e9ff2c419461e5584fe6059311dcd2d69f464",
+    "base_leaves": 3258,
+    "final_tree": "335e2851de47fcd9f254aad6e56bedfc33d34ded",
+    "final_leaves": 3259,
+    "all_base_leaves_unchanged": true,
+    "additions": [
+      {
+        "path": ".github/workflows/resonance-inspect-gemma4-owner-native.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b489aaa546627d2c92da97f1932f1dd831a262ee",
+        "size": 14517,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/b489aaa546627d2c92da97f1932f1dd831a262ee"
+      }
+    ],
+    "sole_parent": true
+  },
+  "publication": "NOT_RUN",
+  "notes": [
+    "Eight authority fields only; original network/hash/CRC/path/count/output guards unchanged.",
+    "Native traces remain exact ordered4096-character arrays under original26MiB individual and32MiB combined display bounds.",
+    "Four actual early-wheel producer paths required; missing/partial native quality remains explicit.",
+    "Only redundant native PE table projections omit display fields; all original file hashes and complete CORE provider tables retained."
+  ]
+}

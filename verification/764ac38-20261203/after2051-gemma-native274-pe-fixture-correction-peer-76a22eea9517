@@ -1,0 +1,69 @@
+{
+  "schema": "resonance-gemma4-pe-fixture-caller-independent-peer/1",
+  "reviewer": "runtime_completion",
+  "status": "CLEAR_EXACT_TWO_PATH_SOURCE_CONTINUATION",
+  "packet": "6787a2ec9dc765fe823b80f1a1c609b8d44bd0f3",
+  "original_failure": "38f77dce39351b96027db2385b6c6fa971f328d9",
+  "original_full_raw": "45ea9247d75fb3dc967c4b655c89396bd1a4302e",
+  "candidate_commit": "d8f30e356734c04daab4db57c9c3b209b4656241",
+  "candidate_tree": "00ea61fadf229dd580b4569a9b5323f47d2ce8a8",
+  "checks": {
+    "changes": [
+      {
+        "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+        "transforms": 1,
+        "forward": true,
+        "inverse": true
+      },
+      {
+        "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+        "transforms": 2,
+        "forward": true,
+        "inverse": true
+      }
+    ],
+    "old_leaves": 3300,
+    "new_leaves": 3300,
+    "application_leaves_exact": 3259,
+    "diff": [
+      ".github/workflows/resonance-gemma4-owner-native.yml",
+      "carr-library/tests/qualification/test_gemma4_native_pe.py"
+    ],
+    "sole_parent": "bc3a8a6714f6499947d72553040d1026389cf139",
+    "grandparent": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "remaining_declared_import_targets_present": true
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+      "blob": "11a8cef932e868e956618af350ff071e27f7e6c4",
+      "bytes": 21564,
+      "sha256": "33b0ae655f2f0113de2c76a93c4de850069d8c195b74bf702d4f5a9875d62382"
+    },
+    {
+      "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+      "blob": "e5610f53ae870907a93e2254da975d56c75ee779",
+      "bytes": 27346,
+      "sha256": "e044160b928b8a9a3277d3ea53990ac9f177048af6d0e54001ba2b48a60813cd"
+    }
+  ],
+  "fixture": {
+    "exact_one_filesystem_path_literal": true,
+    "parser_source_unchanged": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+    "all18_test_bodies_and_assertions_byte_identical": true,
+    "new_path_resolves_from_parents2_into_actual_pinned_tree": true,
+    "old_module_namespace_string_is_not_a_filesystem_path": true
+  },
+  "caller": {
+    "prior_complete_workflow_peer": "49c6a273b1175d4b8856465188110a9dd9d8ea91",
+    "only_PE_pin_and_exact_child_grandparent_diff_admission_change": true,
+    "fetch_depth_zero_covers_required_ancestry": true,
+    "original_full3300_vs_APP3259_admission_still_applies": true,
+    "original274_cases_and_all15_modules": true,
+    "unchanged_host_then_CORE_private2_order": true,
+    "unchanged93_94_285_64_14_and_deadlines": true
+  },
+  "actual_prefix": "Original10 modules209 PASS; PE failed at import before its18 collection; remaining47 not run. Enclosing original FAIL is preserved.",
+  "new_execution": "NOT_RUN_BY_REVIEW",
+  "conclusion": "No remaining source/caller/ancestry/full-tree blocker. The single fixture import now targets the identical parser at its actual Gemma path; no parser, application, model or native policy changed."
+}

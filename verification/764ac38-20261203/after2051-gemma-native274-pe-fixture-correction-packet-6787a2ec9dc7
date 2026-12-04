@@ -1,0 +1,146 @@
+{
+  "schema": "resonance-gemma4-native-pe-fixture-path-correction/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "original_failure": "38f77dce39351b96027db2385b6c6fa971f328d9",
+  "original_full_raw": "45ea9247d75fb3dc967c4b655c89396bd1a4302e",
+  "cause": "The unchanged PE18 fixture still imported the Hy qualification directory. The Gemma-only full tree correctly contained only the identical parser at its Gemma path. FileNotFoundError occurred before PE test collection, after ten complete modules209 PASS.",
+  "files": [
+    {
+      "path": "carr-library/tests/qualification/test_gemma4_native_pe.py",
+      "before": "dd01550dd014b6376091c02c98dcc4598505aca3",
+      "after": "11a8cef932e868e956618af350ff071e27f7e6c4",
+      "bytes": 21564,
+      "sha256": "33b0ae655f2f0113de2c76a93c4de850069d8c195b74bf702d4f5a9875d62382",
+      "transforms": [
+        {
+          "before": "'scripts/qualification/hymt3/inspect_native_pe.py'",
+          "after": "'scripts/qualification/gemma4/inspect_native_pe.py'",
+          "count": 1
+        }
+      ],
+      "all18_bodies_and_assertions_byte_identical": true
+    },
+    {
+      "path": ".github/workflows/resonance-gemma4-owner-native.yml",
+      "before": "83ec993c1504239f4a717c8289cf4fbed7e77b54",
+      "after": "e5610f53ae870907a93e2254da975d56c75ee779",
+      "bytes": 27346,
+      "sha256": "e044160b928b8a9a3277d3ea53990ac9f177048af6d0e54001ba2b48a60813cd",
+      "transforms": [
+        {
+          "before": "dd01550dd014b6376091c02c98dcc4598505aca3",
+          "after": "11a8cef932e868e956618af350ff071e27f7e6c4",
+          "count": 1
+        },
+        {
+          "before": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[base]",
+          "after": "          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD\").split()[1:]==[\"bc3a8a6714f6499947d72553040d1026389cf139\"]\n          assert git(\"rev-list\",\"--parents\",\"-n\",\"1\",\"HEAD^\").split()[1:]==[base]\n          assert set(git(\"diff\",\"--name-only\",\"HEAD^\",\"HEAD\").splitlines())=={\n              workflow,\"carr-library/tests/qualification/test_gemma4_native_pe.py\"}",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "candidate": {
+    "commit": "d8f30e356734c04daab4db57c9c3b209b4656241",
+    "tree": "00ea61fadf229dd580b4569a9b5323f47d2ce8a8",
+    "sole_parent": "bc3a8a6714f6499947d72553040d1026389cf139",
+    "frozen_application": "48f08eea2b57d42e83d45493fda24c9df9db3898",
+    "branch": "resonance/gemma4-owner-native-20261204-764ac38",
+    "expected_branch_head": "bc3a8a6714f6499947d72553040d1026389cf139",
+    "ref_not_moved": true
+  },
+  "full_tree": {
+    "previous": "f58cbd92834e2d075b66d5de1d232b1a263a26f3",
+    "before_leaves": 3300,
+    "after_leaves": 3300,
+    "only_two_paths_above_changed": true,
+    "all3298_other_leaves_modes_types_sha_unchanged": true,
+    "all3259_application_leaves_modes_types_sha_unchanged": true,
+    "untruncated_full_readbacks": true
+  },
+  "remaining_four_module_filesystem_import_check": [
+    {
+      "module": {
+        "path": "carr-library/tests/qualification/test_gemma4_owner_delivery.py",
+        "blob": "5836dd5546ef0e24711e509a776810233b44e139"
+      },
+      "filesystem_imports": [
+        {
+          "path": "carr-library/packaging/build_gemma4_owner_kit.py",
+          "blob": "9188eb9d13b1a34771f8d5251406897f39ab90fa"
+        },
+        {
+          "path": "carr-library/scripts/qualification/gemma4/retain_gemma4_owner_delivery.py",
+          "blob": "26fe9b87a94e0692b56821fccfd3de5ab8235115"
+        }
+      ],
+      "all_current_paths_present": true
+    },
+    {
+      "module": {
+        "path": "carr-library/tests/packaging/test_owner_draft_delivery.py",
+        "blob": "5200ea7f3539e827d108e8721896d9749a3ecf32"
+      },
+      "filesystem_imports": [
+        {
+          "path": "carr-library/scripts/publish_owner_draft.py",
+          "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+        }
+      ],
+      "all_current_paths_present": true
+    },
+    {
+      "module": {
+        "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+        "blob": "0eefac5232fcbb126aed709b217a21ee8805eb48"
+      },
+      "filesystem_imports": [
+        {
+          "path": "carr-library/scripts/observe_owner_publisher.py",
+          "blob": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+        },
+        {
+          "path": "carr-library/scripts/publish_owner_draft.py",
+          "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+        }
+      ],
+      "all_current_paths_present": true
+    },
+    {
+      "module": {
+        "path": "carr-library/tests/packaging/test_owner_publisher_rate_wait.py",
+        "blob": "99c17c07dff4d869570e4b819f1df46e4ef725bd"
+      },
+      "filesystem_imports": [
+        {
+          "path": "carr-library/scripts/publish_owner_draft.py",
+          "blob": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+        },
+        {
+          "path": "carr-library/scripts/observe_owner_publisher.py",
+          "blob": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e"
+        },
+        {
+          "path": "carr-library/scripts/wait_owner_publisher.py",
+          "blob": "f1bb4ff8b29dcf924e2ffb1d7127102037ca64cf"
+        }
+      ],
+      "all_current_paths_present": true
+    }
+  ],
+  "retained_scope": {
+    "source_cases": 274,
+    "all15_complete_modules": true,
+    "parser_source": "636856a2fa0ad878d1ca540f536d7f972336cf71",
+    "all_parser_core_runtime_owner_application_sources_unchanged": true,
+    "early_exact_windows_wheel_handoff": "5071 host then6805 CORE then original strict private2",
+    "generic_posts": 93,
+    "generic_wire": 94,
+    "native_calls": 285,
+    "quality_cases": 64,
+    "exports": 14,
+    "source_deadlines_unchanged": true,
+    "model_runtime_deadlines_unchanged": true,
+    "no_original_native_inference_to_repeat": true
+  }
+}
