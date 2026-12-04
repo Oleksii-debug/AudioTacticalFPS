@@ -1,0 +1,397 @@
+diff --git a/.github/workflows/resonance-installed-bulk-controller-windows.yml b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+index 7f9bcb90f9..6c9bb9b623 100644
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -60,8 +60,8 @@ jobs:
+           $tree = (git rev-parse 'HEAD^{tree}').Trim()
+           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
+           $pins = [ordered]@{
+-            'carr-library/scripts/installed_bulk_qualification.py' = '7fd0a9a8aae062659b55cf14db7d4741da333fb9'
+-            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = 'e5f7f900e82857e5a37034f1eac771cd62a2ff40'
++            'carr-library/scripts/installed_bulk_qualification.py' = 'e1e0093d375d39e26ef2bff47f443ee675582aa8'
++            'carr-library/tests/packaging/test_installed_bulk_qualification.py' = '7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7'
+             'carr-library/scripts/ci_check.py' = 'd7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb'
+             'carr-library/src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'
+             'carr-library/src/carr_library/audio/capture_types.py' = 'a94b63e644f800b80b0cb507d52377c8416052bb'
+diff --git a/.github/workflows/resonance-owner-install.yml b/.github/workflows/resonance-owner-install.yml
+index 09521d7305..0b4b4fad96 100644
+--- a/.github/workflows/resonance-owner-install.yml
++++ b/.github/workflows/resonance-owner-install.yml
+@@ -134,7 +134,7 @@ jobs:
+           $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
+           if (!(Test-Path -LiteralPath (Join-Path $audio 'ffmpeg.exe') -PathType Leaf)) { throw 'Verified owner audio is required for the native speech contracts.' }
+           $env:PATH = "$audio;$env:PATH"
+-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
++          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/audio/test_res01_named_openvoice_output_authority.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Qualify exact source backup dialogs in English and Ukrainian
+@@ -269,7 +269,7 @@ jobs:
+             & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 openpyxl==3.1.5
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             $env:PATH = "$audio;$env:PATH"
+-            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
++            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/audio/test_res01_named_openvoice_output_authority.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py 2>&1 | Tee-Object 'owner-install-results/installed-translation-loopback.txt'
+             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+diff --git a/carr-library/scripts/installed_bulk_qualification.py b/carr-library/scripts/installed_bulk_qualification.py
+index 7fd0a9a8aa..e1e0093d37 100644
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -25,8 +25,8 @@ import xml.etree.ElementTree as ET
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+ EXPECTED_PYTHON_FILES = 478
+-EXPECTED_CASES = {'A': 6521, 'B': 117}
+-EXPECTED_TOTAL = 6638
++EXPECTED_CASES = {'A': 6532, 'B': 117}
++EXPECTED_TOTAL = 6649
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+ WORKER_B = (
+     'tests/audio/test_media_conversion.py',
+@@ -228,9 +228,11 @@ CONTENTS_SUITES = ['tests/reader/test_ebook_contents.py',
+                   'tests/conversion/test_conversion_ui.py',
+                   'tests/search/test_semantic_cache.py',
+                   'tests/search/test_semantic_cache_boundary.py',
+-                  'tests/audio/test_res03_book_error_receipts.py']
++                  'tests/audio/test_res03_book_error_receipts.py',
++                  'tests/audio/test_res01_named_openvoice_output_authority.py']
+ ORIGINAL_SELECTION_SHA256 = 'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4'
+-EXPANDED_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
++BOOK_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
++EXPANDED_SELECTION_SHA256 = '0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df'
+ 
+ 
+ def require(condition, message):
+@@ -265,11 +267,13 @@ def partition(original_arguments):
+     require(list(original_arguments) == [*ORIGINAL_OPTIONS, *BASE_SELECTORS],
+             'The original installed pytest arguments changed.')
+     selectors = [*BASE_SELECTORS, *CONTENTS_SUITES]
+-    require(len(selectors) == 239 and len(set(selectors)) == 237 and
+-            len({entry.split('::')[0] for entry in selectors}) == 234,
++    require(len(selectors) == 240 and len(set(selectors)) == 238 and
++            len({entry.split('::')[0] for entry in selectors}) == 235,
+             'The complete original selector inventory changed.')
+-    original_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
++    original_digest = hashlib.sha256(('\n'.join(selectors[:-2]) + '\n').encode()).hexdigest()
+     require(original_digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
++    book_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
++    require(book_digest == BOOK_SELECTION_SHA256, 'The complete Book receipt selector prefix changed.')
+     digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
+     require(digest == EXPANDED_SELECTION_SHA256, 'The complete selector inventory changed.')
+     plans = {name: [] for name in EXPECTED_CASES}
+@@ -277,7 +281,7 @@ def partition(original_arguments):
+         plans['B' if selector in WORKER_B else 'A'].append((index, selector))
+     require([item[1] for item in plans['B']] == list(WORKER_B),
+             'The six headless modules are missing, duplicated, or reordered.')
+-    require(len(plans['A']) == 233 and len(plans['B']) == 6,
++    require(len(plans['A']) == 234 and len(plans['B']) == 6,
+             'The worker selector occurrence counts changed.')
+     require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
+             'A selector was lost or duplicated while partitioning.')
+diff --git a/carr-library/src/carr_library/audio/kx47_named_voice.py b/carr-library/src/carr_library/audio/kx47_named_voice.py
+index b79398580b..a16dbc3d8c 100644
+--- a/carr-library/src/carr_library/audio/kx47_named_voice.py
++++ b/carr-library/src/carr_library/audio/kx47_named_voice.py
+@@ -1,4 +1,5 @@
+ """Present an approved OpenVoice profile as a local speech-registry voice."""
++from contextlib import ExitStack
+ from hashlib import sha256
+ from pathlib import Path
+ import os
+@@ -6,8 +7,9 @@ import re
+ from tempfile import TemporaryDirectory
+ 
+ from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+-                      _invoke, _number, _output, _publish, _wave_info)
+-from .jobs import _json_bytes, atomic_json, checked_directory, publish_noreplace
++                      _invoke, _number, _output, _wave_info)
++from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
++                   file_identity, publish_noreplace, regular_file, verified_reader)
+ from .kx47_voice_profile import (
+     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
+     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
+@@ -237,7 +239,7 @@ class NamedOpenVoiceEngine:
+         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
+-                'adapter': 'kx47-registered-voice-4'}
++                'adapter': 'kx47-registered-voice-5'}
+ 
+     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+         _cancelled(cancelled)
+@@ -264,19 +266,36 @@ class NamedOpenVoiceEngine:
+                                      cancelled=cancelled, volume=1, **settings)
+             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
+                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
+-            _wave_info(ready, cancelled=cancelled)
+-            if volume < 1:
+-                adjusted = ready.with_name('gain.wav')
+-                _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+-                ready = adjusted
+-                _wave_info(ready, cancelled=cancelled)
+-            current, _, _, _ = self._selected(voice, cancelled)
+-            if current.manifest_sha256 != manifest.manifest_sha256:
+-                raise EngineUnavailable('The local voice registration changed during synthesis.')
+-            self._verified_carrier(carriers[selected_language], selected_language, cancelled)
+-            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+-                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Keep the admitted transfer and gain output under the same reader
++            # fence used by OmniVoice until registration/runtime checks settle.
++            with ExitStack() as guard:
++                raw_stat = regular_file(ready)
++                guard.enter_context(verified_reader(ready, expected_identity=file_identity(raw_stat)))
++                info = _wave_info(ready, cancelled=cancelled)
++                if info['channels'] != 1:
++                    raise ValueError('Unexpected OpenVoice output geometry.')
++                output_identity = _replacement_identity(raw_stat)
++                if volume < 1:
++                    adjusted = ready.with_name('gain.wav')
++                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
++                    adjusted_stat = regular_file(adjusted)
++                    guard.enter_context(verified_reader(adjusted, expected_identity=file_identity(adjusted_stat)))
++                    if _wave_info(adjusted, cancelled=cancelled) != info:
++                        raise ValueError('OpenVoice gain changed output geometry.')
++                    ready = adjusted
++                    output_identity = _replacement_identity(adjusted_stat)
++                current, _, _, _ = self._selected(voice, cancelled)
++                if current.manifest_sha256 != manifest.manifest_sha256:
++                    raise EngineUnavailable('The local voice registration changed during synthesis.')
++                self._verified_carrier(carriers[selected_language], selected_language, cancelled)
++                if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
++                    raise EngineUnavailable('The OpenVoice model changed during synthesis.')
++            # Close readers before Windows rename, but preserve their identity
++            # in the no-replace publication contract.
++            _cancelled(cancelled)
+             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                 raise ValueError('The selected voice output directory changed during synthesis.')
+-            _publish(ready, output, cancelled=cancelled)
++            publish_noreplace(ready, output, cancelled=lambda: _cancelled(cancelled),
++                              expected_stage_identity=output_identity,
++                              expected_parent_identity=(parent.st_dev, parent.st_ino))
+         return output
+diff --git a/carr-library/tests/audio/test_openvoice_pcm_output.py b/carr-library/tests/audio/test_openvoice_pcm_output.py
+index 1026c76f95..a29fc6e241 100644
+--- a/carr-library/tests/audio/test_openvoice_pcm_output.py
++++ b/carr-library/tests/audio/test_openvoice_pcm_output.py
+@@ -130,5 +130,5 @@ def test_openvoice_cache_identity_invalidates_old_pcm(monkeypatch):
+     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kwargs: runtime)
+     identity = engine.cache_identity(engine.voice_id)
+     assert identity == {'revision':'a'*64,'local_profile_id':'synthetic',
+-                        'adapter':'kx47-registered-voice-4'}
++                        'adapter':'kx47-registered-voice-5'}
+     assert identity != {**identity,'adapter':'kx47-registered-voice-2'}
+diff --git a/carr-library/tests/audio/test_openvoice_reference_signal.py b/carr-library/tests/audio/test_openvoice_reference_signal.py
+index 8027ba1a92..7a5c83afde 100644
+--- a/carr-library/tests/audio/test_openvoice_reference_signal.py
++++ b/carr-library/tests/audio/test_openvoice_reference_signal.py
+@@ -65,7 +65,7 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
+     monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
+     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda toolkit, *, cancelled: runtime)
+     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
+-    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-4'}
++    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-5'}
+     assert seen == [(row, language, cancel) for language, row in carriers.items()]
+ 
+ 
+diff --git a/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+new file mode 100644
+index 0000000000..2b2f7798a8
+--- /dev/null
++++ b/carr-library/tests/audio/test_res01_named_openvoice_output_authority.py
+@@ -0,0 +1,125 @@
++"""Named OpenVoice: bind the admitted PCM to final no-replace publication."""
++from pathlib import Path
++from types import SimpleNamespace
++import wave
++
++import pytest
++
++from carr_library.audio import jobs
++from carr_library.audio import kx47_named_voice as named
++
++
++def write_pcm(path, *, frames=2400, channels=1, sample=b'\x11\x12'):
++    with wave.open(str(path), 'wb') as stream:
++        stream.setparams((channels, 2, 24000, 0, 'NONE', 'not compressed'))
++        stream.writeframes(sample * frames * channels)
++
++
++@pytest.fixture
++def local_voice(tmp_path, monkeypatch):
++    engine = object.__new__(named.NamedOpenVoiceEngine)
++    engine.profile_id = 'fixture'
++    engine.voice_id = 'local-fixture:voice'
++    runtime = {'fixture': True}
++    manifest = SimpleNamespace(settings={'runtime': runtime},
++                               files={named._PROFILE: 'a' * 64},
++                               manifest_sha256='b' * 64,
++                               cache_identity=lambda: {})
++    carrier = SimpleNamespace(id='carrier:fixture')
++    carriers = {'uk': (carrier.id, 'c' * 64)}
++    engine.carriers = SimpleNamespace(synthesize=lambda text, output, **kw: write_pcm(output))
++    engine._selected = lambda voice, cancelled: (manifest, tmp_path, carriers, tmp_path / 'fixture.npz')
++    engine._verified_carrier = lambda *args: carrier
++    monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kw: runtime)
++    stages = []
++
++    def transfer(toolkit, recording, embedding, output, **kw):
++        assert kw['expected_runtime'] == runtime
++        assert kw['expected_profile_sha256'] == 'a' * 64
++        write_pcm(output)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
++    return engine, stages
++
++
++@pytest.mark.parametrize('volume', [1, .5, 0])
++def test_named_output_unchanged_control(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    target = tmp_path / 'take.wav'
++    assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
++    assert named._wave_info(target)['frames'] == 2400
++    assert not stages[0].parent.exists()
++    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-5'
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_late_stage_substitution(local_voice, tmp_path, monkeypatch, volume):
++    engine, stages = local_voice
++    original = jobs.publish_noreplace
++
++    def replace_before_publication(source, destination, **kwargs):
++        replacement = Path(source).with_name('substitute.wav')
++        write_pcm(replacement, sample=b'\x21\x22')
++        replacement.replace(source)
++        return original(source, destination, **kwargs)
++
++    # The previous adapter delegated to jobs via engines._publish, while the
++    # corrected adapter calls the same publisher through its direct import.
++    monkeypatch.setattr(jobs, 'publish_noreplace', replace_before_publication)
++    monkeypatch.setattr(named, 'publish_noreplace', replace_before_publication)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Publication stage changed'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('volume', [1, .5])
++def test_named_rejects_stage_mutation_during_final_review(local_voice, tmp_path, volume):
++    engine, stages = local_voice
++    selected = engine._selected
++    calls = []
++
++    def changed(voice, cancelled):
++        calls.append(voice)
++        if len(calls) == 2:
++            ready = stages[0] if volume == 1 else stages[0].with_name('gain.wav')
++            # Windows may refuse the write due to the reader fence; on POSIX
++            # the fence detects the changed identity when the context exits.
++            write_pcm(ready, sample=b'\x21\x22')
++        return selected(voice, cancelled)
++
++    engine._selected = changed
++    target = tmp_path / 'take.wav'
++    with pytest.raises((OSError, RuntimeError, ValueError)):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++@pytest.mark.parametrize('frames,channels', [(2399, 1), (2401, 1), (2400, 2)])
++def test_named_gain_must_preserve_geometry(local_voice, tmp_path, monkeypatch, frames, channels):
++    engine, stages = local_voice
++    monkeypatch.setattr(named, '_apply_pcm16_gain',
++                        lambda source, target, volume, cancelled: write_pcm(target, frames=frames, channels=channels))
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='gain changed output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=.5)
++    assert not target.exists()
++    assert not stages[0].parent.exists()
++
++
++def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
++    engine, stages = local_voice
++
++    def stereo(toolkit, recording, embedding, output, **kwargs):
++        write_pcm(output, channels=2)
++        stages.append(output)
++
++    monkeypatch.setattr(named, 'transfer_voice_profile', stereo)
++    target = tmp_path / 'take.wav'
++    with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
++        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk')
++    assert not target.exists()
++    assert not stages[0].parent.exists()
+diff --git a/carr-library/tests/audio/test_res01_voice_final_admission.py b/carr-library/tests/audio/test_res01_voice_final_admission.py
+index c3cdfc0be9..8c12ccafb7 100644
+--- a/carr-library/tests/audio/test_res01_voice_final_admission.py
++++ b/carr-library/tests/audio/test_res01_voice_final_admission.py
+@@ -9,6 +9,7 @@ import pytest
+ 
+ from carr_library.audio import kx47_named_voice as named
+ from carr_library.audio import kx47_voice_profile as profile
++from carr_library.audio import jobs
+ 
+ 
+ def make_wav(path, channels=1, width=2, frames=17, *, truncate=False):
+@@ -86,9 +87,14 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
+     def gain(source, dest, vol, cb):
+         if fault=='gain': make_wav(dest,truncate=True)
+         else: shutil.copyfile(source,dest)
+-    def publish(source, output, *, cancelled):
++    def publish(source, output, *, cancelled, expected_stage_identity, expected_parent_identity):
+         if cancelled(): raise InterruptedError('cancelled')
+-        source.rename(output)
++        assert expected_stage_identity == jobs._replacement_identity(jobs.regular_file(source))
++        directory = output.parent.stat()
++        assert expected_parent_identity == (directory.st_dev, directory.st_ino)
++        jobs.publish_noreplace(source, output, cancelled=cancelled,
++            expected_stage_identity=expected_stage_identity,
++            expected_parent_identity=expected_parent_identity)
+     monkeypatch.setattr(named,'transfer_voice_profile',transfer)
+     monkeypatch.setattr(named,'_apply_pcm16_gain',gain)
+     monkeypatch.setattr(named,'openvoice_transfer_identity',lambda *a,**k:model_identity)
+diff --git a/carr-library/tests/packaging/test_installed_bulk_qualification.py b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+index e5f7f900e8..7bfefcfc00 100644
+--- a/carr-library/tests/packaging/test_installed_bulk_qualification.py
++++ b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+@@ -61,11 +61,14 @@ class SelectionAndResults(unittest.TestCase):
+         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
+         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
+         self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
+-        self.assertEqual(len(original), 239)
+-        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
++        self.assertEqual(len(original), 240)
++        self.assertEqual(hashlib.sha256(('\n'.join(original[:-2]) + '\n').encode()).hexdigest(),
+                          'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
+-        self.assertEqual(original[-1], 'tests/audio/test_res03_book_error_receipts.py')
+-        self.assertEqual(len(plans['A']), 233)
++        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
++                         '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8')
++        self.assertEqual(original[-2], 'tests/audio/test_res03_book_error_receipts.py')
++        self.assertEqual(original[-1], 'tests/audio/test_res01_named_openvoice_output_authority.py')
++        self.assertEqual(len(plans['A']), 234)
+         self.assertEqual(len(plans['B']), 6)
+         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
+         repeated = {key: count for key, count in Counter(original).items() if count > 1}
+@@ -79,12 +82,13 @@ class SelectionAndResults(unittest.TestCase):
+         for args in variants:
+             with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
+                 M.partition(args)
+-        # The new full receipt module is mandatory and cannot move an old
+-        # occurrence or hide a missing old selector behind the same count.
++        # Both full receipt and named-output modules are mandatory and cannot
++        # move an old occurrence or hide a missing selector behind the same count.
+         contents = M.CONTENTS_SUITES
+         for selected in (contents[:-1], [*contents, contents[-1]],
+                          [contents[-1], *contents[:-1]],
+-                         [*contents[:-2], contents[-1], contents[-2]]):
++                         [*contents[:-2], contents[-1], contents[-2]],
++                         [*contents[:-2], 'tests/audio/test_not_book_receipts.py', contents[-1]]):
+             with self.subTest(contents=selected[-3:]), mock.patch.object(M, 'CONTENTS_SUITES', selected):
+                 with self.assertRaises(RuntimeError):
+                     M.partition(original)

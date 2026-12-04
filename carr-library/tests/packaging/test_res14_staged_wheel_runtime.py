@@ -46,7 +46,7 @@ def layout(tmp_path, monkeypatch):
     for name in ('omnivoice-cpu-runtime.json', 'README_UK.txt'):
         (here / 'omnivoice-cpu-setup' / name).write_bytes(b'synthetic placeholder\n')
     for name in ('LOCAL_AUDIO_SETUP.md', 'RUNNING.md', 'START_UK.txt', 'START_V3_UK.txt',
-                 'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt',
+                 'LOCAL_NATIVE_SETUP.md', 'UKRAINIAN_VOICES_SETUP.txt', 'SAPI4_COMPATIBILITY_UK.md',
                  'LOCAL_MODEL_SETUP_UK.txt', 'LOCAL_MODEL_SETUP_EN.txt', 'START_MUSICGEN_UK.md',
                  'LOCAL_TRANSLATOR_SETUP_UK.txt', 'LOCAL_TRANSLATOR_SETUP_EN.txt', 'LOCAL_INSTALL_SETUP_UK.md'):
         (docs / name).write_text('Синтетичний матеріал\n', encoding='utf-8')
@@ -269,6 +269,7 @@ _SETUP_FILES = (
     ('packaging/native-runtime/pe-compatibility.json', 'tools/piper-setup/native-runtime/pe-compatibility.json'),
     ('packaging/native-runtime/README.txt', 'tools/piper-setup/native-runtime/README.txt'),
     ('docs/UKRAINIAN_VOICES_SETUP.txt', 'UKRAINIAN_VOICES_SETUP.txt'),
+    ('docs/SAPI4_COMPATIBILITY_UK.md', 'SAPI4_COMPATIBILITY_UK.txt'),
     ('packaging/setup_local_model.py', 'tools/qwen-setup/setup_local_model.py'),
     ('packaging/qwen-setup/source-lock.json', 'tools/qwen-setup/source-lock.json'),
     ('packaging/qwen-setup/LLAMA_LICENSE.txt', 'tools/qwen-setup/LLAMA_LICENSE.txt'),

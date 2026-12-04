@@ -1,0 +1,66 @@
+{
+  "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "run": 47421489640,
+  "job": 145350893381,
+  "run_conclusion": "cancelled",
+  "job_started_at_utc": "2026-12-04T20:49:44Z",
+  "source_started_at_utc": "2026-12-04T21:04:36Z",
+  "source_cancelled_at_utc": "2026-12-04T22:19:44Z",
+  "job_budget_minutes": 90,
+  "source_elapsed_seconds": 4508,
+  "collected": 25133,
+  "last_completed_case": 23619,
+  "last_completed_duration_seconds": 4.453,
+  "last_started_case": 23620,
+  "last_started_function": "tests/audio/test_res08_stereo_stream_identity.py::test_explicit_stereo_stream_identity",
+  "marker_files_modified_utc": "2026-12-04T22:19:42Z",
+  "inference": "Aggregate deadline exhaustion while cases were still advancing; no observed single-case hang",
+  "source_junit": "NOT_PRODUCED",
+  "full_source_log_retrieval": "Connector repeatedly returns Transport closed; anonymous REST endpoint returned 403; no full-log duration sum or complete failure inventory is claimed",
+  "artifact": {
+    "id": 15894162868,
+    "bytes": 82721,
+    "sha256": "30ce98dcd3cf856e6e7a9c7c7b0d8cc449ad3b5d7ba2ad70bf5ddf24d88062c7"
+  },
+  "exact_marker_files": {
+    "audio-collection.json": {
+      "content": "{\"collected\": 25133, \"limit_utf16_units\": 32767, \"max_assignment_utf16_units_with_nul\": 25548, \"max_value_utf16_units_with_nul\": 25528, \"oversized_count\": 0, \"oversized_labels\": []}\r\n",
+      "modified_utc": [
+        2026,
+        12,
+        4,
+        21,
+        4,
+        44
+      ]
+    },
+    "audio-source-last-start.txt": {
+      "content": "CASE_START 23620 tests/audio/test_res08_stereo_stream_identity.py::test_explicit_stereo_stream_identity\r\n",
+      "modified_utc": [
+        2026,
+        12,
+        4,
+        22,
+        19,
+        42
+      ]
+    },
+    "audio-source-last-end.txt": {
+      "content": "CASE_END 23619 4.453s\r\n",
+      "modified_utc": [
+        2026,
+        12,
+        4,
+        22,
+        19,
+        42
+      ]
+    }
+  },
+  "physical_playback": {
+    "status": "UNAVAILABLE",
+    "reason": "Windows reports no audio output device.",
+    "manual_listening": "NOT_RUN"
+  },
+  "zip_timestamp_resolution_seconds": 2
+}

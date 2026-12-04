@@ -1,0 +1,54 @@
+RUN: required suite: tests/packaging/test_installed_bulk_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused PASSED [  3%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_duplicate_ordinary_call_report_is_still_refused PASSED [  7%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_equal_junit_count_with_wrong_case_or_failure_is_refused PASSED [ 11%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance PASSED [ 14%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence PASSED [ 18%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate PASSED [ 22%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch PASSED [ 25%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_teardown_is_not_complete_despite_equal_counts PASSED [ 29%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_partition_keeps_every_occurrence_and_both_real_duplicates PASSED [ 33%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused PASSED [ 37%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour PASSED [ 40%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records PASSED [ 44%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases PASSED [ 48%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count PASSED [ 51%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused PASSED [ 55%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics PASSED [ 59%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent PASSED [ 62%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons PASSED [ 66%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_close_and_evidence_failures_do_not_replace_original_failure PASSED [ 70%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_completed_leader_cannot_leave_a_descendant_alive PASSED [ 74%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_deferred_cleanup_retains_both_streams_until_actual_family_settlement PASSED [ 77%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_marker_cancels_both_before_the_leader_exits PASSED [ 81%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_stops_parallel_waiting_family_and_preserves_original_trace PASSED [ 85%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_output_overrun_stops_both_without_accepting_truncation PASSED [ 88%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_second_stream_open_failure_closes_first_and_stops_existing_family PASSED [ 92%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close PASSED [ 96%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_two_real_children_complete_without_default_600_second_wrapper PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o3aqjp17/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.83s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons
+0.47s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused
+0.20s call     tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close
+0.19s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent
+0.18s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count
+==================== 27 passed, 40 subtests passed in 2.77s ====================
+PASS: tests/packaging/test_installed_bulk_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.97
+Required suites complete: 1; passed=1; failed=0

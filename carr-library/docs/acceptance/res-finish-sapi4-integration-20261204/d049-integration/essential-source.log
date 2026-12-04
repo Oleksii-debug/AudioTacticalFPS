@@ -1,0 +1,335 @@
+RUN: required suite: tests/packaging/test_installed_bulk_qualification.py
+RUN: required suite: tests/audio/test_omnivoice_output_signal.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 89 items
+
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-one-ja] SKIPPED [  1%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-one-pl] SKIPPED [  2%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-second-ja] SKIPPED [  3%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-second-pl] SKIPPED [  4%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-max-ja] SKIPPED [  5%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[zero-max-pl] SKIPPED [  6%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[negative-zero-ja] SKIPPED [  7%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[negative-zero-pl] SKIPPED [  8%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-positive-ja] SKIPPED [ 10%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-positive-pl] SKIPPED [ 11%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-negative-ja] SKIPPED [ 12%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-negative-pl] SKIPPED [ 13%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-alternating-ja] SKIPPED [ 14%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_all_zero_quantized_pcm[sub-lsb-alternating-pl] SKIPPED [ 15%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[one-lsb-positive-ja] SKIPPED [ 16%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[one-lsb-positive-pl] SKIPPED [ 17%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[one-lsb-negative-ja] SKIPPED [ 19%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[one-lsb-negative-pl] SKIPPED [ 20%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[isolated-positive-ja] SKIPPED [ 21%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[isolated-positive-pl] SKIPPED [ 22%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[isolated-negative-ja] SKIPPED [ 23%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[isolated-negative-pl] SKIPPED [ 24%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[ordinary-ja] SKIPPED [ 25%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[ordinary-pl] SKIPPED [ 26%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[clipped-ja] SKIPPED [ 28%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[clipped-pl] SKIPPED [ 29%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[full-scale-ja] SKIPPED [ 30%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[full-scale-pl] SKIPPED [ 31%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[empty-ja] SKIPPED [ 32%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[empty-pl] SKIPPED [ 33%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[nan-ja] SKIPPED [ 34%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[nan-pl] SKIPPED [ 35%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[positive-inf-ja] SKIPPED [ 37%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[positive-inf-pl] SKIPPED [ 38%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[negative-inf-ja] SKIPPED [ 39%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[negative-inf-pl] SKIPPED [ 40%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[wrong-dimension-ja] SKIPPED [ 41%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[wrong-dimension-pl] SKIPPED [ 42%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[oversize-ja] SKIPPED [ 43%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[oversize-pl] SKIPPED [ 44%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[wrong-rate-ja] SKIPPED [ 46%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[wrong-rate-pl] SKIPPED [ 47%]
+tests/audio/test_omnivoice_output_signal.py::test_old_admission_cache_identity_is_not_reused PASSED [ 48%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] SKIPPED [ 49%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-pl-Polskie zdanie.] SKIPPED [ 50%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] SKIPPED [ 51%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[half-gain-pl-Polskie zdanie.] SKIPPED [ 52%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] SKIPPED [ 53%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[unity-gain-pl-Polskie zdanie.] SKIPPED [ 55%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-muted-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] SKIPPED [ 56%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-muted-pl-Polskie zdanie.] SKIPPED [ 57%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-audible-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002] SKIPPED [ 58%]
+tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[failed-model-audible-pl-Polskie zdanie.] SKIPPED [ 59%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values0-expected0-float16] SKIPPED [ 60%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values0-expected0-float32] SKIPPED [ 61%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values0-expected0-float64] SKIPPED [ 62%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values0-expected0-longdouble] SKIPPED [ 64%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values1-expected1-float16] SKIPPED [ 65%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values1-expected1-float32] SKIPPED [ 66%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values1-expected1-float64] SKIPPED [ 67%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values1-expected1-longdouble] SKIPPED [ 68%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values2-expected2-float16] SKIPPED [ 69%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values2-expected2-float32] SKIPPED [ 70%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values2-expected2-float64] SKIPPED [ 71%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values2-expected2-longdouble] SKIPPED [ 73%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values3-expected3-float16] SKIPPED [ 74%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values3-expected3-float32] SKIPPED [ 75%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values3-expected3-float64] SKIPPED [ 76%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values3-expected3-longdouble] SKIPPED [ 77%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values4-expected4-float16] SKIPPED [ 78%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values4-expected4-float32] SKIPPED [ 79%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values4-expected4-float64] SKIPPED [ 80%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values4-expected4-longdouble] SKIPPED [ 82%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values5-expected5-float16] SKIPPED [ 83%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values5-expected5-float32] SKIPPED [ 84%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values5-expected5-float64] SKIPPED [ 85%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_saturates_float_pcm_without_polarity_wrap[values5-expected5-longdouble] SKIPPED [ 86%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1,-1], dtype=np.int16)] SKIPPED [ 87%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1,-1], dtype=np.int32)] SKIPPED [ 88%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1,0], dtype=np.uint8)] SKIPPED [ 89%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([True,False], dtype=np.bool_)] SKIPPED [ 91%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1+1j,-1-1j], dtype=np.complex64)] SKIPPED [ 92%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1+0j,-1+0j], dtype=np.complex128)] SKIPPED [ 93%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array([1.,-1.], dtype=object)] SKIPPED [ 94%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[np.array(["1","-1"])] SKIPPED [ 95%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[[1.,-1.]] SKIPPED [ 96%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_rejects_non_float_model_output[(1.,-1.)] SKIPPED [ 97%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_child_float16_full_scale[ja] SKIPPED [ 98%]
+tests/audio/test_omnivoice_output_signal.py::test_worker_child_float16_full_scale[pl] SKIPPED [100%]
+
+------------- generated xml file: /tmp/carr-ci-89idnmcu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/audio/test_omnivoice_output_signal.py::test_registered_route_distinguishes_model_silence_from_user_gain[intentional-mute-ja-\u65e5\u672c\u8a9e\u306e\u6587\u7ae0\u3002]
+0.00s setup    tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[negative-inf-pl]
+0.00s call     tests/audio/test_omnivoice_output_signal.py::test_worker_preserves_valid_pcm_exactly[clipped-ja]
+0.00s setup    tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[oversize-ja]
+0.00s call     tests/audio/test_omnivoice_output_signal.py::test_worker_keeps_existing_invalid_pcm_rejection[wrong-dimension-ja]
+======================== 1 passed, 88 skipped in 0.31s =========================
+FAIL: tests/audio/test_omnivoice_output_signal.py: junit_passed=1, failed=0, skipped=88, pytest_exit=0, elapsed_seconds=0.60
+RUN: required suite: tests/audio/test_res08_matroska_extent.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused PASSED [  3%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_duplicate_ordinary_call_report_is_still_refused PASSED [  7%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_equal_junit_count_with_wrong_case_or_failure_is_refused PASSED [ 11%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance PASSED [ 14%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence PASSED [ 18%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate PASSED [ 22%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch PASSED [ 25%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_teardown_is_not_complete_despite_equal_counts PASSED [ 29%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_partition_keeps_every_occurrence_and_both_real_duplicates PASSED [ 33%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused PASSED [ 37%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour PASSED [ 40%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records PASSED [ 44%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases PASSED [ 48%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count PASSED [ 51%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused PASSED [ 55%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics PASSED [ 59%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent PASSED [ 62%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons PASSED [ 66%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_close_and_evidence_failures_do_not_replace_original_failure PASSED [ 70%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_completed_leader_cannot_leave_a_descendant_alive PASSED [ 74%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_deferred_cleanup_retains_both_streams_until_actual_family_settlement PASSED [ 77%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_marker_cancels_both_before_the_leader_exits PASSED [ 81%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_stops_parallel_waiting_family_and_preserves_original_trace PASSED [ 85%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_output_overrun_stops_both_without_accepting_truncation PASSED [ 88%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_second_stream_open_failure_closes_first_and_stops_existing_family PASSED [ 92%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close PASSED [ 96%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_two_real_children_complete_without_default_600_second_wrapper PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mutsgh5e/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.90s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons
+0.51s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused
+0.22s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent
+0.21s call     tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close
+0.21s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics
+==================== 27 passed, 40 subtests passed in 3.00s ====================
+PASS: tests/packaging/test_installed_bulk_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.27
+RUN: required suite: tests/audio/test_res08_avi_extent.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 54 items
+
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[1] PASSED [  1%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[2] PASSED [  3%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[3] PASSED [  5%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[4] PASSED [  7%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[5] PASSED [  9%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[6] PASSED [ 11%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[7] PASSED [ 12%]
+tests/audio/test_res08_matroska_extent.py::test_finite_size_all_widths_and_truncated_payload[8] PASSED [ 14%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[1] PASSED [ 16%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[2] PASSED [ 18%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[3] PASSED [ 20%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[4] PASSED [ 22%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[5] PASSED [ 24%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[6] PASSED [ 25%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[7] PASSED [ 27%]
+tests/audio/test_res08_matroska_extent.py::test_unknown_segment_all_widths_does_not_invent_an_extent[8] PASSED [ 29%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\x18S\x80g\x80] PASSED [ 31%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\xec\x8bglobal void\x1aE\xdf\xa3\x80\x18S\x80g\x83one] PASSED [ 33%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\xbf\x84\x00\x00\x00\x00\x18S\x80g\x83one] PASSED [ 35%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\x18S\x80g\x83one\x1aE\xdf\xa3\x80\x18S\x80g\x83two] PASSED [ 37%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\x18S\x80g\x83one\xec\x80\x18S\x80g\x83two] PASSED [ 38%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\x18S\x80g\x93\x1fC\xb6u\xffopaque cluster] PASSED [ 40%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x1aE\xdf\xa3\x80\x18S\x80g\x9a\x1fC\xb6u\x01\xff\xff\xff\xff\xff\xff\xffopaque cluster] PASSED [ 42%]
+tests/audio/test_res08_matroska_extent.py::test_global_elements_concatenation_and_unknown_cluster_are_preserved[\x80\x80\x1aE\xdf\xa3\x80\x18S\x80g\x80] PASSED [ 44%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x00] PASSED [ 46%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x08\x00\x00\x00\x00\x80] PASSED [ 48%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x1a] PASSED [ 50%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x18S\x80g] PASSED [ 51%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x18S\x80g\x00] PASSED [ 53%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x18S\x80g@] PASSED [ 55%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x18S\x80g\x01\x00\x00] PASSED [ 57%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x18S\x80g\xa0short] PASSED [ 59%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\x1aE\xdf\xa3\xff] PASSED [ 61%]
+tests/audio/test_res08_matroska_extent.py::test_invalid_or_truncated_later_element_restores_position[\xec\x01\xff\xff\xff\xff\xff\xff\xff] PASSED [ 62%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[1] PASSED [ 64%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[2] PASSED [ 66%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[4] PASSED [ 68%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[7] PASSED [ 70%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[10] PASSED [ 72%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[16] PASSED [ 74%]
+tests/audio/test_res08_matroska_extent.py::test_cancellation_during_bounded_headers_restores_position[17] PASSED [ 75%]
+tests/audio/test_res08_matroska_extent.py::test_initial_cancellation_precedes_metadata_and_payload_io PASSED [ 77%]
+tests/audio/test_res08_matroska_extent.py::test_large_finite_segment_is_skipped_without_payload_allocation[False] PASSED [ 79%]
+tests/audio/test_res08_matroska_extent.py::test_large_finite_segment_is_skipped_without_payload_allocation[True] PASSED [ 81%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-finite] PASSED [ 83%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-unknown-segment] PASSED [ 85%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-unknown-cluster] PASSED [ 87%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-both-unknown] PASSED [ 88%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_truncated_segment_rejected_before_encoding[matroska-pcm] PASSED [ 90%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-finite] PASSED [ 92%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-unknown-segment] PASSED [ 94%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-unknown-cluster] PASSED [ 96%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-both-unknown] PASSED [ 98%]
+tests/audio/test_res08_matroska_extent.py::test_actual_native_truncated_segment_rejected_before_encoding[webm-opus] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-mw4yeo06/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.33s call     tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-unknown-segment]
+0.28s call     tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-unknown-segment]
+0.28s call     tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-unknown-cluster]
+0.27s call     tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[webm-opus-both-unknown]
+0.26s call     tests/audio/test_res08_matroska_extent.py::test_actual_native_complete_and_streaming_inputs[matroska-pcm-finite]
+============================== 54 passed in 2.59s ==============================
+PASS: tests/audio/test_res08_matroska_extent.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.81
+RUN: required suite: tests/reader/test_res02_capture_original.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/audio/test_res08_avi_extent.py::test_complete_or_unknown_avi_extent_preserves_reader[4] PASSED [ 11%]
+tests/audio/test_res08_avi_extent.py::test_complete_or_unknown_avi_extent_preserves_reader[40] PASSED [ 22%]
+tests/audio/test_res08_avi_extent.py::test_complete_or_unknown_avi_extent_preserves_reader[0] PASSED [ 33%]
+tests/audio/test_res08_avi_extent.py::test_complete_or_unknown_avi_extent_preserves_reader[4294967295] PASSED [ 44%]
+tests/audio/test_res08_avi_extent.py::test_truncated_finite_avi_extent_preserves_reader_and_bytes PASSED [ 55%]
+tests/audio/test_res08_avi_extent.py::test_avi_extent_never_reinterprets_another_container[RIFF-WAVE-avi] PASSED [ 66%]
+tests/audio/test_res08_avi_extent.py::test_avi_extent_never_reinterprets_another_container[RIFF-AVI -wav] PASSED [ 77%]
+tests/audio/test_res08_avi_extent.py::test_avi_extent_never_reinterprets_another_container[RIFX-AVI -avi] PASSED [ 88%]
+tests/audio/test_res08_avi_extent.py::test_actual_avi_truncation_retains_completed_item_and_never_publishes_prefix PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zn94opr3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.91s call     tests/audio/test_res08_avi_extent.py::test_actual_avi_truncation_retains_completed_item_and_never_publishes_prefix
+0.00s setup    tests/audio/test_res08_avi_extent.py::test_complete_or_unknown_avi_extent_preserves_reader[4]
+0.00s setup    tests/audio/test_res08_avi_extent.py::test_truncated_finite_avi_extent_preserves_reader_and_bytes
+0.00s call     tests/audio/test_res08_avi_extent.py::test_truncated_finite_avi_extent_preserves_reader_and_bytes
+0.00s setup    tests/audio/test_res08_avi_extent.py::test_avi_extent_never_reinterprets_another_container[RIFF-WAVE-avi]
+============================== 9 passed in 1.15s ===============================
+PASS: tests/audio/test_res08_avi_extent.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.36
+RUN: required suite: tests/conversion/test_publication_text_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[overwrite] PASSED [  8%]
+tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[same-stat] PASSED [ 16%]
+tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[replace] PASSED [ 25%]
+tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[replace-same-text] PASSED [ 33%]
+tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[delete] PASSED [ 41%]
+tests/conversion/test_publication_text_identity.py::test_cancel_after_external_change_preserves_text_without_false_receipt[overwrite] PASSED [ 50%]
+tests/conversion/test_publication_text_identity.py::test_cancel_after_external_change_preserves_text_without_false_receipt[same-stat] PASSED [ 58%]
+tests/conversion/test_publication_text_identity.py::test_cancel_after_external_change_preserves_text_without_false_receipt[replace] PASSED [ 66%]
+tests/conversion/test_publication_text_identity.py::test_cancel_after_external_change_preserves_text_without_false_receipt[replace-same-text] PASSED [ 75%]
+tests/conversion/test_publication_text_identity.py::test_cancel_after_first_move_removes_unchanged_owned_text_and_allows_retry PASSED [ 83%]
+tests/conversion/test_publication_text_identity.py::test_success_is_readable_after_real_worker_and_completed_observer_callbacks PASSED [ 91%]
+tests/conversion/test_publication_text_identity.py::test_late_callback_after_hashing_cannot_publish_mutated_text PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-awdd73di/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.28s call     tests/conversion/test_publication_text_identity.py::test_cancel_after_first_move_removes_unchanged_owned_text_and_allows_retry
+0.22s call     tests/conversion/test_publication_text_identity.py::test_cancel_after_external_change_preserves_text_without_false_receipt[replace]
+0.17s call     tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[replace-same-text]
+0.16s call     tests/conversion/test_publication_text_identity.py::test_actual_worker_refuses_changed_text_before_completion_marker[delete]
+0.12s call     tests/conversion/test_publication_text_identity.py::test_success_is_readable_after_real_worker_and_completed_observer_callbacks
+============================== 12 passed in 1.81s ==============================
+PASS: tests/conversion/test_publication_text_identity.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.99
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-integrated-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1] PASSED [  3%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25] PASSED [  7%]
+tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330] PASSED [ 11%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\u0417\u0430\u0301\u043c\u043e\u043a\r\nEnglish.\x0c\x0c\u5b57 \U0001f4da.\r\n] PASSED [ 14%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\ufeff\u041a\u0438\u0457\u0432\r\n\x0c\x0cEnglish.\x0c] PASSED [ 18%]
+tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c] PASSED [ 22%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[same-size-restored-mtime] PASSED [ 25%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[replacement] PASSED [ 29%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[hardlink] PASSED [ 33%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[alternate-suffix] PASSED [ 37%]
+tests/reader/test_res02_capture_original.py::test_live_original_mutation_cannot_be_accepted[missing] PASSED [ 40%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[workspace] PASSED [ 44%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[topic] PASSED [ 48%]
+tests/reader/test_res02_capture_original.py::test_each_page_keeps_fresh_authorization_and_revision[metadata] PASSED [ 51%]
+tests/reader/test_res02_capture_original.py::test_matching_forged_page_and_stored_hash_do_not_override_original PASSED [ 55%]
+tests/reader/test_res02_capture_original.py::test_index_does_not_approve_printed_label PASSED [ 59%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[first-index] PASSED [ 62%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[last-index] PASSED [ 66%]
+tests/reader/test_res02_capture_original.py::test_cancellation_releases_all_owned_readers[page] PASSED [ 70%]
+tests/reader/test_res02_capture_original.py::test_cancelled_preflight_starts_no_original_reader PASSED [ 74%]
+tests/reader/test_res02_capture_original.py::test_new_validation_cannot_reuse_previous_calls_index PASSED [ 77%]
+tests/reader/test_res02_capture_original.py::test_final_phase_rechecks_original_after_first_owner_closed PASSED [ 81%]
+tests/reader/test_res02_capture_original.py::test_earlier_ordered_source_is_rechecked_after_later_capture PASSED [ 85%]
+tests/reader/test_res02_capture_original.py::test_ordinary_single_page_reader_does_not_open_capture_owner PASSED [ 88%]
+tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor PASSED [ 92%]
+tests/reader/test_res02_capture_original.py::test_capture_owner_cannot_be_reused_after_its_phase PASSED [ 96%]
+tests/reader/test_res02_capture_original.py::test_final_guard_mutation_is_checked_before_capture_return PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-iox5wjee/junit.xml --------------
+============================= slowest 5 durations ==============================
+10.59s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[330]
+0.48s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[25]
+0.22s call     tests/reader/test_res02_capture_original.py::test_streamed_text_keeps_its_existing_independent_attestor
+0.10s call     tests/reader/test_res02_capture_original.py::test_real_capture_default_deadline_has_bounded_full_original_work[1]
+0.07s call     tests/reader/test_res02_capture_original.py::test_exact_unicode_bom_crlf_and_empty_segments[\x0c\x0cA\x0c\x0c]
+============================= 27 passed in 12.44s ==============================
+PASS: tests/reader/test_res02_capture_original.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.65
+Required suites complete: 6; passed=5; failed=1

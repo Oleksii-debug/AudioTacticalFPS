@@ -1,0 +1,230 @@
+RUN: required suite: tests/audio/test_engines.py
+RUN: required suite: tests/audio/test_sapi_native_worker_admission.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[replace] PASSED [  4%]
+tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[truncate] PASSED [  9%]
+tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[hardlink] PASSED [ 14%]
+tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[symlink] PASSED [ 19%]
+tests/audio/test_sapi_native_worker_admission.py::test_worker_reads_at_most_the_budget_plus_one PASSED [ 23%]
+tests/audio/test_sapi_native_worker_admission.py::test_growth_after_open_is_rejected_before_decode PASSED [ 28%]
+tests/audio/test_sapi_native_worker_admission.py::test_request_drift_after_read_prevents_native_operation[same-size-write] PASSED [ 33%]
+tests/audio/test_sapi_native_worker_admission.py::test_request_drift_after_read_prevents_native_operation[replace] PASSED [ 38%]
+tests/audio/test_sapi_native_worker_admission.py::test_request_drift_after_read_prevents_native_operation[path-identity] PASSED [ 42%]
+tests/audio/test_sapi_native_worker_admission.py::test_exact_request_size_boundary PASSED [ 47%]
+tests/audio/test_sapi_native_worker_admission.py::test_malformed_request_has_sanitized_failure[{"version":1,"version":1,"operation":"voices"}] PASSED [ 52%]
+tests/audio/test_sapi_native_worker_admission.py::test_malformed_request_has_sanitized_failure[{"version":NaN,"operation":"voices"}] PASSED [ 57%]
+tests/audio/test_sapi_native_worker_admission.py::test_malformed_request_has_sanitized_failure[\xff] PASSED [ 61%]
+tests/audio/test_sapi_native_worker_admission.py::test_malformed_request_has_sanitized_failure[] PASSED [ 66%]
+tests/audio/test_sapi_native_worker_admission.py::test_render_request_preserves_mixed_literal_unicode PASSED [ 71%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_enumerates_exact_token_language_and_default PASSED [ 76%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_uses_exact_voice_and_literal_flags[False-16] PASSED [ 80%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_uses_exact_voice_and_literal_flags[True-80] PASSED [ 85%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_missing_voice_does_not_fall_back PASSED [ 90%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_refuses_silent_voice_substitution[selection] PASSED [ 95%]
+tests/audio/test_sapi_native_worker_admission.py::test_com_contract_refuses_silent_voice_substitution[synthesis] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-i0k992ja\junit.xml -
+============================= slowest 5 durations =============================
+0.04s call     tests/audio/test_sapi_native_worker_admission.py::test_exact_request_size_boundary
+0.02s call     tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[hardlink]
+0.02s call     tests/audio/test_sapi_native_worker_admission.py::test_request_drift_after_read_prevents_native_operation[path-identity]
+0.01s call     tests/audio/test_sapi_native_worker_admission.py::test_request_drift_after_read_prevents_native_operation[replace]
+0.01s call     tests/audio/test_sapi_native_worker_admission.py::test_changed_request_after_path_admission_never_reaches_native_operation[symlink]
+============================= 21 passed in 0.50s ==============================
+PASS: tests/audio/test_sapi_native_worker_admission.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94
+RUN: required suite: tests/reader/test_live_speech.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[page-0-None-\u041f\u0435\u0440\u0448\u0438\u0439 \u0440\u044f\u0434\u043e\u043a. \u0414\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f!\nAnother line\n\nLast paragraph.] PASSED [  2%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[cursor-14-None-\u0414\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f!\nAnother line\n\nLast paragraph.] PASSED [  4%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[selection-0-selected2-\u041f\u0435\u0440\u0448\u0438\u0439] PASSED [  6%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[word-8-None-\u0440\u044f\u0434\u043e\u043a.] PASSED [  8%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[line-18-None-\u041f\u0435\u0440\u0448\u0438\u0439 \u0440\u044f\u0434\u043e\u043a. \u0414\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f!] PASSED [ 10%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[sentence-16-None- \u0414\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f!] PASSED [ 12%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[sentence-30-None-Another line] PASSED [ 14%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[paragraph-30-None-\u041f\u0435\u0440\u0448\u0438\u0439 \u0440\u044f\u0434\u043e\u043a. \u0414\u0440\u0443\u0433\u0435 \u0440\u0435\u0447\u0435\u043d\u043d\u044f!\nAnother line] PASSED [ 16%]
+tests/reader/test_live_speech.py::test_reading_units_are_exact_unmodified_source_slices[paragraph-58-None-\n\nLast paragraph.] PASSED [ 18%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments0] PASSED [ 20%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments1] PASSED [ 22%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments2] PASSED [ 24%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments3] PASSED [ 26%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments4] PASSED [ 28%]
+tests/reader/test_live_speech.py::test_empty_or_untyped_selections_do_not_start_reading[arguments5] PASSED [ 30%]
+tests/reader/test_live_speech.py::test_utterance_continuation_reaches_every_non_whitespace_character[\u7b2c\u4e00\u53e5\u3002\u7b2c\u4e8c\u53e5\uff01] PASSED [ 32%]
+tests/reader/test_live_speech.py::test_utterance_continuation_reaches_every_non_whitespace_character[one\ntwo] PASSED [ 34%]
+tests/reader/test_live_speech.py::test_utterance_continuation_reaches_every_non_whitespace_character[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 36%]
+tests/reader/test_live_speech.py::test_utterance_continuation_reaches_every_non_whitespace_character[word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word ] PASSED [ 38%]
+tests/reader/test_live_speech.py::test_one_measured_utterance_then_explicit_completed_playback_advances PASSED [ 40%]
+tests/reader/test_live_speech.py::test_managed_voice_reader_resumes_exact_source_across_engine_limit PASSED [ 42%]
+tests/reader/test_live_speech.py::test_language_routing_uses_exact_text_and_explicit_voices PASSED [ 44%]
+tests/reader/test_live_speech.py::test_language_route_survives_fragment_retry_and_short_remainder PASSED [ 46%]
+tests/reader/test_live_speech.py::test_stop_without_observed_completion_repeats_utterance_instead_of_skipping PASSED [ 48%]
+tests/reader/test_live_speech.py::test_cancellation_retains_no_partial_audio_or_resource_reservation PASSED [ 50%]
+tests/reader/test_live_speech.py::test_changed_voice_identity_cannot_continue_an_existing_session PASSED [ 52%]
+tests/reader/test_live_speech.py::test_voice_that_changes_during_render_never_becomes_a_playable_result PASSED [ 54%]
+tests/reader/test_live_speech.py::test_revoked_source_does_not_synthesize_or_save_another_position PASSED [ 56%]
+tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[pitch] PASSED [ 58%]
+tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[rate] PASSED [ 60%]
+tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[volume] PASSED [ 62%]
+tests/reader/test_live_speech.py::test_exact_source_position_is_kept_separate_from_an_independent_copy PASSED [ 64%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[cursor--1] PASSED [ 66%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[cursor-True] PASSED [ 68%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[cursor-10000] PASSED [ 70%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[characters-0] PASSED [ 72%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[key-forged] PASSED [ 74%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[updated_at-today] PASSED [ 76%]
+tests/reader/test_live_speech.py::test_invalid_saved_positions_are_never_silently_reset[extra-unknown] PASSED [ 78%]
+tests/reader/test_live_speech.py::test_invalid_source_binding_never_replaces_a_good_resume PASSED [ 80%]
+tests/reader/test_live_speech.py::test_inaccessible_saved_position_is_never_empty_or_replaced[PermissionError] PASSED [ 82%]
+tests/reader/test_live_speech.py::test_inaccessible_saved_position_is_never_empty_or_replaced[NotADirectoryError] PASSED [ 84%]
+tests/reader/test_live_speech.py::test_a_long_book_replaces_one_resume_row_instead_of_accumulating_pages PASSED [ 86%]
+tests/reader/test_live_speech.py::test_full_source_revalidation_prevents_speaking_changed_source[before] PASSED [ 88%]
+tests/reader/test_live_speech.py::test_full_source_revalidation_prevents_speaking_changed_source[after] PASSED [ 90%]
+tests/reader/test_live_speech.py::test_inflight_cancellation_must_settle_before_audio_directory_is_removed PASSED [ 92%]
+tests/reader/test_live_speech.py::test_playback_digest_is_required_even_when_metadata_is_presented_as_current PASSED [ 94%]
+tests/reader/test_live_speech.py::test_playback_source_is_rechecked_before_and_after_payload_verification[before] PASSED [ 96%]
+tests/reader/test_live_speech.py::test_playback_source_is_rechecked_before_and_after_payload_verification[after] PASSED [ 98%]
+tests/reader/test_live_speech.py::test_retained_payload_lease_prevents_false_completion_after_a_write PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-dwsmstw0\junit.xml -
+============================= slowest 5 durations =============================
+1.53s call     tests/reader/test_live_speech.py::test_managed_voice_reader_resumes_exact_source_across_engine_limit
+1.28s call     tests/reader/test_live_speech.py::test_language_route_survives_fragment_retry_and_short_remainder
+1.00s call     tests/reader/test_live_speech.py::test_language_routing_uses_exact_text_and_explicit_voices
+0.55s call     tests/reader/test_live_speech.py::test_one_measured_utterance_then_explicit_completed_playback_advances
+0.46s call     tests/reader/test_live_speech.py::test_stop_without_observed_completion_repeats_utterance_instead_of_skipping
+============================= 50 passed in 10.36s =============================
+PASS: tests/reader/test_live_speech.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.89
+RUN: required suite: tests/assistant/test_res06_concrete_sapi_voice.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5:default] PASSED [  7%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5-32:default] PASSED [ 15%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[script-sapi5:default] PASSED [ 23%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[script-sapi5-32:default] PASSED [ 30%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[typed-sapi5:default] PASSED [ 38%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[typed-sapi5-32:default] PASSED [ 46%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_legacy_dispatch_cannot_use_unbound_default[sapi5:default] PASSED [ 53%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_legacy_dispatch_cannot_use_unbound_default[sapi5-32:default] PASSED [ 61%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_editable_plan_can_keep_default_without_speech_runtime[sapi5:default] PASSED [ 69%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_editable_plan_can_keep_default_without_speech_runtime[sapi5-32:default] PASSED [ 76%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_unselected_text_preview_stays_inert_until_voice_binding PASSED [ 84%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_unused_default_and_voice_free_script_are_not_blocked PASSED [ 92%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_sapi_integral_rate_is_accepted PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-vjnx3e0b\junit.xml -
+============================= slowest 5 durations =============================
+0.06s call     tests/assistant/test_res06_concrete_sapi_voice.py::test_unselected_text_preview_stays_inert_until_voice_binding
+0.01s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_unused_default_and_voice_free_script_are_not_blocked
+0.01s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5-32:default]
+0.00s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[typed-sapi5-32:default]
+0.00s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5:default]
+============================= 13 passed in 0.49s ==============================
+PASS: tests/assistant/test_res06_concrete_sapi_voice.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 73 items
+
+tests/audio/test_engines.py::test_piper_local_cli_applies_pcm_volume[standalone] PASSED [  1%]
+tests/audio/test_engines.py::test_piper_local_cli_applies_pcm_volume[python-module] PASSED [  2%]
+tests/audio/test_engines.py::test_piper_moves_explicit_ukrainian_stress_without_changing_other_phonemes PASSED [  4%]
+tests/audio/test_engines.py::test_registry_never_silently_substitutes_missing_engine PASSED [  5%]
+tests/audio/test_engines.py::test_invalid_controls_fail_before_engine_execution[rate-nan] PASSED [  6%]
+tests/audio/test_engines.py::test_invalid_controls_fail_before_engine_execution[volume-inf] PASSED [  8%]
+tests/audio/test_engines.py::test_invalid_controls_fail_before_engine_execution[pitch-True] PASSED [  9%]
+tests/audio/test_engines.py::test_invalid_controls_fail_before_engine_execution[volume-1.2] PASSED [ 10%]
+tests/audio/test_engines.py::test_invalid_controls_fail_before_engine_execution[rate--11] PASSED [ 12%]
+tests/audio/test_engines.py::test_sapi_command_is_constant_and_text_remains_json_data PASSED [ 13%]
+tests/audio/test_engines.py::test_sapi_unavailable_pitch_and_language_fail_closed PASSED [ 15%]
+tests/audio/test_engines.py::test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voice PASSED [ 16%]
+tests/audio/test_engines.py::test_espeak_does_not_substitute_another_language PASSED [ 17%]
+tests/audio/test_engines.py::test_local_process_cancellation_stops_owned_worker PASSED [ 19%]
+tests/audio/test_engines.py::test_engine_logs_do_not_expose_document_content PASSED [ 20%]
+tests/audio/test_engines.py::test_dordiai_real_process_protocol_streams_pcm_and_requests_next PASSED [ 21%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply0] PASSED [ 23%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply1] PASSED [ 24%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply2] PASSED [ 26%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply3] PASSED [ 27%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply4] PASSED [ 28%]
+tests/audio/test_engines.py::test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply5] PASSED [ 30%]
+tests/audio/test_engines.py::test_dordiai_worker_denies_network_before_external_code PASSED [ 31%]
+tests/audio/test_engines.py::test_dordiai_cancels_worker_that_never_reads_large_unicode_request PASSED [ 32%]
+tests/audio/test_engines.py::test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite PASSED [ 34%]
+tests/audio/test_engines.py::test_actual_flite_treats_filter_metacharacters_as_text PASSED [ 35%]
+tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice PASSED [ 36%]
+tests/audio/test_engines.py::test_res02_piper_speaker_selection_is_exact_and_cache_distinct[standalone] PASSED [ 38%]
+tests/audio/test_engines.py::test_res02_piper_speaker_selection_is_exact_and_cache_distinct[python-module] PASSED [ 39%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[None] PASSED [ 41%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids1] PASSED [ 42%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids2] PASSED [ 43%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids3] PASSED [ 45%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids4] PASSED [ 46%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids5] PASSED [ 47%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids6] PASSED [ 49%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids7] PASSED [ 50%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids8] PASSED [ 52%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_explicit_speaker_ids[ids9] PASSED [ 53%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config0] PASSED [ 54%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config1] PASSED [ 56%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config2] PASSED [ 57%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config3] PASSED [ 58%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config4] PASSED [ 60%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config5] PASSED [ 61%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config6] PASSED [ 63%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config7] PASSED [ 64%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config8] PASSED [ 65%]
+tests/audio/test_engines.py::test_res02_piper_rejects_invalid_speaker_model[config9] PASSED [ 67%]
+tests/audio/test_engines.py::test_res02_piper_unnamed_speaker_and_changed_configuration PASSED [ 68%]
+tests/audio/test_engines.py::test_res02_ukrainian_text_inventory_is_bound_before_either_cli[standalone] PASSED [ 69%]
+tests/audio/test_engines.py::test_res02_ukrainian_text_inventory_is_bound_before_either_cli[python-module] PASSED [ 71%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[standalone-espeak-\u0437\u0430\u0301\u043c\u043e\u043a-Python-module Piper] PASSED [ 72%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[standalone-espeak-\u0437\u0430\u043c\u043e\u0301\u043a-Python-module Piper] PASSED [ 73%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[standalone-espeak-\u0437\u0301\u0430\u043c\u043e\u043a-stress mark] PASSED [ 75%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[python-module-espeak-\u0437\u0430\u0301\u043c\u043e\u0301\u043a-stress mark] PASSED [ 76%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[standalone-pinyin-\u0437\u0430\u0301\u043c\u043e\u043a-phoneme type] PASSED [ 78%]
+tests/audio/test_engines.py::test_res02_marked_piper_request_rejected_without_child_or_output[python-module-pinyin-\u0437\u0430\u0301\u043c\u043e\u043a-phoneme type] PASSED [ 79%]
+tests/audio/test_engines.py::test_res02_marked_piper_espeak_keeps_python_worker_route PASSED [ 80%]
+tests/audio/test_engines.py::test_res02_explicit_different_default_is_not_replaced[HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE] PASSED [ 82%]
+tests/audio/test_engines.py::test_res02_explicit_different_default_is_not_replaced[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE_ONLINE] PASSED [ 83%]
+tests/audio/test_engines.py::test_res02_explicit_different_default_is_not_replaced[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE_MISSING] PASSED [ 84%]
+tests/audio/test_engines.py::test_res02_empty_or_exact_default_preserves_compatibility[] PASSED [ 86%]
+tests/audio/test_engines.py::test_res02_empty_or_exact_default_preserves_compatibility[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE] PASSED [ 87%]
+tests/audio/test_engines.py::test_res02_empty_or_exact_default_preserves_compatibility[hkey_local_machine\\software\\microsoft\\speech\\voices\\tokens\\voice] PASSED [ 89%]
+tests/audio/test_engines.py::test_res02_filtered_online_default_is_not_replaced PASSED [ 90%]
+tests/audio/test_engines.py::test_res02_filtered_unrecognized_language_default_is_not_replaced PASSED [ 91%]
+tests/audio/test_engines.py::test_res02_native_identity_binds_full_token[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE] PASSED [ 93%]
+tests/audio/test_engines.py::test_res02_native_identity_binds_full_token[HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\VOICE] PASSED [ 94%]
+tests/audio/test_engines.py::test_res02_native_identity_binds_full_token[hkey_local_machine\\software\\microsoft\\speech\\voices\\tokens\\voice] PASSED [ 95%]
+tests/audio/test_engines.py::test_res02_same_leaf_different_full_token_changes_cache_key PASSED [ 97%]
+tests/audio/test_engines.py::test_res02_native_identity_stable_for_same_token PASSED [ 98%]
+tests/audio/test_engines.py::test_res02_powershell_identity_unchanged PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-9uhif41_\junit.xml -
+============================= slowest 5 durations =============================
+9.41s call     tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice
+0.88s call     tests/audio/test_engines.py::test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite
+0.70s call     tests/audio/test_engines.py::test_actual_flite_treats_filter_metacharacters_as_text
+0.20s call     tests/audio/test_engines.py::test_dordiai_cancels_worker_that_never_reads_large_unicode_request
+0.18s call     tests/audio/test_engines.py::test_res02_piper_speaker_selection_is_exact_and_cache_distinct[standalone]
+============================= 73 passed in 14.06s =============================
+PASS: tests/audio/test_engines.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.55
+Required suites complete: 4; passed=4; failed=0
