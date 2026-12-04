@@ -95,24 +95,29 @@ def test_changed_original_source_is_refused_before_any_eligible_delivery(tmp_pat
 
 def test_real_held_receipt_denies_write_or_detects_same_size_buffered_mutation(tmp_path):
     path, _ = original_file(tmp_path.resolve(), "receipt.json", b'{"original":1}')
-    with ExitStack() as stack:
-        held = API.HeldInputs(PACKAGE, stack)
-        raw = held.read(path)
-        stream = held.rows[path][0]
-        stream.seek(0)
-        assert stream.read(4) == raw[:4]
-        try:
-            with path.open("r+b", buffering=0) as writer:
-                writer.write(b'{"changed_":2}')
-                writer.flush()
-                os.fsync(writer.fileno())
-        except PermissionError:
-            assert os.name == "nt" and path.read_bytes() == raw
-            held.recheck(CARRIER)
-        else:
+    denied = False
+    try:
+        with ExitStack() as stack:
+            held = API.HeldInputs(PACKAGE, stack)
+            raw = held.read(path)
+            stream = held.rows[path][0]
+            stream.seek(0)
+            assert stream.read(4) == raw[:4]
+            try:
+                with path.open("r+b", buffering=0) as writer:
+                    writer.write(b'{"changed_":2}')
+                    writer.flush()
+                    os.fsync(writer.fileno())
+            except PermissionError:
+                assert os.name == "nt" and path.read_bytes() == raw
+                denied = True
             assert path.stat().st_size == len(raw)
-            with pytest.raises(ValueError, match="original input changed"):
-                held.recheck(CARRIER)
+            held.recheck(CARRIER)
+    except ValueError as error:
+        assert not denied and "original input changed" in str(error)
+    else:
+        assert denied
+    # The real refusal leaves the original contexts before another writer opens.
     with path.open("r+b") as writer:
         writer.seek(0)
         writer.write(raw)
