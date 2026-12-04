@@ -1,0 +1,755 @@
+﻿2026-12-04T04:03:02.2452210Z Current runner version: '2.338.2'
+2026-12-04T04:03:02.2479277Z ##[group]Runner Image Provisioner
+2026-12-04T04:03:02.2480360Z Hosted Compute Agent
+2026-12-04T04:03:02.2480906Z Version: 20261111.635
+2026-12-04T04:03:02.2481475Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T04:03:02.2482180Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T04:03:02.2483003Z Worker ID: {8ec5ada9-c615-495b-af66-e17874543813}
+2026-12-04T04:03:02.2483916Z Region: southcentralus
+2026-12-04T04:03:02.2484434Z Cloud: Azure
+2026-12-04T04:03:02.2484937Z ##[endgroup]
+2026-12-04T04:03:02.2486284Z ##[group]Operating System
+2026-12-04T04:03:02.2486890Z Microsoft Windows Server 2022
+2026-12-04T04:03:02.2487450Z 10.0.20348
+2026-12-04T04:03:02.2487967Z Datacenter
+2026-12-04T04:03:02.2488480Z ##[endgroup]
+2026-12-04T04:03:02.2488970Z ##[group]Runner Image
+2026-12-04T04:03:02.2489540Z Image: windows-2022
+2026-12-04T04:03:02.2490068Z Version: 20261129.381.1
+2026-12-04T04:03:02.2491639Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T04:03:02.2493143Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T04:03:02.2494395Z ##[endgroup]
+2026-12-04T04:03:02.2495439Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T04:03:02.2497495Z Contents: read
+2026-12-04T04:03:02.2498008Z Metadata: read
+2026-12-04T04:03:02.2498511Z ##[endgroup]
+2026-12-04T04:03:02.2500531Z Secret source: Actions
+2026-12-04T04:03:02.2501353Z Cache mode: write
+2026-12-04T04:03:02.2501997Z Prepare workflow directory
+2026-12-04T04:03:02.2997457Z Prepare all required actions
+2026-12-04T04:03:02.3069662Z Getting action download info
+2026-12-04T04:03:02.5774798Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T04:03:02.6769942Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T04:03:02.9282510Z Complete job name: win32 / canonical selected audio fields / 26 cases
+2026-12-04T04:03:03.0761653Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T04:03:03.0762760Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T04:03:03.0779742Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:03.0780928Z env:
+2026-12-04T04:03:03.0781808Z   PYTHONUTF8: 1
+2026-12-04T04:03:03.0782306Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:03.0782833Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:03.0783412Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:03.0783979Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:03.0784493Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:03.0784990Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:03.0785507Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:03.0786062Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:03.0786553Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:03.0787045Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:03.0787652Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:03.0788359Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:03.0789096Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:03.0792302Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:03.0795533Z ##[endgroup]
+2026-12-04T04:03:03.9604912Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T04:03:03.9606069Z with:
+2026-12-04T04:03:03.9606659Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T04:03:03.9608917Z   ref: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:03.9609656Z   path: product
+2026-12-04T04:03:03.9610216Z   persist-credentials: false
+2026-12-04T04:03:03.9610809Z   fetch-depth: 1
+2026-12-04T04:03:03.9615196Z   token: ***
+2026-12-04T04:03:03.9615705Z   ssh-strict: true
+2026-12-04T04:03:03.9616257Z   ssh-user: git
+2026-12-04T04:03:03.9616800Z   clean: true
+2026-12-04T04:03:03.9617309Z   sparse-checkout-cone-mode: true
+2026-12-04T04:03:03.9617931Z   fetch-tags: false
+2026-12-04T04:03:03.9618468Z   show-progress: true
+2026-12-04T04:03:03.9619013Z   lfs: false
+2026-12-04T04:03:03.9619519Z   submodules: false
+2026-12-04T04:03:03.9620052Z   set-safe-directory: true
+2026-12-04T04:03:03.9620704Z   allow-unsafe-pr-checkout: false
+2026-12-04T04:03:03.9621441Z env:
+2026-12-04T04:03:03.9621944Z   PYTHONUTF8: 1
+2026-12-04T04:03:03.9622503Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:03.9623079Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:03.9623740Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:03.9624382Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:03.9624974Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:03.9625508Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:03.9626048Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:03.9626668Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:03.9627212Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:03.9627783Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:03.9628437Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:03.9629151Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:03.9629997Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:03.9633804Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:03.9637494Z ##[endgroup]
+2026-12-04T04:03:04.1170530Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T04:03:04.1172721Z ##[group]Getting Git version info
+2026-12-04T04:03:04.1173603Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\product'
+2026-12-04T04:03:04.1993897Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T04:03:04.2360544Z git version 2.56.1.windows.1
+2026-12-04T04:03:04.2411826Z ##[endgroup]
+2026-12-04T04:03:04.2422006Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\aecea52e-7e22-4d40-b48d-2d94421ba41c\.gitconfig'
+2026-12-04T04:03:04.2445863Z Temporarily overriding HOME='D:\a\_temp\aecea52e-7e22-4d40-b48d-2d94421ba41c' before making global git config changes
+2026-12-04T04:03:04.2447510Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T04:03:04.2456689Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T04:03:04.2775951Z ##[group]Determining repository object format
+2026-12-04T04:03:04.2778420Z ##[endgroup]
+2026-12-04T04:03:04.2779906Z ##[group]Initializing the repository
+2026-12-04T04:03:04.2789175Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T04:03:04.3540785Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-04T04:03:04.3588091Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T04:03:04.4246602Z ##[endgroup]
+2026-12-04T04:03:04.4248719Z ##[group]Disabling automatic garbage collection
+2026-12-04T04:03:04.4258378Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T04:03:04.4591154Z ##[endgroup]
+2026-12-04T04:03:04.4593384Z ##[group]Setting up auth
+2026-12-04T04:03:04.4594933Z Removing SSH command configuration
+2026-12-04T04:03:04.4604033Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T04:03:04.4937433Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T04:03:05.6319984Z Removing HTTP extra header
+2026-12-04T04:03:05.6339380Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T04:03:05.6662129Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T04:03:06.2524237Z Removing includeIf entries pointing to credentials config files
+2026-12-04T04:03:06.2537053Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T04:03:06.2853682Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T04:03:06.7879129Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T04:03:06.8209242Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:06.8521579Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:06.8893543Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:06.9215745Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:06.9611445Z ##[endgroup]
+2026-12-04T04:03:06.9612269Z ##[group]Fetching the repository
+2026-12-04T04:03:06.9625233Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:11.7005117Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T04:03:11.7006117Z  * branch            fb087ed82457be492bbd2874a6b6fdd2b8ab3143 -> FETCH_HEAD
+2026-12-04T04:03:11.7060099Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet fb087ed82457be492bbd2874a6b6fdd2b8ab3143^{object}
+2026-12-04T04:03:11.7406039Z fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:11.7444844Z ##[endgroup]
+2026-12-04T04:03:11.7445610Z ##[group]Determining the checkout info
+2026-12-04T04:03:11.7446492Z ##[endgroup]
+2026-12-04T04:03:11.7455793Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T04:03:11.7929258Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T04:03:11.8318192Z ##[group]Checking out the ref
+2026-12-04T04:03:11.8326555Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:12.8814882Z Updating files:  87% (3592/4124)
+2026-12-04T04:03:12.8874795Z Updating files:  88% (3630/4124)
+2026-12-04T04:03:12.8951930Z Updating files:  89% (3671/4124)
+2026-12-04T04:03:12.9013077Z Updating files:  90% (3712/4124)
+2026-12-04T04:03:12.9077655Z Updating files:  91% (3753/4124)
+2026-12-04T04:03:12.9133870Z Updating files:  92% (3795/4124)
+2026-12-04T04:03:12.9201419Z Updating files:  93% (3836/4124)
+2026-12-04T04:03:12.9281654Z Updating files:  94% (3877/4124)
+2026-12-04T04:03:12.9354597Z Updating files:  95% (3918/4124)
+2026-12-04T04:03:12.9439938Z Updating files:  96% (3960/4124)
+2026-12-04T04:03:12.9497068Z Updating files:  97% (4001/4124)
+2026-12-04T04:03:12.9755423Z Updating files:  98% (4042/4124)
+2026-12-04T04:03:12.9825754Z Updating files:  99% (4083/4124)
+2026-12-04T04:03:12.9826305Z Updating files: 100% (4124/4124)
+2026-12-04T04:03:12.9826665Z Updating files: 100% (4124/4124), done.
+2026-12-04T04:03:12.9958265Z Note: switching to 'fb087ed82457be492bbd2874a6b6fdd2b8ab3143'.
+2026-12-04T04:03:12.9958759Z 
+2026-12-04T04:03:12.9959145Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T04:03:12.9959974Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T04:03:12.9960682Z state without impacting any branches by switching back to a branch.
+2026-12-04T04:03:12.9961069Z 
+2026-12-04T04:03:12.9961303Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T04:03:12.9961792Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T04:03:12.9962082Z 
+2026-12-04T04:03:12.9962262Z   git switch -c <new-branch-name>
+2026-12-04T04:03:12.9962506Z 
+2026-12-04T04:03:12.9962660Z Or undo this operation with:
+2026-12-04T04:03:12.9962825Z 
+2026-12-04T04:03:12.9962955Z   git switch -
+2026-12-04T04:03:12.9963083Z 
+2026-12-04T04:03:12.9963330Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T04:03:12.9963634Z 
+2026-12-04T04:03:12.9963952Z HEAD is now at fb087ed fix: document selected audio title and language in canonical local planning
+2026-12-04T04:03:13.0123198Z ##[endgroup]
+2026-12-04T04:03:13.0593075Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T04:03:13.0899564Z fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:13.0942296Z ##[group]Removing auth
+2026-12-04T04:03:13.0942735Z Removing SSH command configuration
+2026-12-04T04:03:13.0953643Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T04:03:13.1286058Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T04:03:13.7447752Z Removing HTTP extra header
+2026-12-04T04:03:13.7460975Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T04:03:13.7849847Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T04:03:14.3949842Z Removing includeIf entries pointing to credentials config files
+2026-12-04T04:03:14.3963255Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T04:03:14.4247953Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T04:03:14.4248656Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T04:03:14.4249200Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T04:03:14.4249679Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T04:03:14.4292148Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-04T04:03:14.4591440Z D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:14.4637496Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git.path D\:\\a\\_temp\\git\-credentials\-051a2c12\-2d9b\-4495\-a6d1\-cd3deecf3cfd\.config
+2026-12-04T04:03:14.4973962Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-04T04:03:14.5283146Z D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:14.5334090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-051a2c12\-2d9b\-4495\-a6d1\-cd3deecf3cfd\.config
+2026-12-04T04:03:14.5675683Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-04T04:03:14.5955931Z /github/runner_temp/git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:14.6002214Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-051a2c12\-2d9b\-4495\-a6d1\-cd3deecf3cfd\.config
+2026-12-04T04:03:14.6333201Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-04T04:03:14.6652570Z /github/runner_temp/git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config
+2026-12-04T04:03:14.6703390Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-051a2c12\-2d9b\-4495\-a6d1\-cd3deecf3cfd\.config
+2026-12-04T04:03:14.7075147Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T04:03:15.2727823Z Removing credentials config 'D:\a\_temp\git-credentials-051a2c12-2d9b-4495-a6d1-cd3deecf3cfd.config'
+2026-12-04T04:03:15.2739037Z ##[endgroup]
+2026-12-04T04:03:15.3122744Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T04:03:15.3123398Z with:
+2026-12-04T04:03:15.3123703Z   python-version: 3.11.9
+2026-12-04T04:03:15.3124405Z   architecture: x64
+2026-12-04T04:03:15.3124725Z   check-latest: false
+2026-12-04T04:03:15.3127286Z   token: ***
+2026-12-04T04:03:15.3127753Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T04:03:15.3128198Z   update-environment: true
+2026-12-04T04:03:15.3128506Z   allow-prereleases: false
+2026-12-04T04:03:15.3128838Z   freethreaded: false
+2026-12-04T04:03:15.3129136Z env:
+2026-12-04T04:03:15.3129391Z   PYTHONUTF8: 1
+2026-12-04T04:03:15.3130307Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:15.3130628Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:15.3130973Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:15.3131333Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:15.3131641Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:15.3132116Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:15.3132418Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:15.3132756Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:15.3133060Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:15.3133365Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:15.3133694Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:15.3134031Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:15.3134500Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:15.3136434Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:15.3138028Z ##[endgroup]
+2026-12-04T04:03:15.4720942Z ##[group]Installed versions
+2026-12-04T04:03:15.4770565Z Successfully set up CPython (3.11.9)
+2026-12-04T04:03:15.4772469Z ##[endgroup]
+2026-12-04T04:03:15.5037801Z ##[group]Run set -euo pipefail
+2026-12-04T04:03:15.5038455Z [36;1mset -euo pipefail[0m
+2026-12-04T04:03:15.5038942Z [36;1mmkdir -p ../../canonical-director-source-results[0m
+2026-12-04T04:03:15.5039385Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T04:03:15.5040269Z [36;1mimport hashlib, importlib.util, json, os, pathlib, platform, struct, subprocess, sys[0m
+2026-12-04T04:03:15.5040995Z [36;1mroot = pathlib.Path.cwd().resolve()[0m
+2026-12-04T04:03:15.5041467Z [36;1moutput = root.parents[1] / 'canonical-director-source-results'[0m
+2026-12-04T04:03:15.5042089Z [36;1massert sys.platform == os.environ['EXPECTED_PLATFORM'] and sys.version_info[:3] == (3, 11, 9)[0m
+2026-12-04T04:03:15.5042623Z [36;1massert struct.calcsize('P') == 8[0m
+2026-12-04T04:03:15.5042959Z [36;1mdef git(*args):[0m
+2026-12-04T04:03:15.5043442Z [36;1m    return subprocess.check_output(['git', *args], cwd=root).decode('ascii').strip()[0m
+2026-12-04T04:03:15.5044157Z [36;1massert git('rev-parse', 'HEAD') == os.environ['PRODUCT_SHA'][0m
+2026-12-04T04:03:15.5044695Z [36;1massert git('rev-parse', 'HEAD^{tree}') == os.environ['PRODUCT_TREE'][0m
+2026-12-04T04:03:15.5045265Z [36;1massert not git('status', '--porcelain', '--untracked-files=no')[0m
+2026-12-04T04:03:15.5045759Z [36;1mpins = json.loads(os.environ['SOURCE_PINS'])[0m
+2026-12-04T04:03:15.5046153Z [36;1massert len(pins) == 6[0m
+2026-12-04T04:03:15.5046493Z [36;1mfor relative, expected in pins.items():[0m
+2026-12-04T04:03:15.5046902Z [36;1m    path = root / relative[0m
+2026-12-04T04:03:15.5047311Z [36;1m    assert path.is_file() and not path.is_symlink(), relative[0m
+2026-12-04T04:03:15.5047730Z [36;1m    raw = path.read_bytes()[0m
+2026-12-04T04:03:15.5048313Z [36;1m    assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected, relative[0m
+2026-12-04T04:03:15.5048841Z [36;1m    if path.suffix == '.py':[0m
+2026-12-04T04:03:15.5049286Z [36;1m        compile(raw, str(path), 'exec', dont_inherit=True)[0m
+2026-12-04T04:03:15.5049930Z [36;1mspec = importlib.util.spec_from_file_location('fixed_final_selectors', root / 'scripts/final_core_selectors.py')[0m
+2026-12-04T04:03:15.5050954Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-04T04:03:15.5051399Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-04T04:03:15.5051763Z [36;1mplan = module.read_plan()[0m
+2026-12-04T04:03:15.5052276Z [36;1massert module.COUNTS == {'source': 105, 'installed': 81, 'installed_media': 19}[0m
+2026-12-04T04:03:15.5052881Z [36;1massert len(plan['module_blobs']) == 109 and len(plan['windows_counterparts']) == 12[0m
+2026-12-04T04:03:15.5053461Z [36;1mrecord = {'schema': 'resonance.canonical-director-fields-source/1',[0m
+2026-12-04T04:03:15.5054038Z [36;1m    'status': 'SOURCE_BOUND', 'product_commit': os.environ['PRODUCT_SHA'],[0m
+2026-12-04T04:03:15.5054718Z [36;1m    'product_tree': os.environ['PRODUCT_TREE'], 'workflow_commit': os.environ['GITHUB_SHA'],[0m
+2026-12-04T04:03:15.5055372Z [36;1m    'python': sys.version, 'platform': platform.platform(), 'source_blobs': pins,[0m
+2026-12-04T04:03:15.5056270Z [36;1m    'scope': 'One complete source module for selected title, language and request authority; no installed product or real model inference.'}[0m
+2026-12-04T04:03:15.5057137Z [36;1m(output / 'source-before.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-04T04:03:15.5057799Z [36;1m(output / 'selector-admission.json').write_text(json.dumps({[0m
+2026-12-04T04:03:15.5058359Z [36;1m    'status': 'PASS_PASSIVE_SOURCE_ADMISSION', 'selector_sha256': module.PLAN_SHA256,[0m
+2026-12-04T04:03:15.5058982Z [36;1m    'populations': module.COUNTS, 'module_count': 109, 'module_blobs': plan['module_blobs'],[0m
+2026-12-04T04:03:15.5059632Z [36;1m    'windows_counterparts': 12, 'selected_populations_executed': False[0m
+2026-12-04T04:03:15.5062681Z [36;1m}, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-04T04:03:15.5063175Z [36;1mprint(json.dumps(record, sort_keys=True))[0m
+2026-12-04T04:03:15.5063529Z [36;1mPY[0m
+2026-12-04T04:03:15.5124463Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:15.5124961Z env:
+2026-12-04T04:03:15.5125254Z   PYTHONUTF8: 1
+2026-12-04T04:03:15.5125623Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:15.5125937Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:15.5126355Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:15.5126700Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:15.5126993Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:15.5127300Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:15.5127604Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:15.5127938Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:15.5128243Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:15.5128579Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:15.5128954Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:15.5129337Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:15.5129780Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:15.5131436Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:15.5133140Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:15.5133711Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T04:03:15.5134222Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:15.5134746Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:15.5135269Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:15.5135710Z ##[endgroup]
+2026-12-04T04:03:17.8063497Z {"platform": "Windows-10-10.0.20348-SP0", "product_commit": "fb087ed82457be492bbd2874a6b6fdd2b8ab3143", "product_tree": "1d4b36eddd40195187b3a39f2ca0d74d87855a59", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "resonance.canonical-director-fields-source/1", "scope": "One complete source module for selected title, language and request authority; no installed product or real model inference.", "source_blobs": {"pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0", "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5", "scripts/final_core_selectors.py": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7", "scripts/final_core_windows_selectors.json": "2b41487c75bdbc9952282ff80fd5201b269375ec", "src/carr_library/assistant/llm.py": "3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b", "tests/assistant/test_local_llm.py": "eacd2912cc614fe4fa9d31db557ea210a97b551f"}, "status": "SOURCE_BOUND", "workflow_commit": "3deec921d58b2fd5ddbd7d008da2e15480e7f428"}
+2026-12-04T04:03:17.8395280Z ##[group]Run set -euo pipefail
+2026-12-04T04:03:17.8395755Z [36;1mset -euo pipefail[0m
+2026-12-04T04:03:17.8396129Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T04:03:17.8396526Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-04T04:03:17.8396960Z [36;1mimport pathlib, subprocess, sys, tomllib[0m
+2026-12-04T04:03:17.8397548Z [36;1mproject = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-04T04:03:17.8398059Z [36;1mtry:[0m
+2026-12-04T04:03:17.8398384Z [36;1m    metadata.distribution(project['name'])[0m
+2026-12-04T04:03:17.8398780Z [36;1mexcept metadata.PackageNotFoundError:[0m
+2026-12-04T04:03:17.8399494Z [36;1m    pass[0m
+2026-12-04T04:03:17.8399785Z [36;1melse:[0m
+2026-12-04T04:03:17.8400510Z [36;1m    raise SystemExit('This gate requires the exact source application, not a preinstalled copy.')[0m
+2026-12-04T04:03:17.8401267Z [36;1m# Use the same declared base/test profile as the public source workflows.[0m
+2026-12-04T04:03:17.8401842Z [36;1m# No application installation, user-runtime lock rebuild or models.[0m
+2026-12-04T04:03:17.8402433Z [36;1mrequirements = [*project['dependencies'], *project['optional-dependencies']['test']][0m
+2026-12-04T04:03:17.8403101Z [36;1msubprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install', *requirements])[0m
+2026-12-04T04:03:17.8403576Z [36;1mPY[0m
+2026-12-04T04:03:17.8403894Z [36;1mpython -I -B -m pip check[0m
+2026-12-04T04:03:17.8404416Z [36;1mpython -I -B -m pip list --format=json > ../../canonical-director-source-results/dependencies.json[0m
+2026-12-04T04:03:17.8416113Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:17.8416565Z env:
+2026-12-04T04:03:17.8416829Z   PYTHONUTF8: 1
+2026-12-04T04:03:17.8417139Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:17.8417441Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:17.8417760Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:17.8418099Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:17.8418382Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:17.8418705Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:17.8418971Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:17.8419279Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:17.8419558Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:17.8419831Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:17.8420161Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:17.8420540Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:17.8420951Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:17.8422637Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:17.8424281Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:17.8424810Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T04:03:17.8425302Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:17.8425758Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:17.8426262Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:17.8426630Z ##[endgroup]
+2026-12-04T04:03:24.7871185Z Collecting pypdf==7.1.1
+2026-12-04T04:03:24.9693436Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T04:03:25.2431819Z Collecting pypdfium2==5.13.0
+2026-12-04T04:03:25.2607976Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl.metadata (67 kB)
+2026-12-04T04:03:25.3572657Z Collecting python-docx==1.2.0
+2026-12-04T04:03:25.3724095Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T04:03:25.4250265Z Collecting platformdirs==4.10.0
+2026-12-04T04:03:25.4395438Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-04T04:03:25.4984906Z Collecting filelock==3.29.0
+2026-12-04T04:03:25.5166598Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-04T04:03:25.7443982Z Collecting Pillow==13.0.0
+2026-12-04T04:03:25.7583192Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl.metadata (9.3 kB)
+2026-12-04T04:03:25.8108561Z Collecting defusedxml==0.7.1
+2026-12-04T04:03:25.8254255Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-04T04:03:25.8784666Z Collecting bibtexparser==2.1.0
+2026-12-04T04:03:25.8944594Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-04T04:03:25.9554112Z Collecting pylatexenc==2.11
+2026-12-04T04:03:25.9782515Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-04T04:03:26.0377655Z Collecting quickjs-ng==0.18.0.2
+2026-12-04T04:03:26.0544433Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl.metadata (8.2 kB)
+2026-12-04T04:03:26.1223492Z Collecting pytest==9.0.2
+2026-12-04T04:03:26.1371392Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T04:03:26.1913980Z Collecting beautifulsoup4<5,>=4.12
+2026-12-04T04:03:26.2068428Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-04T04:03:26.2758062Z Collecting openpyxl<4,>=3.1
+2026-12-04T04:03:26.2888194Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T04:03:26.3409616Z Collecting packaging<27,>=25
+2026-12-04T04:03:26.3547515Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T04:03:26.4304891Z Collecting huggingface-hub==1.16.1
+2026-12-04T04:03:26.4502603Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-04T04:03:26.6524808Z Collecting reportlab==4.4.9
+2026-12-04T04:03:26.6661287Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T04:03:26.7176113Z Collecting pytesseract==0.3.13
+2026-12-04T04:03:26.7306640Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-04T04:03:27.2791144Z Collecting rapidfuzz==3.14.6
+2026-12-04T04:03:27.2933414Z   Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl.metadata (12 kB)
+2026-12-04T04:03:27.3879805Z Collecting nltk==3.9.2
+2026-12-04T04:03:27.4027356Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-04T04:03:27.5156213Z Collecting zstandard==0.25.0
+2026-12-04T04:03:27.5315975Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl.metadata (3.3 kB)
+2026-12-04T04:03:27.8034023Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-04T04:03:27.8254487Z   Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl.metadata (4.7 kB)
+2026-12-04T04:03:27.8787843Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-04T04:03:27.8931753Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-04T04:03:27.9554776Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T04:03:27.9759318Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T04:03:28.0424211Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T04:03:28.0600603Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T04:03:28.1257276Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T04:03:28.1482903Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T04:03:28.2032867Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T04:03:28.2165949Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T04:03:28.2804682Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.2951775Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-04T04:03:28.4169229Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.4332117Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+2026-12-04T04:03:28.4859713Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.5033601Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T04:03:28.5835920Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.5997399Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl.metadata (2.4 kB)
+2026-12-04T04:03:28.6713993Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.6881162Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-04T04:03:28.7707810Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-04T04:03:28.7869073Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-04T04:03:28.9571802Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T04:03:28.9713129Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T04:03:29.0308029Z Collecting click (from nltk==3.9.2)
+2026-12-04T04:03:29.0442528Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T04:03:29.1036863Z Collecting joblib (from nltk==3.9.2)
+2026-12-04T04:03:29.1196442Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-04T04:03:29.6043949Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-04T04:03:29.6189415Z   Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl.metadata (42 kB)
+2026-12-04T04:03:29.6799910Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-04T04:03:29.6932253Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-04T04:03:29.7398711Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-04T04:03:29.7566541Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-04T04:03:29.8136118Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:29.8272902Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-04T04:03:29.8826447Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:29.8990695Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T04:03:29.9621653Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:29.9780583Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-04T04:03:30.0381543Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.0520209Z   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+2026-12-04T04:03:30.1051907Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.1240226Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-04T04:03:30.3247462Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.3420415Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-04T04:03:30.4211379Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.4377465Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T04:03:30.5367001Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.5552727Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-04T04:03:30.6269453Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.6453888Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-04T04:03:30.7096472Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:30.7231629Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-04T04:03:31.4855448Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:31.5000062Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl.metadata (6.7 kB)
+2026-12-04T04:03:31.5500374Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:31.5661266Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-04T04:03:31.6232956Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:31.6424390Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-04T04:03:31.6901840Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-04T04:03:31.7040715Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-04T04:03:31.7636018Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-04T04:03:31.7763176Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-04T04:03:31.8107500Z Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T04:03:31.9691699Z    ---------------------------------------- 7.3/7.3 MB 50.1 MB/s  0:00:00
+2026-12-04T04:03:31.9826502Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T04:03:32.0175792Z Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T04:03:32.0730615Z    ---------------------------------------- 3.9/3.9 MB 57.5 MB/s  0:00:00
+2026-12-04T04:03:32.0884976Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T04:03:32.1272061Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T04:03:32.1526946Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T04:03:32.1809564Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T04:03:32.2136211Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T04:03:32.2533818Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T04:03:32.2945069Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T04:03:32.3401710Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T04:03:32.3764589Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-04T04:03:32.4070098Z    ---------------------------------------- 668.2/668.2 kB 12.7 MB/s  0:00:00
+2026-12-04T04:03:32.4204402Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T04:03:32.4524064Z    ---------------------------------------- 2.0/2.0 MB 52.9 MB/s  0:00:00
+2026-12-04T04:03:32.4654140Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-04T04:03:32.5019103Z Downloading rapidfuzz-3.14.6-cp311-cp311-win_amd64.whl (1.7 MB)
+2026-12-04T04:03:32.5366797Z    ---------------------------------------- 1.7/1.7 MB 46.1 MB/s  0:00:00
+2026-12-04T04:03:32.5513103Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-04T04:03:32.5830286Z    ---------------------------------------- 1.5/1.5 MB 39.1 MB/s  0:00:00
+2026-12-04T04:03:32.6227554Z Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-04T04:03:32.6572286Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-04T04:03:32.6867092Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-04T04:03:32.7209546Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T04:03:32.7518774Z Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-04T04:03:32.8029735Z    ---------------------------------------- 3.9/3.9 MB 77.6 MB/s  0:00:00
+2026-12-04T04:03:32.8164242Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-04T04:03:32.8503300Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-04T04:03:32.9063493Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T04:03:32.9476349Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T04:03:32.9796584Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-04T04:03:33.0114209Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-04T04:03:33.0419952Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T04:03:33.0741213Z Downloading lxml-6.2.1-cp311-cp311-win_amd64.whl (4.1 MB)
+2026-12-04T04:03:33.1417574Z    ---------------------------------------- 4.1/4.1 MB 61.9 MB/s  0:00:00
+2026-12-04T04:03:33.1564604Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T04:03:33.1844471Z    ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-04T04:03:33.2055815Z Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-04T04:03:33.2434838Z Downloading regex-2026.12.2-cp311-cp311-win_amd64.whl (283 kB)
+2026-12-04T04:03:33.2763451Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-04T04:03:33.3090554Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-04T04:03:33.3387989Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-04T04:03:33.3669253Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-04T04:03:33.3994344Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-04T04:03:33.4374640Z Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-04T04:03:33.4749612Z    ---------------------------------------- 2.3/2.3 MB 64.8 MB/s  0:00:00
+2026-12-04T04:03:33.4900795Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-04T04:03:33.5247179Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-04T04:03:33.5636224Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-04T04:03:33.5970332Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-04T04:03:33.6361839Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-04T04:03:33.6663961Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T04:03:33.7091495Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-04T04:03:33.7402769Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-04T04:03:33.7767430Z Downloading idna-3.21-py3-none-any.whl (69 kB)
+2026-12-04T04:03:33.8038518Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-04T04:03:33.8316291Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T04:03:33.8687055Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-04T04:03:33.9009084Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-04T04:03:33.9342113Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-04T04:03:33.9718519Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-04T04:03:34.5691062Z Installing collected packages: pylatexenc, zstandard, typing_extensions, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, colorama, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, tqdm, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, typer, huggingface-hub
+2026-12-04T04:03:49.4224869Z 
+2026-12-04T04:03:49.4256254Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.21 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 zstandard-0.25.0
+2026-12-04T04:03:49.9783867Z No broken requirements found.
+2026-12-04T04:03:50.2944828Z ##[group]Run set -euo pipefail
+2026-12-04T04:03:50.2945300Z [36;1mset -euo pipefail[0m
+2026-12-04T04:03:50.2945728Z [36;1mpython -I -B -X utf8 scripts/ci_check.py --jobs 1 \[0m
+2026-12-04T04:03:50.2946149Z [36;1m  tests/assistant/test_local_llm.py \[0m
+2026-12-04T04:03:50.2946603Z [36;1m  2>&1 | tee ../../canonical-director-source-results/source-contracts.txt[0m
+2026-12-04T04:03:50.2959298Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:50.2959818Z env:
+2026-12-04T04:03:50.2960183Z   PYTHONUTF8: 1
+2026-12-04T04:03:50.2960500Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:50.2960797Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:50.2961128Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:50.2961442Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:50.2961733Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:50.2962000Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:50.2962420Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:50.2962902Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:50.2963191Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:50.2963480Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:50.2963795Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:50.2964182Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:50.2964692Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:50.2966340Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:50.2968047Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:50.2968634Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T04:03:50.2969220Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:50.2969686Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:50.2970223Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:50.2970685Z ##[endgroup]
+2026-12-04T04:03:50.4521845Z RUN: required suite: tests/assistant/test_local_llm.py
+2026-12-04T04:03:56.3009448Z ============================= test session starts =============================
+2026-12-04T04:03:56.3010530Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-04T04:03:56.3011346Z cachedir: .pytest_cache
+2026-12-04T04:03:56.3011987Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+2026-12-04T04:03:56.3012599Z configfile: pyproject.toml
+2026-12-04T04:03:56.3013100Z collecting ... collected 26 items
+2026-12-04T04:03:56.3013489Z 
+2026-12-04T04:03:56.3014087Z tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  3%]
+2026-12-04T04:03:56.3015218Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [  7%]
+2026-12-04T04:03:56.3016421Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [ 11%]
+2026-12-04T04:03:56.3017555Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [ 15%]
+2026-12-04T04:03:56.3018750Z tests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [ 19%]
+2026-12-04T04:03:56.3019974Z tests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [ 23%]
+2026-12-04T04:03:56.3021044Z tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [ 26%]
+2026-12-04T04:03:56.3024775Z tests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [ 30%]
+2026-12-04T04:03:56.3025760Z tests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [ 34%]
+2026-12-04T04:03:56.3026538Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [ 38%]
+2026-12-04T04:03:56.3027360Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [ 42%]
+2026-12-04T04:03:56.3028152Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [ 46%]
+2026-12-04T04:03:56.3028945Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 50%]
+2026-12-04T04:03:56.3029727Z tests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 53%]
+2026-12-04T04:03:56.3030633Z tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 57%]
+2026-12-04T04:03:56.3031381Z tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [ 61%]
+2026-12-04T04:03:56.3032126Z tests/assistant/test_local_llm.py::test_audio_prompt_argument_inventory_matches_the_unchanged_validator PASSED [ 65%]
+2026-12-04T04:03:56.3033198Z tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 69%]
+2026-12-04T04:03:56.3035087Z tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 73%]
+2026-12-04T04:03:56.3036968Z tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 76%]
+2026-12-04T04:03:56.3038749Z tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 80%]
+2026-12-04T04:03:56.3040338Z tests/assistant/test_local_llm.py::test_optional_title_and_language_omission_keeps_existing_inert_draft_defaults PASSED [ 84%]
+2026-12-04T04:03:56.3041153Z tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[scope] PASSED [ 88%]
+2026-12-04T04:03:56.3041969Z tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[output_dir] PASSED [ 92%]
+2026-12-04T04:03:56.3042821Z tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[sample_rate] PASSED [ 96%]
+2026-12-04T04:03:56.3043610Z tests/assistant/test_local_llm.py::test_changed_prompt_contract_cannot_borrow_a_prior_request_approval PASSED [100%]
+2026-12-04T04:03:56.3044035Z 
+2026-12-04T04:03:56.3044344Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rderaor3\junit.xml -
+2026-12-04T04:03:56.3044852Z ============================= slowest 5 durations =============================
+2026-12-04T04:03:56.3045410Z 0.78s setup    tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes
+2026-12-04T04:03:56.3047002Z 0.41s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+2026-12-04T04:03:56.3048797Z 0.40s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+2026-12-04T04:03:56.3051973Z 0.26s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+2026-12-04T04:03:56.3055192Z 0.25s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+2026-12-04T04:03:56.3056109Z ============================= 26 passed in 5.35s ==============================
+2026-12-04T04:03:56.3322489Z PASS: tests/assistant/test_local_llm.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.88
+2026-12-04T04:03:56.3394706Z Required suites complete: 1; passed=1; failed=0
+2026-12-04T04:03:56.3532974Z ##[group]Run set -euo pipefail
+2026-12-04T04:03:56.3533584Z [36;1mset -euo pipefail[0m
+2026-12-04T04:03:56.3533908Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T04:03:56.3534355Z [36;1mimport hashlib, importlib.util, json, os, pathlib, re, subprocess[0m
+2026-12-04T04:03:56.3534827Z [36;1mroot = pathlib.Path.cwd().resolve()[0m
+2026-12-04T04:03:56.3535287Z [36;1moutput = root.parents[1] / 'canonical-director-source-results'[0m
+2026-12-04T04:03:56.3535799Z [36;1mexpected = {'tests/assistant/test_local_llm.py': 26}[0m
+2026-12-04T04:03:56.3536273Z [36;1mwith (output / 'source-contracts.txt').open('rb') as stream:[0m
+2026-12-04T04:03:56.3536704Z [36;1m    raw = stream.read(32 * 1024 * 1024 + 1)[0m
+2026-12-04T04:03:56.3537211Z [36;1massert len(raw) <= 32 * 1024 * 1024, 'The complete required-suite log exceeds its read bound.'[0m
+2026-12-04T04:03:56.3537709Z [36;1mlines = raw.decode('utf-8-sig').splitlines()[0m
+2026-12-04T04:03:56.3538488Z [36;1mpattern = re.compile(r'^(PASS|FAIL): (.+): junit_passed=([0-9]+), failed=([0-9]+), skipped=([0-9]+), pytest_exit=(-?[0-9]+), elapsed_seconds=[0-9]+\.[0-9]{2}$')[0m
+2026-12-04T04:03:56.3539244Z [36;1mrows = [match.groups() for line in lines if (match := pattern.fullmatch(line))][0m
+2026-12-04T04:03:56.3539830Z [36;1massert len(rows) == 1 and {row[1] for row in rows} == set(expected), rows[0m
+2026-12-04T04:03:56.3540390Z [36;1mfor status, path, passed, failed, skipped, code in rows:[0m
+2026-12-04T04:03:56.3541009Z [36;1m    assert status == 'PASS' and (int(passed), int(failed), int(skipped), int(code)) == (expected[path], 0, 0, 0), path[0m
+2026-12-04T04:03:56.3541695Z [36;1massert [line for line in lines if line.startswith('Required suites complete:')] == [[0m
+2026-12-04T04:03:56.3542219Z [36;1m    'Required suites complete: 1; passed=1; failed=0'][0m
+2026-12-04T04:03:56.3542668Z [36;1massert sum(int(row[2]) for row in rows) == 26[0m
+2026-12-04T04:03:56.3543061Z [36;1mpins = json.loads(os.environ['SOURCE_PINS'])[0m
+2026-12-04T04:03:56.3543444Z [36;1mfor relative, expected_blob in pins.items():[0m
+2026-12-04T04:03:56.3543809Z [36;1m    path = root / relative[0m
+2026-12-04T04:03:56.3544200Z [36;1m    assert path.is_file() and not path.is_symlink(), relative[0m
+2026-12-04T04:03:56.3544660Z [36;1m    content = path.read_bytes()[0m
+2026-12-04T04:03:56.3545198Z [36;1m    assert hashlib.sha1(b'blob ' + str(len(content)).encode() + b'\0' + content).hexdigest() == expected_blob, relative[0m
+2026-12-04T04:03:56.3545977Z [36;1massert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root).decode().strip() == os.environ['PRODUCT_SHA'][0m
+2026-12-04T04:03:56.3546757Z [36;1massert subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], cwd=root).decode().strip() == os.environ['PRODUCT_TREE'][0m
+2026-12-04T04:03:56.3547523Z [36;1massert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=root).strip()[0m
+2026-12-04T04:03:56.3548316Z [36;1mspec = importlib.util.spec_from_file_location('fixed_final_selectors_after', root / 'scripts/final_core_selectors.py')[0m
+2026-12-04T04:03:56.3548925Z [36;1mmodule = importlib.util.module_from_spec(spec)[0m
+2026-12-04T04:03:56.3549494Z [36;1mspec.loader.exec_module(module)[0m
+2026-12-04T04:03:56.3549881Z [36;1mplan = module.read_plan()[0m
+2026-12-04T04:03:56.3550311Z [36;1massert module.COUNTS == {'source': 105, 'installed': 81, 'installed_media': 19}[0m
+2026-12-04T04:03:56.3550892Z [36;1massert len(plan['module_blobs']) == 109 and len(plan['windows_counterparts']) == 12[0m
+2026-12-04T04:03:56.3551467Z [36;1mafter = {'status': 'PASS_UNCHANGED', 'product_commit': os.environ['PRODUCT_SHA'],[0m
+2026-12-04T04:03:56.3552004Z [36;1m    'product_tree': os.environ['PRODUCT_TREE'], 'source_blobs': pins,[0m
+2026-12-04T04:03:56.3552578Z [36;1m    'selector_sha256': module.PLAN_SHA256, 'selected_module_blobs': plan['module_blobs']}[0m
+2026-12-04T04:03:56.3554873Z [36;1m(output / 'source-after.json').write_text(json.dumps(after, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-04T04:03:56.3555637Z [36;1mreceipt = {'schema': 'resonance.canonical-director-fields-source/1', 'status': 'PASS',[0m
+2026-12-04T04:03:56.3556292Z [36;1m    'product_commit': os.environ['PRODUCT_SHA'], 'product_tree': os.environ['PRODUCT_TREE'],[0m
+2026-12-04T04:03:56.3556846Z [36;1m    'workflow_commit': os.environ['GITHUB_SHA'], 'source_cases': 26,[0m
+2026-12-04T04:03:56.3557314Z [36;1m    'platform': os.environ['EXPECTED_PLATFORM'],[0m
+2026-12-04T04:03:56.3557885Z [36;1m    'suites': [{'path': path, 'passed': expected[path], 'failed': 0, 'skipped': 0, 'exit': 0} for path in expected],[0m
+2026-12-04T04:03:56.3558544Z [36;1m    'log_bytes': len(raw), 'log_sha256': hashlib.sha256(raw).hexdigest(),[0m
+2026-12-04T04:03:56.3559036Z [36;1m    'selector_module_count': 109, 'unchanged_owned_runner': True,[0m
+2026-12-04T04:03:56.3559509Z [36;1m    'installed_product': 'NOT_RUN', 'model_inference': 'NOT_RUN',[0m
+2026-12-04T04:03:56.3560014Z [36;1m    'whole_product_delivery': 'NOT_QUALIFIED_BY_THIS_SOURCE_GATE'}[0m
+2026-12-04T04:03:56.3560644Z [36;1m(output / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')[0m
+2026-12-04T04:03:56.3561252Z [36;1mprint(json.dumps(receipt, sort_keys=True))[0m
+2026-12-04T04:03:56.3561632Z [36;1mPY[0m
+2026-12-04T04:03:56.3573006Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:56.3573447Z env:
+2026-12-04T04:03:56.3573701Z   PYTHONUTF8: 1
+2026-12-04T04:03:56.3573981Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:56.3574279Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:56.3574574Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:56.3574943Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:56.3575227Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:56.3575500Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:56.3575771Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:56.3576066Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:56.3576356Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:56.3576630Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:56.3576933Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:56.3577293Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:56.3577701Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:56.3579343Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:56.3580963Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.3581449Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T04:03:56.3581944Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.3582408Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.3582994Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.3583357Z ##[endgroup]
+2026-12-04T04:03:56.5494056Z {"installed_product": "NOT_RUN", "log_bytes": 6237, "log_sha256": "05ff5dc77ed98224040a5602b07f3e3daa5f6e18b2e98a8c86c439b10833f202", "model_inference": "NOT_RUN", "platform": "win32", "product_commit": "fb087ed82457be492bbd2874a6b6fdd2b8ab3143", "product_tree": "1d4b36eddd40195187b3a39f2ca0d74d87855a59", "schema": "resonance.canonical-director-fields-source/1", "selector_module_count": 109, "source_cases": 26, "status": "PASS", "suites": [{"exit": 0, "failed": 0, "passed": 26, "path": "tests/assistant/test_local_llm.py", "skipped": 0}], "unchanged_owned_runner": true, "whole_product_delivery": "NOT_QUALIFIED_BY_THIS_SOURCE_GATE", "workflow_commit": "3deec921d58b2fd5ddbd7d008da2e15480e7f428"}
+2026-12-04T04:03:56.5755951Z ##[group]Run set -euo pipefail
+2026-12-04T04:03:56.5756509Z [36;1mset -euo pipefail[0m
+2026-12-04T04:03:56.5756882Z [36;1mpython -I -B -X utf8 - <<'PY'[0m
+2026-12-04T04:03:56.5757289Z [36;1mimport hashlib, json, os, pathlib, stat[0m
+2026-12-04T04:03:56.5757857Z [36;1mroot = pathlib.Path.cwd().resolve().parents[1] / 'canonical-director-source-results'[0m
+2026-12-04T04:03:56.5758609Z [36;1mnames = ('source-before.json', 'selector-admission.json', 'dependencies.json',[0m
+2026-12-04T04:03:56.5759225Z [36;1m         'source-contracts.txt', 'source-after.json', 'qualification.json')[0m
+2026-12-04T04:03:56.5759743Z [36;1mtotal_display = 0[0m
+2026-12-04T04:03:56.5760097Z [36;1mdef identity(info):[0m
+2026-12-04T04:03:56.5760575Z [36;1m    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)[0m
+2026-12-04T04:03:56.5761097Z [36;1mfor name in names:[0m
+2026-12-04T04:03:56.5761478Z [36;1m    path = root / name[0m
+2026-12-04T04:03:56.5761966Z [36;1m    try:[0m
+2026-12-04T04:03:56.5762258Z [36;1m        before = path.lstat()[0m
+2026-12-04T04:03:56.5762757Z [36;1m        assert stat.S_ISREG(before.st_mode) and before.st_nlink == 1[0m
+2026-12-04T04:03:56.5763279Z [36;1m        assert not getattr(before, 'st_file_attributes', 0) & 0x400[0m
+2026-12-04T04:03:56.5763880Z [36;1m        maximum = 96 * 1024 * 1024 if name == 'source-contracts.txt' else 256 * 1024[0m
+2026-12-04T04:03:56.5764352Z [36;1m        assert 0 <= before.st_size <= maximum[0m
+2026-12-04T04:03:56.5764765Z [36;1m        with path.open('rb', buffering=0) as stream:[0m
+2026-12-04T04:03:56.5765254Z [36;1m            assert identity(before) == identity(os.fstat(stream.fileno()))[0m
+2026-12-04T04:03:56.5765739Z [36;1m            digest = hashlib.sha256()[0m
+2026-12-04T04:03:56.5766085Z [36;1m            seen = 0[0m
+2026-12-04T04:03:56.5766443Z [36;1m            prefix, tail = bytearray(), bytearray()[0m
+2026-12-04T04:03:56.5766838Z [36;1m            while block := stream.read(65536):[0m
+2026-12-04T04:03:56.5767199Z [36;1m                seen += len(block)[0m
+2026-12-04T04:03:56.5767560Z [36;1m                assert seen <= maximum[0m
+2026-12-04T04:03:56.5767902Z [36;1m                digest.update(block)[0m
+2026-12-04T04:03:56.5768276Z [36;1m                if len(prefix) < 512 * 1024:[0m
+2026-12-04T04:03:56.5768729Z [36;1m                    prefix.extend(block[:512 * 1024 - len(prefix)])[0m
+2026-12-04T04:03:56.5769128Z [36;1m                tail.extend(block)[0m
+2026-12-04T04:03:56.5769458Z [36;1m                if len(tail) > 65536:[0m
+2026-12-04T04:03:56.5769782Z [36;1m                    del tail[:-65536][0m
+2026-12-04T04:03:56.5770140Z [36;1m            assert seen == before.st_size[0m
+2026-12-04T04:03:56.5770665Z [36;1m            assert identity(before) == identity(os.fstat(stream.fileno())) == identity(path.lstat())[0m
+2026-12-04T04:03:56.5771198Z [36;1m        complete = seen <= 512 * 1024[0m
+2026-12-04T04:03:56.5771675Z [36;1m        selected = bytes(prefix if complete else tail)[0m
+2026-12-04T04:03:56.5772957Z [36;1m        total_display += len(selected)[0m
+2026-12-04T04:03:56.5773361Z [36;1m        assert total_display <= 2 * 1024 * 1024[0m
+2026-12-04T04:03:56.5773814Z [36;1m        # Decode only for display; raw bytes/hash and original JSON[0m
+2026-12-04T04:03:56.5774297Z [36;1m        # failures are retained without manufacturing a qualification.[0m
+2026-12-04T04:03:56.5774846Z [36;1m        print(json.dumps({'name': name, 'bytes': seen, 'sha256': digest.hexdigest(),[0m
+2026-12-04T04:03:56.5775484Z [36;1m            'representation': 'COMPLETE_UTF8' if complete else 'EXPLICIT_UTF8_TAIL_65536',[0m
+2026-12-04T04:03:56.5776191Z [36;1m            'content': selected.decode('utf-8', errors='backslashreplace')}, ensure_ascii=True))[0m
+2026-12-04T04:03:56.5776705Z [36;1m    except FileNotFoundError:[0m
+2026-12-04T04:03:56.5778433Z [36;1m        print(json.dumps({'name': name, 'observation': 'NOT_CREATED'}))[0m
+2026-12-04T04:03:56.5778941Z [36;1m    except Exception as error:[0m
+2026-12-04T04:03:56.5779420Z [36;1m        print(json.dumps({'name': name, 'observation': 'OBSERVATION_FAILED',[0m
+2026-12-04T04:03:56.5779993Z [36;1m            'error_type': type(error).__name__, 'error': str(error)}, ensure_ascii=True))[0m
+2026-12-04T04:03:56.5780461Z [36;1mPY[0m
+2026-12-04T04:03:56.5792156Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-04T04:03:56.5792680Z env:
+2026-12-04T04:03:56.5792988Z   PYTHONUTF8: 1
+2026-12-04T04:03:56.5793315Z   PYTHONUNBUFFERED: 1
+2026-12-04T04:03:56.5793646Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-04T04:03:56.5793960Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-04T04:03:56.5794318Z   OPENBLAS_NUM_THREADS: 1
+2026-12-04T04:03:56.5794645Z   OMP_NUM_THREADS: 1
+2026-12-04T04:03:56.5794917Z   HF_HUB_OFFLINE: 1
+2026-12-04T04:03:56.5795208Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T04:03:56.5795517Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T04:03:56.5795807Z   DO_NOT_TRACK: 1
+2026-12-04T04:03:56.5796086Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T04:03:56.5796414Z   EXPECTED_PLATFORM: win32
+2026-12-04T04:03:56.5796760Z   PRODUCT_SHA: fb087ed82457be492bbd2874a6b6fdd2b8ab3143
+2026-12-04T04:03:56.5797160Z   PRODUCT_TREE: 1d4b36eddd40195187b3a39f2ca0d74d87855a59
+2026-12-04T04:03:56.5798858Z   SOURCE_PINS: {"pyproject.toml":"af9a5c2571cb9577740fdaacc2d67e560893ecf0","scripts/ci_check.py":"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5","scripts/final_core_selectors.py":"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7","scripts/final_core_windows_selectors.json":"2b41487c75bdbc9952282ff80fd5201b269375ec","src/carr_library/assistant/llm.py":"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b","tests/assistant/test_local_llm.py":"eacd2912cc614fe4fa9d31db557ea210a97b551f"}
+2026-12-04T04:03:56.5800497Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.5801021Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T04:03:56.5801506Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.5801995Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.5802576Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T04:03:56.5802998Z ##[endgroup]
+2026-12-04T04:03:56.6700567Z {"name": "source-before.json", "bytes": 1085, "sha256": "e89f817b09f3668c320cd2d2d626513fa38f174086a1c8688ba27ce3818fcae0", "representation": "COMPLETE_UTF8", "content": "{\r\n  \"platform\": \"Windows-10-10.0.20348-SP0\",\r\n  \"product_commit\": \"fb087ed82457be492bbd2874a6b6fdd2b8ab3143\",\r\n  \"product_tree\": \"1d4b36eddd40195187b3a39f2ca0d74d87855a59\",\r\n  \"python\": \"3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]\",\r\n  \"schema\": \"resonance.canonical-director-fields-source/1\",\r\n  \"scope\": \"One complete source module for selected title, language and request authority; no installed product or real model inference.\",\r\n  \"source_blobs\": {\r\n    \"pyproject.toml\": \"af9a5c2571cb9577740fdaacc2d67e560893ecf0\",\r\n    \"scripts/ci_check.py\": \"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5\",\r\n    \"scripts/final_core_selectors.py\": \"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7\",\r\n    \"scripts/final_core_windows_selectors.json\": \"2b41487c75bdbc9952282ff80fd5201b269375ec\",\r\n    \"src/carr_library/assistant/llm.py\": \"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b\",\r\n    \"tests/assistant/test_local_llm.py\": \"eacd2912cc614fe4fa9d31db557ea210a97b551f\"\r\n  },\r\n  \"status\": \"SOURCE_BOUND\",\r\n  \"workflow_commit\": \"3deec921d58b2fd5ddbd7d008da2e15480e7f428\"\r\n}\r\n"}
+2026-12-04T04:03:56.6739169Z {"name": "selector-admission.json", "bytes": 10883, "sha256": "4176d209339c2c9d67a433ba8a7e034d1eeeae161b647c95a045eaa3d5d2a9d8", "representation": "COMPLETE_UTF8", "content": "{\r\n  \"module_blobs\": {\r\n    \"scripts/qualification/res07/test_verify_subtitle_exports.py\": \"e7de9827640fa8a9e76bafded315bcc7af8c3a9b\",\r\n    \"tests/assistant/test_res09_identifier_punctuation_boundary.py\": \"ddaded6b6abd9baa50825bcc9411cd76caecbdf3\",\r\n    \"tests/assistant/test_res09_literal_cancellation.py\": \"ed8d1d536e9f5d85fe5393280eee10b3878ea630\",\r\n    \"tests/assistant/test_res09_qwen_control_preflight.py\": \"3b7f08cdf41ca189926fbb87691f64775dacb562\",\r\n    \"tests/assistant/test_res09_qwen_receipt_json.py\": \"0a236e2299dc640822db671716178fd2aaed52d0\",\r\n    \"tests/assistant/test_translation_checkpoint_validation.py\": \"1202d35fc29c4b39a317be462b8683f48a589a62\",\r\n    \"tests/audio/test_bounded_seek.py\": \"a9dddeb6fe71263d5515dd4254f6a5f4f31a22d5\",\r\n    \"tests/audio/test_capture_startup_ownership.py\": \"18c6fa2e0b12b21360f74e11c7ee4c662a48772b\",\r\n    \"tests/audio/test_chunk_cache_budget.py\": \"1144a769155d3200a9d5f235bab84d85eb794620\",\r\n    \"tests/audio/test_clips.py\": \"fefabd28a037e0cfd29473cfa8bcf7b3e1efacf5\",\r\n    \"tests/audio/test_kx47_omnivoice.py\": \"460fee67def41681c6dcf5759bbaeb140772f7ac\",\r\n    \"tests/audio/test_omnivoice_cpu_runtime.py\": \"8af0a089184f276c035c2a3dbd5134fb2f48681c\",\r\n    \"tests/audio/test_omnivoice_output_signal.py\": \"37af5d87935233a246137e7eedf6a62b14a0e709\",\r\n    \"tests/audio/test_playback_devices.py\": \"b555c8edea8c489724a6625f1c3c097794873bdb\",\r\n    \"tests/audio/test_player.py\": \"2a2ea3e0085383a44917e8d69dda7c5f725b023e\",\r\n    \"tests/audio/test_res01_ci_scope.py\": \"a03ea7da135cba41106d9dfaade958712d18ad03\",\r\n    \"tests/audio/test_res01_named_publication.py\": \"a6e0c5cc6cea904c1dd433c751c6d4324ee6362a\",\r\n    \"tests/audio/test_res01_omnivoice_reference_runtime_matrix.py\": \"8c7e530fb3520cf1c58f9a0620af27a4ce3890b7\",\r\n    \"tests/audio/test_res01_portable_receipt.py\": \"d19d278054d3cf95b3345525d1cc19b5d91add01\",\r\n    \"tests/audio/test_res01_preflight_language_evidence.py\": \"283961652aeda6c72731a4132cc1bfdb3f8ccf73\",\r\n    \"tests/audio/test_res01_source_provenance.py\": \"fea82133d3aac7008f97c89914783a768c1d1b69\",\r\n    \"tests/audio/test_res02_engine_unavailable_status.py\": \"d249405ddd02f2d50b63fdf36a3819875f3c04ff\",\r\n    \"tests/audio/test_res02_piper_combining_stress.py\": \"90982727a702ae3bcbae9b971332e6af29160749\",\r\n    \"tests/audio/test_res02_registry_atomic_inventory.py\": \"54e5e96f1d64dc1099f800103800aba820751823\",\r\n    \"tests/audio/test_res03_completion_receipt.py\": \"c7f1da07299fb15f893407b61ce6f3d021bb4d7d\",\r\n    \"tests/audio/test_res03_dialogue_admission.py\": \"6e051224bc10a0414c0d7592ea9cac6d0ed26c18\",\r\n    \"tests/audio/test_res03_dialogue_pcm_binding.py\": \"f75d42a3e38b4e79079b25875e5c6be18319da77\",\r\n    \"tests/audio/test_res03_dialogue_range_cancel.py\": \"8e6d2e2e11bfe9d8eb0cb5a1fc0298f04a40ff26\",\r\n    \"tests/audio/test_res03_marker_receipt.py\": \"59be74783b5b247594301a435ae96a570c2be753\",\r\n    \"tests/audio/test_res03_marker_receipt_integration.py\": \"7da6df14f1a4b4020a2224ba892d5ce5529c7550\",\r\n    \"tests/audio/test_res03_publication_timeline.py\": \"f0dba27a741aaa8b633c1d89c31f0af475a3fdd9\",\r\n    \"tests/audio/test_res03_publication_verify_boundary.py\": \"4f38a15b4c49e79c58e58cc93e869b412e7d5a09\",\r\n    \"tests/audio/test_res04_clip_directive_fields.py\": \"1054034ee82f181cdc9c81d281549f3aee182bf0\",\r\n    \"tests/audio/test_res04_clipboard_scope.py\": \"6b1b7a40c923107290aab250f11931f9741f3938\",\r\n    \"tests/audio/test_res04_dshow_inventory_authority.py\": \"3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed\",\r\n    \"tests/audio/test_res04_implicit_clip_identity.py\": \"2629bb883a87eb1bf8514dd43a855194f57e3c1b\",\r\n    \"tests/audio/test_res04_loudness_measurement.py\": \"bc60d168593f7f76329277a2347ec83f61b69ce2\",\r\n    \"tests/audio/test_res04_monitor_acquisition.py\": \"78bc7c029b572c1a76bb1e74f12fa8dc2d8acbc7\",\r\n    \"tests/audio/test_res04_monitor_header_bound.py\": \"ebf5a13de3dbbb8ecaab46ce76023a2246e8b7c1\",\r\n    \"tests/audio/test_res04_positioned_ducking_native.py\": \"15255479d65de534fd6475bf4a739e8b851392e8\",\r\n    \"tests/audio/test_res04_retained_lra.py\": \"4a6336a5e3efe86cb3fa536cf789c03d18298415\",\r\n    \"tests/audio/test_res05_musicgen_context.py\": \"c4a375f840b5fbe413f4a77125927749534e655e\",\r\n    \"tests/audio/test_res05_neural_checkpoint_revision.py\": \"831b6fb6806a9f59ab0d39da261268bc746ebb15\",\r\n    \"tests/audio/test_res08_adts_conversion_boundary.py\": \"016a3abbba68af0b593a77f201c3a4991db21ea5\",\r\n    \"tests/audio/test_res08_adts_extent.py\": \"3608a893f2e12595b5035c32d8cac8cc9641ce6b\",\r\n    \"tests/audio/test_res08_aiff_metadata.py\": \"39557c29bfecdae94c25ee47da14f0ea16cc00e5\",\r\n    \"tests/audio/test_res08_asf_conversion_boundary.py\": \"3b309dd3d6023c0fb5b4bcf774e9c60064e85827\",\r\n    \"tests/audio/test_res08_asf_extent.py\": \"d8cf8c264b02fab363879304ac0131e9a9e1e597\",\r\n    \"tests/audio/test_res08_configuration_validation.py\": \"4eda58ecd1cacbdc43dda14c2b65c6d9bb18306b\",\r\n    \"tests/audio/test_res08_flac_crc.py\": \"c756b4bc4cd9b2b7da444118c664ee299e9b34e5\",\r\n    \"tests/audio/test_res08_frame_navigation.py\": \"cd84bddb85511303256e88f1a1f8bbf78eb2d679\",\r\n    \"tests/audio/test_res08_mov_conversion_boundary.py\": \"6da38a58f77ff09ffa3e1a7f8067998f3430a194\",\r\n    \"tests/audio/test_res08_mov_extent.py\": \"c9e35f5f82b7400aee55adb5cd81c60b8cfab12d\",\r\n    \"tests/audio/test_res08_mov_video_extent.py\": \"be3577c59e9cbdd9b718ecc0583f99a93b6a8b3b\",\r\n    \"tests/audio/test_res08_ogg_extent.py\": \"fd70362e4bc2110d7090bf7783a556af17282a38\",\r\n    \"tests/audio/test_res08_player_state_commit.py\": \"61fd36c926dee92267c569f697f059378a22e419\",\r\n    \"tests/audio/test_res08_repeat_arming.py\": \"1edd8aea53501e03de1aea84d626d6dfe0aac271\",\r\n    \"tests/audio/test_res08_stereo_stream_identity.py\": \"c1a92c6688bd50e24d5fe39fe77f6f9ae98c4ab3\",\r\n    \"tests/audio/test_res08_vorbis_pages.py\": \"15a480c7f654f7e9387b3f2f443fe1364c82e370\",\r\n    \"tests/audio/test_res12_project_restore_close.py\": \"241c92f4822bae1fb70d8ffc91dcfb15b1581f34\",\r\n    \"tests/audio/test_res12_read_descriptor_adoption.py\": \"0460252b04c9b2586d48c241ec98be8d96dc4796\",\r\n    \"tests/audio/test_res12_reader_close.py\": \"a79f74a0fe3529c060e5312c7a779bac40fec464\",\r\n    \"tests/audio/test_res12_uncertain_receipt.py\": \"7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b\",\r\n    \"tests/audio/test_sapi_native_worker_admission.py\": \"db93270bd3a9f5e22458aaeb54476b28a543cd81\",\r\n    \"tests/e2e/test_res14_approval_types.py\": \"7cf682ce6a8f66b55a1c187d81aad437b656b2c0\",\r\n    \"tests/operations/test_resources.py\": \"a4fc9f4b84c97a8b74b05eb6402da27611856e19\",\r\n    \"tests/packaging/test_ci_check.py\": \"9ee570ed9d5dcb97a87c2ecd181ae0b0ce88f760\",\r\n    \"tests/packaging/test_local_translation_setup.py\": \"5d55cb2a95d6a93616325afdde9b21eaf814da4a\",\r\n    \"tests/packaging/test_omnivoice_cpu_setup.py\": \"31ab554d7b2e73fa2cb822c274887766a5e1e1ef\",\r\n    \"tests/packaging/test_res14_staged_wheel_runtime.py\": \"9332361ceda474cf3311b79843a0cec8efe5c7b7\",\r\n    \"tests/reader/test_res02_language_ranking.py\": \"ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8\",\r\n    \"tests/reader/test_speech_normalization.py\": \"910c52e387985af483db1be9c6aeb587d75b06a1\",\r\n    \"tests/search/test_res11_diagnostic_execution_identity.py\": \"fb295266f57349e6531629b66f744e8949614412\",\r\n    \"tests/search/test_res11_projection_admission.py\": \"b6215f1b5da64bc804cee583925b1f6cedd1685d\",\r\n    \"tests/search/test_res11_prominence_score_bounds.py\": \"950637d8e67bb3f96aa0622aaae3294a953de0b4\",\r\n    \"tests/search/test_res11_receipt_metric_bounds.py\": \"a9b8290ec216e8479dfccddbd11b071bf97e73f9\",\r\n    \"tests/security/test_res12_retained_lease_maintenance.py\": \"50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2\",\r\n    \"tests/security/test_res14_anchor_primitives.py\": \"41ee4be85e42108069698f2582cf48b670cbe863\",\r\n    \"tests/security/test_res14_envelope_bytes.py\": \"dd7f8eda57394443c246a377465b417f66ca5536\",\r\n    \"tests/security/test_res14_policy_snapshot.py\": \"ef8d75f208d534ba3a4acb9a80a3d514284aa14a\",\r\n    \"tests/security/test_res14_refresh_clock.py\": \"1ebf60e6e3f2fe461751adddb67dd6b15a4272e2\",\r\n    \"tests/security/test_res14_update_admission.py\": \"754185baab4df08d4d61b9b5982e204992ee488a\",\r\n    \"tests/security/test_schema_transition_admission_snapshot.py\": \"3e9af4623af237f8208a06b44200d56b2287a022\",\r\n    \"tests/security/test_schema_transition_snapshot_mutex.py\": \"6a6e9ac0469a7aa6ef8795f4c38880587628b507\",\r\n    \"tests/storage/test_res12_restore_writer_close.py\": \"b86d8d64a8ab4b7118c2661c36f1012a6809e854\",\r\n    \"tests/test_excerpt_cleanup.py\": \"84d2fced681ad916599d386b2cfccb0140b80f0e\",\r\n    \"tests/test_res08_mp3_count_conversion.py\": \"5efa2e7e12dd067771dc7cbabb93efb94f0bbec6\",\r\n    \"tests/test_res08_mp3_frame_count.py\": \"d4fe53306b07b99968d32ffa73d312a3344f2caf\",\r\n    \"tests/test_res08_ogg_continuation.py\": \"6f88113425c60e090ae81ae0a74d5b298f6754ce\",\r\n    \"tests/test_res11_literal_cleanup.py\": \"d04097f571b8f4fcf109aba609c03331ccfaae81\",\r\n    \"tests/test_res12_broker_io_cleanup.py\": \"23bf419e3a3ebb8919ef5366c5336b6dcd443df1\",\r\n    \"tests/test_res12_native_validation_cleanup.py\": \"0bca1a87216c1bcb1110b2dad3b7ef11b60a3767\",\r\n    \"tests/test_res12_per_lease_release_race.py\": \"1806157bec613b6c1656f606d8fd29aebf0a404b\",\r\n    \"tests/test_res12_persistent_admission_gate.py\": \"60fb48e8b2487ffb892fa4d8057fb63a4fb4984a\",\r\n    \"tests/test_res12_resource_boundaries.py\": \"a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b\",\r\n    \"tests/test_res12_resource_metadata_close.py\": \"946e96277b3af89a740b9ad8e051b6c5228741fd\",\r\n    \"tests/test_res12_retained_lease_slots.py\": \"e149eaeb0b3396e7da8949d92f3439f76f976c26\",\r\n    \"tests/test_res12_retained_legacy_leases.py\": \"4ae2abbda907ae2b82993a8f1a1e9178995d79dc\",\r\n    \"tests/ui/test_accessibility_provider_values.py\": \"a210be58996ab3f3632a32df0607da996b8bc3df\",\r\n    \"tests/ui/test_accessible_edit_name.py\": \"e87adf5bbeb2384975fe6f92bfadc0368f2d5b3f\",\r\n    \"tests/ui/test_api_connections_locale.py\": \"42e2cf63ef58bd4e419ba3bf34f83593b9a6db19\",\r\n    \"tests/ui/test_literal_static_text.py\": \"30643083c40f553a44bfce375bde9de50775fa02\",\r\n    \"tests/ui/test_nvda_acceptance_evidence.py\": \"d54b7091fe4228d12e400d1652681cfe9daeee23\",\r\n    \"tests/ui/test_playback_controls.py\": \"232cbf3e946620a920f96d76ae834b420534305d\",\r\n    \"tests/ui/test_reader_appearance.py\": \"6ecffa456cc3cc85ae429932d029627d83e589be\",\r\n    \"tests/ui/test_res02_bookmark_modal.py\": \"e5838b64bf6e9f022cb716962209b34b3c09eedb\",\r\n    \"tests/ui/test_res08_selected_command.py\": \"f19cafd1d1b5a4cc1f450d61bbeab23726cec2d0\",\r\n    \"tests/ui/test_res11_exact_edition_search.py\": \"8e4636ae28acd0dec050525808cfe3cba5972546\",\r\n    \"tests/ui/test_res13_job_control_state.py\": \"12ec76c69317c97279f9b3593f7848ad7ead5f09\"\r\n  },\r\n  \"module_count\": 109,\r\n  \"populations\": {\r\n    \"installed\": 81,\r\n    \"installed_media\": 19,\r\n    \"source\": 105\r\n  },\r\n  \"selected_populations_executed\": false,\r\n  \"selector_sha256\": \"466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1\",\r\n  \"status\": \"PASS_PASSIVE_SOURCE_ADMISSION\",\r\n  \"windows_counterparts\": 12\r\n}\r\n"}
+2026-12-04T04:03:56.6789503Z {"name": "dependencies.json", "bytes": 2378, "sha256": "6d022b50b23c2e77bbcb701b3df797a5d7c143d8a8898ba84659f1fa519ca624", "representation": "COMPLETE_UTF8", "content": "[{\"name\": \"annotated-doc\", \"version\": \"0.0.7\"}, {\"name\": \"annotated-types\", \"version\": \"0.8.0\"}, {\"name\": \"anyio\", \"version\": \"4.16.0\"}, {\"name\": \"beautifulsoup4\", \"version\": \"4.15.0\"}, {\"name\": \"bibtexparser\", \"version\": \"2.1.0\"}, {\"name\": \"certifi\", \"version\": \"2026.11.20\"}, {\"name\": \"charset-normalizer\", \"version\": \"3.5.3\"}, {\"name\": \"click\", \"version\": \"8.5.1\"}, {\"name\": \"cloudpickle\", \"version\": \"3.1.3\"}, {\"name\": \"colorama\", \"version\": \"0.4.6\"}, {\"name\": \"defusedxml\", \"version\": \"0.7.1\"}, {\"name\": \"et_xmlfile\", \"version\": \"2.0.0\"}, {\"name\": \"filelock\", \"version\": \"3.29.0\"}, {\"name\": \"fsspec\", \"version\": \"2026.9.0\"}, {\"name\": \"h11\", \"version\": \"0.16.0\"}, {\"name\": \"hf-xet\", \"version\": \"1.8.0\"}, {\"name\": \"httpcore\", \"version\": \"1.0.9\"}, {\"name\": \"httpx\", \"version\": \"0.29.0\"}, {\"name\": \"huggingface_hub\", \"version\": \"1.16.1\"}, {\"name\": \"idna\", \"version\": \"3.21\"}, {\"name\": \"iniconfig\", \"version\": \"2.3.1\"}, {\"name\": \"joblib\", \"version\": \"1.6.0\"}, {\"name\": \"lxml\", \"version\": \"6.2.1\"}, {\"name\": \"markdown-it-py\", \"version\": \"4.3.0\"}, {\"name\": \"mdurl\", \"version\": \"0.1.2\"}, {\"name\": \"nltk\", \"version\": \"3.9.2\"}, {\"name\": \"openpyxl\", \"version\": \"3.1.5\"}, {\"name\": \"packaging\", \"version\": \"26.4\"}, {\"name\": \"pillow\", \"version\": \"13.0.0\"}, {\"name\": \"pip\", \"version\": \"26.3\"}, {\"name\": \"platformdirs\", \"version\": \"4.10.0\"}, {\"name\": \"pluggy\", \"version\": \"1.7.0\"}, {\"name\": \"pydantic\", \"version\": \"2.14.4\"}, {\"name\": \"pydantic_core\", \"version\": \"2.50.5\"}, {\"name\": \"Pygments\", \"version\": \"2.21.0\"}, {\"name\": \"pylatexenc\", \"version\": \"2.11\"}, {\"name\": \"pypdf\", \"version\": \"7.1.1\"}, {\"name\": \"pypdfium2\", \"version\": \"5.13.0\"}, {\"name\": \"pytesseract\", \"version\": \"0.3.13\"}, {\"name\": \"pytest\", \"version\": \"9.0.2\"}, {\"name\": \"python-docx\", \"version\": \"1.2.0\"}, {\"name\": \"PyYAML\", \"version\": \"6.0.4\"}, {\"name\": \"quickjs-ng\", \"version\": \"0.18.0.2\"}, {\"name\": \"RapidFuzz\", \"version\": \"3.14.6\"}, {\"name\": \"regex\", \"version\": \"2026.12.2\"}, {\"name\": \"reportlab\", \"version\": \"4.4.9\"}, {\"name\": \"rich\", \"version\": \"15.0.0\"}, {\"name\": \"setuptools\", \"version\": \"65.5.0\"}, {\"name\": \"shellingham\", \"version\": \"1.5.4\"}, {\"name\": \"soupsieve\", \"version\": \"4.1.4\"}, {\"name\": \"tqdm\", \"version\": \"4.70.1\"}, {\"name\": \"typer\", \"version\": \"0.29.3\"}, {\"name\": \"typing_extensions\", \"version\": \"4.16.0\"}, {\"name\": \"typing-inspection\", \"version\": \"0.4.5\"}, {\"name\": \"zstandard\", \"version\": \"0.25.0\"}]\r\n"}
+2026-12-04T04:03:56.6830528Z {"name": "source-contracts.txt", "bytes": 6237, "sha256": "05ff5dc77ed98224040a5602b07f3e3daa5f6e18b2e98a8c86c439b10833f202", "representation": "COMPLETE_UTF8", "content": "RUN: required suite: tests/assistant/test_local_llm.py\r\n============================= test session starts =============================\r\nplatform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe\r\ncachedir: .pytest_cache\r\nrootdir: D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\r\nconfigfile: pyproject.toml\r\ncollecting ... collected 26 items\r\n\r\ntests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  3%]\r\ntests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [  7%]\r\ntests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [ 11%]\r\ntests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [ 15%]\r\ntests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [ 19%]\r\ntests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [ 23%]\r\ntests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [ 26%]\r\ntests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [ 30%]\r\ntests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [ 34%]\r\ntests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [ 38%]\r\ntests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [ 42%]\r\ntests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [ 46%]\r\ntests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 50%]\r\ntests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 53%]\r\ntests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 57%]\r\ntests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [ 61%]\r\ntests/assistant/test_local_llm.py::test_audio_prompt_argument_inventory_matches_the_unchanged_validator PASSED [ 65%]\r\ntests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \\u2014 29 \\u03a9-A  fresh note.\\nKeep its punctuation \\u2014 29!] PASSED [ 69%]\r\ntests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\\u041d\\u043e\\u0432\\u0438\\u0439 \\u043d\\u0430\\u0440\\u0438\\u0441 \\u2014 43 \\u0416-\\u041d\\u043e\\u0432\\u0438\\u0439  \\u0443\\u0440\\u0438\\u0432\\u043e\\u043a.\\n\\u0417\\u0431\\u0435\\u0440\\u0435\\u0436\\u0456\\u0442\\u044c \\u0440\\u043e\\u0437\\u0434\\u0456\\u043b\\u043e\\u0432\\u0456 \\u0437\\u043d\\u0430\\u043a\\u0438 \\u2014 43!] PASSED [ 73%]\r\ntests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \\u2014 29 \\u03a9-A  fresh note.\\nKeep its punctuation \\u2014 29!] PASSED [ 76%]\r\ntests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\\u041d\\u043e\\u0432\\u0438\\u0439 \\u043d\\u0430\\u0440\\u0438\\u0441 \\u2014 43 \\u0416-\\u041d\\u043e\\u0432\\u0438\\u0439  \\u0443\\u0440\\u0438\\u0432\\u043e\\u043a.\\n\\u0417\\u0431\\u0435\\u0440\\u0435\\u0436\\u0456\\u0442\\u044c \\u0440\\u043e\\u0437\\u0434\\u0456\\u043b\\u043e\\u0432\\u0456 \\u0437\\u043d\\u0430\\u043a\\u0438 \\u2014 43!] PASSED [ 80%]\r\ntests/assistant/test_local_llm.py::test_optional_title_and_language_omission_keeps_existing_inert_draft_defaults PASSED [ 84%]\r\ntests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[scope] PASSED [ 88%]\r\ntests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[output_dir] PASSED [ 92%]\r\ntests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[sample_rate] PASSED [ 96%]\r\ntests/assistant/test_local_llm.py::test_changed_prompt_contract_cannot_borrow_a_prior_request_approval PASSED [100%]\r\n\r\n- generated xml file: C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\carr-ci-rderaor3\\junit.xml -\r\n============================= slowest 5 durations =============================\r\n0.78s setup    tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes\r\n0.41s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \\u2014 29 \\u03a9-A  fresh note.\\nKeep its punctuation \\u2014 29!]\r\n0.40s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\\u041d\\u043e\\u0432\\u0438\\u0439 \\u043d\\u0430\\u0440\\u0438\\u0441 \\u2014 43 \\u0416-\\u041d\\u043e\\u0432\\u0438\\u0439  \\u0443\\u0440\\u0438\\u0432\\u043e\\u043a.\\n\\u0417\\u0431\\u0435\\u0440\\u0435\\u0436\\u0456\\u0442\\u044c \\u0440\\u043e\\u0437\\u0434\\u0456\\u043b\\u043e\\u0432\\u0456 \\u0437\\u043d\\u0430\\u043a\\u0438 \\u2014 43!]\r\n0.26s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\\u041d\\u043e\\u0432\\u0438\\u0439 \\u043d\\u0430\\u0440\\u0438\\u0441 \\u2014 43 \\u0416-\\u041d\\u043e\\u0432\\u0438\\u0439  \\u0443\\u0440\\u0438\\u0432\\u043e\\u043a.\\n\\u0417\\u0431\\u0435\\u0440\\u0435\\u0436\\u0456\\u0442\\u044c \\u0440\\u043e\\u0437\\u0434\\u0456\\u043b\\u043e\\u0432\\u0456 \\u0437\\u043d\\u0430\\u043a\\u0438 \\u2014 43!]\r\n0.25s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \\u2014 29 \\u03a9-A  fresh note.\\nKeep its punctuation \\u2014 29!]\r\n============================= 26 passed in 5.35s ==============================\r\nPASS: tests/assistant/test_local_llm.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.88\r\nRequired suites complete: 1; passed=1; failed=0\r\n"}
+2026-12-04T04:03:56.6885760Z {"name": "source-after.json", "bytes": 11327, "sha256": "0844b3209527650db5d133870e41d2bd1b84b5afe03d465e1d0a48caaf0ea380", "representation": "COMPLETE_UTF8", "content": "{\r\n  \"product_commit\": \"fb087ed82457be492bbd2874a6b6fdd2b8ab3143\",\r\n  \"product_tree\": \"1d4b36eddd40195187b3a39f2ca0d74d87855a59\",\r\n  \"selected_module_blobs\": {\r\n    \"scripts/qualification/res07/test_verify_subtitle_exports.py\": \"e7de9827640fa8a9e76bafded315bcc7af8c3a9b\",\r\n    \"tests/assistant/test_res09_identifier_punctuation_boundary.py\": \"ddaded6b6abd9baa50825bcc9411cd76caecbdf3\",\r\n    \"tests/assistant/test_res09_literal_cancellation.py\": \"ed8d1d536e9f5d85fe5393280eee10b3878ea630\",\r\n    \"tests/assistant/test_res09_qwen_control_preflight.py\": \"3b7f08cdf41ca189926fbb87691f64775dacb562\",\r\n    \"tests/assistant/test_res09_qwen_receipt_json.py\": \"0a236e2299dc640822db671716178fd2aaed52d0\",\r\n    \"tests/assistant/test_translation_checkpoint_validation.py\": \"1202d35fc29c4b39a317be462b8683f48a589a62\",\r\n    \"tests/audio/test_bounded_seek.py\": \"a9dddeb6fe71263d5515dd4254f6a5f4f31a22d5\",\r\n    \"tests/audio/test_capture_startup_ownership.py\": \"18c6fa2e0b12b21360f74e11c7ee4c662a48772b\",\r\n    \"tests/audio/test_chunk_cache_budget.py\": \"1144a769155d3200a9d5f235bab84d85eb794620\",\r\n    \"tests/audio/test_clips.py\": \"fefabd28a037e0cfd29473cfa8bcf7b3e1efacf5\",\r\n    \"tests/audio/test_kx47_omnivoice.py\": \"460fee67def41681c6dcf5759bbaeb140772f7ac\",\r\n    \"tests/audio/test_omnivoice_cpu_runtime.py\": \"8af0a089184f276c035c2a3dbd5134fb2f48681c\",\r\n    \"tests/audio/test_omnivoice_output_signal.py\": \"37af5d87935233a246137e7eedf6a62b14a0e709\",\r\n    \"tests/audio/test_playback_devices.py\": \"b555c8edea8c489724a6625f1c3c097794873bdb\",\r\n    \"tests/audio/test_player.py\": \"2a2ea3e0085383a44917e8d69dda7c5f725b023e\",\r\n    \"tests/audio/test_res01_ci_scope.py\": \"a03ea7da135cba41106d9dfaade958712d18ad03\",\r\n    \"tests/audio/test_res01_named_publication.py\": \"a6e0c5cc6cea904c1dd433c751c6d4324ee6362a\",\r\n    \"tests/audio/test_res01_omnivoice_reference_runtime_matrix.py\": \"8c7e530fb3520cf1c58f9a0620af27a4ce3890b7\",\r\n    \"tests/audio/test_res01_portable_receipt.py\": \"d19d278054d3cf95b3345525d1cc19b5d91add01\",\r\n    \"tests/audio/test_res01_preflight_language_evidence.py\": \"283961652aeda6c72731a4132cc1bfdb3f8ccf73\",\r\n    \"tests/audio/test_res01_source_provenance.py\": \"fea82133d3aac7008f97c89914783a768c1d1b69\",\r\n    \"tests/audio/test_res02_engine_unavailable_status.py\": \"d249405ddd02f2d50b63fdf36a3819875f3c04ff\",\r\n    \"tests/audio/test_res02_piper_combining_stress.py\": \"90982727a702ae3bcbae9b971332e6af29160749\",\r\n    \"tests/audio/test_res02_registry_atomic_inventory.py\": \"54e5e96f1d64dc1099f800103800aba820751823\",\r\n    \"tests/audio/test_res03_completion_receipt.py\": \"c7f1da07299fb15f893407b61ce6f3d021bb4d7d\",\r\n    \"tests/audio/test_res03_dialogue_admission.py\": \"6e051224bc10a0414c0d7592ea9cac6d0ed26c18\",\r\n    \"tests/audio/test_res03_dialogue_pcm_binding.py\": \"f75d42a3e38b4e79079b25875e5c6be18319da77\",\r\n    \"tests/audio/test_res03_dialogue_range_cancel.py\": \"8e6d2e2e11bfe9d8eb0cb5a1fc0298f04a40ff26\",\r\n    \"tests/audio/test_res03_marker_receipt.py\": \"59be74783b5b247594301a435ae96a570c2be753\",\r\n    \"tests/audio/test_res03_marker_receipt_integration.py\": \"7da6df14f1a4b4020a2224ba892d5ce5529c7550\",\r\n    \"tests/audio/test_res03_publication_timeline.py\": \"f0dba27a741aaa8b633c1d89c31f0af475a3fdd9\",\r\n    \"tests/audio/test_res03_publication_verify_boundary.py\": \"4f38a15b4c49e79c58e58cc93e869b412e7d5a09\",\r\n    \"tests/audio/test_res04_clip_directive_fields.py\": \"1054034ee82f181cdc9c81d281549f3aee182bf0\",\r\n    \"tests/audio/test_res04_clipboard_scope.py\": \"6b1b7a40c923107290aab250f11931f9741f3938\",\r\n    \"tests/audio/test_res04_dshow_inventory_authority.py\": \"3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed\",\r\n    \"tests/audio/test_res04_implicit_clip_identity.py\": \"2629bb883a87eb1bf8514dd43a855194f57e3c1b\",\r\n    \"tests/audio/test_res04_loudness_measurement.py\": \"bc60d168593f7f76329277a2347ec83f61b69ce2\",\r\n    \"tests/audio/test_res04_monitor_acquisition.py\": \"78bc7c029b572c1a76bb1e74f12fa8dc2d8acbc7\",\r\n    \"tests/audio/test_res04_monitor_header_bound.py\": \"ebf5a13de3dbbb8ecaab46ce76023a2246e8b7c1\",\r\n    \"tests/audio/test_res04_positioned_ducking_native.py\": \"15255479d65de534fd6475bf4a739e8b851392e8\",\r\n    \"tests/audio/test_res04_retained_lra.py\": \"4a6336a5e3efe86cb3fa536cf789c03d18298415\",\r\n    \"tests/audio/test_res05_musicgen_context.py\": \"c4a375f840b5fbe413f4a77125927749534e655e\",\r\n    \"tests/audio/test_res05_neural_checkpoint_revision.py\": \"831b6fb6806a9f59ab0d39da261268bc746ebb15\",\r\n    \"tests/audio/test_res08_adts_conversion_boundary.py\": \"016a3abbba68af0b593a77f201c3a4991db21ea5\",\r\n    \"tests/audio/test_res08_adts_extent.py\": \"3608a893f2e12595b5035c32d8cac8cc9641ce6b\",\r\n    \"tests/audio/test_res08_aiff_metadata.py\": \"39557c29bfecdae94c25ee47da14f0ea16cc00e5\",\r\n    \"tests/audio/test_res08_asf_conversion_boundary.py\": \"3b309dd3d6023c0fb5b4bcf774e9c60064e85827\",\r\n    \"tests/audio/test_res08_asf_extent.py\": \"d8cf8c264b02fab363879304ac0131e9a9e1e597\",\r\n    \"tests/audio/test_res08_configuration_validation.py\": \"4eda58ecd1cacbdc43dda14c2b65c6d9bb18306b\",\r\n    \"tests/audio/test_res08_flac_crc.py\": \"c756b4bc4cd9b2b7da444118c664ee299e9b34e5\",\r\n    \"tests/audio/test_res08_frame_navigation.py\": \"cd84bddb85511303256e88f1a1f8bbf78eb2d679\",\r\n    \"tests/audio/test_res08_mov_conversion_boundary.py\": \"6da38a58f77ff09ffa3e1a7f8067998f3430a194\",\r\n    \"tests/audio/test_res08_mov_extent.py\": \"c9e35f5f82b7400aee55adb5cd81c60b8cfab12d\",\r\n    \"tests/audio/test_res08_mov_video_extent.py\": \"be3577c59e9cbdd9b718ecc0583f99a93b6a8b3b\",\r\n    \"tests/audio/test_res08_ogg_extent.py\": \"fd70362e4bc2110d7090bf7783a556af17282a38\",\r\n    \"tests/audio/test_res08_player_state_commit.py\": \"61fd36c926dee92267c569f697f059378a22e419\",\r\n    \"tests/audio/test_res08_repeat_arming.py\": \"1edd8aea53501e03de1aea84d626d6dfe0aac271\",\r\n    \"tests/audio/test_res08_stereo_stream_identity.py\": \"c1a92c6688bd50e24d5fe39fe77f6f9ae98c4ab3\",\r\n    \"tests/audio/test_res08_vorbis_pages.py\": \"15a480c7f654f7e9387b3f2f443fe1364c82e370\",\r\n    \"tests/audio/test_res12_project_restore_close.py\": \"241c92f4822bae1fb70d8ffc91dcfb15b1581f34\",\r\n    \"tests/audio/test_res12_read_descriptor_adoption.py\": \"0460252b04c9b2586d48c241ec98be8d96dc4796\",\r\n    \"tests/audio/test_res12_reader_close.py\": \"a79f74a0fe3529c060e5312c7a779bac40fec464\",\r\n    \"tests/audio/test_res12_uncertain_receipt.py\": \"7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b\",\r\n    \"tests/audio/test_sapi_native_worker_admission.py\": \"db93270bd3a9f5e22458aaeb54476b28a543cd81\",\r\n    \"tests/e2e/test_res14_approval_types.py\": \"7cf682ce6a8f66b55a1c187d81aad437b656b2c0\",\r\n    \"tests/operations/test_resources.py\": \"a4fc9f4b84c97a8b74b05eb6402da27611856e19\",\r\n    \"tests/packaging/test_ci_check.py\": \"9ee570ed9d5dcb97a87c2ecd181ae0b0ce88f760\",\r\n    \"tests/packaging/test_local_translation_setup.py\": \"5d55cb2a95d6a93616325afdde9b21eaf814da4a\",\r\n    \"tests/packaging/test_omnivoice_cpu_setup.py\": \"31ab554d7b2e73fa2cb822c274887766a5e1e1ef\",\r\n    \"tests/packaging/test_res14_staged_wheel_runtime.py\": \"9332361ceda474cf3311b79843a0cec8efe5c7b7\",\r\n    \"tests/reader/test_res02_language_ranking.py\": \"ba6861a37e72c7eaeb1a407e8ecd368f9f86dee8\",\r\n    \"tests/reader/test_speech_normalization.py\": \"910c52e387985af483db1be9c6aeb587d75b06a1\",\r\n    \"tests/search/test_res11_diagnostic_execution_identity.py\": \"fb295266f57349e6531629b66f744e8949614412\",\r\n    \"tests/search/test_res11_projection_admission.py\": \"b6215f1b5da64bc804cee583925b1f6cedd1685d\",\r\n    \"tests/search/test_res11_prominence_score_bounds.py\": \"950637d8e67bb3f96aa0622aaae3294a953de0b4\",\r\n    \"tests/search/test_res11_receipt_metric_bounds.py\": \"a9b8290ec216e8479dfccddbd11b071bf97e73f9\",\r\n    \"tests/security/test_res12_retained_lease_maintenance.py\": \"50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2\",\r\n    \"tests/security/test_res14_anchor_primitives.py\": \"41ee4be85e42108069698f2582cf48b670cbe863\",\r\n    \"tests/security/test_res14_envelope_bytes.py\": \"dd7f8eda57394443c246a377465b417f66ca5536\",\r\n    \"tests/security/test_res14_policy_snapshot.py\": \"ef8d75f208d534ba3a4acb9a80a3d514284aa14a\",\r\n    \"tests/security/test_res14_refresh_clock.py\": \"1ebf60e6e3f2fe461751adddb67dd6b15a4272e2\",\r\n    \"tests/security/test_res14_update_admission.py\": \"754185baab4df08d4d61b9b5982e204992ee488a\",\r\n    \"tests/security/test_schema_transition_admission_snapshot.py\": \"3e9af4623af237f8208a06b44200d56b2287a022\",\r\n    \"tests/security/test_schema_transition_snapshot_mutex.py\": \"6a6e9ac0469a7aa6ef8795f4c38880587628b507\",\r\n    \"tests/storage/test_res12_restore_writer_close.py\": \"b86d8d64a8ab4b7118c2661c36f1012a6809e854\",\r\n    \"tests/test_excerpt_cleanup.py\": \"84d2fced681ad916599d386b2cfccb0140b80f0e\",\r\n    \"tests/test_res08_mp3_count_conversion.py\": \"5efa2e7e12dd067771dc7cbabb93efb94f0bbec6\",\r\n    \"tests/test_res08_mp3_frame_count.py\": \"d4fe53306b07b99968d32ffa73d312a3344f2caf\",\r\n    \"tests/test_res08_ogg_continuation.py\": \"6f88113425c60e090ae81ae0a74d5b298f6754ce\",\r\n    \"tests/test_res11_literal_cleanup.py\": \"d04097f571b8f4fcf109aba609c03331ccfaae81\",\r\n    \"tests/test_res12_broker_io_cleanup.py\": \"23bf419e3a3ebb8919ef5366c5336b6dcd443df1\",\r\n    \"tests/test_res12_native_validation_cleanup.py\": \"0bca1a87216c1bcb1110b2dad3b7ef11b60a3767\",\r\n    \"tests/test_res12_per_lease_release_race.py\": \"1806157bec613b6c1656f606d8fd29aebf0a404b\",\r\n    \"tests/test_res12_persistent_admission_gate.py\": \"60fb48e8b2487ffb892fa4d8057fb63a4fb4984a\",\r\n    \"tests/test_res12_resource_boundaries.py\": \"a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b\",\r\n    \"tests/test_res12_resource_metadata_close.py\": \"946e96277b3af89a740b9ad8e051b6c5228741fd\",\r\n    \"tests/test_res12_retained_lease_slots.py\": \"e149eaeb0b3396e7da8949d92f3439f76f976c26\",\r\n    \"tests/test_res12_retained_legacy_leases.py\": \"4ae2abbda907ae2b82993a8f1a1e9178995d79dc\",\r\n    \"tests/ui/test_accessibility_provider_values.py\": \"a210be58996ab3f3632a32df0607da996b8bc3df\",\r\n    \"tests/ui/test_accessible_edit_name.py\": \"e87adf5bbeb2384975fe6f92bfadc0368f2d5b3f\",\r\n    \"tests/ui/test_api_connections_locale.py\": \"42e2cf63ef58bd4e419ba3bf34f83593b9a6db19\",\r\n    \"tests/ui/test_literal_static_text.py\": \"30643083c40f553a44bfce375bde9de50775fa02\",\r\n    \"tests/ui/test_nvda_acceptance_evidence.py\": \"d54b7091fe4228d12e400d1652681cfe9daeee23\",\r\n    \"tests/ui/test_playback_controls.py\": \"232cbf3e946620a920f96d76ae834b420534305d\",\r\n    \"tests/ui/test_reader_appearance.py\": \"6ecffa456cc3cc85ae429932d029627d83e589be\",\r\n    \"tests/ui/test_res02_bookmark_modal.py\": \"e5838b64bf6e9f022cb716962209b34b3c09eedb\",\r\n    \"tests/ui/test_res08_selected_command.py\": \"f19cafd1d1b5a4cc1f450d61bbeab23726cec2d0\",\r\n    \"tests/ui/test_res11_exact_edition_search.py\": \"8e4636ae28acd0dec050525808cfe3cba5972546\",\r\n    \"tests/ui/test_res13_job_control_state.py\": \"12ec76c69317c97279f9b3593f7848ad7ead5f09\"\r\n  },\r\n  \"selector_sha256\": \"466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1\",\r\n  \"source_blobs\": {\r\n    \"pyproject.toml\": \"af9a5c2571cb9577740fdaacc2d67e560893ecf0\",\r\n    \"scripts/ci_check.py\": \"edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5\",\r\n    \"scripts/final_core_selectors.py\": \"edd9d9106a534e17fbf5d9c11ca004f1a3de10e7\",\r\n    \"scripts/final_core_windows_selectors.json\": \"2b41487c75bdbc9952282ff80fd5201b269375ec\",\r\n    \"src/carr_library/assistant/llm.py\": \"3b1d3cfacf3e883311b21d7b89292cb8afc0dd1b\",\r\n    \"tests/assistant/test_local_llm.py\": \"eacd2912cc614fe4fa9d31db557ea210a97b551f\"\r\n  },\r\n  \"status\": \"PASS_UNCHANGED\"\r\n}\r\n"}
+2026-12-04T04:03:56.6926582Z {"name": "qualification.json", "bytes": 803, "sha256": "7b16fb639b79207d654a720fa8f00f66a3793e05d542c6d11748896f25469b19", "representation": "COMPLETE_UTF8", "content": "{\r\n  \"installed_product\": \"NOT_RUN\",\r\n  \"log_bytes\": 6237,\r\n  \"log_sha256\": \"05ff5dc77ed98224040a5602b07f3e3daa5f6e18b2e98a8c86c439b10833f202\",\r\n  \"model_inference\": \"NOT_RUN\",\r\n  \"platform\": \"win32\",\r\n  \"product_commit\": \"fb087ed82457be492bbd2874a6b6fdd2b8ab3143\",\r\n  \"product_tree\": \"1d4b36eddd40195187b3a39f2ca0d74d87855a59\",\r\n  \"schema\": \"resonance.canonical-director-fields-source/1\",\r\n  \"selector_module_count\": 109,\r\n  \"source_cases\": 26,\r\n  \"status\": \"PASS\",\r\n  \"suites\": [\r\n    {\r\n      \"exit\": 0,\r\n      \"failed\": 0,\r\n      \"passed\": 26,\r\n      \"path\": \"tests/assistant/test_local_llm.py\",\r\n      \"skipped\": 0\r\n    }\r\n  ],\r\n  \"unchanged_owned_runner\": true,\r\n  \"whole_product_delivery\": \"NOT_QUALIFIED_BY_THIS_SOURCE_GATE\",\r\n  \"workflow_commit\": \"3deec921d58b2fd5ddbd7d008da2e15480e7f428\"\r\n}\r\n"}
+2026-12-04T04:03:56.7134241Z Post job cleanup.
+2026-12-04T04:03:56.8912145Z Post job cleanup.
+2026-12-04T04:03:57.0899509Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T04:03:57.1205401Z git version 2.56.1.windows.1
+2026-12-04T04:03:57.1256620Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\e22fdb02-8051-40f9-906c-d01603128a3f\.gitconfig'
+2026-12-04T04:03:57.1278006Z Temporarily overriding HOME='D:\a\_temp\e22fdb02-8051-40f9-906c-d01603128a3f' before making global git config changes
+2026-12-04T04:03:57.1278919Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T04:03:57.1289265Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\product
+2026-12-04T04:03:57.1596699Z Removing SSH command configuration
+2026-12-04T04:03:57.1607921Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T04:03:57.2007450Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T04:03:57.7079138Z Removing HTTP extra header
+2026-12-04T04:03:57.7091100Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T04:03:57.7413505Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T04:03:58.2868728Z Removing includeIf entries pointing to credentials config files
+2026-12-04T04:03:58.2883343Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T04:03:58.3197254Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T04:03:58.8536413Z Cleaning up orphan processes

@@ -1,0 +1,45 @@
+RUN: required suite: tests/assistant/test_local_llm.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  3%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [  7%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [ 11%]
+tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [ 15%]
+tests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [ 19%]
+tests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [ 23%]
+tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [ 26%]
+tests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [ 30%]
+tests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [ 34%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [ 38%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [ 42%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [ 46%]
+tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 50%]
+tests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 53%]
+tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 57%]
+tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [ 61%]
+tests/assistant/test_local_llm.py::test_audio_prompt_argument_inventory_matches_the_unchanged_validator PASSED [ 65%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 69%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 73%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!] PASSED [ 76%]
+tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!] PASSED [ 80%]
+tests/assistant/test_local_llm.py::test_optional_title_and_language_omission_keeps_existing_inert_draft_defaults PASSED [ 84%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[scope] PASSED [ 88%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[output_dir] PASSED [ 92%]
+tests/assistant/test_local_llm.py::test_documented_audio_fields_cannot_admit_extra_authority_or_unknown_keys[sample_rate] PASSED [ 96%]
+tests/assistant/test_local_llm.py::test_changed_prompt_contract_cannot_borrow_a_prior_request_approval PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rderaor3\junit.xml -
+============================= slowest 5 durations =============================
+0.78s setup    tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes
+0.41s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+0.40s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+0.26s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[narration-uk-\u041d\u043e\u0432\u0438\u0439 \u043d\u0430\u0440\u0438\u0441 \u2014 43 \u0416-\u041d\u043e\u0432\u0438\u0439  \u0443\u0440\u0438\u0432\u043e\u043a.\n\u0417\u0431\u0435\u0440\u0435\u0436\u0456\u0442\u044c \u0440\u043e\u0437\u0434\u0456\u043b\u043e\u0432\u0456 \u0437\u043d\u0430\u043a\u0438 \u2014 43!]
+0.25s call     tests/assistant/test_local_llm.py::test_fresh_title_and_language_reach_real_typed_studio_without_prior_job_or_render[script-en-Archive draft \u2014 29 \u03a9-A  fresh note.\nKeep its punctuation \u2014 29!]
+============================= 26 passed in 5.35s ==============================
+PASS: tests/assistant/test_local_llm.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.88
+Required suites complete: 1; passed=1; failed=0
