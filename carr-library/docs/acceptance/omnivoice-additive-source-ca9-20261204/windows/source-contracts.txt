@@ -1,0 +1,491 @@
+RUN: required suite: tests/packaging/test_prepare_omnivoice_avx2_toolkit.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 49 items
+
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_complete_toolkit_copies_only_six_exact_inputs_and_original_notices PASSED [  2%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_acknowledgement_is_explicit_and_precedes_any_path_access[False] PASSED [  4%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_acknowledgement_is_explicit_and_precedes_any_path_access[None] PASSED [  6%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_acknowledgement_is_explicit_and_precedes_any_path_access[1] PASSED [  8%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_acknowledgement_is_explicit_and_precedes_any_path_access[true] PASSED [ 10%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_whole_zip_authentication_precedes_zip_parser_and_extraction PASSED [ 12%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_source_hardlink_is_not_an_independent_approved_input[0] PASSED [ 14%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_source_hardlink_is_not_an_independent_approved_input[1] PASSED [ 16%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_source_hardlink_is_not_an_independent_approved_input[2] PASSED [ 18%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_same_size_modified_model_does_not_publish[1] PASSED [ 20%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_same_size_modified_model_does_not_publish[2] PASSED [ 22%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_both_original_native_builds_must_match_fixed_bytes[libomnivoice.dll] PASSED [ 24%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_both_original_native_builds_must_match_fixed_bytes[capability.exe] PASSED [ 26%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_both_original_native_builds_must_match_fixed_bytes[LICENSE-OmniVoice.txt] PASSED [ 28%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_both_original_native_builds_must_match_fixed_bytes[LICENSE-ggml.txt] PASSED [ 30%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_missing_second_build_is_not_satisfied_by_a_first_build_copy PASSED [ 32%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[../escape] PASSED [ 34%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[/absolute] PASSED [ 36%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a//b] PASSED [ 38%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a/./b] PASSED [ 40%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a/../b] PASSED [ 42%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a\\b] PASSED [ 44%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a/file:stream] PASSED [ 46%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[NUL] PASSED [ 48%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_unsafe_original_member_spellings_rejected[a/\x00truncated] PASSED [ 51%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_case_alias_cannot_replace_selected_native_member PASSED [ 53%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_zip_symlink_member_is_never_materialized PASSED [ 55%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_finite_inventory_and_expansion_budgets[MAX_MEMBERS] PASSED [ 57%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_finite_inventory_and_expansion_budgets[MAX_MEMBER_BYTES] PASSED [ 59%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_finite_inventory_and_expansion_budgets[MAX_EXPANDED_BYTES] PASSED [ 61%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_crc_of_unselected_executable_is_still_checked PASSED [ 63%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_existing_destination_is_preserved PASSED [ 65%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_late_destination_collision_preserves_other_writer PASSED [ 67%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_cancellation_after_archive_before_model_copy_removes_private_stage PASSED [ 69%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_no_space_refuses_before_copy_or_native_activation PASSED [ 71%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[family] PASSED [ 73%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[asset] PASSED [ 75%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[settings] PASSED [ 77%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[revision] PASSED [ 79%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[trust] PASSED [ 81%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_saved_toolkit_requires_exact_complete_runtime_family[extra] PASSED [ 83%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_packaging_cli_prepares_through_installed_service_with_same_original_bytes PASSED [ 85%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_payload_write_in_publication_stop_callback_cannot_return_prepared PASSED [ 87%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_payload_write_after_actual_directory_flush_is_rechecked_before_commit PASSED [ 89%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_post_commit_change_cannot_produce_a_prepared_success_receipt[payload] PASSED [ 91%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_post_commit_change_cannot_produce_a_prepared_success_receipt[manifest] PASSED [ 93%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_post_commit_primary_failure_is_preserved_without_false_prepared_receipt PASSED [ 95%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_final_verification_retains_earlier_payload_and_complete_inverse_until_receipt[payload] PASSED [ 97%]
+tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_final_verification_retains_earlier_payload_and_complete_inverse_until_receipt[extra-member] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-higox9dx\junit.xml -
+============================= slowest 5 durations =============================
+1.08s call     tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_same_size_modified_model_does_not_publish[2]
+0.43s call     tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_final_verification_retains_earlier_payload_and_complete_inverse_until_receipt[extra-member]
+0.39s call     tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_post_commit_primary_failure_is_preserved_without_false_prepared_receipt
+0.34s call     tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_post_commit_change_cannot_produce_a_prepared_success_receipt[payload]
+0.33s call     tests/packaging/test_prepare_omnivoice_avx2_toolkit.py::test_final_verification_retains_earlier_payload_and_complete_inverse_until_receipt[payload]
+============================= 49 passed in 7.31s ==============================
+PASS: tests/packaging/test_prepare_omnivoice_avx2_toolkit.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.80
+RUN: required suite: tests/audio/test_omnivoice_avx2_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 70 items
+
+tests/audio/test_omnivoice_avx2_contract.py::test_fixed_family_retains_original_build_models_abi_and_generation_bounds PASSED [  1%]
+tests/audio/test_omnivoice_avx2_contract.py::test_complete_capability_covers_each_selected_processor_in_order PASSED [  2%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[schema-bool] PASSED [  4%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[pid-bool] PASSED [  5%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[group-bool] PASSED [  7%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-cpu] PASSED [  8%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[duplicate-cpu] PASSED [ 10%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[wrong-order] PASSED [ 11%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-fma] PASSED [ 12%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-osxsave] PASSED [ 14%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-avx2] PASSED [ 15%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-xmm] PASSED [ 17%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[missing-ymm] PASSED [ 18%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[unexecuted-xgetbv] PASSED [ 20%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[changed-mask] PASSED [ 21%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[outside-system] PASSED [ 22%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[wrong-parent-mask] PASSED [ 24%]
+tests/audio/test_omnivoice_avx2_contract.py::test_incomplete_or_incompatible_per_cpu_guard_is_refused[extra-field] PASSED [ 25%]
+tests/audio/test_omnivoice_avx2_contract.py::test_baseline_affinity_restricts_to_two_actual_permitted_processors PASSED [ 27%]
+tests/audio/test_omnivoice_avx2_contract.py::test_insufficient_cpu_allowance_is_never_broadened[8-1] PASSED [ 28%]
+tests/audio/test_omnivoice_avx2_contract.py::test_insufficient_cpu_allowance_is_never_broadened[3-3] PASSED [ 30%]
+tests/audio/test_omnivoice_avx2_contract.py::test_insufficient_cpu_allowance_is_never_broadened[1-255] PASSED [ 31%]
+tests/audio/test_omnivoice_avx2_contract.py::test_invalid_native_dimensions_refused_before_pointer_read[n_samples-0] PASSED [ 32%]
+tests/audio/test_omnivoice_avx2_contract.py::test_invalid_native_dimensions_refused_before_pointer_read[n_samples-2880001] PASSED [ 34%]
+tests/audio/test_omnivoice_avx2_contract.py::test_invalid_native_dimensions_refused_before_pointer_read[sample_rate-16000] PASSED [ 35%]
+tests/audio/test_omnivoice_avx2_contract.py::test_invalid_native_dimensions_refused_before_pointer_read[channels-2] PASSED [ 37%]
+tests/audio/test_omnivoice_avx2_contract.py::test_silence_nonfinite_and_quantized_silence_never_publish[values0] PASSED [ 38%]
+tests/audio/test_omnivoice_avx2_contract.py::test_silence_nonfinite_and_quantized_silence_never_publish[values1] PASSED [ 40%]
+tests/audio/test_omnivoice_avx2_contract.py::test_silence_nonfinite_and_quantized_silence_never_publish[values2] PASSED [ 41%]
+tests/audio/test_omnivoice_avx2_contract.py::test_silence_nonfinite_and_quantized_silence_never_publish[values3] PASSED [ 42%]
+tests/audio/test_omnivoice_avx2_contract.py::test_pcm_clamps_to_representable_signed_samples PASSED [ 44%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_reference_allocation_is_borrowed_until_synthesis_then_freed_once PASSED [ 45%]
+tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[init] PASSED [ 47%]
+tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[reference] PASSED [ 48%]
+tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[synthesis] PASSED [ 50%]
+tests/audio/test_omnivoice_avx2_contract.py::test_c_callback_clock_error_is_retained_until_native_return_and_cleanup PASSED [ 51%]
+tests/audio/test_omnivoice_avx2_contract.py::test_default_abi_canary_rejects_native_write_beyond_structure PASSED [ 52%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_log_requires_one_actual_two_thread_configuration[messages0] PASSED [ 54%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_log_requires_one_actual_two_thread_configuration[messages1] PASSED [ 55%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_log_requires_one_actual_two_thread_configuration[messages2] PASSED [ 57%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_log_requires_one_actual_two_thread_configuration[messages3] PASSED [ 58%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_log_disarm_failure_retains_callback_and_primary_error PASSED [ 60%]
+tests/audio/test_omnivoice_avx2_contract.py::test_declared_inventory_matches_all_rows_of_the_exact_original_upstream_table PASSED [ 61%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_inventory_checks_every_original_code_and_name_in_enumeration_order PASSED [ 62%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[count-short] PASSED [ 64%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[count-long] PASSED [ 65%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[count-bool] PASSED [ 67%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[count-text] PASSED [ 68%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[order] PASSED [ 70%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[unknown-code] PASSED [ 71%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[null-code] PASSED [ 72%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[oversized-code] PASSED [ 74%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[duplicate-code] PASSED [ 75%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[null-name] PASSED [ 77%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[oversized-name] PASSED [ 78%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[renamed-name] PASSED [ 80%]
+tests/audio/test_omnivoice_avx2_contract.py::test_native_language_count_codes_and_names_cannot_substitute_the_pinned_inventory[invalid-name-utf8] PASSED [ 81%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_reads_each_selected_declared_language_from_the_bound_request[uk] PASSED [ 82%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_reads_each_selected_declared_language_from_the_bound_request[en] PASSED [ 84%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_reads_each_selected_declared_language_from_the_bound_request[kbt] PASSED [ 85%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_reads_each_selected_declared_language_from_the_bound_request[aom] PASSED [ 87%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[auto] PASSED [ 88%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[uk-region] PASSED [ 90%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[en-region] PASSED [ 91%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[language-name] PASSED [ 92%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[unknown] PASSED [ 94%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[noncanonical] PASSED [ 95%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[null] PASSED [ 97%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[number] PASSED [ 98%]
+tests/audio/test_omnivoice_avx2_contract.py::test_worker_rejects_non_declared_or_inferred_language_in_the_bound_request[list] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-dpvozfn4\junit.xml -
+============================= slowest 5 durations =============================
+0.01s call     tests/audio/test_omnivoice_avx2_contract.py::test_native_reference_allocation_is_borrowed_until_synthesis_then_freed_once
+0.01s call     tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[synthesis]
+0.01s call     tests/audio/test_omnivoice_avx2_contract.py::test_c_callback_clock_error_is_retained_until_native_return_and_cleanup
+0.01s call     tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[init]
+0.01s call     tests/audio/test_omnivoice_avx2_contract.py::test_first_native_error_survives_cleanup_and_all_releases_are_attempted[reference]
+============================= 70 passed in 0.42s ==============================
+PASS: tests/audio/test_omnivoice_avx2_contract.py: junit_passed=70, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/audio/test_omnivoice_avx2_admission.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/audio/test_omnivoice_avx2_admission.py::test_borrowing_uses_exact_live_current_process_request_without_nested_reservation PASSED [  1%]
+tests/audio/test_omnivoice_avx2_admission.py::test_plain_claim_is_not_live_native_resource_ownership[None] PASSED [  3%]
+tests/audio/test_omnivoice_avx2_admission.py::test_plain_claim_is_not_live_native_resource_ownership[value1] PASSED [  5%]
+tests/audio/test_omnivoice_avx2_admission.py::test_plain_claim_is_not_live_native_resource_ownership[value2] PASSED [  7%]
+tests/audio/test_omnivoice_avx2_admission.py::test_inadequate_shared_request_never_starts_native_work[1-None] PASSED [  9%]
+tests/audio/test_omnivoice_avx2_admission.py::test_inadequate_shared_request_never_starts_native_work[2-0] PASSED [ 11%]
+tests/audio/test_omnivoice_avx2_admission.py::test_actual_lease_cannot_authorize_another_library_or_unpublished_record[library] PASSED [ 13%]
+tests/audio/test_omnivoice_avx2_admission.py::test_actual_lease_cannot_authorize_another_library_or_unpublished_record[policy] PASSED [ 15%]
+tests/audio/test_omnivoice_avx2_admission.py::test_actual_lease_cannot_authorize_another_library_or_unpublished_record[record] PASSED [ 17%]
+tests/audio/test_omnivoice_avx2_admission.py::test_released_lease_is_not_reusable_even_with_same_record PASSED [ 19%]
+tests/audio/test_omnivoice_avx2_admission.py::test_nested_request_record_mutation_cannot_change_borrowed_authority PASSED [ 21%]
+tests/audio/test_omnivoice_avx2_admission.py::test_borrowed_callback_preserves_real_broker_stop_type PASSED [ 23%]
+tests/audio/test_omnivoice_avx2_admission.py::test_pending_owned_tree_holds_actual_lease_through_positive_settlement PASSED [ 25%]
+tests/audio/test_omnivoice_avx2_admission.py::test_private_stage_cleanup_cannot_replace_first_error PASSED [ 27%]
+tests/audio/test_omnivoice_avx2_admission.py::test_exact_native_receipt_is_bound_to_actual_output_bytes_and_saved_request PASSED [ 29%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[schema] PASSED [ 31%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[family] PASSED [ 33%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[language] PASSED [ 35%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[runtime] PASSED [ 37%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[reference] PASSED [ 39%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[transcript] PASSED [ 41%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[text] PASSED [ 43%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[seed] PASSED [ 45%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[thread-count] PASSED [ 47%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[version] PASSED [ 49%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[model-before] PASSED [ 50%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[model-after] PASSED [ 52%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[cpu-after] PASSED [ 54%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[guard] PASSED [ 56%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[output-bytes] PASSED [ 58%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[output-hash] PASSED [ 60%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[output-frames] PASSED [ 62%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[output-rate] PASSED [ 64%]
+tests/audio/test_omnivoice_avx2_admission.py::test_substituted_native_receipt_or_pcm_is_refused[output-channels] PASSED [ 66%]
+tests/audio/test_omnivoice_avx2_admission.py::test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success[missing] PASSED [ 68%]
+tests/audio/test_omnivoice_avx2_admission.py::test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success[repeated-record] PASSED [ 70%]
+tests/audio/test_omnivoice_avx2_admission.py::test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success[duplicate-field] PASSED [ 72%]
+tests/audio/test_omnivoice_avx2_admission.py::test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success[nonfinite] PASSED [ 74%]
+tests/audio/test_omnivoice_avx2_admission.py::test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success[oversized] PASSED [ 76%]
+tests/audio/test_omnivoice_avx2_admission.py::test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice[1] PASSED [ 78%]
+tests/audio/test_omnivoice_avx2_admission.py::test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice[1024] PASSED [ 80%]
+tests/audio/test_omnivoice_avx2_admission.py::test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice[33554432] PASSED [ 82%]
+tests/audio/test_omnivoice_avx2_admission.py::test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice[67108863] PASSED [ 84%]
+tests/audio/test_omnivoice_avx2_admission.py::test_checkpoint_refuses_actual_policy_expansion_while_original_lease_stays_held PASSED [ 86%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[missing] PASSED [ 88%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[count] PASSED [ 90%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[count-float] PASSED [ 92%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[ids] PASSED [ 94%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[rows] PASSED [ 96%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[source] PASSED [ 98%]
+tests/audio/test_omnivoice_avx2_admission.py::test_native_result_requires_the_exact_complete_language_inventory_receipt[extra] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-un7ds8p7\junit.xml -
+============================= slowest 5 durations =============================
+0.77s setup    tests/audio/test_omnivoice_avx2_admission.py::test_borrowed_callback_preserves_real_broker_stop_type
+0.46s call     tests/audio/test_omnivoice_avx2_admission.py::test_pending_owned_tree_holds_actual_lease_through_positive_settlement
+0.36s call     tests/audio/test_omnivoice_avx2_admission.py::test_checkpoint_refuses_actual_policy_expansion_while_original_lease_stays_held
+0.36s call     tests/audio/test_omnivoice_avx2_admission.py::test_borrowing_uses_exact_live_current_process_request_without_nested_reservation
+0.33s call     tests/audio/test_omnivoice_avx2_admission.py::test_genuine_tiny_or_partial_memory_lease_cannot_admit_omnivoice[33554432]
+============================= 51 passed in 7.07s ==============================
+PASS: tests/audio/test_omnivoice_avx2_admission.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.39
+RUN: required suite: tests/audio/test_omnivoice_avx2_handoff.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/audio/test_omnivoice_avx2_handoff.py::test_legacy_adapter_keeps_its_original_strict_call_signature PASSED [  4%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_opt_in_refusal_propagates_without_calling_legacy_fallback PASSED [  9%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_new_family_direct_synthesis_requires_real_lease_before_toolkit_access PASSED [ 13%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_reader_forwards_live_two_cpu_lease_and_releases_only_after_return PASSED [ 18%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_managed_voice_alias_retains_exact_lease_through_both_registries PASSED [ 22%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_studio_actual_scheduler_passes_lease_to_segment_before_native_boundary PASSED [ 27%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_cpu_avx2_enrollment_dispatch_is_explicit_and_preserves_parameters PASSED [ 31%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_unknown_runtime_family_never_falls_back_to_legacy_profile_validation PASSED [ 36%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_declining_enrollment_authority_does_not_reach_either_runtime PASSED [ 40%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_avx2_enrollment_binds_exact_toolkit_current_interpreter_and_independent_reference PASSED [ 45%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_avx2_profile_refuses_changed_bound_runtime[interpreter] PASSED [ 50%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_avx2_profile_refuses_changed_bound_runtime[native] PASSED [ 54%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_avx2_profile_refuses_changed_bound_runtime[toolkit-manifest] PASSED [ 59%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_saved_avx2_profile_does_not_overwrite_existing_private_destination PASSED [ 63%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_registered_voice_preserves_all_646_declarations_without_qualifying_the_canonical_catalog PASSED [ 68%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[uk] PASSED [ 72%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[en] PASSED [ 77%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[kbt] PASSED [ 81%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[aom] PASSED [ 86%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_existing_uk_subset_profile_does_not_silently_add_unselected_english PASSED [ 90%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_backend_cannot_enroll_a_code_absent_from_its_exact_native_declarations[uk-UA] PASSED [ 95%]
+tests/audio/test_omnivoice_avx2_handoff.py::test_backend_cannot_enroll_a_code_absent_from_its_exact_native_declarations[zzz] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-gu1trt7e\junit.xml -
+============================= slowest 5 durations =============================
+1.52s call     tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[aom]
+1.52s call     tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[kbt]
+1.52s call     tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[uk]
+1.51s call     tests/audio/test_omnivoice_avx2_handoff.py::test_registry_selection_preserves_declared_language_and_real_lease_to_owned_worker_boundary[en]
+0.83s call     tests/audio/test_omnivoice_avx2_handoff.py::test_existing_uk_subset_profile_does_not_silently_add_unselected_english
+============================= 22 passed in 11.44s =============================
+PASS: tests/audio/test_omnivoice_avx2_handoff.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.77
+RUN: required suite: tests/ui/test_omnivoice_toolkit_setup.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/ui/test_omnivoice_toolkit_setup.py::test_native_route_queues_real_copy_under_one_live_broker_lease[en] PASSED [  5%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_native_route_queues_real_copy_under_one_live_broker_lease[uk] PASSED [ 11%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[file0] PASSED [ 16%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[file1] PASSED [ 22%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[file2] PASSED [ 27%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[fields] PASSED [ 33%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[parent] PASSED [ 38%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_each_native_cancel_returns_without_any_background_copy[consent] PASSED [ 44%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_busy_or_closed_studio_does_not_open_a_native_picker[busy] PASSED [ 50%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_busy_or_closed_studio_does_not_open_a_native_picker[closed] PASSED [ 55%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_queued_job_rechecks_original_library_before_resource_or_copy[selection] PASSED [ 61%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_queued_job_rechecks_original_library_before_resource_or_copy[directory] PASSED [ 66%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_stop_after_actual_archive_validation_cleans_stage_and_releases_lease PASSED [ 72%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_library_switch_during_actual_copy_cannot_publish_to_a_stale_job PASSED [ 77%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_toolkit_destination_must_be_separate_from_selected_library[same] PASSED [ 83%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_toolkit_destination_must_be_separate_from_selected_library[inside] PASSED [ 88%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_toolkit_destination_must_be_separate_from_selected_library[ancestor] PASSED [ 94%]
+tests/ui/test_omnivoice_toolkit_setup.py::test_existing_studio_menu_dispatches_setup_without_an_existing_kx47_root PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ld3loa9b\junit.xml -
+============================= slowest 5 durations =============================
+0.84s call     tests/ui/test_omnivoice_toolkit_setup.py::test_native_route_queues_real_copy_under_one_live_broker_lease[en]
+0.77s call     tests/ui/test_omnivoice_toolkit_setup.py::test_native_route_queues_real_copy_under_one_live_broker_lease[uk]
+0.46s call     tests/ui/test_omnivoice_toolkit_setup.py::test_stop_after_actual_archive_validation_cleans_stage_and_releases_lease
+0.39s call     tests/ui/test_omnivoice_toolkit_setup.py::test_library_switch_during_actual_copy_cannot_publish_to_a_stale_job
+0.16s call     tests/ui/test_omnivoice_toolkit_setup.py::test_existing_studio_menu_dispatches_setup_without_an_existing_kx47_root
+============================= 18 passed in 4.53s ==============================
+PASS: tests/ui/test_omnivoice_toolkit_setup.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.84
+RUN: required suite: tests/audio/test_res01_dialog_manifest_authority.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 119 items
+
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages0] PASSED [  0%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages1] PASSED [  1%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages2] PASSED [  2%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-None-languages3] PASSED [  3%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages0] PASSED [  4%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages1] PASSED [  5%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages2] PASSED [  5%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-name-languages3] PASSED [  6%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages0] PASSED [  7%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages1] PASSED [  8%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages2] PASSED [  9%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-license-languages3] PASSED [ 10%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages0] PASSED [ 10%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages1] PASSED [ 11%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages2] PASSED [ 12%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-reference-languages3] PASSED [ 13%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages0] PASSED [ 14%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages1] PASSED [ 15%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages2] PASSED [ 15%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-transcript-languages3] PASSED [ 16%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages0] PASSED [ 17%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages1] PASSED [ 18%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages2] PASSED [ 19%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-languages-languages3] PASSED [ 20%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages0] PASSED [ 21%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages1] PASSED [ 21%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages2] PASSED [ 22%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-device-languages3] PASSED [ 23%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages0] PASSED [ 24%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages1] PASSED [ 25%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages2] PASSED [ 26%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[before-publication-whitespace-languages3] PASSED [ 26%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages0] PASSED [ 27%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages1] PASSED [ 28%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages2] PASSED [ 29%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-None-languages3] PASSED [ 30%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages0] PASSED [ 31%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages1] PASSED [ 31%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages2] PASSED [ 32%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-name-languages3] PASSED [ 33%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages0] PASSED [ 34%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages1] PASSED [ 35%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages2] PASSED [ 36%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-license-languages3] PASSED [ 36%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages0] PASSED [ 37%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages1] PASSED [ 38%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages2] PASSED [ 39%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-reference-languages3] PASSED [ 40%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages0] PASSED [ 41%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages1] PASSED [ 42%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages2] PASSED [ 42%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-transcript-languages3] PASSED [ 43%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages0] PASSED [ 44%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages1] PASSED [ 45%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages2] PASSED [ 46%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-languages-languages3] PASSED [ 47%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages0] PASSED [ 47%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages1] PASSED [ 48%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages2] PASSED [ 49%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-device-languages3] PASSED [ 50%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages0] PASSED [ 51%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages1] PASSED [ 52%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages2] PASSED [ 52%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_dialog_registration_binds_prepared_bytes[after-publication-whitespace-languages3] PASSED [ 53%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages0-False] PASSED [ 54%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages0-True] PASSED [ 55%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages1-False] PASSED [ 56%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_path_and_opt_in_receipt[languages1-True] PASSED [ 57%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-en] PASSED [ 57%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-uk] PASSED [ 58%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-en] PASSED [ 59%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[1-uk] PASSED [ 60%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[mode] PASSED [ 61%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[fields] PASSED [ 62%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[parent] PASSED [ 63%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_modal_cancel_never_dispatches_preparation_or_registration[consent] PASSED [ 63%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_busy_or_closed_returns_before_toolkit_read_or_native_dialogs[busy] PASSED [ 64%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_busy_or_closed_returns_before_toolkit_read_or_native_dialogs[closed] PASSED [ 65%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_enrollment_keeps_cpu_and_small_explicit_subset_defaults[en] PASSED [ 66%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_legacy_enrollment_keeps_cpu_and_small_explicit_subset_defaults[uk] PASSED [ 67%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_rechecks_captured_library_before_queued_background_work[selection] PASSED [ 68%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_enrollment_rechecks_captured_library_before_queued_background_work[directory] PASSED [ 68%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_library_selection_change_during_actual_reference_copy_cannot_publish_or_register PASSED [ 69%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_stop_during_actual_reference_copy_cleans_stage_and_releases_real_lease PASSED [ 70%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[family] PASSED [ 71%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[asset-pin] PASSED [ 72%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[oversized] PASSED [ 73%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_refuses_an_invalid_fixed_family_before_language_dialog[trust] PASSED [ 73%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_toolkit_header_identity_is_rechecked_before_real_background_preparation PASSED [ 74%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[True] PASSED [ 75%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[-1] PASSED [ 76%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_language_choice_requires_a_real_in_range_native_selection[2] PASSED [ 77%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[uk, zzz] PASSED [ 78%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[en, en] PASSED [ 78%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[] PASSED [ 79%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_rejects_unknown_duplicate_empty_or_unmapped_regional_codes[uk-UA] PASSED [ 80%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[en-expected0] PASSED [ 81%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[kbt, aom-expected1] PASSED [ 82%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_folder_name_is_validated_before_parent_or_consent_dialog[../escape] PASSED [ 83%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_folder_name_is_validated_before_parent_or_consent_dialog[bad:name] PASSED [ 84%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_rejects_a_network_share_before_background_work PASSED [ 84%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[same] PASSED [ 85%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[inside] PASSED [ 86%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_cannot_overlap_the_selected_library[ancestor] PASSED [ 87%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_private_profile_destination_does_not_replace_an_existing_folder PASSED [ 88%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_existing_four_mib_enrollment_reservation_covers_the_actual_maximum_reference_geometry PASSED [ 89%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_completed_registration_is_not_presented_as_current_after_library_selection_changes PASSED [ 89%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_foreground_manifest_snapshot_keeps_64k_bound_after_real_file_change[grow] PASSED [ 90%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_foreground_manifest_snapshot_keeps_64k_bound_after_real_file_change[replace] PASSED [ 91%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[true] PASSED [ 92%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[false] PASSED [ 93%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[none] PASSED [ 94%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[zero] PASSED [ 94%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[negative] PASSED [ 95%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[fraction] PASSED [ 96%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[string] PASSED [ 97%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_caller_limit_requires_a_positive_supported_integer_before_snapshot[above-supported-maximum] PASSED [ 98%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_manifest_snapshot_admits_exact_caller_limit_and_refuses_one_byte_less PASSED [ 99%]
+tests/audio/test_res01_dialog_manifest_authority.py::test_shared_manifest_loader_preserves_the_existing_larger_default_for_other_callers PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-boo7hr15\junit.xml -
+============================= slowest 5 durations =============================
+1.45s call     tests/audio/test_res01_dialog_manifest_authority.py::test_library_selection_change_during_actual_reference_copy_cannot_publish_or_register
+1.04s call     tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[en-expected0]
+1.03s call     tests/audio/test_res01_dialog_manifest_authority.py::test_existing_four_mib_enrollment_reservation_covers_the_actual_maximum_reference_geometry
+0.97s call     tests/audio/test_res01_dialog_manifest_authority.py::test_explicit_subset_registration_preserves_only_the_selected_native_codes[kbt, aom-expected1]
+0.93s call     tests/audio/test_res01_dialog_manifest_authority.py::test_avx2_dialog_registers_actual_profile_with_all_or_explicit_languages_under_real_lease[0-uk]
+============================ 119 passed in 32.26s =============================
+PASS: tests/audio/test_res01_dialog_manifest_authority.py: junit_passed=119, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=32.89
+RUN: required suite: tests/audio/test_omnivoice_avx2_legacy_compatibility.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family PASSED [  9%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_existing_cpu_admitted_render_keeps_original_worker_and_one_cpu PASSED [ 18%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_original_default_and_vulkan_profiles_keep_their_own_runtime[CPU] PASSED [ 27%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_original_default_and_vulkan_profiles_keep_their_own_runtime[Vulkan0] PASSED [ 36%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice PASSED [ 45%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_explicit_family_cannot_fall_back_to_an_otherwise_valid_old_cpu_toolkit PASSED [ 54%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_new_family_dispatch_preserves_failure_and_never_retries_the_old_worker PASSED [ 63%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_new_family_still_requires_explicit_reference_permission_before_dispatch[False] PASSED [ 72%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_new_family_still_requires_explicit_reference_permission_before_dispatch[1] PASSED [ 81%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_new_family_still_requires_explicit_reference_permission_before_dispatch[YES] PASSED [ 90%]
+tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_changed_application_interpreter_requires_explicit_fresh_profile_preparation PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-hu7qii9l\junit.xml -
+============================= slowest 5 durations =============================
+1.77s setup    tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family
+1.13s call     tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice
+0.99s call     tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_changed_application_interpreter_requires_explicit_fresh_profile_preparation
+0.68s call     tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_original_default_and_vulkan_profiles_keep_their_own_runtime[Vulkan0]
+0.68s call     tests/audio/test_omnivoice_avx2_legacy_compatibility.py::test_original_default_and_vulkan_profiles_keep_their_own_runtime[CPU]
+============================= 11 passed in 8.64s ==============================
+PASS: tests/audio/test_omnivoice_avx2_legacy_compatibility.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.95
+RUN: required suite: tests/reader/test_omnivoice_avx2_lease_routing.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_long_language_route_and_uncompleted_retry_keep_exact_source_and_real_lease[sentence-close] PASSED [ 16%]
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_long_language_route_and_uncompleted_retry_keep_exact_source_and_real_lease[closers-cross-reader-cap] PASSED [ 33%]
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_real_lease_forwarding_does_not_keep_ukrainian_route_past_original_newline_boundary[crlf] PASSED [ 50%]
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_real_lease_forwarding_does_not_keep_ukrainian_route_past_original_newline_boundary[unicode-line-separator] PASSED [ 66%]
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_first_admitted_engine_error_releases_lease_without_advancing_source_or_retrying PASSED [ 83%]
+tests/reader/test_omnivoice_avx2_lease_routing.py::test_changed_saved_voice_cache_identity_refuses_before_another_speech_lease PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-24polvx2\junit.xml -
+============================= slowest 5 durations =============================
+3.24s call     tests/reader/test_omnivoice_avx2_lease_routing.py::test_long_language_route_and_uncompleted_retry_keep_exact_source_and_real_lease[closers-cross-reader-cap]
+2.05s call     tests/reader/test_omnivoice_avx2_lease_routing.py::test_long_language_route_and_uncompleted_retry_keep_exact_source_and_real_lease[sentence-close]
+1.72s call     tests/reader/test_omnivoice_avx2_lease_routing.py::test_real_lease_forwarding_does_not_keep_ukrainian_route_past_original_newline_boundary[unicode-line-separator]
+1.69s call     tests/reader/test_omnivoice_avx2_lease_routing.py::test_real_lease_forwarding_does_not_keep_ukrainian_route_past_original_newline_boundary[crlf]
+0.41s call     tests/reader/test_omnivoice_avx2_lease_routing.py::test_first_admitted_engine_error_releases_lease_without_advancing_source_or_retrying
+============================== 6 passed in 9.80s ==============================
+PASS: tests/reader/test_omnivoice_avx2_lease_routing.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.09
+Required suites complete: 8; passed=8; failed=0

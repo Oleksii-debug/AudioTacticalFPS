@@ -1,0 +1,326 @@
+{
+  "schema": "resonance.omnivoice-additive-affected-source/1",
+  "product_commit": "ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de",
+  "product_tree": "0e661a90107f6f5e199dc58b4facf7b47953a123",
+  "purpose": "Existing whole modules exercising changed admission, synthesize dispatch, resource handoff, registry and UI call sites; this inventory is not an execution receipt.",
+  "module_count": 33,
+  "modules": [
+    {
+      "path": "tests/audio/test_model_manifest.py",
+      "blob": "8e950bf86c48858250fac5cdb33f70b65f12d4ed",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_engine_profiles.py",
+      "blob": "b62cdd1abc44ba987aa73ac411f3a2ac24c3d986",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_engine_registry_transaction.py",
+      "blob": "10fdae75dbee50dbab0de41c7b502c5034fe0576",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_omnivoice_cpu_runtime.py",
+      "blob": "8af0a089184f276c035c2a3dbd5134fb2f48681c",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [
+        "source",
+        "installed"
+      ],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_kx47_omnivoice.py",
+      "blob": "460fee67def41681c6dcf5759bbaeb140772f7ac",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [
+        "source",
+        "installed"
+      ],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_omnivoice_profile_cancel.py",
+      "blob": "8c877b8eef5bcda9273e8254b07b6fe53c1189d0",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_omnivoice_runtime_inventory.py",
+      "blob": "934cb4667b57fa60f63d2ce2cc3ec599f2c1fc6e",
+      "group": "manifest_and_registry",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_engines.py",
+      "blob": "8f51e19eec65d0cce84b401c858b0317f777f8cd",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_engine_boundaries.py",
+      "blob": "972a39d0ffe39f4e1603ccf13b9a494868261716",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_voice_profiles.py",
+      "blob": "162e0604ede78bd5bf544db97da58b47c08c2c30",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_voice_profile_exchange.py",
+      "blob": "33ff32e5d9eae835dedddf6295efa34ed7245997",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_res02_engine_unavailable_status.py",
+      "blob": "d249405ddd02f2d50b63fdf36a3819875f3c04ff",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [
+        "source",
+        "installed"
+      ],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/storage/test_voice_profile_backup.py",
+      "blob": "ee89861cc24ea33fe82bafcc9b59790f4ca2c587",
+      "group": "engine_and_managed_voice_dispatch",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_production.py",
+      "blob": "0fff9a0bd6147de3bb946fefce0b3abb2967060f",
+      "group": "production_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_production_integrity.py",
+      "blob": "53bfda2b544824d48032c5bd2a9de524a6ac00c9",
+      "group": "production_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_res03_speech_boundaries.py",
+      "blob": "1fe11e89f3beb70966920af809cf49d9e59e6390",
+      "group": "production_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/audio/test_res05_encoded_production.py",
+      "blob": "b22021877e7c5410b50e2f7429d2758e9a30b483",
+      "group": "production_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/assistant/test_res06_real_studio_production.py",
+      "blob": "d5acc3204f20d79b4fdb29f814f3e3804712cbf0",
+      "group": "production_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_live_speech.py",
+      "blob": "a37fe8cdb274e438e119e8814866bc6ddee69055",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_res02_live_source_boundaries.py",
+      "blob": "dd793e5d1b2c224c16ac9b2e76929da37c25979f",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_res02_live_transport.py",
+      "blob": "38a54e4d393a6ac6bc22aed9748833c7c343ef28",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_res02_long_language_route.py",
+      "blob": "d984c7134a4e2e8b4bcc57edd425fd2ca991b0b1",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_res02_native_newlines.py",
+      "blob": "a512fd042b3c7c1083719ed6572bb40cc4596635",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_res02_speech_commit_guard.py",
+      "blob": "c4c74c92227edad089dda86b81550aa8e0159d74",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_live_playback_controls.py",
+      "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/reader/test_utterance_boundaries.py",
+      "blob": "f27f0edf16f1d035acea38ae6e734e6cefb04410",
+      "group": "reader_state_and_resource_handoff",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_audio_studio.py",
+      "blob": "bea3fcf3820c2965638432f7ae2e07af03a578d0",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_engine_settings.py",
+      "blob": "f25104d587066227f2363f76c6929a96c30aba98",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_managed_voice_profiles.py",
+      "blob": "142d0d66c15f77d8e7651ad9541861b41890bace",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_res13_engine_locale.py",
+      "blob": "dfdf30b8b6a7c7f43a4d4ee509ff49ba4a74227f",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_res13_engine_projection.py",
+      "blob": "610cf1ae5581bd0581600d6c1f20e4e8eab7c3b2",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_res13_studio_action_locale.py",
+      "blob": "f4cbd21b954769da471830d9186254c4ef5967f4",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    },
+    {
+      "path": "tests/ui/test_studio_control_language.py",
+      "blob": "e3e152409aa43f4251a4799ffe7edddd2374a7a9",
+      "group": "existing_user_interfaces",
+      "existing_final_selector_lanes": [],
+      "cases": "TO_BE_OBSERVED_WHOLE_MODULE"
+    }
+  ],
+  "new_modules_actual": [
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 49,
+      "path": "tests/packaging/test_prepare_omnivoice_avx2_toolkit.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 70,
+      "path": "tests/audio/test_omnivoice_avx2_contract.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 51,
+      "path": "tests/audio/test_omnivoice_avx2_admission.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 22,
+      "path": "tests/audio/test_omnivoice_avx2_handoff.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 18,
+      "path": "tests/ui/test_omnivoice_toolkit_setup.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 119,
+      "path": "tests/audio/test_res01_dialog_manifest_authority.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 11,
+      "path": "tests/audio/test_omnivoice_avx2_legacy_compatibility.py",
+      "skipped": 0
+    },
+    {
+      "exit": 0,
+      "failed": 0,
+      "passed": 6,
+      "path": "tests/reader/test_omnivoice_avx2_lease_routing.py",
+      "skipped": 0
+    }
+  ],
+  "requirements": [
+    "Windows for the actual SAPI cases in test_engines.py.",
+    "The original selected FFmpeg must be on PATH and CARR_FFMPEG, with libflite for test_engines.py and test_res06_real_studio_production.py.",
+    "Original native and filesystem behavior stays active. Source and installed counts must be observed from the whole modules; this inventory supplies no inferred parametrization count."
+  ],
+  "excluded_indirect_modules": [
+    {
+      "path": "tests/audio/test_speech_pcm_container_contract.py",
+      "reason": "The PCM parser is byte-identical; this module has an intentional POSIX-only replacement case. Do not silently turn its skip into a zero-skip Windows acceptance."
+    },
+    {
+      "path": "tests/audio/test_omnivoice_worker_admission.py",
+      "reason": "The legacy _WORKER and _catalog are byte-identical; the original legacy scope remains, and new-family worker contracts are part of the eight actual 346 modules."
+    },
+    {
+      "path": "tests/audio/test_res01_omnivoice_reference_abi.py",
+      "reason": "The original legacy ABI is byte-identical. New-family ABI contracts are in the 346 gate; original unrelated ABI authority is not replaced."
+    }
+  ]
+}
