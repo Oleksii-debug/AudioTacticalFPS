@@ -23,3 +23,9 @@ The original integrated run 47269137717 / job 144827119417 failed at step 47. It
 The original launcher qualifier passed a writable `TemporaryFile()` as owned-child standard input. The unchanged process guard refused it with `An owned child input stream must be read-only.` before the first model-decline child could start. The preceding installed OCR catalogue check passed. The original helper catches the exception into JSON, so no traceback is represented as having been retained.
 
 The original installer lifecycle, transferable-core lifecycle, owner-local setup and final binary retention were not reached. Artifact 15813408364 contains failure observations; it is not a user installer or a qualified core. No actual corrected launcher result is claimed here. The separate full original audio selection is still running against unchanged 5b production and the reviewed two-file test repair.
+
+## Focused launcher regression first result — preserved
+
+Run 47281003725 / job 144866299094 at d7b1669f failed: one original writable-input refusal passed; both native CMD cases reached their expected exit but the authored `set /p` fixture did not read its second answer. All three original raw observations and the complete 91,597-byte log are retained under `launcher-input-regression/failed-set-p/`.
+
+The actual shipped CMD launchers invoke isolated Python and consume answers with Python `input()`. The new fixture had represented a different input consumer. The reviewed read-only-file fix remains separate from that fixture failure; no LF-to-CRLF product or qualifier serialization correction has been made. The new source candidate exercises both byte-exact shipped CMD files, real disposable Python and both LF/CRLF inputs while retaining both answer assertions. No corrected native result is claimed by this checkpoint.

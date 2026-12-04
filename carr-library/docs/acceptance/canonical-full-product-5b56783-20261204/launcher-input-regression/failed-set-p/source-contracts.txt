@@ -1,0 +1,168 @@
+RUN: required suite: tests/packaging/test_installer_launcher_streams.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\product\carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/packaging/test_installer_launcher_streams.py::test_original_owned_input_guard_still_refuses_writable_file PASSED [ 33%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[ordinary-exit] FAILED [ 66%]
+tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[nonzero-exit] FAILED [100%]
+
+================================== FAILURES ===================================
+_ test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[ordinary-exit] _
+
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-u2rojurb/pytest/test_launcher_helper_uses_read0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017F86944ED0>
+exit_code = 0
+
+    @pytest.mark.skipif(os.name != 'nt', reason='Actual native CMD and JobProcess require Windows')
+    @pytest.mark.parametrize('exit_code', [0, 7], ids=['ordinary-exit', 'nonzero-exit'])
+    def test_launcher_helper_uses_readonly_input_through_real_owned_cleanup(
+            tmp_path, monkeypatch, exit_code):
+        cmd = Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
+        assert cmd.is_file()
+        folder = tmp_path / 'Native launcher input Україна'
+        folder.mkdir()
+        script = folder / 'fixture.cmd'
+        script.write_bytes((
+            '@echo off\r\n'
+            'setlocal\r\n'
+            'set /p first=\r\n'
+            'set /p second=\r\n'
+            'echo FIRST:%first%\r\n'
+            'echo SECOND:%second%\r\n'
+            f'exit /b {exit_code}\r\n'
+        ).encode('ascii'))
+        original_tree = {p.relative_to(tmp_path).as_posix():
+                         None if p.is_dir() else p.read_bytes()
+                         for p in tmp_path.rglob('*')}
+        actual_start = process.start_owned_process
+        actual_stop = process.stop_owned_process
+        streams, children, stopped = [], [], []
+    
+        def observe_start(command, **options):
+            assert command == [str(cmd), '/d', '/c', r'.\fixture.cmd']
+            assert options['cwd'] == folder
+            incoming = options['stdin_file']
+            assert incoming.readable() and not incoming.writable()
+            assert not options.get('stdin_pipe', False)
+            streams.extend((incoming, options['stdout'], options['stderr']))
+            child = actual_start(command, **options)
+            children.append(child)
+            return child
+    
+        def observe_stop(child):
+            assert streams and all(not stream.closed for stream in streams)
+            result = actual_stop(child)
+            stopped.append(result)
+            assert result is True and child._carr_family_quiescent is True
+            assert all(not stream.closed for stream in streams)
+            return result
+    
+        monkeypatch.setattr(process, 'start_owned_process', observe_start)
+        monkeypatch.setattr(process, 'stop_owned_process', observe_stop)
+        try:
+            code, output = PROBE._run_model_decline(
+                cmd, folder, 'fixture.cmd', 'Selected model\nNO\n\n',
+                dict(os.environ), tmp_path)
+            assert code == exit_code
+>           assert output.replace('\r\n', '\n') == 'FIRST:Selected model\nSECOND:NO\n'
+E           AssertionError: assert 'FIRST:Selected model\nSECOND:\n' == 'FIRST:Selected model\nSECOND:NO\n'
+E             
+E               FIRST:Selected model
+E             - SECOND:NO
+E             ?        --
+E             + SECOND:
+
+tests\packaging\test_installer_launcher_streams.py:84: AssertionError
+_ test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[nonzero-exit] _
+
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-u2rojurb/pytest/test_launcher_helper_uses_read1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017F89C890D0>
+exit_code = 7
+
+    @pytest.mark.skipif(os.name != 'nt', reason='Actual native CMD and JobProcess require Windows')
+    @pytest.mark.parametrize('exit_code', [0, 7], ids=['ordinary-exit', 'nonzero-exit'])
+    def test_launcher_helper_uses_readonly_input_through_real_owned_cleanup(
+            tmp_path, monkeypatch, exit_code):
+        cmd = Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
+        assert cmd.is_file()
+        folder = tmp_path / 'Native launcher input Україна'
+        folder.mkdir()
+        script = folder / 'fixture.cmd'
+        script.write_bytes((
+            '@echo off\r\n'
+            'setlocal\r\n'
+            'set /p first=\r\n'
+            'set /p second=\r\n'
+            'echo FIRST:%first%\r\n'
+            'echo SECOND:%second%\r\n'
+            f'exit /b {exit_code}\r\n'
+        ).encode('ascii'))
+        original_tree = {p.relative_to(tmp_path).as_posix():
+                         None if p.is_dir() else p.read_bytes()
+                         for p in tmp_path.rglob('*')}
+        actual_start = process.start_owned_process
+        actual_stop = process.stop_owned_process
+        streams, children, stopped = [], [], []
+    
+        def observe_start(command, **options):
+            assert command == [str(cmd), '/d', '/c', r'.\fixture.cmd']
+            assert options['cwd'] == folder
+            incoming = options['stdin_file']
+            assert incoming.readable() and not incoming.writable()
+            assert not options.get('stdin_pipe', False)
+            streams.extend((incoming, options['stdout'], options['stderr']))
+            child = actual_start(command, **options)
+            children.append(child)
+            return child
+    
+        def observe_stop(child):
+            assert streams and all(not stream.closed for stream in streams)
+            result = actual_stop(child)
+            stopped.append(result)
+            assert result is True and child._carr_family_quiescent is True
+            assert all(not stream.closed for stream in streams)
+            return result
+    
+        monkeypatch.setattr(process, 'start_owned_process', observe_start)
+        monkeypatch.setattr(process, 'stop_owned_process', observe_stop)
+        try:
+            code, output = PROBE._run_model_decline(
+                cmd, folder, 'fixture.cmd', 'Selected model\nNO\n\n',
+                dict(os.environ), tmp_path)
+            assert code == exit_code
+>           assert output.replace('\r\n', '\n') == 'FIRST:Selected model\nSECOND:NO\n'
+E           AssertionError: assert 'FIRST:Selected model\nSECOND:\n' == 'FIRST:Selected model\nSECOND:NO\n'
+E             
+E               FIRST:Selected model
+E             - SECOND:NO
+E             ?        --
+E             + SECOND:
+
+tests\packaging\test_installer_launcher_streams.py:84: AssertionError
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-u2rojurb\junit.xml -
+============================= slowest 5 durations =============================
+0.06s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[ordinary-exit]
+0.06s call     tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[nonzero-exit]
+0.00s setup    tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[nonzero-exit]
+0.00s setup    tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[ordinary-exit]
+0.00s call     tests/packaging/test_installer_launcher_streams.py::test_original_owned_input_guard_still_refuses_writable_file
+=========================== short test summary info ===========================
+FAILED tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[ordinary-exit] - AssertionError: assert 'FIRST:Selected model\nSECOND:\n' == 'FIRST:Selected model\nSECOND:NO\n'
+  
+    FIRST:Selected model
+  - SECOND:NO
+  ?        --
+  + SECOND:
+FAILED tests/packaging/test_installer_launcher_streams.py::test_launcher_helper_uses_readonly_input_through_real_owned_cleanup[nonzero-exit] - AssertionError: assert 'FIRST:Selected model\nSECOND:\n' == 'FIRST:Selected model\nSECOND:NO\n'
+  
+    FIRST:Selected model
+  - SECOND:NO
+  ?        --
+  + SECOND:
+========================= 2 failed, 1 passed in 0.29s =========================
+FAIL: tests/packaging/test_installer_launcher_streams.py: junit_passed=1, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.28
+Required suites complete: 1; passed=0; failed=1

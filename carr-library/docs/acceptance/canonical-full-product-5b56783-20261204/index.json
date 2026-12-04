@@ -231,5 +231,39 @@
     "reason": "Integrated step47 failed before original installer, transferable-core lifecycle, owner-local setup and final binary retention steps.",
     "producer_qualification": "FAILURE",
     "receiver_admission": "NOT_ELIGIBLE"
+  },
+  "launcher_input_regression": {
+    "status": "FAILURE_PRESERVED",
+    "workflow_commit": "d7b1669f3fc9525766251cef7d02da3567138190",
+    "qualifier_commit": "5123720b1cf2896dc50abb23fd6040b229965a32",
+    "run_id": 47281003725,
+    "job_id": 144866299094,
+    "passed": 1,
+    "failed": 2,
+    "skipped": 0,
+    "log": {
+      "path": "launcher-input-regression/failed-set-p/job.log",
+      "bytes": 91597,
+      "sha256": "99a6c7c8b68f2b5f5641236bd66b15cb0c9cd73cde104928d2502e7718510961"
+    },
+    "observed": "Read-only input and real CMD execution reached expected exit0/7, but the synthetic two-set/p fixture missed its second input record. Original shipped CMD uses Python input(), not set/p.",
+    "correction": "Exact shipped CMD / real Python input / LF and CRLF source candidate616985; no serialization change or actual corrected PASS yet.",
+    "original_records": [
+      {
+        "path": "launcher-input-regression/failed-set-p/source-before.json",
+        "bytes": 1730,
+        "sha256": "b95f65e9822a6fdabb7d557bb84db4daefa804986b334390a5a34db70b4c308b"
+      },
+      {
+        "path": "launcher-input-regression/failed-set-p/dependencies.json",
+        "bytes": 2418,
+        "sha256": "a731341cfd610473c992936475e1c4787881f9d07681a1fcd7c02697c3fe2c20"
+      },
+      {
+        "path": "launcher-input-regression/failed-set-p/source-contracts.txt",
+        "bytes": 9147,
+        "sha256": "57e748688dded67f7e03c42e1ded45cfb3dad4dd2748ca9507f92a23036e1884"
+      }
+    ]
   }
 }
