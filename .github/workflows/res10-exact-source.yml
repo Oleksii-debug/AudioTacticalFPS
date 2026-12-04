@@ -2,15 +2,14 @@ name: RES-10 exact source qualification
 on:
   push:
     branches:
-      - 'resonance/res10-qualification-*'
-      - 'resonance/res10-tsv-*'
+      - 'resonance/res10-qualification-batch-state-611de9d'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
@@ -66,29 +65,13 @@ jobs:
       - name: Require all integrated corrections and current-schema import replay
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library)" = "2dd523d12252e906474020905608c2023551a802"
           python -B scripts/ci_check.py --jobs 2 \
-            tests/extract/test_res10_tsv_text_authority.py \
-            tests/extract/test_page_ocr.py \
-            scripts/qualification/res10/test_mixed_pdf_authority.py \
-            tests/extract/test_res10_osd_consistency.py \
-            tests/extract/test_ocr_page_coverage.py \
-            tests/extract/test_res10_distinct_geometry.py \
-            tests/extract/test_res10_preset_snapshot.py \
-            tests/extract/test_res10_docx_cell_revisions.py \
-            tests/extract/test_res10_docx_grid.py \
-            tests/extract/test_res10_archive_extra.py \
-            tests/extract/test_ocr_language_regions.py \
-            tests/test_res10_ocr_empty_candidates.py \
-            tests/extract/test_res10_epub_anchor_authority.py \
-            tests/extract/test_res10_epub_encryption_structure.py \
-            tests/extract/test_res10_epub_navigation_structure.py \
-            tests/extract/test_res10_epub_package_structure.py \
-            tests/extract/test_docx_ordered.py \
-            tests/extract/test_docx_dynamic_content.py \
-            tests/extract/test_epub_ordered.py \
-            tests/extract/test_epub_resource_identity.py \
+            tests/ingest \
+            tests/extract \
+            tests/e2e/test_import_batches.py \
+            tests/e2e/test_res10_batch_result_binding.py \
             tests/e2e/test_res10_archive_directory_import.py \
-            tests/ingest/test_import_replay_identity.py \
             2>&1 | tee res10-qualification-results/strict-source.txt
       - name: Preserve exact source receipts
         if: always()
