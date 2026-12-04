@@ -1,0 +1,22 @@
+FAIL: Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 1205, in main
+    run_locale(args, modules, helper, manifest_path, directory, locale, row)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 1072, in run_locale
+    raise primary
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 997, in run_locale
+    driver.run(source_file, original_bytes, exports)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 919, in run
+    raise self.primary
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 900, in tick
+    self.waiting = next(self.generator)
+                   ^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 719, in scenario
+    yield from self.confirm('Approve supported-language discovery', [self.t(DISCOVERY, endpoint=self.endpoint)], False)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 590, in confirm
+    assert_prompt(body, expected)
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 188, in assert_prompt
+    require(body.get('status') == 'OBSERVED' and body.get('window_thread') is False
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\control\carr-library\scripts\windows_hymt3_workstation_smoke.py", line 87, in require
+    raise AssertionError(message)
+AssertionError: The actual owned approval text was not observed.
+

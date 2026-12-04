@@ -1,0 +1,389 @@
+{
+  "additional_installations": 0,
+  "affinity": [
+    0,
+    1
+  ],
+  "application_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "application_tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+  "bundle_after_equal": true,
+  "bundle_manifest_sha256": "80e0f0fc894952a8097f2367a2e613fd99b9e0f3315f476dd8e4d06fab933542",
+  "capacity_before_prepare": {
+    "actual_free_bytes": 144398921728,
+    "available_physical_bytes": 14483918848,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "capacity_before_runtime": {
+    "available_physical_bytes": 14548238336,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "commands": [
+    {
+      "argv": [
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "prepare",
+        "--bundle",
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "14003785610c18b625a24cdd12f6ce65115f8159",
+        "--source-tree",
+        "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+        "--bundle-manifest-sha256",
+        "80e0f0fc894952a8097f2367a2e613fd99b9e0f3315f476dd8e4d06fab933542",
+        "--probe-sha256",
+        "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287",
+        "--evidence",
+        "D:\\a\\_temp\\hymt3-installed-47386646671-1\\evidence\\prepare",
+        "--assets",
+        "D:\\a\\_temp\\hymt3-installed-47386646671-1\\assets",
+        "--output",
+        "D:\\a\\_temp\\hymt3-installed-47386646671-1\\prepared",
+        "--accept-licenses"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47386646671-1",
+      "elapsed_seconds": 71.437,
+      "family_quiescent": true,
+      "label": "actual-shipped-prepare",
+      "owned_launcher_pid": 2124,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "actual-shipped-prepare.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 139,
+        "file": "actual-shipped-prepare.stdout.txt",
+        "sha256": "ac001ad12a1588bf0606a413da1bf584db3e4aaf0d0467b51887ac387ab5d191"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\runtime\\python.exe",
+        "-I",
+        "-S",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import json, socket\nvalue = socket.socket()\nvalue.settimeout(3)\ntry:\n    value.connect((\"1.1.1.1\", 443))\nexcept OSError as error:\n    result = {\"external_socket\": \"DENIED\", \"errno\": error.errno, \"winerror\": getattr(error, \"winerror\", None)}\n    print(json.dumps(result, ensure_ascii=True), flush=True)\n    if result[\"winerror\"] != 10013:\n        raise SystemExit(\"The socket did not fail with Windows access denied.\")\nelse:\n    raise SystemExit(\"An external socket succeeded despite the required firewall.\")\nfinally:\n    value.close()\n"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47386646671-1",
+      "elapsed_seconds": 0.109,
+      "family_quiescent": true,
+      "label": "bootstrap-external-socket",
+      "owned_launcher_pid": 7732,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "bootstrap-external-socket.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 63,
+        "file": "bootstrap-external-socket.stdout.txt",
+        "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import hashlib, pathlib, sys, types\npath = pathlib.Path(sys.argv[1])\nraw = path.read_bytes()\nif hashlib.sha256(raw).hexdigest() != \"ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287\":\n    raise SystemExit(\"The exact public installed verifier changed.\")\nidentity = types.ModuleType(\"canonical_hymt_socket_identity\")\nidentity.__file__ = str(path)\nexec(compile(raw, str(path), \"exec\"), identity.__dict__)\nbundle, product = pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])\ncommit, tree, manifest_sha = sys.argv[4:7]\n@identity.installed_entrypoint\ndef observe(_arguments):\n    with identity.verified_reader(path) as held:\n        if held.read(len(raw) + 1) != raw:\n            raise SystemExit(\"The held public verifier changed.\")\n        before = identity.installed_identity(bundle, product, commit, tree, manifest_sha)\n        exec(\"import json, socket\\nvalue = socket.socket()\\nvalue.settimeout(3)\\ntry:\\n    value.connect((\\\"1.1.1.1\\\", 443))\\nexcept OSError as error:\\n    result = {\\\"external_socket\\\": \\\"DENIED\\\", \\\"errno\\\": error.errno, \\\"winerror\\\": getattr(error, \\\"winerror\\\", None)}\\n    print(json.dumps(result, ensure_ascii=True), flush=True)\\n    if result[\\\"winerror\\\"] != 10013:\\n        raise SystemExit(\\\"The socket did not fail with Windows access denied.\\\")\\nelse:\\n    raise SystemExit(\\\"An external socket succeeded despite the required firewall.\\\")\\nfinally:\\n    value.close()\\n\", {\"__name__\": \"actual_external_socket\"})\n        if identity.installed_identity(bundle, product, commit, tree, manifest_sha) != before:\n            raise SystemExit(\"The installed socket interpreter identity changed.\")\n    return 0\nraise SystemExit(observe())\n",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "14003785610c18b625a24cdd12f6ce65115f8159",
+        "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+        "80e0f0fc894952a8097f2367a2e613fd99b9e0f3315f476dd8e4d06fab933542"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47386646671-1",
+      "elapsed_seconds": 0.734,
+      "family_quiescent": true,
+      "label": "installed-external-socket",
+      "owned_launcher_pid": 5524,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "installed-external-socket.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 63,
+        "file": "installed-external-socket.stdout.txt",
+        "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\windows_hymt3_workstation_smoke.py",
+        "--bundle",
+        "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "14003785610c18b625a24cdd12f6ce65115f8159",
+        "--source-tree",
+        "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+        "--bundle-manifest-sha256",
+        "80e0f0fc894952a8097f2367a2e613fd99b9e0f3315f476dd8e4d06fab933542",
+        "--probe-sha256",
+        "2f9ef365296ce6ec2630ffc1eeff8c64ee758ae35f1ad761ecb29a1bdc88823f",
+        "--support",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts",
+        "--evidence",
+        "D:\\a\\_temp\\hymt3-installed-47386646671-1\\evidence\\workstation",
+        "--manifest",
+        "D:\\a\\_temp\\hymt3-installed-47386646671-1\\prepared\\local-translator-runtime.json",
+        "--allow-loopback"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47386646671-1",
+      "elapsed_seconds": 28.719,
+      "error": "ValueError: Command failed: actual-installed-workstation",
+      "family_quiescent": true,
+      "label": "actual-installed-workstation",
+      "owned_launcher_pid": 7580,
+      "returncode": 1,
+      "status": "FAIL",
+      "stderr": {
+        "bytes": 2511,
+        "file": "actual-installed-workstation.stderr.txt",
+        "sha256": "54b69133710be5e6a4299ae4531be3508cda7bae4670db7c1d2a63f4e14c1324"
+      },
+      "stdout": {
+        "bytes": 1862,
+        "file": "actual-installed-workstation.stdout.txt",
+        "sha256": "ebd4c0cb445759f233ceddbc6bad3aa190b928eded8259af14cbc61de82d186a"
+      },
+      "timeout_seconds": 3600
+    }
+  ],
+  "error": {
+    "class": "ValueError",
+    "message": "Command failed: actual-installed-workstation"
+  },
+  "external_sockets": [
+    {
+      "observation": {
+        "errno": 13,
+        "external_socket": "DENIED",
+        "winerror": 10013
+      },
+      "program": "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\runtime\\python.exe",
+      "role": "bootstrap"
+    },
+    {
+      "observation": {
+        "errno": 13,
+        "external_socket": "DENIED",
+        "winerror": 10013
+      },
+      "program": "D:\\a\\_temp\\resonance-canonical-receiver\\received\\Universal-Research-Library\\.venv\\Scripts\\python.exe",
+      "role": "installed"
+    }
+  ],
+  "model_corpus64_or96_repeated": false,
+  "new_linguistic_quality_review": "NOT_RUN",
+  "nvda_physical": "NOT_RUN",
+  "original_inputs_after_equal": true,
+  "originals_after": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "originals_before": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "prior_backend_45_posts_repeated": false,
+  "private_zip_receiving": "NOT_RUN",
+  "received_core": {
+    "plan_sha256": "ae376fdf4c139c6e2bd887862cdd6ce6578df39daa66ed2c5b223e513227e55a",
+    "proofs": {
+      "evidence/firewall-native-core-final.json": {
+        "bytes": 10016,
+        "sha256": "06381d54cd1412e3e9f7af3de21c20aa40a61edd93738c79a534b647150f6aa8"
+      },
+      "evidence/native-core.json": {
+        "bytes": 11244,
+        "sha256": "5bf15f2f2683de2c5abe11ccd8e80a386162d1dc237317edbe18d2f7def11ec8"
+      },
+      "native-core-plan.json": {
+        "bytes": 4398,
+        "sha256": "ae376fdf4c139c6e2bd887862cdd6ce6578df39daa66ed2c5b223e513227e55a"
+      }
+    },
+    "receiver_blob": "a630beaca662425033a67902b4347205682a30ba",
+    "work": "D:\\a\\_temp\\resonance-canonical-receiver"
+  },
+  "received_interpreter_launches": [
+    {
+      "images": {
+        ".venv/Scripts/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        ".venv/Scripts/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        ".venv/pyvenv.cfg": {
+          "bytes": 468,
+          "sha256": "ee9ee865cfd170f26251cdbf1d9ef04a3f0f5c0fb025e09889369bbf9217e564"
+        },
+        "runtime/Lib/venv/scripts/nt/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        "runtime/Lib/venv/scripts/nt/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        "runtime/python.exe": {
+          "bytes": 91648,
+          "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809"
+        },
+        "runtime/pythonw.exe": {
+          "bytes": 90112,
+          "sha256": "f58b007838764cb3b4d72b1b1ff02635f2c2c50fb288845bb8a1407d98c9bc43"
+        }
+      },
+      "label": "actual-shipped-prepare",
+      "original_owned_family_settled": true
+    },
+    {
+      "images": {
+        ".venv/Scripts/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        ".venv/Scripts/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        ".venv/pyvenv.cfg": {
+          "bytes": 468,
+          "sha256": "ee9ee865cfd170f26251cdbf1d9ef04a3f0f5c0fb025e09889369bbf9217e564"
+        },
+        "runtime/Lib/venv/scripts/nt/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        "runtime/Lib/venv/scripts/nt/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        "runtime/python.exe": {
+          "bytes": 91648,
+          "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809"
+        },
+        "runtime/pythonw.exe": {
+          "bytes": 90112,
+          "sha256": "f58b007838764cb3b4d72b1b1ff02635f2c2c50fb288845bb8a1407d98c9bc43"
+        }
+      },
+      "label": "bootstrap-external-socket",
+      "original_owned_family_settled": true
+    },
+    {
+      "images": {
+        ".venv/Scripts/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        ".venv/Scripts/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        ".venv/pyvenv.cfg": {
+          "bytes": 468,
+          "sha256": "ee9ee865cfd170f26251cdbf1d9ef04a3f0f5c0fb025e09889369bbf9217e564"
+        },
+        "runtime/Lib/venv/scripts/nt/python.exe": {
+          "bytes": 262144,
+          "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+        },
+        "runtime/Lib/venv/scripts/nt/pythonw.exe": {
+          "bytes": 249856,
+          "sha256": "430f2da1ca5fa0f887d543ff84366023bc33abfc473c80fea68d9d17f9837bf2"
+        },
+        "runtime/python.exe": {
+          "bytes": 91648,
+          "sha256": "b9320a58fbdfcd88365dee9648aeee290fa5654919c7f7717578be3e479af809"
+        },
+        "runtime/pythonw.exe": {
+          "bytes": 90112,
+          "sha256": "f58b007838764cb3b4d72b1b1ff02635f2c2c50fb288845bb8a1407d98c9bc43"
+        }
+      },
+      "label": "installed-external-socket",
+      "original_owned_family_settled": true
+    }
+  ],
+  "schema": "resonance.received-core-hymt3-workstation/1",
+  "scope": "same_received_core_installed_native_gui",
+  "setup_console_keyboard": "NOT_RUN",
+  "source_after_equal": true,
+  "status": "FAIL",
+  "workstation_sha256": "2f9ef365296ce6ec2630ffc1eeff8c64ee758ae35f1ad761ecb29a1bdc88823f",
+  "wrapper_sha256": "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
+}

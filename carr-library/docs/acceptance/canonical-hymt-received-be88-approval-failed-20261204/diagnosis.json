@@ -1,0 +1,98 @@
+{
+  "schema": "resonance.hymt-received-approval-failure-evidence/1",
+  "status": "ORIGINAL_FAILURE_RETAINED",
+  "source_commit": "14003785610c18b625a24cdd12f6ce65115f8159",
+  "source_tree": "bb836a361fb1afee0854ca05186c9cfb8a31fb56",
+  "carrier": "be88d881bbf53870998c9e6b20bb5ca959ce7669",
+  "run": 47386646671,
+  "job": 145228627029,
+  "attempt": 1,
+  "source_contracts": {
+    "status": "PASS",
+    "cases": 91
+  },
+  "received_core": {
+    "status": "PASS",
+    "installed_python_files": 480,
+    "original_nvda": "PASS"
+  },
+  "foreground": {
+    "status": "PASS_NATIVE_CORE_AND_RESTORED_PRECONDITION",
+    "before": 200000,
+    "temporary": 0,
+    "restored": 200000,
+    "native_exit": 0,
+    "scope": "NATIVE_CORE_ONLY"
+  },
+  "hymt": {
+    "status": "FAIL",
+    "stage": "translation discovery",
+    "locale": "en",
+    "error": "The actual owned approval text was not observed.",
+    "first_default_no_focus": "PASSED_BEFORE_FAILURE",
+    "observer_thread": "SETTLED_BEFORE_ASSERTION",
+    "expected_text_comparison": "NOT_REACHED",
+    "approval_decisions_completed": 0,
+    "provider_observations": 3,
+    "uk": "NOT_STARTED",
+    "required_four_posts": "NOT_PROVEN",
+    "native_started": true,
+    "native_after_stop": {
+      "pid": 3320,
+      "returncode_after_owned_stop": 1,
+      "stopped": true
+    },
+    "native_owners": [
+      {
+        "capacity": {
+          "available_memory_bytes": 14472298496,
+          "minimum_memory_bytes": 10737418240
+        },
+        "closed": true,
+        "failure": null,
+        "family_quiescent": true,
+        "limits": {
+          "active_process_limit": 1,
+          "cpu_affinity": 3,
+          "job_memory_bytes": 12884901888
+        },
+        "pid": 3320,
+        "poll": 1
+      }
+    ],
+    "cleanup": "PASS",
+    "installed_after_equal": true,
+    "held_contexts_exited": true,
+    "source_after_equal": true,
+    "bundle_after_equal": true,
+    "original_inputs_after_equal": true,
+    "firewall_cleanup_errors": [],
+    "profiles_unchanged": true
+  },
+  "diagnostic_findings": {
+    "historical_inner_hresult": "NOT_RETAINED",
+    "historical_inner_body": "NOT_RETAINED",
+    "source_seam": "Hy run_locale omitted the original support's GUI-thread comtypes preload; comtypes1.5.0 first import initializes STA before unchanged observer requests MTA.",
+    "foreground_cause": "NOT_ESTABLISHED",
+    "primary_source": "https://github.com/enthought/comtypes/blob/1.5.0/comtypes/__init__.py",
+    "original_support_blob": "8e5743a771cb936707f1607e1ece33e0840c71e0",
+    "original_gui_blob": "4eb1e69f51f19e5189f0d9863addf3e9cc628870",
+    "correction_source_only": "a0a683a58a64af0cbd5d46f3252a2bf601a098c6",
+    "correction_execution": "NOT_RUN"
+  },
+  "evidence_scope": {
+    "complete_job_log_bytes": 784953,
+    "complete_job_log_sha256": "f94889209c809dc7f2253a8c0c4ff68f281ac00b470710cbbb0b2cbd982e03d2",
+    "exact_original_file_copies": 42,
+    "exact_original_file_bytes": 451063,
+    "workstation_artifact": {
+      "id": 15870115595,
+      "bytes": 1671701,
+      "sha256": "f26e97794e24dba6a4555dfd659db336d2b4a30edb69be156fcde74a78628b2c",
+      "reported_original_files": 47,
+      "reported_original_bytes": 5588224
+    },
+    "all_artifact_members_recovered": "NO; this checkpoint contains complete inline originals and original artifact metadata, not an asserted full artifact inverse.",
+    "model_or_core_payloads": "NOT_COPIED"
+  }
+}
