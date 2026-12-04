@@ -1007,7 +1007,7 @@ class CallerOwnershipContracts(unittest.TestCase):
 
 
 @contextmanager
-def owned_focus_scenario(*, owned_after=5, lose_after_modifier=False):
+def owned_focus_scenario(*, owned_after=5, lose_after_modifier=False, kind_after_modifier=None):
     """Real shipped caller/key-release code; only wx/native boundaries are fixtures."""
     reader_module = load("windows_nvda_reader_smoke")
     with TemporaryDirectory() as folder:
@@ -1082,6 +1082,8 @@ def owned_focus_scenario(*, owned_after=5, lose_after_modifier=False):
                 state["now"] += .001
                 if lose_after_modifier:
                     emit("focus", focus=dict(owned=False))
+                if kind_after_modifier is not None:
+                    emit(kind_after_modifier, error="explicit observer-boundary fixture")
                 return True
             def Char(self, key):
                 state["trace"].append(("char", key, state["yields"]))
@@ -1166,6 +1168,31 @@ class FocusAdmissionContracts(unittest.TestCase):
         changed[3]["qpc"]["ticks"] = True
         with self.assertRaises(ValueError):
             caller.observed_owned_edit(changed, **arguments)
+        for kind in ("observer_error", "unknown_observer_event", "ready", "stopped"):
+            changed = [row("ready"), row(kind), row("focus", focus=deepcopy(focus))]
+            resequence(changed)
+            for baseline in (1, 2):
+                with self.subTest(kind=kind, baseline=baseline):
+                    self.assertIsNone(caller.observed_owned_edit(
+                        changed, **dict(arguments, after_sequence=baseline)))
+        # Exercise the exact shipped producer, not only a hand-spelled error fixture.
+        stream = io.BytesIO()
+        recorder = observer.Recorder(stream, lambda: dict(ticks="123456789", frequency="10000000"),
+                                     111, 222)
+        recorder.emit("ready")
+        recorder.started = True
+        failure = RuntimeError("actual passive recorder failure")
+        recorder.problem(failure)
+        recorder.emit("focus", focus=deepcopy(focus))
+        actual_rows = [json.loads(line) for line in stream.getvalue().splitlines()]
+        self.assertEqual(actual_rows[1]["kind"], "observer_error")
+        for baseline in (1, 2):
+            self.assertIsNone(caller.observed_owned_edit(
+                actual_rows, **dict(arguments, after_sequence=baseline)))
+        with self.assertRaises(RuntimeError) as caught:
+            recorder.close(lambda: {})
+        self.assertIs(caught.exception, failure)
+        self.assertTrue(stream.closed)
 
     def test_shipped_caller_waits_for_observed_focus_before_one_real_key_protocol(self):
         with owned_focus_scenario(owned_after=5) as state:
@@ -1200,16 +1227,18 @@ class FocusAdmissionContracts(unittest.TestCase):
                 self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
 
     def test_focus_loss_after_modifier_refuses_command_and_releases_only_owned_modifier(self):
-        with owned_focus_scenario(lose_after_modifier=True) as state:
-            with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus") as caught:
-                state["run"]()
-            self.assertEqual([item[:2] for item in state["trace"] if isinstance(item, tuple)],
-                             [("down", 45), ("up", 45)])
-            self.assertFalse(state["modifier"])
-            self.assertFalse(state["report"]["keyboard"]["sent"])
-            self.assertEqual(len(state["report"]["focus_admission"]["checks"]), 2)
-            self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
-            self.assertNotIn("cleanup", str(caught.exception).lower())
+        for options in (dict(lose_after_modifier=True), dict(kind_after_modifier="observer_error"),
+                        dict(kind_after_modifier="unknown_observer_event")):
+            with self.subTest(options=options), owned_focus_scenario(**options) as state:
+                with self.assertRaisesRegex(ValueError, "both native and observed NVDA focus") as caught:
+                    state["run"]()
+                self.assertEqual([item[:2] for item in state["trace"] if isinstance(item, tuple)],
+                                 [("down", 45), ("up", 45)])
+                self.assertFalse(state["modifier"])
+                self.assertFalse(state["report"]["keyboard"]["sent"])
+                self.assertEqual(len(state["report"]["focus_admission"]["checks"]), 2)
+                self.assertEqual(state["trace"][-3:], ["frame-destroy", "pending", "app-destroy"])
+                self.assertNotIn("cleanup", str(caught.exception).lower())
 
     def test_closed_original_focus_prefixes_and_keyboard_clocks_are_revalidated(self):
         with owned_focus_scenario() as state:

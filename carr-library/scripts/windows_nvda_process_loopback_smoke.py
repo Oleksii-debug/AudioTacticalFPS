@@ -319,11 +319,18 @@ def observed_owned_edit(rows, *, nvda_pid, target_pid, hwnd, source, after_seque
                 or row["nvda_pid"] != nvda_pid or type(row.get("target_pid")) is not int
                 or row["target_pid"] != target_pid):
             return None
+        kind = row.get("kind")
+        if (type(kind) is not str or kind not in {
+                "ready", "focus", "queued", "synth", "index", "done",
+                "cancel", "stopped", "observer_error"}
+                or kind in ("observer_error", "stopped")
+                or (kind == "ready" and number != 1)):
+            return None
         if number <= after_sequence:
             continue
-        if row.get("kind") in ("ready", "error", "stopped"):
+        if kind == "ready":
             return None
-        elif row.get("kind") == "focus":
+        elif kind == "focus":
             selected = row if matching(row.get("focus")) else None
         elif "focus" in row and not matching(row["focus"]):
             selected = None
