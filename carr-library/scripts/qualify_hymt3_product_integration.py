@@ -1702,58 +1702,61 @@ def retain_selected_texts(public, carrier_evidence, worker_evidence, owner, *, s
                 first = error
         # After a failed deadline, retaining the already settled originals is
         # diagnostic-only bounded I/O. It never authorizes another child.
-    for name in CARRIER_TEXT:
-        observe_deadline()
-        path = carrier_evidence / name
-        if path.exists():
-            raw = read_original(path, 8 * 1024**2)
-            public.add(carrier_public_name(name), raw, maximum=8 * 1024**2,
-                       origin="EXACT_CARRIER_TEXT_ORIGINAL")
-            presence.append(dict(producer="carrier", path=name, status="PRESENT", **identity(raw)))
-        else:
-            presence.append(dict(producer="carrier", path=name, status="ABSENT"))
-            require(not success, "A successful carrier omitted a fixed original.")
-    required = worker_originals()
-    optional = diagnostic_originals()
-    allowed = {**required, **optional}
-    for name, maximum in allowed.items():
-        observe_deadline()
-        path = worker_evidence / name
-        if path.exists():
-            require(not success or name not in optional,
-                    "A successful worker retained a diagnostic failure job.")
-            raw = read_original(path, maximum)
-            # A saved job may contain base64 bodies. Recheck every nested raw
-            # runtime and wire original before the enclosing JSON is public.
-            if name.endswith(".job.json") or name.endswith(".submitted.json"):
-                safe_job_envelope(raw)
-            public.add("worker/" + name, raw, maximum=maximum,
-                       origin="EXACT_INSTALLED_WORKER_TEXT_ORIGINAL")
-            presence.append(dict(producer="installed-worker", path=name, status="PRESENT", **identity(raw)))
-        else:
-            presence.append(dict(producer="installed-worker", path=name, status="ABSENT"))
-            require(not success or name in optional, "A successful installed worker omitted a fixed original.")
-    for label in COMMAND_LIMITS:
-        for kind in ("request", "owner"):
-            name = label + "." + kind + ".json"
-            path = owner.directory / name
+    try:
+        for name in CARRIER_TEXT:
+            observe_deadline()
+            path = carrier_evidence / name
             if path.exists():
-                public.original("owners/" + name, path, 2 * 1024**2)
-    # Actual binary/undefined compiler and pip streams stay private. The
-    # installed controller's stdout/stderr are separately constrained by its
-    # fixed terminal schema and never contain native model output.
-    if "installed-probe" in owner.records and owner.records["installed-probe"]["owned_family_settled"]:
-        selected = owner.records["installed-probe"]
-        for kind in ("stdout", "stderr"):
-            if selected.get(kind) is not None:
-                raw = owned_stream_original(selected, kind)
-                if success:
-                    require(kind != "stderr" or raw == b"", "Successful installed stderr was not empty.")
-                text_original(raw, maximum=64 * 1024)
-                public.add("owners/installed-probe." + kind + ".log", raw, maximum=64 * 1024,
-                           origin="EXACT_FIXED_INSTALLED_CONTROLLER_STREAM")
-    public.json("original-presence.json", dict(schema="carr-hymt3-integration-original-presence/1",
-        rows=presence, binary_workspaces_copied=False))
+                raw = read_original(path, 8 * 1024**2)
+                public.add(carrier_public_name(name), raw, maximum=8 * 1024**2,
+                           origin="EXACT_CARRIER_TEXT_ORIGINAL")
+                presence.append(dict(producer="carrier", path=name, status="PRESENT", **identity(raw)))
+            else:
+                presence.append(dict(producer="carrier", path=name, status="ABSENT"))
+                require(not success, "A successful carrier omitted a fixed original.")
+        required = worker_originals()
+        optional = diagnostic_originals()
+        allowed = {**required, **optional}
+        for name, maximum in allowed.items():
+            observe_deadline()
+            path = worker_evidence / name
+            if path.exists():
+                require(not success or name not in optional,
+                        "A successful worker retained a diagnostic failure job.")
+                raw = read_original(path, maximum)
+                # A saved job may contain base64 bodies. Recheck every nested raw
+                # runtime and wire original before the enclosing JSON is public.
+                if name.endswith(".job.json") or name.endswith(".submitted.json"):
+                    safe_job_envelope(raw)
+                public.add("worker/" + name, raw, maximum=maximum,
+                           origin="EXACT_INSTALLED_WORKER_TEXT_ORIGINAL")
+                presence.append(dict(producer="installed-worker", path=name, status="PRESENT", **identity(raw)))
+            else:
+                presence.append(dict(producer="installed-worker", path=name, status="ABSENT"))
+                require(not success or name in optional, "A successful installed worker omitted a fixed original.")
+        for label in COMMAND_LIMITS:
+            for kind in ("request", "owner"):
+                name = label + "." + kind + ".json"
+                path = owner.directory / name
+                if path.exists():
+                    public.original("owners/" + name, path, 2 * 1024**2)
+        # Actual binary/undefined compiler and pip streams stay private. The
+        # installed controller's stdout/stderr are separately constrained by its
+        # fixed terminal schema and never contain native model output.
+        if "installed-probe" in owner.records and owner.records["installed-probe"]["owned_family_settled"]:
+            selected = owner.records["installed-probe"]
+            for kind in ("stdout", "stderr"):
+                if selected.get(kind) is not None:
+                    raw = owned_stream_original(selected, kind)
+                    if success:
+                        require(kind != "stderr" or raw == b"", "Successful installed stderr was not empty.")
+                    text_original(raw, maximum=64 * 1024)
+                    public.add("owners/installed-probe." + kind + ".log", raw, maximum=64 * 1024,
+                               origin="EXACT_FIXED_INSTALLED_CONTROLLER_STREAM")
+        public.json("original-presence.json", dict(schema="carr-hymt3-integration-original-presence/1",
+            rows=presence, binary_workspaces_copied=False))
+    except BaseException as error:
+        first = keep(first, error, "Selected text original retention")
     if first is not None:
         first._original_presence = presence
         raise first.with_traceback(first.__traceback__)

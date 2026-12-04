@@ -790,3 +790,60 @@ def test_failed_job_retention_uses_actual_submitted_ids_and_never_promotes_or_re
         probe.safe_job_envelope(canonical(changed).encode("utf-8"))
     assert set(probe.diagnostic_originals()) == {"diagnostic/en-uk.job.json", "diagnostic/uk-en.job.json"}
     assert set(probe.worker_originals()).isdisjoint(probe.diagnostic_originals())
+
+    # An already observed total deadline remains first when subsequent bounded
+    # original retention fails. Use the actual first two fixed carrier leaves.
+    for fault in ("read", "write"):
+        case = tmp_path / ("selected-original-" + fault)
+        case.mkdir()
+        carrier_dir, worker_dir, public_dir, owner_dir = (
+            case / name for name in ("carrier", "worker", "public", "owners"))
+        for path in (carrier_dir, worker_dir, public_dir, owner_dir):
+            path.mkdir()
+        raw = b'{"finite":"actual selected original"}\n'
+        for name in probe.CARRIER_TEXT[:2]:
+            (carrier_dir / name).write_bytes(raw)
+        target = carrier_dir / probe.CARRIER_TEXT[1]
+        public = probe.TextInventory(public_dir.resolve(strict=True))
+        clock_calls, reached = [], []
+        def clock():
+            clock_calls.append(True)
+            return 0 if len(clock_calls) <= 2 else 100
+        window = probe.Window(0, 100, clock=clock)
+        owner = type("FiniteOwner", (), {"directory": owner_dir, "records": {}})()
+        original_read, original_open = probe.read_original, Path.open
+        def read_failure(path, maximum):
+            if Path(path) == target:
+                reached.append("read")
+                raise OSError("finite secondary selected original read")
+            return original_read(path, maximum)
+        class FailedWriter:
+            def __init__(self, actual):
+                self.actual = actual
+            def __getattr__(self, name):
+                return getattr(self.actual, name)
+            def write(self, value):
+                reached.append("write")
+                raise OSError("finite secondary selected original write")
+        def selected_open(path, *args, **kwargs):
+            stream = original_open(path, *args, **kwargs)
+            if (path == public_dir / probe.carrier_public_name(probe.CARRIER_TEXT[1])
+                    and args == ("xb",)):
+                return FailedWriter(stream)
+            return stream
+        with monkeypatch.context() as scoped:
+            if fault == "read":
+                scoped.setattr(probe, "read_original", read_failure)
+            else:
+                scoped.setattr(Path, "open", selected_open)
+            with pytest.raises(TimeoutError, match="total window expired") as caught:
+                probe.retain_selected_texts(public, carrier_dir, worker_dir, owner,
+                                           success=True, window=window)
+        assert reached == [fault] and len(clock_calls) == 3
+        assert any("finite secondary selected original " + fault in note
+                   for note in caught.value.__notes__)
+        assert caught.value._original_presence == [dict(producer="carrier",
+            path=probe.CARRIER_TEXT[0], status="PRESENT", **probe.identity(raw))]
+        assert set(public.rows) == {probe.carrier_public_name(probe.CARRIER_TEXT[0])}
+        assert (public_dir / probe.carrier_public_name(probe.CARRIER_TEXT[0])).read_bytes() == raw
+        assert not (public_dir / "original-presence.json").exists()
