@@ -21,7 +21,7 @@ import zipfile
 from . import omnivoice_avx2_contract as contract
 from .jobs import (_json_bytes, atomic_json, check_cancelled, checked_directory,
     file_identity, publish_noreplace, regular_file, verified_reader, _replacement_identity)
-from .model_manifest import LocalModelManifest, local_path
+from .model_manifest import LocalModelManifest, _complete_inventory, local_path
 from .models import digest
 from .omnivoice_avx2 import _private_stage, _toolkit
 from .paths import filename_component
@@ -199,7 +199,17 @@ def prepare(artifact, model, tokenizer, destination, *, personal_noncommercial,
         def verify_toolkit(root):
             manifest = _toolkit(LocalModelManifest.load(root / contract.TOOLKIT_MANIFEST,
                                 expected_sha256=manifest_sha, max_bytes=65536))
-            return manifest.verify(require_complete=True, require_unlinked=True, cancelled=cancelled)
+            # Keep every original reader alive while later hash/Stop callbacks
+            # run, then check the complete inverse without another caller callback.
+            # These readers settle before the directory is renamed.
+            with ExitStack() as held:
+                for path in (manifest.path, *(manifest.asset(name) for name in contract.ASSETS)):
+                    held.enter_context(verified_reader(path))
+                result = manifest.verify(require_complete=True, require_unlinked=True, cancelled=cancelled)
+                actual = _complete_inventory(manifest.root, manifest.path, cancelled=lambda: False)
+                _require(actual == set(dict(manifest.files)),
+                         'The complete toolkit inventory changed during verification.')
+                return result
 
         verified = verify_toolkit(stage)
         stage_identity = _replacement_identity(stage.stat())

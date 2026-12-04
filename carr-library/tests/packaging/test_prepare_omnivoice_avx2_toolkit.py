@@ -378,3 +378,45 @@ def test_post_commit_primary_failure_is_preserved_without_false_prepared_receipt
     for name, raw in inputs[4].items():
         assert (inputs[3] / name).read_bytes() == raw
     assert not list(inputs[3].parent.glob('.omnivoice-toolkit-*'))
+
+
+@pytest.mark.parametrize('late_change', ['payload', 'extra-member'])
+def test_final_verification_retains_earlier_payload_and_complete_inverse_until_receipt(
+        inputs, monkeypatch, late_change):
+    from carr_library.audio import model_manifest
+    original = model_manifest._digest_snapshot
+    observed, prevented = [], []
+    last = inputs[3] / sorted(contract.ASSETS)[-1]
+    changed = inputs[3] / prepare.MODEL
+
+    def snapshot(path, **options):
+        result = original(path, **options)
+        if Path(path) == last and not observed and not prevented:
+            if late_change == 'payload':
+                try:
+                    raw = _same_size_change(changed)
+                except PermissionError:
+                    # A held Windows reader prevents this actual writer.
+                    prevented.append(True)
+                else:
+                    observed.append(raw)
+            else:
+                extra = inputs[3] / 'native' / 'late-unlisted.exe'
+                extra.write_bytes(b'inert unlisted file, never executed')
+                observed.append(extra.read_bytes())
+        return result
+
+    monkeypatch.setattr(model_manifest, '_digest_snapshot', snapshot)
+    try:
+        receipt = run(inputs)
+    except (OSError, ValueError, RuntimeError):
+        assert observed and not prevented
+        assert inputs[3].is_dir()
+    else:
+        assert late_change == 'payload' and prevented == [True] and not observed
+        assert receipt['status'] == 'LOCAL_TOOLKIT_PREPARED'
+        for name, raw in inputs[4].items():
+            assert (inputs[3] / name).read_bytes() == raw
+    assert inputs[1].read_bytes() == inputs[4][prepare.MODEL]
+    assert inputs[2].read_bytes() == inputs[4][prepare.TOKENIZER]
+    assert not list(inputs[3].parent.glob('.omnivoice-toolkit-*'))
