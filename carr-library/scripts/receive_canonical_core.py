@@ -596,7 +596,7 @@ def read_plan(args, *, controller_process=True):
             "The immutable receiver plan changed.")
     plan = decode(raw)
     require(type(plan) is dict and plan.get("schema") == PLAN_SCHEMA
-            and plan.get("operation") in ("native-core", "qwen-selected-fields"),
+            and plan.get("operation") in ("native-core", "qwen-selected-fields", "omnivoice-drafts"),
             "Unknown fixed receiver operation.")
     require(args.plan.absolute() == work / (plan["operation"] + "-plan.json")
             and plan.get("application_commit") == SOURCE_COMMIT
@@ -1026,10 +1026,354 @@ def execute_qwen(args):
     return 0
 
 
+
+VOICE_HELPER_NAME = "qualify_omnivoice_drafts_installed.py"
+VOICE_HELPER_BLOB = "PENDING_FINAL_INSTALLED_VOICE_HELPER"
+VOICE_INPUT_NAME = "prepare_canonical_voice_inputs.py"
+VOICE_INPUT_BLOB = "c871f590c751c75d3fda44f13484a5913ba0bcde"
+VOICE_OBSERVER_NAME = "qualify_omnivoice_avx2_product.py"
+VOICE_OBSERVER_BLOB = "52a12f87da45373ea0bd57b8353b98c86a4f5ec2"
+VOICE_INPUT_SECONDS = 3720
+VOICE_NATIVE_SECONDS = 4260
+VOICE_INSTALLED_FILES = 480
+
+
+def fixed_voice_helper(name, expected):
+    path = HERE / name
+    raw = read_bound(path)
+    require(git_blob(raw) == expected, "The independently reviewed voice helper changed.")
+    return path, {"path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def validate_qwen_completion(native, policy, actual, plan, plan_sha256):
+    validate_qwen_result(actual, "qualify")
+    require(type(native) is dict
+            and native.get("schema") == "resonance.canonical-qwen-native/1"
+            and native.get("status") == "PASS"
+            and native.get("source_commit") == SOURCE_COMMIT
+            and native.get("source_tree") == SOURCE_TREE
+            and native.get("plan_sha256") == plan_sha256
+            and native.get("source_unchanged") is True
+            and native.get("complete_bundle_unchanged") is True
+            and native.get("actual_model_calls") == 2
+            and native.get("separately_submitted_saved_drafts") == 2
+            and native.get("original_family_stopped") is True,
+            "Voice preparation follows the completed original Qwen proposals and settled family.")
+    require(type(policy) is dict
+            and policy.get("schema") == "resonance.canonical-receiver.firewall/1"
+            and policy.get("status") == "ENFORCED_BEFORE_AND_AFTER"
+            and policy.get("operation") == "qwen-selected-fields"
+            and policy.get("source_commit") == SOURCE_COMMIT
+            and policy.get("source_tree") == SOURCE_TREE
+            and policy.get("plan_sha256") == plan_sha256
+            and policy.get("controller_passed") is True
+            and policy.get("primary_error") is None and policy.get("cleanup_errors") == []
+            and policy.get("profiles_modified_by_probe") is False
+            and type(policy.get("original_persistent_profiles")) is list
+            and len(policy["original_persistent_profiles"]) == 3
+            and policy["original_persistent_profiles"] == policy.get("final_persistent_profiles")
+            and type(policy.get("removed_rule_names")) is list
+            and len(policy["removed_rule_names"]) in (5, 6)
+            and len(set(policy["removed_rule_names"])) == len(policy["removed_rule_names"])
+            and type(policy.get("native_server")) is dict
+            and policy["native_server"].get("firewall_service") == "Running"
+            and type(policy["native_server"].get("programs")) is list
+            and len(policy["native_server"]["programs"]) == len(policy["removed_rule_names"])
+            and {row.get("name") for row in policy["native_server"]["programs"]}
+                == set(policy["removed_rule_names"]),
+            "The original Qwen fixed/native rules must be observed and restored before voice preparation.")
+    return actual
+
+
+def qwen_receipts(work, plan, plan_sha256):
+    original_raw = read_bound(work / "qwen-selected-fields-plan.json")
+    require(checksum(plan_sha256) and hashlib.sha256(original_raw).hexdigest() == plan_sha256,
+            "The completed original Qwen plan changed.")
+    original = decode(original_raw)
+    require(original.get("operation") == "qwen-selected-fields"
+            and all(original.get(key) == plan.get(key) for key in
+                ("application_commit", "application_tree", "workflow_commit", "run_id",
+                 "run_attempt", "product", "work", "bundle", "bundle_manifest_sha256",
+                 "controller", "controller_python", "policy", "source_before_sha256",
+                 "core_plan_sha256", "qwen_work", "qwen_helper", "qwen_helper_blob",
+                 "qwen_runtime_manifest", "qwen_preparation")),
+            "Use the same actual received core and original saved Qwen phase.")
+    native = decode(read_bound(work / "evidence/qwen-native.json"))
+    policy = decode(read_bound(work / "evidence/firewall-qwen-selected-fields-final.json"))
+    path = work / "qwen-selected/selected-fields-qualify/qualification.json"
+    declaration = file_identity(path)
+    require(native.get("qualification") == declaration,
+            "The completed original Qwen qualification changed.")
+    actual = validate_qwen_completion(native, policy, decode(read_bound(path)), plan, plan_sha256)
+    temporary = work / "qwen-selected/native-temp"
+    info = temporary.lstat()
+    require(stat.S_ISDIR(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
+            and not list(temporary.iterdir()),
+            "The original Qwen temporary native family has not settled.")
+    return actual, declaration
+
+
+def validate_voice_inputs(result, voice_work):
+    require(type(result) is dict
+            and result.get("schema") == "resonance.canonical-voice-inputs/1"
+            and result.get("status") == "INPUTS_PREPARED"
+            and result.get("acquisition_commit") == "4658ac9ef4ced69ac942e8ba5a32c1686402711c"
+            and result.get("acquisition_tree") == "8e6340a495ad27fce4425f568c282568047a6c92"
+            and result.get("helper_consumer") == "4fb660975d74a13e4d20b484bfb60d2715fb83b4"
+            and result.get("helper_consumer_tree") == "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c"
+            and result.get("omnivoice_inference") == "NOT_RUN"
+            and result.get("reference_generation") == "NOT_REPEATED"
+            and result.get("personal_recording") == "NOT_USED"
+            and result.get("input_seconds") == 3600,
+            "Use only the unchanged original public voice-input preparation.")
+    expected = {
+        "artifact": str(voice_work / "input-observations/producer-original.zip"),
+        "reference": str(voice_work / "input-observations/original-public-reference/public_piper_reference_24000.wav"),
+        "model": str(voice_work / "inputs/public-models/omnivoice-base-Q4_K_M.gguf"),
+        "tokenizer": str(voice_work / "inputs/public-models/omnivoice-tokenizer-Q4_K_M.gguf"),
+        "ffmpeg_runtime": str(voice_work / "ffmpeg")}
+    require(result.get("inputs") == expected
+            and result.get("ffmpeg", {}).get("path") == str(voice_work / "ffmpeg/ffmpeg.exe")
+            and result["ffmpeg"].get("sha256") == "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+            and result["ffmpeg"].get("native_validation") == "PASS",
+            "The prepared public input paths or unchanged native FFmpeg identity differ.")
+    return result
+
+
+def validate_voice_result(result, mode, *, qwen=None):
+    require(type(result) is dict
+            and result.get("schema") == "resonance.omnivoice-drafts.installed/1"
+            and result.get("status") == "PASS" and result.get("mode") == mode
+            and result.get("source_commit") == SOURCE_COMMIT and result.get("source_tree") == SOURCE_TREE
+            and result.get("held_contexts_exited") is True and result.get("source_after_equal") is True
+            and type(result.get("installed_before")) is dict
+            and type(result["installed_before"].get("python_files")) is int
+            and result["installed_before"]["python_files"] == VOICE_INSTALLED_FILES
+            and result["installed_before"] == result.get("installed_after"),
+            "The actual voice phase lacks the complete unchanged received installation.")
+    if mode == "prepare":
+        ready = result.get("toolkit_preparation", {})
+        require(ready.get("status") == "LOCAL_TOOLKIT_PREPARED"
+                and ready.get("runtime_family") == "resonance-omnivoice-avx2-fma-v1"
+                and ready.get("native_execution") == "NOT_RUN"
+                and ready.get("profile_registration") == "NOT_RUN",
+                "Use only the installed local toolkit preparation without native voice or registration.")
+        return result
+    require(mode == "qualify" and qwen is not None and result.get("qwen_qualification") == qwen,
+            "The voice render must bind the same original Qwen qualification.")
+    for key in ("prior_qwen_projects_unchanged", "owned_families_settled",
+                "toolkit_unchanged", "ffmpeg_unchanged"):
+        require(result.get(key) is True, "The actual voice closure is missing: " + key)
+    reader = result.get("reader", {})
+    require(reader.get("status") == "PASS"
+            and reader.get("stop_owned_family_settled") is True
+            and reader.get("state_reopen_without_synthesis") is True,
+            "The actual Reader source, saved position and owned Stop must pass.")
+    drafts = result.get("drafts")
+    require(type(drafts) is list and len(drafts) == 2
+            and [row.get("locale") for row in drafts] == ["en", "uk"],
+            "Both independently saved original EN/UK projects are required.")
+    for row in drafts:
+        require(row.get("status") == "PASS" and all(row.get(key) is True for key in
+                    ("render_completed", "cached_reopen_no_native", "source_project_unchanged")),
+                "A draft failed its actual render, cached reopen or preserved source identity.")
+    for key in ("external_socket_before", "external_socket_after"):
+        value = result.get(key, {})
+        require(value.get("external_socket") == "DENIED"
+                and type(value.get("winerror")) is int and value["winerror"] == 10013,
+                "Actual installed OS network denial is required around voice inference.")
+    return result
+
+
+def voice_arguments(plan, helper_path, helper_identity, mode):
+    return [Path(plan["bundle"]) / ".venv/Scripts/python.exe", "-I", "-B", "-X", "utf8",
+        helper_path, mode, "--bundle", Path(plan["bundle"]), "--product", Path(plan["product"]),
+        "--source-commit", SOURCE_COMMIT, "--source-tree", SOURCE_TREE,
+        "--bundle-manifest-sha256", plan["bundle_manifest_sha256"],
+        "--probe-sha256", helper_identity["sha256"], "--work", Path(plan["work"]) / "voice-selected"]
+
+
+def voice_commands(control, plan, label, report):
+    commands = qwen_commands(control, plan, label, report)
+    for key in ("GH_READ_TOKEN", "GH_ARTIFACT_READ_TOKEN", "ACTIONS_RUNTIME_TOKEN"):
+        commands.env.pop(key, None)
+    return commands
+
+
+def close_voice_identity(control, publisher, plan, before, manifest_raw, report, primary, phase):
+    work, product, bundle = Path(plan["work"]), Path(plan["product"]), Path(plan["bundle"])
+    try:
+        control.require_source_unchanged(product, before, work / "evidence" / ("source-after-" + phase + ".json"))
+        require(read_bound(bundle / "bundle-manifest.json", publisher.MAX_MANIFEST) == manifest_raw,
+                "The received core manifest changed during the voice phase.")
+        publisher._trusted_verify(bundle, manifest_bytes=manifest_raw)
+        report.update(source_unchanged=True, complete_bundle_unchanged=True)
+    except BaseException as error:
+        report["status"] = "FAIL"
+        report["identity_closure_error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+        if primary is None:
+            primary = error
+        else:
+            primary.add_note("Voice final identity: " + str(error)[:1024])
+    return primary
+
+
+def prepare_voice(args):
+    control, publisher, plan, before, manifest_raw = read_plan(args)
+    require(plan["operation"] == "qwen-selected-fields" and args.accept_public_inputs,
+            "Prepare public voice inputs only after the two completed original Qwen proposals.")
+    work = Path(plan["work"])
+    core_receipts(work, plan, plan["core_plan_sha256"])
+    _, qwen = qwen_receipts(work, plan, args.plan_sha256)
+    helper_path, helper_identity = fixed_voice_helper(VOICE_HELPER_NAME, VOICE_HELPER_BLOB)
+    input_path, input_identity = fixed_voice_helper(VOICE_INPUT_NAME, VOICE_INPUT_BLOB)
+    _, observer_identity = fixed_voice_helper(VOICE_OBSERVER_NAME, VOICE_OBSERVER_BLOB)
+    voice_work = work / "voice-selected"
+    require(not os.path.lexists(voice_work), "Never overwrite a previous voice input or preparation attempt.")
+    voice_work.mkdir()
+    report = {"schema": "resonance.canonical-voice-prepare/1", "status": "FAIL",
+        "source_commit": SOURCE_COMMIT, "source_tree": SOURCE_TREE,
+        "qwen_plan_sha256": args.plan_sha256, "speech_inference": "NOT_RUN"}
+    token = os.environ.pop("GH_READ_TOKEN", "")
+    commands = voice_commands(control, plan, "voice-prepare-controller", report)
+    primary = None
+    try:
+        require(type(token) is str and 1 <= len(token) <= 4096,
+                "The original public artifact acquisition requires the fixed read-only Actions token.")
+        commands.env["GH_READ_TOKEN"] = token
+        try:
+            workspace = HERE.parents[1].parent
+            commands.run("voice-original-public-inputs",
+                [Path(plan["controller_python"]["path"]), "-I", "-B", "-X", "utf8", input_path,
+                 "--acquisition", workspace / "acquisition",
+                 "--historical", workspace / "acquisition-product",
+                 "--work", voice_work, "--probe-sha256", input_identity["sha256"],
+                 "--accept-public-inputs"], timeout=VOICE_INPUT_SECONDS)
+        finally:
+            commands.env.pop("GH_READ_TOKEN", None)
+            token = None
+        inputs_path = voice_work / "input-observations/voice-inputs.json"
+        validate_voice_inputs(decode(read_bound(inputs_path)), voice_work)
+        commands.run("voice-installed-local-prepare",
+            [*voice_arguments(plan, helper_path, helper_identity, "prepare"), "--accept-public-inputs"],
+            timeout=600)
+        result_path = voice_work / "voice-prepare/qualification.json"
+        result = validate_voice_result(decode(read_bound(result_path)), "prepare")
+        toolkit = file_identity(voice_work / "toolkit/toolkit.json")
+        media = file_identity(voice_work / "ffmpeg/ffmpeg-runtime.json")
+        ready = result["toolkit_preparation"]
+        require(ready.get("manifest") == toolkit["path"]
+                and ready.get("manifest_sha256") == toolkit["sha256"]
+                and helper_identity == file_identity(helper_path)
+                and input_identity == file_identity(input_path)
+                and observer_identity == file_identity(HERE / VOICE_OBSERVER_NAME),
+                "The installed preparation or exact input helpers changed.")
+        _, same_qwen = qwen_receipts(work, plan, args.plan_sha256)
+        require(same_qwen == qwen, "The original Qwen saved qualification changed during voice preparation.")
+        next_plan = dict(plan, operation="omnivoice-drafts", qwen_plan_sha256=args.plan_sha256,
+            voice_work=str(voice_work), voice_helper=helper_identity, voice_helper_blob=VOICE_HELPER_BLOB,
+            voice_input_helper=input_identity, voice_input_helper_blob=VOICE_INPUT_BLOB,
+            voice_observer=observer_identity, voice_observer_blob=VOICE_OBSERVER_BLOB,
+            voice_inputs=file_identity(inputs_path), voice_preparation=file_identity(result_path),
+            toolkit_manifest=toolkit, ffmpeg_manifest=media, qwen_qualification=qwen)
+        report["prepared_plan"] = next_plan
+        report["status"] = "PREPARED_NOT_EXECUTED"
+    except BaseException as error:
+        primary = error
+        report["error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+    finally:
+        commands.env.pop("GH_READ_TOKEN", None)
+        token = None
+        primary = close_voice_identity(control, publisher, plan, before, manifest_raw,
+                                       report, primary, "voice-prepare")
+    if primary is None:
+        try:
+            write(work / "omnivoice-drafts-plan.json", report.pop("prepared_plan"))
+            report["plan_sha256"] = hashlib.sha256(read_bound(work / "omnivoice-drafts-plan.json")).hexdigest()
+        except BaseException as error:
+            primary = error
+            report["status"] = "FAIL"
+    primary = publish_final(work / "evidence/voice-prepare.json", report, primary)
+    if primary is not None:
+        raise primary
+    print(json.dumps({"status": report["status"], "plan_sha256": report["plan_sha256"]}, sort_keys=True))
+    return 0
+
+
+def execute_voice(args):
+    control, publisher, plan, before, manifest_raw = read_plan(args)
+    require(plan["operation"] == "omnivoice-drafts", "Use the immutable prepared voice plan.")
+    work, voice_work = Path(plan["work"]), Path(plan["work"]) / "voice-selected"
+    core_receipts(work, plan, plan["core_plan_sha256"])
+    _, qwen = qwen_receipts(work, plan, plan["qwen_plan_sha256"])
+    helper_path, helper_identity = fixed_voice_helper(VOICE_HELPER_NAME, VOICE_HELPER_BLOB)
+    declarations = {
+        "voice_preparation": voice_work / "voice-prepare/qualification.json",
+        "voice_inputs": voice_work / "input-observations/voice-inputs.json",
+        "toolkit_manifest": voice_work / "toolkit/toolkit.json",
+        "ffmpeg_manifest": voice_work / "ffmpeg/ffmpeg-runtime.json",
+        "voice_input_helper": HERE / VOICE_INPUT_NAME,
+        "voice_observer": HERE / VOICE_OBSERVER_NAME}
+    require(plan.get("voice_work") == str(voice_work)
+            and plan.get("voice_helper") == helper_identity
+            and plan.get("voice_helper_blob") == VOICE_HELPER_BLOB
+            and plan.get("voice_input_helper_blob") == VOICE_INPUT_BLOB
+            and plan.get("voice_observer_blob") == VOICE_OBSERVER_BLOB
+            and plan.get("qwen_qualification") == qwen
+            and all(plan.get(key) == file_identity(path) for key, path in declarations.items()),
+            "A prepared voice helper, input or saved original Qwen declaration changed.")
+    validate_voice_inputs(decode(read_bound(declarations["voice_inputs"])), voice_work)
+    validate_voice_result(decode(read_bound(declarations["voice_preparation"])), "prepare")
+    phase_path = Path(args.policy_phase_record).resolve(strict=True)
+    require(Path(args.policy_script).resolve(strict=True) == Path(plan["policy"]["path"])
+            and re.fullmatch(r"[A-Za-z0-9-]{1,100}", args.policy_prefix)
+            and phase_path == work / "evidence/firewall-omnivoice-drafts-before.json"
+            and checksum(args.policy_phase_sha256)
+            and hashlib.sha256(read_bound(phase_path)).hexdigest() == args.policy_phase_sha256,
+            "The exact original held voice policy phase changed.")
+    report = {"schema": "resonance.canonical-voice-native/1", "status": "FAIL",
+        "source_commit": SOURCE_COMMIT, "source_tree": SOURCE_TREE,
+        "plan_sha256": args.plan_sha256, "policy_phase_sha256": args.policy_phase_sha256}
+    commands = voice_commands(control, plan, "voice-native-controller", report)
+    primary = None
+    try:
+        commands.run("voice-original-saved-drafts",
+            [*voice_arguments(plan, helper_path, helper_identity, "qualify"),
+             "--authorize-selected-drafts", "--policy-script", args.policy_script,
+             "--policy-sha256", plan["policy"]["sha256"], "--policy-prefix", args.policy_prefix,
+             "--policy-phase-record", phase_path, "--policy-phase-sha256", args.policy_phase_sha256,
+             "--qwen-qualification-sha256", qwen["sha256"],
+             "--toolkit-manifest-sha256", plan["toolkit_manifest"]["sha256"],
+             "--ffmpeg-manifest-sha256", plan["ffmpeg_manifest"]["sha256"]],
+            timeout=VOICE_NATIVE_SECONDS)
+        path = voice_work / "voice-qualify/qualification.json"
+        actual = validate_voice_result(decode(read_bound(path)), "qualify", qwen=qwen)
+        require(helper_identity == file_identity(helper_path)
+                and all(plan[key] == file_identity(path) for key, path in declarations.items()),
+                "A prepared voice input changed during the actual render.")
+        _, same_qwen = qwen_receipts(work, plan, plan["qwen_plan_sha256"])
+        require(same_qwen == qwen, "The original saved Qwen qualification changed during voice rendering.")
+        report.update(status="PASS", qualification=file_identity(path),
+            locales=[row["locale"] for row in actual["drafts"]],
+            saved_drafts_rendered=2, owned_families_settled=True)
+    except BaseException as error:
+        primary = error
+        report["error"] = {"class": type(error).__name__, "message": str(error)[:2000]}
+    finally:
+        primary = close_voice_identity(control, publisher, plan, before, manifest_raw,
+                                       report, primary, "voice-native")
+        primary = publish_final(work / "evidence/voice-native.json", report, primary)
+    if primary is not None:
+        raise primary
+    print(json.dumps({"status": report["status"], "saved_drafts_rendered": 2}, sort_keys=True))
+    return 0
+
+
 def execute(args):
     # read_plan revalidates every fixed identity again in the selected operation.
     _, _, plan, _, _ = read_plan(args)
-    return {"native-core": execute_core, "qwen-selected-fields": execute_qwen}[plan["operation"]](args)
+    return {"native-core": execute_core, "qwen-selected-fields": execute_qwen,
+            "omnivoice-drafts": execute_voice}[plan["operation"]](args)
 
 
 def main(argv=None):
@@ -1039,7 +1383,7 @@ def main(argv=None):
     incoming.add_argument("--product", type=Path, required=True)
     incoming.add_argument("--work", type=Path, required=True)
     incoming.add_argument("--binding", type=Path, required=True)
-    for operation in ("execute", "installed-observe", "prepare-qwen"):
+    for operation in ("execute", "installed-observe", "prepare-qwen", "prepare-voice"):
         command = actions.add_parser(operation)
         command.add_argument("--product", type=Path, required=True)
         command.add_argument("--work", type=Path, required=True)
@@ -1052,11 +1396,14 @@ def main(argv=None):
             command.add_argument("--policy-phase-sha256", required=True)
         elif operation == "prepare-qwen":
             command.add_argument("--accept-licenses", action="store_true")
+        elif operation == "prepare-voice":
+            command.add_argument("--accept-public-inputs", action="store_true")
         else:
             command.add_argument("--observation", choices=("before", "after"), required=True)
     args = parser.parse_args(argv)
     return {"receive": receive, "execute": execute,
-            "installed-observe": installed_observe, "prepare-qwen": prepare_qwen}[args.operation](args)
+            "installed-observe": installed_observe, "prepare-qwen": prepare_qwen,
+            "prepare-voice": prepare_voice}[args.operation](args)
 
 
 if __name__ == "__main__":

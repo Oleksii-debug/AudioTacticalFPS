@@ -449,5 +449,156 @@ class ReceiverBoundaries(unittest.TestCase):
                 RECEIVER.validate_qwen_result(result, "qualify")
 
 
+    def qwen_completion_fixture(self):
+        actual = self.qwen_result_fixture("qualify")
+        native = {"schema": "resonance.canonical-qwen-native/1", "status": "PASS",
+            "source_commit": RECEIVER.SOURCE_COMMIT, "source_tree": RECEIVER.SOURCE_TREE,
+            "plan_sha256": "c" * 64, "source_unchanged": True, "complete_bundle_unchanged": True,
+            "actual_model_calls": 2, "separately_submitted_saved_drafts": 2, "original_family_stopped": True}
+        _, policy, plan, _ = self.completed_core_fixture()
+        names = ["explicit-inert-fixed-" + str(i) for i in range(4)] + ["explicit-inert-qwen-server"]
+        policy.update(operation="qwen-selected-fields", plan_sha256="c" * 64,
+            removed_rule_names=names, native_server={"firewall_service": "Running",
+                "programs": [{"name": name, "explicit_inert": True} for name in names]})
+        return native, policy, actual, plan, "c" * 64
+
+    def test_voice_requires_both_actual_qwen_drafts_and_original_policy_cleanup(self):
+        values = self.qwen_completion_fixture()
+        self.assertIs(RECEIVER.validate_qwen_completion(*values), values[2])
+        self.assertFalse((self.root / "voice-selected").exists())
+
+    def test_unsettled_qwen_or_unrestored_rules_cannot_admit_voice_preparation(self):
+        for section, key, value in (
+            (0, "status", "FAIL"), (0, "actual_model_calls", 1),
+            (0, "separately_submitted_saved_drafts", 1), (0, "original_family_stopped", False),
+            (0, "plan_sha256", "0" * 64), (1, "operation", "native-core"),
+            (1, "cleanup_errors", ["Explicit original cleanup failure"]),
+            (1, "removed_rule_names", ["same"] * 5),
+            (1, "native_server", []), (1, "final_persistent_profiles", []),
+        ):
+            values = self.qwen_completion_fixture()
+            values[section][key] = value
+            with self.subTest(section=section, key=key), self.assertRaises(ValueError):
+                RECEIVER.validate_qwen_completion(*values)
+
+    def voice_input_fixture(self):
+        work = self.root / "voice-selected"
+        result = {"schema": "resonance.canonical-voice-inputs/1", "status": "INPUTS_PREPARED",
+            "acquisition_commit": "4658ac9ef4ced69ac942e8ba5a32c1686402711c",
+            "acquisition_tree": "8e6340a495ad27fce4425f568c282568047a6c92",
+            "helper_consumer": "4fb660975d74a13e4d20b484bfb60d2715fb83b4",
+            "helper_consumer_tree": "b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c",
+            "omnivoice_inference": "NOT_RUN", "reference_generation": "NOT_REPEATED",
+            "personal_recording": "NOT_USED", "input_seconds": 3600,
+            "inputs": {
+                "artifact": str(work / "input-observations/producer-original.zip"),
+                "reference": str(work / "input-observations/original-public-reference/public_piper_reference_24000.wav"),
+                "model": str(work / "inputs/public-models/omnivoice-base-Q4_K_M.gguf"),
+                "tokenizer": str(work / "inputs/public-models/omnivoice-tokenizer-Q4_K_M.gguf"),
+                "ffmpeg_runtime": str(work / "ffmpeg")},
+            "ffmpeg": {"path": str(work / "ffmpeg/ffmpeg.exe"),
+                "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+                "native_validation": "PASS"}}
+        return result, work
+
+    def test_fixed_original_public_inputs_do_not_authorize_another_reference_or_path(self):
+        result, work = self.voice_input_fixture()
+        self.assertIs(RECEIVER.validate_voice_inputs(result, work), result)
+        for field in result["inputs"]:
+            changed = copy.deepcopy(result)
+            changed["inputs"][field] = str(self.root / "other-owner-file")
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_inputs(changed, work)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_foreign_public_input_authority_or_unverified_media_is_refused(self):
+        for field, value in (
+            ("status", "FAIL"), ("acquisition_commit", "0" * 40),
+            ("helper_consumer", "0" * 40), ("reference_generation", "REPEATED"),
+            ("personal_recording", "USED"), ("input_seconds", 7200),
+            ("ffmpeg", {"native_validation": "NOT_RUN"}),
+        ):
+            result, work = self.voice_input_fixture()
+            result[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_inputs(result, work)
+
+    def voice_result_fixture(self, mode):
+        qwen = {"path": str(self.root / "qwen-selected/selected-fields-qualify/qualification.json"),
+                "bytes": 12, "sha256": "d" * 64}
+        result = {"schema": "resonance.omnivoice-drafts.installed/1", "status": "PASS",
+            "mode": mode, "source_commit": RECEIVER.SOURCE_COMMIT, "source_tree": RECEIVER.SOURCE_TREE,
+            "held_contexts_exited": True, "source_after_equal": True,
+            "installed_before": {"python_files": 480, "explicit_inert": True},
+            "installed_after": {"python_files": 480, "explicit_inert": True}}
+        if mode == "prepare":
+            result["toolkit_preparation"] = {
+                "status": "LOCAL_TOOLKIT_PREPARED", "runtime_family": "resonance-omnivoice-avx2-fma-v1",
+                "native_execution": "NOT_RUN", "profile_registration": "NOT_RUN"}
+        else:
+            result.update(qwen_qualification=qwen, prior_qwen_projects_unchanged=True,
+                owned_families_settled=True, toolkit_unchanged=True, ffmpeg_unchanged=True,
+                reader={"status": "PASS", "stop_owned_family_settled": True,
+                        "state_reopen_without_synthesis": True},
+                drafts=[{"status": "PASS", "locale": locale, "render_completed": True,
+                         "cached_reopen_no_native": True, "source_project_unchanged": True}
+                        for locale in ("en", "uk")],
+                external_socket_before={"external_socket": "DENIED", "winerror": 10013},
+                external_socket_after={"external_socket": "DENIED", "winerror": 10013})
+        return result, qwen
+
+    def test_installed_toolkit_preparation_is_separate_from_registration_and_inference(self):
+        result, _ = self.voice_result_fixture("prepare")
+        self.assertIs(RECEIVER.validate_voice_result(result, "prepare"), result)
+        for field, value in (("runtime_family", "legacy-omnivoice"), ("native_execution", "RUN"),
+                             ("profile_registration", "RUN"), ("status", "PARTIAL")):
+            changed = copy.deepcopy(result)
+            changed["toolkit_preparation"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_result(changed, "prepare")
+
+    def test_voice_refuses_other_installation_or_incomplete_held_closure(self):
+        for mode in ("prepare", "qualify"):
+            for field, value in (("held_contexts_exited", False), ("source_after_equal", False),
+                    ("source_commit", "0" * 40), ("installed_after", {"python_files": 479})):
+                result, qwen = self.voice_result_fixture(mode)
+                result[field] = value
+                with self.subTest(mode=mode, field=field), self.assertRaises(ValueError):
+                    RECEIVER.validate_voice_result(result, mode, qwen=qwen)
+        result, qwen = self.voice_result_fixture("qualify")
+        result["installed_before"] = result["installed_after"] = {"python_files": True}
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_voice_result(result, "qualify", qwen=qwen)
+
+    def test_actual_voice_result_binds_two_preserved_drafts_reader_stop_and_cache(self):
+        result, qwen = self.voice_result_fixture("qualify")
+        self.assertIs(RECEIVER.validate_voice_result(result, "qualify", qwen=qwen), result)
+        for field in ("render_completed", "cached_reopen_no_native", "source_project_unchanged"):
+            changed = copy.deepcopy(result)
+            changed["drafts"][1][field] = False
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_result(changed, "qualify", qwen=qwen)
+        for field in ("stop_owned_family_settled", "state_reopen_without_synthesis"):
+            changed = copy.deepcopy(result)
+            changed["reader"][field] = False
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_result(changed, "qualify", qwen=qwen)
+        changed = copy.deepcopy(result)
+        changed["drafts"][1]["locale"] = "en"
+        with self.assertRaises(ValueError):
+            RECEIVER.validate_voice_result(changed, "qualify", qwen=qwen)
+
+    def test_changed_qwen_voice_inputs_or_missing_actual_denial_cannot_report_pass(self):
+        for field, value in (("qwen_qualification", {"sha256": "0" * 64}),
+                ("prior_qwen_projects_unchanged", False), ("owned_families_settled", False),
+                ("toolkit_unchanged", False), ("ffmpeg_unchanged", False),
+                ("external_socket_before", {"external_socket": "CONNECTED", "winerror": None}),
+                ("external_socket_after", {"external_socket": "DENIED", "winerror": True})):
+            result, qwen = self.voice_result_fixture("qualify")
+            result[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECEIVER.validate_voice_result(result, "qualify", qwen=qwen)
+
+
 if __name__ == "__main__":
     unittest.main()
