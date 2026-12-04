@@ -1,0 +1,789 @@
+﻿2026-12-04T12:34:01.9854808Z Current runner version: '2.338.2'
+2026-12-04T12:34:02.0039478Z ##[group]Runner Image Provisioner
+2026-12-04T12:34:02.0040923Z Hosted Compute Agent
+2026-12-04T12:34:02.0041957Z Version: 20261111.635
+2026-12-04T12:34:02.0043152Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T12:34:02.0044567Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T12:34:02.0045831Z Worker ID: {4a1cbae6-658b-4ec4-b98f-fe6bb58f9cd3}
+2026-12-04T12:34:02.0047221Z Region: eastus
+2026-12-04T12:34:02.0048278Z Cloud: Azure
+2026-12-04T12:34:02.0049238Z ##[endgroup]
+2026-12-04T12:34:02.0051362Z ##[group]Operating System
+2026-12-04T12:34:02.0052524Z Microsoft Windows Server 2022
+2026-12-04T12:34:02.0053701Z 10.0.20348
+2026-12-04T12:34:02.0054590Z Datacenter
+2026-12-04T12:34:02.0055496Z ##[endgroup]
+2026-12-04T12:34:02.0056484Z ##[group]Runner Image
+2026-12-04T12:34:02.0057531Z Image: windows-2022
+2026-12-04T12:34:02.0058603Z Version: 20261129.381.1
+2026-12-04T12:34:02.0061352Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-04T12:34:02.0064453Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-04T12:34:02.0066254Z ##[endgroup]
+2026-12-04T12:34:02.0068169Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T12:34:02.0070898Z Contents: read
+2026-12-04T12:34:02.0071859Z Metadata: read
+2026-12-04T12:34:02.0072788Z ##[endgroup]
+2026-12-04T12:34:02.0075630Z Secret source: Actions
+2026-12-04T12:34:02.0077124Z Cache mode: write
+2026-12-04T12:34:02.0078288Z Prepare workflow directory
+2026-12-04T12:34:02.1106471Z Prepare all required actions
+2026-12-04T12:34:02.1176570Z Getting action download info
+2026-12-04T12:34:02.3353442Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-04T12:34:02.5424978Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-04T12:34:02.7509913Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-04T12:34:03.2691901Z Complete job name: Windows x64 / isolated installed diarization diagnostic
+2026-12-04T12:34:03.7648212Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T12:34:03.7649761Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-04T12:34:03.7651110Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:03.7850170Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T12:34:03.7851996Z env:
+2026-12-04T12:34:03.7852863Z   PYTHONUTF8: 1
+2026-12-04T12:34:03.7853807Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:34:03.7854848Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:34:03.7856016Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:03.7857064Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:34:03.7858043Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:03.7859187Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:34:03.7860353Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:34:03.7861375Z   DO_NOT_TRACK: 1
+2026-12-04T12:34:03.7862287Z ##[endgroup]
+2026-12-04T12:34:14.9007596Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-04T12:34:14.9008115Z with:
+2026-12-04T12:34:14.9008382Z   ref: 4237e60e83f568228c911a73a58f4cf2cb95137c
+2026-12-04T12:34:14.9008704Z   fetch-depth: 2
+2026-12-04T12:34:14.9008948Z   persist-credentials: false
+2026-12-04T12:34:14.9009247Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:34:14.9012006Z   token: ***
+2026-12-04T12:34:14.9012232Z   ssh-strict: true
+2026-12-04T12:34:14.9012454Z   ssh-user: git
+2026-12-04T12:34:14.9012664Z   clean: true
+2026-12-04T12:34:14.9012897Z   sparse-checkout-cone-mode: true
+2026-12-04T12:34:14.9013184Z   fetch-tags: false
+2026-12-04T12:34:14.9013415Z   show-progress: true
+2026-12-04T12:34:14.9013661Z   lfs: false
+2026-12-04T12:34:14.9013871Z   submodules: false
+2026-12-04T12:34:14.9015744Z   set-safe-directory: true
+2026-12-04T12:34:14.9016029Z   allow-unsafe-pr-checkout: false
+2026-12-04T12:34:14.9016307Z env:
+2026-12-04T12:34:14.9016547Z   PYTHONUTF8: 1
+2026-12-04T12:34:14.9016777Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:34:14.9017249Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:34:14.9017618Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:14.9017860Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:34:14.9018087Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:14.9018350Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:34:14.9018623Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:34:14.9018862Z   DO_NOT_TRACK: 1
+2026-12-04T12:34:14.9019073Z ##[endgroup]
+2026-12-04T12:34:15.0403180Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:34:15.0404623Z ##[group]Getting Git version info
+2026-12-04T12:34:15.0405079Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T12:34:15.1318433Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:34:15.1600741Z git version 2.56.1.windows.1
+2026-12-04T12:34:15.1644029Z ##[endgroup]
+2026-12-04T12:34:15.1651864Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\af43120a-6a85-4e71-8a5f-cd1c85b2901c\.gitconfig'
+2026-12-04T12:34:15.1672549Z Temporarily overriding HOME='D:\a\_temp\af43120a-6a85-4e71-8a5f-cd1c85b2901c' before making global git config changes
+2026-12-04T12:34:15.1673993Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:34:15.1682373Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T12:34:15.1971760Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-04T12:34:15.1975890Z ##[group]Determining repository object format
+2026-12-04T12:34:15.1977862Z ##[endgroup]
+2026-12-04T12:34:15.1978963Z ##[group]Initializing the repository
+2026-12-04T12:34:15.1987333Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T12:34:15.2759210Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-04T12:34:15.2802607Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:34:15.3421414Z ##[endgroup]
+2026-12-04T12:34:15.3422756Z ##[group]Disabling automatic garbage collection
+2026-12-04T12:34:15.3431484Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-04T12:34:15.3738569Z ##[endgroup]
+2026-12-04T12:34:15.3739341Z ##[group]Setting up auth
+2026-12-04T12:34:15.3739929Z Removing SSH command configuration
+2026-12-04T12:34:15.3750264Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:34:15.4044213Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:34:17.8842429Z Removing HTTP extra header
+2026-12-04T12:34:17.8860085Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:34:17.9152252Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:34:18.3772760Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:34:18.3782525Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:34:18.4089228Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:34:18.8792690Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-04T12:34:18.9098761Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:18.9389100Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:18.9726218Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:19.0086336Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:19.0307959Z ##[endgroup]
+2026-12-04T12:34:19.0308438Z ##[group]Fetching the repository
+2026-12-04T12:34:19.0319422Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 4237e60e83f568228c911a73a58f4cf2cb95137c
+2026-12-04T12:34:25.6454965Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-04T12:34:25.6455912Z  * branch            4237e60e83f568228c911a73a58f4cf2cb95137c -> FETCH_HEAD
+2026-12-04T12:34:25.6499624Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4237e60e83f568228c911a73a58f4cf2cb95137c^{object}
+2026-12-04T12:34:25.6814278Z 4237e60e83f568228c911a73a58f4cf2cb95137c
+2026-12-04T12:34:25.6841141Z ##[endgroup]
+2026-12-04T12:34:25.6841805Z ##[group]Determining the checkout info
+2026-12-04T12:34:25.6843376Z ##[endgroup]
+2026-12-04T12:34:25.6851351Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-04T12:34:25.7291183Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-04T12:34:25.7593694Z ##[group]Checking out the ref
+2026-12-04T12:34:25.7601699Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4237e60e83f568228c911a73a58f4cf2cb95137c
+2026-12-04T12:34:26.7890908Z Updating files:  67% (2898/4266)
+2026-12-04T12:34:26.7982590Z Updating files:  68% (2901/4266)
+2026-12-04T12:34:26.8067446Z Updating files:  69% (2944/4266)
+2026-12-04T12:34:26.8140812Z Updating files:  70% (2987/4266)
+2026-12-04T12:34:26.8218545Z Updating files:  71% (3029/4266)
+2026-12-04T12:34:26.8297570Z Updating files:  72% (3072/4266)
+2026-12-04T12:34:26.8381282Z Updating files:  73% (3115/4266)
+2026-12-04T12:34:26.8457834Z Updating files:  74% (3157/4266)
+2026-12-04T12:34:26.8545475Z Updating files:  75% (3200/4266)
+2026-12-04T12:34:26.8634131Z Updating files:  76% (3243/4266)
+2026-12-04T12:34:26.8722286Z Updating files:  77% (3285/4266)
+2026-12-04T12:34:26.8813946Z Updating files:  78% (3328/4266)
+2026-12-04T12:34:26.8896378Z Updating files:  79% (3371/4266)
+2026-12-04T12:34:26.8985243Z Updating files:  80% (3413/4266)
+2026-12-04T12:34:26.9128525Z Updating files:  81% (3456/4266)
+2026-12-04T12:34:26.9213233Z Updating files:  82% (3499/4266)
+2026-12-04T12:34:26.9305713Z Updating files:  83% (3541/4266)
+2026-12-04T12:34:26.9392074Z Updating files:  84% (3584/4266)
+2026-12-04T12:34:26.9480180Z Updating files:  85% (3627/4266)
+2026-12-04T12:34:26.9563139Z Updating files:  86% (3669/4266)
+2026-12-04T12:34:26.9646274Z Updating files:  87% (3712/4266)
+2026-12-04T12:34:26.9734073Z Updating files:  88% (3755/4266)
+2026-12-04T12:34:26.9821711Z Updating files:  89% (3797/4266)
+2026-12-04T12:34:26.9912785Z Updating files:  90% (3840/4266)
+2026-12-04T12:34:26.9998351Z Updating files:  91% (3883/4266)
+2026-12-04T12:34:27.0094824Z Updating files:  92% (3925/4266)
+2026-12-04T12:34:27.0184660Z Updating files:  93% (3968/4266)
+2026-12-04T12:34:27.0280204Z Updating files:  94% (4011/4266)
+2026-12-04T12:34:27.0426314Z Updating files:  95% (4053/4266)
+2026-12-04T12:34:27.0530119Z Updating files:  96% (4096/4266)
+2026-12-04T12:34:27.0615596Z Updating files:  97% (4139/4266)
+2026-12-04T12:34:27.0702844Z Updating files:  98% (4181/4266)
+2026-12-04T12:34:27.0792895Z Updating files:  99% (4224/4266)
+2026-12-04T12:34:27.0793559Z Updating files: 100% (4266/4266)
+2026-12-04T12:34:27.0793854Z Updating files: 100% (4266/4266), done.
+2026-12-04T12:34:27.0921646Z Note: switching to '4237e60e83f568228c911a73a58f4cf2cb95137c'.
+2026-12-04T12:34:27.0922037Z 
+2026-12-04T12:34:27.0922251Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T12:34:27.0922741Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T12:34:27.0923225Z state without impacting any branches by switching back to a branch.
+2026-12-04T12:34:27.0923761Z 
+2026-12-04T12:34:27.0924096Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T12:34:27.0924799Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T12:34:27.0925056Z 
+2026-12-04T12:34:27.0925185Z   git switch -c <new-branch-name>
+2026-12-04T12:34:27.0925532Z 
+2026-12-04T12:34:27.0925647Z Or undo this operation with:
+2026-12-04T12:34:27.0925808Z 
+2026-12-04T12:34:27.0925894Z   git switch -
+2026-12-04T12:34:27.0926015Z 
+2026-12-04T12:34:27.0926218Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T12:34:27.0926523Z 
+2026-12-04T12:34:27.0926770Z HEAD is now at 4237e60 Diagnose unchanged installed diarization suite under Windows locale
+2026-12-04T12:34:27.1067104Z ##[endgroup]
+2026-12-04T12:34:27.1473064Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-04T12:34:27.1737428Z 4237e60e83f568228c911a73a58f4cf2cb95137c
+2026-12-04T12:34:27.1771027Z ##[group]Removing auth
+2026-12-04T12:34:27.1771320Z Removing SSH command configuration
+2026-12-04T12:34:27.1779642Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:34:27.2068899Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:34:27.6903358Z Removing HTTP extra header
+2026-12-04T12:34:27.6913259Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:34:27.7202709Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:34:28.1905220Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:34:28.1916536Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:34:28.2173195Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T12:34:28.2174900Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T12:34:28.2175622Z includeif.gitdir:/github/workspace/.git.path
+2026-12-04T12:34:28.2176284Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T12:34:28.2206782Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-04T12:34:28.2460075Z D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:28.2493519Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-5fa72d60\-a430\-4099\-996a\-3dd3b4a46f77\.config
+2026-12-04T12:34:28.2788356Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-04T12:34:28.3042027Z D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:28.3073932Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-5fa72d60\-a430\-4099\-996a\-3dd3b4a46f77\.config
+2026-12-04T12:34:28.3365988Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-04T12:34:28.3626848Z /github/runner_temp/git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:28.3658978Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5fa72d60\-a430\-4099\-996a\-3dd3b4a46f77\.config
+2026-12-04T12:34:28.3949624Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-04T12:34:28.4210219Z /github/runner_temp/git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config
+2026-12-04T12:34:28.4241612Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5fa72d60\-a430\-4099\-996a\-3dd3b4a46f77\.config
+2026-12-04T12:34:28.4523488Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:34:28.9093154Z Removing credentials config 'D:\a\_temp\git-credentials-5fa72d60-a430-4099-996a-3dd3b4a46f77.config'
+2026-12-04T12:34:28.9104415Z ##[endgroup]
+2026-12-04T12:34:28.9410059Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-04T12:34:28.9410653Z with:
+2026-12-04T12:34:28.9410908Z   python-version: 3.11
+2026-12-04T12:34:28.9411154Z   architecture: x64
+2026-12-04T12:34:28.9411376Z   check-latest: false
+2026-12-04T12:34:28.9414363Z   token: ***
+2026-12-04T12:34:28.9414734Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-04T12:34:28.9415171Z   update-environment: true
+2026-12-04T12:34:28.9415424Z   allow-prereleases: false
+2026-12-04T12:34:28.9415670Z   freethreaded: false
+2026-12-04T12:34:28.9415890Z env:
+2026-12-04T12:34:28.9416076Z   PYTHONUTF8: 1
+2026-12-04T12:34:28.9416292Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:34:28.9416531Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:34:28.9416808Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:28.9417037Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:34:28.9417253Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:28.9417549Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:34:28.9417817Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:34:28.9418048Z   DO_NOT_TRACK: 1
+2026-12-04T12:34:28.9418244Z ##[endgroup]
+2026-12-04T12:34:29.0754585Z ##[group]Installed versions
+2026-12-04T12:34:29.0923421Z Successfully set up CPython (3.11.9)
+2026-12-04T12:34:29.0924178Z ##[endgroup]
+2026-12-04T12:34:29.1134445Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T12:34:29.1134898Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T12:34:29.1135293Z [36;1mNew-Item -ItemType Directory -Force 'ci-results' | Out-Null[0m
+2026-12-04T12:34:29.1135674Z [36;1m$head = (git rev-parse HEAD).Trim()[0m
+2026-12-04T12:34:29.1136245Z [36;1mif ($LASTEXITCODE -ne 0 -or $head -ne $env:GITHUB_SHA) { throw 'The checked-out source differs from the event commit.' }[0m
+2026-12-04T12:34:29.1136827Z [36;1m$tree = (git rev-parse 'HEAD^{tree}').Trim()[0m
+2026-12-04T12:34:29.1137362Z [36;1mif ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }[0m
+2026-12-04T12:34:29.1137976Z [36;1m$parent = (git show -s --format=%P HEAD).Trim()[0m
+2026-12-04T12:34:29.1138694Z [36;1mif ($LASTEXITCODE -ne 0 -or $parent -ne '5f17bbfd8b7bd3035600bd8d89949c69fa0bdb59') { throw 'The diagnostic must be the reviewed direct descendant.' }[0m
+2026-12-04T12:34:29.1140173Z [36;1m$pins = [ordered]@{[0m
+2026-12-04T12:34:29.1140611Z [36;1m  'tests/test_transcription_diarization.py' = 'a7ad976b94d38a922282051838e4e8d595cc38a3'[0m
+2026-12-04T12:34:29.1141228Z [36;1m  'tests/test_transcription_subtitles.py' = '5b7eb42df7f903819cd67bd7b2eeae424e1a6014'[0m
+2026-12-04T12:34:29.1141823Z [36;1m  'tests/test_transcription_service.py' = 'cf68daa2327eccc2621671df914735f885548f69'[0m
+2026-12-04T12:34:29.1142362Z [36;1m  'scripts/ci_check.py' = 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'[0m
+2026-12-04T12:34:29.1142923Z [36;1m  'src/carr_library/audio/capture_process.py' = 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8'[0m
+2026-12-04T12:34:29.1143522Z [36;1m  'src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'[0m
+2026-12-04T12:34:29.1144041Z [36;1m  'pyproject.toml' = 'af9a5c2571cb9577740fdaacc2d67e560893ecf0'[0m
+2026-12-04T12:34:29.1144526Z [36;1m  'packaging/windows-cp311.lock' = '70203838a49053d37fb3f3edc79bcdf223a40f4b'[0m
+2026-12-04T12:34:29.1145170Z [36;1m  'packaging/supplied-asr-build-requirements.txt' = 'ca4555842f98f51c6dd9f056ecee6440e1fc1027'[0m
+2026-12-04T12:34:29.1145636Z [36;1m}[0m
+2026-12-04T12:34:29.1145835Z [36;1mforeach ($path in $pins.Keys) {[0m
+2026-12-04T12:34:29.1146157Z [36;1m  $observed = (git hash-object -- $path).Trim()[0m
+2026-12-04T12:34:29.1146696Z [36;1m  if ($LASTEXITCODE -ne 0 -or $observed -ne $pins[$path]) { throw ('A reviewed source input changed: ' + $path) }[0m
+2026-12-04T12:34:29.1147173Z [36;1m}[0m
+2026-12-04T12:34:29.1147522Z [36;1m$controller = (git hash-object -- scripts/diagnose_installed_diarization.py).Trim()[0m
+2026-12-04T12:34:29.1148311Z [36;1mif ($LASTEXITCODE -ne 0 -or $controller -ne 'e5a8875c948361188eed26b4af111b962dca8f6b') { throw 'The reviewed diagnostic controller changed.' }[0m
+2026-12-04T12:34:29.1149273Z [36;1mpython -B -c "import ast,pathlib; ast.parse(pathlib.Path('scripts/diagnose_installed_diarization.py').read_text(encoding='utf-8'))"[0m
+2026-12-04T12:34:29.1149921Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:29.1150220Z [36;1m[ordered]@{[0m
+2026-12-04T12:34:29.1150657Z [36;1m  schema = 'resonance.diarization-diagnostic-source/1'; source_commit = $head; source_tree = $tree;[0m
+2026-12-04T12:34:29.1151343Z [36;1m  source_parent = $parent; reviewed_public_source = '65ec843fea6818857064a5a8d48ab76b8fa6b8c9';[0m
+2026-12-04T12:34:29.1151958Z [36;1m  run_id = $env:GITHUB_RUN_ID; run_attempt = $env:GITHUB_RUN_ATTEMPT; job = $env:GITHUB_JOB;[0m
+2026-12-04T12:34:29.1152459Z [36;1m  reviewed_blobs = $pins; controller_blob = $controller;[0m
+2026-12-04T12:34:29.1152913Z [36;1m  suite = 'tests/test_transcription_diarization.py'; expected_cases = 79;[0m
+2026-12-04T12:34:29.1153441Z [36;1m  execution_mode = 'isolated-installed'; expected_installed_python_files = 474;[0m
+2026-12-04T12:34:29.1153928Z [36;1m  network_policy = 'offline'; module_timeout_seconds = 600;[0m
+2026-12-04T12:34:29.1155766Z [36;1m  expected_utf8_mode = 0; expected_locale = 'cp1252';[0m
+2026-12-04T12:34:29.1156303Z [36;1m  python_scope = 'hosted Windows x64 CPython 3.11.x; actual version recorded';[0m
+2026-12-04T12:34:29.1156781Z [36;1m  models = 'NOT_RUN'; full_bundle_qualification = 'NOT_RUN'[0m
+2026-12-04T12:34:29.1157327Z [36;1m} | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'ci-results/diarization-source.json'[0m
+2026-12-04T12:34:29.1242495Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T12:34:29.1242850Z env:
+2026-12-04T12:34:29.1243028Z   PYTHONUTF8: 1
+2026-12-04T12:34:29.1243234Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:34:29.1243463Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:34:29.1243713Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:29.1243924Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:34:29.1244129Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:29.1244363Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:34:29.1244606Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:34:29.1244959Z   DO_NOT_TRACK: 1
+2026-12-04T12:34:29.1245236Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:29.1245699Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:34:29.1246147Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:29.1246546Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:29.1246946Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:29.1247259Z ##[endgroup]
+2026-12-04T12:34:30.9079499Z ##[group]Run $environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'
+2026-12-04T12:34:30.9080154Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'[0m
+2026-12-04T12:34:30.9080561Z [36;1mpython -m venv $environment[0m
+2026-12-04T12:34:30.9080876Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9081252Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-12-04T12:34:30.9081742Z [36;1m"CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-04T12:34:30.9082256Z [36;1mNew-Item -ItemType Directory -Force 'ci-results' | Out-Null[0m
+2026-12-04T12:34:30.9082713Z [36;1mgit rev-parse HEAD | Set-Content 'ci-results/tested-commit.txt'[0m
+2026-12-04T12:34:30.9083128Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9083633Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-04T12:34:30.9084293Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9084897Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0[0m
+2026-12-04T12:34:30.9085482Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9085976Z [36;1m& $python -m pip install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt[0m
+2026-12-04T12:34:30.9086486Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9086804Z [36;1m& $python -m pip install --no-deps .[0m
+2026-12-04T12:34:30.9087133Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9087437Z [36;1m& $python -m pip check[0m
+2026-12-04T12:34:30.9087718Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9088177Z [36;1m& $python -m pip list --format=json | Set-Content 'ci-results/installed-packages.json'[0m
+2026-12-04T12:34:30.9088650Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9089843Z [36;1m& $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-results/native-runtime.json'[0m
+2026-12-04T12:34:30.9091097Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-04T12:34:30.9129516Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T12:34:30.9129860Z env:
+2026-12-04T12:34:30.9130040Z   PYTHONUTF8: 1
+2026-12-04T12:34:30.9130245Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:34:30.9130471Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:34:30.9130728Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:30.9130939Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:34:30.9131135Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:34:30.9131367Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:34:30.9131599Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:34:30.9131795Z   DO_NOT_TRACK: 1
+2026-12-04T12:34:30.9132060Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:30.9132503Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:34:30.9132944Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:30.9133338Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:30.9133888Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:34:30.9134196Z ##[endgroup]
+2026-12-04T12:34:38.2780402Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-04T12:34:38.4584141Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-04T12:34:38.5952812Z      -------------------------------------- 325.6/325.6 kB 2.5 MB/s eta 0:00:00
+2026-12-04T12:34:38.6247415Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-04T12:34:38.6296204Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-04T12:34:38.7314176Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-04T12:34:38.7367162Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-04T12:34:39.1331433Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-04T12:34:39.1440702Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-04T12:34:39.1961702Z      ---------------------------------------- 4.0/4.0 MB 87.4 MB/s eta 0:00:00
+2026-12-04T12:34:39.4936849Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-04T12:34:39.5054743Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-04T12:34:39.6485646Z      --------------------------------------- 12.6/12.6 MB 81.8 MB/s eta 0:00:00
+2026-12-04T12:34:39.8940361Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-04T12:34:39.8991473Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-04T12:34:39.9670768Z      ---------------------------------------- 7.3/7.3 MB 117.2 MB/s eta 0:00:00
+2026-12-04T12:34:40.0156958Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-04T12:34:40.0213147Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-04T12:34:40.0779968Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-04T12:34:40.0830334Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-04T12:34:40.1042674Z      ------------------------------------- 421.0/421.0 kB 25.7 MB/s eta 0:00:00
+2026-12-04T12:34:40.2763103Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-04T12:34:40.2824877Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-04T12:34:40.3294046Z      ---------------------------------------- 3.9/3.9 MB 82.5 MB/s eta 0:00:00
+2026-12-04T12:34:40.3589858Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-04T12:34:40.3641958Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-04T12:34:40.3830958Z      ------------------------------------- 253.0/253.0 kB 15.2 MB/s eta 0:00:00
+2026-12-04T12:34:40.4123085Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-04T12:34:40.4169566Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-04T12:34:40.4354438Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-12-04T12:34:40.4825292Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-04T12:34:40.4883015Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-04T12:34:40.6304555Z      --------------------------------------- 16.5/16.5 MB 93.8 MB/s eta 0:00:00
+2026-12-04T12:34:40.6741494Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-04T12:34:40.6788309Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-04T12:34:40.6968436Z      ---------------------------------------- 50.1/50.1 kB 2.7 MB/s eta 0:00:00
+2026-12-04T12:34:40.7334932Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-04T12:34:40.7389040Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-04T12:34:40.7625736Z      -------------------------------------- 137.5/137.5 kB 8.0 MB/s eta 0:00:00
+2026-12-04T12:34:40.7992511Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-04T12:34:40.8076657Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-04T12:34:40.8273519Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-12-04T12:34:41.1176153Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-04T12:34:41.1231221Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-04T12:34:41.1720647Z      ---------------------------------------- 3.8/3.8 MB 123.0 MB/s eta 0:00:00
+2026-12-04T12:34:41.3158975Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-04T12:34:41.3250489Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-04T12:34:41.3437309Z      ------------------------------------- 185.1/185.1 kB 10.9 MB/s eta 0:00:00
+2026-12-04T12:34:41.3641896Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-04T12:34:41.3687364Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-04T12:34:41.3860639Z      ---------------------------------------- 62.6/62.6 kB 3.3 MB/s eta 0:00:00
+2026-12-04T12:34:41.6188505Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-04T12:34:47.9349366Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-04T12:34:49.5819930Z Collecting pytest==9.0.2
+2026-12-04T12:34:49.7630206Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-04T12:34:49.9563532Z Collecting reportlab==4.4.9
+2026-12-04T12:34:49.9612997Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-04T12:34:50.0051029Z Collecting openpyxl==3.1.5
+2026-12-04T12:34:50.0095046Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T12:34:50.1720578Z Collecting setuptools==84.2.1
+2026-12-04T12:34:50.1808196Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-04T12:34:50.2405868Z Collecting wheel==0.48.0
+2026-12-04T12:34:50.2449480Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-04T12:34:50.4873458Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-12-04T12:34:50.4918755Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-12-04T12:34:50.5868476Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-04T12:34:50.5913183Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-04T12:34:50.6381871Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-12-04T12:34:50.6448941Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-04T12:34:50.8568490Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-04T12:34:50.9522004Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-04T12:34:51.0843309Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-04T12:34:51.0896429Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-04T12:34:51.1340491Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\carr-windows-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-04T12:34:51.3502627Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-04T12:34:51.3549216Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-04T12:34:51.5712089Z      -------------------------------------- 44.2/44.2 kB 198.5 kB/s eta 0:00:00
+2026-12-04T12:34:51.7761218Z Collecting et-xmlfile (from openpyxl==3.1.5)
+2026-12-04T12:34:51.7881247Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-04T12:34:51.9032558Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-04T12:34:51.9335312Z    --------------------------------------- 374.8/374.8 kB 11.8 MB/s eta 0:00:00
+2026-12-04T12:34:51.9376671Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-04T12:34:51.9710150Z    ---------------------------------------- 2.0/2.0 MB 121.5 MB/s eta 0:00:00
+2026-12-04T12:34:51.9761651Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-04T12:34:51.9976198Z    --------------------------------------- 250.9/250.9 kB 16.0 MB/s eta 0:00:00
+2026-12-04T12:34:52.0017417Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-04T12:34:52.0345656Z    --------------------------------------- 876.3/876.3 kB 54.1 MB/s eta 0:00:00
+2026-12-04T12:34:52.0394069Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-04T12:34:52.0586352Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-04T12:34:52.0768682Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-04T12:34:52.0931003Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-04T12:34:52.1152595Z    ---------------------------------------- 140.0/140.0 kB 4.2 MB/s eta 0:00:00
+2026-12-04T12:34:52.1194521Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-04T12:34:52.1497656Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-04T12:34:52.2057973Z    ---------------------------------------- 1.3/1.3 MB 27.0 MB/s eta 0:00:00
+2026-12-04T12:34:52.2102349Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-04T12:34:52.2287036Z    --------------------------------------- 212.9/212.9 kB 12.7 MB/s eta 0:00:00
+2026-12-04T12:34:52.2327966Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-04T12:34:52.4346612Z Installing collected packages: setuptools, pygments, pluggy, packaging, iniconfig, et-xmlfile, colorama, charset-normalizer, wheel, reportlab, pytest, openpyxl
+2026-12-04T12:34:52.4348024Z   Attempting uninstall: setuptools
+2026-12-04T12:34:52.4446794Z     Found existing installation: setuptools 65.5.0
+2026-12-04T12:34:52.5042726Z     Uninstalling setuptools-65.5.0:
+2026-12-04T12:34:52.5865069Z       Successfully uninstalled setuptools-65.5.0
+2026-12-04T12:34:55.7761714Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 et-xmlfile-2.0.0 iniconfig-2.3.1 openpyxl-3.1.5 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9 setuptools-84.2.1 wheel-0.48.0
+2026-12-04T12:34:57.0779821Z Collecting installer==0.7.0 (from -r packaging/supplied-asr-build-requirements.txt (line 2))
+2026-12-04T12:34:57.2458008Z   Downloading installer-0.7.0-py3-none-any.whl.metadata (936 bytes)
+2026-12-04T12:34:57.2610780Z Requirement already satisfied: packaging==26.4 in d:\a\_temp\carr-windows-python\lib\site-packages (from -r packaging/supplied-asr-build-requirements.txt (line 3)) (26.4)
+2026-12-04T12:34:57.2681905Z Downloading installer-0.7.0-py3-none-any.whl (453 kB)
+2026-12-04T12:34:57.4015439Z    ---------------------------------------- 453.8/453.8 kB 4.1 MB/s eta 0:00:00
+2026-12-04T12:34:57.5369061Z Installing collected packages: installer
+2026-12-04T12:34:57.5732317Z Successfully installed installer-0.7.0
+2026-12-04T12:34:58.6272305Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-12-04T12:34:58.6317317Z   Installing build dependencies: started
+2026-12-04T12:35:01.9362633Z   Installing build dependencies: finished with status 'done'
+2026-12-04T12:35:01.9378318Z   Getting requirements to build wheel: started
+2026-12-04T12:35:03.1364670Z   Getting requirements to build wheel: finished with status 'done'
+2026-12-04T12:35:03.1392625Z   Preparing metadata (pyproject.toml): started
+2026-12-04T12:35:04.4156980Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-04T12:35:04.4220444Z Building wheels for collected packages: universal-research-library
+2026-12-04T12:35:04.4251495Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-04T12:35:07.0495802Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-04T12:35:07.0539400Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2723550 sha256=eaa81aa1c19d5fa0a4c67316e7310e068d45c398b788ab787ed6527800c2d147
+2026-12-04T12:35:07.0541827Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-12-04T12:35:07.0642708Z Successfully built universal-research-library
+2026-12-04T12:35:07.0645376Z Installing collected packages: universal-research-library
+2026-12-04T12:35:08.9240735Z Successfully installed universal-research-library-0.2.0.dev3
+2026-12-04T12:35:09.6597909Z No broken requirements found.
+2026-12-04T12:35:10.3864708Z {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "sqlite": "3.45.1", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-12-04T12:35:10.4321096Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-04T12:35:10.4321525Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-04T12:35:10.4322093Z [36;1m& $env:CARR_PYTHON scripts/diagnose_installed_diarization.py 2>&1 | Tee-Object 'ci-results/diarization-module.txt'[0m
+2026-12-04T12:35:10.4322639Z [36;1m$code = $LASTEXITCODE[0m
+2026-12-04T12:35:10.4322877Z [36;1m[ordered]@{[0m
+2026-12-04T12:35:10.4323172Z [36;1m  status = $(if ($code -eq 0) { 'PASS' } else { 'FAIL' });[0m
+2026-12-04T12:35:10.4323518Z [36;1m  controller_exit = $code;[0m
+2026-12-04T12:35:10.4324080Z [36;1m  log_sha256 = (Get-FileHash -LiteralPath 'ci-results/diarization-module.txt' -Algorithm SHA256).Hash.ToLowerInvariant()[0m
+2026-12-04T12:35:10.4324844Z [36;1m} | ConvertTo-Json | Set-Content -Encoding utf8 'ci-results/diarization-invocation.json'[0m
+2026-12-04T12:35:10.4325303Z [36;1mif ($code -ne 0) { exit $code }[0m
+2026-12-04T12:35:10.4364519Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-04T12:35:10.4364876Z env:
+2026-12-04T12:35:10.4365054Z   PYTHONUTF8: 1
+2026-12-04T12:35:10.4365251Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:35:10.4365471Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:35:10.4365716Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:35:10.4365923Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:35:10.4366122Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:35:10.4366363Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:35:10.4366603Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:35:10.4366808Z   DO_NOT_TRACK: 1
+2026-12-04T12:35:10.4367078Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:10.4367519Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:35:10.4367965Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:10.4368359Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:10.4368783Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:10.4369187Z   CARR_PYTHON: D:\a\_temp\carr-windows-python\Scripts\python.exe
+2026-12-04T12:35:10.4369507Z ##[endgroup]
+2026-12-04T12:35:26.2407783Z {"base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64", "dont_write_bytecode": true, "executable": "D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe", "full_bundle_qualification": "NOT_RUN", "hosted_python_311_x": true, "ignore_environment": 1, "installed_origins": {"bootstrap": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\bootstrap", "carr_library": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library"}, "isolated": 1, "locale_encoding": "cp1252", "models": "NOT_RUN", "platform": "win32", "pointer_bits": 64, "preferred_encoding": "cp1252", "prefix": "D:\\a\\_temp\\carr-windows-python", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "resonance.diarization-installed-identity/1", "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c", "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9", "status": "PASS", "stdout_encoding": "cp1252", "utf8_mode": 0, "verified_python_files": 474}
+2026-12-04T12:35:26.2414598Z PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+2026-12-04T12:35:26.2415551Z ============================= test session starts =============================
+2026-12-04T12:35:26.2416528Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-windows-python\Scripts\python.exe
+2026-12-04T12:35:26.2417427Z cachedir: .pytest_cache
+2026-12-04T12:35:26.2417969Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-04T12:35:26.2418585Z configfile: pyproject.toml
+2026-12-04T12:35:26.2419788Z collecting ... collected 79 items
+2026-12-04T12:35:26.2422442Z 
+2026-12-04T12:35:26.2425621Z tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process PASSED [  1%]
+2026-12-04T12:35:26.2431112Z tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted] PASSED [  2%]
+2026-12-04T12:35:26.2432836Z tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights] PASSED [  3%]
+2026-12-04T12:35:26.2434228Z tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin] PASSED [  5%]
+2026-12-04T12:35:26.2435584Z tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model] PASSED [  6%]
+2026-12-04T12:35:26.2438327Z tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra] PASSED [  7%]
+2026-12-04T12:35:26.2439928Z tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting] PASSED [  8%]
+2026-12-04T12:35:26.2442534Z tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform] PASSED [ 10%]
+2026-12-04T12:35:26.2444951Z tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation FAILED [ 11%]
+2026-12-04T12:35:26.2446573Z tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence PASSED [ 12%]
+2026-12-04T12:35:26.2449454Z tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure] PASSED [ 13%]
+2026-12-04T12:35:26.2451211Z tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8] PASSED [ 15%]
+2026-12-04T12:35:26.2454269Z tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing] PASSED [ 16%]
+2026-12-04T12:35:26.2456040Z tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow] PASSED [ 17%]
+2026-12-04T12:35:26.2459111Z tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow] PASSED [ 18%]
+2026-12-04T12:35:26.2460801Z tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes] PASSED [ 20%]
+2026-12-04T12:35:26.2463378Z tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration] PASSED [ 21%]
+2026-12-04T12:35:26.2465084Z tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch PASSED [ 22%]
+2026-12-04T12:35:26.2467689Z tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project] PASSED [ 24%]
+2026-12-04T12:35:26.2469985Z tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original] PASSED [ 25%]
+2026-12-04T12:35:26.2471748Z tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model] PASSED [ 26%]
+2026-12-04T12:35:26.2474886Z tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel] PASSED [ 27%]
+2026-12-04T12:35:26.2477540Z tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release PASSED [ 29%]
+2026-12-04T12:35:26.2479136Z tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged PASSED [ 30%]
+2026-12-04T12:35:26.2482030Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\xff] PASSED [ 31%]
+2026-12-04T12:35:26.2483983Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 32%]
+2026-12-04T12:35:26.2486228Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 34%]
+2026-12-04T12:35:26.2489523Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 35%]
+2026-12-04T12:35:26.2491841Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 36%]
+2026-12-04T12:35:26.2494356Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 37%]
+2026-12-04T12:35:26.2496578Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 39%]
+2026-12-04T12:35:26.2498795Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\n] PASSED [ 40%]
+2026-12-04T12:35:26.2501218Z tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 41%]
+2026-12-04T12:35:26.2503099Z tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget PASSED [ 43%]
+2026-12-04T12:35:26.2504497Z tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256] PASSED [ 44%]
+2026-12-04T12:35:26.2505845Z tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope] PASSED [ 45%]
+2026-12-04T12:35:26.2507407Z tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime] PASSED [ 46%]
+2026-12-04T12:35:26.2510002Z tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation] PASSED [ 48%]
+2026-12-04T12:35:26.2512306Z tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False] PASSED [ 49%]
+2026-12-04T12:35:26.2513991Z tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True] PASSED [ 50%]
+2026-12-04T12:35:26.2516599Z tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run PASSED [ 51%]
+2026-12-04T12:35:26.2518270Z tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library] PASSED [ 53%]
+2026-12-04T12:35:26.2521082Z tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli] PASSED [ 54%]
+2026-12-04T12:35:26.2522814Z tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17] PASSED [ 55%]
+2026-12-04T12:35:26.2525569Z tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39] PASSED [ 56%]
+2026-12-04T12:35:26.2527476Z tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40] PASSED [ 58%]
+2026-12-04T12:35:26.2530065Z tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features PASSED [ 59%]
+2026-12-04T12:35:26.2531697Z tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable PASSED [ 60%]
+2026-12-04T12:35:26.2534547Z tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False] PASSED [ 62%]
+2026-12-04T12:35:26.2536397Z tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True] PASSED [ 63%]
+2026-12-04T12:35:26.2538820Z tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution PASSED [ 64%]
+2026-12-04T12:35:26.2541287Z tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering PASSED [ 65%]
+2026-12-04T12:35:26.2542799Z tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker PASSED [ 67%]
+2026-12-04T12:35:26.2545566Z tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract PASSED [ 68%]
+2026-12-04T12:35:26.2547257Z tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract PASSED [ 69%]
+2026-12-04T12:35:26.2550039Z tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True] PASSED [ 70%]
+2026-12-04T12:35:26.2551833Z tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True] PASSED [ 72%]
+2026-12-04T12:35:26.2553882Z tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False] PASSED [ 73%]
+2026-12-04T12:35:26.2555828Z tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False] PASSED [ 74%]
+2026-12-04T12:35:26.2558349Z tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization PASSED [ 75%]
+2026-12-04T12:35:26.2559947Z tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg PASSED [ 77%]
+2026-12-04T12:35:26.2562808Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r] PASSED [ 78%]
+2026-12-04T12:35:26.2564544Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r\r\n] PASSED [ 79%]
+2026-12-04T12:35:26.2566762Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \t\r\r\n] PASSED [ 81%]
+2026-12-04T12:35:26.2569142Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r] PASSED [ 82%]
+2026-12-04T12:35:26.2572043Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r\r\n] PASSED [ 83%]
+2026-12-04T12:35:26.2577277Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \n] PASSED [ 84%]
+2026-12-04T12:35:26.2611546Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t] PASSED [ 86%]
+2026-12-04T12:35:26.2641687Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\x00\n] PASSED [ 87%]
+2026-12-04T12:35:26.2644057Z tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\xc2\x85\n] PASSED [ 88%]
+2026-12-04T12:35:26.2645922Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[] PASSED [ 89%]
+2026-12-04T12:35:26.2647282Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\n] PASSED [ 91%]
+2026-12-04T12:35:26.2648890Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\r\n] PASSED [ 92%]
+2026-12-04T12:35:26.2650263Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[] PASSED [ 93%]
+2026-12-04T12:35:26.2651607Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\n] PASSED [ 94%]
+2026-12-04T12:35:26.2652961Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\r\n] PASSED [ 96%]
+2026-12-04T12:35:26.2654393Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \t\r\n\n] PASSED [ 97%]
+2026-12-04T12:35:26.2658671Z tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \n] PASSED [ 98%]
+2026-12-04T12:35:26.2662688Z tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding PASSED [100%]
+2026-12-04T12:35:26.2663442Z 
+2026-12-04T12:35:26.2663674Z ================================== FAILURES ===================================
+2026-12-04T12:35:26.2664510Z _ test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation _
+2026-12-04T12:35:26.2665125Z 
+2026-12-04T12:35:26.2666677Z environment = {'broker': <carr_library.operations.broker.ResourceBroker object at 0x000002D44222BDD0>, 'calls': [(('D:\\a\\_temp\\ca.../a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0/reviewed-pack/manifest.json'), ...}
+2026-12-04T12:35:26.2669048Z tmp_path = WindowsPath('D:/a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0')
+2026-12-04T12:35:26.2671059Z 
+2026-12-04T12:35:26.2671671Z     def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation(environment, tmp_path):
+2026-12-04T12:35:26.2672604Z         env = environment
+2026-12-04T12:35:26.2673032Z         before = deepcopy(env['project'])
+2026-12-04T12:35:26.2673473Z         revised = env['run']()
+2026-12-04T12:35:26.2673913Z         assert env['project'] == before
+2026-12-04T12:35:26.2674492Z         assert [cue['speakers'] for cue in revised['cues']] == [
+2026-12-04T12:35:26.2675231Z             ['speaker_1', 'speaker_2'], ['speaker_2'], ['speaker_1']]
+2026-12-04T12:35:26.2675855Z         annotation = revised['speaker_annotation']
+2026-12-04T12:35:26.2676433Z         assert annotation['mode'] == 'native_intervals'
+2026-12-04T12:35:26.2677029Z         assert annotation['scope'] == 'observed_intervals'
+2026-12-04T12:35:26.2677849Z         assert annotation['sha256'] == subtitles._observation_digest(annotation['observation'])
+2026-12-04T12:35:26.2678954Z         assert annotation['runtime']['manifest_sha256'] == env['pin']
+2026-12-04T12:35:26.2679906Z         assert annotation['runtime']['model_sha256'] == sha256(env['model'].read_bytes()).hexdigest()
+2026-12-04T12:35:26.2680724Z         assert len(env['calls']) == 1
+2026-12-04T12:35:26.2681189Z         args, options = env['calls'][0]
+2026-12-04T12:35:26.2681728Z         assert args[1] == 'diarize' and '--offline' not in args
+2026-12-04T12:35:26.2682420Z         assert options['env']['PATH'] == str(env['executable'].parent)
+2026-12-04T12:35:26.2683106Z         assert options['budget'].max_log_bytes == 65536
+2026-12-04T12:35:26.2683791Z         assert options['budget'].max_output_bytes == native.MAX_RTTM_BYTES
+2026-12-04T12:35:26.2684488Z         assert options['watch'] == (options['cwd'],)
+2026-12-04T12:35:26.2685205Z         assert options['env']['NEMO_SPEECH_MODEL_DIR'] == str(options['cwd'] / 'cache')
+2026-12-04T12:35:26.2685951Z         saved = tmp_path / 'speakers.json'
+2026-12-04T12:35:26.2686577Z         subtitles.save_project(revised, saved, private_root=env['root'])
+2026-12-04T12:35:26.2687276Z         reopened, _ = subtitles.load_project(saved)
+2026-12-04T12:35:26.2687788Z         assert reopened == revised
+2026-12-04T12:35:26.2688454Z         # Later edits preserve the observed snapshot, not a claim about current labels.
+2026-12-04T12:35:26.2689644Z         edited = subtitles.revise_cue(reopened, 0, text='\u0412\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e', start_ms=100,
+2026-12-04T12:35:26.2690693Z             end_ms=1500, speakers=['\u041e\u043b\u0435\u043d\u0430'])
+2026-12-04T12:35:26.2691330Z         assert edited['speaker_annotation'] == annotation
+2026-12-04T12:35:26.2692104Z         subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])
+2026-12-04T12:35:26.2693046Z         receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())
+2026-12-04T12:35:26.2693818Z         assert receipt['inference_performed'] is False
+2026-12-04T12:35:26.2694579Z         assert receipt['speaker_labels'] == 'project_edits_with_native_observation'
+2026-12-04T12:35:26.2695536Z >       assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited
+2026-12-04T12:35:26.2696339Z                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T12:35:26.2696724Z 
+2026-12-04T12:35:26.2696936Z tests\test_transcription_diarization.py:230: 
+2026-12-04T12:35:26.2697534Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T12:35:26.2697953Z 
+2026-12-04T12:35:26.2700195Z self = WindowsPath('D:/a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0/export/subtitle-project.json')
+2026-12-04T12:35:26.2701386Z encoding = 'locale', errors = None
+2026-12-04T12:35:26.2703098Z 
+2026-12-04T12:35:26.2705776Z     def read_text(self, encoding=None, errors=None):
+2026-12-04T12:35:26.2708448Z         """
+2026-12-04T12:35:26.2710812Z         Open the file in text mode, read it, and close the file.
+2026-12-04T12:35:26.2712854Z         """
+2026-12-04T12:35:26.2715158Z         encoding = io.text_encoding(encoding)
+2026-12-04T12:35:26.2717607Z         with self.open(mode='r', encoding=encoding, errors=errors) as f:
+2026-12-04T12:35:26.2719782Z >           return f.read()
+2026-12-04T12:35:26.2722074Z                    ^^^^^^^^
+2026-12-04T12:35:26.2724174Z 
+2026-12-04T12:35:26.2726804Z C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\pathlib.py:1059: 
+2026-12-04T12:35:26.2728982Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-04T12:35:26.2730924Z 
+2026-12-04T12:35:26.2733588Z self = <encodings.cp1252.IncrementalDecoder object at 0x000002D4421FD650>
+2026-12-04T12:35:26.2737104Z input = b'{\n  "schema": "carr-transcription-subtitle-project/1",\n  "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",\n  "title": "\x...xd0\xb5\xd0\xbf\xd0\xbb\xd1\x96\xd0\xba\xd0\xb0.",\n      "speakers": [\n        "speaker_1"\n      ]\n    }\n  ]\n}\n'
+2026-12-04T12:35:26.2738768Z final = True
+2026-12-04T12:35:26.2739847Z 
+2026-12-04T12:35:26.2742374Z     def decode(self, input, final=False):
+2026-12-04T12:35:26.2744936Z >       return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+2026-12-04T12:35:26.2746939Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-04T12:35:26.2749680Z E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+2026-12-04T12:35:26.2751164Z 
+2026-12-04T12:35:26.2753976Z C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py:23: UnicodeDecodeError
+2026-12-04T12:35:26.2756353Z - generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\diarization-junit.xml -
+2026-12-04T12:35:26.2758169Z ============================ slowest 79 durations =============================
+2026-12-04T12:35:26.2760826Z 1.12s call     tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged
+2026-12-04T12:35:26.2763073Z 0.46s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]
+2026-12-04T12:35:26.2765339Z 0.45s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]
+2026-12-04T12:35:26.2767012Z 0.39s call     tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run
+2026-12-04T12:35:26.2769806Z 0.37s call     tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]
+2026-12-04T12:35:26.2771715Z 0.36s call     tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]
+2026-12-04T12:35:26.2773713Z 0.35s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]
+2026-12-04T12:35:26.2775474Z 0.31s call     tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg
+2026-12-04T12:35:26.2778076Z 0.31s call     tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation
+2026-12-04T12:35:26.2779921Z 0.30s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]
+2026-12-04T12:35:26.2782549Z 0.30s call     tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence
+2026-12-04T12:35:26.2784940Z 0.30s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]
+2026-12-04T12:35:26.2786700Z 0.30s call     tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release
+2026-12-04T12:35:26.2788701Z 0.28s call     tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization
+2026-12-04T12:35:26.2791277Z 0.27s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]
+2026-12-04T12:35:26.2793889Z 0.27s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]
+2026-12-04T12:35:26.2795496Z 0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]
+2026-12-04T12:35:26.2798309Z 0.26s call     tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering
+2026-12-04T12:35:26.2800531Z 0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]
+2026-12-04T12:35:26.2802950Z 0.26s call     tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker
+2026-12-04T12:35:26.2806144Z 0.26s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]
+2026-12-04T12:35:26.2807673Z 0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]
+2026-12-04T12:35:26.2809042Z 0.26s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]
+2026-12-04T12:35:26.2811765Z 0.25s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]
+2026-12-04T12:35:26.2814109Z 0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]
+2026-12-04T12:35:26.2816593Z 0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]
+2026-12-04T12:35:26.2818353Z 0.25s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]
+2026-12-04T12:35:26.2820677Z 0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]
+2026-12-04T12:35:26.2822479Z 0.22s call     tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract
+2026-12-04T12:35:26.2825090Z 0.19s call     tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]
+2026-12-04T12:35:26.2826856Z 0.19s call     tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]
+2026-12-04T12:35:26.2828650Z 0.19s call     tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch
+2026-12-04T12:35:26.2831268Z 0.18s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]
+2026-12-04T12:35:26.2833081Z 0.18s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]
+2026-12-04T12:35:26.2835480Z 0.18s call     tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]
+2026-12-04T12:35:26.2837273Z 0.18s call     tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]
+2026-12-04T12:35:26.2839740Z 0.16s call     tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract
+2026-12-04T12:35:26.2841498Z 0.09s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]
+2026-12-04T12:35:26.2844159Z 0.09s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]
+2026-12-04T12:35:26.2845922Z 0.08s setup    tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process
+2026-12-04T12:35:26.2848582Z 0.07s setup    tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization
+2026-12-04T12:35:26.2850254Z 0.07s setup    tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release
+2026-12-04T12:35:26.2852625Z 0.07s setup    tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]
+2026-12-04T12:35:26.2854875Z 0.07s setup    tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg
+2026-12-04T12:35:26.2857317Z 0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]
+2026-12-04T12:35:26.2858967Z 0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]
+2026-12-04T12:35:26.2862711Z 0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]
+2026-12-04T12:35:26.2864528Z 0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]
+2026-12-04T12:35:26.2866094Z 0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]
+2026-12-04T12:35:26.2868717Z 0.07s setup    tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable
+2026-12-04T12:35:26.2870491Z 0.07s setup    tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]
+2026-12-04T12:35:26.2872389Z 0.07s setup    tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]
+2026-12-04T12:35:26.2874802Z 0.07s setup    tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence
+2026-12-04T12:35:26.2877137Z 0.07s setup    tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch
+2026-12-04T12:35:26.2879357Z 0.07s setup    tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]
+2026-12-04T12:35:26.2881050Z 0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]
+2026-12-04T12:35:26.2883460Z 0.07s setup    tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]
+2026-12-04T12:35:26.2885342Z 0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]
+2026-12-04T12:35:26.2887961Z 0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]
+2026-12-04T12:35:26.2889503Z 0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]
+2026-12-04T12:35:26.2892098Z 0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]
+2026-12-04T12:35:26.2894460Z 0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]
+2026-12-04T12:35:26.2896748Z 0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]
+2026-12-04T12:35:26.2898487Z 0.07s setup    tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering
+2026-12-04T12:35:26.2901238Z 0.07s setup    tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]
+2026-12-04T12:35:26.2902845Z 0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]
+2026-12-04T12:35:26.2905813Z 0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]
+2026-12-04T12:35:26.2907570Z 0.07s setup    tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract
+2026-12-04T12:35:26.2910384Z 0.07s setup    tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation
+2026-12-04T12:35:26.2911937Z 0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]
+2026-12-04T12:35:26.2914825Z 0.07s setup    tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]
+2026-12-04T12:35:26.2916395Z 0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]
+2026-12-04T12:35:26.2919804Z 0.07s setup    tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]
+2026-12-04T12:35:26.2921358Z 0.07s setup    tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]
+2026-12-04T12:35:26.2922943Z 0.07s setup    tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged
+2026-12-04T12:35:26.2925543Z 0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]
+2026-12-04T12:35:26.2927942Z 0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]
+2026-12-04T12:35:26.2930079Z 0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]
+2026-12-04T12:35:26.2932325Z 0.07s setup    tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract
+2026-12-04T12:35:26.2933714Z =========================== short test summary info ===========================
+2026-12-04T12:35:26.2937475Z FAILED tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+2026-12-04T12:35:26.2939304Z ======================== 1 failed, 78 passed in 14.69s ========================
+2026-12-04T12:35:26.3024530Z {"errors": [], "execution_mode": "isolated-installed", "expected_cases": 79, "failed": 1, "failed_cases": [{"classname": "tests.test_transcription_diarization", "name": "test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation"}], "full_bundle_qualification": "NOT_RUN", "installed_identity_sha256": "7f2c8c6ef335a13acd7344ce15ae01d74c16eed7f7208f2178ceff9e96a8caf1", "job": "diarization-installed", "junit_cases": 79, "junit_sha256": "008111fa702f9d55cee31d654bd8a51bd74b556680b2060100f89dca17951244", "models": "NOT_RUN", "module_timeout_seconds": 600, "network_policy": "offline", "passed": 78, "pytest_exit": 1, "python_scope": "hosted Windows x64 CPython 3.11.x; actual version recorded", "run_attempt": "1", "run_id": "47335420747", "schema": "resonance.diarization-installed-diagnostic/1", "skipped": 0, "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c", "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9", "status": "FAIL", "suite": "tests/test_transcription_diarization.py", "wall_seconds": 15.438000000000017}
+2026-12-04T12:35:26.4135853Z ##[error]Process completed with exit code 1.
+2026-12-04T12:35:26.4318532Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-04T12:35:26.4319098Z with:
+2026-12-04T12:35:26.4319358Z   name: resonance-diarization-installed-47335420747-1
+2026-12-04T12:35:26.4319683Z   path: carr-library/ci-results/
+2026-12-04T12:35:26.4319927Z   if-no-files-found: error
+2026-12-04T12:35:26.4320340Z   retention-days: 7
+2026-12-04T12:35:26.4320541Z   compression-level: 6
+2026-12-04T12:35:26.4320736Z   overwrite: false
+2026-12-04T12:35:26.4320932Z   include-hidden-files: false
+2026-12-04T12:35:26.4321148Z   archive: true
+2026-12-04T12:35:26.4321326Z env:
+2026-12-04T12:35:26.4321487Z   PYTHONUTF8: 1
+2026-12-04T12:35:26.4321678Z   PYTHONUNBUFFERED: 1
+2026-12-04T12:35:26.4321894Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-04T12:35:26.4322133Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-04T12:35:26.4322337Z   HF_HUB_OFFLINE: 1
+2026-12-04T12:35:26.4322524Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-04T12:35:26.4322784Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-12-04T12:35:26.4323016Z   TRANSFORMERS_OFFLINE: 1
+2026-12-04T12:35:26.4323214Z   DO_NOT_TRACK: 1
+2026-12-04T12:35:26.4323479Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:26.4323921Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-04T12:35:26.4324360Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:26.4324765Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:26.4325160Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-04T12:35:26.4325548Z   CARR_PYTHON: D:\a\_temp\carr-windows-python\Scripts\python.exe
+2026-12-04T12:35:26.4325860Z ##[endgroup]
+2026-12-04T12:35:26.6060902Z With the provided path, there will be 9 files uploaded
+2026-12-04T12:35:26.6066682Z Artifact name is valid!
+2026-12-04T12:35:26.6068180Z Root directory input is valid!
+2026-12-04T12:35:26.7976959Z Uploading artifact: resonance-diarization-installed-47335420747-1.zip
+2026-12-04T12:35:26.8015837Z Beginning upload of artifact content to blob storage
+2026-12-04T12:35:26.9131589Z Uploaded bytes 36585
+2026-12-04T12:35:26.9321592Z Finished uploading artifact content to blob storage!
+2026-12-04T12:35:26.9322698Z SHA256 digest of uploaded artifact is 2cc93b139d93dc061932fb26fec9f147b7a594f4a2bedb2bcf1d92506687bd46
+2026-12-04T12:35:26.9323835Z Finalizing artifact upload
+2026-12-04T12:35:27.4041998Z Artifact resonance-diarization-installed-47335420747-1 successfully finalized. Artifact ID 15840232852
+2026-12-04T12:35:27.4043197Z Artifact resonance-diarization-installed-47335420747-1 has been successfully uploaded! Final size is 36585 bytes. Artifact ID is 15840232852
+2026-12-04T12:35:27.4051888Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47335420747/artifacts/15840232852
+2026-12-04T12:35:27.4364461Z Post job cleanup.
+2026-12-04T12:35:27.6295550Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-04T12:35:27.6565585Z git version 2.56.1.windows.1
+2026-12-04T12:35:27.6623799Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\af98e7e2-44fb-4367-958b-c383f8742dfd\.gitconfig'
+2026-12-04T12:35:27.6647002Z Temporarily overriding HOME='D:\a\_temp\af98e7e2-44fb-4367-958b-c383f8742dfd' before making global git config changes
+2026-12-04T12:35:27.6648429Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T12:35:27.6659685Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-04T12:35:27.6982112Z Removing SSH command configuration
+2026-12-04T12:35:27.6993581Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T12:35:27.7306377Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-04T12:35:28.2022017Z Removing HTTP extra header
+2026-12-04T12:35:28.2032471Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T12:35:28.2318963Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-04T12:35:28.7169002Z Removing includeIf entries pointing to credentials config files
+2026-12-04T12:35:28.7180421Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T12:35:28.7467007Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-04T12:35:29.2500345Z Cleaning up orphan processes

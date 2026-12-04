@@ -224,10 +224,10 @@ def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observa
         end_ms=1500, speakers=['Олена'])
     assert edited['speaker_annotation'] == annotation
     subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])
-    receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())
+    receipt = json.loads((tmp_path / 'export/edited-export.json').read_text(encoding='utf-8'))
     assert receipt['inference_performed'] is False
     assert receipt['speaker_labels'] == 'project_edits_with_native_observation'
-    assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited
+    assert json.loads((tmp_path / 'export/subtitle-project.json').read_text(encoding='utf-8')) == edited
     assert_clean(env)
 
 

@@ -60,9 +60,9 @@ jobs:
           $tree = (git rev-parse 'HEAD^{tree}').Trim()
           if ($LASTEXITCODE -ne 0 -or $tree -notmatch '^[0-9a-f]{40}$') { throw 'The source tree identity is absent.' }
           $parent = (git show -s --format=%P HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $parent -ne '5f17bbfd8b7bd3035600bd8d89949c69fa0bdb59') { throw 'The diagnostic must be the reviewed direct descendant.' }
+          if ($LASTEXITCODE -ne 0 -or $parent -ne '2172b1cd56e3f77b5d0bcebebba7a7d49c9e9fe2') { throw 'The diagnostic must be the reviewed direct descendant.' }
           $pins = [ordered]@{
-            'tests/test_transcription_diarization.py' = 'a7ad976b94d38a922282051838e4e8d595cc38a3'
+            'tests/test_transcription_diarization.py' = '0b95a5285510df372986bbca29f7f047b332a641'
             'tests/test_transcription_subtitles.py' = '5b7eb42df7f903819cd67bd7b2eeae424e1a6014'
             'tests/test_transcription_service.py' = 'cf68daa2327eccc2621671df914735f885548f69'
             'scripts/ci_check.py' = 'edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5'
@@ -77,7 +77,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or $observed -ne $pins[$path]) { throw ('A reviewed source input changed: ' + $path) }
           }
           $controller = (git hash-object -- scripts/diagnose_installed_diarization.py).Trim()
-          if ($LASTEXITCODE -ne 0 -or $controller -ne 'e5a8875c948361188eed26b4af111b962dca8f6b') { throw 'The reviewed diagnostic controller changed.' }
+          if ($LASTEXITCODE -ne 0 -or $controller -ne 'ccb7d37ec0ff95d62486f6dd50564fe2b3d32397') { throw 'The reviewed diagnostic controller changed.' }
           python -B -c "import ast,pathlib; ast.parse(pathlib.Path('scripts/diagnose_installed_diarization.py').read_text(encoding='utf-8'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           [ordered]@{

@@ -19,7 +19,7 @@ SUITE = "tests/test_transcription_diarization.py"
 EXPECTED_CASES = 79
 EXPECTED_PYTHON_FILES = 474
 PINS = {
-    "tests/test_transcription_diarization.py": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+    "tests/test_transcription_diarization.py": "0b95a5285510df372986bbca29f7f047b332a641",
     "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
     "tests/test_transcription_service.py": "cf68daa2327eccc2621671df914735f885548f69",
     "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",

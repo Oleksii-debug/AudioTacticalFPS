@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "scope": "Original unchanged whole installed diarization diagnostic; full-bundle qualification and model inference NOT_RUN.",
+  "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c",
+  "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9",
+  "test_blob": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+  "run": 47335420747,
+  "job": 145049414710,
+  "attempt": 1,
+  "github_conclusion": "failure",
+  "controller_result": {
+    "errors": [],
+    "execution_mode": "isolated-installed",
+    "expected_cases": 79,
+    "failed": 1,
+    "failed_cases": [
+      {
+        "classname": "tests.test_transcription_diarization",
+        "name": "test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation"
+      }
+    ],
+    "full_bundle_qualification": "NOT_RUN",
+    "installed_identity_sha256": "7f2c8c6ef335a13acd7344ce15ae01d74c16eed7f7208f2178ceff9e96a8caf1",
+    "job": "diarization-installed",
+    "junit_cases": 79,
+    "junit_sha256": "008111fa702f9d55cee31d654bd8a51bd74b556680b2060100f89dca17951244",
+    "models": "NOT_RUN",
+    "module_timeout_seconds": 600,
+    "network_policy": "offline",
+    "passed": 78,
+    "pytest_exit": 1,
+    "python_scope": "hosted Windows x64 CPython 3.11.x; actual version recorded",
+    "run_attempt": "1",
+    "run_id": "47335420747",
+    "schema": "resonance.diarization-installed-diagnostic/1",
+    "skipped": 0,
+    "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c",
+    "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9",
+    "status": "FAIL",
+    "suite": "tests/test_transcription_diarization.py",
+    "wall_seconds": 15.438000000000017
+  },
+  "runtime": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "isolated": 1,
+    "ignore_environment": 1,
+    "utf8_mode": 0,
+    "locale_encoding": "cp1252",
+    "preferred_encoding": "cp1252",
+    "stdout_encoding": "cp1252",
+    "verified_python_files": 474,
+    "installed_origins": {
+      "bootstrap": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\bootstrap",
+      "carr_library": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library"
+    },
+    "identity_status": "PASS"
+  },
+  "first_failure": {
+    "node": "tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation",
+    "source_line": 230,
+    "expression": "json.loads((tmp_path / 'export/subtitle-project.json').read_text())",
+    "exception": "UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>",
+    "trace": "Path.read_text(encoding=None) selects encoding='locale'; Windows cp1252 decoding rejects the UTF-8 exported project. The preceding receipt JSON read at line 227 and native/save/reopen assertions completed.",
+    "relationship_to_full_65ec": "This original diagnostic establishes the precise fixture failure under the isolated installed cp1252 context. The earlier interrupted full run had an F without a retained failure traceback; its overall FAIL and missing final bulk verdict remain unchanged."
+  },
+  "artifact": {
+    "id": 15840232852,
+    "name": "resonance-diarization-installed-47335420747-1",
+    "bytes": 36585,
+    "sha256": "2cc93b139d93dc061932fb26fec9f147b7a594f4a2bedb2bcf1d92506687bd46",
+    "all_9_members_crc_size_sha_verified": true,
+    "originals": [
+      {
+        "path": "diarization-installed-identity.json",
+        "bytes": 82316,
+        "sha256": "7f2c8c6ef335a13acd7344ce15ae01d74c16eed7f7208f2178ceff9e96a8caf1",
+        "blob": "2d36dd4d6f4de790bf72371e92918773eba67f30"
+      },
+      {
+        "path": "diarization-invocation.json",
+        "bytes": 136,
+        "sha256": "bc50d2e803063dd7137d12e901f5e8fef5db77027a89fbe4b5310a5c18f09292",
+        "blob": "f0b1e22b75dd3601571d4b1ba2269a2555bb1493"
+      },
+      {
+        "path": "diarization-junit.xml",
+        "bytes": 27562,
+        "sha256": "008111fa702f9d55cee31d654bd8a51bd74b556680b2060100f89dca17951244",
+        "blob": "40582301dffcd22d45fa95c2ddc4eef7d8d5a5c0"
+      },
+      {
+        "path": "diarization-module.txt",
+        "bytes": 38309,
+        "sha256": "51f6cae81a34495329c21f1e36be471da2a42c2c54b4d119b371c5f0feb4e22e",
+        "blob": "2bfe821bd69232652beb680317f5a90701eca999"
+      },
+      {
+        "path": "diarization-result.json",
+        "bytes": 1139,
+        "sha256": "8caab75623984bd90e27949d177ea9e4fd1bb0ec5e642d6cce9d9e995612924f",
+        "blob": "05720d7853854117391299494d07c5cd3b5b55fd"
+      },
+      {
+        "path": "diarization-source.json",
+        "bytes": 1718,
+        "sha256": "d94b2a671e6d753b5a757cd721b60e47ea067274feba20c7c26383b43f07f980",
+        "blob": "85d58a27e4b228d399a9427fa21bf3868388320b"
+      },
+      {
+        "path": "installed-packages.json",
+        "bytes": 1441,
+        "sha256": "7c06710c8b4f719ee583d746e1d61f81bbb43e87f025a9112f2bb779b0078b8b",
+        "blob": "f2b55054513874c8245437aa5c6204d7f56a41c7"
+      },
+      {
+        "path": "native-runtime.json",
+        "bytes": 201,
+        "sha256": "64281eeb3711297f6bd32a6778396ab3ad7ff4ea689a9a34c070916f16b0d182",
+        "blob": "fe80de3e7665bfc6e5a976a6d6030d94e40b85b1"
+      },
+      {
+        "path": "tested-commit.txt",
+        "bytes": 42,
+        "sha256": "05c447dc7ac5d1f6a8c434a98b31a56c3fe17de257ba870c99117d4b42bdccf7",
+        "blob": "3d8e1172b846511aa11781707194a696e947b36a"
+      }
+    ]
+  },
+  "original_job": {
+    "blob": "a3b764b2bc3a35f1ce4c5aa8805d34a40c7a500a",
+    "sha256": "324a22feb3c40df1d51310c6d5800eba196ec8ab7521c93b91506d994f637aee",
+    "characters": 94827,
+    "bytes": 94829
+  },
+  "retention": "Original bytes, including CRLF/BOM where present, were decoded and re-encoded as UTF-8 without normalization, and every public blob was fetched back byte-exact. No member was reconstructed from console projections.",
+  "execution": {
+    "pytest_reported_seconds": 14.69,
+    "controller_wall_seconds": 15.438000000000017,
+    "tests": 79,
+    "passed": 78,
+    "failed": 1,
+    "skipped": 0,
+    "models": "NOT_RUN",
+    "fixed_fixture": "NOT_RUN",
+    "retries": 0
+  }
+}
