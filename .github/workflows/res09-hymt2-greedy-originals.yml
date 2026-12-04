@@ -1,0 +1,75 @@
+name: RES-09 collect exact completed greedy Hy-MT2 native originals
+on:
+  push:
+    branches: [verification/res09-hymt2-greedy-originals-20261204]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res09-hymt2-greedy-originals-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  inspect:
+    name: Admit exact greedy artifact and source-derived 1034 inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.originals.outputs.shards }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require all 20 inert original-collection contracts
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 - <<'PY'
+          from pathlib import Path
+          for name in ('carr-library/scripts/read_hymt2_greedy_native_originals.py',
+                       'carr-library/tests/test_read_hymt2_greedy_native_originals.py'):
+              path = Path(name)
+              compile(path.read_bytes(), str(path), 'exec')
+          PY
+          python3 -I -B -X utf8 carr-library/tests/test_read_hymt2_greedy_native_originals.py 2>&1 | tee "$RUNNER_TEMP/hymt2-original-contracts.log"
+          git diff --exit-code
+      - name: Read only the pinned public artifact and emit its complete fixed inventory
+        id: originals
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_hymt2_greedy_native_originals.py --phase inspect
+          git diff --exit-code
+  original-shard:
+    name: Read-only original shard ${{ matrix.shard }}
+    needs: inspect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.inspect.outputs.shards) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Preserve committed source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Re-admit the exact original artifact and emit only one bounded shard
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          COLLECTOR_SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python3 -I -B -X utf8 carr-library/scripts/read_hymt2_greedy_native_originals.py --phase shard --shard "$COLLECTOR_SHARD"
+          git diff --exit-code
