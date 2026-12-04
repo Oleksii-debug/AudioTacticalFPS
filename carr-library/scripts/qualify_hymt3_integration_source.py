@@ -22,8 +22,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests/hymt3_integration_source_cases.json"
-MANIFEST_BLOB = "fa1b9c238a6ee3d05f33eae3275d6904e0e23476"
-PROBE_BLOB = "0c48700e298f7fdcf918ddfb65904623a137b5bf"
+MANIFEST_BLOB = "23726a4b30ec42a6f7f759e1976377e94f613055"
+PROBE_BLOB = "d8c4a9708990ff418ee667226a90a3d8715cc719"
 SOURCE_BRANCH = "verification/hymt3-installed-product-source-20261204"
 NATIVE_BRANCH = "verification/hymt3-installed-product-native-20261204"
 TOTAL_SECONDS = 1800
@@ -87,7 +87,7 @@ def probe_scope():
     path = ROOT / "scripts/qualify_hymt3_product_integration.py"
     raw = bootstrap_read(path, 512 * 1024)
     require(blob(raw) == PROBE_BLOB, "The complete reviewed helper source changed.")
-    name = "_hy3_source59_" + uuid4().hex
+    name = "_hy3_source60_" + uuid4().hex
     require(name not in sys.modules, "The helper namespace is already owned.")
     module, first = types.ModuleType(name), None
     module.__file__, module.__package__ = str(path), ""
@@ -135,16 +135,16 @@ def runtime(probe, manifest):
 
 def inventory(probe, physical_root):
     raw = probe.read_original(MANIFEST, 128 * 1024)
-    require(blob(raw) == MANIFEST_BLOB, "The complete source59 manifest changed.")
+    require(blob(raw) == MANIFEST_BLOB, "The complete source60 manifest changed.")
     manifest = probe.decode(raw)
     require(manifest["schema"] == "carr-hymt3-integration-source-cases/1"
-            and manifest["scope"] == "SOURCE59_ONLY_NO_BUILD_INSTALL_MODEL"
-            and manifest["total_tests"] == 59
-            and manifest["module_counts"] == dict(carrier=38, qualifier=21)
+            and manifest["scope"] == "SOURCE60_ONLY_NO_BUILD_INSTALL_MODEL"
+            and manifest["total_tests"] == 60
+            and manifest["module_counts"] == dict(carrier=38, qualifier=22)
             and manifest["product"]["commit"] == probe.PRODUCT_COMMIT
             and manifest["product"]["tree"] == probe.PRODUCT_TREE
             and manifest["product"]["source_tree"] == probe.SOURCE_TREE,
-            "The complete source59 inventory or product authority changed.")
+            "The complete source60 inventory or product authority changed.")
     require([row["name"] for row in manifest["whole_modules"]] == list(SOURCE_LABELS),
             "Require both whole source modules in their fixed order.")
     files = {}
@@ -257,25 +257,71 @@ def git_snapshot(probe, owner, root, role, phase, manifest, environment, git):
 
 
 CHILD_PREFIX = r'''
-import json, os, runpy, sys
+import json, os, stat, sys
 from pathlib import Path
 from hashlib import sha1, sha256
-contract_path = Path(os.environ["HY3_SOURCE_CONTRACT"]).resolve(strict=True)
-if contract_path.stat().st_size > 1024 * 1024:
-    raise SystemExit("The finite source contract exceeds its bound.")
-contract_raw = contract_path.read_bytes()
-if sha256(contract_raw).hexdigest() != os.environ["HY3_SOURCE_CONTRACT_SHA256"]:
-    raise SystemExit("The actual source contract changed before execution.")
-contract = json.loads(contract_raw)
-source_root = Path(contract["source_root"]).resolve(strict=True)
-if Path.cwd().resolve(strict=True) != source_root:
-    raise SystemExit("The full source child is not in its fixed source root.")
+from uuid import uuid4
+
+def gate_require(value, message):
+    if not value:
+        raise ValueError(message)
+
+def gate_read(path, maximum):
+    gate_require(path.is_absolute() and path.resolve(strict=True) == path,
+                 "The child helper must have one canonical source path.")
+    before = path.lstat()
+    gate_require(stat.S_ISREG(before.st_mode)
+        and not getattr(before, "st_file_attributes", 0) & 0x400
+        and 0 <= before.st_size <= maximum, "The child helper original exceeds its bound.")
+    first, stream, raw = None, None, None
+    try:
+        stream = path.open("rb")
+        opened = os.fstat(stream.fileno())
+        gate_require((before.st_dev, before.st_ino, before.st_size) ==
+                     (opened.st_dev, opened.st_ino, opened.st_size),
+                     "The child helper changed during bounded open.")
+        raw = stream.read(maximum + 1)
+        after = path.lstat()
+        gate_require(len(raw) == before.st_size and
+                     (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
+                     (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns),
+                     "The actual child helper original changed during read.")
+    except BaseException as error:
+        first = error
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as error:
+                if first is None:
+                    first = error
+                else:
+                    first.add_note("Child helper reader close: " + type(error).__name__ + ": " + str(error))
+    if first is not None:
+        raise first.with_traceback(first.__traceback__)
+    return raw
+
+gate_require(len(sys.argv) >= 4, "The full source child has no exact source root.")
+source_root = Path(sys.argv[3]).resolve(strict=True)
+gate_require(Path.cwd().resolve(strict=True) == source_root,
+             "The full source child is not in its fixed source root.")
 helper_path = source_root / "scripts/qualify_hymt3_product_integration.py"
-helper_raw = helper_path.read_bytes()
+helper_raw = gate_read(helper_path, 512 * 1024)
 helper_blob = sha1(b"blob " + str(len(helper_raw)).encode("ascii") + b"\0" + helper_raw).hexdigest()
-if helper_blob != contract["helper_blob"]:
-    raise SystemExit("The exact source helper changed before the child.")
-helper = runpy.run_path(str(helper_path))
+gate_require(helper_blob == EXPECTED_HELPER_BLOB,
+             "The exact source helper changed before the child.")
+helper = dict(__name__="_hy3_source_observer_" + uuid4().hex,
+              __file__=str(helper_path), __package__="")
+# Execute only the bytes just boundedly read and hash-admitted; no second path open.
+exec(compile(helper_raw, str(helper_path), "exec", dont_inherit=True), helper)
+contract_path = Path(os.environ["HY3_SOURCE_CONTRACT"]).resolve(strict=True)
+contract_raw = helper["read_original"](contract_path, 1024 * 1024)
+gate_require(sha256(contract_raw).hexdigest() == os.environ["HY3_SOURCE_CONTRACT_SHA256"],
+             "The actual source contract changed before execution.")
+contract = helper["decode"](contract_raw)
+gate_require(contract["source_root"] == str(source_root)
+             and contract["helper_blob"] == EXPECTED_HELPER_BLOB,
+             "The exact complete source contract authority changed.")
 sys.path[:0] = [str(source_root / "src"), str(source_root)]
 import carr_library, bootstrap
 origins_before = helper["collect_product_origins"](contract["catalog"])
@@ -306,8 +352,8 @@ try:
         for phase in ("setup", "call", "teardown")),
         "Every literal test requires exactly one actual passing setup, call and teardown.")
     receipt["origins"] = helper["collect_product_origins"](contract["catalog"])
-    helper["require"](contract_path.read_bytes() == contract_raw
-        and helper_path.read_bytes() == helper_raw,
+    helper["require"](helper["read_original"](contract_path, 1024 * 1024) == contract_raw
+        and helper["read_original"](helper_path, 512 * 1024) == helper_raw,
         "The child source or exact selection contract changed after execution.")
 except BaseException as error:
     first = helper["keep"](first, error, "Complete source child readmission")
@@ -332,7 +378,8 @@ def child_program(probe, ci):
             "The reviewed product's complete pytest policy changed.")
     # Preserve all existing product policy/observer bytes, adding only exact
     # whole-module collection/origin receipt observation before its final exit.
-    source = CHILD_PREFIX + original.replace(needle, CHILD_SUFFIX + "\n" + needle)
+    source = ("EXPECTED_HELPER_BLOB = " + repr(PROBE_BLOB) + "\n" + CHILD_PREFIX
+              + original.replace(needle, CHILD_SUFFIX + "\n" + needle))
     compile(source, "<complete-hy3-source-child>", "exec", dont_inherit=True)
     return source.encode("utf-8")
 
@@ -484,7 +531,7 @@ def qualify(physical_root, output_root):
                         compiled = compile_inputs(probe, catalog, files)
                         public.json("inputs.before.json", dict(runtime=before_runtime, checkouts=before,
                             files=files, complete_payloads=catalog, compiled=compiled))
-                        public.add("source-cases.json", raw_manifest, origin="EXACT_SOURCE59_MANIFEST")
+                        public.add("source-cases.json", raw_manifest, origin="EXACT_SOURCE60_MANIFEST")
                         physical = physical_root / manifest["physical"]["path"]
                         for row in manifest["whole_modules"]:
                             outcome, error = run_group(probe, owner, ci, public, work, row, catalog, physical, environment)
@@ -509,8 +556,8 @@ def qualify(physical_root, output_root):
             first = retain(first, error, "Complete source gate ownership")
         try:
             require(len(groups) == 2 and all(row["status"] == "PASS" for row in groups)
-                    and sum(row["count"] for row in groups) == 59 and before == after and before is not None,
-                    "All 59 actual methods and both immutable before/after identities are required.")
+                    and sum(row["count"] for row in groups) == 60 and before == after and before is not None,
+                    "All 60 actual methods and both immutable before/after identities are required.")
             window.check()
         except BaseException as error:
             first = retain(first, error, "Complete source gate acceptance")
@@ -518,17 +565,17 @@ def qualify(physical_root, output_root):
             for label in limits:
                 for suffix in ("request.json", "owner.json"):
                     path = owner.directory / (label + "." + suffix)
-                    if path.exists():
-                        try:
+                    try:
+                        if path.exists():
                             public.original("owners/" + label + "." + suffix, path, 2 * 1024**2)
-                        except BaseException as error:
-                            first = retain(first, error, "Exact source owner original")
-        record = dict(schema="carr-hymt3-source59/1",
-            status="SOURCE59_COMPLETE_PENDING_RETENTION" if first is None else "FAIL",
+                    except BaseException as error:
+                        first = retain(first, error, "Exact source owner original")
+        record = dict(schema="carr-hymt3-source60/1",
+            status="SOURCE60_COMPLETE_PENDING_RETENTION" if first is None else "FAIL",
             scope=manifest["scope"], control_commit=os.environ["GITHUB_SHA"],
             run_id=int(os.environ["GITHUB_RUN_ID"]), run_attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
             product=manifest["product"], manifest=probe.identity(raw_manifest),
-            actual_total=sum(row["count"] for row in groups), groups=groups,
+            declared_total=60, admitted_total=sum(row["count"] for row in groups if row["status"] == "PASS"), groups=groups,
             whole_modules=2, compiled_count=len(compiled), runtime=before_runtime,
             checkouts_before=before, checkouts_after=after, commands={} if owner is None else owner.records,
             application_build="NOT_RUN", application_install="NOT_RUN", model_acquisition="NOT_RUN",
@@ -543,8 +590,8 @@ def qualify(physical_root, output_root):
             emit_originals(probe, public)
             if first is None:
                 window.check()
-                terminal = dict(schema="carr-hymt3-source59-terminal/1", status="PASS",
-                    control_commit=os.environ["GITHUB_SHA"], actual_tests=59, whole_modules=2,
+                terminal = dict(schema="carr-hymt3-source60-terminal/1", status="PASS",
+                    control_commit=os.environ["GITHUB_SHA"], actual_tests=60, whole_modules=2,
                     final=probe.identity(probe.read_original(text_root / "final.json", 2 * 1024**2)),
                     original_files=len(observed["files"]), original_bytes=observed["bytes"], clock=window.receipt())
         except BaseException as error:
@@ -581,5 +628,5 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, SystemExit):
         raise
     except BaseException as error:
-        sys.stderr.write("HY3_SOURCE59_FAILED: " + type(error).__name__ + ": " + str(error) + "\n")
+        sys.stderr.write("HY3_SOURCE60_FAILED: " + type(error).__name__ + ": " + str(error) + "\n")
         raise SystemExit(1)
