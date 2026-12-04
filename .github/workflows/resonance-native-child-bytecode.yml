@@ -1,0 +1,63 @@
+name: Qualify copied native-child bytecode policy
+on:
+  push:
+    branches: [resonance/qualify-native-child-bytecode-20261204-764ac38]
+    paths:
+      - .github/workflows/resonance-native-child-bytecode.yml
+      - carr-library/scripts/qualification/inspect_native_child_bytecode.py
+      - carr-library/tests/audio/test_dordiai_native_child.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-bytecode:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare exact shipped interpreter and existing test dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-native-child-bytecode'
+          if (Test-Path -LiteralPath $work) { throw 'Work directory must be new.' }
+          New-Item -ItemType Directory $work | Out-Null
+          "BYTECODE_DIAGNOSTIC_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $pin = Get-Content carr-library/packaging/windows-python.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $work 'python.tar.gz'
+          Invoke-WebRequest -Uri $pin.download.url -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.download.sha256) { throw 'Pinned runtime checksum differs.' }
+          $dependencies = Join-Path $work 'dependencies'
+          python -I -B -m pip install --target $dependencies --no-compile --only-binary=:all: --require-hashes -r carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip install --target $dependencies --no-compile --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute all 66 original and 66 corrected native-child cases with byte inventories
+        timeout-minutes: 7
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:BYTECODE_DIAGNOSTIC_WORK
+          python -I -B -X utf8 carr-library/scripts/qualification/inspect_native_child_bytecode.py --archive (Join-Path $work 'python.tar.gz') --work $work --dependencies (Join-Path $work 'dependencies') --commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve actual bytecode observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-native-child-bytecode
+          path: ${{ runner.temp }}/resonance-native-child-bytecode/evidence/
+          if-no-files-found: error
+          retention-days: 7
