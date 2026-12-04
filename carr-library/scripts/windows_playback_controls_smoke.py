@@ -349,6 +349,64 @@ def main():
                 check('native studio clears unavailable segments: ' + tag,
                       segment_choice.GetCount() == 0 and segment_choice.GetSelection() == wx.NOT_FOUND)
 
+        # Qualify the integrated playlist selection fix using actual wx.Choice.
+        # Only the queue state is synthetic; no recording is opened here.
+        paths = (original.parent / 'a' / 'Одна.wav',
+                 original.parent / 'b' / 'Одна.wav',
+                 original.parent / 'c' / 'Третя.wav')
+        cases = (
+            (None, 1, 'unchanged', 1),
+            (None, 2, 'unchanged', 2),
+            (0, 1, 'unchanged', 1),
+            (0, 2, 'unchanged', 2),
+            (0, 2, 'active-change', 1),
+            (0, 2, 'replacement', 0),
+            (0, 2, 'reorder', 0),
+            (0, 2, 'new-owner', 0),
+            (0, 2, 'empty', wx.NOT_FOUND),
+            (0, 2, 'changed-labels', 2),
+            (0, 2, 'invalid-selection', 0),
+            (0, 2, 'invalid-active', 0),
+        )
+        for active, selected, change, expected_selection in cases:
+            tag = f'{active}/{selected}/{change}'
+            model = SimpleNamespace(playlist=paths, playlist_index=active,
+                                    _queue=tuple(object() for _ in paths),
+                                    path=original, segments=())
+            view = SimpleNamespace(parent=locale, playback=model,
+                                   playlist_choice=playlist_choice, segment_choice=segment_choice)
+            audio_studio.AudioStudioDialog._refresh_playback_choices(view)
+            check('native playlist initializes explicit numbered Unicode names: ' + tag,
+                  playlist_choice.GetItems() == ['1. Одна.wav', '2. Одна.wav', '3. Третя.wav']
+                  and playlist_choice.GetSelection() == (0 if active is None else active))
+            playlist_choice.SetSelection(selected)
+            if change == 'active-change':
+                model.playlist_index = 1
+            elif change == 'replacement':
+                model._queue = tuple(object() for _ in paths)
+            elif change == 'reorder':
+                model.playlist = tuple(reversed(paths))
+                model._queue = tuple(reversed(model._queue))
+            elif change == 'new-owner':
+                view.playback = SimpleNamespace(**vars(model))
+            elif change == 'empty':
+                model.playlist, model._queue, model.playlist_index = (), (), None
+            elif change == 'changed-labels':
+                playlist_choice.SetString(1, 'Stale displayed label')
+            elif change == 'invalid-selection':
+                playlist_choice.SetSelection(wx.NOT_FOUND)
+            elif change == 'invalid-active':
+                model.playlist_index = 99
+            audio_studio.AudioStudioDialog._refresh_playback_choices(view)
+            check('native playlist retains or resets exact choice: ' + tag,
+                  playlist_choice.GetSelection() == expected_selection)
+            check('native playlist matches current recording order: ' + tag,
+                  playlist_choice.GetItems() == [
+                      f'{index + 1}. {path.name}' for index, path in enumerate(view.playback.playlist)])
+            audio_studio.AudioStudioDialog._refresh_playback_choices(view)
+            check('native playlist repeated refresh is stable: ' + tag,
+                  playlist_choice.GetSelection() == expected_selection)
+
         # Native device choice admission from Studio's production methods.
         # The device owner below only records calls: no hardware is opened.
         def output_view():
