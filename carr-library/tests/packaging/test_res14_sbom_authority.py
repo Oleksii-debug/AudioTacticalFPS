@@ -98,3 +98,36 @@ def test_runtime_sbom_has_bounded_input(layout, size):
     with pytest.raises(ValueError, match='SBOM exceeds'):
         build(layout, sbom=source)
     no_publication(layout[-1])
+
+
+@pytest.mark.parametrize('where', ['dependency', 'root'])
+@pytest.mark.parametrize('nested', [
+    [{'type': 'library', 'name': 'unlocked', 'version': '9.0'}],
+    [{'type': 'library', 'name': 'fixture', 'version': '1.0'}],
+    None, {}, 'hidden',
+])
+def test_nested_inventory_cannot_bypass_flat_locked_components(layout, where, nested):
+    source = sbom_input(layout, ['selected'])
+    bom = json.loads(source.read_bytes())
+    root = {'name': 'application', 'version': '0.1'}
+    bom['metadata'] = {'component': root}
+    container = bom['components'][0] if where == 'dependency' else root
+    container['components'] = nested
+    source.write_text(json.dumps(bom), encoding='utf-8')
+    with pytest.raises(ValueError, match='nested component inventory'):
+        build(layout, sbom=source)
+    no_publication(layout[-1])
+
+
+def test_empty_nested_arrays_preserve_flat_inventory_and_graph(layout):
+    source = sbom_input(layout, ['selected'])
+    bom = json.loads(source.read_bytes())
+    bom['components'][0].update({'bom-ref': 'fixture', 'components': []})
+    bom['metadata'] = {'component': {'name': 'application', 'version': '0.1',
+                                      'bom-ref': 'root', 'components': []}}
+    bom['dependencies'] = [{'ref': 'root', 'dependsOn': ['fixture']},
+                           {'ref': 'fixture', 'dependsOn': []}]
+    raw = json.dumps(bom).encode()
+    source.write_bytes(raw)
+    build(layout, sbom=source)
+    assert (layout[-1] / 'runtime-sbom.cdx.json').read_bytes() == raw
