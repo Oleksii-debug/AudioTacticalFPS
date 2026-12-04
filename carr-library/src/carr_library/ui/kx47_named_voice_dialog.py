@@ -26,24 +26,37 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
     from .audio_studio import _studio_text
 
     wx, window, dialogs = studio.wx, studio.dialog, NativeDialogs()
+    controller = studio.controller
+
+    def owner_lost():
+        return (studio.close_pending or studio.cancelled.is_set()
+                or getattr(studio, 'closed', False)
+                or studio.dialog is not window or studio.controller is not controller)
+
+    if owner_lost() or getattr(studio, 'busy', False):
+        return
 
     def scan():
-        registry = studio.controller._registry()
+        # _run creates a fresh job token before dispatching this scan. Carry it
+        # through discovery so a nested modal cannot resume a superseded job.
+        token = getattr(studio, '_job_token', None)
+        if owner_lost():
+            return None, (), token
+        registry = controller._registry()
         voices = tuple(row for row in registry.voices(cancelled=studio.cancelled.is_set)
                        if row.available and row.languages
                        and is_base_carrier(registry.engines[row.engine]))
-        return registry, voices
-
-    def abandoned():
-        # A scan can finish successfully just before the user cancels it.
-        # Never turn that cancelled discovery into a new registration job.
-        return (studio.close_pending or studio.cancelled.is_set()
-                or getattr(studio, 'closed', False))
+        return registry, voices, token
 
     def choose(result):
+        registry, available, scan_token = result
+
+        def abandoned():
+            return (owner_lost() or getattr(studio, 'busy', False)
+                    or getattr(studio, '_job_token', None) is not scan_token)
+
         if abandoned():
             return
-        registry, available = result
         if not available:
             raise ValueError('Choose or register a local carrier voice before preparing an OpenVoice voice.')
         pairs = [(language, row) for row in available for language in row.languages]
@@ -76,7 +89,7 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
         if fields is None or abandoned():
             return
         destination = parent / filename_component(fields['folder'])
-        store = EngineProfileStore(studio.controller.private_root)
+        store = EngineProfileStore(controller.private_root)
         if destination.is_relative_to(store.library_root) or store.library_root.is_relative_to(destination):
             raise ValueError('Keep the private voice profile in a folder separate from the library.')
         permission = ('Confirm that you may use these recordings to clone the speaker’s voice for local synthesis.'
@@ -93,7 +106,7 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
 
         def work():
             stopped = studio.cancelled.is_set
-            broker = studio.controller._resource_broker(cancelled=stopped)
+            broker = controller._resource_broker(cancelled=stopped)
             budget = (ResourceRequest(cpu_slots=1, memory_bytes=broker.limits.memory_bytes,
                                       disk_path=destination.parent, disk_bytes=384 * 1024**2)
                       if recordings is not None else ResourceRequest(cpu_slots=1))
