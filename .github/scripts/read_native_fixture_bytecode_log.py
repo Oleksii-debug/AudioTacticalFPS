@@ -240,6 +240,8 @@ def main():
     selected = [name for name in records if name.startswith(args.arm + "/")]
     if args.arm == ARMS[0]:
         selected = ["authority.json", "archive-inventory.json", "summary.json"] + selected
+    require(sum(len(records[name]["raw"]) for name in selected) <= 3 * 1024**2,
+            "A fixed output partition exceeds its byte allowance.")
     for name in selected:
         row = records[name]
         print("PYC_RECOVERED_BEGIN " + json.dumps(row["metadata"], sort_keys=True), flush=True)
