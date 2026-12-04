@@ -15,10 +15,7 @@ from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.model_manifest import LocalModelManifest
 from carr_library.audio.omnivoice_avx2 import _toolkit
 
-PATH = Path(__file__).resolve().parents[2] / 'packaging' / 'prepare_omnivoice_avx2_toolkit.py'
-SPEC = importlib.util.spec_from_file_location('omnivoice_toolkit_preparer_contract', PATH)
-prepare = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(prepare)
+from carr_library.audio import omnivoice_avx2_setup as prepare
 
 
 def row(data):
@@ -29,7 +26,15 @@ def archive_bytes(entries):
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, 'w', compression=zipfile.ZIP_STORED) as archive:
         for name, content in entries:
-            archive.writestr(name, content)
+            if isinstance(name, str):
+                # ZipInfo normalizes host separators and truncates NUL during
+                # construction. Keep the intended raw archive spelling so the
+                # reader, on either OS, receives the actual adversarial bytes.
+                item = zipfile.ZipInfo(name)
+                item.orig_filename = item.filename = name
+            else:
+                item = name
+            archive.writestr(item, content)
     return stream.getvalue()
 
 
@@ -148,6 +153,8 @@ def test_missing_second_build_is_not_satisfied_by_a_first_build_copy(inputs, mon
                                    'a\\b', 'a/file:stream', 'NUL', 'a/\x00truncated'])
 def test_unsafe_original_member_spellings_rejected(inputs, monkeypatch, name):
     repin_archive(inputs, monkeypatch, inputs[-1] + [(name, b'x')])
+    with zipfile.ZipFile(io.BytesIO(inputs[0].read_bytes())) as archive:
+        assert archive.infolist()[-1].orig_filename == name
     with pytest.raises((ValueError, zipfile.BadZipFile)):
         run(inputs)
     assert_unpublished(inputs)
@@ -257,3 +264,21 @@ def test_saved_toolkit_requires_exact_complete_runtime_family(inputs, mutation):
     with pytest.raises(ValueError):
         manifest = _toolkit(LocalModelManifest.load(path))
         manifest.verify(require_complete=True, require_unlinked=True)
+
+def test_packaging_cli_prepares_through_installed_service_with_same_original_bytes(inputs, monkeypatch, capsys):
+    import sys
+    path = Path(__file__).resolve().parents[2] / 'packaging' / 'prepare_omnivoice_avx2_toolkit.py'
+    spec = importlib.util.spec_from_file_location('omnivoice_toolkit_cli_contract', path)
+    entry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(entry)
+    monkeypatch.setattr(sys, 'argv', [str(path), '--artifact', str(inputs[0]),
+        '--model', str(inputs[1]), '--tokenizer', str(inputs[2]),
+        '--destination', str(inputs[3]), '--acknowledge-personal-noncommercial'])
+    entry.main()
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt['status'] == 'LOCAL_TOOLKIT_PREPARED'
+    assert receipt['manifest'] == str(inputs[3] / contract.TOOLKIT_MANIFEST)
+    assert receipt['archive'] == row(inputs[0].read_bytes())
+    assert receipt['native_execution'] == receipt['profile_registration'] == 'NOT_RUN'
+    for name, data in inputs[4].items():
+        assert (inputs[3] / name).read_bytes() == data

@@ -245,7 +245,7 @@ def test_substituted_native_receipt_or_pcm_is_refused(result, fault):
     b'OMNIVOICE_AVX2_RESULT {"schema":1,"schema":1}',
     b'OMNIVOICE_AVX2_RESULT {"value":NaN}',
     b'OMNIVOICE_AVX2_RESULT ' + b'x' * 65537,
-])
+], ids=('missing', 'repeated-record', 'duplicate-field', 'nonfinite', 'oversized'))
 def test_missing_duplicate_nonfinite_or_oversized_result_never_counts_as_success(result, raw):
     with pytest.raises(ValueError):
         inspect(result, raw)

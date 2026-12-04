@@ -1943,14 +1943,19 @@ class AudioStudioDialog:
                 [_studio_text(self, 'Create a profile from same-speaker PCM WAV references'), _studio_text(self, 'Transfer a profile to recorded speech'),
                  _studio_text(self, 'Register an OpenVoice profile as a local speaking voice'),
                  _studio_text(self, 'Create and register a local speaking voice from WAV recordings'),
-                 _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript')])
+                 _studio_text(self, 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'),
+                 _studio_text(self, 'Set up local OmniVoice from supplied files')])
             try:
                 if mode.ShowModal() != wx.ID_OK:
                     return
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if selected not in (0, 1, 2, 3, 4):
+            if selected not in (0, 1, 2, 3, 4, 5):
+                return
+            if selected == 5:
+                from .omnivoice_toolkit_dialog import show_toolkit_setup
+                show_toolkit_setup(self)
                 return
             enroll = selected == 0
             root = choose_kx47_installation(self.dialog, wx)
