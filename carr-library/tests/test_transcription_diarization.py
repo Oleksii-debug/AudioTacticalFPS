@@ -130,7 +130,7 @@ def environment(tmp_path, monkeypatch, project):
         calls.append((tuple(args), kwargs))
         assert args[0] == str(executable)
         assert kwargs['owned_tree'] is True
-        return actual_run([sys.executable, str(worker), *args[1:]], **python_child_options(kwargs))
+        return actual_run([sys.executable, '-B', str(worker), *args[1:]], **python_child_options(kwargs))
     monkeypatch.setattr(native.capture_process, 'run_process', protocol)
     def seal(mode='success'):
         model.write_text(json.dumps({'mode': mode}), encoding='utf-8')
@@ -224,10 +224,10 @@ def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observa
         end_ms=1500, speakers=['Олена'])
     assert edited['speaker_annotation'] == annotation
     subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])
-    receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())
+    receipt = json.loads((tmp_path / 'export/edited-export.json').read_text(encoding='utf-8'))
     assert receipt['inference_performed'] is False
     assert receipt['speaker_labels'] == 'project_edits_with_native_observation'
-    assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited
+    assert json.loads((tmp_path / 'export/subtitle-project.json').read_text(encoding='utf-8')) == edited
     assert_clean(env)
 
 
@@ -408,7 +408,7 @@ def test_cli_review_diarize_save_and_export_uses_current_service(environment, tm
     assert subtitles.load_project(source)[0] == env['project']
     assert cli.main([*prefix, 'subtitle-export', '--project', str(output),
                      '--output', str(tmp_path / 'cli-export')]) == 0
-    assert '[speaker_1 + speaker_2]' in (tmp_path / 'cli-export/transcript.srt').read_text()
+    assert '[speaker_1 + speaker_2]' in (tmp_path / 'cli-export/transcript.srt').read_text(encoding='utf-8')
     capsys.readouterr()
     assert_clean(env)
 
@@ -513,7 +513,7 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
     def routed(args, **kwargs):
         if args[0] == str(decoder):
             decoded_calls.append(tuple(args))
-            return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **python_child_options(kwargs))
+            return env['process_runner']([sys.executable, '-B', str(decoder_script), *args[1:]], **python_child_options(kwargs))
         return native_runner(args, **kwargs)
     monkeypatch.setattr(native.capture_process, 'run_process', routed)
     revised = env['run'](ffmpeg=selected_path)
