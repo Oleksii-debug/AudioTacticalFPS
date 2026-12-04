@@ -20,6 +20,7 @@ MAX_STACK = 96
 MAX_PCM = 16 * 1024 * 1024
 MIN_SIGNAL_PACKETS = 10
 SIGNAL_THRESHOLD = 0.00001
+CODE_HASH_FORMAT = "cpython-marshal-v2"
 RATE, ALIGN = 44100, 4
 FORMAT = struct.pack("<HHIIHHH", 1, 2, RATE, RATE * ALIGN, ALIGN, 16, 0)
 SCRIPT_STATUS = "OBSERVED_EXECUTING_SELECTED_SAY_ALL"
@@ -136,6 +137,7 @@ def script_context(frame, *, execute_script, say_all_script, read_text, next_lin
                     dispatch="scriptHandler.executeScript",
                     reader="speech.sayAll._TextReader.nextLine",
                     reader_token=str(id(reader)), started_from_script=True, cursor="CARET",
+                    code_hash_format=CODE_HASH_FORMAT,
                     code_hashes={name: sha256(marshal.dumps(function.__code__, 2)).hexdigest()
                                  for name, function in functions.items()},
                     gesture=dict(identifiers=list(identifiers),
@@ -196,6 +198,7 @@ def code_origins(value):
         row = value[name]
         require(type(row) is dict and row.get("module") == module
                 and row.get("qualname") == qualified
+                and row.get("code_hash_format") == CODE_HASH_FORMAT
                 and type(row.get("code_sha256")) is str
                 and re.fullmatch(r"[0-9a-f]{64}", row["code_sha256"]) is not None
                 and all(type(row.get(key)) is str and 0 < len(row[key]) <= 32768
@@ -413,6 +416,7 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
                 and all(type(value) is int and 0 <= value < MAX_STACK for value in positions.values())
                 and positions["manager_speak"] < positions["next_line"] < positions["read_text"]
                     < positions["say_all_script"] < positions["execute_script"]
+                and witness.get("code_hash_format") == CODE_HASH_FORMAT
                 and witness.get("code_hashes") == {
                     name: value["code_sha256"] for name, value in expected_origins.items()}
                 and type(witness.get("reader_token")) is str
@@ -434,6 +438,7 @@ def bind_interval(capture, events, wav, *, nvda_pid, target_pid, hwnd, source, m
         require(len(callbacks) == 1
                 and callbacks[0].get("role") == "selected_say_all_line"
                 and callbacks[0].get("owner_token") == witness["reader_token"]
+                and callbacks[0].get("code_hash_format") == CODE_HASH_FORMAT
                 and type(callbacks[0].get("code_sha256")) is str
                 and re.fullmatch(r"[0-9a-f]{64}", callbacks[0]["code_sha256"]) is not None,
                 "The selected original queue lacks its actual reader line callback.")

@@ -20,6 +20,7 @@ import types
 
 MAX_TRANSCRIPT = 8 * 1024 * 1024
 MAX_ORIGIN = 128 * 1024 * 1024
+CODE_HASH_FORMAT = "cpython-marshal-v2"
 
 
 def require(value, message):
@@ -213,6 +214,7 @@ class OriginFiles:
                     "The selected NVDA module has a different loader origin.")
             result[name] = dict(module=module_name, qualname=qualified, module_file=module_file,
                 spec_origin=spec_origin, code_file=function.__code__.co_filename,
+                code_hash_format=CODE_HASH_FORMAT,
                 code_sha256=sha256(marshal.dumps(function.__code__, 2)).hexdigest(),
                 origin_file=self.member(module_file))
         for row in self.rows.values():
@@ -260,6 +262,7 @@ def sequence_record(sequence, *, owned, commands, stop_function, next_line_funct
                                  (cell.cell_contents for cell in (callback.__closure__ or ()))))
                 if callback.__name__ == "_onLineReached" and "self" in cells:
                     item.update(role="selected_say_all_line", owner_token=str(id(cells["self"])),
+                                code_hash_format=CODE_HASH_FORMAT,
                                 code_sha256=sha256(marshal.dumps(callback.__code__, 2)).hexdigest())
         control.append(item)
     require(sum(map(len, text)) <= 65536, "The actual speech text exceeds its bound.")
@@ -379,7 +382,8 @@ def plugin_class(contracts):
                 observer_path=str(Path(__file__).resolve(strict=True)),
                 python_runtime=dict(implementation=sys.implementation.name,
                     version=sys.version, version_info=list(sys.version_info[:3]),
-                    marshal_default_version=marshal.version, code_hash_marshal_version=2))
+                    marshal_default_version=marshal.version, code_hash_marshal_version=2,
+                    code_hash_format=CODE_HASH_FORMAT))
 
         def on_started(self, **kwargs):
             # This action occurs after NVDA has initialized the actual say-all

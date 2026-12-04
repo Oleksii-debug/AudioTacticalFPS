@@ -107,7 +107,8 @@ def origin_fixture():
     return {name: dict(module=module, qualname=qualified,
         module_file="C:/owned/library.zip/" + module.replace(".", "/") + ".pyc",
         spec_origin="C:/owned/library.zip/" + module.replace(".", "/") + ".pyc",
-        code_file=module.replace(".", "/") + ".py", code_sha256="a" * 64,
+        code_file=module.replace(".", "/") + ".py", code_hash_format=evidence.CODE_HASH_FORMAT,
+        code_sha256="a" * 64,
         origin_file=dict(relative_path="library.zip", bytes=99, sha256="b" * 64))
         for name, (module, qualified) in evidence.ORIGIN_SPEC.items()}
 
@@ -120,13 +121,13 @@ def fixture():
     marker = "amber birch cedar daisy elm fern garden hazel"
     origins = origin_fixture()
     callback = dict(type="speech.commands.CallbackCommand", role="selected_say_all_line",
-                    owner_token="42", code_sha256="c" * 64)
+                    owner_token="42", code_hash_format=evidence.CODE_HASH_FORMAT, code_sha256="c" * 64)
     witness = dict(status=evidence.SCRIPT_STATUS,
         script="globalCommands.GlobalCommands.script_sayAll", dispatch="scriptHandler.executeScript",
         reader="speech.sayAll._TextReader.nextLine", reader_token="42",
         started_from_script=True, cursor="CARET",
         frame_depths=dict(manager_speak=2, next_line=5, read_text=7, say_all_script=9, execute_script=10),
-        code_hashes={name: "a" * 64 for name in origins},
+        code_hash_format=evidence.CODE_HASH_FORMAT, code_hashes={name: "a" * 64 for name in origins},
         gesture=dict(type="keyboardHandler.KeyboardInputGesture",
             normalized_identifiers=["kb(desktop):nvda+downarrow", "kb:nvda+downarrow"],
             vk_code=0x28, is_modifier=False))
@@ -1325,6 +1326,7 @@ class StableCodeIdentityContracts(unittest.TestCase):
         row = frames.run()
         self.assertEqual(row["status"], evidence.SCRIPT_STATUS)
         self.assertEqual(row["code_hashes"], expected)
+        self.assertEqual(row["code_hash_format"], evidence.CODE_HASH_FORMAT)
         self.assertEqual(set(row["frame_depths"]), set(evidence.ORIGIN_SPEC))
         depths = row["frame_depths"]
         self.assertTrue(depths["manager_speak"] < depths["next_line"] < depths["read_text"]
@@ -1370,11 +1372,14 @@ class StableCodeIdentityContracts(unittest.TestCase):
                     self.assertNotEqual(marshal.dumps(function.__code__), original)
                     self.assertEqual(origins.observe(functions, evidence), before)
                     self.assertEqual(before["next_line"]["code_sha256"], sha256(stable).hexdigest())
+                    self.assertTrue(all(row["code_hash_format"] == evidence.CODE_HASH_FORMAT
+                                        for row in before.values()))
                     sequence = observer.sequence_record([CallbackCommand(callback)], owned=True,
                         commands=commands, stop_function=functions["read_text"], next_line_function=function)
                     item = sequence["commands"][0]
                     self.assertEqual(item["role"], "selected_say_all_line")
                     self.assertEqual(item["owner_token"], str(id(reader)))
+                    self.assertEqual(item["code_hash_format"], evidence.CODE_HASH_FORMAT)
                     self.assertEqual(item["code_sha256"],
                                      sha256(marshal.dumps(callback.__code__, 2)).hexdigest())
                     self.assertEqual(marshal.dumps(marshal.loads(original), 2), stable)
@@ -1386,7 +1391,7 @@ class StableCodeIdentityContracts(unittest.TestCase):
             finally:
                 origins.close()
 
-    def test_complete_code_content_changes_still_fail_exact_binding_hash_equality(self):
+    def test_complete_code_content_or_mixed_hash_formats_cannot_pass_binding(self):
         original = compile("value = (1.5, -2.25j, 'retained text', b'bytes')\n",
                            "content-fixture.py", "exec")
         expected = sha256(marshal.dumps(original, 2)).hexdigest()
@@ -1407,6 +1412,27 @@ class StableCodeIdentityContracts(unittest.TestCase):
                 data[1][2]["execution"]["code_hashes"]["next_line"] = actual
                 with self.assertRaisesRegex(evidence.EvidenceError, "frames/code changed"):
                     bind(data)
+
+        # Even identical digest spelling cannot mix an untagged/default-format
+        # origin, live frame, or nested callback into a format-2 transcript.
+        for target in ("origin", "execution", "callback"):
+            for replacement in (None, "marshal-default", "cpython-marshal-v3", 2, True):
+                with self.subTest(target=target, replacement=replacement):
+                    data = fixture()
+                    if target == "origin":
+                        rows = [data[3]["expected_origins"]["next_line"],
+                                data[1][-1]["code_origins"]["next_line"]]
+                    elif target == "execution":
+                        rows = [data[1][2]["execution"]]
+                    else:
+                        rows = [data[1][2]["commands"][0]]
+                    for row in rows:
+                        if replacement is None:
+                            row.pop("code_hash_format")
+                        else:
+                            row["code_hash_format"] = replacement
+                    with self.assertRaises(evidence.EvidenceError):
+                        bind(data)
 
 
 if __name__ == "__main__":
