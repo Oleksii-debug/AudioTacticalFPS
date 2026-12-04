@@ -130,5 +130,5 @@ def test_openvoice_cache_identity_invalidates_old_pcm(monkeypatch):
     monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda *args, **kwargs: runtime)
     identity = engine.cache_identity(engine.voice_id)
     assert identity == {'revision':'a'*64,'local_profile_id':'synthetic',
-                        'adapter':'kx47-registered-voice-4'}
+                        'adapter':'kx47-registered-voice-5'}
     assert identity != {**identity,'adapter':'kx47-registered-voice-2'}
