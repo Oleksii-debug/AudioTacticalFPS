@@ -46,10 +46,10 @@ PINS = {
 }
 MODEL_REPOSITORY = "tencent/Hy-MT3-7B-GGUF"
 MODEL_REVISION = "4447cb3fa166b0a9b7219fe942a7fa979ac46423"
-MODEL_NAME = "Hy-MT3-7B-Q4_K_M.gguf"
-MODEL_ID = "hy-mt3-7b-q4_k_m"
-MODEL_BYTES = 5145531232
-MODEL_SHA256 = "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9"
+MODEL_NAME = "Hy-MT3-7B-Q8_0.gguf"
+MODEL_ID = "hy-mt3-7b-q8_0"
+MODEL_BYTES = 8725748608
+MODEL_SHA256 = "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
 PORT, SECONDS, MAX_WIRE = 18089, 1800, 2 * 1024**2
 RUNTIME_INPUTS_BLOB = "e9ff89171b0fff61ee18405c5f87587eb0c4119b"
 RUNTIME_FILES = 36
@@ -373,14 +373,14 @@ def wire(adapter, text, source, target):
     require(type(text) is str and text.strip() and "\0" not in text
         and not adapter["_CONTROL"].search(text), "The selected text is empty or has reserved model tokens.")
     instruction = ("Translate the following text into " + names[target]
-        + ". Resolve ambiguous meanings using the surrounding sentence and passage, preserving the same objects, actions and relationships without adding unstated context. Note that you should only output the translated result without any additional explanation:\n\n" + text)
+        + ". Note that you should only output the translated result without any additional explanation:\n\n" + text)
     require(len(instruction.encode("utf-8", errors="strict")) + 64 <= 2048,
         "Trial prompt exceeds unchanged allowance.")
     # b6100 tokenize_mixed adds BOS only to a string or a first string member.
     # The explicit first ID prevents duplicate automatic BOS independently of
     # original GGUF add_bos metadata. Check actual loaded control IDs first.
     return {"model": MODEL_ID, "prompt": [BOS, instruction, ASSISTANT], "stream": False,
-        "temperature": 0.0, "seed": 42, "top_k": 20, "top_p": 0.6, "min_p": 0.0,
+        "temperature": 0.7, "seed": 42, "top_k": 20, "top_p": 0.6, "min_p": 0.0,
         "repeat_penalty": 1.05, "repeat_last_n": -1, "samplers": list(SAMPLERS),
         "n_predict": MAX_OUTPUT, "cache_prompt": True, "ignore_eos": False,
         "stop": [SECOND_STOP], "preserved_tokens": [SECOND_STOP],
@@ -407,7 +407,7 @@ def validated_response(adapter, raw, body, source):
         counts[1] <= MAX_OUTPUT and sum(counts) <= CONTEXT, "Trial token bound changed.")
     settings = value["generation_settings"]
     expected = {"max_tokens": MAX_OUTPUT, "n_predict": MAX_OUTPUT, "seed": 42, "top_k": 20,
-        "temperature": 0.0, "top_p": 0.6, "min_p": 0.0, "repeat_penalty": 1.05,
+        "temperature": 0.7, "top_p": 0.6, "min_p": 0.0, "repeat_penalty": 1.05,
         "repeat_last_n": CONTEXT, "samplers": list(SAMPLERS), "preserved_tokens": [SECOND_EOS],
         "ignore_eos": False, "stream": False, "stop": [SECOND_STOP]}
     require(type(settings) is dict, "Missing trial generation settings.")
@@ -493,7 +493,7 @@ def run(product, work):
     state.mkdir()
     report = {"schema": "hymt3-local-quality-trial/1", "status": "FAIL", "source": PRODUCT,
         "source_tree": PRODUCT_TREE, "model_repository": MODEL_REPOSITORY, "model_revision": MODEL_REVISION,
-        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-context-greedy/1",
+        "model_sha256": MODEL_SHA256, "model_bytes": MODEL_BYTES, "wire_protocol": "hymt3-b6100-native-q8-official-template/1",
         "product_admission": False, "installed_product": "NOT_RUN", "linguistic_quality": "NOT_REVIEWED",
         "human_review": "NOT_RUN", "loaded_weight_values": "NOT_ATTESTED", "cases": [], "owned_cleanup": "NOT_RUN", "native_bytes_unchanged": False}
     child = None
