@@ -57,3 +57,13 @@ Run `47292240387` / job `144903167501` at `4cded0e3be5a80ca9135fa915be363c520c4b
 `audio-ten-case-diagnosis-4cded/` retains the complete 603,477-byte job log, all eleven original source/traceback/XML/exit records and their independent length/SHA256 checks. The observed tracebacks identify raw-file fixtures returning context-manager wrappers, missing explicit Omni runtime settings, missing AST localization globals and bare sibling imports under importlib collection. The output-snapshot example retained its actual empty-callback assertion; its keyword mismatch is established by exact source comparison, not represented as an emitted TypeError.
 
 The seven whole modules contain exactly 920 historical node IDs: 773 passed, 141 failed and six original POSIX FIFO/symlink cases skipped on Windows. `audio-source-composite-6e562/seven-module-baseline.json` binds every node, module and the exact six existing skip IDs. That historical population is the required scope for corrected-fixture verification; no corrected PASS or final product result is claimed here.
+
+## Corrected seven whole modules — actual complete result
+
+Run `47295380987` / job `144913531373` at `339afc862d31ed4698e5193fe60d8eaa8e329bdf` completed every historical node in all seven repaired modules: **914 passed, 6 original POSIX FIFO/symlink skips, 0 failures, 0 errors, pytest exit 0** in 79.47 seconds. The unique 920-node set is identical to the historical baseline. No test was removed, deselected, marked xfail or given a new skip.
+
+The frozen production checkout is `ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de`; the independently bound corrected test checkout is `50bc5a175afc04326296f2856ff966a81f5f809a`. All 556 production files / 482 Python files remain byte-identical before and after. The seven corrections repair fixture/import/AST interfaces exposed by the original ten-case tracebacks; production assertions and outputs were not weakened.
+
+`audio-seven-modules-339afc/` retains all twelve original records (1,124,461 bytes), the complete 2,218,561-byte job log and independent chunk/full-file length and SHA256 identities. The source-before and source-after files are byte-identical. The artifact metadata is recorded separately; the archive was not downloaded to establish these inline originals.
+
+This is complete source execution for these seven modules only. The earlier 141-failure cancelled full selection, the ten-case failed diagnosis and the original integrated producer failure remain unchanged. The remaining complete audio population and the new installed bundle/installer require their own execution; this result does not qualify the final product.

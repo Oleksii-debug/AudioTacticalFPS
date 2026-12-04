@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "ORIGINAL_INTEGRATED_AND_AUDIO_FAILURES_PRESERVED_COMPOSITE_AUDIO_QA_RUNNING",
+  "status": "ORIGINAL_FAILURES_PRESERVED_SEVEN_WHOLE_MODULES_CLOSED_FULL_AUDIO_PENDING",
   "observed_utc": "2026-12-04 07:33:47 UTC",
   "source_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
   "source_tree": "9693dd478440b531950d87b06655c2620129a6c7",
@@ -361,5 +361,79 @@
     "source_unchanged_files": 550,
     "evidence": "audio-ten-case-diagnosis-4cded/evidence.json",
     "next_action": "Review seven fixture-only corrections; execute the complete historical920-node module set with only the six original POSIX skips, then preserve the full original audio union in finite shards."
+  },
+  "corrected_seven_module_verification": {
+    "schema": "resonance.audio-seven-module-evidence/1",
+    "status": "PASS_914_WITH_6_ORIGINAL_POSIX_SKIPS",
+    "run_id": 47295380987,
+    "job_id": 144913531373,
+    "head": "339afc862d31ed4698e5193fe60d8eaa8e329bdf",
+    "tree": "068f40d292894325780c4fc1ba6e204fa8a28b96",
+    "source_commit": "50bc5a175afc04326296f2856ff966a81f5f809a",
+    "source_tree": "7580224a7842f1290ba521e4b20601562e6a54eb",
+    "production_commit": "ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de",
+    "production_tree": "0e661a90107f6f5e199dc58b4facf7b47953a123",
+    "full_job_log": {
+      "path": "job-144913531373.log",
+      "bytes": 2218561,
+      "sha256": "88ec43f65c095eed850b976a7ffd1e4e173129d8b2d5cffdbdcfd7a76ce3433d",
+      "git_blob": "bdfd78e4b5d2db4d73eedc6faefa3fb6f863b7f9"
+    },
+    "original_record_total_bytes": 1124461,
+    "independent_readback": "Every base64 chunk and every complete original length/SHA256 verified; exact UTF-8 bytes retained.",
+    "result": {
+      "unique_cases": 920,
+      "passed": 914,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 6,
+      "skip_records": [
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        },
+        {
+          "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]",
+          "reason": "POSIX FIFO/symlink race",
+          "type": "pytest.skip"
+        }
+      ],
+      "pytest_exit": 0,
+      "unexpected_xfail_or_xpass": [],
+      "unchanged_production_files": 556,
+      "unchanged_production_python_files": 482
+    },
+    "artifact": {
+      "id": 15821422984,
+      "bytes": 1128283,
+      "sha256": "6848476c5b1dfe8072ff39d5cb984b54ce532bc74695668f7040e1985a43f5cd",
+      "name": "canonical-audio-seven-modules-339afc862d31ed4698e5193fe60d8eaa8e329bdf-1",
+      "archive_downloaded": false,
+      "metadata_independently_read": true
+    },
+    "historical_failures": "All previous integrated/audio and ten-case failure results remain unchanged. This closes the seven repaired source modules only.",
+    "full_original_audio_union_and_installed_or_product_acceptance": "NOT_QUALIFIED",
+    "evidence_path": "audio-seven-modules-339afc/evidence.json"
   }
 }

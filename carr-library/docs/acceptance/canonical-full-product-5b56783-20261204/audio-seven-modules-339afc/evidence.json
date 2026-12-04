@@ -1,0 +1,135 @@
+{
+  "schema": "resonance.audio-seven-module-evidence/1",
+  "status": "PASS_914_WITH_6_ORIGINAL_POSIX_SKIPS",
+  "run_id": 47295380987,
+  "job_id": 144913531373,
+  "head": "339afc862d31ed4698e5193fe60d8eaa8e329bdf",
+  "tree": "068f40d292894325780c4fc1ba6e204fa8a28b96",
+  "source_commit": "50bc5a175afc04326296f2856ff966a81f5f809a",
+  "source_tree": "7580224a7842f1290ba521e4b20601562e6a54eb",
+  "production_commit": "ca9d10c0df9d2f01a2b1e50c34577a9a9075f4de",
+  "production_tree": "0e661a90107f6f5e199dc58b4facf7b47953a123",
+  "full_job_log": {
+    "path": "job-144913531373.log",
+    "bytes": 2218561,
+    "sha256": "88ec43f65c095eed850b976a7ffd1e4e173129d8b2d5cffdbdcfd7a76ce3433d",
+    "git_blob": "bdfd78e4b5d2db4d73eedc6faefa3fb6f863b7f9"
+  },
+  "original_records": {
+    "source-before.json": {
+      "bytes": 138507,
+      "sha256": "e6e6a6be3d461a9ed0ee6d8047c5a5d0db6b153d27da2534f8fddf29c3de299a",
+      "git_blob": "20ca6bf8302f11bb5aa30f9f5b1245d032ff7e3e"
+    },
+    "source-after.json": {
+      "bytes": 138507,
+      "sha256": "e6e6a6be3d461a9ed0ee6d8047c5a5d0db6b153d27da2534f8fddf29c3de299a",
+      "git_blob": "20ca6bf8302f11bb5aa30f9f5b1245d032ff7e3e"
+    },
+    "historical-baseline.json": {
+      "bytes": 115354,
+      "sha256": "4dd36d42e6c863e2471090aeced7c4fd01a41f14f47c225f3d61d6434a0b2fdf",
+      "git_blob": "00a0805f929c61ad40a705e2426a7f795d806164"
+    },
+    "dependencies.json": {
+      "bytes": 1217,
+      "sha256": "fbb9812e52535b910b7369adb468633be2af044f249564755801f0e6f01d8b39",
+      "git_blob": "d4a50414f838c0d589e411c816c8350830286565"
+    },
+    "ffmpeg-pin.json": {
+      "bytes": 206,
+      "sha256": "b4b76461e4984a7b582380dd0a082938d100b47edace0dd6593f2591c2973d5a",
+      "git_blob": "372da7aebc2f5f676d0260a88ad410d995aa2a4f"
+    },
+    "ffmpeg-preparation.json": {
+      "bytes": 7477,
+      "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870",
+      "git_blob": "2d6751a7c22b20a4f3b4bdd675e8be1aaadd48e3"
+    },
+    "ffmpeg-version.txt": {
+      "bytes": 2400,
+      "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64",
+      "git_blob": "5157285fdefe293a8e8c607d9094df3fd0db9c67"
+    },
+    "collection.json": {
+      "bytes": 177,
+      "sha256": "4016a833dc486bcb99f9cd1b22dc42af8c993b39efbcec65932156044702ce75",
+      "git_blob": "f619152feb4fdea43a541cbbe660ad5d4ab4bf9d"
+    },
+    "seven-modules.xml": {
+      "bytes": 142620,
+      "sha256": "69e7a8ea75da401602b15d453dfa486874922fab0e93529d7a608f3b53fd4cd0",
+      "git_blob": "5481a67aed4841f707cff8519f7885f7f093bea6"
+    },
+    "seven-modules.txt": {
+      "bytes": 358079,
+      "sha256": "dfa564f07c01311ee729994777809c6dbc8b9cdb5acc424ec670ab57365fe6b6",
+      "git_blob": "50b9ba731c151e0e8f79f378a5e1a3fa7166d308"
+    },
+    "pytest-exit.txt": {
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "git_blob": "18748286e5b8b4de5db905f87cdfed1a7d48fe60"
+    },
+    "seven-modules.json": {
+      "bytes": 219914,
+      "sha256": "322112348663e045c0265031bde9e7985ea9b5922df7493b84e9325531ab63ca",
+      "git_blob": "30c47fbaa67900ac6b8082c73b6abbb4008b4221"
+    }
+  },
+  "original_record_total_bytes": 1124461,
+  "independent_readback": "Every base64 chunk and every complete original length/SHA256 verified; exact UTF-8 bytes retained.",
+  "result": {
+    "unique_cases": 920,
+    "passed": 914,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 6,
+    "skip_records": [
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      },
+      {
+        "nodeid": "tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]",
+        "reason": "POSIX FIFO/symlink race",
+        "type": "pytest.skip"
+      }
+    ],
+    "pytest_exit": 0,
+    "unexpected_xfail_or_xpass": [],
+    "unchanged_production_files": 556,
+    "unchanged_production_python_files": 482
+  },
+  "artifact": {
+    "id": 15821422984,
+    "bytes": 1128283,
+    "sha256": "6848476c5b1dfe8072ff39d5cb984b54ce532bc74695668f7040e1985a43f5cd",
+    "name": "canonical-audio-seven-modules-339afc862d31ed4698e5193fe60d8eaa8e329bdf-1",
+    "archive_downloaded": false,
+    "metadata_independently_read": true
+  },
+  "historical_failures": "All previous integrated/audio and ten-case failure results remain unchanged. This closes the seven repaired source modules only.",
+  "full_original_audio_union_and_installed_or_product_acceptance": "NOT_QUALIFIED"
+}
