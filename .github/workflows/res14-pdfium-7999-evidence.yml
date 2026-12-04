@@ -1,0 +1,66 @@
+name: RES-14 exact PDFium 7999 provenance (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res14-pdfium-7999-evidence.yml'
+      - 'carr-library/docs/acceptance/res14-pdfium-7999-20261204/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-pdfium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library/docs/acceptance/res14-pdfium-7999-20261204
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: pypdfium2-team/pypdfium2
+          ref: a4659102e4c258ee18c661232c0f9763f6c85ad0
+          path: _pdfium-source
+          persist-credentials: false
+      - name: Synthetic tests and exact source identity
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > tested-commit.txt
+          test "$(git -C "$GITHUB_WORKSPACE/_pdfium-source" rev-parse HEAD)" = a4659102e4c258ee18c661232c0f9763f6c85ad0
+          python -m unittest -v test_verify_pdfium.py 2>&1 | tee synthetic-tests.log
+      - name: Download exact Windows wheel and distributor asset, never install
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > exact.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes --no-cache-dir --retries 2 --timeout 20 -r exact.lock -d wheels 2>&1 | tee download.log
+          curl --fail --location --max-filesize 67108864 --max-time 120 --retry 2 -o pdfium-win-x64.tgz 'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7999/pdfium-win-x64.tgz'
+          printf '%s  %s\n' 55329d5cb5de8a379a2fc563106492d7f385a1f795d18970922c71f708f9fbb4 pdfium-win-x64.tgz | sha256sum --check
+      - name: Compare exact binary and license notice bytes
+        run: |
+          set -euo pipefail
+          python verify_pdfium.py wheels/pypdfium2-5.13.0-py3-none-win_amd64.whl pdfium-win-x64.tgz "$GITHUB_WORKSPACE/_pdfium-source" | tee pdfium-evidence.json
+      - name: Verify distributor build attestation separately
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh attestation verify pdfium-win-x64.tgz --repo bblanchon/pdfium-binaries --format json > attestation.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-pdfium-7999-evidence
+          path: |
+            carr-library/docs/acceptance/res14-pdfium-7999-20261204/tested-commit.txt
+            carr-library/docs/acceptance/res14-pdfium-7999-20261204/synthetic-tests.log
+            carr-library/docs/acceptance/res14-pdfium-7999-20261204/download.log
+            carr-library/docs/acceptance/res14-pdfium-7999-20261204/pdfium-evidence.json
+            carr-library/docs/acceptance/res14-pdfium-7999-20261204/attestation.json
+          if-no-files-found: warn
+          retention-days: 7
