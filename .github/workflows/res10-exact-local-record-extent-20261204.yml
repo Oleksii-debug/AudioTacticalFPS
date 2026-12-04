@@ -34,7 +34,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "f375bad2750b85f638514c13d4682e7f19492393"
           export PYTHONPATH=src
           python -B -m pytest -q -rs --junitxml=../res10-evidence/result.xml tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/extract/test_docx_dynamic_content.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_text_paths.py tests/extract/test_res10_docx_cell_revisions.py tests/extract/test_res10_docx_grid.py tests/extract/test_res10_archive_extra.py tests/extract/test_res10_archive_extent.py | tee ../res10-evidence/pytest.txt
-          python -c "import xml.etree.ElementTree as E; r=E.parse('../res10-evidence/result.xml'); assert len(list(r.iter('testcase')) == 255; assert not any(n.tag in {'failure','error','skipped'} for n in r.iter())"
+          python -c "import xml.etree.ElementTree as E; r=E.parse('../res10-evidence/result.xml'); assert len(list(r.iter('testcase'))) == 255; assert not any(n.tag in {'failure','error','skipped'} for n in r.iter())"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
