@@ -1,0 +1,67 @@
+name: Read original received HyMT firewall plan
+
+on:
+  push:
+    branches: ['resonance/hymt-received-plan-read-47378703130-20261204']
+    paths:
+      - '.github/workflows/resonance-hymt-received-plan-read.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hymt-received-plan-read-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  original-text:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact original LF source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3690d1ce64460d4a503c83e4760f8d9ce66e5ef5
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Bind and compile only the fixed public artifact reader
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib, pathlib, subprocess, sys
+          assert sys.version_info[:3] == (3, 11, 18)
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == '3690d1ce64460d4a503c83e4760f8d9ce66e5ef5'
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip() == 'b34506960a64b497b047d4ac3674d17e806162ea'
+          path = pathlib.Path('.github/scripts/read_hymt_received_plan_failure.py')
+          raw = path.read_bytes()
+          assert len(raw) == 16586
+          assert hashlib.sha256(raw).hexdigest() == 'a6343a144481ea0d0b68bf402ec08f216f804b8492e4302490d1ba504f1f36c1'
+          assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == 'c3a35c09273048a3d188343eed77ae2a7e4c875e'
+          compile(raw, str(path), 'exec')
+          print('SOURCE_BOUND: fixed GET-only reader; no native or model execution.')
+          PY
+      - name: Recover the fixed original plan and complete verified inventory
+        env:
+          GH_ARTIFACT_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 .github/scripts/read_hymt_received_plan_failure.py
+      - name: Require the admitted reader source to remain unchanged
+        if: always()
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          git diff --cached --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
