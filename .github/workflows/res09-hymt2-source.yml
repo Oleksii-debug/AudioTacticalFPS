@@ -2,7 +2,7 @@ name: RES-09 Hy-MT2 exact source62 and separately reviewed native96
 on:
   push:
     branches:
-      - verification/res09-hymt2-source-20261204
+      - verification/res09-hymt2-source-fixture-20261204
       - verification/res09-hymt2-native-20261204
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
       run:
         shell: pwsh
     env:
-      PRODUCT_SHA: '1e3bb3dd98501d905139c5005cc045183f300c84'
+      PRODUCT_SHA: '0e5456b0199e8e64eedb83c97972897236907889'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUTF8: '1'
       OMP_NUM_THREADS: '1'
@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '1e3bb3dd98501d905139c5005cc045183f300c84'
+          ref: '0e5456b0199e8e64eedb83c97972897236907889'
           path: product
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,7 +62,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Control source identity mismatch.' }
           if ((git -C product rev-parse HEAD).Trim() -ne $env:PRODUCT_SHA) { throw 'Product source identity mismatch.' }
-          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'dd58729da01a5435d9aa1f7545218291e930d41a') { throw 'Product tree mismatch.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -ne 'b55b778923e2859cada77a4cec6e83576188f8f0') { throw 'Product tree mismatch.' }
           foreach ($source in @('product', 'control')) {
             $dirty = git -C $source status --porcelain=v1 --untracked-files=all --ignored=matching -- carr-library/src carr-library/bootstrap carr-library/packaging carr-library/scripts carr-library/tests carr-library/pyproject.toml
             if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Executable source inventory changed before preparation.' }

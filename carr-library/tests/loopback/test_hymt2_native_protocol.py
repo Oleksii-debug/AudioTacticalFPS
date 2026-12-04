@@ -65,6 +65,9 @@ class FixtureHandler(BaseHTTPRequestHandler):
             if body['add_special'] is not False or body['parse_special'] is not True:
                 raise AssertionError('The caller changed native tokenization controls.')
             self.server.current_prompt = body['content']
+            if self.server.current_prompt not in self.server.source_bindings:
+                raise AssertionError('The fixture received an undeclared rendered source.')
+            self.server.current_source = self.server.source_bindings[self.server.current_prompt]
             ids = list(IDS)
             if self.server.mode == 'duplicate-bos':
                 ids.insert(0, 127958)
@@ -72,10 +75,12 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 ids[1] = 127967
             value = {'tokens': ids}
         elif self.path == '/completion':
-            identifiers = list(wire.identifiers(self.server.current_prompt).elements())
+            identifiers = list(wire.identifiers(self.server.current_source).elements())
             output = 'Synthetic fixture output. ' + ' '.join(identifiers)
             if self.server.mode == 'wrong-id':
                 output = 'Synthetic fixture lost the identifier.'
+            elif self.server.mode == 'leaked-control-id':
+                output += ' extra_0'
             settings = dict(wire.SAMPLING, max_tokens=wire.MAX_OUTPUT_TOKENS,
                             ignore_eos=False, stream=False, stop=[])
             value = {'index': 0, 'content': output, 'model': wire.FAMILY,
@@ -102,8 +107,16 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
 @contextmanager
 def server(mode='ordinary'):
+    # Bind the actual rendered request to its explicit original source. Prompt
+    # instructions and wrapper markers must not supply synthetic identifiers.
+    source_bindings = {
+        wire.prompt(row['source'], row['source_language'], row['target_language']): row['source']
+        for row in subject.inventory(ROOT / 'scripts')
+    }
+    source_bindings[wire.prompt('public', 'en', 'uk')] = 'public'
     native = HTTPServer(('127.0.0.1', 0), FixtureHandler)
     native.mode, native.records = mode, []
+    native.source_bindings = source_bindings
     thread = Thread(target=native.serve_forever, kwargs={'poll_interval': .01}, daemon=True)
     started = False
     try:
@@ -174,6 +187,17 @@ class HyMT2LoopbackContracts(unittest.TestCase):
                                           lambda destination: subject.Exchange(origin, destination))
             self.assertIs(next_result['response_admitted'], True)
             self.assertEqual(len(native.records), 4)
+            native.mode = 'leaked-control-id'
+            leaked = subject.one_case(rows[0], folder / 'control-marker', META,
+                                      lambda destination: subject.Exchange(origin, destination))
+            self.assertIs(leaked['response_admitted'], False)
+            self.assertIn('exact source identifier', leaked['refusal'])
+            self.assertTrue(leaked['derivative'].endswith(' extra_0'))
+            original = (folder / 'control-marker/completion.response.json').read_bytes()
+            self.assertEqual(wire.decode(original)['content'], leaked['derivative'])
+            self.assertEqual((folder / 'control-marker/output.txt').read_bytes(),
+                             leaked['derivative'].encode('utf-8'))
+            self.assertEqual(len(native.records), 6)
 
     def test_actual_ambiguous_tokenizer_refuses_before_any_completion(self):
         with TemporaryDirectory() as temporary, server('duplicate-bos') as (native, origin):
