@@ -97,7 +97,7 @@ jobs:
         run: |
           python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_dshow_inventory_authority.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/audio/test_res04_clip_directive_fields.py tests/audio/test_res04_clipboard_scope.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_monitor_header_bound.py tests/audio/test_recording_monitor.py tests/audio/test_res04_monitor_acquisition.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_dshow_inventory_authority.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/audio/test_res04_clip_directive_fields.py tests/audio/test_res04_clipboard_scope.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_monitor_header_bound.py tests/audio/test_recording_monitor.py tests/audio/test_res04_monitor_acquisition.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py tests/ui/test_res04_controller_save_admission.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require native DSP and selective cache invalidation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -109,7 +109,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require controlled recording pause, cancel and retained take contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -127,7 +127,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_mix_admission.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained output integrity, book provenance and render budget polling
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -191,6 +191,18 @@ jobs:
           python -B scripts/windows_audio_effects_smoke.py --native --source 2>&1 | Tee-Object studio-source-results/native-effects.txt
           if ($LASTEXITCODE -ne 0) { $failures += 1 }
           if ($failures -ne 0) { throw "$failures native control probes failed." }
+      - name: Exercise built-in voice preset selection in both interface languages
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          $failures = 0
+          foreach ($locale in @('en','uk')) {
+            $env:RES13_UI_LOCALE = $locale
+            python -B scripts/windows_builtin_presets_smoke.py 2>&1 | Tee-Object "studio-source-results/native-builtins-$locale.txt"
+            if ($LASTEXITCODE -ne 0) { $failures += 1 }
+          }
+          Remove-Item Env:RES13_UI_LOCALE -ErrorAction SilentlyContinue
+          if ($failures -ne 0) { throw "$failures native built-in preset probes failed." }
       - name: Exercise actual native recording keys and synthetic capture
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
