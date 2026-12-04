@@ -38,7 +38,7 @@ def setup(tmp_path, monkeypatch):
 
     def publish(path, value, expected, **kwargs):
         called('publish')
-        path.write_text(value, encoding='utf-8')
+        path.write_bytes(value.encode('utf-8'))
 
     class Managed:
         def __init__(self, root):
@@ -94,6 +94,23 @@ def test_successful_save_updates_state_once(setup, tmp_path):
     assert state.calls.count('publish') == 1
     assert controller._file_hash == sha256(path.read_bytes()).hexdigest()
     assert controller.project_path == path
+
+ 
+@pytest.mark.parametrize('newline', ['\n', '\r\n'])
+def test_successful_real_publication_keeps_exact_utf8_hash_on_resave(setup, tmp_path, monkeypatch, newline):
+    controller, _ = setup
+    controller.private_root.mkdir()
+    monkeypatch.setattr(controller, '_write_checked',
+                        studio.StudioController._write_checked.__get__(controller))
+    path = tmp_path / 'Сцена.json'
+    for title in ('Перший', 'Другий'):
+        payload = '{"output_dir": null, "title": "' + title + '"}' + newline
+        monkeypatch.setattr(studio, '_json_text', lambda value: payload)
+        assert controller.save(path) == path
+        assert path.read_bytes() == payload.encode('utf-8')
+        assert controller._file_hash == sha256(path.read_bytes()).hexdigest()
+        assert controller._saved_value == payload
+        assert controller.project_path == path
 
 
 @pytest.mark.parametrize('rate', [8000, 48000, 96000])

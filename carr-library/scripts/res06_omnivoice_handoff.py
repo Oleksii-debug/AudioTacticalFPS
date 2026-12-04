@@ -180,30 +180,43 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
 
 def verify_direct_receipt(actual, scope, plan):
     """Independently bind the assistant journal to the shared renderer receipt."""
+    from math import isfinite
     from carr_library.audio.jobs import verified_reader
     from carr_library.audio.models import digest
 
     raw = Path(actual['output'])
     master = raw.resolve(strict=True)
-    require(not raw.is_symlink() and raw == master
+    require(not raw.is_symlink() and raw == master and master.is_file()
             and master.is_relative_to(scope.output_root.resolve(strict=True))
             and master.name == 'master.mp3',
             'Direct output escaped its approved destination or changed format.')
     with verified_reader(master.parent / 'complete.json') as stream:
         manifest = json.load(stream)
+    duration, marker_duration = actual['duration_seconds'], manifest['duration_seconds']
+    try:
+        duration_ok = (type(duration) in (float, int) and isfinite(duration) and duration > 0
+                       and type(marker_duration) in (float, int) and duration == marker_duration)
+    except OverflowError:
+        duration_ok = False
+    require(duration_ok, 'Direct job and shared renderer disagree on duration.')
     require(manifest['status'] == 'complete' and manifest['output_name'] == master.name
             and actual['run_key'] == manifest['run_key']
             and actual['input_kind'] == manifest['input_kind'] == plan.input_kind
             and actual['source_sha256'] == manifest['source_sha256'] == plan.source_sha256
-            and manifest['plan_sha256'] == digest(plan.to_dict())
-            and actual['duration_seconds'] == manifest['duration_seconds'],
+            and manifest['plan_sha256'] == digest(plan.to_dict()),
             'Direct job and shared renderer disagree on reviewed plan or output identity.')
+    files, artifacts = manifest['files'], actual['artifacts']
+    require(isinstance(files, list) and isinstance(artifacts, list) and bool(files)
+            and all(isinstance(item, dict) and type(item.get('size')) is int
+                    and item['size'] > 0 for item in files + artifacts),
+            'Invalid direct renderer receipt inventory.')
     expected = {(str(master.parent / item['name']), item['size'], item['sha256'])
-                for item in manifest['files']}
-    observed = {(item['path'], item['size'], item['sha256']) for item in actual['artifacts']}
-    require(expected == observed and len(expected) == len(actual['artifacts']) == len(manifest['files']),
+                for item in files}
+    observed = {(item['path'], item['size'], item['sha256']) for item in artifacts}
+    require(expected == observed and len(expected) == len(artifacts) == len(files),
             'Direct job did not retain the complete renderer receipt.')
     return {**manifest, 'output': str(master)}
+
 
 
 def render_checked(handoff, voice, languages):

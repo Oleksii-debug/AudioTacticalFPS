@@ -182,3 +182,43 @@ jobs:
             carr-library/docs/acceptance/res14-pdfium-provenance-20261202/native-attestation-positive-control.json
           if-no-files-found: error
           retention-days: 7
+
+  # Candidate notice replay must not be skipped when upstream release metadata
+  # or the earlier evidence artifact is temporarily unavailable.
+  deps-notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library/docs/acceptance/res14-pdfium-provenance-20261202
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test independent notice admission before network access
+        run: |
+          set -euo pipefail
+          python -m unittest -v test_rebuild_pdfium_notice_corpus.py test_verify_pdfium_deps_notices.py test_verify_pdfium_source_candidate.py
+      - name: Rebuild exact reviewed corpus from pinned public wheel
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > native-wheel.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes --no-cache-dir --retries 2 --timeout 20 -r native-wheel.lock -d .
+          python rebuild_pdfium_notice_corpus.py pypdfium2-5.13.0-py3-none-win_amd64.whl > pdfium-verified-public-notices.json.tmp
+          mv -- pdfium-verified-public-notices.json.tmp pdfium-verified-public-notices.json
+      - name: Audit nine DEPS-pinned candidate notices
+        run: |
+          set -euo pipefail
+          python verify_pdfium_deps_notices.py pdfium-verified-public-notices.json --download | tee pdfium-deps-notices.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-pdfium-deps-notices
+          path: |
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-deps-notices.json
+          if-no-files-found: warn
+          retention-days: 7
