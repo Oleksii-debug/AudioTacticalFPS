@@ -1,0 +1,27 @@
+{
+  "oldProbe": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+  "newProbe": "cb0762db271cdeea51516be4195bf618d5604188",
+  "oldTests": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+  "newTests": "821eab0cfb064d610431c9306743cd1530c9decf",
+  "probeReverseExact": true,
+  "oldTestsPrefixRestored": true,
+  "testAdapter": "    controls.ready_path_field = lambda actual_window, names, _metadata: controls.one(\n        actual_window, controls.types.UIA_EditControlTypeId, names, \"native Windows path field\")\n",
+  "genericOneExact": true,
+  "sourceOnly": true,
+  "execution": "NOT_RUN",
+  "schema": "res05-picker-readiness-root-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY_ACTUAL_EXECUTION_REQUIRED",
+  "inverseNote": "Remove inserted helper with its one leading blank line; restore the original one() assignment. All original remaining bytes match.",
+  "review": [
+    "Captured picker metadata is checked every attempt against owned visible HWND rows, UIA root identity and exact owner.",
+    "Zero exact Edit/name matches or a unique disabled control returns None within original until(45).",
+    "Enabled Value pattern/readonly refusal remains hard; no catch/retry of arbitrary COM or admission errors.",
+    "Failure-only inventory is bounded64, metadata256chars, no Value or foreign names, originalerror reraised.",
+    "Two-line legacy fixture adapter restores original111testbodies/assertions;20appendedregressionsbind actual NativeControls readiness/controls/pattern/until.",
+    "Existing8native and all177source cases require actualWindows beforeproductpublication."
+  ],
+  "budgetsChanged": false,
+  "productionChanged": false,
+  "localCompile": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+  "osProviderCause": "UNDETERMINED"
+}

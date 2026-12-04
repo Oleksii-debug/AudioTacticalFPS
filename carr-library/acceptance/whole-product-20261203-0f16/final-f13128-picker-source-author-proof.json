@@ -1,0 +1,171 @@
+{
+  "schema": "res05-owned-native-picker-readiness-author-proof/1",
+  "status": "APPROVED_AUTHOR_SOURCE_ONLY_UNPUBLISHED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "9f851c20bb3963759062725077383216254ec98c",
+    "tree": "5bcd249a6be5071afc0a67fba3b38cbb5ddc66e4",
+    "product_tree": "c92fad8a7865c744dfa556cdc2c34b5f2d2ed8ea",
+    "parent": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "changed": [
+      {
+        "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+        "before": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+        "after": "cb0762db271cdeea51516be4195bf618d5604188"
+      },
+      {
+        "path": "carr-library/tests/audio/test_musicgen_setup.py",
+        "before": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+        "after": "821eab0cfb064d610431c9306743cd1530c9decf"
+      }
+    ],
+    "base_tree": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+    "leaf_count": 3189,
+    "entries": 3323,
+    "other3187leaves_unchanged": true,
+    "truncated": false
+  },
+  "commit_parent_tree_readback": "EXACT",
+  "source_files": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "blob": "cb0762db271cdeea51516be4195bf618d5604188",
+      "bytes": 72080,
+      "sha256": "4125d22df03e0888e9454290e16122078246342b216bc171626d230b201c8573",
+      "hunks": 2,
+      "full_reverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "baseline": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+      "blob": "821eab0cfb064d610431c9306743cd1530c9decf",
+      "bytes": 92933,
+      "sha256": "1d15ff5c61e8dc6a1fe7380b25233a3ef7489b2fee9d549ec1309e8ff6f06c76",
+      "old_full_bytes_restored_after_removing_suffix_and_reversing_fixture_adapter": true,
+      "old_test_definitions": 65,
+      "old_main_cases": 111,
+      "new_test_definitions": 10,
+      "new_source_derived_cases": 20,
+      "expected_main_cases": 131
+    }
+  ],
+  "exact_delta": "976c54019bee67dd4e2fd38b141bf4738f537af8",
+  "actual_original": {
+    "job_log": "45aa3ed0d30e75d59afc5cb54292c18047c02ccc",
+    "generation_log": "0931c348e7e054be149c7f112bcb4fe97db45d91",
+    "assessment": "67392d0bfef84a6a919cbdc64d02454a7b8775c8",
+    "old_outcome_preserved": true,
+    "mechanism": "Underlying transient readiness/type/caption mechanism remains UNDETERMINED; the QA one-shot filtered lookup gap is source-proven."
+  },
+  "implementation": {
+    "ready_path_field": "Exact captured active-picker object, HWND, UIA/native title, PID and current native owner/visible parent are checked each attempt.",
+    "pending": "Zero exact matching Edit fields, or the unique field/window still disabled, return None through existing until(45).",
+    "ordering": "Enabledness is checked before requesting a Value pattern; disabled controls need not expose that pattern yet.",
+    "hard_refusals": "Ambiguity, captured identity/ownership changes, returned field becoming foreign/offscreen, and enabled readonly/unsupported pattern remain failures.",
+    "unchanged": "Generic one(), existing until45, value(), native Unicode/Enter/focus/PID/path readback/close guards, cleanup, phase2400/900 and parent2460/960 unchanged.",
+    "failure_inventory": {
+      "scope": "Owned visible Edit controls only",
+      "maximum_rows": 64,
+      "maximum_name_chars": 256,
+      "maximum_automation_id_chars": 256,
+      "fields": [
+        "name",
+        "automation_id",
+        "control_type",
+        "enabled"
+      ],
+      "Value_read": false,
+      "foreign_control_text_read": false,
+      "original_exception_preserved_even_if_inventory_or_print_fails": true
+    }
+  },
+  "regression_plan": {
+    "actual_methods": "Full original module import; actual ready_path_field, controls, pattern and until run against narrow OS/UIA fixtures.",
+    "old_fixture_adapter": "Two added lines provide already-ready path-field adaptation for old native-input tests; all old case bodies and assertions remain unchanged.",
+    "cases": [
+      [
+        "test_musicgen_picker_waits_for_actual_path_descendant_before_native_input",
+        2
+      ],
+      [
+        "test_musicgen_picker_missing_or_disabled_path_keeps_existing_45_second_bound",
+        2
+      ],
+      [
+        "test_musicgen_picker_ambiguous_path_refuses_without_retry_or_input",
+        1
+      ],
+      [
+        "test_musicgen_path_readiness_rechecks_field_after_matching",
+        2
+      ],
+      [
+        "test_musicgen_path_readiness_readonly_field_is_hard_refusal",
+        1
+      ],
+      [
+        "test_musicgen_path_readiness_revalidates_captured_picker_each_attempt",
+        7
+      ],
+      [
+        "test_musicgen_path_readiness_does_not_broaden_caption_or_control_type",
+        2
+      ],
+      [
+        "test_musicgen_path_readiness_stop_preserves_owned_picker_for_cleanup",
+        1
+      ],
+      [
+        "test_musicgen_path_failure_inventory_is_bounded_and_never_reads_value_or_foreign_text",
+        1
+      ],
+      [
+        "test_musicgen_path_failure_inventory_error_cannot_replace_admission_failure",
+        1
+      ]
+    ],
+    "disabled_pattern_unavailable_covered": true,
+    "original_actual_baseline111": {
+      "outcome": "8ac939003821ad6cf4f2b27f1142906ffb27b87d",
+      "raw": "f23b44c8696b8e13c4459fe6bad110f45078005f",
+      "scope": "Historical current F1 Linux baseline only; not execution of the candidate."
+    },
+    "expected_source_total_with_unchanged_MADLAD46": 177
+  },
+  "short_native_handoff": {
+    "original_harness": "af76d62be5825387bb1168641d1929d7f9587aaa",
+    "original_harness_path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+    "original_workflow": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+    "original_workflow_path": ".github/workflows/res05-native-picker-preflight.yml",
+    "old_successful_diagnostic_source": "32daba1ed740227dfb3c1679f6a87eb7ef6cc8b2",
+    "modes": [
+      "open",
+      "save",
+      "folder",
+      "chain",
+      "cleanup-file",
+      "cleanup-folder",
+      "save-default",
+      "owned-worker"
+    ],
+    "retarget_owner": "research_e2e; exact source and probe pins with no native-criteria or deadline change"
+  },
+  "validation": {
+    "full_bytes_reverse": "PASS",
+    "whole_3189_leaf_tree_readback": "PASS_EXACT_TWO_QA_PATHS",
+    "independent_source_review": "Research reports no blocker; durable review is separate.",
+    "compile": "NOT_RUN",
+    "candidate_pytest131": "NOT_RUN",
+    "native8": "NOT_RUN"
+  },
+  "mutation_limits": {
+    "refs_changed": false,
+    "workflow_run_dispatched": false,
+    "production_or_active_workflow_changes": false,
+    "status_document_changes": false,
+    "final_CORE_manifest_sha256": null,
+    "private_join": "UNBOUND",
+    "owner_zip": "NOT_RUN"
+  }
+}

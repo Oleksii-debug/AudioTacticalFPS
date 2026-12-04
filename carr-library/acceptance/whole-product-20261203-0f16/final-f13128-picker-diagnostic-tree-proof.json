@@ -1,0 +1,70 @@
+{
+  "schema": "res05-readiness-native-preflight-candidate-proof/1",
+  "status": "PREPARED_UNREFERENCED_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": "e0580fee764b6c0630b68df3f52e6e90540c7543",
+  "root_tree": "030030d5ca871b53a981795a3e2892755da8360e",
+  "product_tree": "28bd1d8f5a5c5beb6c6bbfdd80a3ccea6c41d6d1",
+  "parent": "f1e111687028bcd4d818e818033a6c192b7713ad",
+  "parent_root": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+  "parent_product_tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+  "branch": "diagnostics/res05-native-picker-readiness-20261204-0f16",
+  "source_map": "1174697dc190a97802cab9128ba95b5ccb6af70f",
+  "independent_review": "04f5f5a0ba91a7a1b0bdf30ede83ad050e76cb62",
+  "root_independent_review": "ed37496815b19bd67b5b085244e320631d3ad558",
+  "exact_single_parent": true,
+  "complete_tree_readback": {
+    "untruncated": true,
+    "parent_entries": 3323,
+    "candidate_entries": 3325,
+    "parent_leaves": 3189,
+    "candidate_leaves": 3191,
+    "changed": [
+      {
+        "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+        "before": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+        "after": "cb0762db271cdeea51516be4195bf618d5604188"
+      },
+      {
+        "path": "carr-library/tests/audio/test_musicgen_setup.py",
+        "before": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+        "after": "821eab0cfb064d610431c9306743cd1530c9decf"
+      }
+    ],
+    "added": [
+      {
+        "path": ".github/workflows/res05-native-picker-preflight.yml",
+        "sha": "2ec3f9b2be89ad0a280fd8a2932868291359d38c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+        "sha": "100e23105fcfb0a4f31b02602acdaacff9b6a4ef",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "deleted": 0,
+    "unchanged_old_leaves": 3187,
+    "all_expected_leaves_match": true
+  },
+  "source_expected": {
+    "musicgen": 131,
+    "madlad": 46,
+    "total": 177,
+    "whole_modules": 2
+  },
+  "native_required_cases": 8,
+  "scope": "No installer/model workload; exact existing real native picker and direct base Python JobProcess owner acceptance.",
+  "harness_only_two_identity_replacements": true,
+  "workflow_only_one_fresh_branch_literal": true,
+  "production_leaves_unchanged": true,
+  "all_deadlines_and_old_assertions_unchanged": true,
+  "actual_compile": "NOT_RUN",
+  "actual_source_tests": "NOT_RUN",
+  "actual_native": "NOT_RUN",
+  "final_manifest": null,
+  "refs_changed": 0,
+  "runs_created": 0
+}

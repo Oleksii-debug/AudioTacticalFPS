@@ -683,3 +683,27 @@ Native installer та integrated CARR f1e111 залишаються наступ
 **IN_PROGRESS — виправлення QA picker readiness.** Дочірнє поле зараз шукається один раз після готовності кореневого вікна. Готується обмежене очікування exact owned editable field з тим самим 45-секундним deadline та regression-перевірками; generic lookup, focus/PID/owner, Unicode input, path readback, cleanup і workflow budgets зберігаються. [Source assessment](../acceptance/whole-product-20261203-0f16/final-f1e111-native-picker-source-assessment.json). Це ще не actual PASS виправлення.
 
 Integrated job `144804545169` продовжується: snapshot 04:24:35 UTC містив 43 SUCCESS steps і активний step44. Фінальний 9-file artifact для f1e111 не створено; failed candidate manifest не придатний для доставки. Receiver і private drafts f1e111 залишаються UNBOUND/UNPUBLISHED/NOT_RUN; final M=None, private join та owner ZIP NOT_RUN. [Поточний checkpoint](../acceptance/whole-product-20261203-0f16/final-f1e111-native-failure-checkpoint.json).
+
+## F131 — picker readiness і п’ять поточних перевірок DONE; повне приймання триває
+
+Поточне фінальне джерело — `f13128e8754a9cb1a1c73b7713a7eaa6c8cc8b95`, root `7051ec7fa5c4d36943e29c2644a029f5a82bc09b`, product `7d889a062609fe91e3d4b87a5da6544c21220b63`, branch `resonance/res02-complete-final-20261203-0f16`. Від F1 змінено лише QA probe, його повний regression module та append-only canonical status; решта 3186 leaves, production, packaging і всі workflows незмінні. [Незалежний review](../acceptance/whole-product-20261203-0f16/final-f13128-source-independent-review.json) і [фактична publication](../acceptance/whole-product-20261203-0f16/final-f13128-source-publication.json) збережені. Усі чотири workflows уже допускали цю branch; її fast-forward не скасував окремий F1 integrated прогін.
+
+**DONE — обмежене очікування exact owned path field.** Нуль matches або єдине disabled поле очікується в межах наявного `until(45)`. HWND/title/PID/owner перевіряються на кожній спробі; ambiguity, змінена ownership та ready-enabled readonly/unsupported pattern відхиляються. Generic lookup, Unicode/Enter/focus/path readback, cleanup та всі deadlines збережені. Failure inventory містить щонайбільше 64 owned Edit rows із bounded metadata без Value/foreign text. Причина конкретного попереднього порожнього UIA набору лишається невстановленою; F1 native FAIL не переписаний.
+
+**DONE — новий фактичний короткий Windows diagnostic.** Source `e0580fee`, run `47268283795`, job `144824283146`: compile PASS; **131 + 46 = 177 різних source PASS**, 0 FAIL/SKIP; **8/8 native PASS**, exit 0, 8,188 с. Справжній Save-default повернув точний запитаний Unicode-шлях; actual/returned/observed owned-worker PID `1624` збіглися, JobProcess/stop/quiescence/alias restoration PASS. Probe `cb0762` до/після незмінний. Усі вісім повних case JSON відновлені з FULL emission зі збігом bytes/SHA/Git; exact JUnit XML та artifact ZIP не заявляються завантаженими. [Actual outcome](../acceptance/whole-product-20261203-0f16/final-f13128-picker-diagnostic-outcome.json) і [оригінали](../acceptance/whole-product-20261203-0f16/final-f13128-picker-diagnostic-evidence-index.json). Це перевірка native helper, без моделі чи installer.
+
+**DONE — п’ять поточних scopes F131 / шість terminal SUCCESS jobs, attempt 1.** Усі результати отримані заново з цього exact source; первинні повні logs збережено до аналізу.
+
+| Scope | Новий фактичний результат |
+|---|---|
+| NVDA EN та UK | **144 native observations**, окремо **68 LiveReader checks**; 390 unique source cases / 14 modules у спільному наборі двох мов, не 780 різних cases. |
+| Українські голоси | **96 source cases / 4 complete selectors**, **15 native phases**, 3 Piper speakers; quiet run не оголошується повним node-ID inventory. |
+| Бібліографічні видання | **74 unique cases / 4 modules**, **31 EN + 31 UK native checks**. |
+| Native commands | **317 unique cases / 10 modules**, **16 native reports**; у 13 звітах разом **554 перелічені/числові checks**, три звіти без count окремо. |
+| Portable | **7448 unique cases / 265 modules**: 6541/255 + 138/4 + 26/1 + 743/5; 0 FAIL/SKIP/duplicate. Додані 20 readiness cases включено; subtests окремо від main-case total. |
+
+[Fresh five-scope index](../acceptance/whole-product-20261203-0f16/final-f13128-five-scopes-index.json) містить exact source/run/job identities, повні originals та scope limits.
+
+**PREPARED_UNBOUND_NOT_RUN — current F131 receiver.** Offline verifier змінив лише pin перевіреного probe `1dd37→cb0762`; wrapper — дев’ять source/run/branch/offline literals; workflow — один wrapper pin. Усі 15 source та чотири workflow pins збігаються з F131. `ARTIFACT_BINDING=None`, `PRIVATE_JOIN_APPROVAL=None`; all-four/all-eight success і original nine-member CRC/SHA gates збережені. [Source-only independent review](../acceptance/whole-product-20261203-0f16/final-f13128-public-receiver-independent-review.json). Неактивні evidence copies не запускають workflows.
+
+Поточні F131 CARR integrated `144827847037` і native installer `144827847362` ще IN_PROGRESS. Старий F1 integrated завершив source step47 і перейшов до installed step50; його фактичні числа будуть визначені лише після terminal original. Попередній F1 native FAIL та всі попередні outcomes збережені. **Final M=None, private join UNBOUND/NOT_RUN, owner ZIP NOT_RUN; загальне приймання ще не закривається.** [Поточний зведений checkpoint](../acceptance/whole-product-20261203-0f16/final-f13128-bounded-checkpoint.json).

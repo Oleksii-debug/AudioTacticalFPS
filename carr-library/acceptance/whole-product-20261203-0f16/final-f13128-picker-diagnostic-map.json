@@ -1,0 +1,163 @@
+{
+  "schema": "res05-readiness-native-preflight-source-map/1",
+  "status": "REVIEWED_DRAFT_NOT_PUBLISHED_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent_source": "f1e111687028bcd4d818e818033a6c192b7713ad",
+  "parent_root": "21d0b2d0951657ea30d9c5daaa2bbb71a9403ccd",
+  "parent_product_tree": "484c149ab472603cddb5e74470c0ed8df518c715",
+  "proposed_branch": "diagnostics/res05-native-picker-readiness-20261204-0f16",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb0762db271cdeea51516be4195bf618d5604188",
+      "before": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "role": "QA readiness helper"
+    },
+    {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "821eab0cfb064d610431c9306743cd1530c9decf",
+      "before": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+      "role": "Existing complete module plus20 actual-method readiness contracts"
+    },
+    {
+      "path": "carr-library/scripts/windows_musicgen_picker_preflight.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "100e23105fcfb0a4f31b02602acdaacff9b6a4ef",
+      "before": null,
+      "role": "Exact prior real native8 harness with2 identity replacements"
+    },
+    {
+      "path": ".github/workflows/res05-native-picker-preflight.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ec3f9b2be89ad0a280fd8a2932868291359d38c",
+      "before": null,
+      "role": "Exact prior workflow with1 fresh diagnostic branch trigger"
+    }
+  ],
+  "expected_delta": {
+    "modified": 2,
+    "added": 2,
+    "deleted": 0,
+    "parent_leaves": 3189,
+    "all_other_parent_leaves_must_be_identical": true
+  },
+  "independent_source_review": "04f5f5a0ba91a7a1b0bdf30ede83ad050e76cb62",
+  "reuse_baseline": {
+    "commit": "32daba1ed740227dfb3c1679f6a87eb7ef6cc8b2",
+    "root_tree": "28e16250bbe3c3da4dcbcb3847b432f7f8d8eba5",
+    "outcome": "be0c510ae5952f51813bf313e08828611c908adf",
+    "workflow": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+    "harness": "af76d62be5825387bb1168641d1929d7f9587aaa",
+    "past_native_PASS_not_transferred": true
+  },
+  "exact_identity_deltas": {
+    "workflow": {
+      "old_branch": "diagnostics/res05-native-picker-20261203-0f16",
+      "new_branch": "diagnostics/res05-native-picker-readiness-20261204-0f16",
+      "one_literal_reverse_exact": true
+    },
+    "harness": {
+      "old_BASE_SOURCE": "db4b882a6962107161ed6bfa4c7ad1ffe6775e39",
+      "new_BASE_SOURCE": "f1e111687028bcd4d818e818033a6c192b7713ad",
+      "old_PROBE_BLOB": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "new_PROBE_BLOB": "cb0762db271cdeea51516be4195bf618d5604188",
+      "two_literal_reverse_exact": true
+    }
+  },
+  "retained_source_pins": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "baseline": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+      "current": "c97435cdd5f2bd61cc8426016a8323c4efc69a89"
+    },
+    {
+      "path": "carr-library/scripts/test_madlad_diagnostic.py",
+      "baseline": "341ee9dd64d07453281d6c872da15ecb34050886",
+      "current": "341ee9dd64d07453281d6c872da15ecb34050886"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "baseline": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "current": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "baseline": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "current": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "baseline": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "current": "f55ee680c0d1e0924f030c60e1532dcd14670da6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "baseline": "dcc94b74cb4462f15cd8c6f66054440e13ac396c",
+      "current": "dcc94b74cb4462f15cd8c6f66054440e13ac396c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "baseline": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "current": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "required_source_modules": [
+    {
+      "path": "tests/audio/test_musicgen_setup.py",
+      "old_cases": 111,
+      "added_cases": 20,
+      "expected_cases": 131
+    },
+    {
+      "path": "scripts/test_madlad_diagnostic.py",
+      "expected_cases": 46,
+      "unchanged": true
+    }
+  ],
+  "expected_source_cases": 177,
+  "source_contracts_runtime_result": "NOT_RUN",
+  "native_contracts": {
+    "modes": [
+      "open",
+      "save",
+      "folder",
+      "chain",
+      "cleanup-file",
+      "cleanup-folder",
+      "save-default",
+      "owned-worker"
+    ],
+    "existing_count": 8,
+    "child_seconds": 120,
+    "gui_seconds": 100,
+    "job_minutes": 18,
+    "native_step_minutes": 13,
+    "source_step_minutes": 3,
+    "bootstrap_step_minutes": 5,
+    "owned_direct_base_python": true,
+    "returned_observed_actual_child_pid_equality": true,
+    "mandatory_stop_owned_process": true,
+    "workflow_concurrency": "source-SHA/cancel=false",
+    "legacy_diagnostic_timer_unchanged": true
+  },
+  "native_runtime_result": "NOT_RUN",
+  "source_compile_result": "NOT_RUN",
+  "limits": {
+    "model_execution": "NOT_RUN",
+    "installer_execution": "NOT_RUN",
+    "product_acceptance": "NOT_RUN",
+    "whole_product_gate_substitution": false,
+    "qualified_manifest": null
+  },
+  "operations": {
+    "refs_changed": 0,
+    "runs_created": 0,
+    "root_publication_required": true
+  }
+}

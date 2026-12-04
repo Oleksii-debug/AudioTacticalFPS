@@ -1,0 +1,148 @@
+{
+  "schema": "res05-native-path-field-readiness-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_failure": {
+    "source": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "job": 144804545254,
+    "outcome": "f46a6c38dbdb0993260d9257af37e538e00090cc",
+    "original_raw": "45aa3ed0d30e75d59afc5cb54292c18047c02ccc",
+    "original_generation_log": "0931c348e7e054be149c7f112bcb4fe97db45d91",
+    "exact": "Owned Save dialog found; one immediate filtered path-field lookup returned []; no input/worker launch. OS/provider cause remains UNKNOWN."
+  },
+  "files": {
+    "probe": {
+      "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+      "baseline": "1dd37a20c176d62b66832636258b6a99a4b7ee82",
+      "candidate": "cb0762db271cdeea51516be4195bf618d5604188",
+      "bytes": 72080,
+      "sha256": "4125d22df03e0888e9454290e16122078246342b216bc171626d230b201c8573",
+      "exact_two_hunk_reverse": true
+    },
+    "tests": {
+      "path": "carr-library/tests/audio/test_musicgen_setup.py",
+      "baseline": "c3cc609863b96353fedb4ccba7aac02135e7fe02",
+      "candidate": "821eab0cfb064d610431c9306743cd1530c9decf",
+      "bytes": 92933,
+      "sha256": "1d15ff5c61e8dc6a1fe7380b25233a3ef7489b2fee9d549ec1309e8ff6f06c76",
+      "entire_old_bytes_restored_by_two_line_fixture_adapter_removal": true,
+      "old_test_bodies_and_assertions_unchanged": true,
+      "added_cases": 20,
+      "expected_whole_module_cases": 131,
+      "execution": "NOT_RUN"
+    }
+  },
+  "reviewed_guards": {
+    "actual_captured_metadata_object_identity": true,
+    "exact_owned_native_hwnd_title_pid_owner_on_every_attempt": true,
+    "exact_native_parent_still_owned_and_visible": true,
+    "exact_caption_and_Edit_type_preserved": true,
+    "no_matches_returns_none": true,
+    "unique_disabled_native_window_uia_window_or_field_returns_none_before_pattern_lookup": true,
+    "ambiguity_hard_failure": true,
+    "foreign_or_hidden_selected_field_hard_failure": true,
+    "enabled_readonly_or_unsupported_pattern_hard_failure": true,
+    "generic_one_and_until_functions_unchanged": true,
+    "existing_45_second_default_and_point_one_second_wait_unchanged": true,
+    "stop_preserves_plain_active_picker_for_cleanup": true,
+    "value_and_Save_unicode_input_and_two_Enter_events_unchanged": true,
+    "foreground_keyboard_focus_readonly_literal_path_and_SendInput_count_guards_unchanged": true,
+    "positive_native_closure_and_cleanup_methods_unchanged": true,
+    "no_production_changes": true,
+    "all_phase_deadlines_unchanged": true
+  },
+  "new_test_inventory": [
+    {
+      "name": "waits_for_actual_path_descendant_before_native_input",
+      "cases": 2,
+      "boundaries": [
+        "initially missing",
+        "initially disabled with unusable Value pattern"
+      ]
+    },
+    {
+      "name": "missing_or_disabled_path_keeps_existing_45_second_bound",
+      "cases": 2
+    },
+    {
+      "name": "ambiguous_path_refuses_without_retry_or_input",
+      "cases": 1
+    },
+    {
+      "name": "rechecks_field_after_matching",
+      "cases": 2,
+      "boundaries": [
+        "foreign PID",
+        "offscreen"
+      ]
+    },
+    {
+      "name": "readonly_field_is_hard_refusal",
+      "cases": 1
+    },
+    {
+      "name": "revalidates_captured_picker_each_attempt",
+      "cases": 7,
+      "boundaries": [
+        "UIA handle",
+        "UIA title",
+        "native title",
+        "native PID",
+        "GW_OWNER",
+        "parent PID",
+        "active metadata identity"
+      ]
+    },
+    {
+      "name": "does_not_broaden_caption_or_control_type",
+      "cases": 2
+    },
+    {
+      "name": "stop_preserves_owned_picker_for_cleanup",
+      "cases": 1
+    },
+    {
+      "name": "failure_inventory_is_bounded_and_never_reads_value_or_foreign_text",
+      "cases": 1
+    },
+    {
+      "name": "failure_inventory_error_cannot_replace_admission_failure",
+      "cases": 1
+    }
+  ],
+  "failure_diagnostics": {
+    "owned_visible_Edit_only": true,
+    "maximum_records": 64,
+    "maximum_name_or_id_characters": 256,
+    "no_value_or_unmatched_pattern_reads": true,
+    "observed_total_and_truncation_explicit": true,
+    "original_exception_preserved": true
+  },
+  "runtime_proof_limits": {
+    "compile": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "final_installer_or_model": "NOT_RUN",
+    "previous_8_pass_result_not_transferred": true
+  },
+  "proposed_diagnostic": {
+    "base_source": "f1e111687028bcd4d818e818033a6c192b7713ad",
+    "harness": "100e23105fcfb0a4f31b02602acdaacff9b6a4ef",
+    "baseline_harness": "af76d62be5825387bb1168641d1929d7f9587aaa",
+    "harness_only_two_identity_literals": true,
+    "workflow": "2ec3f9b2be89ad0a280fd8a2932868291359d38c",
+    "workflow_baseline": "82b7f2965b859fa3364c1dad4a1acdc5719ca6dc",
+    "workflow_only_one_branch_literal": true,
+    "whole_source_expected": 177,
+    "native_cases": 8,
+    "child_base_executable_and_actual_returned_observed_pid_equality_unchanged": true,
+    "all_existing_deadlines_and_legacy_diagnostic_mechanism_unchanged": true
+  },
+  "operations": {
+    "source_test_execution": 0,
+    "native_execution": 0,
+    "refs_changed": 0,
+    "runs_created": 0,
+    "source_file_writes": 0
+  }
+}
