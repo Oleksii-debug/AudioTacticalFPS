@@ -73,3 +73,58 @@ def test_unindexed_local_bytes_rejected(suffix, descriptor, location, payload):
         assert archive.testzip() is None
     with pytest.raises(ValueError, match='local record extent|data descriptor'):
         validate_office(corrupt, suffix)
+
+
+def unsigned_descriptors(original):
+    """Remove only the optional descriptor signature and repair ZIP offsets."""
+    with zipfile.ZipFile(BytesIO(original)) as archive:
+        directory = archive.start_dir
+        infos = sorted(archive.infolist(), key=lambda i: i.header_offset)
+    positions = []
+    for info in infos:
+        assert info.flag_bits & 8
+        name, extra = struct.unpack_from('<HH', original, info.header_offset + 26)
+        position = info.header_offset + 30 + name + extra + info.compress_size
+        assert original[position:position + 4] == b'PK\x07\x08'
+        positions.append(position)
+    raw = bytearray(original)
+    cursor = directory
+    for _ in infos:
+        lengths = struct.unpack_from('<3H', raw, cursor + 28)
+        offset, = struct.unpack_from('<I', raw, cursor + 42)
+        struct.pack_into('<I', raw, cursor + 42,
+                         offset - 4 * sum(p < offset for p in positions))
+        cursor += 46 + sum(lengths)
+    assert raw[cursor:cursor + 4] == b'PK\x05\x06'
+    struct.pack_into('<I', raw, cursor + 16, directory - 4 * len(positions))
+    for position in reversed(positions):
+        del raw[position:position + 4]
+    return bytes(raw)
+
+
+@pytest.mark.parametrize('suffix', tuple(FORMATS))
+@pytest.mark.parametrize('zip64', (False, True))
+def test_unsigned_descriptors_all_formats(suffix, zip64):
+    original = unsigned_descriptors(fixture(suffix, True, zip64))
+    with zipfile.ZipFile(BytesIO(original)) as archive:
+        assert archive.testzip() is None
+    assert validate_office(original, suffix) == FORMATS[suffix][0]
+
+
+@pytest.mark.parametrize('suffix', tuple(FORMATS))
+def test_complete_orphan_record_rejected(suffix):
+    original = fixture(suffix, False)
+    with zipfile.ZipFile(BytesIO(original)) as archive:
+        at = archive.start_dir
+    stream = BytesIO()
+    with zipfile.ZipFile(stream, 'w') as archive:
+        archive.writestr('orphan.txt', b'Unindexed synthetic content')
+    other = stream.getvalue()
+    with zipfile.ZipFile(BytesIO(other)) as archive:
+        orphan = other[:archive.start_dir]
+    corrupt = inject_gap(original, at, orphan)
+    with zipfile.ZipFile(BytesIO(corrupt)) as archive:
+        assert 'orphan.txt' not in archive.namelist()
+        assert archive.testzip() is None
+    with pytest.raises(ValueError, match='local record extent'):
+        validate_office(corrupt, suffix)
