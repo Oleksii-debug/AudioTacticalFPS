@@ -218,7 +218,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/dialogue-pcm-binding.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 34, suites
+          assert sum(int(x.get('tests', '0')) for x in suites) == 41, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
           PY
       - name: Exact publication timeline offsets and cancellation
