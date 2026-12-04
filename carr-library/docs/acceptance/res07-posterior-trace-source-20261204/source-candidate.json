@@ -1,0 +1,131 @@
+{
+  "schema": "res07-posterior-source-candidate/1",
+  "branch": "res07/posterior-trace-source-20261204",
+  "base_commit": "21c3ac2f976526665a179c37c71b5a1dac69f4db",
+  "base_tree": "45c2f09018cb49118527e2c1f1799b156edf897f",
+  "upstream": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+  "upstream_app_blob": "a50596a09fbd64e8cbae16fd51ef34a8c87665cb",
+  "upstream_patch_apply_check": "PASS",
+  "scope": "source-only synthetic boundary/reconstruction",
+  "tests": 14,
+  "source_test_status": "PASS",
+  "native_cli_build": "NOT_RUN",
+  "windows_sidecar_publication": "NOT_RUN",
+  "native_model_run": "NOT_RUN",
+  "quality": "NOT_SCORED",
+  "product_defaults_changed": false,
+  "workflow_changed": false,
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace.patch",
+      "bytes": 9882,
+      "sha256": "f87a0f8774a34f726d28949dd0aa362186f96e7f7ae7bcd2c4aa0cbe84501701",
+      "git_blob": "74b97787f5405d8b3965f04669c01f102a546728"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace.py",
+      "bytes": 15044,
+      "sha256": "69dc2db9c0338bdcad3d61256c8112da1053e241647ca34cc176047240e709a1",
+      "git_blob": "117299842103c1f91e7a3acbec425125b94db4b8"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace_reference.cpp",
+      "bytes": 7169,
+      "sha256": "b171aa67d4823d3b21516c1fe576523696e494ededf697d0ac9ec5394632d2a1",
+      "git_blob": "aa8b31cff2cc9550d328e05d183f292a0b6737c6"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_posterior_trace.py",
+      "bytes": 11947,
+      "sha256": "0d1a0bc9ff31a22876533025ce29374ae94bdaf05ee454ea196c72b31c18f176",
+      "git_blob": "3cf8ed15f88aa23f518af5245cc4efdde270ab0c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/POSTERIOR_TRACE.md",
+      "bytes": 9102,
+      "sha256": "3dc6261915f9228ae9207da99ee85d0ccbea0591aeb95dc06bb96aa9f0bd584b",
+      "git_blob": "1fc6d71e4f0c948871afe504658b4b63767618a6"
+    }
+  ],
+  "qualification": {
+    "argv": [
+      "/workspace/scratch/65d05310cdc5/test-env/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "test_posterior_trace",
+      "-v"
+    ],
+    "cwd": "/tmp/resonance-res07-posterior-trace-65d05310cdc5/carr-library",
+    "PYTHONPATH": "/tmp/resonance-res07-posterior-trace-65d05310cdc5/carr-library/scripts/qualification/res07",
+    "returncode": 0,
+    "elapsed": 1.4695206839987804,
+    "log_sha256": "f830cf4abb547d52c5a008ef71201d9d7db5b7690ab26a261bdafaf37f90b340",
+    "scope": "synthetic boundary/reconstruction; no native CLI/model run"
+  },
+  "logs": [
+    {
+      "raw": "initial-boundary.log",
+      "raw_bytes": 5986,
+      "raw_sha256": "59d5abe65aed9bfa71227d370828cfee652c4186b5db9861feae4ffd3745a030",
+      "gzip": "initial-boundary.log.gz",
+      "gzip_bytes": 1017,
+      "gzip_sha256": "7aa8c10371c69835890fac378529aed45dab886578943715531b40d0918999d2",
+      "gzip_mtime": 0,
+      "lossless": true
+    },
+    {
+      "raw": "fixed-boundary.log",
+      "raw_bytes": 2345,
+      "raw_sha256": "958cba327867b3796e4ce41abf2dd23563117aaff5667f88763792e82e1a18c3",
+      "gzip": "fixed-boundary.log.gz",
+      "gzip_bytes": 522,
+      "gzip_sha256": "d95f89344136a553eb08b54a92878a7ede68d624f09be82ee8bf17627cc2c2bc",
+      "gzip_mtime": 0,
+      "lossless": true
+    },
+    {
+      "raw": "final-boundary.log",
+      "raw_bytes": 2345,
+      "raw_sha256": "f830cf4abb547d52c5a008ef71201d9d7db5b7690ab26a261bdafaf37f90b340",
+      "gzip": "final-boundary.log.gz",
+      "gzip_bytes": 523,
+      "gzip_sha256": "2bb009946a27c552b78e53c5f59a85bed8975b34165bf6addaac067d5cff671f",
+      "gzip_mtime": 0,
+      "lossless": true
+    }
+  ],
+  "initial_synthetic_result": {
+    "returncode": 1,
+    "test_methods": 14,
+    "failures": 3,
+    "errors": 1,
+    "limitations": "new unaccepted helper; not a product/model regression"
+  },
+  "verbatim_reference_fragments": [
+    {
+      "name": "diar_segments_from_probs",
+      "sha256": "871aea9238f837ac98bdb64ea369e313728c398ac2bbe023791346f7dcb48160",
+      "exact_copied_from_pinned_source": true
+    },
+    {
+      "name": "render_result",
+      "sha256": "06fb1c6fdc5dae5c2a1b7df15ecebe978ce933bdfcda5b328f23fc8cf16cdc9a",
+      "exact_copied_from_pinned_source": true
+    }
+  ],
+  "post_qualification_comment_only_maintenance": "Retained donor NVIDIA SPDX-FileCopyrightText on the verbatim C++ reference excerpt; executable C++/Python code and all test cases unchanged. No rerun required by independent reviewer.",
+  "post_qualification_transport_only_maintenance": {
+    "initial_staged_whitespace_check": "FAIL: one unified-diff blank context line contains a space",
+    "transport_adjustment": "Removed only the blank context marker; Git accepts the empty context line",
+    "functional_source_changed": false,
+    "old_patch_sha256": "8fa87b8cfdc57ce2f23e9b0151c67c180e34b6899f40c442eecbff18869a6d33",
+    "new_patch_sha256": "f87a0f8774a34f726d28949dd0aa362186f96e7f7ae7bcd2c4aa0cbe84501701",
+    "actual_patch_application_outputs_identical": true,
+    "applied_files": {
+      "app/res07_posterior_trace.h": "12b8abe21cfce5ed83fff468541636e06b50a7ba1e8f9e9a45bb8ae767be9c27",
+      "app/diarize.cpp": "970e46b4d0566ad617245811e90994c43278bda5cd002c52a9a066eeca36b83f"
+    },
+    "final_staged_whitespace_check": "PASS"
+  }
+}

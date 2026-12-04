@@ -1,0 +1,140 @@
+{
+  "schema": "res07-posterior-independent-review/1",
+  "verdict": "APPROVE_SOURCE_ONLY",
+  "reviewed_utc": "2026-12-04T23:29:07.273136+00:00",
+  "source_commit": "8d0626b9092ebbed05d9ddd0063a42465fec058d",
+  "source_tree": "9c0a9fea409b582ab3dea4cac0ce00f34071fb5a",
+  "base_commit": "21c3ac2f976526665a179c37c71b5a1dac69f4db",
+  "base_tree": "45c2f09018cb49118527e2c1f1799b156edf897f",
+  "base_tree_matches_frozen_remote_07d807f": true,
+  "only_five_added_qualification_paths": true,
+  "checkout_clean": true,
+  "diffcheck": "PASS",
+  "findings_open": [],
+  "resolved_review_findings": [
+    {
+      "finding": "The initial replay required LF terminators despite possible Windows CRT CRLF stdout.",
+      "resolution": "Only homogeneous LF or CRLF is accepted; the original stdout SHA256 is retained. Exact row contents, multiplicity and ordered formatted starts remain required; malformed endings fail. Existing actual synthetic output exercises this boundary."
+    },
+    {
+      "finding": "The reference fixture copied upstream functions and needed the donor copyright notice retained.",
+      "resolution": "Exact donor SPDX copyright line retained as post-test comment maintenance; executable function bodies remain byte-identical."
+    }
+  ],
+  "source_review": {
+    "native_patch": "Opt-in only, one streaming RTTM input, fixed preset and supplied binding/model/PCM identities. Reads the existing complete result matrix; normal inference/segmentation/renderer path remains unchanged.",
+    "representation": "All channels and frames retained with zero start offset; finite probability/time checks and explicit frame/channel/byte/event/report bounds. F32 probabilities and thresholds and F64 durations/timebase preserve IEEE754 word bits.",
+    "publication": "Fixed incomplete/final basenames in a fresh caller-created private directory; Windows CREATE_NEW, flush/size/close checks and MoveFileExW without replacement. Failed output retained. Static read only; Windows writer not executed.",
+    "replay": "Directly matches pinned upstream strict onset/offset comparisons, padding, short-gap merge and minimum-duration filter. Intermediate stages are withheld unless all exact formatted native RTTM rows and ordered starts match, allowing equal formatted-start permutations and declared LF/CRLF.",
+    "authority": "Preparation only seals supplied assets/argv with a new binding nonce; verification requires a separately held caller-receipt digest. This helper explicitly does not attest execution, bytes loaded between checks or build provenance. Future supervised caller must supply those controls.",
+    "scope": "No product runtime, existing tests, workflow or frozen four-case native diagnostic changed."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace.patch",
+      "bytes": 9882,
+      "sha256": "f87a0f8774a34f726d28949dd0aa362186f96e7f7ae7bcd2c4aa0cbe84501701",
+      "git_blob": "74b97787f5405d8b3965f04669c01f102a546728"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace.py",
+      "bytes": 15044,
+      "sha256": "69dc2db9c0338bdcad3d61256c8112da1053e241647ca34cc176047240e709a1",
+      "git_blob": "117299842103c1f91e7a3acbec425125b94db4b8"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/posterior_trace_reference.cpp",
+      "bytes": 7169,
+      "sha256": "b171aa67d4823d3b21516c1fe576523696e494ededf697d0ac9ec5394632d2a1",
+      "git_blob": "aa8b31cff2cc9550d328e05d183f292a0b6737c6"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_posterior_trace.py",
+      "bytes": 11947,
+      "sha256": "0d1a0bc9ff31a22876533025ce29374ae94bdaf05ee454ea196c72b31c18f176",
+      "git_blob": "3cf8ed15f88aa23f518af5245cc4efdde270ab0c"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/POSTERIOR_TRACE.md",
+      "bytes": 9102,
+      "sha256": "3dc6261915f9228ae9207da99ee85d0ccbea0591aeb95dc06bb96aa9f0bd584b",
+      "git_blob": "1fc6d71e4f0c948871afe504658b4b63767618a6"
+    }
+  ],
+  "verbatim_reference_fragments": [
+    {
+      "upstream_path": "src/asr/diar/diar_pipeline.cpp",
+      "span": "function signature through closing brace, excluding following newline",
+      "bytes": 1804,
+      "sha256": "70759afa7edb8abd2a9be18867dbdfd2cee24a9f840385a2b5ae260477ee5b9c",
+      "exact_copied_body": true
+    },
+    {
+      "upstream_path": "app/diarize.cpp",
+      "span": "function signature through closing brace, excluding following newline",
+      "bytes": 1446,
+      "sha256": "6ffc3733ec311d3018d50a6eb70d7b250f186c4d70e97480fa197ba9f096d356",
+      "exact_copied_body": true
+    }
+  ],
+  "observed_author_qualification": {
+    "test_methods": 14,
+    "status": "PASS",
+    "returncode": 0,
+    "unittest_seconds": 1.339,
+    "process_seconds": 1.4695206839987804,
+    "raw_log_sha256": "f830cf4abb547d52c5a008ef71201d9d7db5b7690ab26a261bdafaf37f90b340",
+    "logs": [
+      {
+        "raw": "initial-boundary.log",
+        "raw_bytes": 5986,
+        "raw_sha256": "59d5abe65aed9bfa71227d370828cfee652c4186b5db9861feae4ffd3745a030",
+        "gzip": "initial-boundary.log.gz",
+        "gzip_bytes": 1017,
+        "gzip_sha256": "7aa8c10371c69835890fac378529aed45dab886578943715531b40d0918999d2",
+        "gzip_mtime": 0,
+        "lossless": true
+      },
+      {
+        "raw": "fixed-boundary.log",
+        "raw_bytes": 2345,
+        "raw_sha256": "958cba327867b3796e4ce41abf2dd23563117aaff5667f88763792e82e1a18c3",
+        "gzip": "fixed-boundary.log.gz",
+        "gzip_bytes": 522,
+        "gzip_sha256": "d95f89344136a553eb08b54a92878a7ede68d624f09be82ee8bf17627cc2c2bc",
+        "gzip_mtime": 0,
+        "lossless": true
+      },
+      {
+        "raw": "final-boundary.log",
+        "raw_bytes": 2345,
+        "raw_sha256": "f830cf4abb547d52c5a008ef71201d9d7db5b7690ab26a261bdafaf37f90b340",
+        "gzip": "final-boundary.log.gz",
+        "gzip_bytes": 523,
+        "gzip_sha256": "2bb009946a27c552b78e53c5f59a85bed8975b34165bf6addaac067d5cff671f",
+        "gzip_mtime": 0,
+        "lossless": true
+      }
+    ],
+    "initial_new_helper_failure_preserved": {
+      "returncode": 1,
+      "test_methods": 14,
+      "failures": 3,
+      "errors": 1,
+      "limitations": "new unaccepted helper; not a product/model regression"
+    },
+    "reexecuted_by_reviewer": false
+  },
+  "source_candidate_receipt_sha256": "5d8c435ef2ec27b5559aeb2a4774e2cdadab95635c83b59fb4f8f8a9d343c418",
+  "patch_transport_receipt_sha256": "9ce072741c4c3a6703ea552a5faddf8e5841d34553143b3087e7efd664a1e44a",
+  "post_test_maintenance": "Donor copyright comment and unified-diff blank-context transport only; author receipt records byte-identical old/new applied output and no executable/test changes.",
+  "reviewer_tests_or_builds_executed": 0,
+  "reviewer_source_edits": false,
+  "reviewer_remote_mutations": false,
+  "not_run": [
+    "Complete patched NeMo CLI build",
+    "Native Windows sidecar publication",
+    "Model inference using this patch",
+    "Acoustic quality or causal threshold attribution"
+  ]
+}

@@ -1,0 +1,198 @@
+diff --git a/app/diarize.cpp b/app/diarize.cpp
+--- a/app/diarize.cpp
++++ b/app/diarize.cpp
+@@ -17,6 +17,7 @@
+ #include "engine_registry.h"
+ #include "model_utils.h"
+ #include "parameter_parser.h"
++#include "res07_posterior_trace.h"
+
+ namespace {
+ namespace fs = std::filesystem;
+@@ -130,6 +131,8 @@
+         fs::path input;
+         fs::path output;
+         fs::path output_dir;
++        fs::path trace_directory;
++        res07_trace::Context trace_context;
+         std::string config_file;
+         nemo_speech::asr::DiarConfig config;
+         nemo_speech::asr::DiarSegmentationCfg segmentation;
+@@ -178,6 +181,14 @@
+                 concurrency = parse_int(value_after(i, argc, argv, arg), arg, 1, 1024);
+             else if (arg == "--recursive" || arg == "-r")
+                 recursive = true;
++            else if (arg == "--posterior-trace")
++                trace_directory = value_after(i, argc, argv, arg);
++            else if (arg == "--trace-model-sha256")
++                trace_context.model_sha256 = value_after(i, argc, argv, arg);
++            else if (arg == "--trace-pcm-sha256")
++                trace_context.pcm_sha256 = value_after(i, argc, argv, arg);
++            else if (arg == "--trace-binding-sha256")
++                trace_context.binding_sha256 = value_after(i, argc, argv, arg);
+             else if (arg == "--onset")
+                 segmentation.onset = static_cast<float>(probability_after(i, argc, argv, arg));
+             else if (arg == "--offset")
+@@ -217,6 +228,17 @@
+             throw std::invalid_argument("--output-dir is only valid for a directory input");
+         if (directory && !recording_id.empty())
+             throw std::invalid_argument("--recording-id is only valid for one input");
++        if (!trace_directory.empty()) {
++            if (directory || inputs.size() != 1 || offline || config.preset != "v3-offline" ||
++                format != "rttm" || !output.empty() || !output_dir.empty() || force ||
++                !res07_trace::sha256(trace_context.model_sha256) ||
++                !res07_trace::sha256(trace_context.pcm_sha256) ||
++                !res07_trace::sha256(trace_context.binding_sha256))
++                throw std::invalid_argument("trace requires one streaming RTTM input and bound identities");
++        } else if (!trace_context.model_sha256.empty() || !trace_context.pcm_sha256.empty() ||
++                   !trace_context.binding_sha256.empty()) {
++            throw std::invalid_argument("trace identities require --posterior-trace");
++        }
+         const int workers = std::min<int>(
+             concurrency > 0 ? concurrency : (directory && gpu >= 0 ? 4 : 1), inputs.size());
+         batching.enabled = enable_batching && workers > 1;
+@@ -317,6 +339,9 @@
+             }
+             const std::string id = recording_id.empty() ? inputs[i].stem().string() : recording_id;
+             const std::string rendered = render_result(results[i], format, inputs[i], id);
++            if (!trace_directory.empty())
++                res07_trace::write_owned(trace_directory,
++                    res07_trace::render(results[i], segmentation, trace_context));
+             if (!directory && output.empty()) {
+                 std::fwrite(rendered.data(), 1, rendered.size(), stdout);
+                 continue;
+diff --git a/app/res07_posterior_trace.h b/app/res07_posterior_trace.h
+new file mode 100644
+--- /dev/null
++++ b/app/res07_posterior_trace.h
+@@ -0,0 +1,130 @@
++// SPDX-License-Identifier: Apache-2.0
++// Optional, bounded RES07 diagnostic. No model or segmentation changes.
++#pragma once
++
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <filesystem>
++#include <limits>
++#include <stdexcept>
++#include <string>
++#include <type_traits>
++
++#if defined(_WIN32)
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#endif
++
++namespace res07_trace {
++inline constexpr const char* upstream = "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8";
++inline constexpr size_t max_bytes = 327680;
++inline constexpr int64_t max_frames = 4096;
++inline constexpr int max_channels = 8;
++
++struct Context {
++    std::string model_sha256, pcm_sha256, binding_sha256;
++};
++
++inline bool sha256(const std::string& value) {
++    if (value.size() != 64) return false;
++    for (char c : value)
++        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
++    return true;
++}
++
++template <typename Float>
++std::string bits(Float value) {
++    static_assert(std::numeric_limits<Float>::is_iec559);
++    static_assert(sizeof(Float) == 4 || sizeof(Float) == 8);
++    using Word = std::conditional_t<sizeof(Float) == 4, uint32_t, uint64_t>;
++    Word word = 0;
++    std::memcpy(&word, &value, sizeof(value));
++    std::string out(sizeof(Float) * 2, '0');
++    for (size_t i = out.size(); i-- > 0;) {
++        out[i] = "0123456789abcdef"[word & 15];
++        word >>= 4;
++    }
++    return out;
++}
++
++template <typename Result, typename Segmentation>
++std::string render(const Result& result, const Segmentation& cfg, const Context& context) {
++    if (!sha256(context.model_sha256) || !sha256(context.pcm_sha256) ||
++        !sha256(context.binding_sha256))
++        throw std::invalid_argument("trace identities require lowercase SHA256");
++    if (result.frame_probs_start != 0 || result.frame_count < 1 ||
++        result.frame_count > max_frames || result.num_speakers < 1 ||
++        result.num_speakers > max_channels ||
++        result.frame_probabilities.size() !=
++            static_cast<size_t>(result.frame_count) * result.num_speakers)
++        throw std::invalid_argument("trace requires the complete bounded frame matrix");
++    if (!std::isfinite(result.seconds_per_frame) || result.seconds_per_frame <= 0 ||
++        !std::isfinite(result.audio_duration) || result.audio_duration <= 0 ||
++        result.audio_duration > 30.001 ||
++        !std::isfinite(cfg.onset) || cfg.onset < 0 || cfg.onset > 1 ||
++        !std::isfinite(cfg.offset) || cfg.offset < 0 || cfg.offset > 1)
++        throw std::invalid_argument("invalid trace timebase or probabilities");
++    for (double value : {cfg.pad_onset, cfg.pad_offset, cfg.min_duration_on, cfg.min_duration_off})
++        if (!std::isfinite(value) || value < 0 || value > 30)
++            throw std::invalid_argument("invalid trace segmentation duration");
++    std::string matrix;
++    matrix.reserve(result.frame_probabilities.size() * 8);
++    for (float value : result.frame_probabilities) {
++        if (!std::isfinite(value) || value < 0 || value > 1)
++            throw std::invalid_argument("invalid trace matrix probability");
++        matrix += bits(value);
++    }
++    std::string out = "{\"schema\":\"res07-posterior-trace/1\",\"upstream\":\"" +
++        std::string(upstream) + "\",\"model_sha256\":\"" + context.model_sha256 +
++        "\",\"pcm_sha256\":\"" + context.pcm_sha256 + "\",\"binding_sha256\":\"" +
++        context.binding_sha256 + "\",\"mode\":\"streaming\",\"preset\":\"v3-offline\"," +
++        "\"layout\":\"frame-major-ieee754-hex-word\",\"frame_probs_start\":0,\"frame_count\":" +
++        std::to_string(result.frame_count) + ",\"num_speakers\":" +
++        std::to_string(result.num_speakers) + ",\"seconds_per_frame_f64\":\"" +
++        bits(result.seconds_per_frame) + "\",\"audio_duration_f64\":\"" +
++        bits(result.audio_duration) + "\",\"segmentation\":{\"onset_f32\":\"" +
++        bits(cfg.onset) + "\",\"offset_f32\":\"" + bits(cfg.offset) +
++        "\",\"pad_onset_f64\":\"" + bits(cfg.pad_onset) + "\",\"pad_offset_f64\":\"" +
++        bits(cfg.pad_offset) + "\",\"min_duration_on_f64\":\"" + bits(cfg.min_duration_on) +
++        "\",\"min_duration_off_f64\":\"" + bits(cfg.min_duration_off) +
++        "\"},\"probability_f32_hex\":\"" + matrix + "\"}\n";
++    if (out.size() > max_bytes) throw std::length_error("trace exceeds byte bound");
++    return out;
++}
++
++// The driver supplies a fresh private per-invocation directory. Both basenames
++// are fixed; failed/incomplete output is retained, never reused or truncated.
++inline void write_owned(const std::filesystem::path& directory, const std::string& data) {
++    if (data.empty() || data.size() > max_bytes)
++        throw std::length_error("trace exceeds byte bound");
++#if defined(_WIN32)
++    const DWORD attributes = GetFileAttributesW(directory.c_str());
++    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
++        (attributes & FILE_ATTRIBUTE_REPARSE_POINT))
++        throw std::runtime_error("trace directory must be ordinary and already owned");
++    const auto temporary = directory / "posterior.incomplete.json";
++    const auto target = directory / "posterior.json";
++    HANDLE handle = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
++        FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
++    if (handle == INVALID_HANDLE_VALUE)
++        throw std::runtime_error("cannot exclusively create trace output");
++    DWORD written = 0;
++    LARGE_INTEGER size{};
++    const bool complete = WriteFile(handle, data.data(), static_cast<DWORD>(data.size()),
++        &written, nullptr) && written == data.size() && FlushFileBuffers(handle) &&
++        GetFileSizeEx(handle, &size) && size.QuadPart == static_cast<LONGLONG>(data.size());
++    const bool closed = CloseHandle(handle) != 0;
++    if (!complete || !closed)
++        throw std::runtime_error("incomplete trace output retained");
++    // MOVEFILE_REPLACE_EXISTING is deliberately absent: a foreign target wins.
++    if (!MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH))
++        throw std::runtime_error("cannot publish trace without replacing output");
++#else
++    (void) directory;
++    throw std::runtime_error("posterior trace publication is qualified only for Windows");
++#endif
++}
++}  // namespace res07_trace
