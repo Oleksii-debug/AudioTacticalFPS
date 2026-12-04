@@ -3,7 +3,7 @@ name: Focused provider absolute deadline source acceptance
 on:
   push:
     branches:
-      - verification/res14-provider-absolute-deadline-source-20261203
+      - verification/res14-provider-absolute-deadline-chunks-source-20261203
 
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: '9dac61682b884a3b05f22426ac61896646357d22'
+  PRODUCT_SHA: '75ffb29717a42551e1d248a17be595ac572446fc'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -61,7 +61,7 @@ jobs:
       - name: Check out the immutable transport correction
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: '9dac61682b884a3b05f22426ac61896646357d22'
+          ref: '75ffb29717a42551e1d248a17be595ac572446fc'
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -198,7 +198,7 @@ jobs:
           set -euo pipefail
           "$TRANSPORT_PYTHON" -I -B -X utf8 "$TRANSPORT_PROJECT/scripts/ci_check.py" --allow-loopback \
             tests/loopback/test_provider_absolute_deadline.py 2>&1 | tee "$TRANSPORT_EVIDENCE/loopback.log"
-      - name: Require all 17 exact parent nodes and unchanged source after positive process cleanup
+      - name: Require all 18 exact parent nodes and unchanged source after positive process cleanup
         if: ${{ always() && steps.controller.outcome == 'success' }}
         timeout-minutes: 3
         env:

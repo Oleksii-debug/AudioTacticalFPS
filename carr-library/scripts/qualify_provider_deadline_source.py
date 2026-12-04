@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 CONTROL = Path(__file__).resolve().parents[1]
-MANIFEST_SHA256 = "f39f1607c50756e50800a08ded9fa6b43d255f4e9d765a92f115fdb23630e1de"
+MANIFEST_SHA256 = "906644ca0464f6bfa265c0c7cd3b7e23598bbcaffa2379029a103973da4e0a11"
 CHECKED = ("src", "bootstrap", "scripts", "tests", "packaging", "pyproject.toml",
            "docs/reference/kx47/studio-fixture")
 ORIGINALS = ("controller.json", "dependencies.json", "identity-before.json",
@@ -106,8 +106,8 @@ def validate_logs(evidence, manifest):
                           + r"; passed=" + str(suites) + r"; failed=0\r?$", text, re.MULTILINE)) != 1:
             raise RuntimeError("A complete required-suite invocation did not pass: " + name)
     expected = [(node, "PASSED") for module in manifest["modules"] for node in module["node_ids"]]
-    if Counter(actual) != Counter(expected) or len(actual) != 17:
-        raise RuntimeError("The exact 17 parent test nodes did not all pass once.")
+    if Counter(actual) != Counter(expected) or len(actual) != 18:
+        raise RuntimeError("The exact 18 parent test nodes did not all pass once.")
     required = {module["path"]: len(module["node_ids"]) for module in manifest["modules"]}
     if len(verdicts) != len(required) or len({row[1] for row in verdicts}) != len(required):
         raise RuntimeError("The three complete-module verdicts are absent or duplicated.")
@@ -115,7 +115,7 @@ def validate_logs(evidence, manifest):
         if (status != "PASS" or path not in required or int(passed) != required[path]
                 or failed != "0" or skipped != "0" or code != "0"):
             raise RuntimeError("A complete source module failed or omitted required execution.")
-    return dict(parent_nodes=actual, module_verdicts=verdicts, expected_nodes=17, modules=3)
+    return dict(parent_nodes=actual, module_verdicts=verdicts, expected_nodes=18, modules=3)
 
 
 def originals(evidence):

@@ -2,18 +2,18 @@
   "schema": 1,
   "purpose": "Focused source-only production transport deadline, body ownership, cancellation, TLS and provider accounting regression; does not replace complete composed-source acceptance.",
   "product": {
-    "commit": "9dac61682b884a3b05f22426ac61896646357d22",
-    "tree": "e36748e60fd0a55e3157421803fc8d799aef89be",
-    "source_tree": "e905667af9d7b59f47bac05dc62685cfc5a27f89",
+    "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
+    "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
+    "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "426cb9191f1a84710b2c0a5d4ddcad3766617e61"
   },
   "inputs": [
     {
       "path": "src/carr_library/providers.py",
-      "git_blob": "4fd3338ac4b12cf1a0f22774c6939bf1d4029c00",
-      "bytes": 83447,
-      "sha256": "4c2c448e9d82052f370cf4798dc443371938c374b874416bc588bf779d222193"
+      "git_blob": "474272b64b600a3f8da91969ace35a5bd2836042",
+      "bytes": 84098,
+      "sha256": "25a3df370ccf59bbd9b2a38684689e87cb7a5ec280bfd8974335abc0b2ed0938"
     },
     {
       "path": "scripts/ci_check.py",
@@ -35,9 +35,9 @@
     },
     {
       "path": "tests/loopback/test_provider_absolute_deadline.py",
-      "git_blob": "f120527eced926457f364441356d91d41c7f864d",
-      "bytes": 6612,
-      "sha256": "fea4b9b2aa3e3210bbb1b4d7b6b3d8beebfeefdea8269add1f9efbf9eb4f03ad"
+      "git_blob": "72f6acbd9cc6dfd99c0339250f0cb76128bab506",
+      "bytes": 7746,
+      "sha256": "b62ac8a33e83515d31fccdc6a8ffa7814eeaf2f8569790f9604ae74c2836a440"
     }
   ],
   "modules": [
@@ -73,7 +73,8 @@
       "node_ids": [
         "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_real_length_chunked_and_close_delimited_bodies_keep_the_socket_until_complete",
         "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_slow_headers_body_and_chunks_cannot_reset_the_absolute_request_deadline",
-        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives"
+        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_cancellation_is_checked_between_underlying_body_receives",
+        "tests/loopback/test_provider_absolute_deadline.py::AbsoluteProviderDeadlineTests::test_malformed_chunk_framing_keeps_its_sanitized_transport_failure"
       ]
     }
   ],
