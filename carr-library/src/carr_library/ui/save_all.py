@@ -123,20 +123,28 @@ class SaveCoordinator:
             finished = True
             # Recheck every live draft, including newly registered documents.
             snapshot = tuple(self.participants.items())
-            for key, participant in snapshot:
-                try:
-                    dirty = bool(participant.dirty())
-                except Exception as exc:
-                    failures[(key, participant)] = (participant.label, str(exc))
-                    continue
-                if dirty and (key, participant) not in failures:
-                    failures[(key, participant)] = (participant.label, 'newer or unsaved edits are retained')
+            def check_drafts():
+                for key, participant in snapshot:
+                    try:
+                        dirty = bool(participant.dirty())
+                    except Exception as exc:
+                        failures.setdefault((key, participant), (participant.label, str(exc)))
+                        continue
+                    if dirty:
+                        failures.setdefault((key, participant), (participant.label, 'newer or unsaved edits are retained'))
+
+            check_drafts()
             # A final dirty predicate may pump UI events and receive Stop.
             # Preserve a confirmed complete write, but do not report an
             # unconfirmed/no-write or incomplete transaction as uncancelled.
             if not stopped and (not saved or failures
                                 or snapshot != tuple(self.participants.items())):
                 stop_requested()
+                # The final cancellation callback may itself dispatch an edit
+                # in an already registered document. Revalidate those drafts
+                # without dispatching another write or polling Stop repeatedly.
+                if snapshot == tuple(self.participants.items()):
+                    check_drafts()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
             observers, self._completion_observers = self._completion_observers, []
