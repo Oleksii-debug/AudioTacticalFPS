@@ -554,13 +554,18 @@ class CountingRegistry:
         return result
 
 
-def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False):
-    """Distinguish the independently built CPU pack from legacy CPU execution."""
-    if require_cpu_pack:
+def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, require_avx2_pack=False):
+    """Require an exact dedicated CPU variant without changing product selection."""
+    require(not (require_cpu_pack and require_avx2_pack),
+            'Choose only one required OmniVoice CPU pack.')
+    if require_cpu_pack or require_avx2_pack:
         require(device == 'CPU', 'The dedicated CPU pack requires --device CPU.')
     native, assets = omni._runtime_spec(device, root=toolkit)
     if require_cpu_pack:
         require(native == omni._CPU_NATIVE, 'The dedicated OmniVoice CPU pack is not installed.')
+    if require_avx2_pack:
+        require(native == omni._AVX2_NATIVE,
+                'The dedicated OmniVoice AVX2 CPU pack is not selected; use an AVX2-only toolkit.')
     return native, assets
 
 
@@ -611,7 +616,8 @@ def run(args):
                     'profile_transcript_sha256': hashlib.sha256(transcript.encode('utf-8')).hexdigest()}
     started = time.monotonic()
     native, assets = select_runtime_pack(omni, args.device, toolkit,
-                                         require_cpu_pack=getattr(args, 'require_cpu_pack', False))
+                                         require_cpu_pack=getattr(args, 'require_cpu_pack', False),
+                                         require_avx2_pack=getattr(args, 'require_avx2_pack', False))
     runtime_sha = omni.digest(assets)
     output.mkdir(exist_ok=False)
     private = output / 'library'
@@ -739,8 +745,11 @@ def main():
     parser.add_argument('--reference-language', required=True)
     parser.add_argument('--languages', nargs=2, choices=tuple(CASES), default=('ja', 'pl'))
     parser.add_argument('--device', required=True)
-    parser.add_argument('--require-cpu-pack', action='store_true',
-                        help='Reject legacy CPU execution; require the dedicated CPU runtime pack.')
+    packs = parser.add_mutually_exclusive_group()
+    packs.add_argument('--require-cpu-pack', action='store_true',
+                       help='Require the dedicated baseline CPU runtime pack.')
+    packs.add_argument('--require-avx2-pack', action='store_true',
+                       help='Require the dedicated AVX2/FMA CPU runtime pack; reject other packs.')
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--personal-noncommercial', action='store_true')
     parser.add_argument('--reference-is-monolingual', action='store_true')

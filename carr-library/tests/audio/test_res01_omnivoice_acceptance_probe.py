@@ -482,3 +482,67 @@ def test_select_runtime_pack_uses_product_inventory(tmp_path, device, installed,
     else:
         assert native == omni._NATIVE and assets == omni._ASSETS
     assert omni._runtime_spec(device, runtime_sha=omni.digest(assets)) == (native, assets)
+
+
+@pytest.mark.parametrize('device', ['CPU', 'Vulkan0'])
+@pytest.mark.parametrize('baseline', [False, True])
+@pytest.mark.parametrize('optimized', [False, True])
+def test_require_avx2_pack_uses_product_selection(tmp_path, device, baseline, optimized):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    if baseline:
+        (tmp_path / omni._CPU_NATIVE).mkdir(parents=True)
+    if optimized:
+        (tmp_path / omni._AVX2_NATIVE).mkdir(parents=True)
+    if device != 'CPU' or baseline or not optimized:
+        with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+            probe.select_runtime_pack(omni, device, tmp_path, require_avx2_pack=True)
+        return
+    native, assets = probe.select_runtime_pack(omni, device, tmp_path, require_avx2_pack=True)
+    assert native == omni._AVX2_NATIVE
+    assert assets[native + '/libomnivoice.dll'] == omni._AVX2_DLL_SHA256
+    assert assets[native + '/capability.exe'] == omni._AVX2_OBSERVER_SHA256
+    assert omni._runtime_spec(device, runtime_sha=omni.digest(assets)) == (native, assets)
+
+
+def test_require_cpu_pack_still_rejects_avx2_only(tmp_path):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    (tmp_path / omni._AVX2_NATIVE).mkdir(parents=True)
+    with pytest.raises(ValueError, match='dedicated.*CPU pack'):
+        probe.select_runtime_pack(omni, 'CPU', tmp_path, require_cpu_pack=True)
+
+
+def test_require_both_cpu_packs_rejected_before_selection(tmp_path, monkeypatch):
+    from carr_library.audio import kx47_omnivoice as omni
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('Conflicting pack requirements must not inspect runtime paths.')
+
+    monkeypatch.setattr(omni, '_runtime_spec', unexpected)
+    with pytest.raises(ValueError, match='only one'):
+        probe.select_runtime_pack(omni, 'CPU', tmp_path, require_cpu_pack=True,
+                                  require_avx2_pack=True)
+
+
+@pytest.mark.parametrize('flags,valid', [
+    (['--require-avx2-pack'], True),
+    (['--require-avx2-pack', '--require-cpu-pack'], False),
+])
+def test_require_avx2_pack_cli(tmp_path, monkeypatch, flags, valid):
+    import sys
+
+    arguments = ['res01_omnivoice_acceptance.py']
+    for name in ('toolkit', 'reference', 'transcript', 'ffmpeg', 'output'):
+        arguments += ['--' + name, str(tmp_path / name)]
+    arguments += ['--reference-language', 'en', '--device', 'CPU', *flags]
+    monkeypatch.setattr(sys, 'argv', arguments)
+    seen = []
+    monkeypatch.setattr(probe, 'run', seen.append)
+    if valid:
+        probe.main()
+        assert len(seen) == 1 and seen[0].require_avx2_pack and not seen[0].require_cpu_pack
+    else:
+        with pytest.raises(SystemExit) as exc:
+            probe.main()
+        assert exc.value.code == 2 and not seen
