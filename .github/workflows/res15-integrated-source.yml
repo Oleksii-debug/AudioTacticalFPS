@@ -34,6 +34,9 @@ on:
       - resonance/cloud-handoff
     paths:
       - '.github/workflows/res15-integrated-source.yml'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/scripts/res15_check_junit.py'
+      - 'carr-library/tests/packaging/test_res15_*.py'
 
 permissions:
   contents: read
@@ -441,7 +444,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 18
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object res15-source-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | Tee-Object res15-source-results/finalization.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | Tee-Object res15-source-results/translation-loopback.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -607,7 +610,7 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res15-linux-results/finalization-dependencies.json
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py tests/reader/test_res02_piper_reader_probe.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res09_autolink_literals.py tests/e2e/test_res10_batch_result_binding.py 2>&1 | tee res15-linux-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/extract/test_epub_ordered.py tests/extract/test_epub_navigation.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py tests/reader/test_res02_piper_reader_probe.py tests/assistant/test_res06_local_step_schema.py tests/assistant/test_res09_autolink_literals.py tests/e2e/test_res10_batch_result_binding.py 2>&1 | tee res15-linux-results/finalization.txt
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
       - name: Current portable reader voice inventory admission
         if: ${{ !cancelled() }}

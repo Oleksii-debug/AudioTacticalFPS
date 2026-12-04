@@ -38,27 +38,46 @@ def test_exact_source_pr_admission(job):
 def _assert_exact_checkout(section):
     steps = re.split(r'(?m)^      - ', section)[1:]
     checkout = [step for step in steps
-                if re.match(r'uses: actions/checkout@[^\n]+\n', step)]
+                if re.search(r'(?m)^(?:        )?uses: actions/checkout@', step)]
     assert len(checkout) == 1, 'expected one checkout step'
-    inputs = checkout[0].split('\n        with:\n', 1)
-    assert len(inputs) == 2, 'missing checkout with block'
-    block = re.split(r'(?m)^        \S', inputs[1], maxsplit=1)[0]
-    for key, expected in (
-        ('ref', '${{ github.event.pull_request.head.sha || github.sha }}'),
-        ('persist-credentials', 'false'),
-    ):
-        values = re.findall(r'(?m)^          ' + re.escape(key) + r':[ \t]*([^\n]*)$', block)
-        assert values == [expected], key
+    # Fixed-format contract: a conditional or second checkout is not
+    # equivalent to the original unconditional exact-source checkout.
+    assert re.fullmatch(
+        r'(?:name: [^\n]+\n        )?uses: actions/checkout@[0-9a-f]{40}\n'
+        r'        with:\n'
+        r'          ref: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}\n'
+        r'          persist-credentials: false\n*', checkout[0]), 'unexpected checkout configuration'
+
+
+TRIGGER_PATHS = (
+    '.github/workflows/res15-integrated-source.yml',
+    'carr-library/scripts/ci_check.py',
+    'carr-library/scripts/res15_check_junit.py',
+    'carr-library/tests/packaging/test_res15_*.py',
+)
 
 
 def test_qualification_branch_has_both_event_routes():
     source = WORKFLOW.read_text(encoding='utf-8')
     triggers = source.split('\npermissions:', 1)[0]
     assert "      - 'resonance/res15-qualification-*'" in triggers
-    assert re.search(r'(?m)^  pull_request:\n    branches:\n'
-                     r'      - resonance/cloud-handoff\n    paths:\n'
-                     r"      - '\.github/workflows/res15-integrated-source\.yml'$",
-                     triggers)
+    paths = re.search(r'(?m)^  pull_request:\n    branches:\n'
+                      r'      - resonance/cloud-handoff\n    paths:\n'
+                      r"((?:      - '[^\n]+'\n)+)", triggers)
+    assert paths is not None
+    assert re.findall(r"(?m)^      - '([^\n]+)'$", paths.group(1)) == list(TRIGGER_PATHS)
+
+
+@pytest.mark.parametrize('path', TRIGGER_PATHS[1:])
+def test_required_gate_changes_trigger_pr(tmp_path, monkeypatch, path):
+    source = WORKFLOW.read_text(encoding='utf-8')
+    modified = source.replace("      - '" + path + "'\n", '', 1)
+    assert modified != source
+    target = tmp_path / 'workflow.yml'
+    target.write_text(modified, encoding='utf-8')
+    monkeypatch.setitem(globals(), 'WORKFLOW', target)
+    with pytest.raises(AssertionError):
+        test_qualification_branch_has_both_event_routes()
 
 
 def test_admission_regression_is_selected_on_both_platforms():
@@ -126,6 +145,8 @@ ROUTE_PORTABLE = (
     'tests/citations/test_res11_visible_printed_label.py',
     'tests/storage/test_pending_backup.py',
     'tests/ingest/test_res10_existing_asset_inventory_bound.py',
+    'tests/extract/test_epub_ordered.py',
+    'tests/extract/test_epub_navigation.py',
     'tests/reader/test_pronunciation_worker_contract.py',
     'tests/ui/test_transcription_diarization.py',
     'tests/storage/test_res12_pending_sqlite_close.py',
@@ -212,6 +233,9 @@ def test_existing_admission_rejects_commented_command(tmp_path, monkeypatch,
     'comment-ref', 'duplicate-ref', 'move-ref', 'wrong-ref',
     'comment-credentials', 'persist-credentials', 'duplicate-credentials',
     'duplicate-checkout',
+    'skip-checkout', 'ignore-checkout-failure', 'other-repository',
+    'other-path', 'mutable-checkout', 'named-second-checkout',
+    'checkout-token', 'checkout-sparse',
 ])
 def test_exact_checkout_rejects_mutated_input(tmp_path, monkeypatch, job, case):
     source = WORKFLOW.read_text(encoding='utf-8')
@@ -236,6 +260,23 @@ def test_exact_checkout_rejects_mutated_input(tmp_path, monkeypatch, job, case):
         modified = section.replace(credentials, '          persist-credentials: true', 1)
     elif case == 'duplicate-credentials':
         modified = section.replace(credentials, credentials + '\n          persist-credentials: true', 1)
+    elif case == 'skip-checkout':
+        modified = section.replace('        with:\n', '        if: ${{ false }}\n        with:\n', 1)
+    elif case == 'ignore-checkout-failure':
+        modified = section.replace('        with:\n', '        continue-on-error: true\n        with:\n', 1)
+    elif case == 'other-repository':
+        modified = section.replace(credentials, credentials + '\n          repository: other/repo', 1)
+    elif case == 'other-path':
+        modified = section.replace(credentials, credentials + '\n          path: other', 1)
+    elif case == 'mutable-checkout':
+        modified = re.sub(r'actions/checkout@[0-9a-f]{40}', 'actions/checkout@v4', section, count=1)
+    elif case == 'named-second-checkout':
+        modified = section.replace('      - uses: actions/setup-python@',
+                                   '      - name: Alternate checkout\n        uses: actions/checkout@', 1)
+    elif case == 'checkout-token':
+        modified = section.replace(credentials, credentials + '\n          token: ${{ secrets.OTHER_TOKEN }}', 1)
+    elif case == 'checkout-sparse':
+        modified = section.replace(credentials, credentials + '\n          sparse-checkout: docs', 1)
     else:
         modified = section.replace('      - uses: actions/setup-python@',
                                    '      - uses: actions/checkout@', 1)
