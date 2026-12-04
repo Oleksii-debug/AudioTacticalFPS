@@ -71,6 +71,79 @@ function Open-Held([string]$Path, [long]$Maximum, [string]$ExpectedSha256, [long
     $heldFiles.Add($held)
     return [pscustomobject]@{ held=$held; raw=$raw }
 }
+function Read-HeldStream($Held) {
+    if ($Held.stream -isnot [IO.FileStream] -or -not $Held.stream.CanRead -or
+        -not $Held.stream.CanSeek -or $Held.stream.CanWrite -or
+        (-not (($Held.bytes -is [int]) -or ($Held.bytes -is [long]))) -or
+        $Held.bytes -le 0 -or $Held.bytes -gt 232610304 -or
+        $Held.sha256 -cnotmatch '^[0-9a-f]{64}$') {
+        throw 'The fixed native executable stream bound differs.'
+    }
+    $before = Assert-Ordinary $Held.path
+    if ($before.Length -ne $Held.bytes -or $before.CreationTimeUtc.Ticks -ne $Held.created -or
+        $before.LastWriteTimeUtc.Ticks -ne $Held.modified -or $Held.stream.Length -ne $Held.bytes) {
+        throw 'The original executable identity changed before hashing.'
+    }
+    $Held.stream.Position = 0
+    $buffer = [byte[]]::new(1048576)
+    $hash = [Security.Cryptography.SHA256]::Create()
+    $primaryError = $null
+    try {
+        [long]$total = 0
+        while ($total -lt $Held.bytes) {
+            $wanted = [int][Math]::Min([long]$buffer.Length, [long]($Held.bytes - $total))
+            $count = $Held.stream.Read($buffer, 0, $wanted)
+            if ($count -le 0) { throw 'The original executable stream ended prematurely.' }
+            $null = $hash.TransformBlock($buffer, 0, $count, $buffer, 0)
+            $total += $count
+        }
+        if ($Held.stream.ReadByte() -ne -1 -or $Held.stream.Length -ne $Held.bytes) {
+            throw 'The original executable stream grew.'
+        }
+        $null = $hash.TransformFinalBlock([byte[]]::new(0), 0, 0)
+        $actual = [BitConverter]::ToString($hash.Hash).Replace('-', '').ToLowerInvariant()
+        if ($actual -cne $Held.sha256) { throw 'The same held executable bytes changed.' }
+        $after = Assert-Ordinary $Held.path
+        if ($after.Length -ne $Held.bytes -or $after.CreationTimeUtc.Ticks -ne $Held.created -or
+            $after.LastWriteTimeUtc.Ticks -ne $Held.modified) {
+            throw 'The original executable path identity changed after hashing.'
+        }
+    } catch { $primaryError = $_ }
+    finally {
+        try { $hash.Dispose() }
+        catch {
+            if ($null -eq $primaryError) { $primaryError = $_ }
+            else { $primaryError.Exception.Data['ExecutableHashDispose'] = $_.Exception.Message }
+        }
+        try { $Held.stream.Position = 0 }
+        catch {
+            if ($null -eq $primaryError) { $primaryError = $_ }
+            else { $primaryError.Exception.Data['ExecutableStreamReset'] = $_.Exception.Message }
+        }
+    }
+    if ($null -ne $primaryError) { throw $primaryError }
+}
+function Open-HeldStream([string]$Path, [long]$ExpectedBytes, [string]$ExpectedSha256) {
+    if ($ExpectedBytes -le 0 -or $ExpectedBytes -gt 232610304 -or
+        $ExpectedSha256 -cnotmatch '^[0-9a-f]{64}$') {
+        throw 'An independently fixed bounded executable identity is required.'
+    }
+    $item = Assert-Ordinary $Path
+    if ($item.Length -ne $ExpectedBytes) { throw 'The fixed executable length differs.' }
+    $stream = [IO.FileStream]::new($item.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read, 1, [IO.FileOptions]::SequentialScan)
+    $held = [pscustomobject]@{ path=$item.FullName; bytes=$ExpectedBytes; sha256=$ExpectedSha256
+        created=$item.CreationTimeUtc.Ticks; modified=$item.LastWriteTimeUtc.Ticks
+        stream=$stream; stream_only=$true }
+    try { Read-HeldStream $held }
+    catch {
+        $openError = $_
+        try { $stream.Dispose() }
+        catch { $openError.Exception.Data['ExecutableOpenClose'] = $_.Exception.Message }
+        throw $openError
+    }
+    $heldFiles.Add($held)
+    return $held
+}
 function Decode-Json([byte[]]$Raw) {
     return ([Text.UTF8Encoding]::new($false, $true).GetString($Raw) | ConvertFrom-Json)
 }
@@ -366,7 +439,7 @@ try {
     $planRead = Open-Held $Plan 2097152 $PlanSha256
     $binding = Decode-Json $planRead.raw
     if ($binding.schema -cne 'resonance.canonical-core-receiver-plan/1' -or
-        $binding.operation -cnotin @('native-core','qwen-selected-fields') -or
+        $binding.operation -cnotin @('native-core','qwen-selected-fields','omnivoice-drafts') -or
         $binding.application_commit -cne $SourceCommit -or $binding.application_tree -cne $SourceTree -or
         $binding.workflow_commit -cne $env:GITHUB_SHA -or $binding.run_id -cne $env:GITHUB_RUN_ID -or
         $binding.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
@@ -395,6 +468,36 @@ try {
     if ($binding.operation -ceq 'qwen-selected-fields') {
         if ($binding.qwen_work -ine $qwenWork) { throw 'The Qwen work root is not the fixed sibling of the received core.' }
         $null = Assert-Ordinary $qwenWork $true
+    }
+    $voiceWork = Join-Path $outerWork 'voice-selected'
+    if ($binding.operation -ceq 'omnivoice-drafts') {
+        if ($binding.voice_work -ine $voiceWork) {
+            throw 'The voice work root is not the fixed sibling of the received core.'
+        }
+        # Payload damage cannot broaden or prevent exact owned-rule restoration.
+        # Only Native reads these prepared inputs; RestoreOnly uses the held plan.
+        if ($Phase -ceq 'Native') {
+            $null = Assert-Ordinary $voiceWork $true
+            $null = Assert-FileDeclaration $binding.toolkit_manifest (Join-Path $voiceWork 'toolkit/toolkit.json') 65536
+            $null = Assert-FileDeclaration $binding.ffmpeg_manifest (Join-Path $voiceWork 'ffmpeg/ffmpeg-runtime.json') 1048576
+            $null = Assert-FileDeclaration $binding.qwen_qualification (Join-Path $qwenWork 'selected-fields-qualify/qualification.json') 2097152
+        }
+        $voiceExecutables = @(
+            [pscustomobject]@{ relative='toolkit/native/capability.exe'; bytes=[long]23040; sha256='653ffbfbf3b43dbb613a7483a149707642fd10c335333ddf6d2b2da95773849e' },
+            [pscustomobject]@{ relative='ffmpeg/ffmpeg.exe'; bytes=[long]231078400; sha256='3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf' },
+            [pscustomobject]@{ relative='ffmpeg/ffplay.exe'; bytes=[long]232610304; sha256='35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700' },
+            [pscustomobject]@{ relative='ffmpeg/ffprobe.exe'; bytes=[long]230862848; sha256='ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed' }
+        )
+        foreach ($executable in $voiceExecutables) {
+            $program = Join-Path $voiceWork $executable.relative
+            if ($Phase -ceq 'Native') {
+                $null = Open-HeldStream $program $executable.bytes $executable.sha256
+            }
+            $programs += $program
+        }
+        if (@($programs | Sort-Object -Unique).Count -ne $programs.Count -or $programs.Count -notin @(8,9)) {
+            throw 'The exact voice Python, capability, FFmpeg and optional NVDA paths differ.'
+        }
     }
     $ownedPath = Join-Path $evidence ('firewall-' + $binding.operation + '-owned.json')
     $beforePath = Join-Path $evidence ('firewall-' + $binding.operation + '-before.json')
@@ -523,7 +626,7 @@ try {
             }
             if (($result.installed_identity_before | ConvertTo-Json -Depth 16 -Compress) -cne
                 ($result.installed_identity_after | ConvertTo-Json -Depth 16 -Compress)) { throw 'Installed identity changed between original observations.' }
-        } else {
+        } elseif ($binding.operation -ceq 'qwen-selected-fields') {
             $result = Read-ObservedJson (Join-Path $qwenWork 'selected-fields-qualify/qualification.json')
             if ($result.schema -cne 'resonance.qwen-selected-fields.installed/1' -or $result.status -cne 'PASS' -or
                 $result.mode -cne 'qualify' -or $result.source_commit -cne $SourceCommit -or $result.source_tree -cne $SourceTree -or
@@ -537,6 +640,64 @@ try {
             Assert-Denial $result.external_socket_before
             Assert-Denial $result.external_socket_after
             if (@(Get-ChildItem -LiteralPath $temporaryRoot -Force).Count -ne 0) { throw 'The original temporary native family did not clean up its files.' }
+        } else {
+            $result = Read-ObservedJson (Join-Path $evidence 'voice-native.json')
+            if ($result.schema -cne 'resonance.canonical-voice-native/1' -or $result.status -cne 'PASS' -or
+                $result.source_commit -cne $SourceCommit -or $result.source_tree -cne $SourceTree -or
+                $result.plan_sha256 -cne $PlanSha256 -or $result.policy_phase_sha256 -cne $beforeInfo.sha256) {
+                throw 'The exact received-core voice operation did not pass.'
+            }
+            foreach ($value in @($result.source_unchanged, $result.complete_bundle_unchanged)) {
+                if ($value -isnot [bool] -or $value -ne $true) {
+                    throw 'The source or complete received bundle changed during the voice operation.'
+                }
+            }
+            $voiceRead = Assert-FileDeclaration $result.qualification (Join-Path $voiceWork 'voice-qualify/qualification.json') 2097152
+            $voice = Decode-Json $voiceRead.raw
+            if ($voice.schema -cne 'resonance.omnivoice-drafts.installed/1' -or $voice.status -cne 'PASS' -or
+                $voice.source_commit -cne $SourceCommit -or $voice.source_tree -cne $SourceTree) {
+                throw 'The fixed installed voice qualification belongs to another source or did not pass.'
+            }
+            foreach ($identity in @($voice.installed_before, $voice.installed_after)) {
+                if (-not (($identity.python_files -is [int]) -or ($identity.python_files -is [long])) -or
+                    $identity.python_files -ne 480) {
+                    throw 'The complete installed 480-file voice source identity is missing.'
+                }
+            }
+            if (($voice.installed_before | ConvertTo-Json -Depth 16 -Compress) -cne
+                ($voice.installed_after | ConvertTo-Json -Depth 16 -Compress)) {
+                throw 'The complete installed voice identity changed.'
+            }
+            Assert-Fields $voice.qwen_qualification @('path','bytes','sha256')
+            if ($voice.qwen_qualification.path -ine $binding.qwen_qualification.path -or
+                $voice.qwen_qualification.bytes -ne $binding.qwen_qualification.bytes -or
+                $voice.qwen_qualification.sha256 -cne $binding.qwen_qualification.sha256) {
+                throw 'The original saved Qwen qualification changed between preparation and voice rendering.'
+            }
+            foreach ($value in @($voice.held_contexts_exited, $voice.source_after_equal,
+                    $voice.prior_qwen_projects_unchanged, $voice.owned_families_settled,
+                    $voice.toolkit_unchanged, $voice.ffmpeg_unchanged,
+                    $voice.reader.stop_owned_family_settled, $voice.reader.state_reopen_without_synthesis)) {
+                if ($value -isnot [bool] -or $value -ne $true) {
+                    throw 'An original voice input, saved project, Reader state or owned lifetime did not remain valid.'
+                }
+            }
+            if ($voice.reader.status -cne 'PASS') { throw 'The original Reader operation did not pass.' }
+            $drafts = @($voice.drafts)
+            if ($drafts.Count -ne 2 -or (($drafts.locale | Sort-Object) -join ',') -cne 'en,uk') {
+                throw 'The exact English and Ukrainian saved drafts are missing.'
+            }
+            foreach ($draft in $drafts) {
+                if ($draft.status -cne 'PASS') { throw 'An original saved draft did not render successfully.' }
+                foreach ($value in @($draft.render_completed, $draft.cached_reopen_no_native,
+                        $draft.source_project_unchanged)) {
+                    if ($value -isnot [bool] -or $value -ne $true) {
+                        throw 'An original draft render, cached reopen or source-project identity did not pass.'
+                    }
+                }
+            }
+            Assert-Denial $voice.external_socket_before
+            Assert-Denial $voice.external_socket_after
         }
         $controllerPassed = $true
     }
@@ -580,7 +741,10 @@ finally {
     }
     if ($tempChanged) { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
     for ($index = $heldFiles.Count - 1; $index -ge 0; $index--) {
-        try { $null = Read-HeldBytes $heldFiles[$index] }
+        try {
+            if ($heldFiles[$index].stream_only -eq $true) { Read-HeldStream $heldFiles[$index] }
+            else { $null = Read-HeldBytes $heldFiles[$index] }
+        }
         catch { $cleanupErrors.Add(('Final held input: ' + $_.Exception.Message)) }
         finally {
             try { $heldFiles[$index].stream.Dispose() }
