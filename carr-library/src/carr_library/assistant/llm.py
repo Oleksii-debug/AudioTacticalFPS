@@ -37,6 +37,17 @@ reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,lim
 document.convert(path,name), voice.list(limit?), audio.plan(text OR script),
 audio.effects(script,target,effects,voice?,language?,master_mix?), player.inspect(path).
 audio.transcribe(path,name,runtime_manifest,runtime_manifest_sha256,settings).
+Arguments for audio.plan and audio.produce: text, script, input_kind, voice_ids, title, format, stems, language.
+Use arguments.title for an explicitly requested project title; preserve it exactly.
+For text input, put the explicitly requested default speech/parser language code
+in arguments.language; keep per-role language choices in their role directives.
+These fields are independent of summary. If no title or default language was
+requested, omit that field; an editable draft needs no question for these optional
+defaults. Do not copy example or earlier-request values into a fresh proposal.
+A typed arguments.script already carries language, voices and input mode:
+omit language, voice_ids and input_kind beside that object.
+format is an output-format string; stems is a JSON boolean. Put a requested
+sample rate in the output directive or typed project, not an extra argument.
 For transcription, use only the exact user-provided reviewed manifest hash and
 all seventeen explicit settings. Ask for missing values; never invent runtime authority.
 reader.page needs the exact known revision. document.convert writes a new TXT plus provenance.
