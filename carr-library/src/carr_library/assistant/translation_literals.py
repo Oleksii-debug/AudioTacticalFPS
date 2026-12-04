@@ -2,7 +2,7 @@
 
 This is not a full Markdown parser. It protects matched equal-length backtick
 runs, narrow uppercase identifiers, explicit HTTP(S)/mailto URI or email autolinks,
-and simple inline link and image destinations.
+and simple inline link and image destinations, including explicit local paths.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -16,7 +16,7 @@ MAX_INLINE_LINK_SPANS = 10_000
 MAX_INLINE_LINK_PAREN_DEPTH = 32
 # Only simple labels and explicit destinations, not a general Markdown parser.
 _INLINE_LINK_START = re.compile(
-    r"(?<![!\[])(?P<image>!)?\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{0,256})\]\((?P<angle><)?(?ai:https?://|mailto:)"
+    r"(?<![!\[])(?P<image>!)?\[(?P<label>[^\[\]\\`\r\n\v\f\x1c-\x1e\x85\u2028\u2029]{0,256})\]\((?P<angle><)?(?:(?ai:https?://|mailto:)|(?P<local>[/#]|(?(angle)[\w.%~+-][\w.%~+ -]{0,255}|[\w.%~+-]{1,256})/))"
 )
 _AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
 # Conservative ASCII email autolinks: existing backtick precedence is retained.
@@ -192,9 +192,11 @@ def inline_parts(value, *, cancelled=lambda: False):
         autolinks += 1
         extra.append(_expand_whitespace(value, prefix, end, check))
     # Preserve the brackets and destination of simple explicit Markdown links;
-    # only the label or image alt text is translatable. Titles, nested labels, relative
-    # destinations and escaped delimiters are out of scope. Bare destinations
-    # support bounded balanced parentheses; angle-wrapped ones keep their grammar.
+    # only the label or image alt text is translatable. Local destinations use
+    # explicit slash-bearing path prefixes or fragment markers. Titles, nested
+    # labels, bare filenames and escaped delimiters are out of scope. Bare destinations
+    # support bounded balanced parentheses; angle-wrapped explicit local paths
+    # also allow ASCII spaces (not line breaks or control characters).
     covered = 0
     links = 0
     for match in _INLINE_LINK_START.finditer(value):
@@ -211,11 +213,13 @@ def inline_parts(value, *, cancelled=lambda: False):
             continue
         end = match.end()
         angle = match.group('angle') is not None
+        local_angle = angle and match.group('local') is not None
         forbidden = '<>[]`\\'
         depth = 0
         while end < len(value):
             char = value[end]
-            if char in forbidden or char.isspace() or ord(char) < 32 or ord(char) == 127:
+            if (char in forbidden or (char.isspace() and not (local_angle and char == ' '))
+                    or ord(char) < 32 or ord(char) == 127):
                 break
             if not angle:
                 if char == '(':
@@ -230,7 +234,8 @@ def inline_parts(value, *, cancelled=lambda: False):
             if (end - match.end()) % 1024 == 0:
                 check()
         closing = '>)' if angle else ')'
-        if depth or end == match.end() or not value.startswith(closing, end):
+        if (depth or (end == match.end() and not match.group('local'))
+                or not value.startswith(closing, end)):
             continue
         end += len(closing)
         if covered < len(ranges) and ranges[covered][0] < end:
