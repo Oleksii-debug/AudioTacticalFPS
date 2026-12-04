@@ -737,3 +737,59 @@ def test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash(app,
         pending_backup.verify_pending(component, stage, metadata)
     assert changed == [True] and path.read_bytes() == replacement
     assert {item.name for item in stage.iterdir()} == {'library.sqlite'}
+
+
+@pytest.mark.parametrize('kind', ['stop', 'disk', 'digest', 'success'])
+@pytest.mark.parametrize('cleanup_fails', [True, False])
+def test_pending_verify_preserves_primary_on_cleanup_failure(app, tmp_path, monkeypatch, kind, cleanup_fails):
+    import errno
+
+    _partial(app, tmp_path)
+    backup, metadata = _snapshot(app, tmp_path)
+    component = backup / 'pending'
+    stage = tmp_path / 'verify-cleanup-stage'
+    stage.mkdir()
+    shutil.copyfile(backup / 'library.sqlite', stage / 'library.sqlite')
+    expected_bytes = {entry['filename']: (component / entry['filename']).read_bytes()
+                      for entry in metadata['files']}
+    verified = stage / '.pending-import-verify'
+    primary = {'stop': InterruptedError('Controlled verification Stop'),
+               'disk': OSError(errno.ENOSPC, 'Controlled disk-full'),
+               'digest': ValueError('Controlled verification digest failure'),
+               'success': None}[kind]
+    cleanup = PermissionError(errno.EACCES, 'Controlled cleanup denial')
+    original_validate = pending_backup._validated_contents
+    original_remove = shutil.rmtree
+    calls = []
+
+    def validate(*args, **kwargs):
+        result = original_validate(*args, **kwargs)
+        assert (verified / 'imports.sqlite').is_file()
+        if primary is not None:
+            raise primary
+        return result
+
+    def remove(path, *args, **kwargs):
+        if Path(path) != verified:
+            return original_remove(path, *args, **kwargs)
+        calls.append(Path(path))
+        if cleanup_fails:
+            raise cleanup
+        return original_remove(path, *args, **kwargs)
+
+    monkeypatch.setattr(pending_backup, '_validated_contents', validate)
+    monkeypatch.setattr(shutil, 'rmtree', remove)
+    expected = primary if primary is not None else cleanup if cleanup_fails else None
+    if expected is None:
+        pending_backup.verify_pending(component, stage, metadata)
+    else:
+        with pytest.raises(type(expected)) as caught:
+            pending_backup.verify_pending(component, stage, metadata)
+        assert caught.value is expected
+        if primary is not None and cleanup_fails:
+            assert any('Pending verification stage' in note and f'errno={errno.EACCES}' in note
+                       for note in primary.__notes__)
+    assert calls == [verified]
+    assert verified.exists() == cleanup_fails
+    assert {name: (component / name).read_bytes() for name in expected_bytes} == expected_bytes
+    assert (stage / 'library.sqlite').read_bytes() == (backup / 'library.sqlite').read_bytes()
