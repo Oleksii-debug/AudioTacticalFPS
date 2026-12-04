@@ -92,10 +92,13 @@ def local(value, *, exists=True):
     return path
 
 
-def bound(root, commit, relative, expected=None):
+def bound(root, commit, relative, expected=None, *, allow_empty_package_initializer=False):
     path = local(root / relative)
     raw = path.read_bytes()
-    require(0 < len(raw) <= 4 * 1024**2, "Source member exceeds its bound.")
+    empty_package_initializer = (allow_empty_package_initializer is True
+                                 and path.name == "__init__.py" and len(raw) == 0)
+    require(0 < len(raw) <= 4 * 1024**2 or empty_package_initializer,
+            "Source member exceeds its bound.")
     blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
     require(raw == git(root, "show", commit + ":" + relative)
             and (expected is None or blob == expected), "Committed source member differs: " + relative)
@@ -158,7 +161,8 @@ def module_origins(args):
             path = Path(filename).resolve(strict=True)
             expected = expected / "__init__.py" if hasattr(module, "__path__") else expected.with_suffix(".py")
             require(path == expected.resolve(strict=True), "An application module came from another environment.")
-            origins[name] = bound(args.application, APP, path.relative_to(args.application).as_posix())
+            origins[name] = bound(args.application, APP, path.relative_to(args.application).as_posix(),
+                                  allow_empty_package_initializer=hasattr(module, "__path__"))
     return origins
 
 

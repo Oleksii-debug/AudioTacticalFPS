@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/resonance-qwen-assistant.yml
       - carr-library/scripts/qualification/res09/qualify_qwen_assistant.py
+      - carr-library/tests/packaging/test_qwen_assistant_source_origins.py
       - carr-library/scripts/qualification/res09/qwen_assistant_probe.py
       - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1
   workflow_dispatch:
@@ -72,6 +73,8 @@ jobs:
           records = {}
           for checkout, commit, relative in (
               (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qualify_qwen_assistant.py'),
+              (qualification,sys.argv[2],'carr-library/tests/packaging/test_qwen_assistant_source_origins.py'),
+              (qualification,sys.argv[2],'carr-library/scripts/ci_check.py'),
               (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_assistant_probe.py'),
               (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),
               (application,app,'carr-library/packaging/setup_local_model.py'),
@@ -179,6 +182,27 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source environment dependency closure failed.' }
           & $python -I -B -X utf8 -m pip list --format=json | Set-Content "$env:QWEN_EVIDENCE/source-environment-packages.json" -Encoding utf8
           if ($LASTEXITCODE -ne 0) { throw 'Source dependency inventory failed.' }
+      - name: Require all25 exact source-origin contracts before original qualification
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')
+          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py tests/packaging/test_qwen_assistant_source_origins.py 2>&1 | Tee-Object "$env:QWEN_EVIDENCE/module-origin-contracts.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'A source-origin contract failed or skipped.' }
+          $originCheck = @'
+          import json, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          text = (root/'module-origin-contracts.txt').read_text(encoding='utf-8-sig')
+          pattern = r'^PASS: tests/packaging/test_qwen_assistant_source_origins[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$'
+          assert re.findall(pattern, text, flags=re.MULTILINE) == ['25']
+          value = dict(status='PASS',cases=25,failed=0,skipped=0,
+                       application_commit='5339dd90f0600028c3a8adfe97d7d161b6a2ad47',
+                       qualification_commit=sys.argv[2],model_execution='NOT_RUN')
+          (root/'module-origin-contracts.json').write_bytes((json.dumps(value,sort_keys=True,indent=2)+'\n').encode())
+          print(json.dumps(value,sort_keys=True))
+          '@
+          $originCheck | & $env:QWEN_CONTROLLER -I -B -X utf8 - $env:QWEN_EVIDENCE $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'The complete25-case source-origin verdict is absent.' }
       - name: Run complete original setup, adapter and assistant contracts
         timeout-minutes: 12
         run: |
