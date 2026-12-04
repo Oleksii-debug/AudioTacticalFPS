@@ -803,7 +803,7 @@ class TranscriptionDialog:
         if relative is None or self.session.busy:
             return
         from .research_actions import NativeDialogs
-        from ..transcription_quality import review_recognized_words
+        from ..transcription_quality import review_recognized_text
 
         identity, dialogs = self.current_job, NativeDialogs()
         expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
@@ -812,20 +812,31 @@ class TranscriptionDialog:
 
         def compare():
             transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
-            return review_recognized_words(expected, transcript.original_text, cancelled=self.session.stopped)
+            return review_recognized_text(expected, transcript.original_text, cancelled=self.session.stopped)
 
         def present(report):
-            lines = [self._t('Expected words {reference_words}. Recognized words {recognized_words}.', **report)]
-            lines.append(self._t('Word error rate {word_error_rate:.2%}. '
-                                'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report))
-            lines.append(self._t('The error rate uses minimum word edits; the differences below are reading aids.'))
+            if 'character_error_rate' in report:
+                lines = [self._t('Expected characters {reference_characters}. Recognized characters {recognized_characters}.',
+                                 **report),
+                         self._t('Character error rate {character_error_rate:.2%}. '
+                                 'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report)]
+                position_label = 'Difference {index}, near expected character {position}.'
+                match_label = 'The normalized characters match in order.'
+                empty_label = 'No characters in this interval.'
+            else:
+                lines = [self._t('Expected words {reference_words}. Recognized words {recognized_words}.', **report),
+                         self._t('Word error rate {word_error_rate:.2%}. '
+                                 'Substitutions {substitutions}, deletions {deletions}, insertions {insertions}.', **report),
+                         self._t('The error rate uses minimum word edits; the differences below are reading aids.')]
+                position_label = 'Difference {index}, near expected word {position}.'
+                match_label = 'The normalized words match in order.'
+                empty_label = 'No words in this interval.'
             if report['matches']:
-                lines.append(self._t('The normalized words match in order.'))
+                lines.append(self._t(match_label))
             for index, row in enumerate(report['differences'], 1):
-                lines.extend(('', self._t('Difference {index}, near expected word {position}.',
-                                         index=index, position=row['expected_position']),
-                    self._t('Expected. {text}', text=row['expected'] or self._t('No words in this interval.')),
-                    self._t('Recognized. {text}', text=row['recognized'] or self._t('No words in this interval.'))))
+                lines.extend(('', self._t(position_label, index=index, position=row['expected_position']),
+                    self._t('Expected. {text}', text=row['expected'] or self._t(empty_label)),
+                    self._t('Recognized. {text}', text=row['recognized'] or self._t(empty_label))))
             lines.extend(('', self._t('Listen to the audio to confirm pronunciation, stress and any apparent missing words.')))
             dialogs.show(self.dialog, self._t('Word comparison with the verified transcript'), '\n'.join(lines))
 

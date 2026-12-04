@@ -404,6 +404,27 @@ def test_reading_action_reuses_existing_editor_only_after_service_reverification
         editor.assert_called_once_with(view.dialog, store, original, guard=view.session.guard)
 
 
+def test_compare_expected_words_reports_character_omission_in_ukrainian_ui(tmp_path, monkeypatch):
+    from carr_library.ui import research_actions
+    view, finish = view_fixture(tmp_path)
+    view.frame.ui_language = 'uk'
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'outputs': [{'path': '日本語.txt', 'format': 'txt'}]}
+    view.outputs.SetSelection(0)
+    view.service.reading_copy = Mock(return_value=SimpleNamespace(original_text='今日は晴れす。'))
+    show = Mock()
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(
+        text=Mock(return_value='今日は晴れです。'), show=show))
+    view.compare_words()
+    show.assert_not_called()
+    finish()
+    view.service.reading_copy.assert_called_once_with('a' * 32, '日本語.txt', cancelled=view.session.stopped)
+    report = show.call_args.args[2]
+    assert 'Частка помилок у символах' in report
+    assert 'очікуваного символу 6' in report and 'で' in report
+
+
 def test_saved_runtime_profile_is_readmitted_before_prepare_and_start(tmp_path, monkeypatch):
     from carr_library import runtime_settings
     view, finish = view_fixture(tmp_path)
