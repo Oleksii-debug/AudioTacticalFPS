@@ -1,0 +1,157 @@
+name: Resonance ACE first attention source contracts
+on:
+  push:
+    branches: ['resonance/acestep-first-attention-source-20261204']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-ace-first-attention-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  complete-source-contracts:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.18'
+            platform: linux
+          - os: windows-2022
+            python: '3.11.9'
+            platform: win32
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      ACE_ATTENTION_SOURCE_REF: 65a42f93e298e56a7a98c8dabe59928b520e543f
+      ACE_ATTENTION_SOURCE_TREE: e7967c45fb283f37e3ccdf4a7d3a157ca8247eb4
+      ACE_ATTENTION_PYTHON: ${{ matrix.python }}
+      ACE_ATTENTION_PLATFORM: ${{ matrix.platform }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 65a42f93e298e56a7a98c8dabe59928b520e543f
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - name: Bind the exact reviewed first attention observer and six source cases
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference='Stop'
+          $source=Join-Path $env:GITHUB_WORKSPACE 'source'
+          if ((git -C $source rev-parse HEAD).Trim() -cne $env:ACE_ATTENTION_SOURCE_REF -or $LASTEXITCODE -ne 0) { throw 'Reviewed source commit differs.' }
+          if ((git -C $source rev-parse 'HEAD^{tree}').Trim() -cne $env:ACE_ATTENTION_SOURCE_TREE -or $LASTEXITCODE -ne 0) { throw 'Reviewed source tree differs.' }
+          if (@(git -C $source status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Source checkout must be exact and clean.' }
+          $evidence=Join-Path $env:RUNNER_TEMP 'ace-first-attention-source-evidence'
+          if (Test-Path -LiteralPath $evidence) { throw 'Use fresh owned evidence.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "ACE_ATTENTION_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $code=@'
+          import hashlib,json,os,pathlib,struct,sys
+          assert sys.platform==os.environ['ACE_ATTENTION_PLATFORM']
+          assert sys.version_info[:3]==tuple(map(int,os.environ['ACE_ATTENTION_PYTHON'].split('.')))
+          assert struct.calcsize('P')==8 and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
+          root=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(sys.argv[2])
+          pins={
+              '.github/scripts/observe_acestep_first_attention.py':'a6938bbcfc85e2d029098cfb45955e0b8fa35934',
+              '.github/scripts/test_acestep_first_attention.py':'d1ff02e15ddae3c4a2ec9bd5dfa24e6543ea8ca9',
+          }
+          observed={}
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              assert len(raw)<=65536,(name,len(raw))
+              actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+              assert actual==expected,name
+              compile(raw,str(root/name),'exec',dont_inherit=True,optimize=sys.flags.optimize)
+              observed[name]={'git_blob':actual,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+          record={'status':'SOURCE_PARSE_PASS','python':sys.version,'platform':sys.platform,
+                  'source_commit':os.environ['ACE_ATTENTION_SOURCE_REF'],'source_tree':os.environ['ACE_ATTENTION_SOURCE_TREE'],
+                  'workflow_commit':os.environ['GITHUB_SHA'],'files':observed,'expected_source_cases':6,
+                  'actual_tensor_cases':'NOT_RUN','model_acquisition':'NOT_RUN','model_values':'NOT_RUN',
+                  'generation':'NOT_RUN','musical_quality':'NOT_ATTESTED'}
+          with (evidence/'source.json').open('x',encoding='ascii',newline='\n') as stream:
+              json.dump(record,stream,ensure_ascii=True,sort_keys=True,indent=2); stream.write('\n')
+          print(json.dumps(record,ensure_ascii=True,sort_keys=True))
+          '@
+          $code | python -I -S -B -X utf8 - $source $evidence
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source or parse gate failed.' }
+      - name: Run the complete dependency-free file and byte contracts
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference='Stop'
+          python -I -S -B -X utf8 source/.github/scripts/test_acestep_first_attention.py 2>&1 |
+            Tee-Object (Join-Path $env:ACE_ATTENTION_EVIDENCE 'contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All six observer boundary cases must pass with no skips or expected failures.' }
+          if (@(git -C source status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Reviewed source changed during the source contracts.' }
+          $code=@'
+          import hashlib,json,os,pathlib,sys
+          root=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(os.environ['ACE_ATTENTION_EVIDENCE'])
+          raw=(evidence/'contracts.txt').read_bytes()
+          assert len(raw)<=262144
+          rows=[json.loads(line) for line in raw.decode('utf-8-sig').splitlines() if line.startswith('{')]
+          assert rows==[{'schema':1,'scope':'STDLIB_BOUNDARY_CONTRACTS','expected':6,'tests':6,
+                        'failures':0,'errors':0,'skipped':0,'expected_failures':0,'unexpected_successes':0,
+                        'actual_model_weights':'NOT_LOADED','music_inference':'NOT_RUN'}],rows
+          first=json.loads((evidence/'source.json').read_text(encoding='ascii'))
+          for name,row in first['files'].items():
+              value=(root/name).read_bytes()
+              assert len(value)==row['bytes'] and hashlib.sha256(value).hexdigest()==row['sha256'],name
+          result={'status':'SOURCE_CONTRACTS_PASS','source_commit':first['source_commit'],'source_tree':first['source_tree'],
+                  'workflow_commit':first['workflow_commit'],'platform':first['platform'],'contracts':6,
+                  'failures':0,'errors':0,'skips':0,'expected_failures':0,'unexpected_successes':0,
+                  'contract_log_bytes':len(raw),'contract_log_sha256':hashlib.sha256(raw).hexdigest(),
+                  'actual_tensor_cases':'NOT_RUN','model_acquisition':'NOT_RUN','model_values':'NOT_RUN',
+                  'generation':'NOT_RUN','musical_quality':'NOT_ATTESTED'}
+          with (evidence/'completion.json').open('x',encoding='ascii',newline='\n') as stream:
+              json.dump(result,stream,ensure_ascii=True,sort_keys=True,indent=2); stream.write('\n')
+          print(json.dumps(result,ensure_ascii=True,sort_keys=True))
+          '@
+          $code | python -I -S -B -X utf8 - (Join-Path $env:GITHUB_WORKSPACE 'source')
+          if ($LASTEXITCODE -ne 0) { throw 'Exact complete source result failed.' }
+      - name: Retain complete bounded source and failure receipts
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $ErrorActionPreference='Stop'
+          $code=@'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'ace-first-attention-source-evidence'
+          used=0
+          def identity(value):
+              return (value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns,value.st_ctime_ns,value.st_nlink)
+          for name in ('source.json','contracts.txt','completion.json'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'},sort_keys=True)); continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,'st_file_attributes',0)&0x400 or before.st_size>262144:
+                  raise ValueError('Evidence is not one bounded ordinary file.')
+              with path.open('rb',buffering=0) as stream:
+                  held=os.fstat(stream.fileno()); raw=stream.read(262145); after=os.fstat(stream.fileno())
+              if identity(before)!=identity(held) or identity(held)!=identity(after) or identity(after)!=identity(path.lstat()) or len(raw)!=before.st_size:
+                  raise ValueError('Evidence identity changed during retention.')
+              value={'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                     'content':raw.decode('utf-8','backslashreplace')}
+              if name.endswith('.json'):
+                  try:
+                      value['json_observation']='OBJECT' if isinstance(json.loads(raw),dict) else 'NON_OBJECT'
+                  except (ValueError,UnicodeDecodeError) as error:
+                      value['json_observation']='ORIGINAL_JSON_DECODE_ERROR'
+                      value['json_error']=str(error)
+              line=json.dumps(value,ensure_ascii=True,sort_keys=True)
+              used+=len(line.encode('ascii'))+1
+              if used>1024**2: raise ValueError('Bounded source evidence exceeded its allowance.')
+              print(line)
+          '@
+          $code | python -I -S -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded source receipt retention failed.' }
