@@ -1,0 +1,232 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "application_commit": "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+  "application_tree": "9693dd478440b531950d87b06655c2620129a6c7",
+  "bundle_after_equal": true,
+  "bundle_manifest_sha256": "53082fcd1ddabe250731cd433f83c9bbc91a713d1b0a84d374f925d67fca6c9d",
+  "capacity_before_prepare": {
+    "actual_free_bytes": 226087948288,
+    "available_physical_bytes": 14118080512,
+    "minimum_available_bytes": 10737418240,
+    "total_physical_bytes": 17174360064
+  },
+  "commands": [
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\runtime\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\install_windows.py"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47271353238-1",
+      "elapsed_seconds": 15.735,
+      "family_quiescent": true,
+      "label": "actual-offline-install",
+      "owned_launcher_pid": 4620,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "actual-offline-install.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 20855,
+        "file": "actual-offline-install.stdout.txt",
+        "sha256": "06826157243d199974bde0f6603ea653094f6a4de6597fe220e69d0b2f321e34"
+      },
+      "timeout_seconds": 1200
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "prepare",
+        "--bundle",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+        "--source-tree",
+        "9693dd478440b531950d87b06655c2620129a6c7",
+        "--bundle-manifest-sha256",
+        "53082fcd1ddabe250731cd433f83c9bbc91a713d1b0a84d374f925d67fca6c9d",
+        "--probe-sha256",
+        "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287",
+        "--evidence",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\evidence\\prepare",
+        "--assets",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\assets",
+        "--output",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\prepared",
+        "--accept-licenses"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47271353238-1",
+      "elapsed_seconds": 69.984,
+      "family_quiescent": true,
+      "label": "actual-shipped-prepare",
+      "owned_launcher_pid": 1476,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "actual-shipped-prepare.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 139,
+        "file": "actual-shipped-prepare.stdout.txt",
+        "sha256": "838c6c9071f4a60c60d009c7ebf91689a9065f982e0e026210b494c358389d8f"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\runtime\\python.exe",
+        "-I",
+        "-S",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import json, socket\nvalue = socket.socket()\nvalue.settimeout(3)\ntry:\n    value.connect((\"1.1.1.1\", 443))\nexcept OSError as error:\n    result = {\"external_socket\": \"DENIED\", \"errno\": error.errno, \"winerror\": getattr(error, \"winerror\", None)}\n    print(json.dumps(result, ensure_ascii=True), flush=True)\n    if result[\"winerror\"] != 10013:\n        raise SystemExit(\"The socket did not fail with Windows access denied.\")\nelse:\n    raise SystemExit(\"An external socket succeeded despite the required firewall.\")\nfinally:\n    value.close()\n"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47271353238-1",
+      "elapsed_seconds": 0.078,
+      "family_quiescent": true,
+      "label": "bootstrap-external-socket",
+      "owned_launcher_pid": 6124,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "bootstrap-external-socket.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 63,
+        "file": "bootstrap-external-socket.stdout.txt",
+        "sha256": "5a2025f29eaefd7fa29bc95ca2e8d11e2fd16e79cec080c55aacf63a028809cc"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import hashlib, pathlib, sys, types\npath = pathlib.Path(sys.argv[1])\nraw = path.read_bytes()\nif hashlib.sha256(raw).hexdigest() != \"ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287\":\n    raise SystemExit(\"The exact public installed verifier changed.\")\nidentity = types.ModuleType(\"canonical_hymt_socket_identity\")\nidentity.__file__ = str(path)\nexec(compile(raw, str(path), \"exec\"), identity.__dict__)\nbundle, product = pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])\ncommit, tree, manifest_sha = sys.argv[4:7]\n@identity.installed_entrypoint\ndef observe():\n    with identity.verified_reader(path) as held:\n        if held.read(len(raw) + 1) != raw:\n            raise SystemExit(\"The held public verifier changed.\")\n        before = identity.installed_identity(bundle, product, commit, tree, manifest_sha)\n        exec(\"import json, socket\\nvalue = socket.socket()\\nvalue.settimeout(3)\\ntry:\\n    value.connect((\\\"1.1.1.1\\\", 443))\\nexcept OSError as error:\\n    result = {\\\"external_socket\\\": \\\"DENIED\\\", \\\"errno\\\": error.errno, \\\"winerror\\\": getattr(error, \\\"winerror\\\", None)}\\n    print(json.dumps(result, ensure_ascii=True), flush=True)\\n    if result[\\\"winerror\\\"] != 10013:\\n        raise SystemExit(\\\"The socket did not fail with Windows access denied.\\\")\\nelse:\\n    raise SystemExit(\\\"An external socket succeeded despite the required firewall.\\\")\\nfinally:\\n    value.close()\\n\", {\"__name__\": \"actual_external_socket\"})\n        if identity.installed_identity(bundle, product, commit, tree, manifest_sha) != before:\n            raise SystemExit(\"The installed socket interpreter identity changed.\")\n    return 0\nraise SystemExit(observe())\n",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\control\\carr-library\\scripts\\res09_installed_hymt3_service.py",
+        "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "5b56783f2dd51f487f63f9a2bc7a83c9eaa4a3ec",
+        "9693dd478440b531950d87b06655c2620129a6c7",
+        "53082fcd1ddabe250731cd433f83c9bbc91a713d1b0a84d374f925d67fca6c9d"
+      ],
+      "cwd": "D:\\a\\_temp\\hymt3-installed-47271353238-1",
+      "elapsed_seconds": 0.313,
+      "error": "ValueError: Command failed: installed-external-socket",
+      "family_quiescent": true,
+      "label": "installed-external-socket",
+      "owned_launcher_pid": 1648,
+      "returncode": 1,
+      "status": "FAIL",
+      "stderr": {
+        "bytes": 381,
+        "file": "installed-external-socket.stderr.txt",
+        "sha256": "7c3c884e1cf889b7a61f8717549d46dba9cbbd1fc37ee4a5998c216a073eaa5f"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "installed-external-socket.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 30
+    }
+  ],
+  "error": {
+    "class": "ValueError",
+    "message": "Command failed: installed-external-socket"
+  },
+  "external_sockets": [
+    {
+      "observation": {
+        "errno": 13,
+        "external_socket": "DENIED",
+        "winerror": 10013
+      },
+      "program": "D:\\a\\_temp\\hymt3-installed-47271353238-1\\bundle\\runtime\\python.exe",
+      "role": "bootstrap"
+    }
+  ],
+  "model_corpus64_or96_repeated": false,
+  "new_linguistic_quality_review": "NOT_RUN",
+  "nvda_physical": "NOT_RUN",
+  "original_inputs_after_equal": true,
+  "originals_after": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "originals_before": {
+    "Hy-MT3-7B-Q8_0.gguf": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "LICENSE.txt": {
+      "bytes": 9673,
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "README.md": {
+      "bytes": 21327,
+      "sha256": "1403a13dc3fcf02af77bc90894bb9b424ba39c663812d7400b36201b98f2da4b"
+    },
+    "llama-b12774-bin-win-cpu-x64.zip": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836"
+    }
+  },
+  "prior_backend_45_posts_repeated": false,
+  "private_zip_receiving": "NOT_RUN",
+  "schema": "resonance.public-installed-hymt3-workstation/1",
+  "scope": "independent_source_built_installed_native_gui",
+  "setup_console_keyboard": "NOT_RUN",
+  "source_after_equal": true,
+  "status": "FAIL",
+  "workstation_sha256": "61f325e9b6acbcfc170bb1c1173ed94a4423c2be0fd5094210db5956eb7b9d14",
+  "wrapper_sha256": "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
+}
