@@ -45,3 +45,28 @@ def page_coverage_status(baseline, candidate, budget):
             return 'page_candidate_incomplete_geometry'
     budget()
     return 'single_language_page_candidate'
+
+
+def page_replacement_status(baseline, candidate, budget):
+    """Require unambiguous displayed candidate geometry as well as coverage.
+
+    The coverage predicate alone intentionally tolerates surplus duplicate
+    coordinates when independent boxes still cover all baseline words.
+    Promotion must be stricter: every displayed word needs an unambiguous box.
+    """
+    budget()
+    if not baseline or len(candidate) < len(baseline):
+        return 'page_candidate_incomplete_geometry'
+    if len(candidate) > MAX_COVERAGE_COMPARISONS:
+        return 'page_candidate_geometry_budget'
+    boxes = set()
+    for index, word in enumerate(candidate, 1):
+        if index % 256 == 0:
+            budget()
+        box = tuple(word['bbox'])
+        if box in boxes:
+            return 'page_candidate_incomplete_geometry'
+        boxes.add(box)
+    # Release the inventory before the separate, bounded coverage scan.
+    del boxes
+    return page_coverage_status(baseline, candidate, budget)
