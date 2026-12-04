@@ -1,0 +1,93 @@
+{
+  "schema": "resonance-tg27-original-artifact-preparation/1",
+  "status": "PREPARED_UNREFERENCED",
+  "base_commit": "006ab4dcf407c610bb49293a1b97667d5c202fa8",
+  "base_tree": "9333cfea7247dbb51e3ebe02b77b1c249f3af470",
+  "source_checkpoint": "d46845c89c14403100efa2b09ef1bf10871fe8f5",
+  "final_commit_parent": "Exact 006ab4d base, not the incomplete checkpoint, so the checkout admits its pinned immediate parent with fetch-depth2.",
+  "donor_read_only_collector": {
+    "commit": "498e5baeaf1a5b2756674da8e7767c0934b24831",
+    "blob": "92ee8d48eefa6071480aa48ec426633c7884eee7",
+    "reuse": "Fixed own-repository GET, NoRedirect, token-free approved artifact redirect, bounded reads, source identity, ordinary ZIP/CRC and primary base64 evidence patterns. No product code is imported."
+  },
+  "source_inputs": [
+    {
+      "path": "carr-library/scripts/read_translategemma27b_originals.py",
+      "blob": "25d0eb527ced73ce56948161c1634fbf5950ffd3",
+      "bytes": 14880,
+      "sha256": "1b5861d0bc739043ef9df5b626e60d8344c8f507d6ec7c04eb31931ec3db66ef"
+    },
+    {
+      "path": "carr-library/tests/test_read_translategemma27b_originals.py",
+      "blob": "1e11089ff8bdf73a9ffaf1050f4a8286d4baab23",
+      "bytes": 13252,
+      "sha256": "a492263616a5fbc8359a76eef04a162086fa9ce15df3cffe9b508da4b2470029"
+    },
+    {
+      "path": ".github/workflows/res09-translategemma27b-originals.yml",
+      "blob": "adcdd4b6ef89851a5c64319bc15d411c3c0be47a",
+      "bytes": 2620,
+      "sha256": "f68eaed34f810d393a7ee89f826c0493651f1b53f916394c9e294e8a1deedd44"
+    }
+  ],
+  "run": {
+    "id": 47237959547,
+    "attempt": 1,
+    "head_sha": "006ab4dcf407c610bb49293a1b97667d5c202fa8",
+    "head_branch": "verification/res09-translategemma27b-iq3-20261204",
+    "workflow": ".github/workflows/res09-translategemma-prospective.yml",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "artifact": {
+    "id": 15792336646,
+    "name": "res09-translategemma27b-iq3-windows-006ab4dcf407c610bb49293a1b97667d5c202fa8",
+    "bytes": 95702,
+    "sha256": "ac5e37aa16f16feb462c2356cca9041f5104028de8542c8c8300ce207d66d93c",
+    "expired": false
+  },
+  "original_api_observation": "Live run and artifact list metadata matched the supplied exact pins. Original individual artifact bytes remain NOT_READ before the proposed receiver.",
+  "binding": "Actual attempt-specific run metadata and exact artifact metadata are read before/after, each independently validated; original raw API bodies are emitted with their hashes.",
+  "transport": {
+    "chunk_bytes": 6144,
+    "max_frame_bytes": 16384,
+    "whole_original_zip": true,
+    "every_safe_original_member": true,
+    "api_originals": true,
+    "complete_crc": true,
+    "extract_files": false,
+    "execute_received_code": false
+  },
+  "bounds": {
+    "deadline_seconds": 240,
+    "metadata_bytes": 1048576,
+    "archive_bytes": 95702,
+    "members": 256,
+    "member_bytes": 8388608,
+    "total_expanded_bytes": 33554432
+  },
+  "planned_tests": {
+    "complete_methods": 10,
+    "methods": [
+      "test_failed_original_run_and_artifact_binding_are_exact",
+      "test_complete_original_member_bytes_and_digest_are_preserved",
+      "test_crc_of_every_original_member_is_required",
+      "test_raw_names_aliases_and_nonregular_members_are_refused",
+      "test_member_count_size_and_total_caps_refuse_without_truncation",
+      "test_six_kib_frames_reconstruct_empty_unicode_and_binary_originals",
+      "test_frame_errors_and_response_close_preserve_the_original_failure",
+      "test_read_deadline_overflow_and_empty_members_are_bounded",
+      "test_signed_artifact_redirect_never_receives_the_repository_token",
+      "test_redirect_authorities_and_original_api_errors_remain_failures"
+    ],
+    "execution": "NOT_RUN",
+    "dependencies": "Python3.11.9 standard library only; no pip"
+  },
+  "privileges": "contents:read and actions:read; only own-repository GET and redirected artifact HTTPS body reads. Repository token never forwarded to the signed artifact URL.",
+  "branch": "verification/res09-translategemma27b-evidence-20261204",
+  "app_build": "NOT_RUN",
+  "app_install": "NOT_RUN",
+  "native_or_model_execution": "NOT_RUN",
+  "original_quality_or_native_result": "Not promoted by collection; the pinned original run remains failure.",
+  "fresh_ref_pr_gate": "Reserved for root immediately before any publication."
+}
